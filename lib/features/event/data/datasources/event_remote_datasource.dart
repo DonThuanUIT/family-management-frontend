@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/event_budget_models.dart';
+import '../models/event_lock_precheck_models.dart';
 import '../models/event_models.dart';
 
 class EventRemoteDataSource {
@@ -629,6 +630,36 @@ class EventRemoteDataSource {
       // Fallback mock khi offline hoặc server chưa kết nối
     }
     return _buildMockBudgetSummary(eventId);
+  }
+
+  /// [US-57] Quét tiền thẩm định điều kiện khóa sổ sự kiện (Lock Precheck)
+  Future<EventLockPrecheckModel> getLockPrecheck(String eventId) async {
+    final response = await _dio.get('events/$eventId/lock-precheck');
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+        return EventLockPrecheckModel.fromJson(data['data'] as Map<String, dynamic>);
+      }
+      return EventLockPrecheckModel.fromJson(data);
+    }
+    throw Exception('Dữ liệu thẩm định khóa sổ không hợp lệ');
+  }
+
+  /// [US-13, US-58] Khóa sổ sự kiện và tự động kích hoạt kết chuyển thặng dư vào Quỹ chung
+  Future<EventModel> closeEvent(String eventId) async {
+    final response = await _dio.post('events/$eventId/close');
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+        final closedEvent = EventModel.fromJson(data['data'] as Map<String, dynamic>);
+        _updateMock(closedEvent);
+        return closedEvent;
+      }
+      final closedEvent = EventModel.fromJson(data);
+      _updateMock(closedEvent);
+      return closedEvent;
+    }
+    throw Exception('Không nhận được phản hồi khóa sổ sự kiện từ máy chủ');
   }
 
   EventBudgetSummaryModel _buildMockBudgetSummary(String eventId) {
