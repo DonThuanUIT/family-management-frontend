@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/security/rbac_models.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/contribution_models.dart';
-import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
@@ -952,6 +952,7 @@ class _ClanAssetInventoryScreenState
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (_canAuditAssets)
               OutlinedButton.icon(
                 onPressed: () => _showAssetAuditModal(asset),
                 icon: const Icon(Icons.edit_calendar, size: 16),
@@ -1030,6 +1031,47 @@ class _ClanAssetInventoryScreenState
   }
 
   // Danh sách hiện vật sự kiện chờ phân loại vòng đời
+  final _updatingContributions = <String>{};
+
+  Future<bool> _saveLifecycle(
+    InKindElectronicReceiptDto item,
+    InKindProcessingStatus status, {
+    String? storageLocation,
+  }) async {
+    if (!ref.read(canManageContributionEventProvider(item.eventId)) ||
+        !_updatingContributions.add(item.contributionId)) return false;
+    setState(() {});
+    try {
+      await ref.read(contributionUiProvider.notifier).processInKindLifecycle(
+        contributionId: item.contributionId,
+        targetStatus: status,
+        storageLocation: storageLocation,
+      );
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
+      );
+      return true;
+    } catch (error) {
+      if (mounted) {
+        showErrorMessageBox(
+          context: context,
+          title: 'Không thể cập nhật hiện vật',
+          error: error,
+        );
+      }
+      return false;
+    } finally {
+      _updatingContributions.remove(item.contributionId);
+      if (mounted) setState(() {});
+    }
+  }
+
+  bool get _canAuditAssets {
+    final session = ref.watch(dualRbacSessionProvider);
+    return session.isAdmin || session.isClanHead || session.isBranchHead;
+  }
+
   Widget _buildPendingList(List<InKindElectronicReceiptDto> pendingItems) {
     if (pendingItems.isEmpty) {
       final isFiltered =
@@ -1258,27 +1300,15 @@ class _ClanAssetInventoryScreenState
                       ),
                     ),
                     const Divider(height: 20, color: Color(0xFFF0EDEB)),
+                    if (ref.watch(canManageContributionEventProvider(item.eventId)))
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () {
-                            ref
-                                .read(contributionUiProvider.notifier)
-                                .processInKindLifecycle(
-                                  contributionId: item.contributionId,
-                                  targetStatus: InKindProcessingStatus.Consumed,
-                                );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Đã đánh dấu "${item.itemName}" là ĐÃ TIÊU HAO CHO CỖ BÀN!',
-                                ),
-                                backgroundColor: const Color(0xFF475569),
-                              ),
-                            );
-                          },
+                          onPressed: _updatingContributions.contains(item.contributionId)
+                              ? null
+                              : () => _saveLifecycle(item, InKindProcessingStatus.Consumed),
                           icon: const Icon(Icons.restaurant, size: 16),
                           label: const Text('Đã Tiêu Hao Cỗ'),
                           style: OutlinedButton.styleFrom(
@@ -1295,22 +1325,9 @@ class _ClanAssetInventoryScreenState
                           ),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () {
-                            ref
-                                .read(contributionUiProvider.notifier)
-                                .processInKindLifecycle(
-                                  contributionId: item.contributionId,
-                                  targetStatus: InKindProcessingStatus.Returned,
-                                );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Đã đánh dấu "${item.itemName}" là ĐÃ HOÀN TRẢ GIA CHỦ!',
-                                ),
-                                backgroundColor: const Color(0xFF0284C7),
-                              ),
-                            );
-                          },
+                          onPressed: _updatingContributions.contains(item.contributionId)
+                              ? null
+                              : () => _saveLifecycle(item, InKindProcessingStatus.Returned),
                           icon: const Icon(Icons.assignment_return, size: 16),
                           label: const Text('Đã Hoàn Trả Gia Chủ'),
                           style: OutlinedButton.styleFrom(
@@ -1783,34 +1800,6 @@ class _ClanAssetInventoryScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton.icon(
-                onPressed: () {
-                  ref
-                      .read(contributionUiProvider.notifier)
-                      .processInKindLifecycle(
-                        contributionId: item.contributionId,
-                        targetStatus: InKindProcessingStatus.Pending,
-                      );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Đã hoàn tác "${item.itemName}" về hàng đợi Chờ Xử Lý!',
-                      ),
-                      backgroundColor: const Color(0xFFB45309),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.replay, size: 15),
-                label: const Text('Phân loại lại'),
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFB45309),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: () {
                   showDialog(
@@ -1997,23 +1986,13 @@ class _ClanAssetInventoryScreenState
               child: const Text('Hủy'),
             ),
             ElevatedButton.icon(
-              onPressed: () {
-                ref
-                    .read(contributionUiProvider.notifier)
-                    .processInKindLifecycle(
-                      contributionId: item.contributionId,
-                      targetStatus: InKindProcessingStatus.AddedToCommonAssets,
-                      storageLocation: locationCtrl.text.trim(),
-                    );
-                Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Đã kết chuyển "${item.itemName}" vào Sổ kho bảo vật Từ Đường thành công!',
-                    ),
-                    backgroundColor: const Color(0xFF2E8B43),
-                  ),
+              onPressed: () async {
+                final saved = await _saveLifecycle(
+                  item,
+                  InKindProcessingStatus.AddedToCommonAssets,
+                  storageLocation: locationCtrl.text.trim(),
                 );
+                if (saved && ctx.mounted) Navigator.of(ctx).pop();
               },
               icon: const Icon(Icons.check, size: 16),
               label: const Text('Xác Nhận Nhập Kho'),
@@ -3249,6 +3228,8 @@ class _ClanAssetInventoryScreenState
 
   // Xem lịch sử kiểm kê tài sản (US-52, Task #184)
   void _showAssetAuditHistoryModal(ClanAssetDto asset) {
+    final session = ref.read(dualRbacSessionProvider);
+    final canAudit = session.isAdmin || session.isClanHead || session.isBranchHead;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -3362,6 +3343,7 @@ class _ClanAssetInventoryScreenState
                                 ),
                               ),
                               const SizedBox(height: 14),
+                              if (canAudit)
                               ElevatedButton.icon(
                                 onPressed: () {
                                   Navigator.of(ctx).pop();

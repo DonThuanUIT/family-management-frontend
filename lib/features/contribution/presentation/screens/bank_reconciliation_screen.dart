@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
@@ -24,6 +25,16 @@ class _BankReconciliationScreenState
     extends ConsumerState<BankReconciliationScreen> {
   final _currencyFormat = NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
   final _dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+
+  String? _selectedEventId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(eventListProvider.notifier).loadEvents();
+    });
+  }
 
   void _showReconcileDialog(UnreconciledContributionDto item) {
     final codeCtrl = TextEditingController(
@@ -252,7 +263,7 @@ class _BankReconciliationScreenState
                               );
 
                           ref.invalidate(
-                            unreconciledContributionsProvider(widget.eventId),
+                            unreconciledContributionsProvider(item.eventId),
                           );
 
                           if (mounted) {
@@ -308,17 +319,50 @@ class _BankReconciliationScreenState
 
   @override
   Widget build(BuildContext context) {
-    final unreconciledAsync = ref.watch(
-      unreconciledContributionsProvider(widget.eventId),
-    );
-
-    const kPrimaryColor = Color(0xFF8B1E1E);
-    const kBgColor = Color(0xFFFAF9F6);
+    final eventState = ref.watch(eventListProvider);
+    final events = eventState.events.where((event) =>
+        ref.watch(canManageContributionEventProvider(event.eventId))).toList();
+    final requestedId = _selectedEventId ?? widget.eventId;
+    final eventId = events.any((event) => event.eventId == requestedId)
+        ? requestedId
+        : events.firstOrNull?.eventId;
 
     return Scaffold(
-      backgroundColor: kBgColor,
+      backgroundColor: const Color(0xFFFAF9F6),
       appBar: const HeritageNavBar(currentRoute: '/contributions'),
-      body: unreconciledAsync.when(
+      body: eventId == null
+          ? Center(child: eventState.isLoading
+              ? const CircularProgressIndicator()
+              : const Text('Bạn chưa có quyền đối soát VietQR cho sự kiện nào.'))
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey(eventId),
+                    initialValue: eventId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Sự kiện đối soát VietQR'),
+                    items: [
+                      for (final event in events)
+                        DropdownMenuItem(
+                          value: event.eventId,
+                          child: Text(event.eventName, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _selectedEventId = value),
+                  ),
+                ),
+                Expanded(child: _buildPending(context, eventId)),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildPending(BuildContext context, String eventId) {
+    final unreconciledAsync = ref.watch(unreconciledContributionsProvider(eventId));
+    const kPrimaryColor = Color(0xFF8B1E1E);
+    return unreconciledAsync.when(
         loading: () => const Center(
           child: Padding(
             padding: EdgeInsets.all(40),
@@ -344,7 +388,7 @@ class _BankReconciliationScreenState
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.refresh(
-                    unreconciledContributionsProvider(widget.eventId),
+                    unreconciledContributionsProvider(eventId),
                   ),
                   child: const Text('Thử lại'),
                 ),
@@ -385,7 +429,7 @@ class _BankReconciliationScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  'Đối Soát Chuyển Khoản Ngân Hàng',
+                                  'Đối Soát VietQR',
                                   style: TextStyle(
                                     fontFamily: 'Merriweather',
                                     fontSize: 18,
@@ -394,7 +438,7 @@ class _BankReconciliationScreenState
                                   ),
                                 ),
                                 Text(
-                                  'Đối soát khoản chuyển khoản với sao kê và đính kèm ảnh biên lai',
+                                  'Đối chiếu mã lượt, số tiền và mã giao dịch trên sao kê',
                                   style: TextStyle(
                                     fontFamily: 'Plus Jakarta Sans',
                                     fontSize: 12,
@@ -407,7 +451,7 @@ class _BankReconciliationScreenState
                         ),
                         ElevatedButton.icon(
                           onPressed: () => ref.refresh(
-                            unreconciledContributionsProvider(widget.eventId),
+                            unreconciledContributionsProvider(eventId),
                           ),
                           icon: const Icon(Icons.refresh, size: 16),
                           label: const Text('Làm mới'),
@@ -618,7 +662,6 @@ class _BankReconciliationScreenState
             ),
           );
         },
-      ),
     );
   }
 }

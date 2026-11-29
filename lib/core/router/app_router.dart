@@ -400,22 +400,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               final eventId = state.uri.queryParameters['eventId'];
               return BankReconciliationScreen(eventId: eventId);
             },
-            redirect: (context, state) {
-              final auth = ref.read(authStateProvider);
-              final session = ref.read(dualRbacSessionProvider);
-              final canReconcile = session.isClanHead ||
-                  session.isAdmin ||
-                  session.isBranchHead ||
-                  auth.user?.roles.any((r) =>
-                          r == 'ROLE_CLAN_HEAD' ||
-                          r == 'ROLE_ADMIN' ||
-                          r == 'ROLE_TREASURER') ==
-                      true;
-              if (!canReconcile) {
-                return '/contributions';
-              }
-              return null;
-            },
           ),
           // US-53 Task #187: Giao diện 'Đóng góp trực tuyến' cho con cháu ở xa
           GoRoute(
@@ -449,22 +433,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final eventId = state.uri.queryParameters['eventId'];
           return BankReconciliationScreen(eventId: eventId);
-        },
-        redirect: (context, state) {
-          final auth = ref.read(authStateProvider);
-          final session = ref.read(dualRbacSessionProvider);
-          final canReconcile = session.isClanHead ||
-              session.isAdmin ||
-              session.isBranchHead ||
-              auth.user?.roles.any((r) =>
-                      r == 'ROLE_CLAN_HEAD' ||
-                      r == 'ROLE_ADMIN' ||
-                      r == 'ROLE_TREASURER') ==
-                  true;
-          if (!canReconcile) {
-            return '/contributions';
-          }
-          return null;
         },
       ),
 

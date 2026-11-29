@@ -1,9 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/security/rbac_models.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
 import '../../domain/repositories/contribution_repository.dart';
 import 'branch_recursive_contribution_providers.dart';
+
+final canManageContributionEventProvider =
+    Provider.autoDispose.family<bool, String>((ref, eventId) {
+  final session = ref.watch(dualRbacSessionProvider);
+  final events = ref.watch(eventListProvider).events;
+  final summary = events.where((event) => event.eventId == eventId).firstOrNull;
+  if (summary?.isClosed == true) return false;
+  if (summary != null && (session.isAdmin || session.isClanHead)) return true;
+  if (session.memberId.isEmpty) return false;
+  final event = ref.watch(eventDetailsProvider(eventId)).value;
+  if (event == null || event.isClosed) return false;
+  return session.isAdmin ||
+      session.isClanHead ||
+      event.personnel.any((person) =>
+          person.memberId == session.memberId &&
+          !person.isReadOnly &&
+          (person.roleEnum == EventContextualRole.eventTreasurer ||
+              person.roleEnum == EventContextualRole.headOfOrganizer));
+});
 
 /// Trạng thái dữ liệu giao diện Tiếp nhận đóng góp và Quản lý tài sản.
 class ContributionUiState {

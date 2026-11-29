@@ -87,7 +87,6 @@ class _OnlineContributionScreenState
   ];
 
   Timer? _paymentCheckTimer;
-  DateTime? _qrGeneratedAt;
 
   @override
   void initState() {
@@ -112,76 +111,34 @@ class _OnlineContributionScreenState
     _paymentCheckTimer = null;
   }
 
-  void _startAutoPaymentListener() {
+  void _startAutoPaymentListener(String paymentId) {
     _stopAutoPaymentListener();
-    _paymentCheckTimer =
-        Timer.periodic(const Duration(seconds: 4), (timer) async {
-      if (!mounted || _generatedQr == null) {
+    var checking = false;
+    _paymentCheckTimer = Timer.periodic(const Duration(seconds: 4), (timer) async {
+      if (!mounted || _generatedQr?.paymentId != paymentId) {
         timer.cancel();
         return;
       }
+      if (checking) return;
+      checking = true;
       try {
-        final repo = ref.read(contributionRepositoryProvider);
-        final receipts = await repo.getCashContributionsByEvent(
-            eventId: _selectedEventId);
+        final receipt = await ref
+            .read(contributionRepositoryProvider)
+            .getVietQrPaymentReceipt(paymentId);
+        if (receipt == null || !mounted || !timer.isActive ||
+            _generatedQr?.paymentId != paymentId) return;
 
-        ElectronicReceiptDto? matched;
-        for (final r in receipts) {
-          final isSameAmount =
-              (r.amount - _generatedQr!.amount).abs() < 1;
-          final isBankTransfer =
-              r.paymentMethod == PaymentMethod.BankTransfer;
-          final isRecent = _qrGeneratedAt == null ||
-              (r.contributionDate != null &&
-                  r.contributionDate!.isAfter(_qrGeneratedAt!
-                      .subtract(const Duration(seconds: 15))));
-
-          if (isSameAmount && isBankTransfer && isRecent) {
-            matched = r;
-            break;
-          }
-        }
-
-        if (matched != null && mounted) {
-          _stopAutoPaymentListener();
-          setState(() {
-            _generatedQr = null;
-          });
-          ref.invalidate(contributionUiProvider);
-
-          if (context.mounted) {
-            showDialog(
-              context: context,
-              barrierDismissible: true,
-              builder: (_) => ElectronicReceiptDialog(
-                cashReceipt: matched!,
-              ),
-            );
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Row(
-                  children: [
-                    Icon(Icons.check_circle,
-                        color: Colors.white, size: 20),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '🎉 Webhook Ngân Hàng đã tự động ghi nhận chuyển khoản thành công & cấp Phiếu thu!',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-                backgroundColor: Color(0xFF15803D),
-                behavior: SnackBarBehavior.floating,
-                duration: Duration(seconds: 5),
-              ),
-            );
-          }
-        }
+        _stopAutoPaymentListener();
+        setState(() => _generatedQr = null);
+        ref.invalidate(contributionUiProvider);
+        await showDialog(
+          context: context,
+          builder: (_) => ElectronicReceiptDialog(cashReceipt: receipt),
+        );
       } catch (_) {
-        // Bỏ qua lỗi kết nối nền tạm thời
+        // A temporary status request failure can be retried on the next poll.
+      } finally {
+        checking = false;
       }
     });
   }
@@ -358,18 +315,21 @@ class _OnlineContributionScreenState
           eventId: _selectedEventId,
           memberId: memberId.isNotEmpty ? memberId : null,
           amount: totalAmount,
+          allocations: allocationsToCommit,
           note: _noteCtrl.text.trim().isNotEmpty ? _noteCtrl.text.trim() : null,
         ),
       );
 
+      if (qrResponse.paymentId.isEmpty) {
+        throw StateError('Máy chủ chưa trả về mã lượt VietQR.');
+      }
       if (mounted) {
         setState(() {
           _generatedQr = qrResponse;
           _committedAllocations = allocationsToCommit;
           _isGenerating = false;
-          _qrGeneratedAt = DateTime.now();
         });
-        _startAutoPaymentListener();
+        _startAutoPaymentListener(qrResponse.paymentId);
       }
     } catch (e) {
       if (mounted) {
@@ -1471,14 +1431,14 @@ class _OnlineContributionScreenState
                                             height: 1.4),
                                         children: [
                                           TextSpan(
-                                            text: 'Cơ chế tự động thực tế: ',
+                                            text: 'Chờ xác nhận thanh toán. ',
                                             style: TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 color: Color(0xFF006E2A)),
                                           ),
                                           TextSpan(
                                             text:
-                                                'Khi bạn quét mã QR và chuyển khoản thành công qua App ngân hàng, cổng Napas/VietQR sẽ tự động bắn Webhook ngầm đến máy chủ để khớp lệnh và cấp phiếu thu ngay tức thì mà không cần bấm xác nhận.',
+                                                'Giữ nguyên nội dung chuyển khoản. Phiếu thu xuất hiện khi giao dịch của lượt VietQR này được hệ thống hoặc thủ quỹ xác nhận.',
                                           ),
                                         ],
                                       ),

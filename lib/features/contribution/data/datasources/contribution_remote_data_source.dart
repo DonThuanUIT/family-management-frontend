@@ -82,6 +82,8 @@ abstract class ContributionRemoteDataSource {
 
   Future<VietQrResponseDto> generateVietQr(GenerateVietQrRequestDto request);
 
+  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId);
+
   Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId);
 
   Future<ClanBankingInfoDto> getClanBankingInfo();
@@ -308,7 +310,7 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
       queryParams['eventId'] = eventId;
     }
     final response = await _dio.get(
-      'contributions/cash/unreconciled',
+      'contributions/vietqr/pending',
       queryParameters: queryParams,
     );
     final rawList = response.data['data'] as List<dynamic>? ?? [];
@@ -320,7 +322,7 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   @override
   Future<void> reconcileContribution(String contributionId, ReconcileContributionRequestDto request) async {
     await _dio.put(
-      'contributions/cash/$contributionId/reconcile',
+      'contributions/vietqr/payments/$contributionId/confirm',
       data: request.toJson(),
     );
   }
@@ -350,6 +352,15 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
     );
     final data = response.data['data'] as Map<String, dynamic>;
     return VietQrResponseDto.fromJson(data);
+  }
+
+  @override
+  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId) async {
+    final response = await _dio.get('contributions/vietqr/payments/$paymentId');
+    final data = response.data['data'];
+    return data == null
+        ? null
+        : ElectronicReceiptDto.fromJson(data as Map<String, dynamic>);
   }
 
   @override
