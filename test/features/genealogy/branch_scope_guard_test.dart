@@ -387,6 +387,10 @@ void main() {
 
         expect(find.byType(HomeScreen), findsOneWidget);
 
+        expect(find.byType(BranchDetailSidebar), findsNothing);
+        await tester.tap(find.byTooltip('Mở bảng chi tiết'));
+        await tester.pumpAndSettle();
+
         expect(find.byIcon(Icons.lock_outline), findsWidgets);
         expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
       },

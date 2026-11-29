@@ -236,6 +236,26 @@ void main() {
       // 5. Kiểm tra thành viên thực tế của Chi 2: Nguyễn Thị Mai Anh (Đời 3) xuất hiện
       expect(find.text('Nguyễn Thị Mai Anh'), findsOneWidget);
       expect(find.text('Đời 3'), findsWidgets);
+
+      final canvas = find.byType(InteractiveViewer);
+      final root = find.byKey(const ValueKey('genealogy-root-card'));
+      expect(tester.getCenter(root).dx, closeTo(tester.getCenter(canvas).dx, 1));
+
+      final controller = tester.widget<InteractiveViewer>(canvas)
+          .transformationController!;
+      await tester.tap(find.byTooltip('Phóng to (+)'));
+      await tester.pump();
+      expect(controller.value.getMaxScaleOnAxis(), closeTo(1.25, 0.01));
+      await tester.tap(find.byTooltip('Căn giữa cây phả hệ'));
+      await tester.pump();
+      expect(controller.value.getMaxScaleOnAxis(), closeTo(1, 0.01));
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(root).dx, closeTo(tester.getCenter(canvas).dx, 1));
+      expect(tester.getTopLeft(root).dx, greaterThan(0));
+      expect(tester.getTopRight(root).dx, lessThan(390));
+      expect(tester.takeException(), isNull);
     },
   );
 
