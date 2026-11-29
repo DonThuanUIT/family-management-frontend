@@ -142,7 +142,7 @@ class ElectronicReceiptDto {
       eventName: json['eventName'] as String?,
       payerMemberId: (json['payerMemberId'] ?? '') as String,
       payerMemberName: json['payerMemberName'] as String?,
-      receiverAccountId: (json['receiverAccountId'] ?? 'ACC-TREASURER-01') as String,
+      receiverAccountId: (json['receiverAccountId'] ?? '') as String,
       amount: ((json['amount'] ?? 0) as num).toDouble(),
       amountInWords: json['amountInWords'] as String?,
       paymentMethod: PaymentMethod.fromString(json['paymentMethod']?.toString()),
@@ -226,7 +226,7 @@ class InKindElectronicReceiptDto {
       eventName: json['eventName'] as String?,
       payerMemberId: (json['payerMemberId'] ?? '') as String,
       payerMemberName: json['payerMemberName'] as String?,
-      receiverAccountId: (json['receiverAccountId'] ?? 'ACC-TREASURER-01') as String,
+      receiverAccountId: (json['receiverAccountId'] ?? '') as String,
       itemName: (json['itemName'] ?? '') as String,
       quantity: ((json['quantity'] ?? 1) as num).toDouble(),
       unit: (json['unit'] ?? 'món') as String,
@@ -613,12 +613,14 @@ class GenerateVietQrRequestDto {
   final String? memberId;
   final double amount;
   final String? note;
+  final List<MemberAllocationDto> allocations;
 
   const GenerateVietQrRequestDto({
     required this.eventId,
     this.memberId,
     required this.amount,
     this.note,
+    this.allocations = const [],
   });
 
   Map<String, dynamic> toJson() {
@@ -629,6 +631,7 @@ class GenerateVietQrRequestDto {
       else
         'memberId': null,
       'amount': amount,
+      'allocations': allocations.map((allocation) => allocation.toJson()).toList(),
       if (note != null && note!.trim().isNotEmpty)
         'note': note!.trim()
       else
@@ -639,6 +642,7 @@ class GenerateVietQrRequestDto {
 
 /// DTO Chi tiết mã VietQR sinh ra (US-53, Task #187)
 class VietQrResponseDto {
+  final String paymentId;
   final String qrCodeUrl;
   final String qrPayload;
   final String bankBin;
@@ -653,6 +657,7 @@ class VietQrResponseDto {
   final String? memberName;
 
   const VietQrResponseDto({
+    this.paymentId = '',
     required this.qrCodeUrl,
     required this.qrPayload,
     required this.bankBin,
@@ -669,6 +674,7 @@ class VietQrResponseDto {
 
   factory VietQrResponseDto.fromJson(Map<String, dynamic> json) {
     return VietQrResponseDto(
+      paymentId: (json['paymentId'] ?? '') as String,
       qrCodeUrl: (json['qrCodeUrl'] ?? '') as String,
       qrPayload: (json['qrPayload'] ?? '') as String,
       bankBin: (json['bankBin'] ?? '') as String,

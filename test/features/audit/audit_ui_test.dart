@@ -250,7 +250,7 @@ void main() {
       expect(fieldWidget.controller?.text, isEmpty);
     });
 
-    testWidgets('Tapping on interactive demo pill opens DiffViewerDialog', (tester) async {
+    testWidgets('Opening a listed audit entry shows DiffViewerDialog', (tester) async {
       tester.view.physicalSize = const Size(1280, 960);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -269,10 +269,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Tap on Demo 1 Pill
-      final demo1Pill = find.text('1. Phân quyền Trưởng chi');
-      expect(demo1Pill, findsOneWidget);
-      await tester.tap(demo1Pill);
+      final auditDiffButton = find.widgetWithText(OutlinedButton, 'Xem Diff').first;
+      await tester.ensureVisible(auditDiffButton);
+      await tester.tap(auditDiffButton);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 

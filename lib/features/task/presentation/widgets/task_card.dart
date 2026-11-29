@@ -19,6 +19,8 @@ class TaskCard extends StatelessWidget {
   final bool canManage;
   final bool isClosed;
   final VoidCallback onReassign;
+  final VoidCallback? onComplete;
+  final bool isCompleting;
 
   const TaskCard({
     super.key,
@@ -26,6 +28,8 @@ class TaskCard extends StatelessWidget {
     required this.canManage,
     required this.isClosed,
     required this.onReassign,
+    this.onComplete,
+    this.isCompleting = false,
   });
 
   @override
@@ -43,6 +47,8 @@ class TaskCard extends StatelessWidget {
         canManage: canManage,
         isClosed: isClosed,
         onReassign: onReassign,
+        onComplete: onComplete,
+        isCompleting: isCompleting,
         advanceState: const TaskAdvanceVouchersState(),
         canCreateAdvance: false,
         canDisburseAdvance: false,
@@ -67,6 +73,8 @@ class TaskCard extends StatelessWidget {
           canManage: canManage,
           isClosed: isClosed,
           onReassign: onReassign,
+          onComplete: onComplete,
+          isCompleting: isCompleting,
           advanceState: advanceState,
           canCreateAdvance: canCreateAdvance,
           canDisburseAdvance: canDisburseAdvance,
@@ -87,6 +95,8 @@ class _TaskCardView extends StatelessWidget {
   final bool canManage;
   final bool isClosed;
   final VoidCallback onReassign;
+  final VoidCallback? onComplete;
+  final bool isCompleting;
   final TaskAdvanceVouchersState advanceState;
   final bool canCreateAdvance;
   final bool canDisburseAdvance;
@@ -97,6 +107,8 @@ class _TaskCardView extends StatelessWidget {
     required this.canManage,
     required this.isClosed,
     required this.onReassign,
+    required this.onComplete,
+    required this.isCompleting,
     required this.advanceState,
     required this.canCreateAdvance,
     required this.canDisburseAdvance,
@@ -678,7 +690,9 @@ class _TaskCardView extends StatelessWidget {
 
                               if (canManage)
                                 OutlinedButton.icon(
-                                  onPressed: isClosed ? null : onReassign,
+                                  onPressed: isClosed || isCompleting
+                                      ? null
+                                      : onReassign,
                                   icon: Icon(
                                     task.hasAssignee
                                         ? Icons.sync_alt
@@ -699,6 +713,28 @@ class _TaskCardView extends StatelessWidget {
                                           : AppTheme.primaryCrimson
                                               .withAlpha(120),
                                     ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 5),
+                                    minimumSize: const Size(0, 32),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ),
+                              if (canManage &&
+                                  !isClosed &&
+                                  onComplete != null &&
+                                  (status == TaskStatusEnum.inProgress ||
+                                      status == TaskStatusEnum.overdue))
+                                OutlinedButton.icon(
+                                  onPressed: isCompleting ? null : onComplete,
+                                  icon: const Icon(Icons.check, size: 13),
+                                  label: const Text(
+                                    'Đánh dấu hoàn thành',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFF047857),
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 5),
                                     minimumSize: const Size(0, 32),

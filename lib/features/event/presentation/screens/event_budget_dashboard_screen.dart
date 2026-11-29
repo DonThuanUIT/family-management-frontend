@@ -70,6 +70,20 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'Đối Soát Quyết Toán (US-12)',
+            icon: const Icon(Icons.fact_check_outlined, size: 20, color: primaryColor),
+            onPressed: () {
+              context.push('/events/$eventId/settlements');
+            },
+          ),
+          IconButton(
+            tooltip: 'Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)',
+            icon: const Icon(Icons.lock_clock_outlined, size: 20, color: Color(0xFF047857)),
+            onPressed: () {
+              context.push('/events/$eventId/lock');
+            },
+          ),
+          IconButton(
             tooltip: 'Làm mới số liệu',
             icon: const Icon(Icons.refresh, size: 20, color: subtextColor),
             onPressed: () => ref.invalidate(eventBudgetSummaryProvider(eventId)),
@@ -190,6 +204,53 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             ),
           );
 
+          final settlementsButton = OutlinedButton.icon(
+            onPressed: () {
+              context.push('/events/$eventId/settlements?eventName=${Uri.encodeComponent(budget.eventName)}');
+            },
+            icon: const Icon(Icons.fact_check_outlined, size: 16, color: primaryColor),
+            label: const Text(
+              'Đối Soát Quyết Toán',
+              style: TextStyle(
+                fontFamily: 'Be Vietnam Pro',
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: primaryColor),
+              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+
+          final lockEventButton = ElevatedButton.icon(
+            onPressed: () {
+              context.push('/events/$eventId/lock');
+            },
+            icon: const Icon(Icons.lock_clock_outlined, size: 16),
+            label: const Text(
+              'Thẩm Định Khóa Sổ',
+              style: TextStyle(
+                fontFamily: 'Be Vietnam Pro',
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF047857),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              elevation: 0,
+            ),
+          );
+
           if (isDesktop) {
             return SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -238,10 +299,13 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 12),
-                                  Row(
+                                  Wrap(
+                                    spacing: 10,
+                                    runSpacing: 10,
                                     children: [
-                                      Expanded(child: manageTasksButton),
-                                      const SizedBox(width: 10),
+                                      manageTasksButton,
+                                      settlementsButton,
+                                      lockEventButton,
                                       exportButton,
                                     ],
                                   ),
@@ -313,12 +377,19 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(child: manageTasksButton),
-                        const SizedBox(width: 10),
-                        exportButton,
-                      ],
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          manageTasksButton,
+                          const SizedBox(width: 8),
+                          settlementsButton,
+                          const SizedBox(width: 8),
+                          lockEventButton,
+                          const SizedBox(width: 8),
+                          exportButton,
+                        ],
+                      ),
                     ),
                   ),
                 ],

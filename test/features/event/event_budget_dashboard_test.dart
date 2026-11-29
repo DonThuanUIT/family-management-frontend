@@ -235,7 +235,7 @@ void main() {
       expect(find.text('Tạm ứng đã cấp:'), findsOneWidget);
       expect(find.text('Thực chi đã lập:'), findsOneWidget);
       expect(find.text('Bội chi định mức:'), findsOneWidget);
-      expect(find.text('Xem chi tiết công việc (US-07)'), findsOneWidget);
+      expect(find.text('Xem chi tiết công việc'), findsOneWidget);
     });
   });
 
@@ -265,7 +265,7 @@ void main() {
       expect(find.byType(TaskBudgetBreakdownSection), findsOneWidget);
 
       // Verify Sticky footer buttons
-      expect(find.text('Quản Lý Phiếu Chi (US-07)'), findsOneWidget);
+      expect(find.text('Quản Lý Phiếu Chi'), findsOneWidget);
       expect(find.text('Xuất Báo Cáo'), findsOneWidget);
     });
   });

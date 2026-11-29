@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
+import '../../data/datasources/biometric_session_storage.dart';
+import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
+import '../../data/models/profile_models.dart';
 
 enum AuthStatus {
   initial,
@@ -12,67 +15,6 @@ enum AuthStatus {
   unauthenticated,
   error,
 }
-
-/// Dữ liệu tài khoản mẫu đồng bộ với seed V6__seed_demo_accounts_and_test_data.sql
-class DemoAccount {
-  final String identifier;
-  final String password;
-  final String roleName;
-  final String roleDescription;
-  final String fullName;
-  final String accountId;
-  final String memberId;
-  final String clanId;
-  final List<String> roles;
-
-  const DemoAccount({
-    required this.identifier,
-    required this.password,
-    required this.roleName,
-    required this.roleDescription,
-    required this.fullName,
-    required this.accountId,
-    required this.memberId,
-    required this.clanId,
-    required this.roles,
-  });
-}
-
-const List<DemoAccount> kDemoAccounts = [
-  DemoAccount(
-    identifier: '0901234567',
-    password: '123456',
-    roleName: 'Trưởng Tộc',
-    roleDescription: 'Toàn quyền quản trị dòng họ, phê duyệt phiếu thu & bảo vật',
-    fullName: 'Nguyễn Trọng Hoàng',
-    accountId: 'ACC_TRUONG_TOC',
-    memberId: 'MEM_TRUONG_TOC',
-    clanId: 'CLAN_DEFAULT',
-    roles: ['ROLE_CLAN_HEAD', 'ROLE_MEMBER'],
-  ),
-  DemoAccount(
-    identifier: '0902345678',
-    password: '123456',
-    roleName: 'Trưởng Chi 2',
-    roleDescription: 'Đại diện phân chi họ, quản lý tiếp nhận đóng góp',
-    fullName: 'Nguyễn Văn An',
-    accountId: 'ACC_TRUONG_CHI',
-    memberId: 'MEM_TRUONG_CHI',
-    clanId: 'CLAN_DEFAULT',
-    roles: ['ROLE_BRANCH_HEAD', 'ROLE_MEMBER'],
-  ),
-  DemoAccount(
-    identifier: '0903888999',
-    password: '123456',
-    roleName: 'Thành Viên',
-    roleDescription: 'Con cháu dòng tộc, tra cứu sổ vàng và biên lai điện tử',
-    fullName: 'Nguyễn Thị Mai Anh',
-    accountId: 'ACC_MAI_ANH',
-    memberId: 'MEM_MAI_ANH',
-    clanId: 'CLAN_DEFAULT',
-    roles: ['ROLE_MEMBER'],
-  ),
-];
 
 class AuthState {
   final AuthStatus status;
@@ -111,15 +53,33 @@ class AuthNotifier extends Notifier<AuthState> {
     final storage = ref.read(secureTokenStorageProvider);
     final token = await storage.getAccessToken();
     if (token != null && token.isNotEmpty) {
-      state = state.copyWith(status: AuthStatus.authenticated);
-      return true;
-    } else {
-      state = state.copyWith(status: AuthStatus.unauthenticated);
-      return false;
+      try {
+        final profile = await ref.read(profileRemoteDataSourceProvider).getMyProfile();
+        final user = AuthTokenResponseDto(
+          accessToken: token,
+          refreshToken: '',
+          tokenType: 'Bearer',
+          expiresIn: 0,
+          accountId: profile.accountId,
+          phoneNumber: profile.phoneNumber,
+          email: profile.email,
+          fullName: profile.fullName ?? '',
+          clanId: profile.clanId,
+          memberId: profile.memberId,
+          roles: profile.roles,
+        );
+        _setLoggedInUser(user, profile);
+        return true;
+      } catch (_) {
+        // Keep the token so a temporary connection failure can be retried.
+      }
     }
+    ref.invalidate(dualRbacSessionProvider);
+    state = const AuthState(status: AuthStatus.unauthenticated);
+    return false;
   }
 
-  Future<void> login(String loginIdentifier, String password) async {
+  Future<void> login(String loginIdentifier, String password, {bool enableBiometrics = false}) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
     try {
       final dataSource = ref.read(authRemoteDataSourceProvider);
@@ -128,40 +88,17 @@ class AuthNotifier extends Notifier<AuthState> {
         password: password,
       ));
 
-      final storage = ref.read(secureTokenStorageProvider);
-      await storage.saveAccessToken(response.accessToken);
-      if (response.clanId != null) {
-        await storage.saveActiveClanId(response.clanId!);
+      final biometrics = ref.read(biometricSessionStorageProvider);
+      await biometrics.forget();
+      final shouldEnable = enableBiometrics && biometrics.isSupported;
+      if (shouldEnable) {
+        try {
+          await biometrics.enable(response.refreshToken);
+        } catch (_) {
+          // Keep the password session usable if enrollment is cancelled or unsupported.
+        }
       }
-
-      // Synchronize Dual-RBAC session
-      final roles = response.roles.map(SystemRole.fromCode).toSet();
-      final resolvedRoles = roles.isNotEmpty ? roles : {SystemRole.roleMember};
-      final String branchName;
-      final String? managedBranchId;
-      if (resolvedRoles.contains(SystemRole.roleClanHead)) {
-        branchName = 'Chi Gốc (Đại Tôn)';
-        managedBranchId = 'BR_ROOT';
-      } else if (resolvedRoles.contains(SystemRole.roleBranchHead)) {
-        branchName = 'Chi 2 - Nhánh Giáp';
-        managedBranchId = 'BR_CHI_2';
-      } else {
-        branchName = 'Chi 2 - Nhánh Giáp';
-        managedBranchId = '';
-      }
-      ref.read(dualRbacSessionProvider.notifier).state = DualRbacSession(
-        accountId: response.accountId,
-        memberId: response.memberId ?? '',
-        fullName: response.fullName,
-        branchName: branchName,
-        managedBranchId: managedBranchId,
-        globalRoles: resolvedRoles,
-      );
-
-      state = state.copyWith(
-        status: AuthStatus.authenticated,
-        user: response,
-      );
+      await _startSession(response, persistAccess: !shouldEnable);
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
@@ -169,6 +106,55 @@ class AuthNotifier extends Notifier<AuthState> {
       );
       rethrow;
     }
+  }
+
+  Future<void> loginWithBiometrics() async {
+    state = const AuthState(status: AuthStatus.loading);
+    try {
+      final token = await ref.read(biometricSessionStorageProvider).unlock();
+      if (token == null || token.isEmpty) {
+        throw Exception('Hãy đăng nhập bằng mật khẩu để bật lại sinh trắc học.');
+      }
+      final response = await ref.read(authRemoteDataSourceProvider).refreshSession(token);
+      await _startSession(response, persistAccess: false);
+    } catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: 'Không thể đăng nhập bằng sinh trắc học. Hãy thử lại hoặc dùng mật khẩu.',
+      );
+      rethrow;
+    }
+  }
+
+  Future<void> _startSession(AuthTokenResponseDto response, {required bool persistAccess}) async {
+    final storage = ref.read(secureTokenStorageProvider);
+    await storage.clearAll();
+    if (persistAccess) {
+      await storage.saveAccessToken(response.accessToken);
+    } else {
+      storage.saveMemoryAccessToken(response.accessToken);
+    }
+    if (response.clanId != null) await storage.saveActiveClanId(response.clanId!);
+
+    UserProfileDto? profile;
+    try {
+      profile = await ref.read(profileRemoteDataSourceProvider).getMyProfile();
+    } catch (_) {
+      // The authenticated response still supplies the identity and roles.
+    }
+    _setLoggedInUser(response, profile);
+  }
+
+  void _setLoggedInUser(AuthTokenResponseDto user, UserProfileDto? profile) {
+    ref.read(dualRbacSessionProvider.notifier).state = DualRbacSession(
+      accountId: user.accountId,
+      memberId: user.memberId ?? '',
+      fullName: user.fullName,
+      branchName: profile?.branchName ?? '',
+      managedBranchId: profile?.branchId,
+      globalRoles: user.roles.map(SystemRole.fromCode).toSet(),
+    );
+    state = AuthState(status: AuthStatus.authenticated, user: user);
   }
 
   Future<void> registerCreator(RegisterCreatorRequestDto request) async {
@@ -190,7 +176,9 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> logout() async {
     final storage = ref.read(secureTokenStorageProvider);
+    await ref.read(biometricSessionStorageProvider).forget();
     await storage.clearAll();
+    ref.invalidate(dualRbacSessionProvider);
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 }

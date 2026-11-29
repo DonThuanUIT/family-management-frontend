@@ -1,4 +1,4 @@
-import 'package:familyfund_app/features/event/data/datasources/event_remote_datasource.dart';
+import '../../support/event_fixtures.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
 import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
@@ -95,7 +95,7 @@ class FakeRoleRepository implements RoleRepository {
 class FakeEventRepository implements EventRepository {
   @override
   Future<List<EventModel>> getEvents() async {
-    return EventRemoteDataSource.mockEvents;
+    return testEvents;
   }
 
   @override

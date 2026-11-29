@@ -1,10 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../../../event/data/models/event_models.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 
 /// Kết quả lựa chọn đối tượng nhận việc từ Assignee Picker.
 class AssigneeSelection {
@@ -62,11 +63,13 @@ class _FlattenedBranch {
 class AssigneePickerDialog extends ConsumerStatefulWidget {
   final EventModel? event;
   final AssigneeSelection? initialSelection;
+  final bool allowUnassigned;
 
   const AssigneePickerDialog({
     super.key,
     this.event,
     this.initialSelection,
+    this.allowUnassigned = true,
   });
 
   /// Hiển thị dạng Dialog thích ứng trên Web hoặc Bottom Sheet trên Mobile.
@@ -74,6 +77,7 @@ class AssigneePickerDialog extends ConsumerStatefulWidget {
     BuildContext context, {
     EventModel? event,
     AssigneeSelection? initialSelection,
+    bool allowUnassigned = true,
   }) {
     final isDesktop = MediaQuery.of(context).size.width >= 768;
     if (isDesktop) {
@@ -82,6 +86,7 @@ class AssigneePickerDialog extends ConsumerStatefulWidget {
         builder: (_) => AssigneePickerDialog(
           event: event,
           initialSelection: initialSelection,
+          allowUnassigned: allowUnassigned,
         ),
       );
     } else {
@@ -94,6 +99,7 @@ class AssigneePickerDialog extends ConsumerStatefulWidget {
           child: AssigneePickerDialog(
             event: event,
             initialSelection: initialSelection,
+            allowUnassigned: allowUnassigned,
           ),
         ),
       );
@@ -140,6 +146,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
     try {
       final dio = ref.read(dioClientProvider);
       final response = await dio.get('/branches/tree');
+      if (!mounted) return;
       final data = response.data;
       if (data is Map<String, dynamic> && data['data'] != null) {
         final treeRoot = OnboardingBranchTreeNodeDto.fromJson(
@@ -152,13 +159,12 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           _isLoadingBranches = false;
         });
       } else {
-        setState(() {
-          _isLoadingBranches = false;
-        });
+        throw const FormatException('Dữ liệu cây chi nhánh không hợp lệ');
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _branchError = 'Không thể tải cây chi nhánh: $e';
+        _branchError = 'Không thể tải cây chi nhánh.';
         _isLoadingBranches = false;
       });
     }
@@ -279,10 +285,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              children: [
-                _buildMemberTab(),
-                _buildBranchTab(),
-              ],
+              children: [_buildMemberTab(), _buildBranchTab()],
             ),
           ),
 
@@ -292,34 +295,37 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
             decoration: BoxDecoration(
               color: const Color(0xFFF9F8F6),
               border: Border(top: BorderSide(color: Colors.grey.shade200)),
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(24),
+              ),
             ),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 8,
               children: [
-                TextButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      _currentSelection = const AssigneeSelection();
-                    });
-                    Navigator.pop(context, const AssigneeSelection());
-                  },
-                  icon: const Icon(Icons.clear, size: 16),
-                  label: const Text('Bỏ chọn (Chưa giao)'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.grey.shade700,
+                if (widget.allowUnassigned)
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context, const AssigneeSelection());
+                    },
+                    icon: const Icon(Icons.clear, size: 16),
+                    label: const Text('Bỏ chọn (Chưa giao)'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.grey.shade700,
+                    ),
                   ),
-                ),
-                const Spacer(),
                 ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context, _currentSelection);
-                  },
+                  onPressed: _currentSelection?.isAssigned == true
+                      ? () => Navigator.pop(context, _currentSelection)
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 10),
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -352,7 +358,13 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
 
   /// Tab 1: Danh sách cá nhân
   Widget _buildMemberTab() {
-    final personnelList = widget.event?.personnel ?? [];
+    final members = ref.watch(clanMembersProvider);
+    final rolesByMember = <String, Set<String>>{};
+    for (final person in widget.event?.personnel ?? <EventPersonnelModel>[]) {
+      rolesByMember
+          .putIfAbsent(person.memberId, () => {})
+          .add(person.roleDisplayName);
+    }
 
     return Column(
       children: [
@@ -381,72 +393,50 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           ),
         ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            children: [
-              if (personnelList.isNotEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text(
-                    'Nhân sự Ban Tổ Chức sự kiện',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryCrimson,
-                    ),
+          child: members.when(
+            skipLoadingOnRefresh: false,
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Không thể tải danh sách thành viên.'),
+                  TextButton(
+                    onPressed: () => ref.invalidate(clanMembersProvider),
+                    child: const Text('Thử lại'),
                   ),
-                ),
-                ...personnelList.map((p) {
-                  final name = p.memberName ?? p.memberId;
-                  final isSelected = _currentSelection?.memberId == p.memberId;
-                  return _memberTile(
-                    memberId: p.memberId,
-                    fullName: name,
-                    subtitle: 'Vai trò BTC: ${p.roleDisplayName}',
-                    isSelected: isSelected,
-                  );
-                }),
-                const SizedBox(height: 12),
-              ],
-
-              // Danh sách đại diện các chi nhánh
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
-                child: Text(
-                  'Đại diện các chi nhánh gia phả',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
-                  ),
-                ),
+                ],
               ),
-              if (_flattenedBranches.isEmpty && _isLoadingBranches)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else
-                ..._flattenedBranches
-                    .where((b) =>
-                        b.representativeName != null &&
-                        b.representativeName!.isNotEmpty)
-                    .map((b) {
-                  final isSelected =
-                      _currentSelection?.memberName == b.representativeName;
+            ),
+            data: (items) {
+              final query = _searchController.text.trim().toLowerCase();
+              final matches = items
+                  .where(
+                    (member) =>
+                        member.memberId.isNotEmpty &&
+                        member.fullName.toLowerCase().contains(query),
+                  )
+                  .toList();
+              if (matches.isEmpty) {
+                return const Center(child: Text('Không tìm thấy thành viên.'));
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final member = matches[index];
+                  final roles = rolesByMember[member.memberId];
                   return _memberTile(
-                    memberId: 'REP_${b.branchId}',
-                    fullName: b.representativeName!,
-                    subtitle:
-                        'Đại diện ${b.branchName} (Đời ${b.generationLevel ?? '?'})',
-                    branchId: b.branchId,
-                    branchName: b.branchName,
-                    isSelected: isSelected,
+                    memberId: member.memberId,
+                    fullName: member.fullName,
+                    subtitle: roles == null
+                        ? member.roleInBranch
+                        : roles.join(', '),
+                    isSelected: _currentSelection?.memberId == member.memberId,
                   );
-                }),
-            ],
+                },
+              );
+            },
           ),
         ),
       ],
@@ -457,17 +447,8 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
     required String memberId,
     required String fullName,
     required String subtitle,
-    String? branchId,
-    String? branchName,
     required bool isSelected,
   }) {
-    final query = _searchController.text.trim().toLowerCase();
-    if (query.isNotEmpty &&
-        !fullName.toLowerCase().contains(query) &&
-        !subtitle.toLowerCase().contains(query)) {
-      return const SizedBox.shrink();
-    }
-
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
@@ -479,46 +460,57 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           color: isSelected ? AppTheme.primaryCrimson : Colors.grey.shade200,
         ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        leading: CircleAvatar(
-          backgroundColor: isSelected
-              ? AppTheme.primaryCrimson
-              : const Color(0xFFB8860B).withAlpha(40),
-          foregroundColor:
-              isSelected ? Colors.white : const Color(0xFF8B1E1E),
-          child: Text(
-            fullName.isNotEmpty ? fullName.characters.first : '?',
-            style: const TextStyle(fontWeight: FontWeight.bold),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 2,
           ),
-        ),
-        title: Text(
-          fullName,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-            color: const Color(0xFF1F1610),
+          leading: CircleAvatar(
+            backgroundColor: isSelected
+                ? AppTheme.primaryCrimson
+                : const Color(0xFFB8860B).withAlpha(40),
+            foregroundColor: isSelected
+                ? Colors.white
+                : const Color(0xFF8B1E1E),
+            child: Text(
+              fullName.isNotEmpty ? fullName.characters.first : '?',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
+          title: Text(
+            fullName,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+              color: const Color(0xFF1F1610),
+            ),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+          ),
+          trailing: isSelected
+              ? const Icon(
+                  Icons.check_circle,
+                  color: AppTheme.primaryCrimson,
+                  size: 20,
+                )
+              : const Icon(
+                  Icons.radio_button_unchecked,
+                  color: Colors.grey,
+                  size: 20,
+                ),
+          onTap: () {
+            setState(() {
+              _currentSelection = AssigneeSelection(
+                memberId: memberId,
+                memberName: fullName,
+              );
+            });
+          },
         ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-        ),
-        trailing: isSelected
-            ? const Icon(Icons.check_circle,
-                color: AppTheme.primaryCrimson, size: 20)
-            : const Icon(Icons.radio_button_unchecked,
-                color: Colors.grey, size: 20),
-        onTap: () {
-          setState(() {
-            _currentSelection = AssigneeSelection(
-              memberId: memberId,
-              memberName: fullName,
-              branchId: branchId,
-              branchName: branchName,
-            );
-          });
-        },
       ),
     );
   }
@@ -568,15 +560,13 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
       itemCount: _flattenedBranches.length,
       itemBuilder: (context, index) {
         final b = _flattenedBranches[index];
-        final isSelected = _currentSelection?.branchId == b.branchId &&
+        final isSelected =
+            _currentSelection?.branchId == b.branchId &&
             (_currentSelection?.memberId == null ||
                 _currentSelection!.memberId!.isEmpty);
 
         return Padding(
-          padding: EdgeInsets.only(
-            left: b.depth * 16.0,
-            bottom: 6,
-          ),
+          padding: EdgeInsets.only(left: b.depth * 16.0, bottom: 6),
           child: Container(
             decoration: BoxDecoration(
               color: isSelected
@@ -589,43 +579,54 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                     : Colors.grey.shade200,
               ),
             ),
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              leading: Icon(
-                b.depth == 0
-                    ? Icons.holiday_village_outlined
-                    : Icons.subdirectory_arrow_right,
-                color: isSelected
-                    ? AppTheme.immutableLedgerTeal
-                    : const Color(0xFF8B1E1E),
-                size: 20,
-              ),
-              title: Text(
-                b.branchName,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: const Color(0xFF1F1610),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 2,
                 ),
+                leading: Icon(
+                  b.depth == 0
+                      ? Icons.holiday_village_outlined
+                      : Icons.subdirectory_arrow_right,
+                  color: isSelected
+                      ? AppTheme.immutableLedgerTeal
+                      : const Color(0xFF8B1E1E),
+                  size: 20,
+                ),
+                title: Text(
+                  b.branchName,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    color: const Color(0xFF1F1610),
+                  ),
+                ),
+                subtitle: Text(
+                  'Đời thứ ${b.generationLevel ?? 1} • Đại diện: ${b.representativeName ?? "Chưa có"} • ${b.memberCount} thành viên',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                ),
+                trailing: isSelected
+                    ? const Icon(
+                        Icons.check_circle,
+                        color: AppTheme.immutableLedgerTeal,
+                        size: 20,
+                      )
+                    : const Icon(
+                        Icons.radio_button_unchecked,
+                        color: Colors.grey,
+                        size: 20,
+                      ),
+                onTap: () {
+                  setState(() {
+                    _currentSelection = AssigneeSelection(
+                      branchId: b.branchId,
+                      branchName: b.branchName,
+                    );
+                  });
+                },
               ),
-              subtitle: Text(
-                'Đời thứ ${b.generationLevel ?? 1} • Đại diện: ${b.representativeName ?? "Chưa có"} • ${b.memberCount} thành viên',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-              ),
-              trailing: isSelected
-                  ? const Icon(Icons.check_circle,
-                      color: AppTheme.immutableLedgerTeal, size: 20)
-                  : const Icon(Icons.radio_button_unchecked,
-                      color: Colors.grey, size: 20),
-              onTap: () {
-                setState(() {
-                  _currentSelection = AssigneeSelection(
-                    branchId: b.branchId,
-                    branchName: b.branchName,
-                  );
-                });
-              },
             ),
           ),
         );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../invitation/presentation/widgets/position_link_quick_claim_card.dart';
+import '../../data/datasources/biometric_session_storage.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/auth_editorial_panel.dart';
 
@@ -26,6 +27,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   late final TextEditingController _passwordController;
   bool _obscurePassword = true;
   bool _rememberMe = true;
+  bool _enableBiometrics = false;
   late int _selectedTab;
 
   @override
@@ -55,19 +57,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authStateProvider.notifier).login(
             _identifierController.text.trim(),
             _passwordController.text.trim(),
+            enableBiometrics: _enableBiometrics,
           );
+      if (!mounted) return;
+      final biometricsEnabled = !_enableBiometrics ||
+          await ref.read(biometricSessionStorageProvider).isEnabled();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đăng nhập thành công vào dòng họ!'),
-            backgroundColor: Color(0xFF0F766E),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(biometricsEnabled
+                ? 'Đăng nhập thành công vào dòng họ!'
+                : 'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.'),
+            backgroundColor: const Color(0xFF0F766E),
+            duration: const Duration(seconds: 2),
           ),
         );
         context.go('/home');
       }
     } catch (_) {
       // Error is stored in authStateProvider and displayed on UI
+    }
+  }
+
+  Future<void> _submitBiometrics() async {
+    try {
+      await ref.read(authStateProvider.notifier).loginWithBiometrics();
+      if (mounted) context.go('/home');
+    } catch (_) {
+      // Auth state shows the error and password login remains available.
     }
   }
 
@@ -537,34 +554,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Biometrics Mockup Option
-          OutlinedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                      'Tính năng Sinh trắc học (Vân tay/Face ID) sẵn sàng khi thiết bị hỗ trợ.'),
-                ),
-              );
-            },
-            icon: const Icon(Icons.fingerprint,
-                color: Color(0xFF7A1518), size: 18),
-            label: const Text(
-              'Đăng nhập nhanh bằng Sinh trắc học',
-              style: TextStyle(
-                color: Color(0xFF7A1518),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+          if (ref.watch(biometricSessionStorageProvider).isSupported)
+            if (ref.watch(biometricSignInEnabledProvider).value == true)
+              OutlinedButton.icon(
+                onPressed: authState.isLoading ? null : _submitBiometrics,
+                icon: const Icon(Icons.fingerprint, size: 18),
+                label: const Text('Đăng nhập bằng sinh trắc học'),
+              )
+            else
+              Row(
+                children: [
+                  Checkbox(
+                    value: _enableBiometrics,
+                    onChanged: authState.isLoading
+                        ? null
+                        : (value) => setState(() => _enableBiometrics = value ?? false),
+                    semanticLabel: 'Bật sinh trắc học trên thiết bị này',
+                  ),
+                  const Flexible(child: Text('Bật sinh trắc học trên thiết bị này')),
+                ],
               ),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              side: const BorderSide(color: Color(0xFFD6C8BF)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
         ],
       ),
     );

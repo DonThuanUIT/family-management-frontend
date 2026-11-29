@@ -408,9 +408,10 @@ class DualRbacSession {
     bool isClosed = false,
     List<dynamic>? personnel,
     String? eventId,
+    bool inManagedBranch = true,
   }) {
     if (isClosed) return false;
-    if (isAdmin || isClanHead || isBranchHead) return true;
+    if (isAdmin || isClanHead || (isBranchHead && inManagedBranch)) return true;
     if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
       final ctx = eventRolesByEventId[eventId]!;
       if (!ctx.isEffectiveReadOnly &&
@@ -473,75 +474,16 @@ class DualRbacSession {
 class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
   @override
   DualRbacSession build() {
-    // Khởi tạo phiên mẫu phục vụ phát triển giao diện cả 2 phân hệ
     return const DualRbacSession(
-      accountId: 'ACC_TRUONG_TOC',
-      memberId: 'MEM_TRUONG_TOC',
-      fullName: 'Nguyễn Trọng Hoàng',
-      branchName: 'Chi Gốc (Đại Tôn)',
-      managedBranchId: 'BR_ROOT',
-      globalRoles: {
-        SystemRole.roleClanHead,
-        SystemRole.roleBranchHead,
-        SystemRole.roleMember,
-      },
-      eventRolesByEventId: {
-        'EVT_2026_GIOTO': EventPermissionContext(
-          eventId: 'EVT_2026_GIOTO',
-          role: EventContextualRole.headOfOrganizer,
-          eventStatus: EventLifecycleStatus.ongoing,
-        ),
-      },
-      activePortalMode: PortalWorkspaceMode.memberPortal,
+      accountId: '',
+      memberId: '',
+      fullName: '',
+      branchName: '',
+      globalRoles: {},
     );
   }
-
   void setManagedBranchId(String? branchId) {
     state = state.copyWith(managedBranchId: branchId);
-  }
-
-  /// [US-23] Chuyển đổi nhanh Persona kiểm thử phân quyền:
-  /// - 'CLAN_HEAD': Trưởng tộc Nguyễn Trọng Hoàng (Toàn quyền mọi chi nhánh)
-  /// - 'BRANCH_HEAD_CHI_2': Trưởng chi 2 Nguyễn Văn An (Chỉ có quyền trên Chi 2, bị khóa trên Chi Gốc)
-  /// - 'MEMBER': Con cháu / Thành viên Nguyễn Thị Mai Anh (Chế độ chỉ xem)
-  void simulatePersona(String personaType) {
-    switch (personaType) {
-      case 'CLAN_HEAD':
-        state = state.copyWith(
-          memberId: 'MEM_TRUONG_TOC',
-          fullName: 'Nguyễn Trọng Hoàng',
-          branchName: 'Chi Gốc (Đại Tôn)',
-          managedBranchId: 'BR_ROOT',
-          globalRoles: {
-            SystemRole.roleClanHead,
-            SystemRole.roleMember,
-          },
-        );
-        break;
-      case 'BRANCH_HEAD_CHI_2':
-        state = state.copyWith(
-          memberId: 'MEM_TRUONG_CHI',
-          fullName: 'Nguyễn Văn An',
-          branchName: 'Chi 2 - Nhánh Giáp',
-          managedBranchId: 'BR_CHI_2',
-          globalRoles: {
-            SystemRole.roleBranchHead,
-            SystemRole.roleMember,
-          },
-        );
-        break;
-      case 'MEMBER':
-        state = state.copyWith(
-          memberId: 'MEM_MAI_ANH',
-          fullName: 'Nguyễn Thị Mai Anh',
-          branchName: 'Chi 2 - Nhánh Giáp',
-          managedBranchId: '',
-          globalRoles: {
-            SystemRole.roleMember,
-          },
-        );
-        break;
-    }
   }
 
   void switchPortalMode(PortalWorkspaceMode mode) {
@@ -552,15 +494,6 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
     state = state.copyWith(activePortalMode: mode);
   }
 
-  void toggleSimulationRole(SystemRole role) {
-    final updated = Set<SystemRole>.from(state.globalRoles);
-    if (updated.contains(role) && updated.length > 1) {
-      updated.remove(role);
-    } else {
-      updated.add(role);
-    }
-    state = state.copyWith(globalRoles: updated);
-  }
 }
 
 final dualRbacSessionProvider =

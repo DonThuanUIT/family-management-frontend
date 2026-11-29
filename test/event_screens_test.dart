@@ -1,14 +1,62 @@
+import 'package:dio/dio.dart';
+import 'package:familyfund_app/core/network/dio_client.dart';
 import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/event/presentation/screens/event_list_screen.dart';
 import 'package:familyfund_app/features/event/presentation/widgets/create_event_sheet.dart';
+import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/event_fixtures.dart';
+
+class _EventTestSession extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+    accountId: 'ACC_TEST',
+    memberId: 'MEM_TEST',
+    fullName: 'Người kiểm thử',
+    branchName: 'Chi kiểm thử',
+    globalRoles: {SystemRole.roleClanHead},
+  );
+}
+
+Dio _eventTestDio() => Dio()
+  ..interceptors.add(InterceptorsWrapper(
+    onRequest: (request, handler) {
+      final path = request.path;
+      final Object? data;
+      if (path == 'events') {
+        data = testEvents.map((event) => event.toJson()).toList();
+      } else if (path == 'branches/tree') {
+        data = {'branchId': 'BR_TEST', 'clanName': 'Vũ Tộc Tiên Lạc', 'children': []};
+      } else if (path.endsWith('/notifications')) {
+        data = [];
+      } else if (path.startsWith('events/') && !path.endsWith('/registrations/me')) {
+        final eventId = path.split('/').last;
+        final event = testEvents.firstWhere((event) => event.eventId == eventId);
+        data = {
+          ...event.toJson(),
+          'personnel': event.personnel.map((member) => member.toJson()).toList(),
+        };
+      } else {
+        data = null;
+      }
+      handler.resolve(Response(
+        requestOptions: request,
+        data: {'success': true, 'data': data},
+      ));
+    },
+  ));
+
 void main() {
+  late Dio dio;
+  setUp(() => dio = _eventTestDio());
+  tearDown(() => dio.close());
   testWidgets(
       'EventListScreen renders HeritageNavBar, hero KPI bar, search bar and event cards',
       (WidgetTester tester) async {
@@ -16,6 +64,8 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
         ],
         child: const FamilyFundApp(),
       ),
@@ -61,6 +111,8 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
         ],
         child: const FamilyFundApp(),
       ),
@@ -97,6 +149,9 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          clanMembersProvider.overrideWith((ref) async => []),
         ],
         child: const FamilyFundApp(),
       ),
@@ -123,6 +178,8 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
         ],
         child: const FamilyFundApp(),
       ),
@@ -135,7 +192,7 @@ void main() {
 
     expect(find.text('Thông Báo Tộc Sự Đã Phát'), findsOneWidget);
     expect(
-      find.text('Lịch sử phát tin đến bà con dòng họ (US-22)'),
+      find.text('Lịch sử phát tin đến bà con dòng họ'),
       findsOneWidget,
     );
   });
@@ -146,6 +203,8 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
         ],
         child: const FamilyFundApp(),
       ),
@@ -165,7 +224,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Đổi Lịch Trình'), findsOneWidget);
-    expect(find.text('Thông Báo (US-22)'), findsOneWidget);
+    expect(find.text('Thông Báo'), findsOneWidget);
   });
 
   testWidgets(
@@ -175,6 +234,16 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          clanMembersProvider.overrideWith((ref) async => const [
+                BranchMemberItem(
+                  memberId: 'MEM_TEST',
+                  fullName: 'Thành viên kiểm thử',
+                  generation: 1,
+                  roleInBranch: 'Thành viên',
+                ),
+              ]),
         ],
         child: const FamilyFundApp(),
       ),
@@ -209,6 +278,9 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
+          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          clanMembersProvider.overrideWith((ref) async => []),
         ],
         child: const FamilyFundApp(),
       ),
@@ -246,6 +318,7 @@ void main() {
       ProviderScope(
         overrides: [
           initialLocationProvider.overrideWithValue('/events'),
+          dioClientProvider.overrideWithValue(dio),
           dualRbacSessionProvider.overrideWith(_MemberOnlyRbacNotifier.new),
         ],
         child: const FamilyFundApp(),
@@ -273,7 +346,7 @@ void main() {
 
     expect(find.text('Phân công'), findsNothing);
     expect(find.text('Đổi Lịch Trình'), findsNothing);
-    expect(find.text('Thông Báo (US-22)'), findsOneWidget);
+    expect(find.text('Thông Báo'), findsOneWidget);
   });
 }
 

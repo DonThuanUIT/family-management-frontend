@@ -1,15 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/invitation_management_models.dart';
 import '../models/position_link_models.dart';
 
 final positionLinkRemoteDataSourceProvider =
     Provider<PositionLinkRemoteDataSource>((ref) {
-  final dio = ref.watch(dioClientProvider);
-  return PositionLinkRemoteDataSourceImpl(dio);
-});
+      final dio = ref.watch(dioClientProvider);
+      return PositionLinkRemoteDataSourceImpl(dio);
+    });
 
 abstract class PositionLinkRemoteDataSource {
   Future<CreateVirtualMemberResponseDto> createVirtualMember({
@@ -26,7 +27,9 @@ abstract class PositionLinkRemoteDataSource {
     required ClaimPositionRequestDto request,
   });
 
-  Future<PositionLinkItemModel> createGeneralInvite(CreateGeneralInviteRequestDto request);
+  Future<PositionLinkItemModel> createGeneralInvite(
+    CreateGeneralInviteRequestDto request,
+  );
 
   Future<void> deactivateInvite(String inviteCode);
 
@@ -65,7 +68,8 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
       }
       throw Exception('Không nhận được dữ liệu phản hồi từ máy chủ');
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ??
+      final msg =
+          e.response?.data?['message'] ??
           e.response?.data?['error'] ??
           e.message ??
           'Lỗi khi khởi tạo hồ sơ ảo và mã liên kết';
@@ -77,120 +81,22 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
 
   @override
   Future<List<PositionLinkItemModel>> getIssuedPositionLinks() async {
-    try {
-      final response = await _dio.get('invitations/general');
-      final data = response.data;
-      if (data != null && data['data'] != null && data['data'] is List) {
-        final list = data['data'] as List;
-        return list.map((item) {
-          final m = item as Map<String, dynamic>;
-          final code = (m['inviteCode'] as String?) ?? '';
-          final branchName = (m['targetBranchName'] as String?) ?? 'Chi 2';
-          final branchId = (m['targetBranchId'] as String?) ?? 'chi-2';
-          final isAct = (m['isActive'] as bool?) ?? true;
-          return PositionLinkItemModel(
-            code: code,
-            branchId: branchId,
-            branchName: branchName,
-            generation: 5,
-            fullName: 'Thành viên liên kết',
-            issuedBy: 'Trưởng Tộc',
-            createdAt: DateTime.tryParse(m['createdAt'] ?? '') ??
-                DateTime.now(),
-            isActivated: isAct,
-            shareableUrl:
-                (m['shareableUrl'] as String?) ?? 'https://familyfund.app/join?code=$code',
-          );
-        }).toList();
-      }
-    } catch (_) {
-      // Fallback khi chưa có backend hoặc offline
+    final response = await _dio.get('invitations/manage');
+    final body = response.data;
+    if (body is! Map<String, dynamic> ||
+        body['success'] != true ||
+        body['data'] is! List) {
+      throw const FormatException('Dữ liệu danh sách mã mời không hợp lệ');
     }
-
-    // Dữ liệu mẫu chuẩn đối chiếu chính xác theo thiết kế Stitch & W3 UI Spec (US-18 & US-34)
-    return [
-      PositionLinkItemModel(
-        code: 'LE-CHI2-DOI5-9821',
-        branchId: 'chi-2',
-        branchName: 'Chi 2',
-        generation: 5,
-        fullName: 'Lê Hữu Tuấn',
-        issuedBy: 'Lê Văn Hùng (Trưởng Chi)',
-        createdAt: DateTime(2026, 3, 12),
-        isActivated: true,
-        maxUses: 1,
-        usedCount: 1,
-        isActive: true,
-        expiresAt: DateTime(2026, 3, 26),
-        shareableUrl: 'https://familyfund.app/join?clan=LE&code=CHI2-DOI5-9821',
-      ),
-      PositionLinkItemModel(
-        code: 'VN-LE-CHUNG-8K9P',
-        branchId: 'chi-root',
-        branchName: 'Chi Gốc (Toàn Tộc)',
-        generation: 1,
-        fullName: 'Mã Mời Chung Gia Phả',
-        issuedBy: 'Nguyễn Trọng Hoàng (Trưởng Tộc)',
-        createdAt: DateTime(2026, 3, 14),
-        isActivated: false,
-        maxUses: 20,
-        usedCount: 3,
-        isActive: true,
-        expiresAt: DateTime.now().add(const Duration(days: 14)),
-        inviteType: 'GeneralClanInvite',
-        shareableUrl: 'https://familyfund.app/join?code=VN-LE-CHUNG-8K9P',
-      ),
-      PositionLinkItemModel(
-        code: 'LE-CHI2-DOI5-7731',
-        branchId: 'chi-2',
-        branchName: 'Chi 2',
-        generation: 5,
-        fullName: 'Lê Thu Trang',
-        issuedBy: 'Lê Văn Hùng',
-        createdAt: DateTime(2026, 3, 14),
-        isActivated: false,
-        maxUses: 1,
-        usedCount: 0,
-        isActive: true,
-        expiresAt: DateTime.now().add(const Duration(days: 7)),
-        shareableUrl: 'https://familyfund.app/join?clan=LE&code=CHI2-DOI5-7731',
-      ),
-      PositionLinkItemModel(
-        code: 'LE-CHI1-DOI4-4412',
-        branchId: 'chi-1',
-        branchName: 'Chi 1',
-        generation: 4,
-        fullName: 'Lê Minh Trí',
-        issuedBy: 'Lê Văn An (Trưởng Chi)',
-        createdAt: DateTime(2026, 3, 1),
-        isActivated: false,
-        maxUses: 1,
-        usedCount: 0,
-        isActive: true,
-        expiresAt: DateTime.now().subtract(const Duration(days: 2)),
-        shareableUrl: 'https://familyfund.app/join?clan=LE&code=CHI1-DOI4-4412',
-      ),
-      PositionLinkItemModel(
-        code: 'VN-LE-OLD-3321',
-        branchId: 'chi-3',
-        branchName: 'Chi 3',
-        generation: 3,
-        fullName: 'Đợt Tuyển Thành Viên 2025',
-        issuedBy: 'Lê Văn Cường',
-        createdAt: DateTime(2025, 12, 1),
-        isActivated: false,
-        maxUses: 10,
-        usedCount: 1,
-        isActive: false,
-        expiresAt: DateTime(2026, 1, 1),
-        inviteType: 'GeneralClanInvite',
-        shareableUrl: 'https://familyfund.app/join?code=VN-LE-OLD-3321',
-      ),
-    ];
+    return (body['data'] as List)
+        .map((item) => _parseInvite(item as Map<String, dynamic>))
+        .toList();
   }
 
   @override
-  Future<PositionLinkPreviewDto> getPositionLinkPreview(String inviteCode) async {
+  Future<PositionLinkPreviewDto> getPositionLinkPreview(
+    String inviteCode,
+  ) async {
     try {
       final cleanCode = inviteCode.trim();
       final response = await _dio.get('position-links/$cleanCode');
@@ -206,11 +112,13 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
       final status = e.response?.statusCode;
       String defaultMsg = 'Lỗi khi tra cứu mã liên kết';
       if (status == 404) {
-        defaultMsg = 'Mã liên kết không tồn tại hoặc không phải mã vị trí hợp lệ';
+        defaultMsg =
+            'Mã liên kết không tồn tại hoặc không phải mã vị trí hợp lệ';
       } else if (status == 400) {
         defaultMsg = 'Mã liên kết đã hết hạn hoặc đã được sử dụng';
       }
-      final msg = e.response?.data?['message'] ??
+      final msg =
+          e.response?.data?['message'] ??
           e.response?.data?['error'] ??
           defaultMsg;
       throw Exception(msg);
@@ -248,9 +156,11 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
       } else if (status == 404) {
         defaultMsg = 'Không tìm thấy vị trí phả hệ tương ứng với mã này';
       } else if (status == 409) {
-        defaultMsg = 'Tài khoản đã liên kết hồ sơ khác hoặc vị trí đã có người nhận';
+        defaultMsg =
+            'Tài khoản đã liên kết hồ sơ khác hoặc vị trí đã có người nhận';
       }
-      final msg = e.response?.data?['message'] ??
+      final msg =
+          e.response?.data?['message'] ??
           e.response?.data?['error'] ??
           defaultMsg;
       throw Exception(msg);
@@ -263,57 +173,16 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
   Future<PositionLinkItemModel> createGeneralInvite(
     CreateGeneralInviteRequestDto request,
   ) async {
-    try {
-      final response = await _dio.post('invitations/general', data: request.toJson());
-      final data = response.data;
-      if (data != null && data['data'] != null) {
-        final m = data['data'] as Map<String, dynamic>;
-        final code = (m['inviteCode'] as String?) ?? '';
-        return PositionLinkItemModel(
-          code: code,
-          branchId: (m['targetBranchId'] as String?) ?? (request.targetBranchId ?? 'chi-root'),
-          branchName: (m['targetBranchName'] as String?) ?? 'Chi Gốc (Toàn Tộc)',
-          generation: 1,
-          fullName: 'Mã Mời Chung Gia Phả',
-          issuedBy: 'Trưởng Tộc',
-          createdAt: DateTime.tryParse(m['createdAt'] ?? '') ?? DateTime.now(),
-          isActivated: false,
-          maxUses: (m['maxUses'] as num?)?.toInt() ?? request.maxUses,
-          usedCount: (m['usedCount'] as num?)?.toInt() ?? 0,
-          expiresAt: m['expiresAt'] != null ? DateTime.tryParse(m['expiresAt'].toString()) : null,
-          isActive: (m['isActive'] as bool?) ?? true,
-          inviteType: 'GeneralClanInvite',
-          shareableUrl: (m['shareableUrl'] as String?) ?? 'https://familyfund.app/join?code=$code',
-        );
-      }
-    } catch (_) {}
-
-    // Fallback khi offline
-    final randomSuffix = '${1000 + DateTime.now().millisecond}';
-    final code = 'VN-LE-CHUNG-$randomSuffix';
-    return PositionLinkItemModel(
-      code: code,
-      branchId: request.targetBranchId ?? 'chi-root',
-      branchName: request.targetBranchId != null ? 'Chi Chỉ Định' : 'Chi Gốc (Toàn Tộc)',
-      generation: 1,
-      fullName: 'Mã Mời Chung Gia Phả',
-      issuedBy: 'Trưởng Tộc',
-      createdAt: DateTime.now(),
-      isActivated: false,
-      maxUses: request.maxUses,
-      usedCount: 0,
-      expiresAt: request.expiresAt ?? DateTime.now().add(Duration(days: request.validityDays)),
-      isActive: true,
-      inviteType: 'GeneralClanInvite',
-      shareableUrl: 'https://familyfund.app/join?code=$code',
+    final response = await _dio.post(
+      'invitations/general',
+      data: request.toJson(),
     );
+    return ApiResponse.requireData(response.data, _parseInvite);
   }
 
   @override
   Future<void> deactivateInvite(String inviteCode) async {
-    try {
-      await _dio.patch('invitations/$inviteCode/deactivate');
-    } catch (_) {}
+    await _dio.patch('invitations/$inviteCode/deactivate');
   }
 
   @override
@@ -321,46 +190,11 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
     String inviteCode,
     UpdateInvitationRequestDto request,
   ) async {
-    try {
-      final response = await _dio.patch('invitations/$inviteCode', data: request.toJson());
-      final data = response.data;
-      if (data != null && data['data'] != null) {
-        final m = data['data'] as Map<String, dynamic>;
-        return PositionLinkItemModel(
-          code: inviteCode,
-          branchId: (m['targetBranchId'] as String?) ?? '',
-          branchName: (m['targetBranchName'] as String?) ?? 'Chi 2',
-          generation: 5,
-          fullName: 'Mã Mời Gia Phả',
-          issuedBy: 'Trưởng Tộc / Chi',
-          createdAt: DateTime.tryParse(m['createdAt'] ?? '') ?? DateTime.now(),
-          isActivated: false,
-          maxUses: (m['maxUses'] as num?)?.toInt() ?? 10,
-          usedCount: (m['usedCount'] as num?)?.toInt() ?? 0,
-          expiresAt: m['expiresAt'] != null ? DateTime.tryParse(m['expiresAt'].toString()) : null,
-          isActive: (m['isActive'] as bool?) ?? true,
-          inviteType: (m['inviteType'] as String?) ?? 'GeneralClanInvite',
-          shareableUrl: (m['shareableUrl'] as String?) ?? 'https://familyfund.app/join?code=$inviteCode',
-        );
-      }
-    } catch (_) {}
-
-    return PositionLinkItemModel(
-      code: inviteCode,
-      branchId: 'chi-2',
-      branchName: 'Chi 2',
-      generation: 5,
-      fullName: 'Mã Mời Gia Phả',
-      issuedBy: 'Trưởng Tộc / Chi',
-      createdAt: DateTime.now(),
-      isActivated: false,
-      maxUses: request.maxUses ?? 10,
-      usedCount: 0,
-      expiresAt: request.expiresAt ?? DateTime.now().add(Duration(days: request.validityDays ?? 30)),
-      isActive: request.isActive ?? true,
-      inviteType: 'GeneralClanInvite',
-      shareableUrl: 'https://familyfund.app/join?code=$inviteCode',
+    final response = await _dio.patch(
+      'invitations/$inviteCode',
+      data: request.toJson(),
     );
+    return ApiResponse.requireData(response.data, _parseInvite);
   }
 
   @override
@@ -368,48 +202,36 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
     String inviteCode, {
     UpdateInvitationRequestDto? request,
   }) async {
-    try {
-      final response = await _dio.post('invitations/$inviteCode/regenerate', data: request?.toJson());
-      final data = response.data;
-      if (data != null && data['data'] != null) {
-        final m = data['data'] as Map<String, dynamic>;
-        final newCode = (m['inviteCode'] as String?) ?? '';
-        return PositionLinkItemModel(
-          code: newCode,
-          branchId: (m['targetBranchId'] as String?) ?? '',
-          branchName: (m['targetBranchName'] as String?) ?? 'Chi 2',
-          generation: 5,
-          fullName: 'Mã Mời Tái Tạo Mới',
-          issuedBy: 'Trưởng Tộc / Chi',
-          createdAt: DateTime.now(),
-          isActivated: false,
-          maxUses: (m['maxUses'] as num?)?.toInt() ?? 10,
-          usedCount: 0,
-          expiresAt: m['expiresAt'] != null ? DateTime.tryParse(m['expiresAt'].toString()) : null,
-          isActive: true,
-          inviteType: (m['inviteType'] as String?) ?? 'GeneralClanInvite',
-          shareableUrl: (m['shareableUrl'] as String?) ?? 'https://familyfund.app/join?code=$newCode',
-        );
-      }
-    } catch (_) {}
+    final response = await _dio.post(
+      'invitations/$inviteCode/regenerate',
+      data: request?.toJson(),
+    );
+    return ApiResponse.requireData(response.data, _parseInvite);
+  }
 
-    final randomSuffix = '${2000 + DateTime.now().millisecond}';
-    final newCode = 'VN-LE-REGEN-$randomSuffix';
+  PositionLinkItemModel _parseInvite(Map<String, dynamic> json) {
+    final inviteType = json['inviteType'] as String;
+    final branchId = json['targetBranchId'] as String? ?? '';
     return PositionLinkItemModel(
-      code: newCode,
-      branchId: 'chi-2',
-      branchName: 'Chi 2',
-      generation: 5,
-      fullName: 'Mã Mời Tái Tạo Mới',
-      issuedBy: 'Trưởng Tộc / Chi',
-      createdAt: DateTime.now(),
-      isActivated: false,
-      maxUses: request?.maxUses ?? 10,
-      usedCount: 0,
-      expiresAt: request?.expiresAt ?? DateTime.now().add(Duration(days: request?.validityDays ?? 30)),
-      isActive: true,
-      inviteType: 'GeneralClanInvite',
-      shareableUrl: 'https://familyfund.app/join?code=$newCode',
+      code: json['inviteCode'] as String,
+      branchId: branchId,
+      branchName:
+          json['targetBranchName'] as String? ??
+          (branchId.isEmpty ? 'Toàn dòng họ' : branchId),
+      generation: (json['generation'] as num?)?.toInt() ?? 0,
+      fullName: inviteType == 'PositionLinkCode'
+          ? (json['targetMemberName'] as String? ?? 'Mã liên kết vị trí')
+          : 'Mã mời chung gia phả',
+      issuedBy: json['createdByAccountId'] as String? ?? '',
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      isActivated: ((json['usedCount'] as num?)?.toInt() ?? 0) > 0,
+      shareableUrl: json['shareableUrl'] as String? ?? '',
+      targetMemberId: json['targetMemberId'] as String?,
+      maxUses: (json['maxUses'] as num).toInt(),
+      usedCount: (json['usedCount'] as num?)?.toInt() ?? 0,
+      expiresAt: DateTime.tryParse(json['expiresAt']?.toString() ?? ''),
+      isActive: json['isActive'] as bool,
+      inviteType: inviteType,
     );
   }
 }

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/event_models.dart';
+import '../../data/repositories/event_repository_impl.dart';
 import '../providers/event_providers.dart';
+import 'event_personnel_fields.dart';
 
 class AssignPersonnelDialog extends ConsumerStatefulWidget {
   final EventModel event;
@@ -15,6 +17,7 @@ class AssignPersonnelDialog extends ConsumerStatefulWidget {
 }
 
 class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
+  late Future<EventModel> _eventDetail;
   String? _selectedHead;
   String? _selectedTreasurer;
   bool _isSubmitting = false;
@@ -22,43 +25,46 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
   @override
   void initState() {
     super.initState();
-    _selectedHead = widget.event.headOfOrganizer?.memberId ?? 'MEM_001';
-    _selectedTreasurer = widget.event.eventTreasurer?.memberId ?? 'MEM_002';
+    _eventDetail = _loadEventDetail();
   }
 
-  Future<void> _submitAssignment() async {
+  Future<EventModel> _loadEventDetail() async {
+    final detail = await ref
+        .read(eventRepositoryProvider)
+        .getEventDetail(widget.event.eventId);
+    _selectedHead = detail.headOfOrganizer?.memberId;
+    _selectedTreasurer = detail.eventTreasurer?.memberId;
+    return detail;
+  }
+
+  Future<void> _submitAssignment(EventModel event) async {
     setState(() => _isSubmitting = true);
 
-    bool ok = true;
-    if (_selectedHead != null && _selectedHead!.isNotEmpty) {
-      final res = await ref.read(eventListProvider.notifier).assignPersonnel(
-            widget.event.eventId,
-            AssignPersonnelRequestDto(
-              memberId: _selectedHead!,
-              eventRole: 'HeadOfOrganizer',
-            ),
-          );
-      if (!res) ok = false;
-    }
-
-    if (_selectedTreasurer != null && _selectedTreasurer!.isNotEmpty) {
-      final res = await ref.read(eventListProvider.notifier).assignPersonnel(
-            widget.event.eventId,
-            AssignPersonnelRequestDto(
-              memberId: _selectedTreasurer!,
-              eventRole: 'EventTreasurer',
-            ),
-          );
-      if (!res) ok = false;
-    }
+    final request = AssignPersonnelRequestDto(
+      personnel: [
+        for (final member in event.personnel)
+          if (member.eventRole != 'HeadOfOrganizer' &&
+              member.eventRole != 'EventTreasurer')
+            (memberId: member.memberId, role: member.eventRole),
+        if (_selectedHead case final String memberId)
+          (memberId: memberId, role: 'HeadOfOrganizer'),
+        if (_selectedTreasurer case final String memberId)
+          (memberId: memberId, role: 'EventTreasurer'),
+      ],
+    );
+    final ok = await ref.read(eventListProvider.notifier).assignPersonnel(
+      event.eventId,
+      request,
+    );
 
     if (mounted) {
       setState(() => _isSubmitting = false);
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+      final messenger = ScaffoldMessenger.of(context);
+      if (ok) Navigator.pop(context);
+      messenger.showSnackBar(
         SnackBar(
           content: Text(ok
-              ? 'Đã gọi API chỉ định ban tổ chức và thủ quỹ thành công!'
+              ? 'Đã lưu chỉ định nhân sự sự kiện.'
               : 'Có lỗi xảy ra khi lưu chỉ định nhân sự'),
           backgroundColor: ok ? const Color(0xFF1B5E20) : Colors.red,
         ),
@@ -68,7 +74,41 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isClosed = widget.event.isClosed;
+    return FutureBuilder<EventModel>(
+      future: _eventDetail,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Dialog(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: LinearProgressIndicator(),
+            ),
+          );
+        }
+        final event = snapshot.data;
+        if (event == null) {
+          return AlertDialog(
+            title: const Text('Phân Định Nhân Sự Tế Sự'),
+            content: const Text('Không thể tải nhân sự hiện tại của sự kiện.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Đóng'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _eventDetail = _loadEventDetail()),
+                child: const Text('Thử lại'),
+              ),
+            ],
+          );
+        }
+        return _buildDialog(context, event);
+      },
+    );
+  }
+
+  Widget _buildDialog(BuildContext context, EventModel event) {
+    final isClosed = event.isClosed;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -148,59 +188,13 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                 ),
               ),
 
-            // Trưởng BTC
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _selectedHead,
-              decoration: const InputDecoration(
-                labelText: 'Trưởng Ban Tổ Chức (Tối đa 1)',
-                prefixIcon: Icon(Icons.person_pin_circle_outlined, size: 20),
-              ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'MEM_001',
-                  child: Text('Ông Vũ Văn Thịnh (Chi 1)', overflow: TextOverflow.ellipsis),
-                ),
-                DropdownMenuItem(
-                  value: 'MEM_002',
-                  child: Text('Ông Vũ Trọng Nghĩa (Chi 2)', overflow: TextOverflow.ellipsis),
-                ),
-                DropdownMenuItem(
-                  value: 'MEM_005',
-                  child: Text('Ông Vũ Đức Minh (Chi 3)', overflow: TextOverflow.ellipsis),
-                ),
-              ],
-              onChanged: isClosed || _isSubmitting
-                  ? null
-                  : (val) => setState(() => _selectedHead = val),
-            ),
-            const SizedBox(height: 12),
-
-            // Thủ quỹ sự kiện
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _selectedTreasurer,
-              decoration: const InputDecoration(
-                labelText: 'Thủ Quỹ Sự Kiện (Tối đa 1)',
-                prefixIcon: Icon(Icons.account_balance_wallet_outlined, size: 20),
-              ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'MEM_002',
-                  child: Text('Bà Vũ Thị Lan (Chi 1)', overflow: TextOverflow.ellipsis),
-                ),
-                DropdownMenuItem(
-                  value: 'MEM_004',
-                  child: Text('Ông Vũ Quốc Huy (Chi 3)', overflow: TextOverflow.ellipsis),
-                ),
-                DropdownMenuItem(
-                  value: 'MEM_006',
-                  child: Text('Bà Vũ Hoàng Yến (Chi 2)', overflow: TextOverflow.ellipsis),
-                ),
-              ],
-              onChanged: isClosed || _isSubmitting
-                  ? null
-                  : (val) => setState(() => _selectedTreasurer = val),
+            EventPersonnelFields(
+              headOfOrganizer: _selectedHead,
+              treasurer: _selectedTreasurer,
+              onHeadChanged: (value) => setState(() => _selectedHead = value),
+              onTreasurerChanged: (value) =>
+                  setState(() => _selectedTreasurer = value),
+              enabled: !isClosed && !_isSubmitting,
             ),
             const SizedBox(height: 18),
 
@@ -216,7 +210,10 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitAssignment,
+                      onPressed: _isSubmitting ||
+                              (_selectedHead == null && _selectedTreasurer == null)
+                          ? null
+                          : () => _submitAssignment(event),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF7A1518),
                         foregroundColor: Colors.white,

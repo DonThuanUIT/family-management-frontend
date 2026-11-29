@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/datasources/event_remote_datasource.dart';
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_models.dart';
 import '../../data/repositories/event_repository_impl.dart';
@@ -83,10 +82,7 @@ class EventListNotifier extends Notifier<EventListState> {
 
   @override
   EventListState build() {
-    return EventListState(
-      isLoading: false,
-      events: EventRemoteDataSource.mockEvents,
-    );
+    return const EventListState();
   }
 
   Future<void> loadEvents({bool showLoading = false}) async {
@@ -112,14 +108,21 @@ class EventListNotifier extends Notifier<EventListState> {
     state = state.copyWith(searchQuery: query);
   }
 
-  Future<bool> createEvent(CreateEventRequestDto request) async {
+  Future<EventCreationResult> createEvent(
+    CreateEventRequestDto request, {
+    AssignPersonnelRequestDto? personnel,
+  }) async {
+    final EventModel created;
     try {
-      final created = await _repository.createEvent(request);
-      state = state.copyWith(events: [created, ...state.events]);
-      return true;
+      created = await _repository.createEvent(request);
     } catch (e) {
-      return false;
+      return EventCreationResult.failed;
     }
+    state = state.copyWith(events: [created, ...state.events]);
+    if (personnel != null && !await assignPersonnel(created.eventId, personnel)) {
+      return EventCreationResult.createdWithoutPersonnel;
+    }
+    return EventCreationResult.created;
   }
 
   Future<bool> updateStatus(String eventId, String newStatus) async {
@@ -163,6 +166,8 @@ class EventListNotifier extends Notifier<EventListState> {
     }
   }
 }
+
+enum EventCreationResult { created, createdWithoutPersonnel, failed }
 
 final eventListProvider =
     NotifierProvider<EventListNotifier, EventListState>(EventListNotifier.new);
@@ -257,6 +262,11 @@ final eventLogisticsSummaryProvider = FutureProvider.autoDispose
     branchId: query.branchId,
   );
 });
+
+final eventDetailsProvider = FutureProvider.autoDispose.family<EventModel, String>(
+  (ref, eventId) => ref.watch(eventRepositoryProvider).getEventDetail(eventId),
+  retry: (_, _) => null,
+);
 
 /// [US-37] Bộ lọc danh mục công việc trên Bảng điều khiển Ngân sách
 enum TaskBudgetFilterCategory { all, warning, safe }

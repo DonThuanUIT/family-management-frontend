@@ -151,14 +151,13 @@ class AdvanceVoucherRemoteDataSourceImpl
   @override
   Future<void> sendSettlementReminder(
       SendSettlementReminderRequestDto request) async {
-    try {
-      await _dio.post(
-        '/advances/${request.voucherId}/remind-settlement',
-        data: request.toJson(),
-      );
-    } catch (_) {
-      // Fallback: nếu backend chưa có endpoint riêng cho đôn đốc, không crash UI
-    }
+    await _dio.post(
+      '/advances/${Uri.encodeComponent(request.voucherId)}/remind',
+      data: {
+        if (request.customMessage?.trim().isNotEmpty == true)
+          'customMessage': request.customMessage!.trim(),
+      },
+    );
   }
 }
 

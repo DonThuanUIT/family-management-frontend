@@ -401,8 +401,6 @@ class CreateEventRequestDto {
   final String? eventDateLunar;
   final String location;
   final double estimatedBudget;
-  final String? headOfOrganizerMemberId;
-  final String? treasurerMemberId;
   final DateTime? registrationDeadline;
   final int? maxCapacity;
 
@@ -413,8 +411,6 @@ class CreateEventRequestDto {
     this.eventDateLunar,
     required this.location,
     this.estimatedBudget = 0.0,
-    this.headOfOrganizerMemberId,
-    this.treasurerMemberId,
     this.registrationDeadline,
     this.maxCapacity,
   });
@@ -477,23 +473,21 @@ class UpdateEventStatusRequestDto {
   const UpdateEventStatusRequestDto({required this.newStatus});
 
   Map<String, dynamic> toJson() => {
-        'newStatus': newStatus,
+        'status': newStatus,
       };
 }
 
 /// DTO chỉ định nhân sự (`POST /api/v1/events/{eventId}/personnel`).
 class AssignPersonnelRequestDto {
-  final String memberId;
-  final String eventRole;
+  final List<({String memberId, String role})> personnel;
 
-  const AssignPersonnelRequestDto({
-    required this.memberId,
-    required this.eventRole,
-  });
+  const AssignPersonnelRequestDto({required this.personnel});
 
   Map<String, dynamic> toJson() => {
-        'memberId': memberId,
-        'eventRole': eventRole,
+        'personnel': [
+          for (final item in personnel)
+            {'memberId': item.memberId, 'role': item.role},
+        ],
       };
 }
 

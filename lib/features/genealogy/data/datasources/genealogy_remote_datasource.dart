@@ -120,9 +120,10 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
             .map((item) => BranchMemberItem.fromJson(item as Map<String, dynamic>))
             .toList();
       }
-      return [];
+      throw const FormatException('Dữ liệu danh sách thành viên không hợp lệ');
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ?? e.message ?? 'Lỗi khi tải danh sách thành viên';
+      final body = e.response?.data;
+      final msg = (body is Map ? body['message'] : null) ?? e.message ?? 'Lỗi khi tải danh sách thành viên';
       throw Exception(msg);
     }
   }

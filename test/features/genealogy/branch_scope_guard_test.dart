@@ -356,7 +356,7 @@ void main() {
     );
 
     testWidgets(
-      'Switching persona to Branch Head 2 immediately locks root branch actions',
+      'Branch Head 2 sees read-only actions on the root branch',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(1280, 1200);
         tester.view.devicePixelRatio = 1.0;
@@ -366,6 +366,16 @@ void main() {
           ProviderScope(
             overrides: [
               initialLocationProvider.overrideWithValue('/home'),
+              dualRbacSessionProvider.overrideWith(
+                () => MockDualRbacNotifier(const DualRbacSession(
+                  accountId: 'ACC_BRANCH_HEAD',
+                  memberId: 'MEM_TRUONG_CHI',
+                  fullName: 'Nguyễn Văn An',
+                  branchName: 'Chi 2',
+                  managedBranchId: 'BR_CHI_2',
+                  globalRoles: {SystemRole.roleBranchHead},
+                )),
+              ),
               branchTreeProvider.overrideWith((ref) => Future.value(kMockBranchTree)),
               branchMembersProvider('BR_ROOT').overrideWith((ref) => Future.value([])),
               branchMembersProvider('BR_CHI_2').overrideWith((ref) => Future.value([])),
@@ -377,16 +387,10 @@ void main() {
 
         expect(find.byType(HomeScreen), findsOneWidget);
 
-        // 1. Kiểm tra Demo Bar US-23 xuất hiện
-        expect(find.text('GIẢ LẬP VAI TRÒ (US-23):'), findsOneWidget);
-        final branchHeadChip = find.text('Trưởng Chi 2 (Chỉ quản lý Chi 2)');
-        expect(branchHeadChip, findsOneWidget);
-
-        // 2. Chuyển sang Trưởng Chi 2
-        await tester.tap(branchHeadChip);
+        expect(find.byType(BranchDetailSidebar), findsNothing);
+        await tester.tap(find.byTooltip('Mở bảng chi tiết'));
         await tester.pumpAndSettle();
 
-        // 3. Khi đang xem Chi Gốc (mặc định), các nút trong Sidebar lập tức bị khóa và có ổ khóa
         expect(find.byIcon(Icons.lock_outline), findsWidgets);
         expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
       },

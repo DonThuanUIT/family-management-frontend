@@ -23,6 +23,7 @@ import '../../features/contribution/presentation/screens/bank_reconciliation_scr
 import '../../features/contribution/presentation/screens/online_contribution_screen.dart';
 import '../../features/event/presentation/screens/event_budget_dashboard_screen.dart';
 import '../../features/event/presentation/screens/event_list_screen.dart';
+import '../../features/event/presentation/screens/event_lock_screen.dart';
 import '../../features/event/presentation/screens/event_logistics_dashboard_screen.dart';
 import '../../features/finance/presentation/screens/annual_ledger_audit_screen.dart';
 import '../../features/finance/presentation/screens/immutable_ledger_screen.dart';
@@ -31,6 +32,7 @@ import '../../features/finance/presentation/screens/propose_common_fund_disburse
 import '../../features/finance/presentation/screens/propose_ledger_adjustment_screen.dart';
 import '../../features/finance/presentation/screens/review_common_fund_disbursement_screen.dart';
 import '../../features/finance/presentation/screens/review_ledger_adjustment_screen.dart';
+import '../../features/finance/presentation/screens/settlement_audit_screen.dart';
 import '../../features/genealogy/presentation/screens/clan_information_screen.dart';
 import '../../features/genealogy/presentation/screens/edit_root_branch_screen.dart';
 import '../../features/genealogy/presentation/screens/member_import_screen.dart';
@@ -257,6 +259,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
+          // 10.5. Đối Soát & Quyết Toán Chi Tiêu Sự Kiện (US-12, US-54, US-55, US-56)
+          GoRoute(
+            path: ':eventId/settlements',
+            name: 'event-settlements',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              final eventName = state.uri.queryParameters['eventName'];
+              return SettlementAuditScreen(
+                eventId: eventId,
+                eventName: eventName,
+              );
+            },
+          ),
+          // 10.6. Thẩm Định Điều Kiện & Khóa Sổ Sự Kiện (US-13, US-57, US-58)
+          GoRoute(
+            path: ':eventId/lock',
+            name: 'event-lock',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              return EventLockScreen(eventId: eventId);
+            },
+          ),
+          GoRoute(
+            path: ':eventId/close',
+            name: 'event-close',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              return EventLockScreen(eventId: eventId);
+            },
+          ),
         ],
       ),
 
@@ -368,22 +400,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               final eventId = state.uri.queryParameters['eventId'];
               return BankReconciliationScreen(eventId: eventId);
             },
-            redirect: (context, state) {
-              final auth = ref.read(authStateProvider);
-              final session = ref.read(dualRbacSessionProvider);
-              final canReconcile = session.isClanHead ||
-                  session.isAdmin ||
-                  session.isBranchHead ||
-                  auth.user?.roles.any((r) =>
-                          r == 'ROLE_CLAN_HEAD' ||
-                          r == 'ROLE_ADMIN' ||
-                          r == 'ROLE_TREASURER') ==
-                      true;
-              if (!canReconcile) {
-                return '/contributions';
-              }
-              return null;
-            },
           ),
           // US-53 Task #187: Giao diện 'Đóng góp trực tuyến' cho con cháu ở xa
           GoRoute(
@@ -417,22 +433,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final eventId = state.uri.queryParameters['eventId'];
           return BankReconciliationScreen(eventId: eventId);
-        },
-        redirect: (context, state) {
-          final auth = ref.read(authStateProvider);
-          final session = ref.read(dualRbacSessionProvider);
-          final canReconcile = session.isClanHead ||
-              session.isAdmin ||
-              session.isBranchHead ||
-              auth.user?.roles.any((r) =>
-                      r == 'ROLE_CLAN_HEAD' ||
-                      r == 'ROLE_ADMIN' ||
-                      r == 'ROLE_TREASURER') ==
-                  true;
-          if (!canReconcile) {
-            return '/contributions';
-          }
-          return null;
         },
       ),
 

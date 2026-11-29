@@ -59,16 +59,10 @@ class AuthScreen extends ConsumerWidget {
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: SystemRole.values.map((role) {
-                            final selected = session.globalRoles.contains(role);
-                            return FilterChip(
+                          children: session.globalRoles.map((role) {
+                            return Chip(
                               label: Text('${role.displayName} (${role.code})'),
-                              selected: selected,
-                              onSelected: (_) {
-                                ref
-                                    .read(dualRbacSessionProvider.notifier)
-                                    .toggleSimulationRole(role);
-                              },
+                              avatar: const Icon(Icons.check_circle_outline),
                             );
                           }).toList(),
                         ),

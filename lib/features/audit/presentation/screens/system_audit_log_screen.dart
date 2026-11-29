@@ -59,10 +59,6 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 _buildPageHeader(context, isDesktop),
                 const SizedBox(height: 20),
 
-                // 3. Thanh Interactive Demo Bar (Xem nhanh 4 kịch bản Diff theo yêu cầu)
-                _buildInteractiveDemoBar(context),
-                const SizedBox(height: 24),
-
                 // 4. Thống kê nhanh 4 chỉ số (Stat Cards)
                 _buildStatCards(stats, isDesktop),
                 const SizedBox(height: 24),
@@ -244,65 +240,6 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     );
   }
 
-  // 3. Interactive Demo Selector Bar
-  Widget _buildInteractiveDemoBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF9E8),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFD4AF37).withAlpha(100)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.lightbulb_outline, color: Color(0xFF735C00), size: 18),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Bản xem thử tương tác - Xem nhanh 4 kịch bản so sánh dữ liệu Cũ - Mới (Diff):',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF735C00)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _demoPill('1. Phân quyền Trưởng chi', 'AUD_01HZX87K91'),
-              _demoPill('2. Duyệt đơn gia nhập', 'AUD_01HZX78J42'),
-              _demoPill('3. Sửa cây gia phả', 'AUD_01HZX65G33'),
-              _demoPill('4. Đổi trạng thái sự kiện', 'AUD_01HZX54D19'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _demoPill(String label, String auditId) {
-    return InkWell(
-      onTap: () => showDiffViewer(context: context, auditId: auditId),
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFFD4AF37).withAlpha(120)),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF735C00)),
-        ),
-      ),
-    );
-  }
-
   // 4. Stat Cards
   Widget _buildStatCards(AuditStatsSummary stats, bool isDesktop) {
     final cards = [
@@ -426,7 +363,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               ref.read(auditFilterProvider.notifier).setFilter(filter.copyWith(keyword: val.trim()));
             },
             decoration: InputDecoration(
-              hintText: 'Tìm theo tên thành viên, ID đối tượng, mô tả hành động...',
+              hintText: 'Tìm theo mã đối tượng...',
               hintStyle: const TextStyle(color: Color(0xFF58413F), fontSize: 14),
               prefixIcon: const Icon(Icons.search, color: Color(0xFF8B1E1E), size: 22),
               suffixIcon: _searchController.text.isNotEmpty

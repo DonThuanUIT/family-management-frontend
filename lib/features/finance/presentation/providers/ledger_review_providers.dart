@@ -349,28 +349,9 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
             state.sealedEntriesByRequestId,
           )..[requestId] = sealed;
           state = state.copyWith(sealedEntriesByRequestId: updatedSealed);
-        } catch (_) {
-          final fallbackSealed = ImmutableLedgerEntryModel(
-            transactionId: matchedLinked.transactionId,
-            clanId: req.clanId,
-            eventId: req.eventId,
-            adjustmentRequestId: requestId,
-            originalTransactionId: req.originalTransactionId,
-            transactionType: matchedLinked.transactionType,
-            amount: matchedLinked.amount,
-            runningBalance: matchedLinked.runningBalance,
-            description: matchedLinked.description,
-            createdByAccountId: req.proposedByAccountId,
-            approvedByAccountId: req.reviewedByAccountId ?? '',
-            previousHash: '',
-            recordHash: '',
-            createdAt: matchedLinked.createdAt,
-          );
-          final updatedSealed = Map<String, ImmutableLedgerEntryModel>.from(
-            state.sealedEntriesByRequestId,
-          )..[requestId] = fallbackSealed;
-          state = state.copyWith(sealedEntriesByRequestId: updatedSealed);
-        }
+        } catch (error) {
+          state = state.copyWith(errorMessage: formatLedgerFailure(error));
+      }
       }
     }
   }

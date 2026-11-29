@@ -207,7 +207,7 @@ class _InvitationGeneratorCardState
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               isExpanded: true,
-              value: state.selectedBranchId,
+              value: state.selectedBranchId.isEmpty ? null : state.selectedBranchId,
               icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF54433E)),
               style: const TextStyle(
                 fontSize: 12.5,

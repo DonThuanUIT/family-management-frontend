@@ -99,7 +99,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Lưu cục bộ: ${error ?? "Đã lưu tạm thời vào bộ nhớ giao diện."}',
+                  error ?? 'Không thể cập nhật nhánh gốc. Vui lòng thử lại.',
                   style: const TextStyle(fontFamily: 'Plus Jakarta Sans'),
                 ),
               ),
@@ -162,7 +162,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                   ? branch!.clanName
                   : (branchState.isLoading
                       ? 'Đang tải dữ liệu...'
-                      : 'Dòng họ Nguyễn Tộc (Đại Tôn)'),
+                      : 'Nhánh gốc'),
               style: const TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
                 fontSize: 12,
@@ -194,6 +194,19 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                   Text(
                     'Đang kết nối API và đồng bộ nhánh gốc...',
                     style: TextStyle(color: kSubtextColor, fontFamily: 'Plus Jakarta Sans'),
+                  ),
+                ],
+              ),
+            )
+          : branch == null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(branchState.errorMessage ?? 'Không tìm thấy nhánh gốc.'),
+                  TextButton(
+                    onPressed: ref.read(rootBranchProvider.notifier).loadRootBranch,
+                    child: const Text('Thử lại'),
                   ),
                 ],
               ),
@@ -253,7 +266,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'MÃ: ${branch?.branchId ?? "BR_ROOT"}',
+                                    'MÃ: ${branch.branchId}',
                                     style: const TextStyle(
                                       fontFamily: 'JetBrains Mono',
                                       fontSize: 11,
@@ -265,9 +278,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                branch?.branchName.isNotEmpty == true
-                                    ? branch!.branchName
-                                    : 'Chi Gốc Dòng Họ',
+                                branch.branchName,
                                 style: const TextStyle(
                                   fontFamily: 'Merriweather',
                                   fontSize: 20,
@@ -281,7 +292,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   const Icon(Icons.person_pin, size: 15, color: Color(0xFFFFB59D)),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Đại diện: ${branch?.representativeName ?? branch?.representativeId ?? "Cụ Thủy Tổ"}',
+                                    'Đại diện: ${branch.representativeName ?? branch.representativeId ?? "Chưa chỉ định"}',
                                     style: const TextStyle(
                                       fontFamily: 'Plus Jakarta Sans',
                                       fontSize: 13,
@@ -303,15 +314,11 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        branchState.isFallback
-                                            ? 'Chế độ Demo / Offline (Sẵn sàng kết nối khi Backend khởi động)'
-                                            : 'Dữ liệu được đồng bộ trực tiếp từ máy chủ Spring Boot',
+                                        'Dữ liệu từ máy chủ',
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontFamily: 'Plus Jakarta Sans',
-                                          color: branchState.isFallback
-                                              ? const Color(0xFFFFDCBE)
-                                              : const Color(0xFF99F8A2),
+                                          color: const Color(0xFF99F8A2),
                                         ),
                                       ),
                                     ),
@@ -350,10 +357,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              _buildMetadataRow('Dòng tộc:', branch?.clanName ?? 'Mặc định'),
+                              _buildMetadataRow('Dòng tộc:', branch.clanName),
                               _buildMetadataRow('Cấp bậc thế hệ:', 'Đời 1 (Khởi tổ phả hệ - Cố định)'),
                               _buildMetadataRow('Nhánh trực thuộc (Cha):', 'Không có (Cội nguồn tối cao)'),
-                              _buildMetadataRow('Mã định danh nhánh:', branch?.branchId ?? 'BR_ROOT'),
+                              _buildMetadataRow('Mã định danh nhánh:', branch.branchId),
                             ],
                           ),
                         ),

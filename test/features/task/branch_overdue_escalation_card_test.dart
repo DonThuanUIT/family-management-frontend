@@ -18,6 +18,11 @@ class FakeTaskRepo implements TaskRepository {
   FakeTaskRepo(this.tasks);
 
   @override
+  Future<TaskModel> completeTask(String eventId, String taskId) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<List<TaskModel>> getTasks(
     String eventId, {
     TaskStatusEnum? status,

@@ -6,6 +6,7 @@ import '../../../../core/utils/formatters.dart';
 enum AdvanceVoucherStatusEnum {
   choGiaoTien('ChoGiaoTien', 'Chờ giao tiền'),
   chuaTatToan('ChuaTatToan', 'Chưa tất toán'),
+  choDoiSoat('ChoDoiSoat', 'Chờ đối soát'),
   daTatToan('DaTatToan', 'Đã tất toán'),
   daHuy('DaHuy', 'Đã hủy'),
   quaHan('QuaHan', 'Quá hạn quyết toán');
@@ -20,6 +21,7 @@ enum AdvanceVoucherStatusEnum {
     final lower = code.toLowerCase();
     if (lower == 'pendingdisbursement') return AdvanceVoucherStatusEnum.choGiaoTien;
     if (lower == 'undisbursed') return AdvanceVoucherStatusEnum.chuaTatToan;
+    if (lower == 'chodoisoat' || lower == 'pendingreview') return AdvanceVoucherStatusEnum.choDoiSoat;
     if (lower == 'settled') return AdvanceVoucherStatusEnum.daTatToan;
     if (lower == 'cancelled') return AdvanceVoucherStatusEnum.daHuy;
     if (lower == 'overdue' || lower == 'quahan') return AdvanceVoucherStatusEnum.quaHan;
@@ -36,6 +38,8 @@ enum AdvanceVoucherStatusEnum {
         return const Color(0xFFFEF3C7); // Hổ phách nhạt
       case AdvanceVoucherStatusEnum.chuaTatToan:
         return const Color(0xFFE0F2FE); // Xanh dương nhạt
+      case AdvanceVoucherStatusEnum.choDoiSoat:
+        return const Color(0xFFFEF9C3); // Vàng chanh nhạt
       case AdvanceVoucherStatusEnum.daTatToan:
         return const Color(0xFFDCFCE7); // Xanh lá nhạt
       case AdvanceVoucherStatusEnum.daHuy:
@@ -51,6 +55,8 @@ enum AdvanceVoucherStatusEnum {
         return const Color(0xFFB45309);
       case AdvanceVoucherStatusEnum.chuaTatToan:
         return const Color(0xFF0369A1);
+      case AdvanceVoucherStatusEnum.choDoiSoat:
+        return const Color(0xFF854D0E);
       case AdvanceVoucherStatusEnum.daTatToan:
         return const Color(0xFF15803D);
       case AdvanceVoucherStatusEnum.daHuy:
@@ -66,6 +72,8 @@ enum AdvanceVoucherStatusEnum {
         return const Color(0xFFF59E0B);
       case AdvanceVoucherStatusEnum.chuaTatToan:
         return const Color(0xFF38BDF8);
+      case AdvanceVoucherStatusEnum.choDoiSoat:
+        return const Color(0xFFEAB308);
       case AdvanceVoucherStatusEnum.daTatToan:
         return const Color(0xFF4ADE80);
       case AdvanceVoucherStatusEnum.daHuy:
@@ -81,6 +89,8 @@ enum AdvanceVoucherStatusEnum {
         return Icons.hourglass_top_rounded;
       case AdvanceVoucherStatusEnum.chuaTatToan:
         return Icons.paid_outlined;
+      case AdvanceVoucherStatusEnum.choDoiSoat:
+        return Icons.receipt_long_outlined;
       case AdvanceVoucherStatusEnum.daTatToan:
         return Icons.check_circle_outline_rounded;
       case AdvanceVoucherStatusEnum.daHuy:
@@ -151,6 +161,9 @@ class AdvanceVoucherModel {
       status == AdvanceVoucherStatusEnum.choGiaoTien;
 
   bool get isDisbursed => status == AdvanceVoucherStatusEnum.chuaTatToan;
+
+  bool get isPendingReconciliation =>
+      status == AdvanceVoucherStatusEnum.choDoiSoat;
 
   bool get isSettled => status == AdvanceVoucherStatusEnum.daTatToan;
 

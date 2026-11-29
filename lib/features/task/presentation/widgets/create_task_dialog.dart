@@ -54,24 +54,39 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   final TextEditingController _detailsController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController(text: '0 ₫');
 
-  DateTime _selectedDeadline = DateTime.now().add(const Duration(days: 2));
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 17, minute: 0);
+  late DateTime _selectedDeadline;
+  late TimeOfDay _selectedTime;
 
   AssigneeSelection? _selectedAssignee;
   int _advanceBudgetInt = 0;
   bool _isSubmitting = false;
   String? _clientDeadlineError;
 
+  DateTime get _eventTime => widget.event.eventDatetime.toLocal();
+
+  DateTime get _lastDeadline => _eventTime
+      .subtract(const Duration(microseconds: 1))
+      .copyWith(second: 0, millisecond: 0, microsecond: 0);
+
+  DateTime _firstDeadlineAfter(DateTime now) => now
+      .copyWith(second: 0, millisecond: 0, microsecond: 0)
+      .add(const Duration(minutes: 1));
+
   @override
   void initState() {
     super.initState();
-    // Khởi tạo hạn chót an toàn: Nếu sự kiện trong tương lai thì lấy trước sự kiện 1 ngày
-    final eventTime = widget.event.eventDatetime;
-    if (eventTime.isAfter(DateTime.now().add(const Duration(days: 1)))) {
-      _selectedDeadline = eventTime.subtract(const Duration(days: 1));
-    } else {
-      _selectedDeadline = DateTime.now().add(const Duration(hours: 12));
-    }
+    final now = DateTime.now();
+    final firstDeadline = _firstDeadlineAfter(now);
+    final lastDeadline = _lastDeadline;
+    final preferredDeadline = _eventTime
+        .subtract(const Duration(days: 1))
+        .copyWith(hour: 17, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+    _selectedDeadline = preferredDeadline.isBefore(firstDeadline) ||
+            preferredDeadline.isAfter(lastDeadline)
+        ? lastDeadline
+        : preferredDeadline;
+    _selectedTime = TimeOfDay.fromDateTime(_selectedDeadline);
+    _validateDeadlines(now);
   }
 
   @override
@@ -105,22 +120,28 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final eventDate = widget.event.eventDatetime;
+    final firstDeadline = _firstDeadlineAfter(now);
+    final lastDeadline = _lastDeadline;
+    if (lastDeadline.isBefore(firstDeadline)) {
+      setState(() => _validateDeadlines(now));
+      return;
+    }
+
+    final firstDate = DateUtils.dateOnly(firstDeadline);
+    final lastDate = DateUtils.dateOnly(lastDeadline);
+    final selectedDate = DateUtils.dateOnly(_selectedDeadline);
 
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDeadline.isAfter(now) &&
-              _selectedDeadline.isBefore(eventDate)
-          ? _selectedDeadline
-          : now.add(const Duration(hours: 1)),
-      firstDate: now,
-      lastDate: eventDate,
+      initialDate: selectedDate.isBefore(firstDate) ? firstDate : selectedDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
       helpText: 'CHỌN HẠN CHÓT HOÀN THÀNH',
     );
-    if (picked != null) {
+    if (mounted && picked != null) {
       setState(() {
         _selectedDeadline = picked;
-        _validateDeadlines();
+        _validateDeadlines(DateTime.now());
       });
     }
   }
@@ -131,20 +152,24 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       initialTime: _selectedTime,
       helpText: 'CHỌN GIỜ HẠN CHÓT',
     );
-    if (picked != null) {
+    if (mounted && picked != null) {
       setState(() {
         _selectedTime = picked;
-        _validateDeadlines();
+        _validateDeadlines(DateTime.now());
       });
     }
   }
 
-  void _validateDeadlines() {
+  void _validateDeadlines(DateTime now) {
     final deadline = _combinedDeadline;
-    final now = DateTime.now();
-    final eventTime = widget.event.eventDatetime;
+    final eventTime = _eventTime;
 
-    if (!deadline.isAfter(now)) {
+    if (!eventTime.isAfter(now)) {
+      _clientDeadlineError = 'Sự kiện đã diễn ra, không thể đặt hạn chót.';
+    } else if (_lastDeadline.isBefore(_firstDeadlineAfter(now))) {
+      _clientDeadlineError =
+          'Không còn thời điểm hợp lệ để đặt hạn chót trước sự kiện.';
+    } else if (!deadline.isAfter(now)) {
       _clientDeadlineError = 'Hạn chót phải là thời điểm trong tương lai';
     } else if (!deadline.isBefore(eventTime)) {
       _clientDeadlineError =
@@ -170,7 +195,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   Future<void> _submit() async {
     if (_isSubmitting) return;
 
-    _validateDeadlines();
+    _validateDeadlines(DateTime.now());
     if (!_formKey.currentState!.validate() || _clientDeadlineError != null) {
       setState(() {});
       return;
@@ -225,6 +250,8 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final canSetDeadline =
+        !_lastDeadline.isBefore(_firstDeadlineAfter(DateTime.now()));
     final content = Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -366,10 +393,12 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                         Expanded(
                           flex: 3,
                           child: OutlinedButton.icon(
-                            onPressed: _pickDate,
+                            onPressed: canSetDeadline ? _pickDate : null,
                             icon: const Icon(Icons.calendar_today, size: 16),
                             label: Text(
-                              AppFormatters.formatDate(_selectedDeadline),
+                              canSetDeadline
+                                  ? AppFormatters.formatDate(_selectedDeadline)
+                                  : 'Chọn ngày',
                               style: const TextStyle(fontSize: 12.5),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -384,10 +413,12 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                         Expanded(
                           flex: 2,
                           child: OutlinedButton.icon(
-                            onPressed: _pickTime,
+                            onPressed: canSetDeadline ? _pickTime : null,
                             icon: const Icon(Icons.access_time, size: 16),
                             label: Text(
-                              _selectedTime.format(context),
+                              canSetDeadline
+                                  ? _selectedTime.format(context)
+                                  : 'Chọn giờ',
                               style: const TextStyle(fontSize: 12.5),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -526,7 +557,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submit,
+                  onPressed: _isSubmitting || !canSetDeadline ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,

@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/invitation/data/models/invitation_management_models.dart';
 import 'package:familyfund_app/features/invitation/data/models/position_link_models.dart';
 import 'package:familyfund_app/features/invitation/data/repositories/position_link_repository_impl.dart';
@@ -11,6 +12,8 @@ import 'package:familyfund_app/features/invitation/presentation/widgets/revoke_i
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/invitation_fixtures.dart';
 
 class MockPositionLinkRepository implements PositionLinkRepository {
   List<PositionLinkItemModel> mockItems;
@@ -293,6 +296,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           positionLinkRepositoryProvider.overrideWithValue(mockRepo),
+          branchTreeProvider.overrideWith((ref) async => invitationBranch),
         ],
       );
     });

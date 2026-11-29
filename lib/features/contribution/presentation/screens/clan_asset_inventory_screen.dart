@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/network/api_response.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/security/rbac_models.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/contribution_models.dart';
-import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
@@ -949,6 +952,7 @@ class _ClanAssetInventoryScreenState
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (_canAuditAssets)
               OutlinedButton.icon(
                 onPressed: () => _showAssetAuditModal(asset),
                 icon: const Icon(Icons.edit_calendar, size: 16),
@@ -1027,6 +1031,47 @@ class _ClanAssetInventoryScreenState
   }
 
   // Danh sách hiện vật sự kiện chờ phân loại vòng đời
+  final _updatingContributions = <String>{};
+
+  Future<bool> _saveLifecycle(
+    InKindElectronicReceiptDto item,
+    InKindProcessingStatus status, {
+    String? storageLocation,
+  }) async {
+    if (!ref.read(canManageContributionEventProvider(item.eventId)) ||
+        !_updatingContributions.add(item.contributionId)) return false;
+    setState(() {});
+    try {
+      await ref.read(contributionUiProvider.notifier).processInKindLifecycle(
+        contributionId: item.contributionId,
+        targetStatus: status,
+        storageLocation: storageLocation,
+      );
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
+      );
+      return true;
+    } catch (error) {
+      if (mounted) {
+        showErrorMessageBox(
+          context: context,
+          title: 'Không thể cập nhật hiện vật',
+          error: error,
+        );
+      }
+      return false;
+    } finally {
+      _updatingContributions.remove(item.contributionId);
+      if (mounted) setState(() {});
+    }
+  }
+
+  bool get _canAuditAssets {
+    final session = ref.watch(dualRbacSessionProvider);
+    return session.isAdmin || session.isClanHead || session.isBranchHead;
+  }
+
   Widget _buildPendingList(List<InKindElectronicReceiptDto> pendingItems) {
     if (pendingItems.isEmpty) {
       final isFiltered =
@@ -1255,27 +1300,15 @@ class _ClanAssetInventoryScreenState
                       ),
                     ),
                     const Divider(height: 20, color: Color(0xFFF0EDEB)),
+                    if (ref.watch(canManageContributionEventProvider(item.eventId)))
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () {
-                            ref
-                                .read(contributionUiProvider.notifier)
-                                .processInKindLifecycle(
-                                  contributionId: item.contributionId,
-                                  targetStatus: InKindProcessingStatus.Consumed,
-                                );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Đã đánh dấu "${item.itemName}" là ĐÃ TIÊU HAO CHO CỖ BÀN!',
-                                ),
-                                backgroundColor: const Color(0xFF475569),
-                              ),
-                            );
-                          },
+                          onPressed: _updatingContributions.contains(item.contributionId)
+                              ? null
+                              : () => _saveLifecycle(item, InKindProcessingStatus.Consumed),
                           icon: const Icon(Icons.restaurant, size: 16),
                           label: const Text('Đã Tiêu Hao Cỗ'),
                           style: OutlinedButton.styleFrom(
@@ -1292,22 +1325,9 @@ class _ClanAssetInventoryScreenState
                           ),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () {
-                            ref
-                                .read(contributionUiProvider.notifier)
-                                .processInKindLifecycle(
-                                  contributionId: item.contributionId,
-                                  targetStatus: InKindProcessingStatus.Returned,
-                                );
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Đã đánh dấu "${item.itemName}" là ĐÃ HOÀN TRẢ GIA CHỦ!',
-                                ),
-                                backgroundColor: const Color(0xFF0284C7),
-                              ),
-                            );
-                          },
+                          onPressed: _updatingContributions.contains(item.contributionId)
+                              ? null
+                              : () => _saveLifecycle(item, InKindProcessingStatus.Returned),
                           icon: const Icon(Icons.assignment_return, size: 16),
                           label: const Text('Đã Hoàn Trả Gia Chủ'),
                           style: OutlinedButton.styleFrom(
@@ -1780,34 +1800,6 @@ class _ClanAssetInventoryScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton.icon(
-                onPressed: () {
-                  ref
-                      .read(contributionUiProvider.notifier)
-                      .processInKindLifecycle(
-                        contributionId: item.contributionId,
-                        targetStatus: InKindProcessingStatus.Pending,
-                      );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Đã hoàn tác "${item.itemName}" về hàng đợi Chờ Xử Lý!',
-                      ),
-                      backgroundColor: const Color(0xFFB45309),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.replay, size: 15),
-                label: const Text('Phân loại lại'),
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFB45309),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: () {
                   showDialog(
@@ -1994,23 +1986,13 @@ class _ClanAssetInventoryScreenState
               child: const Text('Hủy'),
             ),
             ElevatedButton.icon(
-              onPressed: () {
-                ref
-                    .read(contributionUiProvider.notifier)
-                    .processInKindLifecycle(
-                      contributionId: item.contributionId,
-                      targetStatus: InKindProcessingStatus.AddedToCommonAssets,
-                      storageLocation: locationCtrl.text.trim(),
-                    );
-                Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Đã kết chuyển "${item.itemName}" vào Sổ kho bảo vật Từ Đường thành công!',
-                    ),
-                    backgroundColor: const Color(0xFF2E8B43),
-                  ),
+              onPressed: () async {
+                final saved = await _saveLifecycle(
+                  item,
+                  InKindProcessingStatus.AddedToCommonAssets,
+                  storageLocation: locationCtrl.text.trim(),
                 );
+                if (saved && ctx.mounted) Navigator.of(ctx).pop();
               },
               icon: const Icon(Icons.check, size: 16),
               label: const Text('Xác Nhận Nhập Kho'),
@@ -2425,439 +2407,39 @@ class _ClanAssetInventoryScreenState
     );
   }
 
-  void _showOriginReceiptDialog(ClanAssetDto asset) {
-    InKindElectronicReceiptDto? found;
-    if (asset.originContributionId != null) {
-      final inKindList = ref.read(contributionUiProvider).inKindReceipts;
-      found = inKindList.cast<InKindElectronicReceiptDto?>().firstWhere(
-        (r) => r?.contributionId == asset.originContributionId,
-        orElse: () => null,
+  Future<void> _showOriginReceiptDialog(ClanAssetDto asset) async {
+    final contributionId = asset.originContributionId;
+    if (contributionId == null || contributionId.isEmpty) {
+      await showWarningMessageBox(
+        context: context,
+        title: 'Chưa có phiếu gốc',
+        message: 'Tài sản này chưa liên kết với một khoản đóng góp hiện vật.',
+      );
+      return;
+    }
+    try {
+      final response = await ref.read(dioClientProvider).get(
+        'contributions/in-kind/${Uri.encodeComponent(contributionId)}',
+      );
+      final receipt = ApiResponse.requireData(
+        response.data,
+        InKindElectronicReceiptDto.fromJson,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (_) => ElectronicReceiptDialog(inKindReceipt: receipt),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không thể tải phiếu thu gốc',
+        error: error,
       );
     }
-
-    final receipt =
-        found ??
-        InKindElectronicReceiptDto(
-          receiptNumber:
-              'PT-ASSET-${asset.assetId.replaceAll(RegExp(r'[^0-9]'), '')}',
-          contributionId: asset.originContributionId ?? 'CTRIB-DEMO',
-          eventId: 'EVT-GIO-TO-2026',
-          eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
-          payerMemberId: 'MEM-DONOR',
-          payerMemberName: asset.originDonorName ?? 'Hội Đồng Tộc Biểu',
-          receiverAccountId: 'ACC-TREASURER-01',
-          itemName: asset.assetName,
-          quantity: asset.quantity.toDouble(),
-          unit: asset.unit,
-          conversionMethod: ConversionMethod.Agreement,
-          convertedMonetaryValue: asset.assessedValue,
-          convertedMonetaryValueInWords: 'Đã thẩm định giá trị',
-          processingStatus: InKindProcessingStatus.AddedToCommonAssets,
-          storageLocation: asset.storageLocation,
-          contributionDate: asset.createdAt,
-        );
-
-    showDialog(
-      context: context,
-      builder: (_) => ElectronicReceiptDialog(inKindReceipt: receipt),
-    );
   }
 
-  // Modal Đăng Ký Trực Tiếp Bảo Vật Mới Vào Kho Từ Đường (Task #74)
-  void _showAddAssetModal(BuildContext context) {
-    final formKey = GlobalKey<FormState>();
-    final nameCtrl = TextEditingController();
-    final qtyCtrl = TextEditingController(text: '1');
-    final unitCtrl = TextEditingController(text: 'bộ');
-    final valCtrl = TextEditingController(text: '10000000');
-    final locCtrl = TextEditingController(
-      text: 'Gian chính từ đường đại gia tộc',
-    );
-    final donorCtrl = TextEditingController();
-    String valWords = VietnameseMoneyConverter.toWords(10000000);
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (modalCtx, setModalState) {
-          return Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 580),
-              margin: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
-                top: 30,
-                left: 16,
-                right: 16,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Header
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF8B1E1E).withAlpha(15),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(
-                                  Icons.add_box_outlined,
-                                  color: Color(0xFF8B1E1E),
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              const Text(
-                                'Đăng Ký Bảo Vật Vào Kho',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.close,
-                              color: Color(0xFF54433E),
-                            ),
-                            onPressed: () => Navigator.of(ctx).pop(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Định danh và quản lý các đồ thờ gia bảo, cổ vật lưu giữ tại nhà thờ tổ dòng họ.',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFF78655C),
-                        ),
-                      ),
-                      const Divider(height: 24, color: Color(0xFFE6DFD8)),
-
-                      // Tên bảo vật
-                      const Text(
-                        'Tên hiện vật / Đồ thờ gia bảo *',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: nameCtrl,
-                        decoration: InputDecoration(
-                          hintText: 'VD: Đỉnh đồng chạm tam khí, Hoành phi Phúc Mãn Đường...',
-                          hintStyle: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF78655C),
-                          ),
-                          filled: true,
-                          fillColor: const Color(0xFFFAF9F6),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Vui lòng nhập tên hiện vật'
-                            : null,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Số lượng & Đơn vị
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Số lượng *',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                TextFormField(
-                                  controller: qtyCtrl,
-                                  keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: const Color(0xFFFAF9F6),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  validator: (v) =>
-                                      (v == null ||
-                                          int.tryParse(v.trim()) == null)
-                                      ? 'Hợp lệ > 0'
-                                      : null,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Đơn vị tính *',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                TextFormField(
-                                  controller: unitCtrl,
-                                  decoration: InputDecoration(
-                                    hintText: 'bộ, chiếc, pho...',
-                                    filled: true,
-                                    fillColor: const Color(0xFFFAF9F6),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  validator: (v) =>
-                                      (v == null || v.trim().isEmpty)
-                                      ? 'Nhập đơn vị'
-                                      : null,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Giá trị thẩm định ước tính
-                      const Text(
-                        'Giá trị thẩm định ước tính (VNĐ) *',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: valCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: const Color(0xFFFAF9F6),
-                          suffixText: 'VNĐ',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        onChanged: (v) {
-                          final parsed =
-                              double.tryParse(
-                                v.replaceAll(RegExp(r'[^0-9]'), ''),
-                              ) ??
-                              0;
-                          setModalState(() {
-                            valWords = VietnameseMoneyConverter.toWords(parsed);
-                          });
-                        },
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty)
-                            return 'Nhập giá trị';
-                          final num = double.tryParse(
-                            v.replaceAll(RegExp(r'[^0-9]'), ''),
-                          );
-                          return (num == null || num <= 0)
-                              ? 'Giá trị phải lớn hơn 0'
-                              : null;
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFBF8F2),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFFD4A017).withAlpha(80),
-                          ),
-                        ),
-                        child: Text(
-                          'Bằng chữ: $valWords',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontStyle: FontStyle.italic,
-                            color: Color(0xFF7A1518),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Vị trí lưu kho
-                      const Text(
-                        'Vị trí lưu kho tại từ đường *',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: locCtrl,
-                        decoration: InputDecoration(
-                          hintText: 'VD: Ban thờ cụ Thủy Tổ, Hậu cung, Tủ kính số 1...',
-                          filled: true,
-                          fillColor: const Color(0xFFFAF9F6),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Vui lòng nhập vị trí'
-                            : null,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Nguồn gốc / Người cung tiến
-                      const Text(
-                        'Nguồn gốc / Người cung tiến (Tùy chọn)',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: donorCtrl,
-                        decoration: InputDecoration(
-                          hintText: 'VD: Gia bảo tiền nhân để lại, Chi 1 hiến tặng...',
-                          filled: true,
-                          fillColor: const Color(0xFFFAF9F6),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-
-                      // CTA Button
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          if (!formKey.currentState!.validate()) return;
-                          final parsedVal =
-                              double.tryParse(
-                                valCtrl.text.replaceAll(RegExp(r'[^0-9]'), ''),
-                              ) ??
-                              0;
-                          final parsedQty =
-                              int.tryParse(qtyCtrl.text.trim()) ?? 1;
-
-                          ref
-                              .read(contributionUiProvider.notifier)
-                              .addDirectClanAsset(
-                                assetName: nameCtrl.text.trim(),
-                                quantity: parsedQty,
-                                unit: unitCtrl.text.trim(),
-                                assessedValue: parsedVal,
-                                storageLocation: locCtrl.text.trim(),
-                                originDonorName:
-                                    donorCtrl.text.trim().isNotEmpty
-                                    ? donorCtrl.text.trim()
-                                    : 'Gia phả tiền nhân',
-                              );
-
-                          Navigator.of(ctx).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Đã đăng ký "${nameCtrl.text.trim()}" vào kho từ đường thành công!',
-                              ),
-                              backgroundColor: const Color(0xFF2E8B43),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.qr_code_2, size: 20),
-                        label: const Text(
-                          'Lưu Vào Kho & Cấp Mã Định Danh QR',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8B1E1E),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          elevation: 2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  // Cập nhật tình trạng kiểm kê định kỳ cho Trưởng tộc & Thủ quỹ (US-52, Task #184)
   void _showAssetAuditModal(ClanAssetDto asset) {
     final isMultiple = asset.quantity > 1;
     final qtyCtrl = TextEditingController(text: asset.quantity.toString());
@@ -3646,6 +3228,8 @@ class _ClanAssetInventoryScreenState
 
   // Xem lịch sử kiểm kê tài sản (US-52, Task #184)
   void _showAssetAuditHistoryModal(ClanAssetDto asset) {
+    final session = ref.read(dualRbacSessionProvider);
+    final canAudit = session.isAdmin || session.isClanHead || session.isBranchHead;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -3759,6 +3343,7 @@ class _ClanAssetInventoryScreenState
                                 ),
                               ),
                               const SizedBox(height: 14),
+                              if (canAudit)
                               ElevatedButton.icon(
                                 onPressed: () {
                                   Navigator.of(ctx).pop();
@@ -3836,123 +3421,61 @@ class _ClanAssetInventoryScreenState
 
   // Hộp thoại kiểm tra chốt tình trạng hiện vật trước khi đóng sự kiện (US-51, Task #181)
   void _showClosureCheckModal(BuildContext context) {
-    showDialog(
+    ref.read(eventListProvider.notifier).loadEvents();
+    String? selectedEventId;
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.verified_outlined, color: Color(0xFF8B1E1E), size: 24),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Kiểm Tra Chốt Hiện Vật Sau Sự Kiện',
-                style: TextStyle(
-                  fontFamily: 'Merriweather',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Kiểm tra chốt hiện vật sau sự kiện'),
+          content: Consumer(
+            builder: (context, ref, _) {
+              final events = ref.watch(eventListProvider);
+              if (events.isLoading) return const LinearProgressIndicator();
+              if (events.errorMessage != null) {
+                return TextButton(
+                  onPressed: () => ref.read(eventListProvider.notifier).loadEvents(),
+                  child: const Text('Không thể tải sự kiện. Thử lại'),
+                );
+              }
+              if (events.events.isEmpty) return const Text('Chưa có sự kiện.');
+              final eventId = selectedEventId ?? events.events.first.eventId;
+              final pending = ref.watch(eventPendingInKindCheckProvider(eventId));
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: eventId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Sự kiện'),
+                    items: [
+                      for (final event in events.events)
+                        DropdownMenuItem(value: event.eventId, child: Text(event.eventName)),
+                    ],
+                    onChanged: (value) => setDialogState(() => selectedEventId = value),
+                  ),
+                  const SizedBox(height: 16),
+                  pending.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, _) => TextButton(
+                      onPressed: () => ref.invalidate(eventPendingInKindCheckProvider(eventId)),
+                      child: const Text('Không thể tải tình trạng hiện vật. Thử lại'),
+                    ),
+                    data: (check) => Text(check.hasPendingItems
+                        ? 'Còn ${check.pendingCount} hiện vật chưa chốt hướng xử lý.'
+                        : 'Không còn hiện vật chờ xử lý.'),
+                  ),
+                ],
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Đóng'),
             ),
           ],
         ),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480, maxHeight: 520),
-          child: SingleChildScrollView(
-            child: SizedBox(
-              width: 480,
-              child: Consumer(
-                builder: (context, ref, _) {
-                  final checkAsync = ref.watch(
-                    eventPendingInKindCheckProvider('EVT-GIO-TO-2026'),
-                  );
-                  return checkAsync.when(
-                    loading: () => const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: CircularProgressIndicator(),
-                      ),
-                    ),
-                    error: (e, _) => Center(
-                      child: Text(
-                        'Lỗi kết nối kiểm tra: $e',
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    ),
-                    data: (check) {
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: check.hasPendingItems
-                                  ? const Color(0xFFFFF0F0)
-                                  : const Color(0xFFF0FDF4),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: check.hasPendingItems
-                                    ? const Color(0xFFBA1A1A)
-                                    : const Color(0xFF006E2A),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  check.hasPendingItems
-                                      ? Icons.warning_amber_rounded
-                                      : Icons.check_circle,
-                                  color: check.hasPendingItems
-                                      ? const Color(0xFFBA1A1A)
-                                      : const Color(0xFF006E2A),
-                                  size: 28,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    check.hasPendingItems
-                                        ? 'CẢNH BÁO: Còn ${check.pendingCount} hiện vật chưa được chốt hướng xử lý!'
-                                        : 'HOÀN HẢO: Tất cả hiện vật đã được chốt và phân loại 100%!',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      color: check.hasPendingItems
-                                          ? const Color(0xFFBA1A1A)
-                                          : const Color(0xFF006E2A),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            check.warningMessage.isNotEmpty
-                                ? check.warningMessage
-                                : 'Theo quy định: Trước khi kết thúc đại lễ dòng họ, toàn bộ đồ lễ cúng tiến phải được chốt rõ hướng xử lý (Tiêu hao cỗ bàn, Hoàn trả gia chủ, hoặc Nhập kho từ đường).',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: Color(0xFF54433E),
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Đóng'),
-          ),
-        ],
       ),
     );
   }

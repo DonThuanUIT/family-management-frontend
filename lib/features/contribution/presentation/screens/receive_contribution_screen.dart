@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'dart:math';
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
-import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
@@ -47,7 +47,6 @@ class _ReceiveContributionScreenState
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(contributionUiProvider.notifier).fetchFromBackend();
       ref.read(eventListProvider.notifier).loadEvents();
     });
   }
@@ -61,20 +60,12 @@ class _ReceiveContributionScreenState
   @override
   Widget build(BuildContext context) {
     final uiState = ref.watch(contributionUiProvider);
-    final session = ref.watch(dualRbacSessionProvider);
-    final authState = ref.watch(authStateProvider);
-    final canManageContributions =
-        session.isClanHead ||
-        session.isAdmin ||
-        session.isBranchHead ||
-        authState.user?.roles.any(
-              (r) =>
-                  r == 'ROLE_CLAN_HEAD' ||
-                  r == 'ROLE_ADMIN' ||
-                  r == 'ROLE_TREASURER',
-            ) ==
-            true;
-
+    final events = ref.watch(eventListProvider).events;
+    final canManageContributions = _selectedEventId != null
+        ? ref.watch(canManageContributionEventProvider(_selectedEventId!))
+        : events.any(
+            (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
+          );
     final filteredCash = _getFilteredCash(uiState.cashReceipts);
     final filteredInKind = _getFilteredInKind(uiState.inKindReceipts);
     final totalTransactions = filteredCash.length + filteredInKind.length;
@@ -435,7 +426,12 @@ class _ReceiveContributionScreenState
               ),
               if (canManageContributions)
                 OutlinedButton.icon(
-                  onPressed: () => context.push('/contributions/reconcile'),
+                  onPressed: () => context.pushNamed(
+                    'bank-reconciliation',
+                    queryParameters: {
+                      if (_selectedEventId != null) 'eventId': _selectedEventId!,
+                    },
+                  ),
                   icon: const Icon(Icons.rule, size: 18),
                   label: const Text('Đối Soát Chuyển Khoản'),
                   style: OutlinedButton.styleFrom(
@@ -651,10 +647,10 @@ class _ReceiveContributionScreenState
         footerIcon: Icons.trending_up,
       ),
       _statCard(
-        title: 'ĐỐI SOÁT VIETQR TỰ ĐỘNG',
+        title: 'CHUYỂN KHOẢN',
         value: '100% Khớp Số',
         subtitle:
-            '${uiState.cashReceipts.where((r) => r.paymentMethod == PaymentMethod.BankTransfer).length} giao dịch tự động',
+            '${uiState.cashReceipts.where((r) => r.paymentMethod == PaymentMethod.BankTransfer).length} giao dịch chuyển khoản',
         icon: Icons.qr_code_2,
         color: const Color(0xFF3F51B5),
         footerBadge: 'Đồng bộ sao kê tức thì',
@@ -1017,7 +1013,7 @@ class _ReceiveContributionScreenState
                 const SizedBox(width: 8),
                 _buildFilterChip('Tiền mặt', 'cash', cashCount),
                 const SizedBox(width: 8),
-                _buildFilterChip('VietQR Auto', 'bank_transfer', vietqrCount),
+                _buildFilterChip('Chuyển khoản', 'bank_transfer', vietqrCount),
                 const SizedBox(width: 8),
                 _buildFilterChip('Hiện vật dâng lễ', 'in_kind', inKindCount),
                 const SizedBox(width: 8),
@@ -1706,7 +1702,8 @@ class _ReceiveContributionScreenState
               child: SizedBox(
                 width: 104,
                 height: 32,
-                child: isPending
+                child: isPending &&
+                        ref.watch(canManageContributionEventProvider(r.eventId))
                     ? ElevatedButton.icon(
                         onPressed: () => _showProcessLifecycleDialog(r),
                         icon: const Icon(Icons.tune, size: 14),
@@ -2076,7 +2073,8 @@ class _ReceiveContributionScreenState
                     ),
                     child: const Text('Xem Phiếu'),
                   ),
-                  if (isPending) ...[
+                  if (isPending &&
+                      ref.watch(canManageContributionEventProvider(receipt.eventId))) ...[
                     const SizedBox(width: 6),
                     ElevatedButton(
                       onPressed: () => _showProcessLifecycleDialog(receipt),
@@ -2110,6 +2108,8 @@ class _ReceiveContributionScreenState
   }
 
   void _showProcessLifecycleDialog(InKindElectronicReceiptDto item) {
+    if (!ref.read(canManageContributionEventProvider(item.eventId))) return;
+    var isSaving = false;
     InKindProcessingStatus selectedStatus =
         InKindProcessingStatus.AddedToCommonAssets;
     final locationController = TextEditingController(
@@ -2212,30 +2212,28 @@ class _ReceiveContributionScreenState
                 child: const Text('Hủy'),
               ),
               ElevatedButton.icon(
-                onPressed: () {
-                  ref
-                      .read(contributionUiProvider.notifier)
-                      .processInKindLifecycle(
-                        contributionId: item.contributionId,
-                        targetStatus: selectedStatus,
-                        storageLocation:
-                            selectedStatus ==
-                                InKindProcessingStatus.AddedToCommonAssets
-                            ? locationController.text.trim()
-                            : null,
-                      );
-                  Navigator.of(ctx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        selectedStatus ==
-                                InKindProcessingStatus.AddedToCommonAssets
-                            ? 'Đã chuyển thành công "${item.itemName}" vào Sổ kho bảo vật Từ Đường!'
-                            : 'Đã cập nhật trạng thái vòng đời thành công!',
-                      ),
-                      backgroundColor: const Color(0xFF2E8B43),
-                    ),
-                  );
+                onPressed: isSaving ? null : () async {
+                  setDialogState(() => isSaving = true);
+                  try {
+                    await ref.read(contributionUiProvider.notifier).processInKindLifecycle(
+                      contributionId: item.contributionId,
+                      targetStatus: selectedStatus,
+                      storageLocation: selectedStatus == InKindProcessingStatus.AddedToCommonAssets
+                          ? locationController.text.trim()
+                          : null,
+                    );
+                    if (!ctx.mounted) return;
+                    Navigator.of(ctx).pop();
+                    ScaffoldMessenger.of(this.context).showSnackBar(
+                      const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
+                    );
+                  } catch (error) {
+                    if (!ctx.mounted) return;
+                    setDialogState(() => isSaving = false);
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text('Không thể cập nhật hiện vật: $error')),
+                    );
+                  }
                 },
                 icon: const Icon(Icons.check, size: 16),
                 label: const Text('Lưu Trạng Thái'),
@@ -2278,6 +2276,29 @@ class _AddContributionSheet extends ConsumerStatefulWidget {
 class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _isSubmitting = false;
+
+  Future<void> _saveReceipt(Future<ElectronicReceiptDialog> Function() save) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final receipt = await save();
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      await showDialog(context: navigator.context, builder: (_) => receipt);
+    } catch (error) {
+      if (mounted) {
+        await showErrorMessageBox(
+          context: context,
+          title: 'Không thể ghi nhận đóng góp',
+          error: error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
 
   // Form tiền
   String? _selectedCashMemberId;
@@ -2285,7 +2306,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   bool _isCashCustomMember = false;
   final _cashCustomPayerController = TextEditingController();
   final _cashAmountController = TextEditingController();
-  PaymentMethod _paymentMethod = PaymentMethod.Cash;
+
   String _liveCashWords = '';
 
   // Form hiện vật
@@ -2304,8 +2325,6 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _selectedCashMemberId = 'MEM_TRUONG_CHI';
-    _selectedInKindMemberId = 'MEM_MAI_ANH';
     _selectedCashEventId = widget.initialEventId;
     _selectedInKindEventId = widget.initialEventId;
   }
@@ -2330,29 +2349,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   @override
   Widget build(BuildContext context) {
     final membersAsync = ref.watch(genealogyMemberListProvider);
-    final memberList =
-        membersAsync.value ??
-        const [
-          BranchMemberItem(
-            memberId: 'MEM_TRUONG_TOC',
-            fullName: 'Nguyễn Trọng Hoàng',
-            generation: 1,
-            roleInBranch: 'Khởi Tổ / Trưởng Tộc • Đời 1',
-          ),
-          BranchMemberItem(
-            memberId: 'MEM_TRUONG_CHI',
-            fullName: 'Nguyễn Văn An',
-            generation: 2,
-            roleInBranch: 'Trưởng Chi 2 • Đời 2',
-          ),
-          BranchMemberItem(
-            memberId: 'MEM_MAI_ANH',
-            fullName: 'Nguyễn Thị Mai Anh',
-            generation: 3,
-            roleInBranch: 'Chi 2 • Đời 3',
-          ),
-        ];
-
+    final memberList = membersAsync.value ?? const <BranchMemberItem>[];
     return Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -2474,16 +2471,15 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
   Widget _buildCashForm(List<BranchMemberItem> memberList) {
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events;
-    final effectiveEventId =
-        _selectedCashEventId ??
-        (events.any((e) => e.eventId == widget.initialEventId)
-            ? widget.initialEventId
-            : (events
-                      .where((e) => e.status == 'ONGOING')
-                      .firstOrNull
-                      ?.eventId ??
-                  events.firstOrNull?.eventId));
+    final events = eventState.events.where(
+      (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
+    ).toList();
+    if (events.isEmpty) {
+      return const Center(child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'));
+    }
+    final effectiveEventId = events.any((event) => event.eventId == _selectedCashEventId)
+        ? _selectedCashEventId
+        : events.first.eventId;
 
     final effectiveSelectedId =
         _selectedCashMemberId ??
@@ -2656,7 +2652,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 24),
 
           ElevatedButton.icon(
-            onPressed: () async {
+            onPressed: _isSubmitting ? null : () async {
               final amount =
                   double.tryParse(_cashAmountController.text.trim()) ?? 0;
               if (amount <= 0) {
@@ -2672,35 +2668,27 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               final String finalPayerId;
               final String finalPayerName;
               if (_isCashCustomMember) {
-                final customName = _cashCustomPayerController.text.trim();
-                if (customName.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
+                );
+                return;
+              } else {
+                final targetId = _selectedCashMemberId ?? memberList.firstOrNull?.memberId;
+                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
+                if (found == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Vui lòng nhập họ và tên người đóng góp!'),
-                      backgroundColor: Color(0xFFC64545),
-                    ),
+                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
                   );
                   return;
                 }
-                finalPayerId = 'MEM-GUEST-${1000 + Random().nextInt(9000)}';
-                finalPayerName = customName;
-              } else {
-                final targetId =
-                    _selectedCashMemberId ??
-                    (memberList.isNotEmpty
-                        ? memberList.first.memberId
-                        : 'MEM_TRUONG_CHI');
-                final found = memberList.firstWhere(
-                  (m) => m.memberId == targetId,
-                  orElse: () => memberList.first,
-                );
                 finalPayerId = found.memberId;
                 finalPayerName = found.fullName;
               }
 
-              final chosenEventId =
-                  _selectedCashEventId ?? effectiveEventId ?? 'EVT-GIO-TO-2026';
+              final chosenEventId = effectiveEventId;
+              if (chosenEventId == null) return;
 
+              await _saveReceipt(() async {
               final newReceipt = await ref
                   .read(contributionUiProvider.notifier)
                   .recordCashContribution(
@@ -2708,17 +2696,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     payerMemberId: finalPayerId,
                     payerMemberName: finalPayerName,
                     amount: amount,
-                    paymentMethod: _paymentMethod,
+                    paymentMethod: PaymentMethod.Cash,
                   );
 
-              if (!mounted) return;
-              Navigator.of(context).pop();
-
-              showDialog(
-                context: context,
-                builder: (_) =>
-                    ElectronicReceiptDialog(cashReceipt: newReceipt),
-              );
+              return ElectronicReceiptDialog(cashReceipt: newReceipt);
+              });
             },
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(
@@ -2741,16 +2723,15 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
   Widget _buildInKindForm(List<BranchMemberItem> memberList) {
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events;
-    final effectiveEventId =
-        _selectedInKindEventId ??
-        (events.any((e) => e.eventId == widget.initialEventId)
-            ? widget.initialEventId
-            : (events
-                      .where((e) => e.status == 'ONGOING')
-                      .firstOrNull
-                      ?.eventId ??
-                  events.firstOrNull?.eventId));
+    final events = eventState.events.where(
+      (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
+    ).toList();
+    if (events.isEmpty) {
+      return const Center(child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'));
+    }
+    final effectiveEventId = events.any((event) => event.eventId == _selectedInKindEventId)
+        ? _selectedInKindEventId
+        : events.first.eventId;
 
     final effectiveSelectedId =
         _selectedInKindMemberId ??
@@ -2960,7 +2941,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 24),
 
           ElevatedButton.icon(
-            onPressed: () async {
+            onPressed: _isSubmitting ? null : () async {
               final val =
                   double.tryParse(_convertedValueController.text.trim()) ?? 0;
               final qty = double.tryParse(_quantityController.text.trim()) ?? 1;
@@ -2968,37 +2949,27 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               final String finalPayerId;
               final String finalPayerName;
               if (_isInKindCustomMember) {
-                final customName = _inKindCustomPayerController.text.trim();
-                if (customName.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
+                );
+                return;
+              } else {
+                final targetId = _selectedInKindMemberId ?? memberList.firstOrNull?.memberId;
+                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
+                if (found == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Vui lòng nhập họ và tên người cúng tiến!'),
-                      backgroundColor: Color(0xFFC64545),
-                    ),
+                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
                   );
                   return;
                 }
-                finalPayerId = 'MEM-GUEST-${1000 + Random().nextInt(9000)}';
-                finalPayerName = customName;
-              } else {
-                final targetId =
-                    _selectedInKindMemberId ??
-                    (memberList.isNotEmpty
-                        ? memberList.first.memberId
-                        : 'MEM_MAI_ANH');
-                final found = memberList.firstWhere(
-                  (m) => m.memberId == targetId,
-                  orElse: () => memberList.first,
-                );
                 finalPayerId = found.memberId;
                 finalPayerName = found.fullName;
               }
 
-              final chosenEventId =
-                  _selectedInKindEventId ??
-                  effectiveEventId ??
-                  'EVT-GIO-TO-2026';
+              final chosenEventId = effectiveEventId;
+              if (chosenEventId == null) return;
 
+              await _saveReceipt(() async {
               final newReceipt = await ref
                   .read(contributionUiProvider.notifier)
                   .recordInKindContribution(
@@ -3014,14 +2985,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     convertedMonetaryValue: val,
                   );
 
-              if (!mounted) return;
-              Navigator.of(context).pop();
-
-              showDialog(
-                context: context,
-                builder: (_) =>
-                    ElectronicReceiptDialog(inKindReceipt: newReceipt),
-              );
+              return ElectronicReceiptDialog(inKindReceipt: newReceipt);
+              });
             },
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(

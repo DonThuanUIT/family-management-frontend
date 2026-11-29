@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../data/models/advance_voucher_models.dart';
 import 'confirm_disbursement_dialog.dart';
+import 'submit_settlement_dialog.dart';
 
 /// Thẻ hiển thị một phiếu tạm ứng sự kiện (US-46).
 /// Tích hợp nút "Xác nhận đã giải ngân" dành riêng cho Thủ quỹ sự kiện.
@@ -264,6 +265,74 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   ),
                 ],
               ),
+          ],
+
+          // 7. Action: Nộp quyết toán thực chi (US-54) dành cho khoản đã giải ngân / quá hạn
+          if (!isClosed &&
+              (voucher.status == AdvanceVoucherStatusEnum.chuaTatToan ||
+                  voucher.status == AdvanceVoucherStatusEnum.quaHan)) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final ok = await SubmitSettlementDialog.show(
+                    context,
+                    voucher: voucher,
+                  );
+                  if (ok == true) {
+                    onDisbursed?.call();
+                  }
+                },
+                icon: const Icon(Icons.receipt_long_rounded, size: 15),
+                label: const Text(
+                  'Nộp Quyết Toán Thực Chi & Hóa Đơn',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF8B1E1E),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+          // 8. Trạng thái Chờ đối soát
+          if (voucher.status == AdvanceVoucherStatusEnum.choDoiSoat) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF9C3),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFEAB308), width: 0.8),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.hourglass_top_rounded,
+                      size: 14, color: Color(0xFF854D0E)),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Đã nộp hồ sơ quyết toán — Đang chờ Thủ quỹ đối soát chứng từ.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF854D0E),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ],
       ),

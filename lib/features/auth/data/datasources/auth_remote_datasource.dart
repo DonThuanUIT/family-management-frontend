@@ -10,6 +10,49 @@ class AuthRemoteDataSource {
 
   AuthRemoteDataSource(this._dio);
 
+  Future<AuthTokenResponseDto> refreshSession(String refreshToken) async {
+    try {
+      final response = await _dio.post(
+        'auth/refresh-token',
+        data: {'refreshToken': refreshToken},
+      );
+      return ApiResponse.requireData<AuthTokenResponseDto>(
+        response.data,
+        AuthTokenResponseDto.fromJson,
+      );
+    } on DioException catch (error) {
+      throw Exception(_extractErrorMessage(error));
+    }
+  }
+
+  Future<String> issueRecoveryCode(String identifier) async {
+    try {
+      final response = await _dio.post(
+        'auth/password-recovery/issue',
+        data: {'identifier': identifier},
+      );
+      return ApiResponse.requireData<String>(
+        response.data,
+        (data) => data['code'] as String,
+      );
+    } on DioException catch (error) {
+      throw Exception(_extractErrorMessage(error));
+    }
+  }
+
+  Future<void> resetPassword(String code, String password) async {
+    try {
+      final response = await _dio.post(
+        'auth/password-recovery/reset',
+        data: {'code': code, 'password': password},
+      );
+      if (response.data case {'success': true}) return;
+      throw const FormatException('Máy chủ chưa xác nhận đổi mật khẩu');
+    } on DioException catch (error) {
+      throw Exception(_extractErrorMessage(error));
+    }
+  }
+
   Future<AuthTokenResponseDto> login(LoginRequestDto request) async {
     try {
       final response = await _dio.post(

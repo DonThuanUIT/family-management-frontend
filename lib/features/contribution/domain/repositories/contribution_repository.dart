@@ -78,6 +78,8 @@ abstract class ContributionRepository {
 
   Future<VietQrResponseDto> generateVietQr(GenerateVietQrRequestDto request);
 
+  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId);
+
   Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId);
 
   Future<ClanBankingInfoDto> getClanBankingInfo();

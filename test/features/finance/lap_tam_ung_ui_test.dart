@@ -9,6 +9,8 @@ import 'package:familyfund_app/features/finance/domain/repositories/advance_vouc
 import 'package:familyfund_app/features/finance/presentation/widgets/confirm_disbursement_dialog.dart';
 import 'package:familyfund_app/features/finance/presentation/widgets/create_advance_voucher_sheet.dart';
 import 'package:familyfund_app/features/finance/presentation/widgets/task_advance_vouchers_sheet.dart';
+import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/task/data/models/task_models.dart';
 import 'package:familyfund_app/features/task/presentation/widgets/task_card.dart';
 
@@ -149,6 +151,14 @@ void main() {
     return ProviderScope(
       overrides: [
         advanceVoucherRepositoryProvider.overrideWithValue(repository),
+        clanMembersProvider.overrideWith((ref) async => const [
+          BranchMemberItem(
+            memberId: 'MEM_001',
+            fullName: 'Nguyễn Văn Tuấn',
+            generation: 2,
+            roleInBranch: 'Thành viên',
+          ),
+        ]),
         if (session != null)
           dualRbacSessionProvider.overrideWith(
             () => _FixedDualRbacNotifier(session),

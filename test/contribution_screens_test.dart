@@ -1,12 +1,58 @@
 ﻿import 'package:familyfund_app/core/theme/app_theme.dart';
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/contribution/data/models/contribution_models.dart';
 import 'package:familyfund_app/features/contribution/data/repositories/contribution_repository_impl.dart';
 import 'package:familyfund_app/features/contribution/domain/repositories/contribution_repository.dart';
+import 'package:familyfund_app/features/contribution/presentation/providers/contribution_ui_provider.dart';
 import 'package:familyfund_app/features/contribution/presentation/screens/clan_asset_inventory_screen.dart';
 import 'package:familyfund_app/features/contribution/presentation/screens/receive_contribution_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:familyfund_app/features/event/data/models/event_models.dart';
+import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
+import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
+import 'package:familyfund_app/features/event/presentation/providers/event_providers.dart';
+
+class _ContributionEventRepository implements EventRepository {
+  @override
+  Future<List<EventModel>> getEvents() async => [
+        EventModel(
+          eventId: 'EVT-GIO-TO-2026',
+          eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
+          eventDatetime: DateTime(2026, 12, 20),
+          createdAt: DateTime(2026, 3),
+          updatedAt: DateTime(2026, 3),
+          location: 'Từ đường',
+          status: 'Ongoing',
+        ),
+      ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ContributionManager extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+        accountId: 'test-manager',
+        memberId: 'test-member',
+        fullName: 'Trưởng tộc',
+        branchName: 'Chi gốc',
+        globalRoles: {SystemRole.roleClanHead},
+      );
+}
+
+class _EventTreasurer extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+        accountId: 'test-treasurer',
+        memberId: 'test-member',
+        fullName: 'Thủ quỹ sự kiện',
+        branchName: 'Chi gốc',
+        globalRoles: {SystemRole.roleBranchHead},
+      );
+}
 
 class FakeContributionRepository implements ContributionRepository {
   @override
@@ -204,6 +250,40 @@ class FakeContributionRepository implements ContributionRepository {
 }
 
 void main() {
+  test('event treasurer can manage contributions only for their event', () async {
+    final repository = _ContributionEventRepository();
+    final summary = (await repository.getEvents()).single;
+    final container = ProviderContainer(overrides: [
+      dualRbacSessionProvider.overrideWith(_EventTreasurer.new),
+      eventDetailsProvider.overrideWith((ref, eventId) async {
+        return summary.copyWith(
+          personnel: eventId == 'assigned'
+              ? const [
+                  EventPersonnelModel(
+                    memberId: 'test-member',
+                    eventRole: 'EventTreasurer',
+                  ),
+                ]
+              : const [],
+        );
+      }),
+    ]);
+    addTearDown(container.dispose);
+    final assigned = container.listen(
+      canManageContributionEventProvider('assigned'),
+      (_, _) {},
+    );
+    final other = container.listen(
+      canManageContributionEventProvider('other'),
+      (_, _) {},
+    );
+    await container.read(eventDetailsProvider('assigned').future);
+    await container.read(eventDetailsProvider('other').future);
+
+    expect(assigned.read(), isTrue);
+    expect(other.read(), isFalse);
+  });
+
   testWidgets('renders ReceiveContributionScreen with stats and transactions',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -216,6 +296,8 @@ void main() {
         overrides: [
           contributionRepositoryProvider
               .overrideWithValue(FakeContributionRepository()),
+          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
+          dualRbacSessionProvider.overrideWith(_ContributionManager.new),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme,
@@ -228,6 +310,12 @@ void main() {
 
     // Verify Title and Banners
     expect(find.text('Bàn Tiếp Nhận Đóng Góp & Sổ Cái'), findsOneWidget);
+    await tester.tap(find.byType(DropdownButton<String?>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026').last,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026'), findsOneWidget);
     expect(find.text('Lập Phiếu Đóng Góp Mới'), findsOneWidget);
 
@@ -253,6 +341,7 @@ void main() {
         overrides: [
           contributionRepositoryProvider
               .overrideWithValue(FakeContributionRepository()),
+          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme,
@@ -285,6 +374,7 @@ void main() {
         overrides: [
           contributionRepositoryProvider
               .overrideWithValue(FakeContributionRepository()),
+          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme,

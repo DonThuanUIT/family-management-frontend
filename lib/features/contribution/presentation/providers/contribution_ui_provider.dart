@@ -1,9 +1,30 @@
-﻿import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/security/rbac_models.dart';
+import '../../../event/data/repositories/event_repository_impl.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
 import '../../domain/repositories/contribution_repository.dart';
 import 'branch_recursive_contribution_providers.dart';
+
+final canManageContributionEventProvider =
+    Provider.autoDispose.family<bool, String>((ref, eventId) {
+  final session = ref.watch(dualRbacSessionProvider);
+  final events = ref.watch(eventListProvider).events;
+  final summary = events.where((event) => event.eventId == eventId).firstOrNull;
+  if (summary?.isClosed == true) return false;
+  if (summary != null && (session.isAdmin || session.isClanHead)) return true;
+  if (session.memberId.isEmpty) return false;
+  final event = ref.watch(eventDetailsProvider(eventId)).value;
+  if (event == null || event.isClosed) return false;
+  return session.isAdmin ||
+      session.isClanHead ||
+      event.personnel.any((person) =>
+          person.memberId == session.memberId &&
+          !person.isReadOnly &&
+          (person.roleEnum == EventContextualRole.eventTreasurer ||
+              person.roleEnum == EventContextualRole.headOfOrganizer));
+});
 
 /// Trạng thái dữ liệu giao diện Tiếp nhận đóng góp và Quản lý tài sản.
 class ContributionUiState {
@@ -90,38 +111,43 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
   }
 
   /// Tải dữ liệu thật từ Backend qua REST API
-  Future<void> fetchFromBackend({String eventId = 'EVT-GIO-TO-2026'}) async {
-    List<ElectronicReceiptDto> cashList = state.cashReceipts;
-    List<InKindElectronicReceiptDto> inKindList = state.inKindReceipts;
-    List<ClanAssetDto> assetList = state.clanAssets;
-    bool connected = false;
-
+  Future<void> fetchFromBackend({String? eventId}) async {
+    final cashList = <ElectronicReceiptDto>[
+      if (eventId != null)
+        ...state.cashReceipts.where((receipt) => receipt.eventId != eventId),
+    ];
+    final inKindList = <InKindElectronicReceiptDto>[
+      if (eventId != null)
+        ...state.inKindReceipts.where((receipt) => receipt.eventId != eventId),
+    ];
+    List<ClanAssetDto> assets = state.clanAssets;
+    String? errorMessage;
     try {
-      cashList = await _repository.getCashContributionsByEvent(eventId: eventId);
-      connected = true;
-    } catch (e) {
-      debugPrint('Backend sync error (cash): $e');
+      final eventIds = eventId == null
+          ? (await ref.read(eventRepositoryProvider).getEvents()).map((event) => event.eventId)
+          : [eventId];
+      await Future.wait(eventIds.map((id) async {
+        await Future.wait([
+          _repository.getCashContributionsByEvent(eventId: id).then(cashList.addAll),
+          _repository.getInKindContributionsByEvent(eventId: id).then(inKindList.addAll),
+        ]);
+      }));
+    } catch (_) {
+      errorMessage = 'Không thể tải đầy đủ dữ liệu đóng góp.';
     }
 
     try {
-      inKindList = await _repository.getInKindContributionsByEvent(eventId: eventId);
-      connected = true;
-    } catch (e) {
-      debugPrint('Backend sync error (in-kind): $e');
-    }
-
-    try {
-      assetList = await _repository.getClanAssets();
-      connected = true;
-    } catch (e) {
-      debugPrint('Backend sync error (assets): $e');
+      assets = await _repository.getClanAssets();
+    } catch (_) {
+      errorMessage ??= 'Không thể tải danh sách tài sản.';
     }
 
     state = state.copyWith(
       cashReceipts: cashList,
       inKindReceipts: inKindList,
-      clanAssets: assetList,
-      isLiveConnected: connected,
+      clanAssets: assets,
+      isLiveConnected: errorMessage == null,
+      errorMessage: errorMessage,
     );
   }
 

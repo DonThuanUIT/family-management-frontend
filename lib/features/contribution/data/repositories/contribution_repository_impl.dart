@@ -6,6 +6,10 @@ import '../datasources/contribution_remote_data_source.dart';
 import '../models/contribution_models.dart';
 
 class ContributionRepositoryImpl implements ContributionRepository {
+  @override
+  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId) =>
+      _remoteDataSource.getVietQrPaymentReceipt(paymentId);
+
   final ContributionRemoteDataSource _remoteDataSource;
 
   ContributionRepositoryImpl(this._remoteDataSource);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../domain/entities/family_branch.dart';
 import '../../domain/repositories/genealogy_repository.dart';
 import '../../data/models/branch_models.dart';
@@ -11,7 +12,6 @@ class RootBranchState {
   final String? errorMessage;
   final String? successMessage;
   final FamilyBranchDetail? branch;
-  final bool isFallback;
 
   const RootBranchState({
     this.isLoading = false,
@@ -19,7 +19,6 @@ class RootBranchState {
     this.errorMessage,
     this.successMessage,
     this.branch,
-    this.isFallback = false,
   });
 
   RootBranchState copyWith({
@@ -28,7 +27,6 @@ class RootBranchState {
     String? errorMessage,
     String? successMessage,
     FamilyBranchDetail? branch,
-    bool? isFallback,
   }) {
     return RootBranchState(
       isLoading: isLoading ?? this.isLoading,
@@ -36,7 +34,6 @@ class RootBranchState {
       errorMessage: errorMessage,
       successMessage: successMessage,
       branch: branch ?? this.branch,
-      isFallback: isFallback ?? this.isFallback,
     );
   }
 }
@@ -50,7 +47,6 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
     Future.microtask(() => loadRootBranch());
     return const RootBranchState(
       isLoading: true,
-      isFallback: false,
     );
   }
 
@@ -64,7 +60,6 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
       state = state.copyWith(
         isLoading: false,
         branch: branch,
-        isFallback: false,
         errorMessage: null,
       );
     } catch (e) {
@@ -83,7 +78,6 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
       state = state.copyWith(
         isSaving: false,
         branch: updated,
-        isFallback: false,
         successMessage: 'Cập nhật nhánh gốc thành công!',
       );
       // Invalidate tree provider to refresh cây phả hệ
@@ -118,42 +112,16 @@ final branchMembersProvider = FutureProvider.family<List<BranchMemberItem>, Stri
 
 /// Provider tải danh sách toàn bộ thành viên dòng họ từ Backend API
 final clanMembersProvider = FutureProvider<List<BranchMemberItem>>((ref) async {
+  ref.watch(authStateProvider.select(
+    (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+  ));
   final repository = ref.watch(genealogyRepositoryProvider);
   return await repository.getClanMembers();
-});
+}, retry: (_, _) => null);
 
 /// Provider lấy danh sách thành viên trong phả hệ để phục vụ combobox đóng góp & gán vai trò
 final genealogyMemberListProvider = FutureProvider<List<BranchMemberItem>>((ref) async {
-  try {
-    final members = await ref.watch(clanMembersProvider.future);
-    if (members.isNotEmpty) return members;
-  } catch (_) {}
-
-  try {
-    final tree = await ref.watch(branchTreeProvider.future);
-    final List<BranchMemberItem> list = [];
-    if (tree.representativeId != null && tree.representativeName != null) {
-      list.add(BranchMemberItem(
-        memberId: tree.representativeId!,
-        fullName: tree.representativeName!,
-        generation: tree.generationLevel,
-        roleInBranch: 'Khởi Tổ / Trưởng Tộc • Đời ${tree.generationLevel}',
-      ));
-    }
-    for (final child in tree.children) {
-      if (child.representativeId != null && child.representativeName != null) {
-        list.add(BranchMemberItem(
-          memberId: child.representativeId!,
-          fullName: child.representativeName!,
-          generation: child.generationLevel,
-          roleInBranch: '${child.branchName} • Đời ${child.generationLevel}',
-        ));
-      }
-    }
-    if (list.isNotEmpty) return list;
-  } catch (_) {}
-
-  return const [];
+  return ref.watch(clanMembersProvider.future);
 });
 
 /// State quản lý tìm kiếm thành viên thông minh trên cây phả hệ (US-30, Task #112)

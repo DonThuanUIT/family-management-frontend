@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../event/presentation/providers/event_lock_providers.dart';
 import '../../data/models/task_models.dart';
 import '../../data/repositories/task_repository_impl.dart';
 import '../../domain/repositories/task_repository.dart';
@@ -82,6 +83,7 @@ class TaskListState {
 /// Notifier quản lý danh sách công việc theo từng sự kiện (`eventId`).
 class TaskListNotifier extends Notifier<TaskListState> {
   final String eventId;
+  int _loadVersion = 0;
 
   TaskListNotifier(this.eventId);
 
@@ -95,17 +97,20 @@ class TaskListNotifier extends Notifier<TaskListState> {
 
   /// Tải lại danh sách công việc từ backend.
   Future<void> loadTasks({bool showLoading = false}) async {
+    final version = ++_loadVersion;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
     }
     try {
       final list = await _repository.getTasks(eventId);
+      if (version != _loadVersion) return;
       state = state.copyWith(
         isLoading: false,
         clearError: true,
         tasks: list,
       );
     } catch (e) {
+      if (version != _loadVersion) return;
       final message = e is Failure ? e.message : e.toString();
       state = state.copyWith(
         isLoading: false,
@@ -141,10 +146,25 @@ class TaskListNotifier extends Notifier<TaskListState> {
     AssignTaskRequestDto request,
   ) async {
     final updated = await _repository.assignTask(eventId, taskId, request);
-    final updatedList =
-        state.tasks.map((t) => t.taskId == taskId ? updated : t).toList();
-    state = state.copyWith(tasks: updatedList);
+    _replaceTask(updated);
     return updated;
+  }
+
+  Future<void> completeTask(String taskId) async {
+    final completed = await _repository.completeTask(eventId, taskId);
+    _replaceTask(completed);
+    ref.invalidate(eventLockPrecheckProvider(eventId));
+  }
+
+  void _replaceTask(TaskModel updated) {
+    _loadVersion++;
+    state = state.copyWith(
+      isLoading: false,
+      clearError: true,
+      tasks: state.tasks
+          .map((task) => task.taskId == updated.taskId ? updated : task)
+          .toList(),
+    );
   }
 }
 
