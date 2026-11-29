@@ -24,13 +24,25 @@ abstract class SettlementRemoteDataSource {
 
   Future<SettlementModel> getSettlementById(String id);
 
-  Future<SettlementModel> getSettlementByAdvance(String advanceVoucherId);
+  Future<SettlementModel?> getSettlementByAdvance(String advanceVoucherId);
+
+  Future<Uint8List> downloadReceipt(String settlementId, String fileName);
 }
 
 class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   final Dio _dio;
 
   SettlementRemoteDataSourceImpl(this._dio);
+
+  @override
+  Future<Uint8List> downloadReceipt(String settlementId, String fileName) async {
+    final response = await _dio.get<Uint8List>(
+      'settlements/${Uri.encodeComponent(settlementId)}/receipts/'
+      '${Uri.encodeComponent(fileName)}',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return response.data!;
+  }
 
   @override
   Future<SettlementModel> submitReceipts(
@@ -158,17 +170,34 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   }
 
   @override
-  Future<SettlementModel> getSettlementByAdvance(String advanceVoucherId) async {
-    final response = await _dio.get('settlements/by-advance/$advanceVoucherId');
-
-    final data = response.data;
-    if (data is Map<String, dynamic>) {
-      if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
-        return SettlementModel.fromJson(data['data'] as Map<String, dynamic>);
+  Future<SettlementModel?> getSettlementByAdvance(String advanceVoucherId) async {
+    final String encodedId = Uri.encodeComponent(advanceVoucherId);
+    final Response<dynamic> response;
+    try {
+      response = await _dio.get('settlements/by-advance/$encodedId');
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      if (error.response?.statusCode == 404 &&
+          body is Map<String, dynamic> &&
+          body['success'] == false &&
+          body['message'] ==
+              "Phiếu quyết toán của tạm ứng không tồn tại với advanceVoucherId: '$advanceVoucherId'") {
+        return null;
       }
-      return SettlementModel.fromJson(data);
+      rethrow;
     }
-    throw Exception('Không tìm thấy phiếu quyết toán cho phiếu tạm ứng $advanceVoucherId');
+
+    final body = response.data;
+    if (body is Map<String, dynamic> && body['success'] != false) {
+      final data = body.containsKey('data') ? body['data'] : body;
+      if (data is Map<String, dynamic> &&
+          data['advanceVoucherId'] == advanceVoucherId &&
+          data['settlementVoucherId'] is String &&
+          (data['settlementVoucherId'] as String).isNotEmpty) {
+        return SettlementModel.fromJson(data);
+      }
+    }
+    throw const FormatException('Dữ liệu hồ sơ quyết toán không hợp lệ');
   }
 }
 

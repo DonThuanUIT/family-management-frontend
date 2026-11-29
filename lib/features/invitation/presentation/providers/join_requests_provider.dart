@@ -105,33 +105,8 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
     try {
       // 1. Tải cây chi nhánh phả hệ để điền vào dropdown điều chuyển
       final branchOptions = <FlattenedBranchOption>[];
-      try {
-        final tree = await _repository.getBranchTree();
-        _flattenBranchTree(tree, 0, branchOptions);
-      } catch (_) {
-        // Fallback default options if tree service fails
-        branchOptions.addAll([
-          const FlattenedBranchOption(
-            branchId: 'BR_01',
-            branchName: 'Chi Gốc (Đại Tôn)',
-            generationLevel: 1,
-            depth: 0,
-          ),
-          const FlattenedBranchOption(
-            branchId: 'BR_02',
-            branchName: 'Chi 2 - Nhánh Giáp',
-            generationLevel: 2,
-            depth: 1,
-          ),
-          const FlattenedBranchOption(
-            branchId: 'BR_03',
-            branchName: 'Chi 3 - Nhánh Ất',
-            generationLevel: 2,
-            depth: 1,
-          ),
-        ]);
-      }
-
+      final tree = await _repository.getBranchTree();
+      _flattenBranchTree(tree, 0, branchOptions);
       // 2. Tải danh sách đơn gia nhập
       final pageData = await _repository.getJoinRequests(
         branchId: initialBranchId,

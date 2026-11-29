@@ -55,6 +55,10 @@ class _SubmitSettlementDialogState
   bool _isSubmitting = false;
   double _calculatedActual = 0.0;
 
+  bool get _isResubmission =>
+      widget.initialSettlement?.settlementStatus ==
+      ExpenseSettlementStatusEnum.needsExplanation;
+
   static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
   static const Color amberColor = Color(0xFFB45309);
   static const Color successColor = Color(0xFF15803D);
@@ -75,7 +79,8 @@ class _SubmitSettlementDialogState
     );
     _urlController = TextEditingController();
 
-    if (widget.initialSettlement?.invoiceAttachmentUrl != null) {
+    if (!_isResubmission &&
+        widget.initialSettlement?.invoiceAttachmentUrl != null) {
       _enteredUrls.addAll(widget.initialSettlement!.invoiceAttachmentUrls);
     }
   }
@@ -122,6 +127,19 @@ class _SubmitSettlementDialogState
   void _addUrl() {
     final text = _urlController.text.trim();
     if (text.isEmpty) return;
+    final uri = Uri.tryParse(text);
+    if (_isResubmission &&
+        (uri == null ||
+            !{'http', 'https'}.contains(uri.scheme) ||
+            uri.host.isEmpty ||
+            widget.initialSettlement!.invoiceAttachmentUrls.contains(text))) {
+      showErrorMessageBox(
+        context: context,
+        error: 'Vui lòng nhập đường dẫn HTTP hoặc HTTPS của chứng từ mới.',
+        title: 'Chứng từ chưa hợp lệ',
+      );
+      return;
+    }
     setState(() {
       _enteredUrls.add(text);
       _urlController.clear();
@@ -141,6 +159,14 @@ class _SubmitSettlementDialogState
     }
 
     if (_pickedFileBytes.isEmpty && _enteredUrls.isEmpty) {
+      if (_isResubmission) {
+        showErrorMessageBox(
+          context: context,
+          error: 'Vui lòng đính kèm chứng từ mới trước khi gửi lại.',
+          title: 'Thiếu chứng từ mới',
+        );
+        return;
+      }
       final confirm = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -570,14 +596,17 @@ class _SubmitSettlementDialogState
 
                       // Upload ảnh hóa đơn / chứng từ
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Ảnh hóa đơn / Biên lai thanh toán',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F1610),
+                          Expanded(
+                            child: Text(
+                              _isResubmission
+                                  ? 'Chứng từ mới'
+                                  : 'Ảnh hóa đơn / Biên lai thanh toán',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1F1610),
+                              ),
                             ),
                           ),
                           TextButton.icon(
@@ -765,7 +794,9 @@ class _SubmitSettlementDialogState
                     label: Text(
                       _isSubmitting
                           ? 'Đang gửi hồ sơ...'
-                          : 'Gửi Hồ Sơ Quyết Toán',
+                          : (_isResubmission
+                              ? 'Gửi lại chứng từ'
+                              : 'Gửi Hồ Sơ Quyết Toán'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(

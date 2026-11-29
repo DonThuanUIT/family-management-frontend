@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/core/storage/secure_token_storage.dart';
+import 'package:familyfund_app/features/auth/data/datasources/biometric_session_storage.dart';
 import 'package:familyfund_app/features/audit/data/models/audit_log_models.dart';
 import 'package:familyfund_app/features/audit/data/repositories/audit_repository_impl.dart';
 import 'package:familyfund_app/features/audit/domain/repositories/audit_repository.dart';
@@ -11,7 +12,8 @@ import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
 import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:familyfund_app/features/contribution/data/models/branch_recursive_contribution_models.dart';
 import 'package:familyfund_app/features/contribution/presentation/widgets/branch_contribution_breakdown_bottom_sheet.dart';
-import 'package:familyfund_app/features/event/data/datasources/event_remote_datasource.dart';
+import 'support/event_fixtures.dart';
+import 'support/auth_fixtures.dart';
 import 'package:familyfund_app/features/event/data/models/event_budget_models.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
@@ -34,10 +36,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:familyfund_app/features/auth/data/datasources/profile_remote_datasource.dart';
+import 'package:familyfund_app/features/auth/data/models/profile_models.dart';
 
 // ---------------------------------------------------------------------------
 // Fakes matching backend V6__seed_demo_accounts_and_test_data.sql
 // ---------------------------------------------------------------------------
+
+class _DisabledBiometricStorage extends BiometricSessionStorage {
+  @override
+  bool get isSupported => false;
+}
 
 class InMemorySecureTokenStorage extends SecureTokenStorage {
   final Map<String, String> _store = {};
@@ -97,6 +106,15 @@ class FakeAuthRemoteDataSource extends AuthRemoteDataSource {
     }
     throw Exception('Sai số điện thoại hoặc mật khẩu');
   }
+}
+
+class _TestProfileSource extends ProfileRemoteDataSourceImpl {
+  _TestProfileSource(this.profile) : super(Dio());
+
+  final UserProfileDto profile;
+
+  @override
+  Future<UserProfileDto> getMyProfile() async => profile;
 }
 
 const _kE2eBranchTree = BranchTreeNodeDto(
@@ -259,7 +277,14 @@ class _E2eRoleRepository implements RoleRepository {
 
 class _E2eEventRepository implements EventRepository {
   @override
-  Future<List<EventModel>> getEvents() async => EventRemoteDataSource.mockEvents;
+  Future<List<EventModel>> getEvents() async => testEvents;
+
+  @override
+  Future<EventModel> getEventDetail(String eventId) async =>
+      testEvents.firstWhere((event) => event.eventId == eventId);
+
+  @override
+  Future<List<EventNotificationModel>> getEventNotifications(String eventId) async => [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -415,7 +440,7 @@ void main() {
       expect(card2Mobile.dy, greaterThan(card1Mobile.dy + 100));
     });
 
-    testWidgets('LoginScreen demo quick-picker & ForgotPasswordScreen 3-step flow',
+    testWidgets('LoginScreen opens password recovery information',
         (WidgetTester tester) async {
       _setViewport(tester, const Size(390, 844));
       addTearDown(tester.view.resetPhysicalSize);
@@ -450,21 +475,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('CỔNG ĐĂNG NHẬP GIA PHẢ'), findsOneWidget);
 
-      // Navigate to Forgot Password and complete 3 steps
+      // The backend has no password reset flow.
       await tester.tap(find.text('Quên mật khẩu?'));
       await tester.pumpAndSettle();
-      expect(find.text('Nhập Số Điện Thoại'), findsOneWidget);
-
-      await tester.tap(find.text('Gửi Mã Xác Thực'));
-      await _pumpFrames(tester, 700);
-      expect(find.text('Nhập Mã Xác Thực OTP'), findsOneWidget);
-
-      await tester.tap(find.text('Xác Nhận OTP'));
-      await _pumpFrames(tester, 700);
-      expect(find.text('Thiết Lập Mật Khẩu Mới'), findsOneWidget);
-
-      await tester.tap(find.text('Hoàn Tất Đặt Lại Mật Khẩu'));
-      await _pumpFrames(tester, 700);
+      expect(find.text('Mã khôi phục'), findsOneWidget);
+      expect(find.text('Đặt lại mật khẩu'), findsOneWidget);
+      await tester.tap(find.text('Quay lại đăng nhập'));
+      await tester.pumpAndSettle();
       expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
     });
   });
@@ -489,8 +506,17 @@ void main() {
           key: ValueKey('${identifier}_${viewport.width.toInt()}'),
           overrides: [
             initialLocationProvider.overrideWithValue('/login'),
+            biometricSessionStorageProvider.overrideWithValue(_DisabledBiometricStorage()),
             authRemoteDataSourceProvider.overrideWithValue(
               FakeAuthRemoteDataSource(),
+            ),
+            profileRemoteDataSourceProvider.overrideWithValue(
+              _TestProfileSource(UserProfileDto(
+                accountId: 'ACC_TEST',
+                phoneNumber: identifier,
+                branchId: expectClanHead ? 'BR_ROOT' : 'BR_CHI_2',
+                branchName: expectClanHead ? 'Chi Gốc (Đại Tôn)' : 'Chi 2 - Nhánh Giáp',
+              )),
             ),
             secureTokenStorageProvider.overrideWith(
               (ref) => InMemorySecureTokenStorage(
@@ -727,7 +753,21 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [initialLocationProvider.overrideWithValue('/events')],
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            eventRepositoryProvider.overrideWithValue(_E2eEventRepository()),
+            branchTreeProvider.overrideWith((ref) async => _kE2eBranchTree),
+            clanMembersProvider.overrideWith((ref) async => []),
+            dualRbacSessionProvider.overrideWith(() => _FixedDualRbacNotifier(
+              const DualRbacSession(
+                accountId: 'ACC_TEST',
+                memberId: 'MEM_TEST',
+                fullName: 'Người kiểm thử',
+                branchName: 'Chi kiểm thử',
+                globalRoles: {SystemRole.roleClanHead},
+              ),
+            )),
+          ],
           child: const FamilyFundApp(),
         ),
       );
@@ -812,7 +852,7 @@ void main() {
       final breakdownMobile =
           tester.getTopLeft(find.byType(TaskBudgetBreakdownSection));
       expect(breakdownMobile.dy, greaterThan(heroMobile.dy + 100));
-      expect(find.text('Quản Lý Phiếu Chi (US-07)'), findsOneWidget);
+      expect(find.text('Quản Lý Phiếu Chi'), findsOneWidget);
 
       // Desktop (1440x900): 2-col side-by-side 5:7
       _setViewport(tester, const Size(1440, 900));

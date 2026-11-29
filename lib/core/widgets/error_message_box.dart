@@ -1,9 +1,26 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 /// Chuyển đổi các ngoại lệ hệ thống (DioException, Exception, Socket...) thành thông điệp thân thiện với người dùng
 String formatErrorMessage(dynamic error) {
   if (error == null) return 'Đã có lỗi không xác định xảy ra.';
   if (error is String) return error;
+
+  if (error is DioException) {
+    final response = error.response;
+    final body = response?.data;
+    final message = body is Map ? body['message'] : null;
+    if (message is String && message.trim().isNotEmpty) return message.trim();
+
+    return switch (response?.statusCode) {
+      401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      403 => 'Bạn không có quyền thực hiện thao tác này.',
+      404 => 'Không tìm thấy dữ liệu yêu cầu trên máy chủ.',
+      400 => 'Máy chủ từ chối yêu cầu. Vui lòng kiểm tra lại dữ liệu.',
+      null => 'Không nhận được phản hồi từ máy chủ. Vui lòng thử lại.',
+      _ => 'Máy chủ không thể xử lý yêu cầu. Vui lòng thử lại.',
+    };
+  }
 
   final str = error.toString();
   // Nhận diện mã HTTP phổ biến từ DioException

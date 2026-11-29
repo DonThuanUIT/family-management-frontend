@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../task/data/models/task_models.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/advance_voucher_providers.dart';
@@ -40,8 +41,7 @@ class _CreateAdvanceVoucherSheetState
     extends ConsumerState<CreateAdvanceVoucherSheet> {
   final _formKey = GlobalKey<FormState>();
 
-  late TextEditingController _recipientNameController;
-  late TextEditingController _recipientIdController;
+  String? _recipientMemberId;
   late TextEditingController _amountController;
   late TextEditingController _notesController;
 
@@ -55,13 +55,7 @@ class _CreateAdvanceVoucherSheetState
     super.initState();
 
     final task = widget.task;
-    final defaultRecipientName =
-        task.assignedMemberName ?? (task.hasAssignee ? task.assigneeDisplayName : '');
-    final defaultRecipientId = task.assignedMemberId ?? 'MEM_ASSIGNEE_001';
-
-    _recipientNameController =
-        TextEditingController(text: defaultRecipientName);
-    _recipientIdController = TextEditingController(text: defaultRecipientId);
+    _recipientMemberId = task.assignedMemberId;
 
     _amountInt = task.advanceBudget > 0 ? task.advanceBudget : 1000000;
     _amountController = TextEditingController(
@@ -81,8 +75,6 @@ class _CreateAdvanceVoucherSheetState
 
   @override
   void dispose() {
-    _recipientNameController.dispose();
-    _recipientIdController.dispose();
     _amountController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -136,13 +128,20 @@ class _CreateAdvanceVoucherSheetState
       return;
     }
 
+    final recipientId = _recipientMemberId;
+    final members = ref.read(clanMembersProvider).value;
+    if (recipientId == null ||
+        members?.any((member) => member.memberId == recipientId) != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng chọn người nhận tạm ứng.')),
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
 
     final request = CreateAdvanceVoucherRequestDto(
       taskId: widget.task.taskId,
-      recipientMemberId: _recipientIdController.text.trim().isNotEmpty
-          ? _recipientIdController.text.trim()
-          : (widget.task.assignedMemberId ?? 'MEM_ASSIGNEE_001'),
+      recipientMemberId: recipientId,
       advanceAmount: _amountInt,
       receivedDate: _receivedDate,
       settlementDeadline: _settlementDeadline,
@@ -320,24 +319,35 @@ class _CreateAdvanceVoucherSheetState
                 ),
               ),
               const SizedBox(height: 6),
-              TextFormField(
-                controller: _recipientNameController,
-                decoration: InputDecoration(
-                  hintText: 'Họ và tên người nhận kinh phí',
-                  prefixIcon: const Icon(Icons.person_outline, size: 20),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                  ),
+              ref.watch(clanMembersProvider).when(
+                loading: () => const LinearProgressIndicator(),
+                error: (_, _) => TextButton(
+                  onPressed: () => ref.invalidate(clanMembersProvider),
+                  child: const Text('Không thể tải thành viên. Thử lại'),
                 ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Vui lòng nhập tên người nhận tạm ứng';
-                  }
-                  return null;
-                },
+                data: (members) => DropdownButtonFormField<String>(
+                  initialValue: members.any((member) => member.memberId == _recipientMemberId)
+                      ? _recipientMemberId
+                      : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Chọn người nhận kinh phí',
+                    prefixIcon: Icon(Icons.person_outline, size: 20),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (final member in members)
+                      DropdownMenuItem(
+                        value: member.memberId,
+                        child: Text(member.fullName, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: _isSubmitting
+                      ? null
+                      : (value) => setState(() => _recipientMemberId = value),
+                  validator: (value) =>
+                      value == null ? 'Vui lòng chọn người nhận tạm ứng' : null,
+                ),
               ),
               const SizedBox(height: 14),
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/event/presentation/widgets/create_event_sheet.dart';
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/notification/data/models/notification_models.dart';
 import 'package:familyfund_app/features/notification/data/repositories/notification_repository_impl.dart';
 import 'package:familyfund_app/features/notification/domain/repositories/notification_repository.dart';
@@ -69,6 +70,17 @@ class MockNotificationRepository implements NotificationRepository {
     unreadCount = const UnreadCountModel(total: 0, taskCount: 0, eventCount: 0, financeCount: 0);
     return modified;
   }
+}
+
+class _ClanHeadRbacNotifier extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+        accountId: 'clan-head',
+        memberId: 'clan-head-member',
+        fullName: 'Trưởng tộc',
+        branchName: 'Chi gốc',
+        globalRoles: {SystemRole.roleClanHead},
+      );
 }
 
 class _MemberOnlyRbacNotifier extends DualRbacSessionNotifier {
@@ -440,6 +452,8 @@ void main() {
         ProviderScope(
           overrides: [
             notificationRepositoryProvider.overrideWithValue(anniversaryMockRepo),
+            dualRbacSessionProvider.overrideWith(_ClanHeadRbacNotifier.new),
+            clanMembersProvider.overrideWith((ref) async => []),
           ],
           child: const MaterialApp(
             home: Scaffold(
@@ -490,6 +504,8 @@ void main() {
         ProviderScope(
           overrides: [
             notificationRepositoryProvider.overrideWithValue(anniversaryMockRepo),
+            dualRbacSessionProvider.overrideWith(_ClanHeadRbacNotifier.new),
+            clanMembersProvider.overrideWith((ref) async => []),
           ],
           child: const MaterialApp(
             home: Scaffold(

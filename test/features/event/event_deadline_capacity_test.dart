@@ -5,6 +5,7 @@ import 'package:familyfund_app/features/event/data/repositories/event_repository
 import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
 import 'package:familyfund_app/features/event/presentation/widgets/create_event_sheet.dart';
 import 'package:familyfund_app/features/event/presentation/widgets/event_registration_section.dart';
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,8 +133,9 @@ void main() {
     'US-43: CreateEventSheet renders BTC deadline and max capacity configuration fields',
     (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
+        ProviderScope(
+          overrides: [clanMembersProvider.overrideWith((ref) async => [])],
+          child: const MaterialApp(
             home: Scaffold(
               body: CreateEventSheet(),
             ),
@@ -158,8 +160,9 @@ void main() {
     'US-40: CreateEventSheet displays prefill banner and "Xác Nhận & Tổ Chức Đám Giỗ" submit button when fromAnniversaryReminder is true',
     (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
+        ProviderScope(
+          overrides: [clanMembersProvider.overrideWith((ref) async => [])],
+          child: const MaterialApp(
             home: Scaffold(
               body: CreateEventSheet(
                 initialEventName: 'Lễ Đám Giỗ Cụ Lê Văn An',

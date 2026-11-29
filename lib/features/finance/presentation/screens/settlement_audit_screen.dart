@@ -1,12 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/files/member_file_actions.dart';
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/advance_voucher_models.dart';
+import '../../data/datasources/settlement_remote_datasource.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
 import '../widgets/confirm_settlement_balance_dialog.dart';
@@ -39,6 +44,30 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
   static const Color amberColor = Color(0xFFB45309);
   static const Color emeraldColor = Color(0xFF047857);
 
+  String _loadErrorMessage(Object error) {
+    if (error is DioException) {
+      return switch (error.type) {
+        DioExceptionType.connectionError =>
+          'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.sendTimeout ||
+        DioExceptionType.receiveTimeout =>
+          'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+        _ => switch (error.response?.statusCode ?? 0) {
+          401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+          403 => 'Bạn không có quyền xem hồ sơ quyết toán của sự kiện này.',
+          404 => 'Không tìm thấy dữ liệu quyết toán được yêu cầu.',
+          >= 500 => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
+          _ => 'Không thể tải hồ sơ quyết toán. Vui lòng thử lại.',
+        },
+      };
+    }
+    if (error is FormatException || error is TypeError) {
+      return 'Máy chủ trả về dữ liệu quyết toán không hợp lệ.';
+    }
+    return 'Không thể tải hồ sơ quyết toán. Vui lòng thử lại.';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +80,68 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     super.dispose();
   }
 
-  void _showImagePreview(BuildContext context, String imageUrl) {
+  String? _storedReceiptFileName(String reference) {
+    return RegExp(r'^CHUNG_TU_CHI/[^/]+/[^/]+/([^/]+)$')
+        .firstMatch(reference)
+        ?.group(1);
+  }
+
+  Widget _receiptImage(
+    String settlementId,
+    String reference, {
+    required BoxFit fit,
+    required Widget error,
+  }) {
+    final fileName = _storedReceiptFileName(reference);
+    if (fileName == null) {
+      return Image.network(
+        reference,
+        fit: fit,
+        errorBuilder: (_, _, _) => error,
+      );
+    }
+    return Consumer(
+      builder: (context, ref, child) => ref
+          .watch(settlementReceiptProvider((
+            settlementId: settlementId,
+            fileName: fileName,
+          )))
+          .when(
+            data: (bytes) => Image.memory(
+              bytes,
+              fit: fit,
+              errorBuilder: (_, _, _) => error,
+            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => error,
+          ),
+    );
+  }
+
+  Future<void> _downloadReceiptPdf(String settlementId, String fileName) async {
+    try {
+      final bytes = await ref
+          .read(settlementRemoteDataSourceProvider)
+          .downloadReceipt(settlementId, fileName);
+      if (!mounted) return;
+      await ref.read(memberFileActionsProvider).save(
+            bytes,
+            fileName,
+            'application/pdf',
+          );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không thể tải tệp hóa đơn')),
+      );
+    }
+  }
+
+  void _showImagePreview(
+    BuildContext context,
+    String settlementId,
+    String imageUrl,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
@@ -63,10 +153,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             InteractiveViewer(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
+                child: _receiptImage(
+                  settlementId,
                   imageUrl,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Container(
+                  error: Container(
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -186,7 +277,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 try {
                   final controller =
                       ref.read(settlementActionControllerProvider);
-                  await controller.reconcileSettlement(
+                  final approved = await controller.reconcileSettlement(
                     ReconcileSettlementRequestDto(
                       advanceVoucherId: item.advance.advanceVoucherId,
                       actualExpenseAmount: amount,
@@ -196,10 +287,16 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     ),
                   );
                   if (context.mounted) {
+                    final needsBalance = approved.settlementStatus ==
+                            ExpenseSettlementStatusEnum.valid &&
+                        approved.differenceAmount != 0;
+                    _tabController.animateTo(needsBalance ? 3 : 4);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         backgroundColor: emeraldColor,
-                        content: Text('Đã duyệt đối soát quyết toán thành công!'),
+                        content: Text(needsBalance
+                            ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
+                            : 'Đã duyệt và tất toán phiếu.'),
                       ),
                     );
                   }
@@ -298,12 +395,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             const Tab(text: 'Tất cả'),
             _buildTabWithCount(
               'Chờ đối soát',
-              auditListAsync.value
-                  ?.where((i) =>
-                      i.advance.status == AdvanceVoucherStatusEnum.choDoiSoat ||
-                      i.settlement?.settlementStatus ==
-                          ExpenseSettlementStatusEnum.choDoiSoat)
-                  .length,
+              auditListAsync.value?.where((i) => i.isPendingReview).length,
               amberColor,
             ),
             _buildTabWithCount(
@@ -313,13 +405,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             ),
             _buildTabWithCount(
               'Chờ hoàn/bù',
-              auditListAsync.value
-                  ?.where((i) =>
-                      !i.isSettled &&
-                      i.settlement?.settlementStatus ==
-                          ExpenseSettlementStatusEnum.valid &&
-                      !i.isExactMatch)
-                  .length,
+              auditListAsync.value?.where((i) => i.isAwaitingBalance).length,
               emeraldColor,
             ),
             const Tab(text: 'Đã tất toán'),
@@ -327,6 +413,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
         ),
       ),
       body: auditListAsync.when(
+        skipLoadingOnRefresh: false,
         loading: () => const Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -353,7 +440,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  err.toString(),
+                  _loadErrorMessage(err),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
                 ),
@@ -377,21 +464,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             controller: _tabController,
             children: [
               _buildAuditList(items),
-              _buildAuditList(items
-                  .where((i) =>
-                      i.advance.status == AdvanceVoucherStatusEnum.choDoiSoat ||
-                      i.settlement?.settlementStatus ==
-                          ExpenseSettlementStatusEnum.choDoiSoat)
-                  .toList()),
+              _buildAuditList(items.where((i) => i.isPendingReview).toList()),
               _buildAuditList(
                   items.where((i) => i.isNeedsExplanation).toList()),
-              _buildAuditList(items
-                  .where((i) =>
-                      !i.isSettled &&
-                      i.settlement?.settlementStatus ==
-                          ExpenseSettlementStatusEnum.valid &&
-                      !i.isExactMatch)
-                  .toList()),
+              _buildAuditList(items.where((i) => i.isAwaitingBalance).toList()),
               _buildAuditList(items.where((i) => i.isSettled).toList()),
             ],
           );
@@ -467,9 +543,30 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     final adv = item.advance;
     final stm = item.settlement;
     final isNeedsExplanation = item.isNeedsExplanation;
-    final isPendingReview = adv.status == AdvanceVoucherStatusEnum.choDoiSoat ||
-        stm?.settlementStatus == ExpenseSettlementStatusEnum.choDoiSoat;
+    final isPendingReview = item.isPendingReview;
     final isSettled = item.isSettled;
+    final session = ref.watch(dualRbacSessionProvider);
+    final event = session.accountId.isNotEmpty
+        ? ref.watch(eventDetailsProvider(widget.eventId)).value
+        : null;
+    final canReview = event != null && session.canDisburseAdvanceVoucher(
+      isClosed: event.isClosed,
+      eventId: widget.eventId,
+      personnel: event.personnel,
+    );
+    final canSubmit = event != null &&
+        !event.isClosed &&
+        (session.isAdmin ||
+            session.isClanHead ||
+            (session.memberId.isNotEmpty &&
+                session.memberId == adv.recipientMemberId) ||
+            session.canCreateAdvanceVoucher(
+              isClosed: event.isClosed,
+              eventId: widget.eventId,
+              personnel: event.personnel,
+            )) &&
+        adv.status != AdvanceVoucherStatusEnum.choGiaoTien &&
+        adv.status != AdvanceVoucherStatusEnum.daHuy;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -664,8 +761,12 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             children: [
                               Text(
                                 item.isDeficit
-                                    ? 'Cần chi bù'
-                                    : (item.isRefund ? 'Cần hoàn ứng' : 'Chênh lệch'),
+                                    ? (isSettled ? 'Đã chi bù' : 'Cần chi bù')
+                                    : (item.isRefund
+                                        ? (isSettled
+                                            ? 'Đã hoàn ứng'
+                                            : 'Cần hoàn ứng')
+                                        : 'Chênh lệch'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -778,8 +879,20 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     spacing: 8,
                     runSpacing: 8,
                     children: stm.invoiceAttachmentUrls.map((url) {
+                      final fileName = _storedReceiptFileName(url);
+                      final isStoredPdf =
+                          fileName != null && fileName.endsWith('.pdf');
                       return InkWell(
-                        onTap: () => _showImagePreview(context, url),
+                        onTap: isStoredPdf
+                            ? () => _downloadReceiptPdf(
+                                  stm.settlementVoucherId,
+                                  fileName,
+                                )
+                            : () => _showImagePreview(
+                                  context,
+                                  stm.settlementVoucherId,
+                                  url,
+                                ),
                         borderRadius: BorderRadius.circular(8),
                         child: Container(
                           width: 64,
@@ -790,14 +903,17 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              url,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const Center(
-                                child: Icon(Icons.image_outlined,
-                                    color: Color(0xFF8A7A70), size: 24),
-                              ),
-                            ),
+                            child: isStoredPdf
+                                ? const Icon(Icons.picture_as_pdf_outlined)
+                                : _receiptImage(
+                                    stm.settlementVoucherId,
+                                    url,
+                                    fit: BoxFit.cover,
+                                    error: const Center(
+                                      child: Icon(Icons.image_outlined,
+                                          color: Color(0xFF8A7A70), size: 24),
+                                    ),
+                                  ),
                           ),
                         ),
                       );
@@ -812,7 +928,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     // Nút nộp hồ sơ quyết toán (dành cho người nhận hoặc cập nhật)
-                    if (!isSettled)
+                    if (canSubmit && !isSettled && !item.isAwaitingBalance)
                       OutlinedButton.icon(
                         onPressed: () async {
                           final ok = await SubmitSettlementDialog.show(
@@ -820,14 +936,19 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             voucher: adv,
                             initialSettlement: stm,
                           );
-                          if (ok == true) {
+                          if (ok == true && mounted) {
                             ref.invalidate(
                                 eventSettlementsProvider(widget.eventId));
+                            _tabController.animateTo(1);
                           }
                         },
                         icon: const Icon(Icons.upload_file_outlined, size: 14),
                         label: Text(
-                          stm == null ? 'Nộp quyết toán' : 'Cập nhật chứng từ',
+                          isNeedsExplanation
+                              ? 'Gửi lại chứng từ'
+                              : (stm == null
+                                  ? 'Nộp quyết toán'
+                                  : 'Cập nhật chứng từ'),
                           style: const TextStyle(fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -843,8 +964,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
 
                     const SizedBox(width: 8),
 
-                    // Nếu đang Chờ đối soát hoặc Cần giải trình -> Nút Từ chối & Duyệt
-                    if (isPendingReview || isNeedsExplanation) ...[
+                    if (canReview && isPendingReview) ...[
                       // Nút Từ chối chứng từ (Task #196)
                       OutlinedButton.icon(
                         onPressed: () async {
@@ -896,20 +1016,17 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     ],
 
                     // Nút xác nhận thu hồi tiền thừa hoặc chi bù tiền thiếu (Task #199)
-                    if (stm != null &&
-                        stm.settlementStatus ==
-                            ExpenseSettlementStatusEnum.valid &&
-                        !isSettled &&
-                        !item.isExactMatch) ...[
+                    if (canReview && stm != null && item.isAwaitingBalance) ...[
                       ElevatedButton.icon(
                         onPressed: () async {
                           final ok = await ConfirmSettlementBalanceDialog.show(
                             context,
                             settlement: stm,
                           );
-                          if (ok == true) {
+                          if (ok == true && mounted) {
                             ref.invalidate(
                                 eventSettlementsProvider(widget.eventId));
+                            _tabController.animateTo(4);
                           }
                         },
                         icon: Icon(
@@ -1029,7 +1146,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
       );
     }
 
-    if (item.hasReceiptsSubmitted) {
+    if (item.isPendingReview || item.isAwaitingBalance) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
@@ -1037,14 +1154,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFFF59E0B), width: 0.8),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.hourglass_top, color: amberColor, size: 12),
-            SizedBox(width: 4),
+            const Icon(Icons.hourglass_top, color: amberColor, size: 12),
+            const SizedBox(width: 4),
             Text(
-              'Chờ đối soát',
-              style: TextStyle(
+              item.isAwaitingBalance ? 'Chờ hoàn/bù' : 'Chờ đối soát',
+              style: const TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
                 color: amberColor,

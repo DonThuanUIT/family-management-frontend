@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/task_models.dart';
 
@@ -9,6 +10,19 @@ class TaskRemoteDataSource {
   final Dio _dio;
 
   const TaskRemoteDataSource(this._dio);
+
+  Future<TaskModel> completeTask(String eventId, String taskId) async {
+    final response = await _dio.post(
+      '/events/${Uri.encodeComponent(eventId)}/tasks/'
+      '${Uri.encodeComponent(taskId)}/complete',
+    );
+    final apiResponse = ApiResponse<TaskModel>.fromJson(
+      response.data as Map<String, dynamic>,
+      (data) => TaskModel.fromJson(data as Map<String, dynamic>),
+    );
+    return apiResponse.data ??
+        (throw const FormatException('Máy chủ chưa trả về công việc đã hoàn thành'));
+  }
 
   /// Lấy danh sách công việc chuẩn bị của một sự kiện kèm bộ lọc tuỳ chọn.
   Future<List<TaskModel>> getTasks(
@@ -96,16 +110,30 @@ class TaskRemoteDataSource {
       data: request.toJson(),
     );
 
-    final apiResponse = ApiResponse<Map<String, dynamic>>.fromJson(
-      response.data as Map<String, dynamic>,
-      (data) => data as Map<String, dynamic>,
+    bool matchesAssignment(TaskModel task) =>
+        task.taskId == taskId &&
+        task.eventId == eventId &&
+        _assigneeId(task.assignedMemberId) ==
+            _assigneeId(request.assignedMemberId) &&
+        _assigneeId(task.assignedBranchId) ==
+            _assigneeId(request.assignedBranchId);
+
+    final updated = ApiResponse.requireData<TaskModel>(
+      response.data,
+      TaskModel.fromJson,
     );
+    if (matchesAssignment(updated)) return updated;
 
-    if (apiResponse.data == null) {
-      throw Exception('Không nhận được dữ liệu công việc sau khi phân công');
-    }
+    final current = await getTaskDetail(eventId, taskId);
+    if (matchesAssignment(current)) return current;
+    throw const ServerFailure(
+      message: 'Máy chủ chưa xác nhận người phụ trách mới. Vui lòng thử lại.',
+    );
+  }
 
-    return TaskModel.fromJson(apiResponse.data!);
+  String? _assigneeId(String? id) {
+    final normalized = id?.trim();
+    return normalized == null || normalized.isEmpty ? null : normalized;
   }
 }
 

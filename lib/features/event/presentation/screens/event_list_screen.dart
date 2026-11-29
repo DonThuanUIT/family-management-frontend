@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
@@ -162,7 +163,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final rbacSession = ref.watch(dualRbacSessionProvider);
     final canCreateEvent = rbacSession.canManageEventLifecycleAndPersonnel;
     final isDesktop = isDesktopViewport(context);
-    const clanName = 'Vũ Tộc Tiên Lạc';
+    final clanName = ref.watch(branchTreeProvider).value?.clanName ?? 'Dòng họ';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF9F7F4),
@@ -760,6 +761,15 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         child: Padding(
           padding: EdgeInsets.all(40),
           child: CircularProgressIndicator(color: Color(0xFF7A1518)),
+        ),
+      );
+    }
+
+    if (eventState.errorMessage != null) {
+      return Center(
+        child: OutlinedButton(
+          onPressed: () => ref.read(eventListProvider.notifier).loadEvents(showLoading: true),
+          child: const Text('Không thể tải danh sách sự kiện. Thử lại'),
         ),
       );
     }

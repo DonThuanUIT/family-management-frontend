@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../event/data/models/event_models.dart';
@@ -34,6 +35,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
   final TextEditingController _searchController = TextEditingController();
   EventModel? _cachedEvent;
   bool _isLoadingEvent = false;
+  final _completingTaskIds = <String>{};
 
   @override
   void initState() {
@@ -81,6 +83,49 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
 
   void _openAssignTask(EventModel event, TaskModel task) {
     AssignTaskDialog.show(context, event: event, task: task);
+  }
+
+  Future<void> _completeTask(TaskModel task) async {
+    if (_completingTaskIds.contains(task.taskId)) return;
+    setState(() => _completingTaskIds.add(task.taskId));
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Xác nhận hoàn thành'),
+          content: Text('Đánh dấu công việc “${task.taskName}” đã hoàn thành?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Xác nhận'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      await ref
+          .read(taskListProvider(widget.eventId).notifier)
+          .completeTask(task.taskId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã đánh dấu công việc hoàn thành')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error is Failure
+              ? error.message
+              : 'Không thể đánh dấu hoàn thành. Vui lòng thử lại.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _completingTaskIds.remove(task.taskId));
+    }
   }
 
   @override
@@ -718,19 +763,23 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       );
     }
 
+    Widget buildCard(TaskModel task) => TaskCard(
+          task: task,
+          canManage: canManage,
+          isClosed: isClosed,
+          onReassign: () {
+            if (event != null) _openAssignTask(event, task);
+          },
+          onComplete: () => _completeTask(task),
+          isCompleting: _completingTaskIds.contains(task.taskId),
+        );
+
     if (!isDesktop) {
       return Column(
         children: tasks.map((task) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: TaskCard(
-              task: task,
-              canManage: canManage,
-              isClosed: isClosed,
-              onReassign: () {
-                if (event != null) _openAssignTask(event, task);
-              },
-            ),
+            child: buildCard(task),
           );
         }).toList(),
       );
@@ -747,20 +796,10 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            mainAxisExtent: 410,
+            mainAxisExtent: canManage ? 458 : 410,
           ),
           itemCount: tasks.length,
-          itemBuilder: (context, index) {
-            final task = tasks[index];
-            return TaskCard(
-              task: task,
-              canManage: canManage,
-              isClosed: isClosed,
-              onReassign: () {
-                if (event != null) _openAssignTask(event, task);
-              },
-            );
-          },
+          itemBuilder: (context, index) => buildCard(tasks[index]),
         );
       },
     );

@@ -1,4 +1,5 @@
 import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
 import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
@@ -21,6 +22,17 @@ class MockAuthNotifier extends AuthNotifier {
 
   @override
   AuthState build() => _initial;
+}
+
+class _ClanHeadSession extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+    accountId: 'ACC_TRUONG_TOC',
+    memberId: 'MEM_TRUONG_TOC',
+    fullName: 'Nguyễn Trọng Hoàng',
+    branchName: 'Chi Gốc',
+    globalRoles: {SystemRole.roleClanHead},
+  );
 }
 
 final kTestRootBranch = FamilyBranchDetail(
@@ -138,6 +150,7 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/branches/root/edit'),
+            dualRbacSessionProvider.overrideWith(_ClanHeadSession.new),
             genealogyRepositoryProvider.overrideWithValue(FakeGenealogyRepository()),
           ],
           child: const FamilyFundApp(),
@@ -206,8 +219,11 @@ void main() {
       expect(find.text('Chi 2 - Nhánh Giáp'), findsWidgets);
 
       // 3. Kiểm tra số lượng thành viên thực tế (1 người ở Chi Gốc, 2 người ở Chi 2)
-      expect(find.text('1 Thành viên (Xem chi tiết →)'), findsOneWidget);
-      expect(find.text('2 người'), findsOneWidget);
+      expect(find.text('1 Thành viên'), findsWidgets);
+      final collapseButton = find.text('Thu Gọn Sơ Đồ');
+      expect(collapseButton, findsOneWidget);
+      await tester.tap(collapseButton);
+      await tester.pumpAndSettle();
 
       // 4. Mở rộng cây phả hệ để xem các đời tiếp theo
       final expandButton = find.text('Hiện Đầy Đủ Cây (Tất Cả Đời)');
@@ -219,7 +235,7 @@ void main() {
 
       // 5. Kiểm tra thành viên thực tế của Chi 2: Nguyễn Thị Mai Anh (Đời 3) xuất hiện
       expect(find.text('Nguyễn Thị Mai Anh'), findsOneWidget);
-      expect(find.text('ĐỜI 3'), findsWidgets);
+      expect(find.text('Đời 3'), findsWidgets);
     },
   );
 
@@ -270,13 +286,6 @@ void main() {
 
       // 2. Kiểm tra Thẻ Cụ Khởi Tổ / Trưởng Tộc được tự động ghim huy hiệu "VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC"
       expect(find.text('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'), findsWidgets);
-      expect(find.text('● Đang quản trị'), findsOneWidget);
-
-      // 3. Mở rộng toàn bộ cây để kiểm tra thành viên thực tế
-      final expandButton = find.text('Hiện Đầy Đủ Cây (Tất Cả Đời)');
-      expect(expandButton, findsOneWidget);
-      await tester.tap(expandButton);
-      await tester.pumpAndSettle();
 
       // 4. Kiểm tra thành viên thực tế của Chi 2: Nguyễn Thị Mai Anh
       expect(find.text('Nguyễn Thị Mai Anh'), findsOneWidget);

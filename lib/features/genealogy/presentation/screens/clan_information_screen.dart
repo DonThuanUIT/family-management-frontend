@@ -32,7 +32,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final currencyFormatter = NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
-  String? _selectedEventId = 'EVT-GIO-TO-2026';
+  String? _selectedEventId;
 
   @override
   void initState() {
@@ -1649,10 +1649,15 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       });
 
                       try {
-                        final eventIdToUse =
-                            _selectedEventId?.isNotEmpty == true
-                            ? _selectedEventId!
-                            : 'EVT-GIO-TO-2026';
+                        final eventIdToUse = _selectedEventId;
+                        if (eventIdToUse == null || eventIdToUse.isEmpty) {
+                          showWarningMessageBox(
+                            context: ctx,
+                            title: 'Thiếu sự kiện',
+                            message: 'Vui lòng chọn sự kiện trước khi tạo định mức.',
+                          );
+                          return;
+                        }
 
                         await ref
                             .read(contributionUiProvider.notifier)

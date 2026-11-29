@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
+import 'event_personnel_fields.dart';
 
 class CreateEventSheet extends ConsumerStatefulWidget {
   final String? initialEventName;
@@ -162,27 +163,39 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
           : null,
       location: _locationController.text.trim(),
       estimatedBudget: budget,
-      headOfOrganizerMemberId: _selectedHeadOfOrganizer,
-      treasurerMemberId: _selectedTreasurer,
       registrationDeadline: _registrationDeadline,
       maxCapacity: maxCapacity,
     );
 
-    final success =
-        await ref.read(eventListProvider.notifier).createEvent(request);
+    final personnel = [
+      if (_selectedHeadOfOrganizer case final String memberId)
+        (memberId: memberId, role: 'HeadOfOrganizer'),
+      if (_selectedTreasurer case final String memberId)
+        (memberId: memberId, role: 'EventTreasurer'),
+    ];
+    final result = await ref.read(eventListProvider.notifier).createEvent(
+      request,
+      personnel: personnel.isEmpty
+          ? null
+          : AssignPersonnelRequestDto(personnel: personnel),
+    );
 
     if (mounted) {
       setState(() => _isSubmitting = false);
-      if (success) {
+      if (result != EventCreationResult.failed) {
+        final personnelFailed =
+            result == EventCreationResult.createdWithoutPersonnel;
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.fromAnniversaryReminder
-                  ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
-                  : 'Khởi tạo sự kiện mới thành công (Trạng thái: Draft)!',
-            ),
-            backgroundColor: const Color(0xFF1B5E20),
+            content: Text(personnelFailed
+                ? 'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.'
+                : widget.fromAnniversaryReminder
+                    ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
+                    : 'Khởi tạo sự kiện mới thành công (Trạng thái: Draft)!'),
+            backgroundColor: personnelFailed
+                ? const Color(0xFF8A4B08)
+                : const Color(0xFF1B5E20),
           ),
         );
       } else {
@@ -527,45 +540,14 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedHeadOfOrganizer,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Trưởng Ban Tổ Chức (Max 1)',
-                        isDense: true,
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'MEM_001',
-                          child: Text('Ông Vũ Văn Thịnh (Chi 1)'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'MEM_002',
-                          child: Text('Ông Vũ Trọng Nghĩa (Chi 2)'),
-                        ),
-                      ],
-                      onChanged: (val) =>
-                          setState(() => _selectedHeadOfOrganizer = val),
-                    ),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedTreasurer,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Thủ Quỹ Sự Kiện (Max 1)',
-                        isDense: true,
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'MEM_003',
-                          child: Text('Bà Vũ Thị Lan (Chi 1)'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'MEM_004',
-                          child: Text('Ông Vũ Quốc Huy (Chi 3)'),
-                        ),
-                      ],
-                      onChanged: (val) => setState(() => _selectedTreasurer = val),
+                    EventPersonnelFields(
+                      headOfOrganizer: _selectedHeadOfOrganizer,
+                      treasurer: _selectedTreasurer,
+                      onHeadChanged: (value) =>
+                          setState(() => _selectedHeadOfOrganizer = value),
+                      onTreasurerChanged: (value) =>
+                          setState(() => _selectedTreasurer = value),
+                      enabled: !_isSubmitting,
                     ),
                   ],
                 ),

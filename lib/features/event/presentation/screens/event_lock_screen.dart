@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../finance/data/models/ledger_adjustment_models.dart';
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_lock_precheck_models.dart';
 import '../providers/event_lock_providers.dart';
@@ -97,7 +98,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     setState(() => _isClosing = true);
 
@@ -119,7 +120,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '🎉 Khóa sổ sự kiện thành công! Đã tự động kết chuyển thặng dư vào Quỹ Chung.',
+                    'Khóa sổ sự kiện thành công.',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -130,6 +131,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
       }
     } catch (e) {
       if (mounted) {
+        ref.invalidate(eventLockPrecheckProvider(widget.eventId));
         showErrorMessageBox(
           context: context,
           error: e,
@@ -229,7 +231,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  err.toString(),
+                  formatErrorMessage(err),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
                 ),
@@ -252,6 +254,8 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
         data: (precheck) {
           final isAlreadyClosed =
               precheck.status.toLowerCase() == 'closed' || _justClosed;
+          final hasEnded = precheck.status.toLowerCase() == 'ended';
+          final canClose = precheck.canClose && hasEnded;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -263,13 +267,16 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                   children: [
                     // 1. Thẻ Trạng Thái Khóa Sổ / Banner Thành Công Thặng Dư (Task #208 - US-58)
                     if (isAlreadyClosed)
-                      budgetAsync.when(
-                        data: (budget) => _buildClosedSuccessCard(budget),
-                        loading: () => _buildClosedSimpleBanner(),
-                        error: (_, _) => _buildClosedSimpleBanner(),
+                      ref.watch(eventSurplusTransferProvider(widget.eventId)).when(
+                        data: (transfer) => _buildClosedSuccessCard(transfer),
+                        loading: () => _buildClosedSimpleBanner('Đang tải giao dịch kết chuyển.'),
+                        error: (_, _) => _buildClosedSimpleBanner(
+                          'Không thể tải giao dịch kết chuyển.',
+                          onRetry: () => ref.invalidate(eventSurplusTransferProvider(widget.eventId)),
+                        ),
                       )
                     else
-                      _buildPrecheckStatusBanner(precheck),
+                      _buildPrecheckStatusBanner(precheck, hasEnded),
 
                     const SizedBox(height: 20),
 
@@ -284,6 +291,18 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
+
+                    if (!isAlreadyClosed) ...[
+                      _buildChecklistCriterion(
+                        title: 'Sự kiện đã chuyển sang trạng thái Đã bế mạc',
+                        subtitle: hasEnded
+                            ? 'Vòng đời sự kiện đã sẵn sàng để khóa sổ.'
+                            : 'Vào danh sách sự kiện và chọn Chuyển Bước cho đến khi sự kiện ở trạng thái Đã bế mạc.',
+                        isPassed: hasEnded,
+                        blockingCount: hasEnded ? 0 : 1,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
 
                     // Điều kiện 1: Toàn bộ chứng từ chi hợp lệ (0 khoản NeedsExplanation)
                     _buildChecklistCriterion(
@@ -350,10 +369,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                             Row(
                               children: [
                                 Icon(
-                                  precheck.canClose
+                                  canClose
                                       ? Icons.lock_open_rounded
                                       : Icons.lock_clock_rounded,
-                                  color: precheck.canClose
+                                  color: canClose
                                       ? emeraldColor
                                       : dangerColor,
                                   size: 24,
@@ -365,20 +384,20 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        precheck.canClose
+                                        canClose
                                             ? 'Sẵn sàng khóa sổ sự kiện'
                                             : 'Chưa đủ điều kiện khóa sổ sự kiện',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: precheck.canClose
+                                          color: canClose
                                               ? emeraldColor
                                               : dangerColor,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        precheck.canClose
+                                        canClose
                                             ? 'Tất cả các điều kiện đều đã thỏa mãn. Trưởng ban tổ chức hoặc Trưởng tộc có thể bấm khóa sổ.'
                                             : 'Vui lòng xử lý toàn bộ các điểm nghẽn màu đỏ phía trên để kích hoạt quyền khóa sổ.',
                                         style: const TextStyle(
@@ -395,7 +414,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
-                                onPressed: precheck.canClose && !_isClosing
+                                onPressed: canClose && !_isClosing
                                     ? _handleCloseEvent
                                     : null,
                                 icon: _isClosing
@@ -448,7 +467,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       ),
-                      error: (_, _) => const SizedBox.shrink(),
+                      error: (_, _) => OutlinedButton(
+                        onPressed: () => ref.invalidate(eventBudgetSummaryProvider(widget.eventId)),
+                        child: const Text('Không thể tải báo cáo quyết toán. Thử lại'),
+                      ),
                     ),
                   ],
                 ),
@@ -461,8 +483,12 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
   }
 
   // Banner tiền thẩm định
-  Widget _buildPrecheckStatusBanner(EventLockPrecheckModel precheck) {
-    final canClose = precheck.canClose;
+  Widget _buildPrecheckStatusBanner(EventLockPrecheckModel precheck, bool hasEnded) {
+    final canClose = precheck.canClose && hasEnded;
+    final blockingCount = precheck.totalBlockingCount + (hasEnded ? 0 : 1);
+    final summary = !hasEnded && precheck.canClose
+        ? 'Sự kiện phải ở trạng thái Đã bế mạc trước khi khóa sổ.'
+        : precheck.summaryMessage;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -492,7 +518,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 Text(
                   canClose
                       ? 'ĐỦ ĐIỀU KIỆN KHÓA SỔ SỰ KIỆN'
-                      : 'CHƯA THỂ KHÓA SỔ — CÒN ${precheck.totalBlockingCount} ĐIỂM NGHẼN CẦN GIẢI QUYẾT',
+                      : 'CHƯA THỂ KHÓA SỔ — CÒN $blockingCount ĐIỂM NGHẼN CẦN GIẢI QUYẾT',
                   style: TextStyle(
                     fontFamily: 'Be Vietnam Pro',
                     fontSize: 14,
@@ -502,8 +528,8 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  precheck.summaryMessage.isNotEmpty
-                      ? precheck.summaryMessage
+                  summary.isNotEmpty
+                      ? summary
                       : (canClose
                           ? 'Mọi công việc, chứng từ chi tiêu và tạm ứng đều đã hoàn tất đối soát.'
                           : 'Hệ thống đã phát hiện các điểm nghẽn chặn khóa sổ theo quy định minh bạch tài chính gia tộc.'),
@@ -521,205 +547,51 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
     );
   }
 
-  // Thẻ chúc mừng kết chuyển thặng dư tự động vào Quỹ chung (Task #208 - US-58)
-  Widget _buildClosedSuccessCard(EventBudgetSummaryModel budget) {
-    // Thặng dư = Dự toán - Thực chi
-    final surplus = budget.estimatedBudget - budget.totalActualExpenseAmount;
-    final isSurplus = surplus > 0;
-    final isDeficit = surplus < 0;
+  Widget _buildClosedSuccessCard(LedgerHistoryItemModel? transfer) {
+    if (transfer == null) {
+      return _buildClosedSimpleBanner('Không có giao dịch kết chuyển thặng dư.');
+    }
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isSurplus
-              ? [const Color(0xFF064E3B), const Color(0xFF047857)]
-              : (isDeficit
-                  ? [const Color(0xFF7C2D12), const Color(0xFFB45309)]
-                  : [const Color(0xFF1E3A8A), const Color(0xFF2563EB)]),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: (isSurplus ? emeraldColor : primaryColor).withAlpha(40),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(40),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.verified_rounded,
-                    color: Colors.white, size: 24),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'SỰ KIỆN ĐÃ ĐƯỢC KHÓA SỔ THÀNH CÔNG',
-                      style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Toàn bộ quyền sửa đổi thu chi đã chuyển sang CHỈ ĐỌC (Read-Only)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 16),
-
-          // Thông điệp kết chuyển thặng dư (US-58)
-          if (isSurplus) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.stars_rounded, color: Color(0xFFFDE047), size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'KẾT CHUYỂN THẶNG DƯ THÀNH CÔNG VÀO QUỸ CHUNG',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFDE047),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Số tiền thặng dư ${AppFormatters.formatVnd(surplus.round())} đã được hệ thống tự động ghi nhận bản ghi "SurplusTransfer" vào Sổ Cái Bất Biến (IMMUTABLE_LEDGER) của Dòng họ.',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ] else if (isDeficit) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: Color(0xFFFDE047), size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'SỰ KIỆN THÂM HỤT NGÂN SÁCH KHI KHÓA SỔ',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFDE047),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Thực chi vượt dự toán ${AppFormatters.formatVnd(surplus.abs().round())}. Đã tạo đề xuất trình Hội đồng Trưởng tộc xem xét phương án bù quỹ.',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ] else ...[
+    final amount = AppFormatters.formatVnd(transfer.amount.round());
+    final balance = AppFormatters.formatVnd(transfer.runningBalance.round());
+    return Card(
+      color: const Color(0xFFDCFCE7),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             const Text(
-              '⚖️ Ngân sách cân bằng hoàn hảo (Thực chi = Dự toán, chênh lệch 0 đ).',
-              style: TextStyle(fontSize: 12, color: Colors.white),
+              'Đã kết chuyển thặng dư vào Quỹ chung',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text('Số tiền kết chuyển: $amount'),
+            Text('Số dư Quỹ chung sau kết chuyển: $balance'),
+            TextButton.icon(
+              onPressed: () {
+                final id = Uri.encodeComponent(transfer.transactionId);
+                context.push('/finance/ledger?transactionId=$id');
+              },
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Xem giao dịch trên Sổ cái'),
             ),
           ],
-
-          const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => context.push('/contributions'),
-              icon: const Icon(Icons.menu_book_rounded,
-                  color: Colors.white, size: 16),
-              label: const Text(
-                'Xem Sổ Cái Bất Biến Dòng Họ',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.white.withAlpha(30),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildClosedSimpleBanner() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFDCFCE7),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: emeraldColor),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.verified_rounded, color: emeraldColor, size: 24),
-          SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Sự kiện đã được khóa sổ thành công (Read-Only). Đã tự động kết chuyển thặng dư.',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: emeraldColor,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
+  Widget _buildClosedSimpleBanner(String message, {VoidCallback? onRetry}) {
+    return Card(
+      color: const Color(0xFFDCFCE7),
+      child: ListTile(
+        leading: const Icon(Icons.verified_rounded, color: emeraldColor),
+        title: const Text('Sự kiện đã được khóa sổ'),
+        subtitle: Text(message),
+        trailing: onRetry == null
+            ? null
+            : TextButton(onPressed: onRetry, child: const Text('Thử lại')),
       ),
     );
   }
@@ -1055,7 +927,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
   // Bảng Báo Cáo Quyết Toán Thu Chi Minh Bạch tức thời (Task #205)
   Widget _buildTransparentBudgetReport(EventBudgetSummaryModel budget) {
-    final surplus = budget.estimatedBudget - budget.totalActualExpenseAmount;
+    final surplus = budget.estimatedBudget - budget.verifiedActualExpenseAmount;
 
     return Container(
       decoration: BoxDecoration(
@@ -1135,7 +1007,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               Expanded(
                 child: _buildMetricTile(
                   'Tổng Thực Chi Đã Duyệt',
-                  budget.formattedActual,
+                  AppFormatters.formatVnd(budget.verifiedActualExpenseAmount.round()),
                   primaryColor,
                 ),
               ),

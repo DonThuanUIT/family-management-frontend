@@ -8,16 +8,23 @@ class SecureTokenStorage {
 
   final FlutterSecureStorage _storage;
   final void Function()? onSessionChanged;
+  String? _memoryAccessToken;
 
-  const SecureTokenStorage(this._storage, {this.onSessionChanged});
+  SecureTokenStorage(this._storage, {this.onSessionChanged});
 
   Future<void> saveAccessToken(String token) async {
+    _memoryAccessToken = null;
     await _storage.write(key: _accessTokenKey, value: token);
     onSessionChanged?.call();
   }
 
   Future<String?> getAccessToken() async {
-    return _storage.read(key: _accessTokenKey);
+    return _memoryAccessToken ?? await _storage.read(key: _accessTokenKey);
+  }
+
+  void saveMemoryAccessToken(String token) {
+    _memoryAccessToken = token;
+    onSessionChanged?.call();
   }
 
   Future<void> saveActiveClanId(String clanId) async {
@@ -30,6 +37,7 @@ class SecureTokenStorage {
   }
 
   Future<void> clearAll() async {
+    _memoryAccessToken = null;
     await _storage.deleteAll();
     onSessionChanged?.call();
   }

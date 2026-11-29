@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/task_models.dart';
@@ -25,6 +26,7 @@ class AssignTaskDialog extends ConsumerStatefulWidget {
   }) {
     return showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => AssignTaskDialog(event: event, task: task),
     );
   }
@@ -36,6 +38,13 @@ class AssignTaskDialog extends ConsumerStatefulWidget {
 class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
   AssigneeSelection? _selection;
   bool _isSubmitting = false;
+  String? _errorMessage;
+
+  bool get _canSubmit =>
+      !_isSubmitting &&
+      _selection?.isAssigned == true &&
+      (_selection?.memberId != widget.task.assignedMemberId ||
+          _selection?.branchId != widget.task.assignedBranchId);
 
   @override
   void initState() {
@@ -53,26 +62,23 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
       context,
       event: widget.event,
       initialSelection: _selection,
+      allowUnassigned: false,
     );
-    if (result != null) {
+    if (mounted && result != null) {
       setState(() {
         _selection = result;
+        _errorMessage = null;
       });
     }
   }
 
   Future<void> _submitAssignment() async {
-    if (_selection == null || !_selection!.isAssigned) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng chỉ định ít nhất cá nhân hoặc chi nhánh phụ trách'),
-          backgroundColor: AppTheme.primaryCrimson,
-        ),
-      );
-      return;
-    }
+    if (!_canSubmit) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
 
     try {
       final request = AssignTaskRequestDto(
@@ -102,13 +108,12 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Không thể phân công: $e'),
-            backgroundColor: AppTheme.primaryCrimson,
-          ),
-        );
+        setState(() {
+          _isSubmitting = false;
+          _errorMessage = e is Failure
+              ? e.message
+              : 'Không thể lưu phân công. Vui lòng thử lại.';
+        });
       }
     }
   }
@@ -164,7 +169,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: _isSubmitting ? null : () => Navigator.pop(context),
                   icon: const Icon(Icons.close, size: 20),
                 ),
               ],
@@ -263,7 +268,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                           ),
                   ),
                   ElevatedButton(
-                    onPressed: _chooseAssignee,
+                    onPressed: _isSubmitting ? null : _chooseAssignee,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFF9F8F6),
                       foregroundColor: AppTheme.primaryCrimson,
@@ -281,6 +286,16 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                 ],
               ),
             ),
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: AppTheme.primaryCrimson),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
 
             // Actions
@@ -293,7 +308,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submitAssignment,
+                  onPressed: _canSubmit ? _submitAssignment : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,

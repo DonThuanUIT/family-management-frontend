@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/invitation_management_models.dart';
 import '../../data/models/position_link_models.dart';
@@ -25,37 +26,6 @@ class BranchSelectItem {
   });
 }
 
-const List<BranchSelectItem> kDefaultBranches = [
-  BranchSelectItem(
-    id: 'chi-2',
-    name: 'Chi 2 - Nhánh Cụ Lê Văn Bình',
-    leaderName: 'Lê Văn Hùng (Trưởng Chi)',
-    baseGeneration: 2,
-    rootAncestor: 'Cụ Lê Văn Bình (Đời 2)',
-  ),
-  BranchSelectItem(
-    id: 'chi-1',
-    name: 'Chi 1 - Nhánh Cụ Lê Văn An',
-    leaderName: 'Lê Văn An (Trưởng Chi)',
-    baseGeneration: 2,
-    rootAncestor: 'Cụ Lê Văn An (Đời 2)',
-  ),
-  BranchSelectItem(
-    id: 'chi-3',
-    name: 'Chi 3 - Nhánh Cụ Lê Văn Cường',
-    leaderName: 'Lê Văn Cường (Trưởng Chi)',
-    baseGeneration: 2,
-    rootAncestor: 'Cụ Lê Văn Cường (Đời 2)',
-  ),
-  BranchSelectItem(
-    id: 'chi-4',
-    name: 'Chi 4 - Nhánh Cụ Lê Thị Mai',
-    leaderName: 'Lê Thị Mai (Trưởng Chi)',
-    baseGeneration: 2,
-    rootAncestor: 'Cụ Lê Thị Mai (Đời 2)',
-  ),
-];
-
 class ClanInvitesState {
   final List<BranchSelectItem> availableBranches;
   final String selectedBranchId;
@@ -76,17 +46,16 @@ class ClanInvitesState {
   final int itemsPerPage;
 
   const ClanInvitesState({
-    this.availableBranches = kDefaultBranches,
-    this.selectedBranchId = 'chi-2',
-    this.memberName = 'Lê Hữu Tuấn',
+    this.availableBranches = const [],
+    this.selectedBranchId = '',
+    this.memberName = '',
     this.generation = 5,
     this.gender = 'Male',
     this.validityDays = 14,
     this.isSubmitting = false,
     this.errorMessage,
     this.successMessage,
-    this.currentShareableUrl =
-        'https://familyfund.app/join?clan=LE&code=CHI2-DOI5-9821',
+    this.currentShareableUrl = '',
     this.hasCopied = false,
     this.issuedCodes = const [],
     this.searchQuery = '',
@@ -97,6 +66,12 @@ class ClanInvitesState {
   });
 
   BranchSelectItem get selectedBranch {
+    if (availableBranches.isEmpty) {
+      return const BranchSelectItem(
+        id: '', name: 'Chưa có chi nhánh', leaderName: '',
+        baseGeneration: 0, rootAncestor: '',
+      );
+    }
     return availableBranches.firstWhere(
       (b) => b.id == selectedBranchId,
       orElse: () => availableBranches.first,
@@ -197,54 +172,57 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
   @override
   ClanInvitesState build() {
-    Future.microtask(() => loadInitialData());
     return const ClanInvitesState();
   }
 
   Future<void> loadInitialData([String? initialBranchId]) async {
-    // 1. Tải danh sách cây chi phái nếu có
-    final treeAsync = ref.read(branchTreeProvider);
-    List<BranchSelectItem> branches = kDefaultBranches;
+    await Future.wait([_loadBranches(initialBranchId), _loadIssuedCodes()]);
+  }
 
-    treeAsync.whenData((tree) {
-      if (tree.children.isNotEmpty) {
-        final dynamicBranches = <BranchSelectItem>[];
-        for (var i = 0; i < tree.children.length; i++) {
-          final c = tree.children[i];
-          dynamicBranches.add(
-            BranchSelectItem(
-              id: c.branchId,
-              name: '${c.branchName} - Nhánh ${c.representativeName ?? "Cụ đời ${c.generationLevel}"}',
-              leaderName: '${c.representativeName ?? "Trưởng Chi"} (Trưởng Chi)',
-              baseGeneration: c.generationLevel,
-              rootAncestor: '${c.branchName} (Đời ${c.generationLevel})',
-            ),
-          );
-        }
-        if (dynamicBranches.isNotEmpty) {
-          branches = dynamicBranches;
+  Future<void> _loadBranches(String? initialBranchId) async {
+    final branches = <BranchSelectItem>[];
+    try {
+      final tree = await ref.read(branchTreeProvider.future);
+      if (!ref.mounted) return;
+      void addBranch(BranchTreeNodeDto branch) {
+        branches.add(BranchSelectItem(
+          id: branch.branchId,
+          name: branch.branchName,
+          leaderName: branch.representativeName ?? 'Chưa có đại diện',
+          baseGeneration: branch.generationLevel,
+          rootAncestor: branch.branchName,
+        ));
+        for (final child in branch.children) {
+          addBranch(child);
         }
       }
-    });
-
-    final targetBranchId = initialBranchId ??
-        (branches.any((b) => b.id == state.selectedBranchId)
-            ? state.selectedBranchId
-            : branches.first.id);
-
-    // 2. Tải danh sách mã liên kết đã phát hành
-    try {
-      final codes = await _repository.getIssuedPositionLinks();
+      addBranch(tree);
+      final preferred = initialBranchId ?? state.selectedBranchId;
       state = state.copyWith(
         availableBranches: branches,
-        selectedBranchId: targetBranchId,
-        issuedCodes: codes,
+        selectedBranchId: branches.any((branch) => branch.id == preferred)
+            ? preferred
+            : branches.first.id,
       );
     } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(errorMessage: 'Không thể tải danh sách chi nhánh.');
+      }
+    }
+  }
+
+  Future<void> _loadIssuedCodes() async {
+    try {
+      final codes = await _repository.getIssuedPositionLinks();
+      if (!ref.mounted) return;
       state = state.copyWith(
-        availableBranches: branches,
-        selectedBranchId: targetBranchId,
+        issuedCodes: codes,
+        errorMessage: state.errorMessage,
       );
+    } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(errorMessage: 'Không thể tải danh sách mã mời.');
+      }
     }
   }
 
@@ -425,6 +403,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   }
 
   Future<void> copyShareableLink() async {
+    if (state.currentShareableUrl.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: state.currentShareableUrl));
     state = state.copyWith(hasCopied: true);
     Future.delayed(const Duration(milliseconds: 2500), () {
@@ -434,6 +413,10 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
   /// Tạo hồ sơ ảo và sinh mã liên kết vị trí (POST /api/v1/branches/{branchId}/virtual-members - US-18)
   Future<bool> createVirtualMemberAndGenerateCode() async {
+    if (!state.availableBranches.any((branch) => branch.id == state.selectedBranchId)) {
+      state = state.copyWith(errorMessage: 'Vui lòng chọn chi nhánh.');
+      return false;
+    }
     final trimmedName = state.memberName.trim();
     if (trimmedName.isEmpty) {
       state = state.copyWith(errorMessage: 'Vui lòng nhập tên thành viên dự kiến');
@@ -488,32 +471,11 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       );
       return true;
     } catch (e) {
-      // Khi offline / backend lỗi giả lập tạo mã cục bộ theo đúng quy tắc thiết kế Stitch
-      final randomSuffix = (1000 + Random().nextInt(9000)).toString();
-      final branchCode = state.selectedBranchId.replaceAll('-', '').toUpperCase();
-      final localCode = 'LE-$branchCode-DOI${state.generation}-$randomSuffix';
-      final localUrl = 'https://familyfund.app/join?clan=LE&code=$localCode';
-
-      final fallbackItem = PositionLinkItemModel(
-        code: localCode,
-        branchId: state.selectedBranchId,
-        branchName: state.selectedBranch.name.split(' - ').first,
-        generation: state.generation,
-        fullName: trimmedName,
-        issuedBy: state.selectedBranch.leaderName,
-        createdAt: DateTime.now(),
-        isActivated: false,
-        shareableUrl: localUrl,
-      );
-
       state = state.copyWith(
         isSubmitting: false,
-        currentShareableUrl: localUrl,
-        successMessage: 'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $localCode!',
-        issuedCodes: [fallbackItem, ...state.issuedCodes],
-        currentPage: 1,
+        errorMessage: 'Không thể tạo hồ sơ và mã liên kết: $e',
       );
-      return true;
+      return false;
     }
   }
 }

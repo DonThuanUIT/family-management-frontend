@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:familyfund_app/core/network/dio_client.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
@@ -5,6 +9,7 @@ import 'package:familyfund_app/features/event/domain/repositories/event_reposito
 import 'package:familyfund_app/features/task/data/models/task_models.dart';
 import 'package:familyfund_app/features/task/data/repositories/task_repository_impl.dart';
 import 'package:familyfund_app/features/task/domain/repositories/task_repository.dart';
+import 'package:familyfund_app/features/task/presentation/providers/task_providers.dart';
 import 'package:familyfund_app/features/task/presentation/screens/event_task_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +19,16 @@ class FakeTaskRepository implements TaskRepository {
   List<TaskModel> mockTasks;
 
   FakeTaskRepository({required this.mockTasks});
+
+  @override
+  Future<TaskModel> completeTask(String eventId, String taskId) async {
+    final index = mockTasks.indexWhere(
+      (task) => task.eventId == eventId && task.taskId == taskId,
+    );
+    final completed = mockTasks[index].copyWith(status: TaskStatusEnum.completed);
+    mockTasks[index] = completed;
+    return completed;
+  }
 
   @override
   Future<List<TaskModel>> getTasks(
@@ -91,7 +106,10 @@ class FakeEventRepository implements EventRepository {
   @override
   Future<List<EventPersonnelModel>> assignPersonnel(
       String eventId, AssignPersonnelRequestDto request) async {
-    return [EventPersonnelModel(memberId: request.memberId, eventRole: request.eventRole)];
+    return [
+      for (final item in request.personnel)
+        EventPersonnelModel(memberId: item.memberId, eventRole: item.role),
+    ];
   }
 
   @override
@@ -231,6 +249,151 @@ void main() {
     // 5. Advance budget display
     expect(find.textContaining('3.500.000'), findsWidgets);
     expect(find.textContaining('8.000.000'), findsWidgets);
+  });
+
+  testWidgets('Reassignment shows save errors and keeps the confirmed assignee',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 950);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final original = testTasks.first;
+    final newTask = original.copyWith(
+      assignedMemberId: 'MEM_NEW',
+      assignedMemberName: 'Người phụ trách mới',
+    );
+    final releaseStaleList = Completer<void>();
+    var taskListLoads = 0;
+    var saveAttempts = 0;
+    final dio = Dio()
+      ..interceptors.add(InterceptorsWrapper(
+        onRequest: (request, handler) async {
+          Object? data;
+          switch (request.path) {
+            case '/events/EV-01/tasks':
+              if (++taskListLoads > 1) await releaseStaleList.future;
+              data = [original.toJson()];
+            case '/events/EV-01/tasks/T-01/assign':
+              expect(request.method, 'POST');
+              expect(request.data, {'assignedMemberId': 'MEM_NEW'});
+              if (++saveAttempts == 1) {
+                handler.reject(DioException.badResponse(
+                  statusCode: 400,
+                  requestOptions: request,
+                  response: Response(
+                    requestOptions: request,
+                    statusCode: 400,
+                    data: {'message': 'Máy chủ từ chối phân công'},
+                  ),
+                ));
+                return;
+              }
+              data = original.toJson();
+            case '/events/EV-01/tasks/T-01':
+              data = newTask.toJson();
+            case '/advances':
+              data = [];
+            case '/branches/tree':
+              data = {'branchId': 'BR_A', 'children': []};
+            case 'members':
+              data = [
+                {'memberId': 'MEM_NEW', 'fullName': newTask.assignedMemberName},
+              ];
+            default:
+              throw StateError('Unexpected request: ${request.path}');
+          }
+          handler.resolve(Response(
+            requestOptions: request,
+            data: {'success': true, 'data': data},
+          ));
+        },
+      ));
+    final container = ProviderContainer(overrides: [
+      dioClientProvider.overrideWithValue(dio),
+      eventRepositoryProvider.overrideWithValue(
+        FakeEventRepository(mockEvent: openEvent),
+      ),
+      dualRbacSessionProvider.overrideWith(
+        () => FakeDualRbacNotifier(testSession),
+      ),
+    ]);
+    addTearDown(dio.close);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
+    ));
+    await tester.pumpAndSettle();
+    final refresh = container.read(taskListProvider('EV-01').notifier).loadTasks();
+    await tester.pumpAndSettle();
+
+    final reassign = find.text('Phân công lại');
+    await tester.ensureVisible(reassign);
+    await tester.tap(reassign);
+    await tester.pumpAndSettle();
+    final save = find.widgetWithText(ElevatedButton, 'Lưu Phân Công');
+    expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
+    await tester.tap(find.text('Chọn lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ chọn (Chưa giao)'), findsNothing);
+    await tester.tap(find.text('Người phụ trách mới'));
+    await tester.tap(find.text('Xác Nhận Chọn'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('Máy chủ từ chối phân công'), findsOneWidget);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    releaseStaleList.complete();
+    await tester.pumpAndSettle();
+    await refresh;
+
+    expect(saveAttempts, 2);
+    expect(save, findsNothing);
+    expect(find.text('Người phụ trách mới'), findsOneWidget);
+    expect(find.text(original.assignedMemberName!), findsNothing);
+  });
+
+  testWidgets('Completing a task moves it to the Đã xong tab', (tester) async {
+    tester.view.physicalSize = const Size(1280, 950);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final task = testTasks.first;
+    final taskRepo = FakeTaskRepository(mockTasks: [task]);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          taskRepositoryProvider.overrideWithValue(taskRepo),
+          eventRepositoryProvider.overrideWithValue(
+            FakeEventRepository(mockEvent: openEvent),
+          ),
+          dualRbacSessionProvider.overrideWith(
+            () => FakeDualRbacNotifier(testSession),
+          ),
+        ],
+        child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final completeButton = find.text('Đánh dấu hoàn thành');
+    await tester.ensureVisible(completeButton);
+    await tester.tap(completeButton);
+    await tester.pumpAndSettle();
+    expect(taskRepo.mockTasks.single.status, TaskStatusEnum.inProgress);
+    await tester.tap(find.text('Xác nhận'));
+    await tester.pumpAndSettle();
+
+    expect(taskRepo.mockTasks.single.status, TaskStatusEnum.completed);
+    expect(completeButton, findsNothing);
+    await tester.tap(find.text('Đã xong (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text(task.taskName), findsOneWidget);
+    expect(find.text('Đã nghiệm thu'), findsOneWidget);
   });
 
   testWidgets('EventTaskListScreen filters tasks by status tab',

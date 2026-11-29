@@ -15,6 +15,18 @@ class ApiResponse<T> {
 
   bool get isSuccess => code >= 200 && code < 300;
 
+  static T requireData<T>(
+    Object? body,
+    T Function(Map<String, dynamic>) parse,
+  ) {
+    if (body is Map<String, dynamic> &&
+        body['success'] == true &&
+        body['data'] is Map<String, dynamic>) {
+      return parse(body['data'] as Map<String, dynamic>);
+    }
+    throw const FormatException('Máy chủ trả về dữ liệu không hợp lệ.');
+  }
+
   factory ApiResponse.fromJson(
     Map<String, dynamic> json,
     T Function(Object? json)? fromJsonT,

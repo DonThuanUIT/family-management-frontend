@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../finance/data/models/ledger_adjustment_models.dart';
 import '../../data/datasources/event_remote_datasource.dart';
 import '../../data/models/event_lock_precheck_models.dart';
 import '../../data/models/event_models.dart';
@@ -11,6 +12,11 @@ final eventLockPrecheckProvider =
   final datasource = ref.watch(eventRemoteDataSourceProvider);
   return await datasource.getLockPrecheck(eventId);
 });
+
+final eventSurplusTransferProvider =
+    FutureProvider.autoDispose.family<LedgerHistoryItemModel?, String>((ref, eventId) {
+      return ref.watch(eventRemoteDataSourceProvider).getSurplusTransfer(eventId);
+    });
 
 /// Controller xử lý thao tác Khóa sổ sự kiện với xác thực 2 lớp (US-13, US-58)
 class EventLockController {
@@ -27,6 +33,8 @@ class EventLockController {
     // Invalidate các cache liên quan
     _ref.invalidate(eventLockPrecheckProvider(eventId));
     _ref.invalidate(eventBudgetSummaryProvider(eventId));
+    _ref.invalidate(eventSurplusTransferProvider(eventId));
+    await _ref.read(eventListProvider.notifier).loadEvents();
     return closedEvent;
   }
 }

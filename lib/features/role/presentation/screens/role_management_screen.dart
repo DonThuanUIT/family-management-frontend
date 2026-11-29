@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
+import '../../../auth/presentation/widgets/password_recovery_issue_dialog.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../providers/role_providers.dart';
 import '../widgets/assign_role_bottom_sheet.dart';
@@ -39,6 +41,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
   Widget build(BuildContext context) {
     final roleState = ref.watch(roleManagementProvider);
     final eventState = ref.watch(eventListProvider);
+    final session = ref.watch(dualRbacSessionProvider);
 
     final branchCount = roleState.branchCount;
     final totalPersonnelCount = eventState.events.fold<int>(
@@ -98,6 +101,15 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
           ],
         ),
         actions: [
+          if (session.isAdmin || session.isClanHead)
+            IconButton(
+              tooltip: 'Cấp mã khôi phục mật khẩu',
+              icon: const Icon(Icons.key_outlined),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const PasswordRecoveryIssueDialog(),
+              ),
+            ),
           IconButton(
             tooltip: 'Tải lại dữ liệu',
             icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF58413F)),

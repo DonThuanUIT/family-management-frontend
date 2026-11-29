@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../event/presentation/providers/event_providers.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/advance_voucher_models.dart';
 import 'urge_settlement_dialog.dart';
 
@@ -25,9 +27,22 @@ class OverdueAdvanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(dualRbacSessionProvider);
+    final voucherEventId = voucher.eventId ?? eventId;
+    final event = voucherEventId == null || session.isAdmin || session.isClanHead
+        ? null
+        : ref.watch(eventDetailsProvider(voucherEventId)).value;
+    final managedBranchId = session.managedBranchId;
+    final branchMatches = !session.isBranchHead ||
+        (managedBranchId != null &&
+            (ref.watch(branchMembersProvider(managedBranchId)).value?.any(
+                  (member) => member.memberId == voucher.recipientMemberId,
+                ) ??
+                false));
     final canUrge = session.canUrgeAdvanceSettlement(
-      isClosed: isClosed,
-      eventId: voucher.eventId ?? eventId,
+      isClosed: isClosed || event?.isClosed == true,
+      eventId: voucherEventId,
+      personnel: event?.personnel,
+      inManagedBranch: branchMatches,
     );
 
     final recipientName =

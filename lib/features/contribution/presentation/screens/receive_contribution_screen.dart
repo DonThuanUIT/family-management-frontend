@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'dart:math';
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +47,6 @@ class _ReceiveContributionScreenState
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(contributionUiProvider.notifier).fetchFromBackend();
       ref.read(eventListProvider.notifier).loadEvents();
     });
   }
@@ -2304,8 +2303,6 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _selectedCashMemberId = 'MEM_TRUONG_CHI';
-    _selectedInKindMemberId = 'MEM_MAI_ANH';
     _selectedCashEventId = widget.initialEventId;
     _selectedInKindEventId = widget.initialEventId;
   }
@@ -2330,29 +2327,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   @override
   Widget build(BuildContext context) {
     final membersAsync = ref.watch(genealogyMemberListProvider);
-    final memberList =
-        membersAsync.value ??
-        const [
-          BranchMemberItem(
-            memberId: 'MEM_TRUONG_TOC',
-            fullName: 'Nguyễn Trọng Hoàng',
-            generation: 1,
-            roleInBranch: 'Khởi Tổ / Trưởng Tộc • Đời 1',
-          ),
-          BranchMemberItem(
-            memberId: 'MEM_TRUONG_CHI',
-            fullName: 'Nguyễn Văn An',
-            generation: 2,
-            roleInBranch: 'Trưởng Chi 2 • Đời 2',
-          ),
-          BranchMemberItem(
-            memberId: 'MEM_MAI_ANH',
-            fullName: 'Nguyễn Thị Mai Anh',
-            generation: 3,
-            roleInBranch: 'Chi 2 • Đời 3',
-          ),
-        ];
-
+    final memberList = membersAsync.value ?? const <BranchMemberItem>[];
     return Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -2672,34 +2647,25 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               final String finalPayerId;
               final String finalPayerName;
               if (_isCashCustomMember) {
-                final customName = _cashCustomPayerController.text.trim();
-                if (customName.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
+                );
+                return;
+              } else {
+                final targetId = _selectedCashMemberId ?? memberList.firstOrNull?.memberId;
+                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
+                if (found == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Vui lòng nhập họ và tên người đóng góp!'),
-                      backgroundColor: Color(0xFFC64545),
-                    ),
+                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
                   );
                   return;
                 }
-                finalPayerId = 'MEM-GUEST-${1000 + Random().nextInt(9000)}';
-                finalPayerName = customName;
-              } else {
-                final targetId =
-                    _selectedCashMemberId ??
-                    (memberList.isNotEmpty
-                        ? memberList.first.memberId
-                        : 'MEM_TRUONG_CHI');
-                final found = memberList.firstWhere(
-                  (m) => m.memberId == targetId,
-                  orElse: () => memberList.first,
-                );
                 finalPayerId = found.memberId;
                 finalPayerName = found.fullName;
               }
 
-              final chosenEventId =
-                  _selectedCashEventId ?? effectiveEventId ?? 'EVT-GIO-TO-2026';
+              final chosenEventId = _selectedCashEventId ?? effectiveEventId;
+              if (chosenEventId == null) return;
 
               final newReceipt = await ref
                   .read(contributionUiProvider.notifier)
@@ -2968,36 +2934,25 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               final String finalPayerId;
               final String finalPayerName;
               if (_isInKindCustomMember) {
-                final customName = _inKindCustomPayerController.text.trim();
-                if (customName.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
+                );
+                return;
+              } else {
+                final targetId = _selectedInKindMemberId ?? memberList.firstOrNull?.memberId;
+                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
+                if (found == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Vui lòng nhập họ và tên người cúng tiến!'),
-                      backgroundColor: Color(0xFFC64545),
-                    ),
+                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
                   );
                   return;
                 }
-                finalPayerId = 'MEM-GUEST-${1000 + Random().nextInt(9000)}';
-                finalPayerName = customName;
-              } else {
-                final targetId =
-                    _selectedInKindMemberId ??
-                    (memberList.isNotEmpty
-                        ? memberList.first.memberId
-                        : 'MEM_MAI_ANH');
-                final found = memberList.firstWhere(
-                  (m) => m.memberId == targetId,
-                  orElse: () => memberList.first,
-                );
                 finalPayerId = found.memberId;
                 finalPayerName = found.fullName;
               }
 
-              final chosenEventId =
-                  _selectedInKindEventId ??
-                  effectiveEventId ??
-                  'EVT-GIO-TO-2026';
+              final chosenEventId = _selectedInKindEventId ?? effectiveEventId;
+              if (chosenEventId == null) return;
 
               final newReceipt = await ref
                   .read(contributionUiProvider.notifier)

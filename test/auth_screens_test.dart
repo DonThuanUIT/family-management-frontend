@@ -1,8 +1,17 @@
 ﻿import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/features/auth/data/datasources/biometric_session_storage.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _EnrolledBiometricStorage extends BiometricSessionStorage {
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<bool> isEnabled() async => true;
+}
 
 void main() {
   testWidgets('LoginScreen renders all input fields, buttons, and prefilled credentials',
@@ -24,11 +33,30 @@ void main() {
     expect(find.text('123456'), findsOneWidget);
     expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
     expect(find.text('Quên mật khẩu?'), findsOneWidget);
-    expect(find.byIcon(Icons.fingerprint), findsOneWidget);
+    expect(find.byIcon(Icons.fingerprint), findsNothing);
     expect(find.text('Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)'), findsOneWidget);
     expect(find.text('Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)'), findsOneWidget);
     expect(find.text('Xem trang giới thiệu & hướng dẫn đăng ký'), findsOneWidget);
     expect(find.text('Đăng Ký'), findsOneWidget);
+  });
+
+  testWidgets('LoginScreen offers biometric login on an enrolled device',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          initialLocationProvider.overrideWithValue('/login'),
+          biometricSessionStorageProvider.overrideWithValue(
+            _EnrolledBiometricStorage(),
+          ),
+        ],
+        child: const FamilyFundApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đăng nhập bằng sinh trắc học'), findsOneWidget);
+    expect(find.text('Bật sinh trắc học trên thiết bị này'), findsNothing);
   });
 
   testWidgets('LoginScreen navigates to RegisterCreatorScreen when clicking register button',

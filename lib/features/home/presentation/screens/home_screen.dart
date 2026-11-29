@@ -680,9 +680,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: Column(
                             children: [
                               // Dòng 1: Tên Dòng Họ + Các Nút Action (Thu gọn/Mở rộng, US-11 Công đức đệ quy, Online badge)
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              OverflowBar(
+                                alignment: MainAxisAlignment.spaceBetween,
+                                overflowAlignment: OverflowBarAlignment.start,
+                                overflowSpacing: 8,
                                 children: [
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -707,268 +708,267 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ],
                                   ),
-                                  Flexible(
-                                    child: Wrap(
-                                      alignment: WrapAlignment.end,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        // NÚT CHUYỂN ĐỔI: THU GỌN / HIỆN ĐẦY ĐỦ CÂY
-                                        OutlinedButton.icon(
-                                          onPressed: () {
-                                            setState(() {
-                                              _isFullTreeExpanded =
-                                                  !_isFullTreeExpanded;
-                                            });
-                                          },
-                                          icon: Icon(
-                                            _isFullTreeExpanded
-                                                ? Icons.unfold_less
-                                                : Icons.unfold_more,
-                                            size: 16,
+                                  Wrap(
+                                    alignment: WrapAlignment.end,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      // NÚT CHUYỂN ĐỔI: THU GỌN / HIỆN ĐẦY ĐỦ CÂY
+                                      OutlinedButton.icon(
+                                        onPressed: () {
+                                          setState(() {
+                                            _isFullTreeExpanded =
+                                                !_isFullTreeExpanded;
+                                          });
+                                        },
+                                        icon: Icon(
+                                          _isFullTreeExpanded
+                                              ? Icons.unfold_less
+                                              : Icons.unfold_more,
+                                          size: 16,
+                                          color: kPrimaryColor,
+                                        ),
+                                        label: Text(
+                                          _isFullTreeExpanded
+                                              ? 'Thu Gọn Sơ Đồ'
+                                              : 'Hiện Đầy Đủ Cây (Tất Cả Đời)',
+                                          style: const TextStyle(
+                                            fontFamily: 'Plus Jakarta Sans',
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
                                             color: kPrimaryColor,
                                           ),
-                                          label: Text(
-                                            _isFullTreeExpanded
-                                                ? 'Thu Gọn Sơ Đồ'
-                                                : 'Hiện Đầy Đủ Cây (Tất Cả Đời)',
-                                            style: const TextStyle(
-                                              fontFamily: 'Plus Jakarta Sans',
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: kPrimaryColor,
-                                            ),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          side: const BorderSide(
+                                            color: kPrimaryColor,
                                           ),
-                                          style: OutlinedButton.styleFrom(
-                                            side: const BorderSide(
-                                              color: kPrimaryColor,
-                                            ),
-                                            backgroundColor: _isFullTreeExpanded
-                                                ? kPrimaryColor.withValues(
-                                                    alpha: 0.08,
-                                                  )
-                                                : Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 8,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
+                                          backgroundColor: _isFullTreeExpanded
+                                              ? kPrimaryColor.withValues(
+                                                  alpha: 0.08,
+                                                )
+                                              : Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        // [US-11] NÚT CHUYỂN ĐỔI CHẾ ĐỘ XEM CÔNG ĐỨC ĐỆ QUY
-                                        Builder(
-                                          builder: (context) {
-                                            final treeContribFilter = ref.watch(
-                                              treeContributionFilterProvider,
-                                            );
-                                            final treeContribNotifier = ref
-                                                .read(
-                                                  treeContributionFilterProvider
-                                                      .notifier,
-                                                );
-                                            final isEnabled = treeContribFilter
-                                                .isContributionViewEnabled;
+                                      ),
+                                      const SizedBox(width: 8),
+                                      // [US-11] NÚT CHUYỂN ĐỔI CHẾ ĐỘ XEM CÔNG ĐỨC ĐỆ QUY
+                                      Builder(
+                                        builder: (context) {
+                                          final treeContribFilter = ref.watch(
+                                            treeContributionFilterProvider,
+                                          );
+                                          final treeContribNotifier = ref.read(
+                                            treeContributionFilterProvider
+                                                .notifier,
+                                          );
+                                          final isEnabled = treeContribFilter
+                                              .isContributionViewEnabled;
 
-                                            return Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                OutlinedButton.icon(
-                                                  onPressed: () =>
-                                                      treeContribNotifier
-                                                          .toggleContributionView(),
-                                                  icon: Icon(
-                                                    isEnabled
-                                                        ? Icons.visibility_off
-                                                        : Icons.stars,
-                                                    size: 16,
+                                          return Wrap(
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            children: [
+                                              OutlinedButton.icon(
+                                                onPressed: () =>
+                                                    treeContribNotifier
+                                                        .toggleContributionView(),
+                                                icon: Icon(
+                                                  isEnabled
+                                                      ? Icons.visibility_off
+                                                      : Icons.stars,
+                                                  size: 16,
+                                                  color: isEnabled
+                                                      ? const Color(0xFFD4AF37)
+                                                      : const Color(0xFF8B1E1E),
+                                                ),
+                                                label: Text(
+                                                  isEnabled
+                                                      ? 'Ẩn Công Đức'
+                                                      : 'Xem Công Đức Đệ Quy',
+                                                  style: TextStyle(
+                                                    fontFamily:
+                                                        'Be Vietnam Pro',
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.bold,
                                                     color: isEnabled
-                                                        ? const Color(
-                                                            0xFFD4AF37,
-                                                          )
+                                                        ? Colors.white
                                                         : const Color(
                                                             0xFF8B1E1E,
                                                           ),
                                                   ),
-                                                  label: Text(
-                                                    isEnabled
-                                                        ? 'Ẩn Công Đức'
-                                                        : 'Xem Công Đức Đệ Quy',
-                                                    style: TextStyle(
-                                                      fontFamily:
-                                                          'Be Vietnam Pro',
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: isEnabled
-                                                          ? Colors.white
-                                                          : const Color(
-                                                              0xFF8B1E1E,
-                                                            ),
-                                                    ),
+                                                ),
+                                                style: OutlinedButton.styleFrom(
+                                                  backgroundColor: isEnabled
+                                                      ? const Color(0xFF8B1E1E)
+                                                      : Colors.white,
+                                                  side: const BorderSide(
+                                                    color: Color(0xFF8B1E1E),
                                                   ),
-                                                  style: OutlinedButton.styleFrom(
-                                                    backgroundColor: isEnabled
-                                                        ? const Color(
-                                                            0xFF8B1E1E,
-                                                          )
-                                                        : Colors.white,
-                                                    side: const BorderSide(
-                                                      color: Color(0xFF8B1E1E),
-                                                    ),
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 12,
-                                                          vertical: 8,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 8,
+                                                      ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          20,
                                                         ),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            20,
-                                                          ),
-                                                    ),
                                                   ),
                                                 ),
-                                                if (isEnabled) ...[
-                                                  const SizedBox(width: 8),
-                                                  Consumer(
-                                                    builder: (context, ref, _) {
-                                                      final eventList = ref
-                                                          .watch(
-                                                            eventListProvider,
-                                                          );
-                                                      return Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 10,
-                                                              vertical: 2,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color: const Color(
-                                                            0xFFFAF9F6,
+                                              ),
+                                              if (isEnabled) ...[
+                                                Consumer(
+                                                  builder: (context, ref, _) {
+                                                    final eventList = ref.watch(
+                                                      eventListProvider,
+                                                    );
+                                                    return Container(
+                                                      constraints:
+                                                          const BoxConstraints(
+                                                            maxWidth: 240,
                                                           ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                20,
-                                                              ),
-                                                          border: Border.all(
-                                                            color: const Color(
-                                                              0xFFE5E5E5,
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 10,
+                                                            vertical: 2,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(
+                                                          0xFFFAF9F6,
+                                                        ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              20,
                                                             ),
+                                                        border: Border.all(
+                                                          color: const Color(
+                                                            0xFFE5E5E5,
                                                           ),
                                                         ),
-                                                        child: DropdownButtonHideUnderline(
-                                                          child: DropdownButton<String?>(
-                                                            value: treeContribFilter
-                                                                .selectedEventId,
-                                                            isDense: true,
-                                                            hint: const Text(
-                                                              'Tất cả sự kiện',
-                                                              style: TextStyle(
-                                                                fontFamily: 'Be Vietnam Pro',
-                                                                fontSize: 11,
-                                                                color: Color(
-                                                                  0xFF58413F,
+                                                      ),
+                                                      child: DropdownButtonHideUnderline(
+                                                        child: DropdownButton<String?>(
+                                                          isExpanded: true,
+                                                          value: treeContribFilter
+                                                              .selectedEventId,
+                                                          isDense: true,
+                                                          hint: const Text(
+                                                            'Tất cả sự kiện',
+                                                            style: TextStyle(
+                                                              fontFamily: 'Be Vietnam Pro',
+                                                              fontSize: 11,
+                                                              color: Color(
+                                                                0xFF58413F,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          items: [
+                                                            const DropdownMenuItem<
+                                                              String?
+                                                            >(
+                                                              value: null,
+                                                              child: Text(
+                                                                'Tất cả sự kiện',
+                                                                style: TextStyle(
+                                                                  fontFamily: 'Be Vietnam Pro',
+                                                                  fontSize: 11,
                                                                 ),
                                                               ),
                                                             ),
-                                                            items: [
-                                                              const DropdownMenuItem<
-                                                                String?
-                                                              >(
-                                                                value: null,
+                                                            ...eventList.events.map(
+                                                              (
+                                                                e,
+                                                              ) => DropdownMenuItem<String?>(
+                                                                value:
+                                                                    e.eventId,
                                                                 child: Text(
-                                                                  'Tất cả sự kiện',
-                                                                  style: TextStyle(
+                                                                  e.eventName,
+                                                                  style: const TextStyle(
                                                                     fontFamily: 'Be Vietnam Pro',
                                                                     fontSize:
                                                                         11,
                                                                   ),
                                                                 ),
                                                               ),
-                                                              ...eventList.events.map(
-                                                                (
-                                                                  e,
-                                                                ) => DropdownMenuItem<String?>(
-                                                                  value:
-                                                                      e.eventId,
-                                                                  child: Text(
-                                                                    e.eventName,
-                                                                    style: const TextStyle(
-                                                                      fontFamily: 'Be Vietnam Pro',
-                                                                      fontSize:
-                                                                          11,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                            onChanged: (val) {
-                                                              final ev = eventList
-                                                                  .events
-                                                                  .where(
-                                                                    (e) =>
-                                                                        e.eventId ==
-                                                                        val,
-                                                                  )
-                                                                  .firstOrNull;
-                                                              treeContribNotifier
-                                                                  .setEventFilter(
-                                                                    eventId:
-                                                                        val,
-                                                                    eventName: ev
-                                                                        ?.eventName,
-                                                                  );
-                                                            },
-                                                          ),
+                                                            ),
+                                                          ],
+                                                          onChanged: (val) {
+                                                            final ev = eventList
+                                                                .events
+                                                                .where(
+                                                                  (e) =>
+                                                                      e.eventId ==
+                                                                      val,
+                                                                )
+                                                                .firstOrNull;
+                                                            treeContribNotifier
+                                                                .setEventFilter(
+                                                                  eventId: val,
+                                                                  eventName: ev
+                                                                      ?.eventName,
+                                                                );
+                                                          },
                                                         ),
-                                                      );
-                                                    },
-                                                  ),
-                                                ],
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               ],
-                                            );
-                                          },
+                                            ],
+                                          );
+                                        },
+                                      ),
+                                      // Badge trạng thái kết nối API
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
                                         ),
-                                        // Badge trạng thái kết nối API
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF99F8A2)
-                                                .withValues(alpha: 0.3),
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '● Trực tuyến ${tree.children.length + 1} chi',
-                                            style: const TextStyle(
-                                              fontFamily: 'JetBrains Mono',
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF006E2A),
-                                            ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF99F8A2)
+                                              .withValues(alpha: 0.3),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                        child: Text(
+                                          '● Trực tuyến ${tree.children.length + 1} chi',
+                                          style: const TextStyle(
+                                            fontFamily: 'JetBrains Mono',
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF006E2A),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
 
                               // Dòng 3: THANH TÌM KIẾM THÀNH VIÊN VÀ ĐIỀU CHUYỂN
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Expanded(
+                                  SizedBox(
+                                    width: isWide ? 380 : double.infinity,
                                     child: TextField(
                                       controller: _searchController,
                                       onChanged: _onSearchChanged,
@@ -1026,8 +1026,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
-
                                   // Bộ lọc Thế Hệ / Đời
                                   DropdownButton<int?>(
                                     value: _selectedGenerationFilter,
@@ -1053,8 +1051,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       _onSearchChanged(_searchController.text);
                                     },
                                   ),
-                                  const SizedBox(width: 8),
-
                                   // Nút điều chuyển nhanh (US-28)
                                   ElevatedButton.icon(
                                     onPressed: () => _showTransferDialog(tree),
@@ -1486,22 +1482,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD4A017),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          detail.badge,
-                          style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2C1E1A),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD4A017),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            detail.badge,
+                            style: const TextStyle(
+                              fontFamily: 'JetBrains Mono',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2C1E1A),
+                            ),
                           ),
                         ),
                       ),
@@ -1575,8 +1573,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   bottom: Radius.circular(16),
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     '${detail.memberCount} Thành viên',
@@ -1586,8 +1587,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: 4,
                     children: [
                       TextButton.icon(
                         onPressed: onShowPopover,
@@ -1602,7 +1603,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       if (isClanHead) ...[
-                        const SizedBox(width: 4),
                         ElevatedButton.icon(
                           onPressed: () => context.push('/branches/root/edit'),
                           icon: const Icon(Icons.edit, size: 14),
