@@ -1,8 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import '../../../../core/widgets/adaptive_modal.dart';
+import '../providers/genealogy_providers.dart';
+import 'edit_member_demographics_dialog.dart';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
+
 import '../../../../core/security/rbac_models.dart';
 import '../../data/models/branch_models.dart';
 import 'branch_action_dialogs.dart';
@@ -21,6 +26,7 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
   final VoidCallback? onAddMember;
   final VoidCallback? onTransfer;
   final bool isMobileSheet;
+  final Future<void> Function()? onMemberUpdated;
 
   const BranchDetailSidebar({
     super.key,
@@ -30,15 +36,17 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
     this.onAddMember,
     this.onTransfer,
     this.isMobileSheet = false,
+    this.onMemberUpdated,
   });
 
   @override
-  ConsumerState<BranchDetailSidebar> createState() => _BranchDetailSidebarState();
+  ConsumerState<BranchDetailSidebar> createState() =>
+      _BranchDetailSidebarState();
 }
 
 class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
   static const Color primaryColor = Color(0xFF8F482F); // Đỏ son trầm gia phả
-  static const Color bgColor = Color(0xFFFCF9F6);      // Nền ngà ấm
+  static const Color bgColor = Color(0xFFFCF9F6); // Nền ngà ấm
   static const Color borderColor = Color(0xFFDAC1BA);
   static const Color textColor = Color(0xFF1C1C1A);
   static const Color subtextColor = Color(0xFF54433E);
@@ -69,9 +77,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
         color: bgColor,
         border: widget.isMobileSheet
             ? null
-            : const Border(
-                left: BorderSide(color: borderColor, width: 1),
-              ),
+            : const Border(left: BorderSide(color: borderColor, width: 1)),
         boxShadow: widget.isMobileSheet
             ? null
             : [
@@ -95,7 +101,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: primaryColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -175,8 +184,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             child: _selectedTab == 0
                 ? _buildOverviewTab(context)
                 : (_selectedTab == 1
-                    ? _buildMembersListTab(context, filteredMembers)
-                    : _buildContributionTab(context)),
+                      ? _buildMembersListTab(context, filteredMembers)
+                      : _buildContributionTab(context)),
           ),
         ],
       ),
@@ -196,9 +205,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected
+              ? activeColor.withValues(alpha: 0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          border: isSelected ? Border.all(color: activeColor.withValues(alpha: 0.3)) : null,
+          border: isSelected
+              ? Border.all(color: activeColor.withValues(alpha: 0.3))
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -259,7 +272,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.shield_outlined, size: 18, color: Color(0xFFF57F17)),
+                  Icon(
+                    Icons.shield_outlined,
+                    size: 18,
+                    color: Color(0xFFF57F17),
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -296,7 +313,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     color: primaryColor.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person, color: primaryColor, size: 28),
+                  child: const Icon(
+                    Icons.person,
+                    color: primaryColor,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -304,7 +325,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF0EDEB),
                           borderRadius: BorderRadius.circular(4),
@@ -384,7 +408,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             ),
                             const Text(
                               ' người',
-                              style: TextStyle(fontSize: 12, color: subtextColor),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: subtextColor,
+                              ),
                             ),
                           ],
                         ),
@@ -401,7 +428,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               ),
                             ),
                             Spacer(),
-                            Icon(Icons.arrow_forward_ios, size: 10, color: primaryColor),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 10,
+                              color: primaryColor,
+                            ),
                           ],
                         ),
                       ],
@@ -486,7 +517,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
                         children: [
-                          const Icon(Icons.subdirectory_arrow_right, size: 14, color: primaryColor),
+                          const Icon(
+                            Icons.subdirectory_arrow_right,
+                            size: 14,
+                            color: primaryColor,
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -520,7 +555,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.history_edu_outlined, size: 16, color: primaryColor),
+                    Icon(
+                      Icons.history_edu_outlined,
+                      size: 16,
+                      color: primaryColor,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'Lược Sử & Phả Ký',
@@ -570,7 +609,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             icon: Icons.person_add_alt_1,
             isEnabled: canManage,
             isPrimary: true,
-            disabledReason: deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+            disabledReason:
+                deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
             onPressed: () {
               if (widget.onAddMember != null) {
                 widget.onAddMember!();
@@ -588,7 +628,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             icon: Icons.upload_file,
             isEnabled: canManage,
             isPrimary: false,
-            disabledReason: deniedReason ?? 'Không có quyền nhập thành viên vào chi này',
+            disabledReason:
+                deniedReason ?? 'Không có quyền nhập thành viên vào chi này',
             onPressed: () => context.push('/members/import'),
           ),
           const SizedBox(height: 8),
@@ -624,7 +665,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             icon: Icons.alt_route_rounded,
             isEnabled: canManage,
             isPrimary: false,
-            disabledReason: deniedReason ?? 'Không có quyền điều chuyển trên chi này',
+            disabledReason:
+                deniedReason ?? 'Không có quyền điều chuyển trên chi này',
             onPressed: () {
               if (widget.onTransfer != null) {
                 widget.onTransfer!();
@@ -653,7 +695,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: primaryColor),
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -663,7 +707,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             onPressed: () {
               context.push('/join-requests?branchId=${widget.branch.id}');
             },
-            icon: const Icon(Icons.how_to_reg_outlined, size: 18, color: Color(0xFF006E2A)),
+            icon: const Icon(
+              Icons.how_to_reg_outlined,
+              size: 18,
+              color: Color(0xFF006E2A),
+            ),
             label: const Text(
               'Duyệt Đơn Xin Gia Nhập',
               style: TextStyle(
@@ -676,7 +724,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Color(0xFF006E2A)),
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ],
@@ -685,14 +735,19 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
   }
 
   Widget _buildContributionTab(BuildContext context) {
-    final currencyFormatter = NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'vi_VN',
+      symbol: 'đ',
+    );
     final filterState = ref.watch(treeContributionFilterProvider);
     final queryParam = BranchContributionQueryParam(
       branchId: widget.branch.id,
       eventId: filterState.selectedEventId,
       year: filterState.selectedYear,
     );
-    final contributionAsync = ref.watch(branchRecursiveContributionProvider(queryParam));
+    final contributionAsync = ref.watch(
+      branchRecursiveContributionProvider(queryParam),
+    );
 
     return contributionAsync.when(
       loading: () => const Center(
@@ -705,7 +760,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               SizedBox(height: 12),
               Text(
                 'Đang tổng hợp công đức đệ quy...',
-                style: TextStyle(fontFamily: 'Be Vietnam Pro', fontSize: 13, color: subtextColor),
+                style: TextStyle(
+                  fontFamily: 'Be Vietnam Pro',
+                  fontSize: 13,
+                  color: subtextColor,
+                ),
               ),
             ],
           ),
@@ -717,11 +776,21 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Color(0xFFBA1A1A), size: 36),
+              const Icon(
+                Icons.error_outline,
+                color: Color(0xFFBA1A1A),
+                size: 36,
+              ),
               const SizedBox(height: 8),
-              Text('Không thể tải số liệu đóng góp: $err',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontFamily: 'Be Vietnam Pro', fontSize: 12, color: Color(0xFFBA1A1A))),
+              Text(
+                'Không thể tải số liệu đóng góp: $err',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Be Vietnam Pro',
+                  fontSize: 12,
+                  color: Color(0xFFBA1A1A),
+                ),
+              ),
             ],
           ),
         ),
@@ -729,8 +798,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
       data: (summary) {
         final directPercent = summary.directPercentage;
         final descendantsPercent = summary.descendantsPercentage;
-        final eventLabel = filterState.selectedEventName ??
-            (filterState.selectedYear != null ? 'Năm ${filterState.selectedYear}' : 'Toàn bộ thời gian');
+        final eventLabel =
+            filterState.selectedEventName ??
+            (filterState.selectedYear != null
+                ? 'Năm ${filterState.selectedYear}'
+                : 'Toàn bộ thời gian');
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -769,9 +841,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFED65B).withValues(alpha: 0.25),
+                            color: const Color(0xFFFED65B)
+                                .withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -818,13 +894,23 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           children: [
                             if (directPercent > 0)
                               Expanded(
-                                flex: (directPercent * 10).round().clamp(1, 1000),
-                                child: Container(color: const Color(0xFF8B1E1E)),
+                                flex: (directPercent * 10).round().clamp(
+                                  1,
+                                  1000,
+                                ),
+                                child: Container(
+                                  color: const Color(0xFF8B1E1E),
+                                ),
                               ),
                             if (descendantsPercent > 0)
                               Expanded(
-                                flex: (descendantsPercent * 10).round().clamp(1, 1000),
-                                child: Container(color: const Color(0xFFD4AF37)),
+                                flex: (descendantsPercent * 10).round().clamp(
+                                  1,
+                                  1000,
+                                ),
+                                child: Container(
+                                  color: const Color(0xFFD4AF37),
+                                ),
                               ),
                           ],
                         ),
@@ -881,7 +967,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   backgroundColor: const Color(0xFF8B1E1E),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
 
@@ -900,53 +988,55 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                ...summary.childBranches.map((child) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  child.branchName,
-                                  style: const TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor,
-                                  ),
+                ...summary.childBranches.map(
+                  (child) => Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                child.branchName,
+                                style: const TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: textColor,
                                 ),
-                                Text(
-                                  'Đại diện: ${child.representativeName ?? 'Chưa chỉ định'} • Đời ${child.generationLevel ?? '?'}',
-                                  style: const TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
-                                    fontSize: 11,
-                                    color: subtextColor,
-                                  ),
+                              ),
+                              Text(
+                                'Đại diện: ${child.representativeName ?? 'Chưa chỉ định'} • Đời ${child.generationLevel ?? '?'}',
+                                style: const TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 11,
+                                  color: subtextColor,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            currencyFormatter.format(child.totalRecursiveAmount),
-                            style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
-                            ),
+                        ),
+                        Text(
+                          currencyFormatter.format(child.totalRecursiveAmount),
+                          style: const TextStyle(
+                            fontFamily: 'JetBrains Mono',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF8B1E1E),
                           ),
-                        ],
-                      ),
-                    )),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
@@ -983,7 +1073,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             backgroundColor: primaryColor,
             elevation: 1,
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
         );
       } else {
@@ -1002,7 +1094,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: primaryColor),
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
         );
       }
@@ -1071,7 +1165,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.lock_outline, size: 16, color: Color(0xFFA89F91)),
+              const Icon(
+                Icons.lock_outline,
+                size: 16,
+                color: Color(0xFFA89F91),
+              ),
             ],
           ),
         ),
@@ -1106,7 +1204,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             decoration: InputDecoration(
               hintText: 'Tìm thành viên theo tên, vai vế...',
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
-              prefixIcon: const Icon(Icons.search, size: 18, color: Colors.grey),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: Colors.grey,
+              ),
               suffixIcon: _searchKeyword.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 16),
@@ -1118,7 +1220,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       },
                     )
                   : null,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -1146,9 +1251,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   itemCount: members.length,
-                  separatorBuilder: (context, index) => const Divider(height: 8, color: Color(0xFFEFECE8)),
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 8, color: Color(0xFFEFECE8)),
                   itemBuilder: (context, index) {
                     final member = members[index];
                     final isDeceased = member.isDeceased;
@@ -1156,7 +1265,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     return Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isDeceased ? const Color(0xFFFFFDF8) : Colors.white,
+                        color: isDeceased
+                            ? const Color(0xFFFFFDF8)
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: isDeceased
@@ -1169,28 +1280,37 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         children: [
                           // Avatar
                           if (member.avatarUrl != null)
-                            PrivateMediaImage(contentKey: (memberId: member.memberId,
-                              attachmentId: null, version: member.avatarUrl.hashCode),
-                              label: 'Ảnh chân dung ${member.fullName}', size: 36)
-                          else CircleAvatar(
-                            radius: 18,
-                            backgroundColor: isDeceased
-                                ? const Color(0xFFEFE8E2)
-                                : (member.gender == 'female'
-                                    ? const Color(0xFFFFD8E4)
-                                    : const Color(0xFFDBE7FF)),
-                            child: Icon(
-                              isDeceased
-                                  ? Icons.brightness_3
-                                  : (member.gender == 'female' ? Icons.face_3 : Icons.face),
-                              size: 19,
-                              color: isDeceased
-                                  ? const Color(0xFF8F482F)
+                            PrivateMediaImage(
+                              contentKey: (
+                                memberId: member.memberId,
+                                attachmentId: null,
+                                version: member.avatarUrl.hashCode,
+                              ),
+                              label: 'Ảnh chân dung ${member.fullName}',
+                              size: 36,
+                            )
+                          else
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: isDeceased
+                                  ? const Color(0xFFEFE8E2)
                                   : (member.gender == 'female'
-                                      ? const Color(0xFFB3261E)
-                                      : const Color(0xFF1B5E20)),
+                                        ? const Color(0xFFFFD8E4)
+                                        : const Color(0xFFDBE7FF)),
+                              child: Icon(
+                                isDeceased
+                                    ? Icons.brightness_3
+                                    : (member.gender == 'female'
+                                          ? Icons.face_3
+                                          : Icons.face),
+                                size: 19,
+                                color: isDeceased
+                                    ? const Color(0xFF8F482F)
+                                    : (member.gender == 'female'
+                                          ? const Color(0xFFB3261E)
+                                          : const Color(0xFF1B5E20)),
+                              ),
                             ),
-                          ),
                           const SizedBox(width: 10),
                           // Info
                           Expanded(
@@ -1223,9 +1343,14 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     ],
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1.5,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: primaryColor.withValues(alpha: 0.1),
+                                        color: primaryColor.withValues(
+                                          alpha: 0.1,
+                                        ),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
@@ -1250,10 +1375,14 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                         color: Color(0xFF6B584E),
                                       ),
                                     ),
-                                    if (isDeceased && member.deathDateLunar != null) ...[
+                                    if (isDeceased &&
+                                        member.deathDateLunar != null) ...[
                                       const Text(
                                         ' • ',
-                                        style: TextStyle(fontSize: 11, color: Color(0xFF8F482F)),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF8F482F),
+                                        ),
                                       ),
                                       Flexible(
                                         child: Text(
@@ -1266,13 +1395,21 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                    ] else if (member.birthDeathInfo != null) ...[
+                                    ] else if (member.birthDeathInfo !=
+                                        null) ...[
                                       const Text(
                                         ' • ',
-                                        style: TextStyle(fontSize: 11, color: Color(0xFF6B584E)),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF6B584E),
+                                        ),
                                       ),
                                       if (member.isDateOfBirthRestricted) ...[
-                                        const Icon(Icons.lock_outline, size: 11, color: Color(0xFF8F482F)),
+                                        const Icon(
+                                          Icons.lock_outline,
+                                          size: 11,
+                                          color: Color(0xFF8F482F),
+                                        ),
                                         const SizedBox(width: 3),
                                       ],
                                       Flexible(
@@ -1280,10 +1417,12 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                           member.birthDeathInfo!,
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: member.isDateOfBirthRestricted
+                                            color:
+                                                member.isDateOfBirthRestricted
                                                 ? const Color(0xFF8F482F)
                                                 : const Color(0xFF6B584E),
-                                            fontStyle: member.isDateOfBirthRestricted
+                                            fontStyle:
+                                                member.isDateOfBirthRestricted
                                                 ? FontStyle.italic
                                                 : FontStyle.normal,
                                           ),
@@ -1299,22 +1438,32 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           const SizedBox(width: 6),
                           // Status Badge
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: isDeceased
                                   ? const Color(0xFF54433E).withAlpha(18)
                                   : (member.isActivated
-                                      ? const Color(0xFF99F8A2).withValues(alpha: 0.25)
-                                      : const Color(0xFFFFDCBE).withValues(alpha: 0.4)),
+                                        ? const Color(0xFF99F8A2)
+                                              .withValues(alpha: 0.25)
+                                        : const Color(0xFFFFDCBE)
+                                              .withValues(alpha: 0.4)),
                               borderRadius: BorderRadius.circular(6),
                               border: isDeceased
-                                  ? Border.all(color: const Color(0xFF54433E).withAlpha(40))
+                                  ? Border.all(
+                                      color: const Color(0xFF54433E)
+                                          .withAlpha(40),
+                                    )
                                   : null,
                             ),
                             child: Text(
                               isDeceased
                                   ? 'Đã mất'
-                                  : (member.isActivated ? 'Đã KYC' : 'Chờ liên kết'),
+                                  : (member.isActivated
+                                        ? 'Đã KYC'
+                                        : 'Chờ liên kết'),
                               style: TextStyle(
                                 fontFamily: 'JetBrains Mono',
                                 fontSize: 9.5,
@@ -1322,23 +1471,59 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 color: isDeceased
                                     ? const Color(0xFF54433E)
                                     : (member.isActivated
-                                        ? const Color(0xFF006E2A)
-                                        : const Color(0xFF874E00)),
+                                          ? const Color(0xFF006E2A)
+                                          : const Color(0xFF874E00)),
                               ),
                             ),
                           ),
                           IconButton(
                             tooltip: 'Xem hồ sơ thành viên',
-                            icon: const Icon(Icons.person_search_outlined, size: 20),
+                            icon: const Icon(
+                              Icons.person_search_outlined,
+                              size: 20,
+                            ),
                             onPressed: () {
                               final router = GoRouter.of(context);
                               if (widget.isMobileSheet) {
                                 Navigator.of(context).pop();
                               }
-                              router.push('/members/${Uri.encodeComponent(member.memberId)}');
+                              router.push(
+                                '/members/${Uri.encodeComponent(member.memberId)}',
+                              );
                             },
                           ),
                           // Nút cập nhật tình trạng sinh/tử cho quản lý
+                          if (session.canEditMemberDemographics(
+                            branchId: widget.branch.id,
+                            representativeId: widget.branch.representativeId,
+                          ))
+                            IconButton(
+                              tooltip: 'Chỉnh sửa nhân khẩu',
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              onPressed: () async {
+                                ref.invalidate(
+                                  branchMembersProvider(widget.branch.id),
+                                );
+                                final saved =
+                                    await showAdaptiveSheetOrDialog<bool>(
+                                      context: context,
+                                      builder: (_) =>
+                                          EditMemberDemographicsDialog(
+                                            memberId: member.memberId,
+                                            branchId: widget.branch.id,
+                                            branchName: widget.branch.name,
+                                            onUpdated: widget.onMemberUpdated,
+                                          ),
+                                    );
+                                if (context.mounted && saved == true) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Đã lưu nhân khẩu'),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           if (canManage) ...[
                             const SizedBox(width: 4),
                             IconButton(
@@ -1349,7 +1534,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               ),
                               tooltip: 'Ghi nhận sinh / tử',
                               padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
+                              ),
                               onPressed: () async {
                                 await showDialog(
                                   context: context,
@@ -1420,10 +1608,17 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             if (widget.onAddMember != null) {
                               widget.onAddMember!();
                             } else {
-                              AddMemberToBranchDialog.show(context, widget.branch);
+                              AddMemberToBranchDialog.show(
+                                context,
+                                widget.branch,
+                              );
                             }
                           },
-                          icon: const Icon(Icons.person_add_alt_1, size: 17, color: Colors.white),
+                          icon: const Icon(
+                            Icons.person_add_alt_1,
+                            size: 17,
+                            color: Colors.white,
+                          ),
                           label: const Text(
                             'Thêm Thành Viên Vào Chi',
                             style: TextStyle(
@@ -1436,20 +1631,29 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryColor,
                             elevation: 1,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
                         )
                       : Tooltip(
-                          message: deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+                          message:
+                              deniedReason ??
+                              'Không có quyền thêm thành viên vào chi này',
                           preferBelow: false,
                           child: InkWell(
                             onTap: () {
-                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                              ScaffoldMessenger.of(context)
+                                  .hideCurrentSnackBar();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Row(
                                     children: [
-                                      const Icon(Icons.lock_outline, color: Colors.white, size: 18),
+                                      const Icon(
+                                        Icons.lock_outline,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
@@ -1469,12 +1673,18 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFFEFECE8),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFFD6CEC7)),
+                                border: Border.all(
+                                  color: const Color(0xFFD6CEC7),
+                                ),
                               ),
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.person_add_alt_1, size: 17, color: Color(0xFFA89F91)),
+                                  Icon(
+                                    Icons.person_add_alt_1,
+                                    size: 17,
+                                    color: Color(0xFFA89F91),
+                                  ),
                                   SizedBox(width: 8),
                                   Text(
                                     'Thêm Thành Viên',
@@ -1486,7 +1696,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     ),
                                   ),
                                   SizedBox(width: 6),
-                                  Icon(Icons.lock_outline, size: 15, color: Color(0xFFA89F91)),
+                                  Icon(
+                                    Icons.lock_outline,
+                                    size: 15,
+                                    color: Color(0xFFA89F91),
+                                  ),
                                 ],
                               ),
                             ),
@@ -1499,9 +1713,15 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   height: 40,
                   child: OutlinedButton.icon(
                     onPressed: () {
-                      context.push('/clan-invites?branchId=${widget.branch.id}');
+                      context.push(
+                        '/clan-invites?branchId=${widget.branch.id}',
+                      );
                     },
-                    icon: const Icon(Icons.qr_code_2, size: 16, color: primaryColor),
+                    icon: const Icon(
+                      Icons.qr_code_2,
+                      size: 16,
+                      color: primaryColor,
+                    ),
                     label: const Text(
                       'Cấp Mã Mời Thành Viên',
                       style: TextStyle(
@@ -1513,7 +1733,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: primaryColor),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),

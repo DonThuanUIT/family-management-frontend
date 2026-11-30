@@ -125,6 +125,15 @@ class DualRbacSession {
     this.activePortalMode = PortalWorkspaceMode.memberPortal,
   });
 
+  bool canEditMemberDemographics({
+    required String branchId,
+    String? representativeId,
+  }) {
+    if (accountId.isEmpty || branchId.isEmpty) return false;
+    if (isClanHead) return true;
+    return isBranchHead && memberId.isNotEmpty && representativeId == memberId;
+  }
+
   bool get isClanHead => globalRoles.contains(SystemRole.roleClanHead);
   bool get isBranchHead => globalRoles.contains(SystemRole.roleBranchHead);
   bool get isAdmin => globalRoles.contains(SystemRole.roleAdmin);
@@ -158,7 +167,8 @@ class DualRbacSession {
       // 3. Fallback: Khớp họ tên người đại diện với fullName
       if (representativeName != null &&
           representativeName.trim().isNotEmpty &&
-          representativeName.trim().toLowerCase() == fullName.trim().toLowerCase()) {
+          representativeName.trim().toLowerCase() ==
+              fullName.trim().toLowerCase()) {
         return true;
       }
       return false;
@@ -188,10 +198,7 @@ class DualRbacSession {
 
   /// Kiểm tra người dùng có quyền truy cập Phân hệ Quản trị / Trưởng tộc / BTC hay không.
   bool get canAccessManagementPortal =>
-      isAdmin ||
-      isClanHead ||
-      isBranchHead ||
-      eventRolesByEventId.isNotEmpty;
+      isAdmin || isClanHead || isBranchHead || eventRolesByEventId.isNotEmpty;
 
   /// Quy tắc D / US-59: Trưởng tộc (`ROLE_CLAN_HEAD`) hoặc Quản trị viên (`ROLE_ADMIN`)
   /// có quyền phê duyệt / từ chối bút toán bù trừ Sổ cái bất biến
@@ -261,7 +268,9 @@ class DualRbacSession {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
         final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
-        final pReadOnly = p is Map ? p['isReadOnly'] == true : (p.isReadOnly == true);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
         if (pMemberId == memberId && !pReadOnly) {
           if (pRole == 'HeadOfOrganizer' || pRole == 'OrganizerMember') {
             return true;
@@ -278,10 +287,7 @@ class DualRbacSession {
 
   /// Kiểm tra người dùng có quyền điều hành sự kiện (Cập nhật lịch trình, chuyển trạng thái vòng đời) hay không.
   /// Ràng buộc: Trưởng tộc (`ROLE_CLAN_HEAD`), Quản trị hệ thống (`ROLE_ADMIN`), hoặc Trưởng BTC (`HeadOfOrganizer`).
-  bool canOperateEvent({
-    List<dynamic>? personnel,
-    String? eventId,
-  }) {
+  bool canOperateEvent({List<dynamic>? personnel, String? eventId}) {
     if (isAdmin || isClanHead) return true;
     if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
       final ctx = eventRolesByEventId[eventId]!;
@@ -294,8 +300,9 @@ class DualRbacSession {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
         final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
-        final pReadOnly =
-            p is Map ? p['isReadOnly'] == true : (p.isReadOnly == true);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
         if (pMemberId == memberId && !pReadOnly && pRole == 'HeadOfOrganizer') {
           return true;
         }
@@ -326,8 +333,9 @@ class DualRbacSession {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
         final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
-        final pReadOnly =
-            p is Map ? p['isReadOnly'] == true : (p.isReadOnly == true);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
         if (pMemberId == memberId && !pReadOnly) {
           if (pRole == 'HeadOfOrganizer' ||
               pRole == 'OrganizerMember' ||
@@ -360,8 +368,9 @@ class DualRbacSession {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
         final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
-        final pReadOnly =
-            p is Map ? p['isReadOnly'] == true : (p.isReadOnly == true);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
         if (pMemberId == memberId && !pReadOnly && pRole == 'EventTreasurer') {
           return true;
         }
@@ -425,8 +434,9 @@ class DualRbacSession {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
         final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
-        final pReadOnly =
-            p is Map ? p['isReadOnly'] == true : (p.isReadOnly == true);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
         if (pMemberId == memberId && !pReadOnly) {
           if (pRole == 'HeadOfOrganizer' ||
               pRole == 'OrganizerMember' ||
@@ -482,6 +492,7 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
       globalRoles: {},
     );
   }
+
   void setManagedBranchId(String? branchId) {
     state = state.copyWith(managedBranchId: branchId);
   }
@@ -493,7 +504,6 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
     }
     state = state.copyWith(activePortalMode: mode);
   }
-
 }
 
 final dualRbacSessionProvider =

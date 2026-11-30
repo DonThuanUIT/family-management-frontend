@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
 import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
 import 'package:familyfund_app/features/genealogy/data/repositories/genealogy_repository_impl.dart';
 import 'package:familyfund_app/features/genealogy/domain/entities/family_branch.dart';
@@ -9,6 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeGenealogyRepository implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
+  }
+
   UpdateLifeStatusRequestDto? lastRequest;
   String? lastMemberId;
 
@@ -25,8 +34,9 @@ class FakeGenealogyRepository implements GenealogyRepository {
   Future<FamilyBranchDetail> getRootBranch() => throw UnimplementedError();
 
   @override
-  Future<FamilyBranchDetail> updateRootBranch(UpdateRootBranchRequestDto request) =>
-      throw UnimplementedError();
+  Future<FamilyBranchDetail> updateRootBranch(
+    UpdateRootBranchRequestDto request,
+  ) => throw UnimplementedError();
 
   @override
   Future<BranchTreeNodeDto> getBranchTree() => throw UnimplementedError();
@@ -38,12 +48,13 @@ class FakeGenealogyRepository implements GenealogyRepository {
   Future<List<BranchMemberItem>> getClanMembers() async => [];
 
   @override
-  Future<MemberPrivacySettingDto> getMyPrivacySettings() => throw UnimplementedError();
+  Future<MemberPrivacySettingDto> getMyPrivacySettings() =>
+      throw UnimplementedError();
 
   @override
   Future<MemberPrivacySettingDto> updateMyPrivacySettings(
-          UpdateMemberPrivacySettingRequestDto request) =>
-      throw UnimplementedError();
+    UpdateMemberPrivacySettingRequestDto request,
+  ) => throw UnimplementedError();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -59,22 +70,18 @@ void main() {
 
     Widget createTestWidget(BranchMemberItem member) {
       return ProviderScope(
-        overrides: [
-          genealogyRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
+        overrides: [genealogyRepositoryProvider.overrideWithValue(fakeRepo)],
         child: MaterialApp(
           home: Scaffold(
-            body: UpdateLifeStatusDialog(
-              member: member,
-              branchId: 'BR_01',
-            ),
+            body: UpdateLifeStatusDialog(member: member, branchId: 'BR_01'),
           ),
         ),
       );
     }
 
-    testWidgets('Renders member information and life status switches',
-        (WidgetTester tester) async {
+    testWidgets('Renders member information and life status switches', (
+      WidgetTester tester,
+    ) async {
       final testMember = BranchMemberItem(
         memberId: 'MEM_001',
         fullName: 'Nguyễn Văn An',
@@ -94,98 +101,108 @@ void main() {
       expect(find.text('Lưu Cập Nhật'), findsOneWidget);
     });
 
-    testWidgets('Switching to Đã Mất displays death date picker, lunar live preview, and age',
-        (WidgetTester tester) async {
-      final testMember = BranchMemberItem(
-        memberId: 'MEM_001',
-        fullName: 'Nguyễn Văn An',
-        generation: 3,
-        roleInBranch: 'Đời 3',
-        status: 'Living',
-        dateOfBirth: DateTime(1950, 5, 20),
-      );
+    testWidgets(
+      'Switching to Đã Mất displays death date picker, lunar live preview, and age',
+      (WidgetTester tester) async {
+        final testMember = BranchMemberItem(
+          memberId: 'MEM_001',
+          fullName: 'Nguyễn Văn An',
+          generation: 3,
+          roleInBranch: 'Đời 3',
+          status: 'Living',
+          dateOfBirth: DateTime(1950, 5, 20),
+        );
 
-      await tester.pumpWidget(createTestWidget(testMember));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestWidget(testMember));
+        await tester.pumpAndSettle();
 
-      // Bấm vào tab "Đã Mất"
-      final daMatButton = find.text('Đã Mất');
-      await tester.tap(daMatButton);
-      await tester.pumpAndSettle();
+        // Bấm vào tab "Đã Mất"
+        final daMatButton = find.text('Đã Mất');
+        await tester.tap(daMatButton);
+        await tester.pumpAndSettle();
 
-      // Phải hiển thị trường chọn ngày mất và xem trước ngày giỗ âm lịch
-      expect(find.text('Ngày mất (Dương lịch) *'), findsOneWidget);
-      expect(find.text('Ngày Giỗ Tự Động (Âm Lịch):'), findsOneWidget);
-      expect(find.text('Nơi an táng / Phần mộ (Tùy chọn)'), findsOneWidget);
-      expect(find.textContaining('Hưởng thọ:'), findsOneWidget);
-      expect(
-        find.textContaining('Chính sách phả hệ: Nút thành viên trên cây gia phả'),
-        findsOneWidget,
-      );
-    });
+        // Phải hiển thị trường chọn ngày mất và xem trước ngày giỗ âm lịch
+        expect(find.text('Ngày mất (Dương lịch) *'), findsOneWidget);
+        expect(find.text('Ngày Giỗ Tự Động (Âm Lịch):'), findsOneWidget);
+        expect(find.text('Nơi an táng / Phần mộ (Tùy chọn)'), findsOneWidget);
+        expect(find.textContaining('Hưởng thọ:'), findsOneWidget);
+        expect(
+          find.textContaining(
+            'Chính sách phả hệ: Nút thành viên trên cây gia phả',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('Submitting Deceased status calls repository with correct payload',
-        (WidgetTester tester) async {
-      final testMember = BranchMemberItem(
-        memberId: 'MEM_001',
-        fullName: 'Nguyễn Văn An',
-        generation: 3,
-        roleInBranch: 'Đời 3',
-        status: 'Deceased',
-        dateOfBirth: DateTime(1950, 5, 20),
-        deathDate: DateTime(2024, 3, 24),
-        deathDateLunar: '15/02 Giáp Thìn',
-      );
+    testWidgets(
+      'Submitting Deceased status calls repository with correct payload',
+      (WidgetTester tester) async {
+        final testMember = BranchMemberItem(
+          memberId: 'MEM_001',
+          fullName: 'Nguyễn Văn An',
+          generation: 3,
+          roleInBranch: 'Đời 3',
+          status: 'Deceased',
+          dateOfBirth: DateTime(1950, 5, 20),
+          deathDate: DateTime(2024, 3, 24),
+          deathDateLunar: '15/02 Giáp Thìn',
+        );
 
-      await tester.pumpWidget(createTestWidget(testMember));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestWidget(testMember));
+        await tester.pumpAndSettle();
 
-      // Nhập nơi an táng
-      final burialField = find.widgetWithText(
-          TextFormField, 'Nơi an táng / Phần mộ (Tùy chọn)');
-      expect(burialField, findsOneWidget);
-      await tester.enterText(burialField, 'Khu lăng mộ tổ họ Nguyễn');
+        // Nhập nơi an táng
+        final burialField = find.widgetWithText(
+          TextFormField,
+          'Nơi an táng / Phần mộ (Tùy chọn)',
+        );
+        expect(burialField, findsOneWidget);
+        await tester.enterText(burialField, 'Khu lăng mộ tổ họ Nguyễn');
 
-      // Bấm Lưu Cập Nhật
-      final saveBtn = find.text('Lưu Cập Nhật');
-      await tester.ensureVisible(saveBtn);
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle();
+        // Bấm Lưu Cập Nhật
+        final saveBtn = find.text('Lưu Cập Nhật');
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
 
-      expect(fakeRepo.lastMemberId, 'MEM_001');
-      expect(fakeRepo.lastRequest?.status, 'Deceased');
-      expect(fakeRepo.lastRequest?.burialPlace, 'Khu lăng mộ tổ họ Nguyễn');
-    });
+        expect(fakeRepo.lastMemberId, 'MEM_001');
+        expect(fakeRepo.lastRequest?.status, 'Deceased');
+        expect(fakeRepo.lastRequest?.burialPlace, 'Khu lăng mộ tổ họ Nguyễn');
+      },
+    );
 
-    testWidgets('Submitting Living status resets death fields and calls repository',
-        (WidgetTester tester) async {
-      final deceasedMember = BranchMemberItem(
-        memberId: 'MEM_002',
-        fullName: 'Nguyễn Thị Hoa',
-        generation: 4,
-        roleInBranch: 'Đời 4',
-        status: 'Deceased',
-        deathDate: DateTime(2023, 1, 1),
-      );
+    testWidgets(
+      'Submitting Living status resets death fields and calls repository',
+      (WidgetTester tester) async {
+        final deceasedMember = BranchMemberItem(
+          memberId: 'MEM_002',
+          fullName: 'Nguyễn Thị Hoa',
+          generation: 4,
+          roleInBranch: 'Đời 4',
+          status: 'Deceased',
+          deathDate: DateTime(2023, 1, 1),
+        );
 
-      await tester.pumpWidget(createTestWidget(deceasedMember));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestWidget(deceasedMember));
+        await tester.pumpAndSettle();
 
-      // Bấm chuyển về "Còn Sống"
-      final conSongBtn = find.text('Còn Sống');
-      await tester.tap(conSongBtn);
-      await tester.pumpAndSettle();
+        // Bấm chuyển về "Còn Sống"
+        final conSongBtn = find.text('Còn Sống');
+        await tester.tap(conSongBtn);
+        await tester.pumpAndSettle();
 
-      // Bấm Lưu
-      final saveBtn = find.text('Lưu Cập Nhật');
-      await tester.ensureVisible(saveBtn);
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle();
+        // Bấm Lưu
+        final saveBtn = find.text('Lưu Cập Nhật');
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
 
-      expect(fakeRepo.lastMemberId, 'MEM_002');
-      expect(fakeRepo.lastRequest?.status, 'Living');
-      expect(fakeRepo.lastRequest?.deathDate, isNull);
-      expect(fakeRepo.lastRequest?.burialPlace, isNull);
-    });
+        expect(fakeRepo.lastMemberId, 'MEM_002');
+        expect(fakeRepo.lastRequest?.status, 'Living');
+        expect(fakeRepo.lastRequest?.deathDate, isNull);
+        expect(fakeRepo.lastRequest?.burialPlace, isNull);
+      },
+    );
   });
 }

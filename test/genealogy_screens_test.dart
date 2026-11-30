@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
 import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
@@ -43,16 +44,30 @@ final kTestRootBranch = FamilyBranchDetail(
   generationLevel: 1,
   representativeId: 'MEM_TRUONG_TOC',
   representativeName: 'Nguyễn Trọng Hoàng',
-  description: 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+  description:
+      'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
   createdAt: DateTime(2026, 1, 1),
 );
 
 class FakeGenealogyRepository implements GenealogyRepository {
   @override
-  Future<void> updateLifeStatus({required String memberId,
-      required UpdateLifeStatusRequestDto request}) async {
-    throw UnimplementedError('This fixture does not exercise life status updates.');
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
   }
+
+  @override
+  Future<void> updateLifeStatus({
+    required String memberId,
+    required UpdateLifeStatusRequestDto request,
+  }) async {
+    throw UnimplementedError(
+      'This fixture does not exercise life status updates.',
+    );
+  }
+
   MemberPrivacySettingDto _privacySettings = const MemberPrivacySettingDto(
     memberId: 'MEM_TRUONG_TOC',
     shareDateOfBirth: false,
@@ -64,23 +79,28 @@ class FakeGenealogyRepository implements GenealogyRepository {
   Future<FamilyBranchDetail> getRootBranch() async => kTestRootBranch;
 
   @override
-  Future<FamilyBranchDetail> updateRootBranch(UpdateRootBranchRequestDto request) async => kTestRootBranch;
+  Future<FamilyBranchDetail> updateRootBranch(
+    UpdateRootBranchRequestDto request,
+  ) async => kTestRootBranch;
 
   @override
   Future<BranchTreeNodeDto> getBranchTree() async => kTestBranchTree;
 
   @override
-  Future<List<BranchMemberItem>> getBranchMembers(String branchId) async => kTestChi2Members;
+  Future<List<BranchMemberItem>> getBranchMembers(String branchId) async =>
+      kTestChi2Members;
 
   @override
   Future<List<BranchMemberItem>> getClanMembers() async => kTestChi2Members;
 
   @override
-  Future<MemberPrivacySettingDto> getMyPrivacySettings() async => _privacySettings;
+  Future<MemberPrivacySettingDto> getMyPrivacySettings() async =>
+      _privacySettings;
 
   @override
   Future<MemberPrivacySettingDto> updateMyPrivacySettings(
-      UpdateMemberPrivacySettingRequestDto request) async {
+    UpdateMemberPrivacySettingRequestDto request,
+  ) async {
     _privacySettings = _privacySettings.copyWith(
       shareDateOfBirth: request.shareDateOfBirth,
       sharePhoneNumber: request.sharePhoneNumber,
@@ -151,7 +171,9 @@ void main() {
           overrides: [
             initialLocationProvider.overrideWithValue('/branches/root/edit'),
             dualRbacSessionProvider.overrideWith(_ClanHeadSession.new),
-            genealogyRepositoryProvider.overrideWithValue(FakeGenealogyRepository()),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
           ],
           child: const FamilyFundApp(),
         ),
@@ -201,8 +223,11 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
-            branchTreeProvider.overrideWith((ref) => Future.value(kTestBranchTree)),
-            branchMembersProvider('BR_CHI_2').overrideWith((ref) => Future.value(kTestChi2Members)),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(kTestBranchTree),
+            ),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => Future.value(kTestChi2Members)),
           ],
           child: const FamilyFundApp(),
         ),
@@ -239,9 +264,13 @@ void main() {
 
       final canvas = find.byType(InteractiveViewer);
       final root = find.byKey(const ValueKey('genealogy-root-card'));
-      expect(tester.getCenter(root).dx, closeTo(tester.getCenter(canvas).dx, 1));
+      expect(
+        tester.getCenter(root).dx,
+        closeTo(tester.getCenter(canvas).dx, 1),
+      );
 
-      final controller = tester.widget<InteractiveViewer>(canvas)
+      final controller = tester
+          .widget<InteractiveViewer>(canvas)
           .transformationController!;
       await tester.tap(find.byTooltip('Phóng to (+)'));
       await tester.pump();
@@ -252,7 +281,10 @@ void main() {
 
       tester.view.physicalSize = const Size(390, 844);
       await tester.pumpAndSettle();
-      expect(tester.getCenter(root).dx, closeTo(tester.getCenter(canvas).dx, 1));
+      expect(
+        tester.getCenter(root).dx,
+        closeTo(tester.getCenter(canvas).dx, 1),
+      );
       expect(tester.getTopLeft(root).dx, greaterThan(0));
       expect(tester.getTopRight(root).dx, lessThan(390));
       expect(tester.takeException(), isNull);
@@ -270,8 +302,11 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
-            branchTreeProvider.overrideWith((ref) => Future.value(kTestBranchTree)),
-            branchMembersProvider('BR_CHI_2').overrideWith((ref) => Future.value(kTestChi2Members)),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(kTestBranchTree),
+            ),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => Future.value(kTestChi2Members)),
             authStateProvider.overrideWith(
               () => MockAuthNotifier(
                 const AuthState(
@@ -380,7 +415,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // 6. Kiểm tra thông báo lưu thành công
-      expect(find.text('Đã lưu cấu hình quyền riêng tư thành công.'), findsOneWidget);
+      expect(
+        find.text('Đã lưu cấu hình quyền riêng tư thành công.'),
+        findsOneWidget,
+      );
     },
   );
 }

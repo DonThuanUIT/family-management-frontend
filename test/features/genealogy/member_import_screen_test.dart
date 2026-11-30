@@ -1,4 +1,6 @@
-﻿import 'dart:typed_data';
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
+
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,14 @@ import 'package:familyfund_app/features/genealogy/presentation/screens/member_im
 import 'package:familyfund_app/features/genealogy/presentation/widgets/member_import_preview_table.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
+  }
+
   bool confirmCalled = false;
 
   @override
@@ -29,7 +39,8 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   }
 
   @override
-  Future<Uint8List> downloadImportTemplate() async => Uint8List.fromList([1, 2, 3]);
+  Future<Uint8List> downloadImportTemplate() async =>
+      Uint8List.fromList([1, 2, 3]);
 
   @override
   Future<ImportMembersPreviewResponseDto> previewMemberImport({
@@ -66,7 +77,8 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   }
 
   @override
-  Future<List<BranchMemberItem>> getBranchMembers(String branchId) async => const [];
+  Future<List<BranchMemberItem>> getBranchMembers(String branchId) async =>
+      const [];
 
   @override
   Future<BranchTreeNodeDto> getBranchTree() => throw UnimplementedError();
@@ -75,7 +87,8 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   Future<List<BranchMemberItem>> getClanMembers() async => const [];
 
   @override
-  Future<MemberPrivacySettingDto> getMyPrivacySettings() => throw UnimplementedError();
+  Future<MemberPrivacySettingDto> getMyPrivacySettings() =>
+      throw UnimplementedError();
 
   @override
   Future<FamilyBranchDetail> getRootBranch() => throw UnimplementedError();
@@ -89,12 +102,12 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   @override
   Future<MemberPrivacySettingDto> updateMyPrivacySettings(
     UpdateMemberPrivacySettingRequestDto request,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
-  Future<FamilyBranchDetail> updateRootBranch(UpdateRootBranchRequestDto request) =>
-      throw UnimplementedError();
+  Future<FamilyBranchDetail> updateRootBranch(
+    UpdateRootBranchRequestDto request,
+  ) => throw UnimplementedError();
 
   @override
   Future<void> assignMemberToBranch(String memberId, String branchId) async {}
@@ -110,61 +123,66 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   }) async => const [];
 
   @override
-  Future<BranchDetailDto> updateBranch(String branchId, UpdateBranchRequestDto request) =>
-      throw UnimplementedError();
+  Future<BranchDetailDto> updateBranch(
+    String branchId,
+    UpdateBranchRequestDto request,
+  ) => throw UnimplementedError();
 }
 
 void main() {
-  testWidgets('MemberImportPreviewTable tô đỏ dòng lỗi và hiển thị nguyên nhân', (tester) async {
-    const rows = [
-      ImportMemberPreviewRowDto(
-        rowNumber: 2,
-        valid: true,
-        errors: [],
-        fullName: 'Nguyễn Văn Hợp Lệ',
-        gender: 'Male',
-        generation: 2,
-        branchId: 'BR_01',
-        status: 'Living',
-      ),
-      ImportMemberPreviewRowDto(
-        rowNumber: 3,
-        valid: false,
-        errors: ['Thiếu mã nhánh (branch_id)'],
-        fullName: 'Nguyễn Văn Lỗi',
-        gender: 'Female',
-        generation: 2,
-        status: 'Living',
-      ),
-    ];
-
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: MemberImportPreviewTable(rows: rows),
+  testWidgets(
+    'MemberImportPreviewTable tô đỏ dòng lỗi và hiển thị nguyên nhân',
+    (tester) async {
+      const rows = [
+        ImportMemberPreviewRowDto(
+          rowNumber: 2,
+          valid: true,
+          errors: [],
+          fullName: 'Nguyễn Văn Hợp Lệ',
+          gender: 'Male',
+          generation: 2,
+          branchId: 'BR_01',
+          status: 'Living',
         ),
-      ),
-    );
+        ImportMemberPreviewRowDto(
+          rowNumber: 3,
+          valid: false,
+          errors: ['Thiếu mã nhánh (branch_id)'],
+          fullName: 'Nguyễn Văn Lỗi',
+          gender: 'Female',
+          generation: 2,
+          status: 'Living',
+        ),
+      ];
 
-    expect(find.text('Hợp lệ'), findsOneWidget);
-    expect(find.text('Lỗi'), findsOneWidget);
-    expect(find.text('• Thiếu mã nhánh (branch_id)'), findsOneWidget);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: MemberImportPreviewTable(rows: rows)),
+        ),
+      );
 
-    final dataTable = tester.widget<DataTable>(find.byType(DataTable));
-    final errorRowColor = dataTable.rows[1].color?.resolve(<WidgetState>{});
-    expect(errorRowColor, Colors.red.shade50);
-  });
+      expect(find.text('Hợp lệ'), findsOneWidget);
+      expect(find.text('Lỗi'), findsOneWidget);
+      expect(find.text('• Thiếu mã nhánh (branch_id)'), findsOneWidget);
 
-  testWidgets('MemberImportScreen cho phép xác nhận nhập các dòng hợp lệ', (tester) async {
+      final dataTable = tester.widget<DataTable>(find.byType(DataTable));
+      final errorRowColor = dataTable.rows[1].color?.resolve(<WidgetState>{});
+      expect(errorRowColor, Colors.red.shade50);
+    },
+  );
+
+  testWidgets('MemberImportScreen cho phép xác nhận nhập các dòng hợp lệ', (
+    tester,
+  ) async {
     final fakeRepo = _FakeGenealogyRepository();
     final container = ProviderContainer(
-      overrides: [
-        genealogyRepositoryProvider.overrideWithValue(fakeRepo),
-      ],
+      overrides: [genealogyRepositoryProvider.overrideWithValue(fakeRepo)],
     );
     addTearDown(container.dispose);
 
-    await container.read(memberImportProvider.notifier).uploadAndPreview(
+    await container
+        .read(memberImportProvider.notifier)
+        .uploadAndPreview(
           bytes: Uint8List.fromList([1, 2, 3]),
           fileName: 'members.csv',
           sizeBytes: 3,
@@ -173,9 +191,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
-          home: MemberImportScreen(),
-        ),
+        child: const MaterialApp(home: MemberImportScreen()),
       ),
     );
     await tester.pumpAndSettle();

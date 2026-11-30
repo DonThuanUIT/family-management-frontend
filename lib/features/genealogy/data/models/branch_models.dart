@@ -147,8 +147,11 @@ class BranchTreeNodeDto {
       representativeId: json['representativeId']?.toString(),
       representativeName: json['representativeName']?.toString(),
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
-      children: (json['children'] as List<dynamic>?)
-              ?.map((e) => BranchTreeNodeDto.fromJson(e as Map<String, dynamic>))
+      children:
+          (json['children'] as List<dynamic>?)
+              ?.map(
+                (e) => BranchTreeNodeDto.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           const [],
     );
@@ -206,11 +209,14 @@ class BranchMemberItem {
     final isLiving = status != 'Deceased';
 
     final fieldVisibility = json['fieldVisibility'] as Map<String, dynamic>?;
-    final isDobRestricted = fieldVisibility != null &&
+    final isDobRestricted =
+        fieldVisibility != null &&
         fieldVisibility['dateOfBirth']?.toString() == 'RESTRICTED';
-    final isPhoneRestricted = fieldVisibility != null &&
+    final isPhoneRestricted =
+        fieldVisibility != null &&
         fieldVisibility['phoneNumber']?.toString() == 'RESTRICTED';
-    final isEmailRestricted = fieldVisibility != null &&
+    final isEmailRestricted =
+        fieldVisibility != null &&
         fieldVisibility['email']?.toString() == 'RESTRICTED';
 
     String? birthDeath;
@@ -221,7 +227,8 @@ class BranchMemberItem {
       if (isLiving) {
         birthDeath = 'Sinh $year';
       } else {
-        birthDeath = 'Năm sinh: $year${deathLunar != null ? ' • Mất: $deathLunar' : ''}';
+        birthDeath =
+            'Năm sinh: $year${deathLunar != null ? ' • Mất: $deathLunar' : ''}';
       }
     }
 
@@ -229,7 +236,9 @@ class BranchMemberItem {
     final isPlaceholder = json['isPlaceholder'] == true;
     final phone = json['phoneNumber']?.toString();
     final email = json['email']?.toString();
-    final deathDate = json['deathDate'] != null ? DateTime.tryParse(json['deathDate'].toString()) : null;
+    final deathDate = json['deathDate'] != null
+        ? DateTime.tryParse(json['deathDate'].toString())
+        : null;
     final dateOfBirth = dob != null ? DateTime.tryParse(dob) : null;
     final burialPlace = json['burialPlace']?.toString();
 
@@ -240,7 +249,7 @@ class BranchMemberItem {
       generation: gen,
       birthDeathInfo: birthDeath,
       roleInBranch: gen == 1 ? 'Khởi Tổ / Trưởng Tộc' : 'Đời $gen',
-      gender: (json['gender']?.toString().toLowerCase() == 'female') ? 'female' : 'male',
+      gender: json['gender']?.toString().toLowerCase() ?? 'unknown',
       isActivated: !isPlaceholder,
       phone: phone,
       email: email,
@@ -315,7 +324,8 @@ class BranchUiDetail {
       badge: badge ?? this.badge,
       code: code ?? this.code,
       representative: representative ?? this.representative,
-      representativeSubtext: representativeSubtext ?? this.representativeSubtext,
+      representativeSubtext:
+          representativeSubtext ?? this.representativeSubtext,
       representativeId: representativeId ?? this.representativeId,
       memberCount: memberCount ?? this.memberCount,
       activatedMemberCount: activatedMemberCount ?? this.activatedMemberCount,
@@ -350,9 +360,11 @@ class BranchUiDetail {
           ? members.where((m) => m.isActivated).length
           : node.memberCount,
       fundAmount: '0 đ',
-      description: description ?? (isRoot
-          ? 'Chi nhánh gốc khởi lập gia phả dòng họ.'
-          : 'Chi nhánh trực thuộc phả hệ dòng họ.'),
+      description:
+          description ??
+          (isRoot
+              ? 'Chi nhánh gốc khởi lập gia phả dòng họ.'
+              : 'Chi nhánh trực thuộc phả hệ dòng họ.'),
       successionChain: [repName],
       members: members,
       isRoot: isRoot,
@@ -391,9 +403,7 @@ class AssignMemberRequestDto {
   const AssignMemberRequestDto({required this.branchId});
 
   Map<String, dynamic> toJson() {
-    return {
-      'branchId': branchId.trim(),
-    };
+    return {'branchId': branchId.trim()};
   }
 }
 
