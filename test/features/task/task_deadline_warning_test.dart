@@ -21,7 +21,7 @@ void main() {
       );
 
       expect(taskSoon.isWithin24Hours, isTrue);
-      expect(taskSoon.remainingDuration?.inHours, 11);
+      expect(taskSoon.remainingDuration.inHours, 11);
     });
 
     test(

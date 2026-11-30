@@ -9,7 +9,6 @@ import 'package:familyfund_app/features/finance/domain/repositories/advance_vouc
 import 'package:familyfund_app/features/finance/presentation/screens/overdue_advance_vouchers_screen.dart';
 import 'package:familyfund_app/features/finance/presentation/widgets/overdue_advance_alert_banner.dart';
 import 'package:familyfund_app/features/finance/presentation/widgets/overdue_advance_card.dart';
-import 'package:familyfund_app/features/finance/presentation/widgets/urge_settlement_dialog.dart';
 
 class _FixedDualRbacNotifier extends DualRbacSessionNotifier {
   final DualRbacSession _fixed;
