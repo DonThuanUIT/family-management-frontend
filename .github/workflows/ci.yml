@@ -1,0 +1,102 @@
+name: Family Management Frontend CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quality:
+    name: Frontend quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install official immutable Flutter SDK without cache
+        run: |
+          sdk_dir="$RUNNER_TEMP/flutter-ci03"
+          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$sdk_dir"
+          test "$(git -C "$sdk_dir" rev-parse HEAD)" = c197ca5199e9ee5661e865596c9c07294dfab51c
+          echo "$sdk_dir/bin" >> "$GITHUB_PATH"
+      - name: Helper and gate negative regression
+        run: python -B -m unittest discover -s ci/tests -v
+      - name: SDK, locked dependencies, format, analyzer, full tests and coverage
+        run: python -B ci/frontend-ci.py quality --evidence build/ci03-quality
+      - name: Export audited report artifacts
+        if: always()
+        id: audit
+        run: python -B ci/frontend-ci.py export --group quality --evidence build/ci03-quality
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && steps.audit.outcome == 'success' }}
+        with:
+          name: frontend-quality-reports
+          path: build/ci-artifacts/quality/
+          if-no-files-found: error
+          retention-days: 7
+
+  web-build:
+    name: Frontend Web release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install official immutable Flutter SDK without cache
+        run: |
+          sdk_dir="$RUNNER_TEMP/flutter-ci03"
+          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$sdk_dir"
+          test "$(git -C "$sdk_dir" rev-parse HEAD)" = c197ca5199e9ee5661e865596c9c07294dfab51c
+          echo "$sdk_dir/bin" >> "$GITHUB_PATH"
+      - name: SDK, locked dependencies and test-only Web release build
+        run: python -B ci/frontend-ci.py web-build --evidence build/ci03-web
+      - name: Export audited build summary
+        if: always()
+        id: audit
+        run: python -B ci/frontend-ci.py export --group web-build --evidence build/ci03-web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && steps.audit.outcome == 'success' }}
+        with:
+          name: frontend-web-summary
+          path: build/ci-artifacts/web-build/
+          if-no-files-found: error
+          retention-days: 7
+
+  frontend-merge-gate:
+    name: frontend-merge-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [quality, web-build]
+    if: always()
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Require both frontend jobs to succeed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python -B ci/frontend-merge-gate.py
