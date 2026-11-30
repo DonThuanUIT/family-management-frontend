@@ -1,3 +1,5 @@
+import '../models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,11 @@ import '../models/member_import_models.dart';
 import '../models/privacy_setting_models.dart';
 
 class GenealogyRepositoryImpl implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) => _remoteDataSource.updateDemographics(memberId, request);
   final GenealogyRemoteDataSource _remoteDataSource;
 
   GenealogyRepositoryImpl(this._remoteDataSource);

@@ -119,6 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // Bộ điều khiển tìm kiếm thông minh (US-30, Task #112)
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
+  int _searchRevision = 0;
   List<MemberSearchDto> _searchResults = [];
   bool _isSearching = false;
   bool _showSearchOverlay = false;
@@ -187,6 +188,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // Tìm kiếm thông minh nối API thực tế `GET /api/v1/members/search` (US-30, Task #112)
   void _onSearchChanged(String query) {
     _searchDebounce?.cancel();
+    final revision = ++_searchRevision;
     if (query.trim().isEmpty &&
         _selectedGenerationFilter == null &&
         _selectedBranchFilter == null) {
@@ -207,7 +209,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           generation: _selectedGenerationFilter,
           branchId: _selectedBranchFilter,
         );
-        if (mounted) {
+        if (mounted && revision == _searchRevision) {
           setState(() {
             _searchResults = results;
             _isSearching = false;
@@ -215,7 +217,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           });
         }
       } catch (e) {
-        if (mounted) {
+        if (mounted && revision == _searchRevision) {
           setState(() {
             _isSearching = false;
             _searchResults = [];
@@ -539,11 +541,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           final BranchUiDetail selectedDetail;
           if (_selectedMember != null) {
             selectedDetail = BranchUiDetail(
-              id: _selectedMember!.memberId,
+              id: activeBranchId,
               name: 'Hồ Sơ: ${_selectedMember!.fullName}',
               badge: 'ĐỜI ${_selectedMember!.generation}',
               code: _selectedMember!.memberId,
               representative: _selectedMember!.fullName,
+              representativeId: _findDemographicsBranch(
+                tree,
+                activeBranchId,
+              )?.representativeId,
               representativeSubtext:
                   _selectedMember!.birthDeathInfo ??
                   'Thành viên Đời ${_selectedMember!.generation}',
@@ -943,6 +949,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // BẢNG SIDEBAR BÊN PHẢI (HIỂN THỊ TRÊN MÀN HÌNH RỘNG >= 900px)
               if (isWide && _isSidebarOpen)
                 BranchDetailSidebar(
+                  onMemberUpdated: _refreshAfterDemographics,
                   branch: selectedDetail,
                   onClose: () => setState(() {
                     _isSidebarOpen = false;
@@ -1234,6 +1241,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  BranchTreeNodeDto? _findDemographicsBranch(
+    BranchTreeNodeDto node,
+    String id,
+  ) {
+    if (node.branchId == id) return node;
+    for (final child in node.children) {
+      final match = _findDemographicsBranch(child, id);
+      if (match != null) return match;
+    }
+    return null;
+  }
+
+  Future<void> _refreshAfterDemographics() async {
+    _searchDebounce?.cancel();
+    final revision = ++_searchRevision;
+    final query = _searchController.text.trim();
+    final results =
+        query.isEmpty &&
+            _selectedGenerationFilter == null &&
+            _selectedBranchFilter == null
+        ? <MemberSearchDto>[]
+        : await ref
+              .read(genealogyRepositoryProvider)
+              .searchMembers(
+                keyword: query.isEmpty ? null : query,
+                generation: _selectedGenerationFilter,
+                branchId: _selectedBranchFilter,
+              );
+    if (!mounted || revision != _searchRevision) return;
+    setState(() {
+      _selectedMember = null;
+      _searchResults = results;
+      _isSearching = false;
+      _showSearchOverlay = results.isNotEmpty;
+    });
+  }
+
   void _handleSelectBranch(
     String branchId,
     BranchUiDetail detail,
@@ -1265,12 +1309,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            child: BranchDetailSidebar(
-              branch: detail,
-              onClose: () => Navigator.of(ctx).pop(),
-              onEdit: (detail.isRoot && isClanHead)
-                  ? () => context.push('/branches/root/edit')
-                  : null,
+            child: Consumer(
+              builder: (context, sheetRef, _) {
+                final members = sheetRef.watch(branchMembersProvider(branchId));
+                return BranchDetailSidebar(
+                  isMobileSheet: true,
+                  onMemberUpdated: _refreshAfterDemographics,
+                  branch: detail.copyWith(
+                    members: members.value ?? detail.members,
+                    representative: members.value
+                        ?.where((m) => m.memberId == detail.representativeId)
+                        .firstOrNull
+                        ?.fullName,
+                  ),
+                  onClose: () => Navigator.of(ctx).pop(),
+                  onEdit: (detail.isRoot && isClanHead)
+                      ? () => context.push('/branches/root/edit')
+                      : null,
+                );
+              },
             ),
           ),
         ),

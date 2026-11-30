@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
 import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
 import 'package:familyfund_app/features/genealogy/data/repositories/genealogy_repository_impl.dart';
 import 'package:familyfund_app/features/genealogy/domain/entities/family_branch.dart';
@@ -9,6 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeGenealogyRepository implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
+  }
+
   UpdateLifeStatusRequestDto? lastRequest;
   String? lastMemberId;
 

@@ -1,3 +1,5 @@
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,6 +16,14 @@ import 'package:familyfund_app/features/genealogy/presentation/screens/member_im
 import 'package:familyfund_app/features/genealogy/presentation/widgets/member_import_preview_table.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
+  }
+
   bool confirmCalled = false;
 
   @override

@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
 import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
@@ -49,6 +50,14 @@ final kTestRootBranch = FamilyBranchDetail(
 );
 
 class FakeGenealogyRepository implements GenealogyRepository {
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    throw UnimplementedError();
+  }
+
   @override
   Future<void> updateLifeStatus({
     required String memberId,

@@ -125,6 +125,15 @@ class DualRbacSession {
     this.activePortalMode = PortalWorkspaceMode.memberPortal,
   });
 
+  bool canEditMemberDemographics({
+    required String branchId,
+    String? representativeId,
+  }) {
+    if (accountId.isEmpty || branchId.isEmpty) return false;
+    if (isClanHead) return true;
+    return isBranchHead && memberId.isNotEmpty && representativeId == memberId;
+  }
+
   bool get isClanHead => globalRoles.contains(SystemRole.roleClanHead);
   bool get isBranchHead => globalRoles.contains(SystemRole.roleBranchHead);
   bool get isAdmin => globalRoles.contains(SystemRole.roleAdmin);
