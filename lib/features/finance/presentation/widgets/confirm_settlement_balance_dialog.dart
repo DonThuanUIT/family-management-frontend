@@ -11,10 +11,7 @@ import '../providers/settlement_providers.dart';
 class ConfirmSettlementBalanceDialog extends ConsumerStatefulWidget {
   final SettlementModel settlement;
 
-  const ConfirmSettlementBalanceDialog({
-    super.key,
-    required this.settlement,
-  });
+  const ConfirmSettlementBalanceDialog({super.key, required this.settlement});
 
   static Future<bool?> show(
     BuildContext context, {
@@ -72,8 +69,7 @@ class _ConfirmSettlementBalanceDialogState
     setState(() => _isSubmitting = true);
 
     try {
-      final controller =
-          ref.read(settlementActionControllerProvider);
+      final controller = ref.read(settlementActionControllerProvider);
       await controller.confirmSettlementBalance(
         ConfirmSettlementBalanceRequestDto(
           advanceVoucherId: widget.settlement.advanceVoucherId,
@@ -141,8 +137,9 @@ class _ConfirmSettlementBalanceDialogState
                 color: _isDeficit
                     ? const Color(0xFFFEF3C7)
                     : const Color(0xFFE0F2FE),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
                 border: Border(
                   bottom: BorderSide(
                     color: _isDeficit ? amberColor : emeraldColor,
@@ -155,7 +152,9 @@ class _ConfirmSettlementBalanceDialogState
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (_isDeficit ? amberColor : emeraldColor).withAlpha(30),
+                      color: (_isDeficit ? amberColor : emeraldColor).withAlpha(
+                        30,
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -179,7 +178,9 @@ class _ConfirmSettlementBalanceDialogState
                             fontFamily: 'Be Vietnam Pro',
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
-                            color: _isDeficit ? amberColor : const Color(0xFF065F46),
+                            color: _isDeficit
+                                ? amberColor
+                                : const Color(0xFF065F46),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -187,15 +188,23 @@ class _ConfirmSettlementBalanceDialogState
                           'Đóng khoản tạm ứng sang "Settled" (Đã tất toán)',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: _isDeficit ? amberColor : const Color(0xFF047857),
+                            color: _isDeficit
+                                ? amberColor
+                                : const Color(0xFF047857),
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20, color: Color(0xFF6B5E55)),
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Color(0xFF6B5E55),
+                    ),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                   ),
                 ],
               ),
@@ -222,9 +231,13 @@ class _ConfirmSettlementBalanceDialogState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Người nhận tạm ứng:',
-                                  style: TextStyle(
-                                      fontSize: 12, color: Color(0xFF6B5E55))),
+                              const Text(
+                                'Người nhận tạm ứng:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF6B5E55),
+                                ),
+                              ),
                               Text(
                                 widget.settlement.recipientName ??
                                     widget.settlement.recipientMemberId ??
@@ -241,9 +254,13 @@ class _ConfirmSettlementBalanceDialogState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Số tiền tạm ứng ban đầu:',
-                                  style: TextStyle(
-                                      fontSize: 12, color: Color(0xFF6B5E55))),
+                              const Text(
+                                'Số tiền tạm ứng ban đầu:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF6B5E55),
+                                ),
+                              ),
                               Text(
                                 widget.settlement.formattedAdvanceAmount,
                                 style: const TextStyle(
@@ -258,9 +275,13 @@ class _ConfirmSettlementBalanceDialogState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Số tiền thực tế đã chi:',
-                                  style: TextStyle(
-                                      fontSize: 12, color: Color(0xFF6B5E55))),
+                              const Text(
+                                'Số tiền thực tế đã chi:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF6B5E55),
+                                ),
+                              ),
                               Text(
                                 widget.settlement.formattedActualExpenseAmount,
                                 style: const TextStyle(
@@ -321,13 +342,16 @@ class _ConfirmSettlementBalanceDialogState
                         final clean = val.replaceAll(RegExp(r'[^0-9]'), '');
                         final numVal = double.tryParse(clean) ?? 0.0;
                         if (clean.isNotEmpty) {
-                          final formatted =
-                              NumberFormat('#,###', 'vi_VN').format(numVal.round());
+                          final formatted = NumberFormat(
+                            '#,###',
+                            'vi_VN',
+                          ).format(numVal.round());
                           if (formatted != val) {
                             _amountController.value = TextEditingValue(
                               text: formatted,
                               selection: TextSelection.collapsed(
-                                  offset: formatted.length),
+                                offset: formatted.length,
+                              ),
                             );
                           }
                         }
@@ -341,10 +365,14 @@ class _ConfirmSettlementBalanceDialogState
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Color(0xFFD6C7BC)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFD6C7BC),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -378,7 +406,8 @@ class _ConfirmSettlementBalanceDialogState
                       children: [
                         Expanded(
                           child: InkWell(
-                            onTap: () => setState(() => _paymentMethod = 'TIEN_MAT'),
+                            onTap: () =>
+                                setState(() => _paymentMethod = 'TIEN_MAT'),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -391,17 +420,21 @@ class _ConfirmSettlementBalanceDialogState
                                   color: _paymentMethod == 'TIEN_MAT'
                                       ? primaryColor
                                       : const Color(0xFFD6C7BC),
-                                  width: _paymentMethod == 'TIEN_MAT' ? 1.5 : 1.0,
+                                  width: _paymentMethod == 'TIEN_MAT'
+                                      ? 1.5
+                                      : 1.0,
                                 ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.payments_outlined,
-                                      size: 16,
-                                      color: _paymentMethod == 'TIEN_MAT'
-                                          ? primaryColor
-                                          : const Color(0xFF6B5E55)),
+                                  Icon(
+                                    Icons.payments_outlined,
+                                    size: 16,
+                                    color: _paymentMethod == 'TIEN_MAT'
+                                        ? primaryColor
+                                        : const Color(0xFF6B5E55),
+                                  ),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Tiền mặt',
@@ -443,11 +476,13 @@ class _ConfirmSettlementBalanceDialogState
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.account_balance_outlined,
-                                      size: 16,
-                                      color: _paymentMethod == 'CHUYEN_KHOAN'
-                                          ? emeraldColor
-                                          : const Color(0xFF6B5E55)),
+                                  Icon(
+                                    Icons.account_balance_outlined,
+                                    size: 16,
+                                    color: _paymentMethod == 'CHUYEN_KHOAN'
+                                        ? emeraldColor
+                                        : const Color(0xFF6B5E55),
+                                  ),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Chuyển khoản (VietQR)',
@@ -485,13 +520,17 @@ class _ConfirmSettlementBalanceDialogState
                       decoration: InputDecoration(
                         hintText: 'VD: Đã nhận tiền mặt tại bàn thủ quỹ / Đã chuyển khoản qua VietQR...',
                         hintStyle: const TextStyle(
-                            fontSize: 12, color: Color(0xFF9E8F84)),
+                          fontSize: 12,
+                          color: Color(0xFF9E8F84),
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: const EdgeInsets.all(12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Color(0xFFD6C7BC)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFD6C7BC),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -512,20 +551,25 @@ class _ConfirmSettlementBalanceDialogState
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
                 border: Border(top: BorderSide(color: Color(0xFFEADBCE))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFD6C7BC)),
                       foregroundColor: const Color(0xFF6B5E55),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -549,8 +593,8 @@ class _ConfirmSettlementBalanceDialogState
                       _isSubmitting
                           ? 'Đang xử lý...'
                           : (_isDeficit
-                              ? 'Xác Nhận Đã Chi Bù'
-                              : 'Xác Nhận Đã Thu Hồi'),
+                                ? 'Xác Nhận Đã Chi Bù'
+                                : 'Xác Nhận Đã Thu Hồi'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -558,7 +602,9 @@ class _ConfirmSettlementBalanceDialogState
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 10),
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

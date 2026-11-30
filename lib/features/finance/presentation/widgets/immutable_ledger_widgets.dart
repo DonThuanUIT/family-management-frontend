@@ -87,7 +87,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isBroken ? Icons.warning_amber_rounded : Icons.verified_user_outlined,
+            isBroken
+                ? Icons.warning_amber_rounded
+                : Icons.verified_user_outlined,
             size: 13,
             color: isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
           ),
@@ -102,8 +104,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color:
-                    isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
+                color: isBroken
+                    ? const Color(0xFFBA1A1A)
+                    : const Color(0xFF0F766E),
               ),
             ),
           ),
@@ -124,8 +127,10 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
-              textStyle:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           )
         : null;
@@ -168,8 +173,10 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
-              textStyle:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           )
         : null;
@@ -178,11 +185,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
       spacing: 10,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ?annualAuditButton,
-        ?proposeButton,
-        auditButton,
-      ],
+      children: [?annualAuditButton, ?proposeButton, auditButton],
     );
 
     return Container(
@@ -320,9 +323,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFDF8),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFD4A017).withAlpha(128),
-        ),
+        border: Border.all(color: const Color(0xFFD4A017).withAlpha(128)),
       ),
       child: Wrap(
         spacing: 10,
@@ -345,7 +346,10 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
             children: [
               Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF54433E),
+                  ),
                   children: [
                     const TextSpan(text: 'Đầu kỳ: '),
                     TextSpan(
@@ -367,7 +371,10 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
               ),
               Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF54433E),
+                  ),
                   children: [
                     const TextSpan(text: 'Biến động ròng: '),
                     TextSpan(
@@ -389,7 +396,10 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
               ),
               Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF54433E),
+                  ),
                   children: [
                     const TextSpan(text: 'Cuối kỳ: '),
                     TextSpan(
@@ -450,7 +460,10 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
     if (item.originalTransactionId != null &&
         item.originalTransactionId!.trim().isNotEmpty) {
       final targetId = item.originalTransactionId!.trim();
-      final arrow = _resolveArrow(targetTxId: targetId, defaultGoingOlder: true);
+      final arrow = _resolveArrow(
+        targetTxId: targetId,
+        defaultGoingOlder: true,
+      );
 
       return Material(
         color: const Color(0xFFFFFBEB),
@@ -484,13 +497,15 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
         item.adjustmentCount > 0 ||
         item.adjustmentTransactions.isNotEmpty) {
       final hasChildId = item.adjustmentTransactions.isNotEmpty;
-      final targetId =
-          hasChildId ? item.adjustmentTransactions.first.transactionId : null;
+      final targetId = hasChildId
+          ? item.adjustmentTransactions.first.transactionId
+          : null;
       final arrow = targetId != null
           ? _resolveArrow(targetTxId: targetId, defaultGoingOlder: false)
           : (sortDirection.toUpperCase() == 'ASC' ? '↓' : '↑');
-      final countLabel =
-          item.adjustmentCount > 0 ? item.adjustmentCount : item.adjustmentTransactions.length;
+      final countLabel = item.adjustmentCount > 0
+          ? item.adjustmentCount
+          : item.adjustmentTransactions.length;
       final labelText = targetId != null
           ? '⇄ Bù trừ ($countLabel): $targetId $arrow'
           : '⇄ Xem bù trừ ($countLabel) $arrow';
@@ -569,10 +584,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'Giao dịch ${firstBroken.transactionId} (khối #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF54433E),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
               ),
             ],
           );
@@ -701,8 +713,10 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                     children: [
                       const Text(
                         'Thu kỳ lọc',
-                        style:
-                            TextStyle(fontSize: 11.5, color: Color(0xFF54433E)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF54433E),
+                        ),
                       ),
                       const SizedBox(height: 2),
                       FittedBox(
@@ -729,8 +743,10 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                     children: [
                       const Text(
                         'Chi kỳ lọc',
-                        style:
-                            TextStyle(fontSize: 11.5, color: Color(0xFF54433E)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF54433E),
+                        ),
                       ),
                       const SizedBox(height: 2),
                       FittedBox(
@@ -808,10 +824,12 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
         if (stackVertically) {
           return Column(
             children: cards
-                .map((c) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: c,
-                    ))
+                .map(
+                  (c) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: c,
+                  ),
+                )
                 .toList(),
           );
         }
@@ -914,10 +932,7 @@ class _DesktopKpiCard extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF78655C),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF78655C)),
           ),
         ],
       ),
@@ -929,7 +944,8 @@ class _DesktopKpiCard extends StatelessWidget {
 class ImmutableLedgerDesktopTable extends StatelessWidget {
   final List<LedgerHistoryItemModel> items;
   final Map<String, int> blockNumbersByTxId;
-  final int? Function(LedgerHistoryItemModel item, int index) resolveBlockNumber;
+  final int? Function(LedgerHistoryItemModel item, int index)
+  resolveBlockNumber;
   final bool Function(String transactionId) isTransactionBroken;
   final String? selectedTransactionId;
   final String? highlightedTransactionId;
@@ -958,8 +974,9 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tableWidth =
-            constraints.maxWidth > 930 ? constraints.maxWidth : 930.0;
+        final tableWidth = constraints.maxWidth > 930
+            ? constraints.maxWidth
+            : 930.0;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
@@ -1115,15 +1132,16 @@ class _DesktopLedgerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgePalette = LedgerTypeBadgePalette.of(item.transactionType);
     final isPositive = item.amount >= 0;
-    final chainColor =
-        isBroken ? const Color(0xFFFECACA) : const Color(0xFF99F6E4);
-    final dotFill =
-        isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E);
-    final dotBg =
-        isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5);
+    final chainColor = isBroken
+        ? const Color(0xFFFECACA)
+        : const Color(0xFF99F6E4);
+    final dotFill = isBroken
+        ? const Color(0xFFBA1A1A)
+        : const Color(0xFF0F766E);
+    final dotBg = isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5);
     final hasNetAdjustment =
         (item.hasAdjustments || item.adjustmentCount > 0) &&
-            item.netAdjustedAmount != item.amount;
+        item.netAdjustedAmount != item.amount;
 
     final rowBg = isHighlighted
         ? const Color(0xFFFFFBEB)
@@ -1480,8 +1498,9 @@ class _DesktopLedgerRow extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'monospace',
                             fontSize: 11,
-                            fontWeight:
-                                isBroken ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isBroken
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             color: isBroken
                                 ? const Color(0xFFBA1A1A)
                                 : const Color(0xFF78655C),
@@ -1531,7 +1550,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
     final isPositive = item.amount >= 0;
     final hasNetAdjustment =
         (item.hasAdjustments || item.adjustmentCount > 0) &&
-            item.netAdjustedAmount != item.amount;
+        item.netAdjustedAmount != item.amount;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -1543,8 +1562,8 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
           color: isBroken
               ? const Color(0xFFFECACA)
               : (isHighlighted
-                  ? const Color(0xFFD4A017)
-                  : const Color(0xFFE6DFD8)),
+                    ? const Color(0xFFD4A017)
+                    : const Color(0xFFE6DFD8)),
         ),
       ),
       child: InkWell(
@@ -1574,7 +1593,9 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xFFFAF9F6),
                               borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: const Color(0xFFE6DFD8)),
+                              border: Border.all(
+                                color: const Color(0xFFE6DFD8),
+                              ),
                             ),
                             child: Text(
                               '#$blockNumber',
@@ -1844,10 +1865,7 @@ class _ImmutableSealPill extends StatelessWidget {
   final bool isBroken;
   final bool compact;
 
-  const _ImmutableSealPill({
-    required this.isBroken,
-    this.compact = false,
-  });
+  const _ImmutableSealPill({required this.isBroken, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1867,7 +1885,9 @@ class _ImmutableSealPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isBroken ? Icons.warning_amber_rounded : Icons.verified_user_outlined,
+            isBroken
+                ? Icons.warning_amber_rounded
+                : Icons.verified_user_outlined,
             size: compact ? 10.5 : 11.5,
             color: isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
           ),
@@ -1877,8 +1897,9 @@ class _ImmutableSealPill extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 10.5 : 11,
               fontWeight: FontWeight.bold,
-              color:
-                  isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
+              color: isBroken
+                  ? const Color(0xFFBA1A1A)
+                  : const Color(0xFF0F766E),
             ),
           ),
         ],

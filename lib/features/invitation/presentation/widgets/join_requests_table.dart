@@ -9,10 +9,7 @@ import 'reject_join_request_dialog.dart';
 class JoinRequestsTable extends ConsumerWidget {
   final List<JoinRequestResponseDto> requests;
 
-  const JoinRequestsTable({
-    super.key,
-    required this.requests,
-  });
+  const JoinRequestsTable({super.key, required this.requests});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,14 +58,18 @@ class JoinRequestsTable extends ConsumerWidget {
                 DataColumn(label: Text('THAO TÁC')),
               ],
               rows: requests.map((item) {
-                final isPending = item.approvalStatus == JoinRequestApprovalStatus.pending;
+                final isPending =
+                    item.approvalStatus == JoinRequestApprovalStatus.pending;
 
                 return DataRow(
                   cells: [
                     // 1. Mã đơn
                     DataCell(
                       InkWell(
-                        onTap: () => JoinRequestDetailDialog.show(context, request: item),
+                        onTap: () => JoinRequestDetailDialog.show(
+                          context,
+                          request: item,
+                        ),
                         child: Text(
                           item.requestId,
                           style: const TextStyle(
@@ -109,14 +110,24 @@ class JoinRequestsTable extends ConsumerWidget {
                               ),
                               const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF0EDEB),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  item.gender == 'Male' ? 'Nam' : (item.gender == 'Female' ? 'Nữ' : 'Khác'),
-                                  style: const TextStyle(fontSize: 10, color: Color(0xFF54433E)),
+                                  item.gender == 'Male'
+                                      ? 'Nam'
+                                      : (item.gender == 'Female'
+                                            ? 'Nữ'
+                                            : 'Khác'),
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFF54433E),
+                                  ),
                                 ),
                               ),
                             ],
@@ -156,9 +167,13 @@ class JoinRequestsTable extends ConsumerWidget {
                     // 4. Loại đề xuất
                     DataCell(
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: item.proposalType == ProposalType.newChildBranch
+                          color:
+                              item.proposalType == ProposalType.newChildBranch
                               ? const Color(0xFFE8F5E9)
                               : const Color(0xFFF0EDEB),
                           borderRadius: BorderRadius.circular(6),
@@ -171,7 +186,8 @@ class JoinRequestsTable extends ConsumerWidget {
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: item.proposalType == ProposalType.newChildBranch
+                            color:
+                                item.proposalType == ProposalType.newChildBranch
                                 ? const Color(0xFF006E2A)
                                 : const Color(0xFF54433E),
                           ),
@@ -203,20 +219,37 @@ class JoinRequestsTable extends ConsumerWidget {
                           Tooltip(
                             message: 'Xem hồ sơ chi tiết và điều chỉnh nhánh',
                             child: OutlinedButton(
-                              onPressed: () => JoinRequestDetailDialog.show(context, request: item),
+                              onPressed: () => JoinRequestDetailDialog.show(
+                                context,
+                                request: item,
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                side: const BorderSide(color: Color(0xFFDAC1BA)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                side: const BorderSide(
+                                  color: Color(0xFFDAC1BA),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.visibility_outlined, size: 14, color: Color(0xFF54433E)),
+                                  Icon(
+                                    Icons.visibility_outlined,
+                                    size: 14,
+                                    color: Color(0xFF54433E),
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Chi Tiết',
-                                    style: TextStyle(fontSize: 11.5, color: Color(0xFF54433E)),
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF54433E),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -229,12 +262,20 @@ class JoinRequestsTable extends ConsumerWidget {
                             Tooltip(
                               message: 'Phê duyệt gia nhập ngay',
                               child: ElevatedButton(
-                                onPressed: () => JoinRequestDetailDialog.show(context, request: item),
+                                onPressed: () => JoinRequestDetailDialog.show(
+                                  context,
+                                  request: item,
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF006E2A),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
                                   elevation: 0,
                                 ),
                                 child: const Row(
@@ -242,7 +283,13 @@ class JoinRequestsTable extends ConsumerWidget {
                                   children: [
                                     Icon(Icons.check, size: 14),
                                     SizedBox(width: 4),
-                                    Text('Duyệt', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                    Text(
+                                      'Duyệt',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -253,16 +300,30 @@ class JoinRequestsTable extends ConsumerWidget {
                             Tooltip(
                               message: 'Từ chối đơn gia nhập',
                               child: OutlinedButton(
-                                onPressed: () => RejectJoinRequestDialog.show(context, request: item),
+                                onPressed: () => RejectJoinRequestDialog.show(
+                                  context,
+                                  request: item,
+                                ),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFFBA1A1A)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                  side: const BorderSide(
+                                    color: Color(0xFFBA1A1A),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
                                 ),
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.close, size: 14, color: Color(0xFFBA1A1A)),
+                                    Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: Color(0xFFBA1A1A),
+                                    ),
                                     SizedBox(width: 4),
                                     Text(
                                       'Từ Chối',

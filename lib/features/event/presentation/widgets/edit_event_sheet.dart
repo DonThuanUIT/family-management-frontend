@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -34,14 +34,18 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     super.initState();
     _nameController = TextEditingController(text: widget.event.eventName);
     _locationController = TextEditingController(text: widget.event.location);
-    _lunarController =
-        TextEditingController(text: widget.event.eventDateLunar ?? '');
+    _lunarController = TextEditingController(
+      text: widget.event.eventDateLunar ?? '',
+    );
     _budgetController = TextEditingController(
-        text: widget.event.estimatedBudget.toStringAsFixed(0));
-    _descController =
-        TextEditingController(text: widget.event.description ?? '');
+      text: widget.event.estimatedBudget.toStringAsFixed(0),
+    );
+    _descController = TextEditingController(
+      text: widget.event.description ?? '',
+    );
     _maxCapacityController = TextEditingController(
-        text: widget.event.maxCapacity?.toString() ?? '');
+      text: widget.event.maxCapacity?.toString() ?? '',
+    );
 
     _selectedDate = widget.event.eventDatetime;
     _selectedTime = TimeOfDay.fromDateTime(widget.event.eventDatetime);
@@ -83,7 +87,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
 
   Future<void> _pickDeadline() async {
     final now = DateTime.now();
-    final initialDate = _registrationDeadline ?? now.add(const Duration(days: 7));
+    final initialDate =
+        _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -122,14 +127,16 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
       _selectedTime.minute,
     );
 
-    final budget = double.tryParse(
+    final budget =
+        double.tryParse(
           _budgetController.text.replaceAll(',', '').replaceAll('.', '').trim(),
         ) ??
         0.0;
 
     final maxCapacityText = _maxCapacityController.text.trim();
-    final maxCapacity =
-        maxCapacityText.isNotEmpty ? int.tryParse(maxCapacityText) : null;
+    final maxCapacity = maxCapacityText.isNotEmpty
+        ? int.tryParse(maxCapacityText)
+        : null;
 
     final request = UpdateEventRequestDto(
       eventName: _nameController.text.trim(),
@@ -153,11 +160,12 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(success
-              ? 'Đã cập nhật sự kiện thành công! Nếu có thay đổi lịch trình, thông báo đã được phát.'
-              : 'Lỗi khi cập nhật sự kiện!'),
-          backgroundColor:
-              success ? const Color(0xFF1B5E20) : Colors.red,
+          content: Text(
+            success
+                ? 'Đã cập nhật sự kiện thành công! Nếu có thay đổi lịch trình, thông báo đã được phát.'
+                : 'Lỗi khi cập nhật sự kiện!',
+          ),
+          backgroundColor: success ? const Color(0xFF1B5E20) : Colors.red,
         ),
       );
     }
@@ -247,8 +255,9 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                   labelText: 'Tên Điển Lễ / Sự Kiện *',
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
-                validator: (val) =>
-                    val == null || val.trim().isEmpty ? 'Nhập tên sự kiện' : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? 'Nhập tên sự kiện'
+                    : null,
               ),
               const SizedBox(height: 14),
 
@@ -261,7 +270,10 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       child: InputDecorator(
                         decoration: const InputDecoration(
                           labelText: 'Ngày Dương *',
-                          prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                          prefixIcon: Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                          ),
                         ),
                         child: Text(
                           DateFormat('dd/MM/yyyy').format(_selectedDate),
@@ -333,19 +345,23 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: 'Hạn Chót Đăng Ký',
-                          prefixIcon: const Icon(Icons.timer_outlined, size: 18),
+                          prefixIcon: const Icon(
+                            Icons.timer_outlined,
+                            size: 18,
+                          ),
                           suffixIcon: _registrationDeadline != null
                               ? IconButton(
                                   icon: const Icon(Icons.clear, size: 16),
                                   onPressed: () => setState(
-                                      () => _registrationDeadline = null),
+                                    () => _registrationDeadline = null,
+                                  ),
                                 )
                               : null,
                         ),
                         child: Text(
                           _registrationDeadline != null
                               ? DateFormat('dd/MM/yyyy HH:mm')
-                                  .format(_registrationDeadline!)
+                                    .format(_registrationDeadline!)
                               : 'Không giới hạn',
                           style: TextStyle(
                             fontSize: 12.5,

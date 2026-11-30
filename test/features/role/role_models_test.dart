@@ -3,49 +3,40 @@ import 'package:familyfund_app/features/role/data/models/role_models.dart';
 
 void main() {
   group('Role Models & Enums Unit Tests', () {
-    test('AssignableRoleCode maps correctly and preserves scope and display name', () {
-      expect(
-        AssignableRoleCode.roleBranchHead.code,
-        'ROLE_BRANCH_HEAD',
-      );
-      expect(
-        AssignableRoleCode.roleBranchHead.supportedScope,
-        RoleScopeType.branch,
-      );
-      expect(
-        AssignableRoleCode.roleBranchHead.displayName,
-        'Trưởng Chi / Nhánh',
-      );
+    test(
+      'AssignableRoleCode maps correctly and preserves scope and display name',
+      () {
+        expect(AssignableRoleCode.roleBranchHead.code, 'ROLE_BRANCH_HEAD');
+        expect(
+          AssignableRoleCode.roleBranchHead.supportedScope,
+          RoleScopeType.branch,
+        );
+        expect(
+          AssignableRoleCode.roleBranchHead.displayName,
+          'Trưởng Chi / Nhánh',
+        );
 
-      expect(
-        AssignableRoleCode.headOfOrganizer.code,
-        'HeadOfOrganizer',
-      );
-      expect(
-        AssignableRoleCode.headOfOrganizer.supportedScope,
-        RoleScopeType.event,
-      );
+        expect(AssignableRoleCode.headOfOrganizer.code, 'HeadOfOrganizer');
+        expect(
+          AssignableRoleCode.headOfOrganizer.supportedScope,
+          RoleScopeType.event,
+        );
 
-      expect(
-        AssignableRoleCode.eventTreasurer.code,
-        'EventTreasurer',
-      );
+        expect(AssignableRoleCode.eventTreasurer.code, 'EventTreasurer');
 
-      expect(
-        AssignableRoleCode.organizerMember.code,
-        'OrganizerMember',
-      );
+        expect(AssignableRoleCode.organizerMember.code, 'OrganizerMember');
 
-      // Case-insensitive lookup
-      expect(
-        AssignableRoleCode.fromCode('role_branch_head'),
-        AssignableRoleCode.roleBranchHead,
-      );
-      expect(
-        AssignableRoleCode.fromCode('EVENTTREASURER'),
-        AssignableRoleCode.eventTreasurer,
-      );
-    });
+        // Case-insensitive lookup
+        expect(
+          AssignableRoleCode.fromCode('role_branch_head'),
+          AssignableRoleCode.roleBranchHead,
+        );
+        expect(
+          AssignableRoleCode.fromCode('EVENTTREASURER'),
+          AssignableRoleCode.eventTreasurer,
+        );
+      },
+    );
 
     test('RoleScopeType parses properly', () {
       expect(RoleScopeType.fromCode('BRANCH'), RoleScopeType.branch);
@@ -53,30 +44,33 @@ void main() {
       expect(RoleScopeType.fromCode('unknown'), RoleScopeType.branch);
     });
 
-    test('BranchRoleOverviewModel parses JSON and computes hasRepresentative', () {
-      final appointedJson = {
-        'branchId': 'b1',
-        'branchName': 'Chi 1',
-        'generationLevel': 10,
-        'representativeMemberId': 'MEM_01',
-        'representativeFullName': 'Nguyễn Văn Bình',
-        'representativeAccountId': 'ACC_01',
-      };
-      final appointed = BranchRoleOverviewModel.fromJson(appointedJson);
-      expect(appointed.hasRepresentative, isTrue);
-      expect(appointed.branchName, 'Chi 1');
+    test(
+      'BranchRoleOverviewModel parses JSON and computes hasRepresentative',
+      () {
+        final appointedJson = {
+          'branchId': 'b1',
+          'branchName': 'Chi 1',
+          'generationLevel': 10,
+          'representativeMemberId': 'MEM_01',
+          'representativeFullName': 'Nguyễn Văn Bình',
+          'representativeAccountId': 'ACC_01',
+        };
+        final appointed = BranchRoleOverviewModel.fromJson(appointedJson);
+        expect(appointed.hasRepresentative, isTrue);
+        expect(appointed.branchName, 'Chi 1');
 
-      final vacantJson = {
-        'branchId': 'b3',
-        'branchName': 'Chi 3',
-        'generationLevel': 11,
-        'representativeMemberId': null,
-        'representativeFullName': null,
-        'representativeAccountId': null,
-      };
-      final vacant = BranchRoleOverviewModel.fromJson(vacantJson);
-      expect(vacant.hasRepresentative, isFalse);
-    });
+        final vacantJson = {
+          'branchId': 'b3',
+          'branchName': 'Chi 3',
+          'generationLevel': 11,
+          'representativeMemberId': null,
+          'representativeFullName': null,
+          'representativeAccountId': null,
+        };
+        final vacant = BranchRoleOverviewModel.fromJson(vacantJson);
+        expect(vacant.hasRepresentative, isFalse);
+      },
+    );
 
     test('MemberRoleOptionModel parses active status correctly', () {
       final memberJson = {

@@ -90,7 +90,9 @@ class FakeLedgerRepository implements LedgerRepository {
   }
 
   @override
-  Future<LedgerHistoryItemModel> getTransactionDetail(String transactionId) async {
+  Future<LedgerHistoryItemModel> getTransactionDetail(
+    String transactionId,
+  ) async {
     return ledgerItems.firstWhere((e) => e.transactionId == transactionId);
   }
 
@@ -103,7 +105,8 @@ class FakeLedgerRepository implements LedgerRepository {
     uploadCallCount++;
     lastUploadedFilename = filename;
     return LedgerEvidenceUploadResult(
-      evidenceUrl: '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
+      evidenceUrl:
+          '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
       fileName: '550e8400-e29b-41d4-a716-446655440000.pdf',
       originalFilename: filename,
       mimeType: 'application/pdf',
@@ -302,169 +305,195 @@ void main() {
     );
   }
 
-  testWidgets('Full Desktop E2E flow: Picker -> Negative warning -> Valid amount -> Quick chip -> Deferred PDF upload -> Confirm -> History', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Full Desktop E2E flow: Picker -> Negative warning -> Valid amount -> Quick chip -> Deferred PDF upload -> Confirm -> History',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeLedgerRepository(
-      ledgerItems: [eligibleTx, lockedPendingTx],
-      historyItems: sampleHistory,
-      currentFundBalance: 100000000,
-    );
-    final fakePicker = FakeMemberFileActions([
-      SelectedMediaFile(
-        'Bien_ban_doi_soat_2026.pdf',
-        1024,
-        () async => Uint8List.fromList('%PDF-1.4\n%%EOF'.codeUnits),
-      ),
-    ]);
+      final repo = FakeLedgerRepository(
+        ledgerItems: [eligibleTx, lockedPendingTx],
+        historyItems: sampleHistory,
+        currentFundBalance: 100000000,
+      );
+      final fakePicker = FakeMemberFileActions([
+        SelectedMediaFile(
+          'Bien_ban_doi_soat_2026.pdf',
+          1024,
+          () async => Uint8List.fromList('%PDF-1.4\n%%EOF'.codeUnits),
+        ),
+      ]);
 
-    await tester.pumpWidget(buildTestApp(repo: repo, fileActions: fakePicker));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, fileActions: fakePicker),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
-    expect(find.byKey(const Key('open_ledger_picker_button')), findsOneWidget);
+      expect(find.text('Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(
+        find.byKey(const Key('open_ledger_picker_button')),
+        findsOneWidget,
+      );
 
-    // 1. Open picker -> locked transaction cannot be selected; eligible can
-    await tester.tap(find.byKey(const Key('open_ledger_picker_button')));
-    await tester.pumpAndSettle();
+      // 1. Open picker -> locked transaction cannot be selected; eligible can
+      await tester.tap(find.byKey(const Key('open_ledger_picker_button')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('LDG00K9A2F8X7P4Q2'), findsOneWidget);
-    expect(find.text('LDG00K8Z1C3V5N7M9'), findsOneWidget);
-    expect(find.text('Đang có đề xuất chờ duyệt (Khóa chọn)'), findsOneWidget);
+      expect(find.text('LDG00K9A2F8X7P4Q2'), findsOneWidget);
+      expect(find.text('LDG00K8Z1C3V5N7M9'), findsOneWidget);
+      expect(
+        find.text('Đang có đề xuất chờ duyệt (Khóa chọn)'),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.text('Chọn giao dịch').first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Chọn giao dịch').first);
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('selected_original_transaction_card')),
-      findsOneWidget,
-    );
+      expect(
+        find.byKey(const Key('selected_original_transaction_card')),
+        findsOneWidget,
+      );
 
-    // 2. Test negative fund balance warning disables submit
-    await tester.tap(find.byKey(const Key('dir_minus_button')));
-    await tester.enterText(
-      find.byKey(const Key('adjustment_amount_input')),
-      '150000000',
-    );
-    await tester.pumpAndSettle();
+      // 2. Test negative fund balance warning disables submit
+      await tester.tap(find.byKey(const Key('dir_minus_button')));
+      await tester.enterText(
+        find.byKey(const Key('adjustment_amount_input')),
+        '150000000',
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('negative_balance_warning_banner')),
-      findsOneWidget,
-    );
-    final desktopBtnDisabled = tester.widget<ElevatedButton>(
-      find.byKey(const Key('submit_adjustment_desktop_button')),
-    );
-    expect(desktopBtnDisabled.onPressed, isNull);
+      expect(
+        find.byKey(const Key('negative_balance_warning_banner')),
+        findsOneWidget,
+      );
+      final desktopBtnDisabled = tester.widget<ElevatedButton>(
+        find.byKey(const Key('submit_adjustment_desktop_button')),
+      );
+      expect(desktopBtnDisabled.onPressed, isNull);
 
-    // 3. Switch to valid increase amount (+14.800.000) and check Vietnamese words
-    await tester.tap(find.byKey(const Key('dir_plus_button')));
-    await tester.enterText(
-      find.byKey(const Key('adjustment_amount_input')),
-      '14800000',
-    );
-    await tester.pumpAndSettle();
+      // 3. Switch to valid increase amount (+14.800.000) and check Vietnamese words
+      await tester.tap(find.byKey(const Key('dir_plus_button')));
+      await tester.enterText(
+        find.byKey(const Key('adjustment_amount_input')),
+        '14800000',
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Cộng (tăng quỹ) mười bốn triệu tám trăm nghìn đồng chẵn'),
-      findsOneWidget,
-    );
+      expect(
+        find.textContaining(
+          'Cộng (tăng quỹ) mười bốn triệu tám trăm nghìn đồng chẵn',
+        ),
+        findsOneWidget,
+      );
 
-    // 4. Reason text + quick chip appends without overwriting
-    await tester.ensureVisible(
-      find.byKey(const Key('adjustment_reason_input')),
-    );
-    await tester.enterText(
-      find.byKey(const Key('adjustment_reason_input')),
-      'Kiểm tra sổ thu tiền mặt.',
-    );
-    await tester.ensureVisible(find.text('+ Sai sót số liệu đối soát'));
-    await tester.tap(find.text('+ Sai sót số liệu đối soát'));
-    await tester.pumpAndSettle();
+      // 4. Reason text + quick chip appends without overwriting
+      await tester.ensureVisible(
+        find.byKey(const Key('adjustment_reason_input')),
+      );
+      await tester.enterText(
+        find.byKey(const Key('adjustment_reason_input')),
+        'Kiểm tra sổ thu tiền mặt.',
+      );
+      await tester.ensureVisible(find.text('+ Sai sót số liệu đối soát'));
+      await tester.tap(find.text('+ Sai sót số liệu đối soát'));
+      await tester.pumpAndSettle();
 
-    final reasonField = tester.widget<TextField>(
-      find.byKey(const Key('adjustment_reason_input')),
-    );
-    expect(reasonField.controller!.text, contains('Kiểm tra sổ thu tiền mặt.'));
-    expect(reasonField.controller!.text, contains('Điều chỉnh sai lệch số liệu'));
+      final reasonField = tester.widget<TextField>(
+        find.byKey(const Key('adjustment_reason_input')),
+      );
+      expect(
+        reasonField.controller!.text,
+        contains('Kiểm tra sổ thu tiền mặt.'),
+      );
+      expect(
+        reasonField.controller!.text,
+        contains('Điều chỉnh sai lệch số liệu'),
+      );
 
-    // 5. Pick PDF file -> Deferred Upload (uploadCallCount must still be 0!)
-    await tester.ensureVisible(
-      find.byKey(const Key('evidence_dropzone_button')),
-    );
-    await tester.tap(find.byKey(const Key('evidence_dropzone_button')));
-    await tester.pumpAndSettle();
+      // 5. Pick PDF file -> Deferred Upload (uploadCallCount must still be 0!)
+      await tester.ensureVisible(
+        find.byKey(const Key('evidence_dropzone_button')),
+      );
+      await tester.tap(find.byKey(const Key('evidence_dropzone_button')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Bien_ban_doi_soat_2026.pdf'), findsOneWidget);
-    expect(repo.uploadCallCount, 0);
+      expect(find.text('Bien_ban_doi_soat_2026.pdf'), findsOneWidget);
+      expect(repo.uploadCallCount, 0);
 
-    // 6. Click submit -> Confirm Dialog -> Confirm triggers upload + propose
-    await tester.ensureVisible(
-      find.byKey(const Key('submit_adjustment_desktop_button')),
-    );
-    await tester.tap(find.byKey(const Key('submit_adjustment_desktop_button')));
-    await tester.pumpAndSettle();
+      // 6. Click submit -> Confirm Dialog -> Confirm triggers upload + propose
+      await tester.ensureVisible(
+        find.byKey(const Key('submit_adjustment_desktop_button')),
+      );
+      await tester.tap(
+        find.byKey(const Key('submit_adjustment_desktop_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Xác Nhận Gửi Đề Xuất Bù Trừ'), findsOneWidget);
-    await tester.tap(
-      find.byKey(const Key('confirm_submit_adjustment_button')),
-    );
-    await tester.pumpAndSettle();
+      expect(find.text('Xác Nhận Gửi Đề Xuất Bù Trừ'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const Key('confirm_submit_adjustment_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(repo.uploadCallCount, 1);
-    expect(repo.lastUploadedFilename, 'Bien_ban_doi_soat_2026.pdf');
-    expect(repo.proposeCallCount, 1);
-    expect(repo.lastProposedDto?.originalTransactionId, 'LDG00K9A2F8X7P4Q2');
-    expect(repo.lastProposedDto?.proposedAdjustmentAmount, 14800000.0);
-    expect(
-      repo.lastProposedDto?.evidenceAttachmentUrl,
-      '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
-    );
+      expect(repo.uploadCallCount, 1);
+      expect(repo.lastUploadedFilename, 'Bien_ban_doi_soat_2026.pdf');
+      expect(repo.proposeCallCount, 1);
+      expect(repo.lastProposedDto?.originalTransactionId, 'LDG00K9A2F8X7P4Q2');
+      expect(repo.lastProposedDto?.proposedAdjustmentAmount, 14800000.0);
+      expect(
+        repo.lastProposedDto?.evidenceAttachmentUrl,
+        '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
+      );
 
-    // Success Dialog shows generated LAR id & navigates to History
-    expect(find.text('LAR00NEW123456789'), findsOneWidget);
-    await tester.tap(find.text('Xem Lịch Sử'));
-    await tester.pumpAndSettle();
+      // Success Dialog shows generated LAR id & navigates to History
+      expect(find.text('LAR00NEW123456789'), findsOneWidget);
+      await tester.tap(find.text('Xem Lịch Sử'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Lịch Sử Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
-    expect(find.text('LAR00NEW123456789'), findsOneWidget);
-    expect(find.textContaining('Chưa đính kèm biên bản xác nhận'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Lịch Sử Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(find.text('LAR00NEW123456789'), findsOneWidget);
+      expect(
+        find.textContaining('Chưa đính kèm biên bản xác nhận'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Mobile 390x844 layout renders cleanly without overflow and shows sticky footer', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Mobile 390x844 layout renders cleanly without overflow and shows sticky footer',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeLedgerRepository(
-      ledgerItems: [eligibleTx],
-      historyItems: sampleHistory,
-      currentFundBalance: 100000000,
-    );
+      final repo = FakeLedgerRepository(
+        ledgerItems: [eligibleTx],
+        historyItems: sampleHistory,
+        currentFundBalance: 100000000,
+      );
 
-    await tester.pumpWidget(
-      buildTestApp(
-        repo: repo,
-        initialTransactionId: 'LDG00K9A2F8X7P4Q2',
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, initialTransactionId: 'LDG00K9A2F8X7P4Q2'),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('submit_adjustment_mobile_button')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('selected_original_transaction_card')),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        find.byKey(const Key('submit_adjustment_mobile_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('selected_original_transaction_card')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Regular MEMBER sees RBAC warning banner and cannot submit', (tester) async {
+  testWidgets('Regular MEMBER sees RBAC warning banner and cannot submit', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

@@ -106,36 +106,45 @@ void main() {
     });
   });
 
-  group('CreateAdvanceVoucherRequestDto & ConfirmDisbursementRequestDto tests', () {
-    test('CreateAdvanceVoucherRequestDto serializes to backend expected format', () {
-      final dto = CreateAdvanceVoucherRequestDto(
-        taskId: 'TASK_001',
-        recipientMemberId: 'MEM_001',
-        advanceAmount: 2000000,
-        receivedDate: DateTime.parse('2026-11-18T00:00:00.000Z'),
-        settlementDeadline: DateTime.parse('2026-11-22T00:00:00.000Z'),
-        commitmentNotes: 'Cam kết thanh toán đúng hạn',
+  group(
+    'CreateAdvanceVoucherRequestDto & ConfirmDisbursementRequestDto tests',
+    () {
+      test(
+        'CreateAdvanceVoucherRequestDto serializes to backend expected format',
+        () {
+          final dto = CreateAdvanceVoucherRequestDto(
+            taskId: 'TASK_001',
+            recipientMemberId: 'MEM_001',
+            advanceAmount: 2000000,
+            receivedDate: DateTime.parse('2026-11-18T00:00:00.000Z'),
+            settlementDeadline: DateTime.parse('2026-11-22T00:00:00.000Z'),
+            commitmentNotes: 'Cam kết thanh toán đúng hạn',
+          );
+
+          final json = dto.toJson();
+          expect(json['taskId'], 'TASK_001');
+          expect(json['recipientMemberId'], 'MEM_001');
+          expect(json['advanceAmount'], 2000000);
+          expect(json['receivedDate'], contains('2026-11-18'));
+          expect(json['settlementDeadline'], contains('2026-11-22'));
+          expect(json['commitmentNotes'], 'Cam kết thanh toán đúng hạn');
+        },
       );
 
-      final json = dto.toJson();
-      expect(json['taskId'], 'TASK_001');
-      expect(json['recipientMemberId'], 'MEM_001');
-      expect(json['advanceAmount'], 2000000);
-      expect(json['receivedDate'], contains('2026-11-18'));
-      expect(json['settlementDeadline'], contains('2026-11-22'));
-      expect(json['commitmentNotes'], 'Cam kết thanh toán đúng hạn');
-    });
+      test('ConfirmDisbursementRequestDto serializes optional notes', () {
+        final withNotes = ConfirmDisbursementRequestDto(
+          notes: 'Tiền mặt đã giao tận tay tại nhà từ đường',
+        );
+        expect(
+          withNotes.toJson()['notes'],
+          'Tiền mặt đã giao tận tay tại nhà từ đường',
+        );
 
-    test('ConfirmDisbursementRequestDto serializes optional notes', () {
-      final withNotes = ConfirmDisbursementRequestDto(
-        notes: 'Tiền mặt đã giao tận tay tại nhà từ đường',
-      );
-      expect(withNotes.toJson()['notes'], 'Tiền mặt đã giao tận tay tại nhà từ đường');
-
-      final withoutNotes = ConfirmDisbursementRequestDto();
-      expect(withoutNotes.toJson()['notes'], isNull);
-    });
-  });
+        final withoutNotes = ConfirmDisbursementRequestDto();
+        expect(withoutNotes.toJson()['notes'], isNull);
+      });
+    },
+  );
 
   group('DualRbacSession Advance Voucher Permissions', () {
     const eventId = 'EVT_001';
@@ -156,13 +165,36 @@ void main() {
     }
 
     test('Clan Head and Admin have full create and disburse permissions', () {
-      final clanHeadSession = createSession(globalRoles: {SystemRole.roleClanHead});
-      expect(clanHeadSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
-      expect(clanHeadSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
+      final clanHeadSession = createSession(
+        globalRoles: {SystemRole.roleClanHead},
+      );
+      expect(
+        clanHeadSession.canCreateAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isTrue,
+      );
+      expect(
+        clanHeadSession.canDisburseAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isTrue,
+      );
 
       final adminSession = createSession(globalRoles: {SystemRole.roleAdmin});
-      expect(adminSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
-      expect(adminSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
+      expect(
+        adminSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId),
+        isTrue,
+      );
+      expect(
+        adminSession.canDisburseAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isTrue,
+      );
     });
 
     test('Event Treasurer can both create and disburse advance vouchers', () {
@@ -177,42 +209,95 @@ void main() {
         },
       );
 
-      expect(treasurerSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
-      expect(treasurerSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
+      expect(
+        treasurerSession.canCreateAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isTrue,
+      );
+      expect(
+        treasurerSession.canDisburseAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isTrue,
+      );
     });
 
-    test('HeadOfOrganizer and OrganizerMember can create, but CANNOT disburse', () {
-      final headOfOrganizerSession = createSession(
-        globalRoles: {SystemRole.roleMember},
-        eventRoles: {
-          eventId: const EventPermissionContext(
+    test(
+      'HeadOfOrganizer and OrganizerMember can create, but CANNOT disburse',
+      () {
+        final headOfOrganizerSession = createSession(
+          globalRoles: {SystemRole.roleMember},
+          eventRoles: {
+            eventId: const EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.headOfOrganizer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          },
+        );
+        expect(
+          headOfOrganizerSession.canCreateAdvanceVoucher(
+            isClosed: false,
             eventId: eventId,
-            role: EventContextualRole.headOfOrganizer,
-            eventStatus: EventLifecycleStatus.ongoing,
           ),
-        },
-      );
-      expect(headOfOrganizerSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
-      expect(headOfOrganizerSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isFalse);
+          isTrue,
+        );
+        expect(
+          headOfOrganizerSession.canDisburseAdvanceVoucher(
+            isClosed: false,
+            eventId: eventId,
+          ),
+          isFalse,
+        );
 
-      final organizerMemberSession = createSession(
-        globalRoles: {SystemRole.roleMember},
-        eventRoles: {
-          eventId: const EventPermissionContext(
+        final organizerMemberSession = createSession(
+          globalRoles: {SystemRole.roleMember},
+          eventRoles: {
+            eventId: const EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.organizerMember,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          },
+        );
+        expect(
+          organizerMemberSession.canCreateAdvanceVoucher(
+            isClosed: false,
             eventId: eventId,
-            role: EventContextualRole.organizerMember,
-            eventStatus: EventLifecycleStatus.ongoing,
           ),
-        },
-      );
-      expect(organizerMemberSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isTrue);
-      expect(organizerMemberSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isFalse);
-    });
+          isTrue,
+        );
+        expect(
+          organizerMemberSession.canDisburseAdvanceVoucher(
+            isClosed: false,
+            eventId: eventId,
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('Regular member has NO create and NO disburse permissions', () {
-      final regularMemberSession = createSession(globalRoles: {SystemRole.roleMember});
-      expect(regularMemberSession.canCreateAdvanceVoucher(isClosed: false, eventId: eventId), isFalse);
-      expect(regularMemberSession.canDisburseAdvanceVoucher(isClosed: false, eventId: eventId), isFalse);
+      final regularMemberSession = createSession(
+        globalRoles: {SystemRole.roleMember},
+      );
+      expect(
+        regularMemberSession.canCreateAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isFalse,
+      );
+      expect(
+        regularMemberSession.canDisburseAdvanceVoucher(
+          isClosed: false,
+          eventId: eventId,
+        ),
+        isFalse,
+      );
     });
 
     test('Closed event revokes all create and disburse permissions', () {
@@ -228,54 +313,63 @@ void main() {
       );
 
       expect(
-        treasurerSession.canCreateAdvanceVoucher(isClosed: true, eventId: eventId),
-        isFalse,
-      );
-      expect(
-        treasurerSession.canDisburseAdvanceVoucher(isClosed: true, eventId: eventId),
-        isFalse,
-      );
-    });
-
-    test('Fallback to personnel dynamic list if eventRolesByEventId is empty', () {
-      final regularSession = createSession(
-        memberId: 'MEM_USER_001',
-        globalRoles: {SystemRole.roleMember},
-      );
-
-      final personnel = [
-        {
-          'memberId': 'MEM_USER_001',
-          'eventRole': 'EventTreasurer',
-          'isReadOnly': false,
-        },
-      ];
-
-      expect(
-        regularSession.canDisburseAdvanceVoucher(
-          isClosed: false,
+        treasurerSession.canCreateAdvanceVoucher(
+          isClosed: true,
           eventId: eventId,
-          personnel: personnel,
         ),
-        isTrue,
+        isFalse,
       );
-
-      final personnelOther = [
-        {
-          'memberId': 'MEM_OTHER',
-          'eventRole': 'EventTreasurer',
-          'isReadOnly': false,
-        },
-      ];
-
       expect(
-        regularSession.canDisburseAdvanceVoucher(
-          isClosed: false,
+        treasurerSession.canDisburseAdvanceVoucher(
+          isClosed: true,
           eventId: eventId,
-          personnel: personnelOther,
         ),
         isFalse,
       );
     });
+
+    test(
+      'Fallback to personnel dynamic list if eventRolesByEventId is empty',
+      () {
+        final regularSession = createSession(
+          memberId: 'MEM_USER_001',
+          globalRoles: {SystemRole.roleMember},
+        );
+
+        final personnel = [
+          {
+            'memberId': 'MEM_USER_001',
+            'eventRole': 'EventTreasurer',
+            'isReadOnly': false,
+          },
+        ];
+
+        expect(
+          regularSession.canDisburseAdvanceVoucher(
+            isClosed: false,
+            eventId: eventId,
+            personnel: personnel,
+          ),
+          isTrue,
+        );
+
+        final personnelOther = [
+          {
+            'memberId': 'MEM_OTHER',
+            'eventRole': 'EventTreasurer',
+            'isReadOnly': false,
+          },
+        ];
+
+        expect(
+          regularSession.canDisburseAdvanceVoucher(
+            isClosed: false,
+            eventId: eventId,
+            personnel: personnelOther,
+          ),
+          isFalse,
+        );
+      },
+    );
   });
 }

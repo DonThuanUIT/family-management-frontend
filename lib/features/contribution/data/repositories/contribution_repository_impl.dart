@@ -1,4 +1,5 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/contribution_repository.dart';
@@ -119,13 +120,18 @@ class ContributionRepositoryImpl implements ContributionRepository {
 
   @override
   Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(
-      String receiptNumber) {
+    String receiptNumber,
+  ) {
     return _remoteDataSource.getInKindReceiptByNumber(receiptNumber);
   }
 
   @override
-  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({bool includeFamily = false}) {
-    return _remoteDataSource.getMyContributionHistory(includeFamily: includeFamily);
+  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({
+    bool includeFamily = false,
+  }) {
+    return _remoteDataSource.getMyContributionHistory(
+      includeFamily: includeFamily,
+    );
   }
 
   @override
@@ -134,17 +140,25 @@ class ContributionRepositoryImpl implements ContributionRepository {
   }
 
   @override
-  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({String? eventId}) {
+  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({
+    String? eventId,
+  }) {
     return _remoteDataSource.getUnreconciledContributions(eventId: eventId);
   }
 
   @override
-  Future<void> reconcileContribution(String contributionId, ReconcileContributionRequestDto request) {
+  Future<void> reconcileContribution(
+    String contributionId,
+    ReconcileContributionRequestDto request,
+  ) {
     return _remoteDataSource.reconcileContribution(contributionId, request);
   }
 
   @override
-  Future<void> auditClanAsset(String assetId, AuditClanAssetRequestDto request) {
+  Future<void> auditClanAsset(
+    String assetId,
+    AuditClanAssetRequestDto request,
+  ) {
     return _remoteDataSource.auditClanAsset(assetId, request);
   }
 
@@ -159,7 +173,9 @@ class ContributionRepositoryImpl implements ContributionRepository {
   }
 
   @override
-  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId) {
+  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(
+    String eventId,
+  ) {
     return _remoteDataSource.checkPendingInKindContributions(eventId);
   }
 
@@ -169,7 +185,9 @@ class ContributionRepositoryImpl implements ContributionRepository {
   }
 
   @override
-  Future<ClanBankingInfoDto> updateClanBankingInfo(UpdateClanBankingRequestDto request) {
+  Future<ClanBankingInfoDto> updateClanBankingInfo(
+    UpdateClanBankingRequestDto request,
+  ) {
     return _remoteDataSource.updateClanBankingInfo(request);
   }
 

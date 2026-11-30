@@ -21,10 +21,7 @@ import '../../../finance/presentation/widgets/overdue_advance_alert_banner.dart'
 class EventTaskListScreen extends ConsumerStatefulWidget {
   final String eventId;
 
-  const EventTaskListScreen({
-    super.key,
-    required this.eventId,
-  });
+  const EventTaskListScreen({super.key, required this.eventId});
 
   @override
   ConsumerState<EventTaskListScreen> createState() =>
@@ -118,9 +115,11 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error is Failure
-              ? error.message
-              : 'Không thể đánh dấu hoàn thành. Vui lòng thử lại.'),
+          content: Text(
+            error is Failure
+                ? error.message
+                : 'Không thể đánh dấu hoàn thành. Vui lòng thử lại.',
+          ),
         ),
       );
     } finally {
@@ -135,7 +134,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
 
     final event = _cachedEvent;
     final isClosed = event?.isClosed ?? false;
-    final canManage = event != null &&
+    final canManage =
+        event != null &&
         session.canManageTasks(
           isClosed: isClosed,
           personnel: event.personnel,
@@ -145,7 +145,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     final isDesktop = MediaQuery.of(context).size.width >= 840;
 
     // [US-47] Tính toán danh sách công việc trễ hạn >= 12h gửi riêng cho Trưởng chi / Trưởng nhánh
-    final bool canViewEscalationCard = session.isBranchHead &&
+    final bool canViewEscalationCard =
+        session.isBranchHead &&
         session.managedBranchId != null &&
         session.managedBranchId!.isNotEmpty;
 
@@ -158,15 +159,17 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     } else {
       escalationTasksToShow = taskState.tasks.where((t) {
         if (!t.isOverdue12Hours) return false;
-        final matchesBranchId = t.assignedBranchId != null &&
+        final matchesBranchId =
+            t.assignedBranchId != null &&
             t.assignedBranchId!.trim() == session.managedBranchId!.trim();
-        final matchesBranchName = t.assignedBranchName != null &&
+        final matchesBranchName =
+            t.assignedBranchName != null &&
             session.branchName.isNotEmpty &&
             (t.assignedBranchName!.trim().toLowerCase() ==
                     session.branchName.trim().toLowerCase() ||
-                t.assignedBranchName!
-                    .toLowerCase()
-                    .contains(session.branchName.toLowerCase()));
+                t.assignedBranchName!.toLowerCase().contains(
+                  session.branchName.toLowerCase(),
+                ));
         return matchesBranchId || matchesBranchName;
       }).toList();
       displayBranchName = session.branchName.isNotEmpty
@@ -184,18 +187,12 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           children: [
             const Text(
               'Hạng Mục Công Việc Chuẩn Bị',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             if (event != null)
               Text(
                 '${event.eventName} • ${event.formattedSolarDayMonth}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.white70,
-                ),
+                style: const TextStyle(fontSize: 11, color: Colors.white70),
               ),
           ],
         ),
@@ -223,14 +220,18 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               child: ElevatedButton.icon(
                 onPressed: () => _openCreateTask(event),
                 icon: const Icon(Icons.add_task, size: 16),
-                label: const Text('Tạo Công Việc',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Tạo Công Việc',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.secondaryGold,
                   foregroundColor: const Color(0xFF1F1610),
                   elevation: 0,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                 ),
               ),
             ),
@@ -276,8 +277,11 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.lock_outline,
-                            size: 18, color: AppTheme.warningExplanationAmber),
+                        Icon(
+                          Icons.lock_outline,
+                          size: 18,
+                          color: AppTheme.warningExplanationAmber,
+                        ),
                         SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -318,8 +322,11 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.visibility_outlined,
-                            size: 18, color: Color(0xFF475569)),
+                        Icon(
+                          Icons.visibility_outlined,
+                          size: 18,
+                          color: Color(0xFF475569),
+                        ),
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -421,8 +428,10 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isClosed
                       ? const Color(0xFFF3F4F6)
@@ -455,34 +464,47 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.calendar_month,
-                      size: 15, color: AppTheme.primaryCrimson),
+                  const Icon(
+                    Icons.calendar_month,
+                    size: 15,
+                    color: AppTheme.primaryCrimson,
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     '${event.formattedSolarTime} - ${event.formattedSolarDate} (${event.eventDateLunar ?? ""})',
                     style: const TextStyle(
-                        fontSize: 12, color: Color(0xFF6B5E55)),
+                      fontSize: 12,
+                      color: Color(0xFF6B5E55),
+                    ),
                   ),
                 ],
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.location_on_outlined,
-                      size: 15, color: AppTheme.primaryCrimson),
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 15,
+                    color: AppTheme.primaryCrimson,
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     event.location,
                     style: const TextStyle(
-                        fontSize: 12, color: Color(0xFF6B5E55)),
+                      fontSize: 12,
+                      color: Color(0xFF6B5E55),
+                    ),
                   ),
                 ],
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.account_balance_wallet_outlined,
-                      size: 15, color: AppTheme.immutableLedgerTeal),
+                  const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 15,
+                    color: AppTheme.immutableLedgerTeal,
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     'Dự toán: ${event.formattedBudgetMillion}',
@@ -528,8 +550,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 const SizedBox(width: 6),
                 _filterChip(
                   label: 'Chưa giao (${state.unassignedCount})',
-                  isSelected:
-                      state.selectedStatus == TaskStatusEnum.unassigned,
+                  isSelected: state.selectedStatus == TaskStatusEnum.unassigned,
                   onSelected: () => ref
                       .read(taskListProvider(widget.eventId).notifier)
                       .setStatusFilter(TaskStatusEnum.unassigned),
@@ -537,8 +558,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 const SizedBox(width: 6),
                 _filterChip(
                   label: 'Đang làm (${state.inProgressCount})',
-                  isSelected:
-                      state.selectedStatus == TaskStatusEnum.inProgress,
+                  isSelected: state.selectedStatus == TaskStatusEnum.inProgress,
                   onSelected: () => ref
                       .read(taskListProvider(widget.eventId).notifier)
                       .setStatusFilter(TaskStatusEnum.inProgress),
@@ -684,11 +704,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     );
   }
 
-  Widget _buildEmptyState(
-    bool canManage,
-    bool isClosed,
-    EventModel? event,
-  ) {
+  Widget _buildEmptyState(bool canManage, bool isClosed, EventModel? event) {
     return Container(
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
@@ -735,8 +751,10 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryCrimson,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
               ),
             ),
           ],
@@ -764,15 +782,15 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     }
 
     Widget buildCard(TaskModel task) => TaskCard(
-          task: task,
-          canManage: canManage,
-          isClosed: isClosed,
-          onReassign: () {
-            if (event != null) _openAssignTask(event, task);
-          },
-          onComplete: () => _completeTask(task),
-          isCompleting: _completingTaskIds.contains(task.taskId),
-        );
+      task: task,
+      canManage: canManage,
+      isClosed: isClosed,
+      onReassign: () {
+        if (event != null) _openAssignTask(event, task);
+      },
+      onComplete: () => _completeTask(task),
+      isCompleting: _completingTaskIds.contains(task.taskId),
+    );
 
     if (!isDesktop) {
       return Column(

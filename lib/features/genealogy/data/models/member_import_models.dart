@@ -98,7 +98,10 @@ class ImportMembersPreviewResponseDto {
       validCount: (json['validCount'] as num?)?.toInt() ?? 0,
       errorCount: (json['errorCount'] as num?)?.toInt() ?? 0,
       rows: (json['rows'] as List<dynamic>? ?? const [])
-          .map((e) => ImportMemberPreviewRowDto.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) =>
+                ImportMemberPreviewRowDto.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
     );
   }
@@ -134,13 +137,15 @@ class ImportMemberRowRequestDto {
       'rowNumber': rowNumber,
       if (memberId != null && memberId!.isNotEmpty) 'memberId': memberId,
       'fullName': fullName,
-      if (dateOfBirth != null && dateOfBirth!.isNotEmpty) 'dateOfBirth': dateOfBirth,
+      if (dateOfBirth != null && dateOfBirth!.isNotEmpty)
+        'dateOfBirth': dateOfBirth,
       'gender': gender,
       'generation': generation,
       'branchId': branchId,
       'status': status,
       if (deathDate != null && deathDate!.isNotEmpty) 'deathDate': deathDate,
-      if (burialPlace != null && burialPlace!.isNotEmpty) 'burialPlace': burialPlace,
+      if (burialPlace != null && burialPlace!.isNotEmpty)
+        'burialPlace': burialPlace,
     };
   }
 }
@@ -151,9 +156,7 @@ class ConfirmMemberImportRequestDto {
   const ConfirmMemberImportRequestDto({required this.rows});
 
   Map<String, dynamic> toJson() {
-    return {
-      'rows': rows.map((r) => r.toJson()).toList(),
-    };
+    return {'rows': rows.map((r) => r.toJson()).toList()};
   }
 }
 

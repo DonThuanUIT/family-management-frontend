@@ -9,9 +9,9 @@ class LoginRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'loginIdentifier': loginIdentifier.trim(),
-        'password': password.trim(),
-      };
+    'loginIdentifier': loginIdentifier.trim(),
+    'password': password.trim(),
+  };
 }
 
 class RegisterCreatorRequestDto {
@@ -189,7 +189,8 @@ class RegisterMemberRequestDto {
       'targetBranchId': targetBranchId.trim(),
       'proposedGeneration': proposedGeneration,
     };
-    if (proposedNewBranchName != null && proposedNewBranchName!.trim().isNotEmpty) {
+    if (proposedNewBranchName != null &&
+        proposedNewBranchName!.trim().isNotEmpty) {
       map['proposedNewBranchName'] = proposedNewBranchName!.trim();
     }
     if (relationshipNote != null && relationshipNote!.trim().isNotEmpty) {
@@ -267,7 +268,9 @@ class JoinRequestResponseDto {
       proposedNewBranchName: json['proposedNewBranchName'] as String?,
       proposedGeneration: (json['proposedGeneration'] as num?)?.toInt() ?? 1,
       relationshipNote: json['relationshipNote'] as String?,
-      approvalStatus: JoinRequestApprovalStatus.fromString(json['approvalStatus'] as String?),
+      approvalStatus: JoinRequestApprovalStatus.fromString(
+        json['approvalStatus'] as String?,
+      ),
       reviewedByAccountId: json['reviewedByAccountId'] as String?,
       rejectionReason: json['rejectionReason'] as String?,
       createdAt: json['createdAt'] as String?,

@@ -15,8 +15,9 @@ class NotificationCenterScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFCF9F6),
       appBar: const HeritageNavBar(currentRoute: '/notifications'),
-      bottomNavigationBar:
-          const HeritageBottomNavBar(currentRoute: '/notifications'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/notifications',
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(

@@ -114,7 +114,8 @@ class AnnualLedgerAuditRequestDto {
       if (auditYear != null) 'auditYear': auditYear,
       if (trimmedRef != null && trimmedRef.isNotEmpty)
         'referenceTransactionId': trimmedRef,
-      if (trimmedNotes != null && trimmedNotes.isNotEmpty) 'notes': trimmedNotes,
+      if (trimmedNotes != null && trimmedNotes.isNotEmpty)
+        'notes': trimmedNotes,
       if (trimmedUrl != null && trimmedUrl.isNotEmpty)
         'evidenceAttachmentUrl': trimmedUrl,
     };
@@ -181,11 +182,13 @@ class LedgerAnnualAuditModel {
   String get formattedAuditDate =>
       AppFormatters.formatDateTime(auditDate.toLocal());
 
-  String get formattedSolarDate => AppFormatters.formatDate(auditDate.toLocal());
+  String get formattedSolarDate =>
+      AppFormatters.formatDate(auditDate.toLocal());
 
   String get formattedLunarDate {
-    final lunar =
-        VietnameseLunarCalendar.convertSolarToLunar(auditDate.toLocal());
+    final lunar = VietnameseLunarCalendar.convertSolarToLunar(
+      auditDate.toLocal(),
+    );
     return '${lunar.toShortAnniversaryString()} ÂL';
   }
 
@@ -202,13 +205,15 @@ class LedgerAnnualAuditModel {
       systemBalance: _parseAuditAmount(json['systemBalance']),
       actualBalance: _parseAuditAmount(json['actualBalance']),
       discrepancyAmount: _parseAuditAmount(json['discrepancyAmount']),
-      auditStatus:
-          LedgerAnnualAuditStatusEnum.fromCode(json['auditStatus'] as String?),
+      auditStatus: LedgerAnnualAuditStatusEnum.fromCode(
+        json['auditStatus'] as String?,
+      ),
       referenceTransactionId: json['referenceTransactionId'] as String?,
       adjustmentRequestId: json['adjustmentRequestId'] as String?,
       closingTransactionId: json['closingTransactionId'] as String?,
-      openingBalanceNextPeriod:
-          _parseNullableAuditAmount(json['openingBalanceNextPeriod']),
+      openingBalanceNextPeriod: _parseNullableAuditAmount(
+        json['openingBalanceNextPeriod'],
+      ),
       auditorAccountId: json['auditorAccountId'] as String? ?? '',
       auditorDisplayName: json['auditorDisplayName'] as String?,
       notes: json['notes'] as String?,

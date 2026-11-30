@@ -50,8 +50,8 @@ class NotificationListState {
 
 final notificationListProvider =
     NotifierProvider<NotificationListNotifier, NotificationListState>(() {
-  return NotificationListNotifier();
-});
+      return NotificationListNotifier();
+    });
 
 class NotificationListNotifier extends Notifier<NotificationListState> {
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
@@ -63,10 +63,7 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
   }
 
   Future<void> loadInitial() async {
-    await Future.wait([
-      fetchNotifications(),
-      fetchUnreadCount(),
-    ]);
+    await Future.wait([fetchNotifications(), fetchUnreadCount()]);
   }
 
   Future<void> fetchNotifications() async {
@@ -76,10 +73,7 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
         category: state.selectedCategory,
         isRead: state.unreadOnly ? false : null,
       );
-      state = state.copyWith(
-        isLoading: false,
-        notifications: items,
-      );
+      state = state.copyWith(isLoading: false, notifications: items);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -117,9 +111,7 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
         return n;
       }).toList();
 
-      state = state.copyWith(
-        notifications: updatedList,
-      );
+      state = state.copyWith(notifications: updatedList);
       await fetchUnreadCount();
       return true;
     } catch (_) {
@@ -131,15 +123,14 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
     try {
       await _repo.markAllAsRead(category: state.selectedCategory);
       final updatedList = state.notifications.map((n) {
-        if (state.selectedCategory == null || n.category == state.selectedCategory) {
+        if (state.selectedCategory == null ||
+            n.category == state.selectedCategory) {
           return n.copyWith(isRead: true, readAt: DateTime.now());
         }
         return n;
       }).toList();
 
-      state = state.copyWith(
-        notifications: updatedList,
-      );
+      state = state.copyWith(notifications: updatedList);
       await fetchUnreadCount();
       return true;
     } catch (_) {

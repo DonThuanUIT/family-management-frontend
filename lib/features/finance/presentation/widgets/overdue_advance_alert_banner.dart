@@ -13,11 +13,7 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
   final String? eventId;
   final String? eventName;
 
-  const OverdueAdvanceAlertBanner({
-    super.key,
-    this.eventId,
-    this.eventName,
-  });
+  const OverdueAdvanceAlertBanner({super.key, this.eventId, this.eventName});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,13 +91,15 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                     } else {
                       Navigator.of(context).push(
                         MaterialApp(
-                          home: OverdueAdvanceVouchersScreen(
-                            eventId: eventId,
-                            eventName: eventName,
-                          ),
-                        ).onGenerateInitialRoutes!(
-                          Navigator.defaultRouteName,
-                        ).first,
+                              home: OverdueAdvanceVouchersScreen(
+                                eventId: eventId,
+                                eventName: eventName,
+                              ),
+                            )
+                            .onGenerateInitialRoutes!(
+                              Navigator.defaultRouteName,
+                            )
+                            .first,
                       );
                     }
                   },

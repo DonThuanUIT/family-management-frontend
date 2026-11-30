@@ -12,8 +12,10 @@ import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
 import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:familyfund_app/features/contribution/data/models/branch_recursive_contribution_models.dart';
 import 'package:familyfund_app/features/contribution/presentation/widgets/branch_contribution_breakdown_bottom_sheet.dart';
+
 import 'support/event_fixtures.dart';
 import 'support/auth_fixtures.dart';
+
 import 'package:familyfund_app/features/event/data/models/event_budget_models.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
@@ -52,7 +54,7 @@ class InMemorySecureTokenStorage extends SecureTokenStorage {
   final Map<String, String> _store = {};
 
   InMemorySecureTokenStorage({super.onSessionChanged})
-      : super(const FlutterSecureStorage());
+    : super(const FlutterSecureStorage());
 
   @override
   Future<void> saveAccessToken(String token) async {
@@ -173,50 +175,51 @@ const _kChi2BranchUi = BranchUiDetail(
 );
 
 class _E2eRoleRepository implements RoleRepository {
-  final RoleManagementOverviewModel _overview = const RoleManagementOverviewModel(
-    clanId: 'CLAN_DEFAULT',
-    branches: [
-      BranchRoleOverviewModel(
-        branchId: 'BR_ROOT',
-        branchName: 'Chi Gốc (Đại Tôn)',
-        generationLevel: 1,
-        representativeMemberId: 'MEM_TRUONG_TOC',
-        representativeFullName: 'Nguyễn Trọng Hoàng',
-        representativeAccountId: 'ACC_TRUONG_TOC',
-      ),
-      BranchRoleOverviewModel(
-        branchId: 'BR_CHI_2',
-        branchName: 'Chi 2 - Nhánh Giáp',
-        generationLevel: 2,
-        representativeMemberId: 'MEM_TRUONG_CHI',
-        representativeFullName: 'Nguyễn Văn An',
-        representativeAccountId: 'ACC_TRUONG_CHI',
-      ),
-      BranchRoleOverviewModel(
-        branchId: 'BR_CHI_3',
-        branchName: 'Chi 3 - Nhánh Ất',
-        generationLevel: 2,
-      ),
-    ],
-    members: [
-      MemberRoleOptionModel(
-        memberId: 'MEM_TRUONG_TOC',
-        fullName: 'Nguyễn Trọng Hoàng',
-        branchId: 'BR_ROOT',
-        branchName: 'Chi Gốc',
-        hasActiveAccount: true,
-        accountId: 'ACC_TRUONG_TOC',
-      ),
-      MemberRoleOptionModel(
-        memberId: 'MEM_TRUONG_CHI',
-        fullName: 'Nguyễn Văn An',
-        branchId: 'BR_CHI_2',
-        branchName: 'Chi 2',
-        hasActiveAccount: true,
-        accountId: 'ACC_TRUONG_CHI',
-      ),
-    ],
-  );
+  final RoleManagementOverviewModel _overview =
+      const RoleManagementOverviewModel(
+        clanId: 'CLAN_DEFAULT',
+        branches: [
+          BranchRoleOverviewModel(
+            branchId: 'BR_ROOT',
+            branchName: 'Chi Gốc (Đại Tôn)',
+            generationLevel: 1,
+            representativeMemberId: 'MEM_TRUONG_TOC',
+            representativeFullName: 'Nguyễn Trọng Hoàng',
+            representativeAccountId: 'ACC_TRUONG_TOC',
+          ),
+          BranchRoleOverviewModel(
+            branchId: 'BR_CHI_2',
+            branchName: 'Chi 2 - Nhánh Giáp',
+            generationLevel: 2,
+            representativeMemberId: 'MEM_TRUONG_CHI',
+            representativeFullName: 'Nguyễn Văn An',
+            representativeAccountId: 'ACC_TRUONG_CHI',
+          ),
+          BranchRoleOverviewModel(
+            branchId: 'BR_CHI_3',
+            branchName: 'Chi 3 - Nhánh Ất',
+            generationLevel: 2,
+          ),
+        ],
+        members: [
+          MemberRoleOptionModel(
+            memberId: 'MEM_TRUONG_TOC',
+            fullName: 'Nguyễn Trọng Hoàng',
+            branchId: 'BR_ROOT',
+            branchName: 'Chi Gốc',
+            hasActiveAccount: true,
+            accountId: 'ACC_TRUONG_TOC',
+          ),
+          MemberRoleOptionModel(
+            memberId: 'MEM_TRUONG_CHI',
+            fullName: 'Nguyễn Văn An',
+            branchId: 'BR_CHI_2',
+            branchName: 'Chi 2',
+            hasActiveAccount: true,
+            accountId: 'ACC_TRUONG_CHI',
+          ),
+        ],
+      );
 
   final List<AuditLogModel> _logs = [
     AuditLogModel(
@@ -243,8 +246,7 @@ class _E2eRoleRepository implements RoleRepository {
     String? memberId,
     String? scopeType,
     String? scopeId,
-  }) async =>
-      List.from(_logs);
+  }) async => List.from(_logs);
 
   @override
   Future<RoleAssignmentResponseDto> assignRole(
@@ -284,7 +286,9 @@ class _E2eEventRepository implements EventRepository {
       testEvents.firstWhere((event) => event.eventId == eventId);
 
   @override
-  Future<List<EventNotificationModel>> getEventNotifications(String eventId) async => [];
+  Future<List<EventNotificationModel>> getEventNotifications(
+    String eventId,
+  ) async => [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -394,54 +398,61 @@ Future<void> _pumpFrames(WidgetTester tester, [int ms = 300]) async {
 
 void main() {
   group('1. Auth & Onboarding Adaptive E2E (Mobile 390x844 & Desktop 1440x900)', () {
-    testWidgets('WelcomeScreen & RegisterCreatorScreen adapt cleanly on Mobile & Desktop',
-        (WidgetTester tester) async {
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'WelcomeScreen & RegisterCreatorScreen adapt cleanly on Mobile & Desktop',
+      (WidgetTester tester) async {
+        _setViewport(tester, const Size(390, 844));
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [initialLocationProvider.overrideWithValue('/welcome')],
-          child: const FamilyFundApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [initialLocationProvider.overrideWithValue('/welcome')],
+            child: const FamilyFundApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Mobile Welcome: 1-column (split showcase banner hidden)
-      expect(find.text('Gia Tộc Việt Nam'), findsOneWidget);
-      expect(find.text('KHỞI NGUỒN GIA TỘC'), findsNothing);
+        // Mobile Welcome: 1-column (split showcase banner hidden)
+        expect(find.text('Gia Tộc Việt Nam'), findsOneWidget);
+        expect(find.text('KHỞI NGUỒN GIA TỘC'), findsNothing);
 
-      // Resize to Desktop -> Editorial Heritage Split-Screen shows showcase panel
-      _setViewport(tester, const Size(1440, 900));
-      await tester.pumpAndSettle();
-      expect(find.text('KHỞI NGUỒN GIA TỘC'), findsOneWidget);
+        // Resize to Desktop -> Editorial Heritage Split-Screen shows showcase panel
+        _setViewport(tester, const Size(1440, 900));
+        await tester.pumpAndSettle();
+        expect(find.text('KHỞI NGUỒN GIA TỘC'), findsOneWidget);
 
-      // Tap Tạo cây gia phả mới -> RegisterCreatorScreen
-      await tester.tap(find.text('Tạo cây gia phả mới'));
-      await tester.pumpAndSettle();
-      expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
+        // Tap Tạo cây gia phả mới -> RegisterCreatorScreen
+        await tester.tap(find.text('Tạo cây gia phả mới'));
+        await tester.pumpAndSettle();
+        expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
 
-      // Desktop (>= 960): Clan card & Creator card are side by side
-      final card1Desktop =
-          tester.getTopLeft(find.text('1. Thông Tin Dòng Họ'));
-      final card2Desktop =
-          tester.getTopLeft(find.text('2. Thông Tin Trưởng Tộc'));
-      expect(card2Desktop.dx, greaterThan(card1Desktop.dx + 100));
-      expect((card2Desktop.dy - card1Desktop.dy).abs(), lessThan(4.0));
+        // Desktop (>= 960): Clan card & Creator card are side by side
+        final card1Desktop = tester.getTopLeft(
+          find.text('1. Thông Tin Dòng Họ'),
+        );
+        final card2Desktop = tester.getTopLeft(
+          find.text('2. Thông Tin Trưởng Tộc'),
+        );
+        expect(card2Desktop.dx, greaterThan(card1Desktop.dx + 100));
+        expect((card2Desktop.dy - card1Desktop.dy).abs(), lessThan(4.0));
 
-      // Mobile (< 960): cards stack vertically
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpAndSettle();
-      final card1Mobile =
-          tester.getTopLeft(find.text('1. Thông Tin Dòng Họ'));
-      final card2Mobile =
-          tester.getTopLeft(find.text('2. Thông Tin Trưởng Tộc'));
-      expect(card2Mobile.dy, greaterThan(card1Mobile.dy + 100));
-    });
+        // Mobile (< 960): cards stack vertically
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpAndSettle();
+        final card1Mobile = tester.getTopLeft(
+          find.text('1. Thông Tin Dòng Họ'),
+        );
+        final card2Mobile = tester.getTopLeft(
+          find.text('2. Thông Tin Trưởng Tộc'),
+        );
+        expect(card2Mobile.dy, greaterThan(card1Mobile.dy + 100));
+      },
+    );
 
-    testWidgets('LoginScreen opens password recovery information',
-        (WidgetTester tester) async {
+    testWidgets('LoginScreen opens password recovery information', (
+      WidgetTester tester,
+    ) async {
       _setViewport(tester, const Size(390, 844));
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -506,17 +517,23 @@ void main() {
           key: ValueKey('${identifier}_${viewport.width.toInt()}'),
           overrides: [
             initialLocationProvider.overrideWithValue('/login'),
-            biometricSessionStorageProvider.overrideWithValue(_DisabledBiometricStorage()),
+            biometricSessionStorageProvider.overrideWithValue(
+              _DisabledBiometricStorage(),
+            ),
             authRemoteDataSourceProvider.overrideWithValue(
               FakeAuthRemoteDataSource(),
             ),
             profileRemoteDataSourceProvider.overrideWithValue(
-              _TestProfileSource(UserProfileDto(
-                accountId: 'ACC_TEST',
-                phoneNumber: identifier,
-                branchId: expectClanHead ? 'BR_ROOT' : 'BR_CHI_2',
-                branchName: expectClanHead ? 'Chi Gốc (Đại Tôn)' : 'Chi 2 - Nhánh Giáp',
-              )),
+              _TestProfileSource(
+                UserProfileDto(
+                  accountId: 'ACC_TEST',
+                  phoneNumber: identifier,
+                  branchId: expectClanHead ? 'BR_ROOT' : 'BR_CHI_2',
+                  branchName: expectClanHead
+                      ? 'Chi Gốc (Đại Tôn)'
+                      : 'Chi 2 - Nhánh Giáp',
+                ),
+              ),
             ),
             secureTokenStorageProvider.overrideWith(
               (ref) => InMemorySecureTokenStorage(
@@ -525,8 +542,11 @@ void main() {
                 },
               ),
             ),
-            branchTreeProvider.overrideWith((ref) => Future.value(_kE2eBranchTree)),
-            branchMembersProvider('BR_ROOT').overrideWith((ref) => Future.value([])),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(_kE2eBranchTree),
+            ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value([])),
             branchMembersProvider('BR_CHI_2').overrideWith(
               (ref) => Future.value(const [
                 BranchMemberItem(
@@ -589,448 +609,489 @@ void main() {
       );
     }
 
-    testWidgets('Login Trưởng Tộc (0901234567) on Desktop (1440x900) & Mobile (390x844)',
-        (WidgetTester tester) async {
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(1440, 900),
-        identifier: '0901234567',
-        password: '123456',
-        expectedFullName: 'Nguyễn Trọng Hoàng',
-        expectClanHead: true,
-        expectCanManageRoot: true,
-        expectCanManageChi2: true,
-      );
+    testWidgets(
+      'Login Trưởng Tộc (0901234567) on Desktop (1440x900) & Mobile (390x844)',
+      (WidgetTester tester) async {
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(1440, 900),
+          identifier: '0901234567',
+          password: '123456',
+          expectedFullName: 'Nguyễn Trọng Hoàng',
+          expectClanHead: true,
+          expectCanManageRoot: true,
+          expectCanManageChi2: true,
+        );
 
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(390, 844),
-        identifier: '0901234567',
-        password: '123456',
-        expectedFullName: 'Nguyễn Trọng Hoàng',
-        expectClanHead: true,
-        expectCanManageRoot: true,
-        expectCanManageChi2: true,
-      );
-    });
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(390, 844),
+          identifier: '0901234567',
+          password: '123456',
+          expectedFullName: 'Nguyễn Trọng Hoàng',
+          expectClanHead: true,
+          expectCanManageRoot: true,
+          expectCanManageChi2: true,
+        );
+      },
+    );
 
-    testWidgets('Login Trưởng Chi 2 (0902345678) scopes permissions to BR_CHI_2 on Desktop & Mobile',
-        (WidgetTester tester) async {
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(1440, 900),
-        identifier: '0902345678',
-        password: '123456',
-        expectedFullName: 'Nguyễn Văn An',
-        expectClanHead: false,
-        expectCanManageRoot: false,
-        expectCanManageChi2: true,
-      );
+    testWidgets(
+      'Login Trưởng Chi 2 (0902345678) scopes permissions to BR_CHI_2 on Desktop & Mobile',
+      (WidgetTester tester) async {
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(1440, 900),
+          identifier: '0902345678',
+          password: '123456',
+          expectedFullName: 'Nguyễn Văn An',
+          expectClanHead: false,
+          expectCanManageRoot: false,
+          expectCanManageChi2: true,
+        );
 
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(390, 844),
-        identifier: '0902345678',
-        password: '123456',
-        expectedFullName: 'Nguyễn Văn An',
-        expectClanHead: false,
-        expectCanManageRoot: false,
-        expectCanManageChi2: true,
-      );
-    });
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(390, 844),
+          identifier: '0902345678',
+          password: '123456',
+          expectedFullName: 'Nguyễn Văn An',
+          expectClanHead: false,
+          expectCanManageRoot: false,
+          expectCanManageChi2: true,
+        );
+      },
+    );
 
-    testWidgets('Login Thành Viên (0903888999) enforces read-only scope on Desktop & Mobile',
-        (WidgetTester tester) async {
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(1440, 900),
-        identifier: '0903888999',
-        password: '123456',
-        expectedFullName: 'Nguyễn Thị Mai Anh',
-        expectClanHead: false,
-        expectCanManageRoot: false,
-        expectCanManageChi2: false,
-      );
+    testWidgets(
+      'Login Thành Viên (0903888999) enforces read-only scope on Desktop & Mobile',
+      (WidgetTester tester) async {
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(1440, 900),
+          identifier: '0903888999',
+          password: '123456',
+          expectedFullName: 'Nguyễn Thị Mai Anh',
+          expectClanHead: false,
+          expectCanManageRoot: false,
+          expectCanManageChi2: false,
+        );
 
-      await verifyLoginAndRbacFlow(
-        tester,
-        viewport: const Size(390, 844),
-        identifier: '0903888999',
-        password: '123456',
-        expectedFullName: 'Nguyễn Thị Mai Anh',
-        expectClanHead: false,
-        expectCanManageRoot: false,
-        expectCanManageChi2: false,
-      );
-    });
+        await verifyLoginAndRbacFlow(
+          tester,
+          viewport: const Size(390, 844),
+          identifier: '0903888999',
+          password: '123456',
+          expectedFullName: 'Nguyễn Thị Mai Anh',
+          expectClanHead: false,
+          expectCanManageRoot: false,
+          expectCanManageChi2: false,
+        );
+      },
+    );
 
-    testWidgets('BranchDetailSidebar enforces lock icons strictly across 3 personas',
-        (WidgetTester tester) async {
-      _setViewport(tester, const Size(420, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'BranchDetailSidebar enforces lock icons strictly across 3 personas',
+      (WidgetTester tester) async {
+        _setViewport(tester, const Size(420, 844));
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      // Trưởng Chi 2 viewing Chi Gốc -> locked
-      const branchHeadSession = DualRbacSession(
-        accountId: 'ACC_TRUONG_CHI',
-        memberId: 'MEM_TRUONG_CHI',
-        fullName: 'Nguyễn Văn An',
-        branchName: 'Chi 2 - Nhánh Giáp',
-        managedBranchId: 'BR_CHI_2',
-        globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
-      );
+        // Trưởng Chi 2 viewing Chi Gốc -> locked
+        const branchHeadSession = DualRbacSession(
+          accountId: 'ACC_TRUONG_CHI',
+          memberId: 'MEM_TRUONG_CHI',
+          fullName: 'Nguyễn Văn An',
+          branchName: 'Chi 2 - Nhánh Giáp',
+          managedBranchId: 'BR_CHI_2',
+          globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          key: const ValueKey('branch_head_scope'),
-          overrides: [
-            dualRbacSessionProvider.overrideWith(
-              () => _FixedDualRbacNotifier(branchHeadSession),
-            ),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: BranchDetailSidebar(
-                branch: _kRootBranchUi,
-                onClose: () {},
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('branch_head_scope'),
+            overrides: [
+              dualRbacSessionProvider.overrideWith(
+                () => _FixedDualRbacNotifier(branchHeadSession),
               ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
-      expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
-
-      // Thành Viên viewing Chi 2 -> locked
-      const memberSession = DualRbacSession(
-        accountId: 'ACC_MAI_ANH',
-        memberId: 'MEM_MAI_ANH',
-        fullName: 'Nguyễn Thị Mai Anh',
-        branchName: 'Chi 2 - Nhánh Giáp',
-        managedBranchId: '',
-        globalRoles: {SystemRole.roleMember},
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          key: const ValueKey('member_scope'),
-          overrides: [
-            dualRbacSessionProvider.overrideWith(
-              () => _FixedDualRbacNotifier(memberSession),
-            ),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: BranchDetailSidebar(
-                branch: _kChi2BranchUi,
-                onClose: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
-      await tester.ensureVisible(find.text('Thêm Thành Viên Vào Chi'));
-      await tester.tap(find.text('Thêm Thành Viên Vào Chi'));
-      await _pumpFrames(tester, 200);
-      expect(
-        find.textContaining('Bạn cần quyền Trưởng tộc hoặc Trưởng chi'),
-        findsOneWidget,
-      );
-    });
-  });
-
-  group('3. Events & Budget Adaptive E2E (Mobile 390x844 & Desktop 1440x900)', () {
-    testWidgets('/events adapts layout, CreateEventSheet, and EditEventSheet on Mobile & Desktop',
-        (WidgetTester tester) async {
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            initialLocationProvider.overrideWithValue('/events'),
-            eventRepositoryProvider.overrideWithValue(_E2eEventRepository()),
-            branchTreeProvider.overrideWith((ref) async => _kE2eBranchTree),
-            clanMembersProvider.overrideWith((ref) async => []),
-            dualRbacSessionProvider.overrideWith(() => _FixedDualRbacNotifier(
-              const DualRbacSession(
-                accountId: 'ACC_TEST',
-                memberId: 'MEM_TEST',
-                fullName: 'Người kiểm thử',
-                branchName: 'Chi kiểm thử',
-                globalRoles: {SystemRole.roleClanHead},
-              ),
-            )),
-          ],
-          child: const FamilyFundApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // --- Mobile (390x844) ---
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
-
-      // Tap FAB -> CreateEventSheet opens as BottomSheet (NOT Dialog)
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(CreateEventSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-
-      // Close BottomSheet
-      Navigator.of(tester.element(find.byType(CreateEventSheet))).pop();
-      await tester.pumpAndSettle();
-
-      // Tap EventCard -> EventDetailDialog -> tap Đổi Lịch Trình -> EditEventSheet opens as BottomSheet
-      await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
-      await _pumpFrames(tester, 300);
-      expect(find.text('Đổi Lịch Trình'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Đổi Lịch Trình'));
-      await tester.tap(find.text('Đổi Lịch Trình'));
-      await _pumpFrames(tester, 300);
-      expect(find.byType(EditEventSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-
-      Navigator.of(tester.element(find.byType(EditEventSheet))).pop();
-      await _pumpFrames(tester, 300);
-
-      // --- Desktop (1440x900) ---
-      _setViewport(tester, const Size(1440, 900));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(FloatingActionButton), findsNothing);
-      expect(find.byType(BottomNavigationBar), findsNothing);
-      expect(find.text('Tạo Lễ Mới'), findsOneWidget);
-
-      // Tap Tạo Lễ Mới -> CreateEventSheet inside Dialog
-      await tester.tap(find.text('Tạo Lễ Mới'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CreateEventSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
-
-      Navigator.of(tester.element(find.byType(CreateEventSheet))).pop();
-      await tester.pumpAndSettle();
-
-      // Tap EventCard -> EventDetailDialog -> tap Đổi Lịch Trình -> EditEventSheet inside Dialog
-      await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
-      await _pumpFrames(tester, 300);
-      await tester.ensureVisible(find.text('Đổi Lịch Trình'));
-      await tester.tap(find.text('Đổi Lịch Trình'));
-      await _pumpFrames(tester, 300);
-      expect(find.byType(EditEventSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
-    });
-
-    testWidgets('/events/:id/budget switches between Mobile 1-col footer and Desktop 2-col 5:7',
-        (WidgetTester tester) async {
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            initialLocationProvider
-                .overrideWithValue('/events/EVT_2026_GIOTO/budget'),
-            eventBudgetSummaryProvider('EVT_2026_GIOTO')
-                .overrideWith((ref) async => _kE2eBudget),
-          ],
-          child: const FamilyFundApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Mobile: HeroCard stacked ABOVE BreakdownSection
-      final heroMobile = tester.getTopLeft(find.byType(EventBudgetHeroCard));
-      final breakdownMobile =
-          tester.getTopLeft(find.byType(TaskBudgetBreakdownSection));
-      expect(breakdownMobile.dy, greaterThan(heroMobile.dy + 100));
-      expect(find.text('Quản Lý Phiếu Chi'), findsOneWidget);
-
-      // Desktop (1440x900): 2-col side-by-side 5:7
-      _setViewport(tester, const Size(1440, 900));
-      await tester.pumpAndSettle();
-
-      final heroDesktop = tester.getTopLeft(find.byType(EventBudgetHeroCard));
-      final breakdownDesktop =
-          tester.getTopLeft(find.byType(TaskBudgetBreakdownSection));
-      expect(breakdownDesktop.dx, greaterThan(heroDesktop.dx + 200));
-      expect((breakdownDesktop.dy - heroDesktop.dy).abs(), lessThan(8.0));
-    });
-  });
-
-  group('4. Roles, Contribution Breakdown & Audit Log Adaptive E2E (Mobile & Desktop)', () {
-    testWidgets('/roles switches 3 tabs and opens AssignRoleBottomSheet as Sheet (Mobile) & Dialog (Desktop)',
-        (WidgetTester tester) async {
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            initialLocationProvider.overrideWithValue('/roles'),
-            roleRepositoryProvider.overrideWithValue(_E2eRoleRepository()),
-            eventRepositoryProvider.overrideWithValue(_E2eEventRepository()),
-          ],
-          child: const FamilyFundApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Mobile: iterate all 3 tabs
-      expect(find.text('Chi Gốc (Đại Tôn)'), findsOneWidget);
-      await tester.tap(find.text('BTC Sự Kiện'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Nhật Ký'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Trưởng Chi'));
-      await tester.pumpAndSettle();
-
-      // Open AssignRoleBottomSheet on Mobile -> BottomSheet (no Dialog)
-      await tester.tap(find.text('Chỉ Định Quyền Mới'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-
-      Navigator.of(tester.element(find.byType(AssignRoleBottomSheet))).pop();
-      await tester.pumpAndSettle();
-
-      // Switch to Desktop (1440x900)
-      _setViewport(tester, const Size(1440, 900));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('BTC Sự Kiện'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Nhật Ký'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Trưởng Chi'));
-      await tester.pumpAndSettle();
-
-      // Open AssignRoleBottomSheet on Desktop -> Centered Dialog
-      await tester.tap(find.text('Chỉ Định Quyền Mới'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
-    });
-
-    testWidgets('BranchContributionBreakdownBottomSheet.show adapts BottomSheet vs Dialog + drill-down',
-        (WidgetTester tester) async {
-      const childBranch = BranchRecursiveContributionDto(
-        branchId: 'BR_TUAN',
-        branchName: 'Chi Bác Tuấn',
-        generationLevel: 10,
-        directTotalAmount: 15000000.0,
-        descendantsTotalAmount: 70000000.0,
-        totalRecursiveAmount: 85000000.0,
-      );
-      const summary = BranchRecursiveContributionDto(
-        branchId: 'BR_PHUC',
-        branchName: 'Nhánh Cụ Phúc',
-        generationLevel: 9,
-        directTotalAmount: 20000000.0,
-        descendantsTotalAmount: 85000000.0,
-        totalRecursiveAmount: 105000000.0,
-        childBranches: [childBranch],
-      );
-
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () => BranchContributionBreakdownBottomSheet.show(
-                    context,
-                    summary: summary,
-                  ),
-                  child: const Text('Open Breakdown'),
+            ],
+            child: MaterialApp(
+              home: Scaffold(
+                body: BranchDetailSidebar(
+                  branch: _kRootBranchUi,
+                  onClose: () {},
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Mobile -> BottomSheet (no Dialog)
-      await tester.tap(find.text('Open Breakdown'));
-      await tester.pumpAndSettle();
-      expect(find.byType(BranchContributionBreakdownBottomSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
+        expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
+        expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
 
-      // Drill-down and back
-      await tester.tap(find.text('Chi Bác Tuấn'));
-      await tester.pumpAndSettle();
-      expect(find.text('Quay lại'), findsOneWidget);
-      await tester.tap(find.text('Quay lại'));
-      await tester.pumpAndSettle();
+        // Thành Viên viewing Chi 2 -> locked
+        const memberSession = DualRbacSession(
+          accountId: 'ACC_MAI_ANH',
+          memberId: 'MEM_MAI_ANH',
+          fullName: 'Nguyễn Thị Mai Anh',
+          branchName: 'Chi 2 - Nhánh Giáp',
+          managedBranchId: '',
+          globalRoles: {SystemRole.roleMember},
+        );
 
-      Navigator.of(tester.element(find.byType(BranchContributionBreakdownBottomSheet))).pop();
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('member_scope'),
+            overrides: [
+              dualRbacSessionProvider.overrideWith(
+                () => _FixedDualRbacNotifier(memberSession),
+              ),
+            ],
+            child: MaterialApp(
+              home: Scaffold(
+                body: BranchDetailSidebar(
+                  branch: _kChi2BranchUi,
+                  onClose: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Desktop (1440x900) -> Centered Dialog
-      _setViewport(tester, const Size(1440, 900));
-      await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
+        await tester.ensureVisible(find.text('Thêm Thành Viên Vào Chi'));
+        await tester.tap(find.text('Thêm Thành Viên Vào Chi'));
+        await _pumpFrames(tester, 200);
+        expect(
+          find.textContaining('Bạn cần quyền Trưởng tộc hoặc Trưởng chi'),
+          findsOneWidget,
+        );
+      },
+    );
+  });
 
-      await tester.tap(find.text('Open Breakdown'));
-      await tester.pumpAndSettle();
-      expect(find.byType(BranchContributionBreakdownBottomSheet), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
-    });
-
-    testWidgets('/audit-logs switches between Mobile Card Stack + BottomSheet and Desktop Table + Dialog',
+  group(
+    '3. Events & Budget Adaptive E2E (Mobile 390x844 & Desktop 1440x900)',
+    () {
+      testWidgets(
+        '/events adapts layout, CreateEventSheet, and EditEventSheet on Mobile & Desktop',
         (WidgetTester tester) async {
-      _setViewport(tester, const Size(390, 844));
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+          _setViewport(tester, const Size(390, 844));
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            initialLocationProvider.overrideWithValue('/audit-logs'),
-            auditRepositoryProvider.overrideWithValue(_E2eAuditRepository()),
-          ],
-          child: const FamilyFundApp(),
-        ),
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                initialLocationProvider.overrideWithValue('/events'),
+                eventRepositoryProvider.overrideWithValue(
+                  _E2eEventRepository(),
+                ),
+                branchTreeProvider.overrideWith((ref) async => _kE2eBranchTree),
+                clanMembersProvider.overrideWith((ref) async => []),
+                dualRbacSessionProvider.overrideWith(
+                  () => _FixedDualRbacNotifier(
+                    const DualRbacSession(
+                      accountId: 'ACC_TEST',
+                      memberId: 'MEM_TEST',
+                      fullName: 'Người kiểm thử',
+                      branchName: 'Chi kiểm thử',
+                      globalRoles: {SystemRole.roleClanHead},
+                    ),
+                  ),
+                ),
+              ],
+              child: const FamilyFundApp(),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          // --- Mobile (390x844) ---
+          expect(find.byType(FloatingActionButton), findsOneWidget);
+          expect(find.byType(BottomNavigationBar), findsOneWidget);
+
+          // Tap FAB -> CreateEventSheet opens as BottomSheet (NOT Dialog)
+          await tester.tap(find.byType(FloatingActionButton));
+          await tester.pumpAndSettle();
+          expect(find.byType(CreateEventSheet), findsOneWidget);
+          expect(find.byType(Dialog), findsNothing);
+
+          // Close BottomSheet
+          Navigator.of(tester.element(find.byType(CreateEventSheet))).pop();
+          await tester.pumpAndSettle();
+
+          // Tap EventCard -> EventDetailDialog -> tap Đổi Lịch Trình -> EditEventSheet opens as BottomSheet
+          await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
+          await _pumpFrames(tester, 300);
+          expect(find.text('Đổi Lịch Trình'), findsOneWidget);
+
+          await tester.ensureVisible(find.text('Đổi Lịch Trình'));
+          await tester.tap(find.text('Đổi Lịch Trình'));
+          await _pumpFrames(tester, 300);
+          expect(find.byType(EditEventSheet), findsOneWidget);
+          expect(find.byType(Dialog), findsNothing);
+
+          Navigator.of(tester.element(find.byType(EditEventSheet))).pop();
+          await _pumpFrames(tester, 300);
+
+          // --- Desktop (1440x900) ---
+          _setViewport(tester, const Size(1440, 900));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(FloatingActionButton), findsNothing);
+          expect(find.byType(BottomNavigationBar), findsNothing);
+          expect(find.text('Tạo Lễ Mới'), findsOneWidget);
+
+          // Tap Tạo Lễ Mới -> CreateEventSheet inside Dialog
+          await tester.tap(find.text('Tạo Lễ Mới'));
+          await tester.pumpAndSettle();
+          expect(find.byType(CreateEventSheet), findsOneWidget);
+          expect(find.byType(Dialog), findsOneWidget);
+
+          Navigator.of(tester.element(find.byType(CreateEventSheet))).pop();
+          await tester.pumpAndSettle();
+
+          // Tap EventCard -> EventDetailDialog -> tap Đổi Lịch Trình -> EditEventSheet inside Dialog
+          await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
+          await _pumpFrames(tester, 300);
+          await tester.ensureVisible(find.text('Đổi Lịch Trình'));
+          await tester.tap(find.text('Đổi Lịch Trình'));
+          await _pumpFrames(tester, 300);
+          expect(find.byType(EditEventSheet), findsOneWidget);
+          expect(find.byType(Dialog), findsOneWidget);
+        },
       );
-      await _pumpFrames(tester, 200);
 
-      // Mobile: Card Stack shown, table headers hidden
-      expect(find.text('Xem So Sánh Chi Tiết (Diff)'), findsOneWidget);
-      expect(find.text('THỜI ĐIỂM'), findsNothing);
+      testWidgets(
+        '/events/:id/budget switches between Mobile 1-col footer and Desktop 2-col 5:7',
+        (WidgetTester tester) async {
+          _setViewport(tester, const Size(390, 844));
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.ensureVisible(find.text('Xem So Sánh Chi Tiết (Diff)'));
-      await tester.tap(find.text('Xem So Sánh Chi Tiết (Diff)'));
-      await _pumpFrames(tester, 200);
-      expect(find.byType(DiffViewerDialog), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                initialLocationProvider.overrideWithValue(
+                  '/events/EVT_2026_GIOTO/budget',
+                ),
+                eventBudgetSummaryProvider('EVT_2026_GIOTO')
+                    .overrideWith((ref) async => _kE2eBudget),
+              ],
+              child: const FamilyFundApp(),
+            ),
+          );
+          await tester.pumpAndSettle();
 
-      Navigator.of(tester.element(find.byType(DiffViewerDialog))).pop();
-      await _pumpFrames(tester, 200);
+          // Mobile: HeroCard stacked ABOVE BreakdownSection
+          final heroMobile = tester.getTopLeft(
+            find.byType(EventBudgetHeroCard),
+          );
+          final breakdownMobile = tester.getTopLeft(
+            find.byType(TaskBudgetBreakdownSection),
+          );
+          expect(breakdownMobile.dy, greaterThan(heroMobile.dy + 100));
+          expect(find.text('Quản Lý Phiếu Chi'), findsOneWidget);
 
-      // Desktop (1440x900): Table headers shown, DiffViewer opens in Dialog
-      _setViewport(tester, const Size(1440, 900));
-      await _pumpFrames(tester, 200);
-      expect(find.text('THỜI ĐIỂM'), findsOneWidget);
-      expect(find.text('NỘI DUNG TÓM TẮT'), findsOneWidget);
+          // Desktop (1440x900): 2-col side-by-side 5:7
+          _setViewport(tester, const Size(1440, 900));
+          await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Xem Diff'));
-      await _pumpFrames(tester, 200);
-      expect(find.byType(DiffViewerDialog), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
-    });
+          final heroDesktop = tester.getTopLeft(
+            find.byType(EventBudgetHeroCard),
+          );
+          final breakdownDesktop = tester.getTopLeft(
+            find.byType(TaskBudgetBreakdownSection),
+          );
+          expect(breakdownDesktop.dx, greaterThan(heroDesktop.dx + 200));
+          expect((breakdownDesktop.dy - heroDesktop.dy).abs(), lessThan(8.0));
+        },
+      );
+    },
+  );
+
+  group('4. Roles, Contribution Breakdown & Audit Log Adaptive E2E (Mobile & Desktop)', () {
+    testWidgets(
+      '/roles switches 3 tabs and opens AssignRoleBottomSheet as Sheet (Mobile) & Dialog (Desktop)',
+      (WidgetTester tester) async {
+        _setViewport(tester, const Size(390, 844));
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialLocationProvider.overrideWithValue('/roles'),
+              roleRepositoryProvider.overrideWithValue(_E2eRoleRepository()),
+              eventRepositoryProvider.overrideWithValue(_E2eEventRepository()),
+            ],
+            child: const FamilyFundApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Mobile: iterate all 3 tabs
+        expect(find.text('Chi Gốc (Đại Tôn)'), findsOneWidget);
+        await tester.tap(find.text('BTC Sự Kiện'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nhật Ký'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Trưởng Chi'));
+        await tester.pumpAndSettle();
+
+        // Open AssignRoleBottomSheet on Mobile -> BottomSheet (no Dialog)
+        await tester.tap(find.text('Chỉ Định Quyền Mới'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
+        expect(find.byType(Dialog), findsNothing);
+
+        Navigator.of(tester.element(find.byType(AssignRoleBottomSheet))).pop();
+        await tester.pumpAndSettle();
+
+        // Switch to Desktop (1440x900)
+        _setViewport(tester, const Size(1440, 900));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('BTC Sự Kiện'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nhật Ký'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Trưởng Chi'));
+        await tester.pumpAndSettle();
+
+        // Open AssignRoleBottomSheet on Desktop -> Centered Dialog
+        await tester.tap(find.text('Chỉ Định Quyền Mới'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
+        expect(find.byType(Dialog), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'BranchContributionBreakdownBottomSheet.show adapts BottomSheet vs Dialog + drill-down',
+      (WidgetTester tester) async {
+        const childBranch = BranchRecursiveContributionDto(
+          branchId: 'BR_TUAN',
+          branchName: 'Chi Bác Tuấn',
+          generationLevel: 10,
+          directTotalAmount: 15000000.0,
+          descendantsTotalAmount: 70000000.0,
+          totalRecursiveAmount: 85000000.0,
+        );
+        const summary = BranchRecursiveContributionDto(
+          branchId: 'BR_PHUC',
+          branchName: 'Nhánh Cụ Phúc',
+          generationLevel: 9,
+          directTotalAmount: 20000000.0,
+          descendantsTotalAmount: 85000000.0,
+          totalRecursiveAmount: 105000000.0,
+          childBranches: [childBranch],
+        );
+
+        _setViewport(tester, const Size(390, 844));
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        BranchContributionBreakdownBottomSheet.show(
+                          context,
+                          summary: summary,
+                        ),
+                    child: const Text('Open Breakdown'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Mobile -> BottomSheet (no Dialog)
+        await tester.tap(find.text('Open Breakdown'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(BranchContributionBreakdownBottomSheet),
+          findsOneWidget,
+        );
+        expect(find.byType(Dialog), findsNothing);
+
+        // Drill-down and back
+        await tester.tap(find.text('Chi Bác Tuấn'));
+        await tester.pumpAndSettle();
+        expect(find.text('Quay lại'), findsOneWidget);
+        await tester.tap(find.text('Quay lại'));
+        await tester.pumpAndSettle();
+
+        Navigator.of(
+          tester.element(find.byType(BranchContributionBreakdownBottomSheet)),
+        ).pop();
+        await tester.pumpAndSettle();
+
+        // Desktop (1440x900) -> Centered Dialog
+        _setViewport(tester, const Size(1440, 900));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open Breakdown'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(BranchContributionBreakdownBottomSheet),
+          findsOneWidget,
+        );
+        expect(find.byType(Dialog), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '/audit-logs switches between Mobile Card Stack + BottomSheet and Desktop Table + Dialog',
+      (WidgetTester tester) async {
+        _setViewport(tester, const Size(390, 844));
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialLocationProvider.overrideWithValue('/audit-logs'),
+              auditRepositoryProvider.overrideWithValue(_E2eAuditRepository()),
+            ],
+            child: const FamilyFundApp(),
+          ),
+        );
+        await _pumpFrames(tester, 200);
+
+        // Mobile: Card Stack shown, table headers hidden
+        expect(find.text('Xem So Sánh Chi Tiết (Diff)'), findsOneWidget);
+        expect(find.text('THỜI ĐIỂM'), findsNothing);
+
+        await tester.ensureVisible(find.text('Xem So Sánh Chi Tiết (Diff)'));
+        await tester.tap(find.text('Xem So Sánh Chi Tiết (Diff)'));
+        await _pumpFrames(tester, 200);
+        expect(find.byType(DiffViewerDialog), findsOneWidget);
+        expect(find.byType(Dialog), findsNothing);
+
+        Navigator.of(tester.element(find.byType(DiffViewerDialog))).pop();
+        await _pumpFrames(tester, 200);
+
+        // Desktop (1440x900): Table headers shown, DiffViewer opens in Dialog
+        _setViewport(tester, const Size(1440, 900));
+        await _pumpFrames(tester, 200);
+        expect(find.text('THỜI ĐIỂM'), findsOneWidget);
+        expect(find.text('NỘI DUNG TÓM TẮT'), findsOneWidget);
+
+        await tester.tap(find.text('Xem Diff'));
+        await _pumpFrames(tester, 200);
+        expect(find.byType(DiffViewerDialog), findsOneWidget);
+        expect(find.byType(Dialog), findsOneWidget);
+      },
+    );
   });
 }
 

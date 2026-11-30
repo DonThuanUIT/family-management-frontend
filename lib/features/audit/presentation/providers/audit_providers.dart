@@ -21,7 +21,9 @@ class AuditFilterNotifier extends Notifier<AuditLogFilter> {
 }
 
 final auditFilterProvider =
-    NotifierProvider<AuditFilterNotifier, AuditLogFilter>(AuditFilterNotifier.new);
+    NotifierProvider<AuditFilterNotifier, AuditLogFilter>(
+      AuditFilterNotifier.new,
+    );
 
 /// AsyncNotifier nạp danh sách nhật ký tự động phản ứng theo bộ lọc
 class AuditLogsNotifier extends AsyncNotifier<AuditLogPageResponse> {
@@ -40,11 +42,15 @@ class AuditLogsNotifier extends AsyncNotifier<AuditLogPageResponse> {
 }
 
 final auditLogsProvider =
-    AsyncNotifierProvider<AuditLogsNotifier, AuditLogPageResponse>(AuditLogsNotifier.new);
+    AsyncNotifierProvider<AuditLogsNotifier, AuditLogPageResponse>(
+      AuditLogsNotifier.new,
+    );
 
 /// Provider nạp chi tiết bản ghi kiểm toán kèm Diff theo auditId
-final auditDetailProvider =
-    FutureProvider.family<AuditLogDetailModel, String>((ref, auditId) async {
+final auditDetailProvider = FutureProvider.family<AuditLogDetailModel, String>((
+  ref,
+  auditId,
+) async {
   final repository = ref.watch(auditRepositoryProvider);
   return repository.getAuditLogDetail(auditId);
 });

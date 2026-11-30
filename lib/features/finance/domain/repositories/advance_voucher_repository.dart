@@ -2,7 +2,8 @@ import '../../data/models/advance_voucher_models.dart';
 
 abstract class AdvanceVoucherRepository {
   Future<AdvanceVoucherModel> createAdvanceVoucher(
-      CreateAdvanceVoucherRequestDto request);
+    CreateAdvanceVoucherRequestDto request,
+  );
 
   Future<AdvanceVoucherModel> confirmDisbursement(
     String advanceVoucherId,

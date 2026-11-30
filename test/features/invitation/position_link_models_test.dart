@@ -46,36 +46,40 @@ void main() {
       expect(dto.isPlaceholder, true);
     });
 
-    test('CreateVirtualMemberResponseDto parses member and positionLinkCode', () {
-      final json = {
-        'member': {
-          'memberId': 'MEM-002',
-          'fullName': 'Lê Thu Trang',
-          'gender': 'Female',
-          'generation': 5,
-          'status': 'Living',
-          'branchId': 'chi-2',
-          'branchName': 'Chi 2',
-          'clanId': 'LE',
-          'isPlaceholder': true,
-        },
-        'positionLinkCode': {
-          'inviteCode': 'LE-CHI2-DOI5-7731',
-          'clanId': 'LE',
-          'shareableUrl': 'https://familyfund.app/join?clan=LE&code=CHI2-DOI5-7731',
-          'targetBranchId': 'chi-2',
-          'targetMemberId': 'MEM-002',
-          'maxUses': 1,
-          'usedCount': 0,
-          'isActive': true,
-        },
-      };
+    test(
+      'CreateVirtualMemberResponseDto parses member and positionLinkCode',
+      () {
+        final json = {
+          'member': {
+            'memberId': 'MEM-002',
+            'fullName': 'Lê Thu Trang',
+            'gender': 'Female',
+            'generation': 5,
+            'status': 'Living',
+            'branchId': 'chi-2',
+            'branchName': 'Chi 2',
+            'clanId': 'LE',
+            'isPlaceholder': true,
+          },
+          'positionLinkCode': {
+            'inviteCode': 'LE-CHI2-DOI5-7731',
+            'clanId': 'LE',
+            'shareableUrl':
+                'https://familyfund.app/join?clan=LE&code=CHI2-DOI5-7731',
+            'targetBranchId': 'chi-2',
+            'targetMemberId': 'MEM-002',
+            'maxUses': 1,
+            'usedCount': 0,
+            'isActive': true,
+          },
+        };
 
-      final response = CreateVirtualMemberResponseDto.fromJson(json);
-      expect(response.member.fullName, 'Lê Thu Trang');
-      expect(response.positionLinkCode.inviteCode, 'LE-CHI2-DOI5-7731');
-      expect(response.positionLinkCode.maxUses, 1);
-      expect(response.positionLinkCode.isActive, true);
-    });
+        final response = CreateVirtualMemberResponseDto.fromJson(json);
+        expect(response.member.fullName, 'Lê Thu Trang');
+        expect(response.positionLinkCode.inviteCode, 'LE-CHI2-DOI5-7731');
+        expect(response.positionLinkCode.maxUses, 1);
+        expect(response.positionLinkCode.isActive, true);
+      },
+    );
   });
 }

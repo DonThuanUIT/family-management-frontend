@@ -66,8 +66,7 @@ class EventRolesTab extends ConsumerWidget {
       );
     }
 
-    final selectedEventId =
-        roleState.selectedEventId ?? events.first.eventId;
+    final selectedEventId = roleState.selectedEventId ?? events.first.eventId;
     final currentEvent = events.firstWhere(
       (e) => e.eventId == selectedEventId,
       orElse: () => events.first,
@@ -76,8 +75,11 @@ class EventRolesTab extends ConsumerWidget {
     final headOfOrg = currentEvent.headOfOrganizer;
     final treasurer = currentEvent.eventTreasurer;
     final otherMembers = currentEvent.personnel
-        .where((p) =>
-            p.eventRole != 'HeadOfOrganizer' && p.eventRole != 'EventTreasurer')
+        .where(
+          (p) =>
+              p.eventRole != 'HeadOfOrganizer' &&
+              p.eventRole != 'EventTreasurer',
+        )
         .toList();
 
     final isDesktop = isDesktopViewport(context);
@@ -94,84 +96,133 @@ class EventRolesTab extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-        // Event Picker Selector Card
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEFEEEB)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                  color: Color(0xFF735C00),
+              // Event Picker Selector Card
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFEFEEEB)),
                 ),
-              ),
-              const SizedBox(height: 6),
-              DropdownButtonFormField<String>(
-                initialValue: selectedEventId,
-                isExpanded: true,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1C1A),
-                ),
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFF4F3F1),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE9E8E5)),
-                  ),
-                ),
-                items: events
-                    .map(
-                      (e) => DropdownMenuItem(
-                        value: e.eventId,
-                        child: Text(
-                          '${e.eventName} (${e.eventDateLunar ?? "Sắp tới"})',
-                          overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                        color: Color(0xFF735C00),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedEventId,
+                      isExpanded: true,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1C1A),
+                      ),
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFF4F3F1),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE9E8E5),
+                          ),
                         ),
                       ),
-                    )
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    ref.read(roleManagementProvider.notifier).selectEvent(val);
-                  }
-                },
+                      items: events
+                          .map(
+                            (e) => DropdownMenuItem(
+                              value: e.eventId,
+                              child: Text(
+                                '${e.eventName} (${e.eventDateLunar ?? "Sắp tới"})',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          ref
+                              .read(roleManagementProvider.notifier)
+                              .selectEvent(val);
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-        // 1. Trưởng Ban Tổ Chức (HeadOfOrganizer)
-        _buildSectionCard(
-          context: context,
-          title: 'Trưởng Ban Tổ Chức (Head)',
-          icon: Icons.gavel,
-          iconColor: const Color(0xFF6A020A),
-          actionWidget: headOfOrg == null
-              ? TextButton.icon(
+              // 1. Trưởng Ban Tổ Chức (HeadOfOrganizer)
+              _buildSectionCard(
+                context: context,
+                title: 'Trưởng Ban Tổ Chức (Head)',
+                icon: Icons.gavel,
+                iconColor: const Color(0xFF6A020A),
+                actionWidget: headOfOrg == null
+                    ? TextButton.icon(
+                        onPressed: () => _openAssign(
+                          context,
+                          currentEvent.eventId,
+                          AssignableRoleCode.headOfOrganizer,
+                        ),
+                        icon: const Icon(Icons.add, size: 14),
+                        label: const Text('Bổ Nhiệm'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF6A020A),
+                          textStyle: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : null,
+                child: headOfOrg != null
+                    ? _buildPersonnelItem(
+                        context,
+                        headOfOrg,
+                        'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
+                        const Color(0xFF6A020A),
+                        () => _openRevoke(context, headOfOrg, currentEvent),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Chưa chỉ định Trưởng Ban Tổ Chức cho sự kiện này.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontStyle: FontStyle.italic,
+                            color: Color(0xFF8B716E),
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 10),
+
+              // 2. Thủ Quỹ Sự Kiện (EventTreasurer)
+              _buildSectionCard(
+                context: context,
+                title: 'Thủ Quỹ Sự Kiện (Treasurer)',
+                icon: Icons.account_balance_wallet_outlined,
+                iconColor: const Color(0xFF735C00),
+                actionWidget: TextButton.icon(
                   onPressed: () => _openAssign(
                     context,
                     currentEvent.eventId,
-                    AssignableRoleCode.headOfOrganizer,
+                    AssignableRoleCode.eventTreasurer,
                   ),
                   icon: const Icon(Icons.add, size: 14),
-                  label: const Text('Bổ Nhiệm'),
+                  label: const Text('Thêm Thủ Quỹ'),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF6A020A),
                     textStyle: const TextStyle(
@@ -179,125 +230,80 @@ class EventRolesTab extends ConsumerWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                )
-              : null,
-          child: headOfOrg != null
-              ? _buildPersonnelItem(
-                  context,
-                  headOfOrg,
-                  'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
-                  const Color(0xFF6A020A),
-                  () => _openRevoke(context, headOfOrg, currentEvent),
-                )
-              : const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Chưa chỉ định Trưởng Ban Tổ Chức cho sự kiện này.',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF8B716E),
-                    ),
-                  ),
                 ),
-        ),
-        const SizedBox(height: 10),
-
-        // 2. Thủ Quỹ Sự Kiện (EventTreasurer)
-        _buildSectionCard(
-          context: context,
-          title: 'Thủ Quỹ Sự Kiện (Treasurer)',
-          icon: Icons.account_balance_wallet_outlined,
-          iconColor: const Color(0xFF735C00),
-          actionWidget: TextButton.icon(
-            onPressed: () => _openAssign(
-              context,
-              currentEvent.eventId,
-              AssignableRoleCode.eventTreasurer,
-            ),
-            icon: const Icon(Icons.add, size: 14),
-            label: const Text('Thêm Thủ Quỹ'),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF6A020A),
-              textStyle: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
+                child: treasurer != null
+                    ? _buildPersonnelItem(
+                        context,
+                        treasurer,
+                        'Thu cúng tiến, ghi sổ công đức, giải ngân mâm cỗ',
+                        const Color(0xFF735C00),
+                        () => _openRevoke(context, treasurer, currentEvent),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Chưa chỉ định Thủ Quỹ cho sự kiện này.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontStyle: FontStyle.italic,
+                            color: Color(0xFF8B716E),
+                          ),
+                        ),
+                      ),
               ),
-            ),
-          ),
-          child: treasurer != null
-              ? _buildPersonnelItem(
-                  context,
-                  treasurer,
-                  'Thu cúng tiến, ghi sổ công đức, giải ngân mâm cỗ',
-                  const Color(0xFF735C00),
-                  () => _openRevoke(context, treasurer, currentEvent),
-                )
-              : const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Chưa chỉ định Thủ Quỹ cho sự kiện này.',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF8B716E),
-                    ),
-                  ),
-                ),
-        ),
-        const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-        // 3. Thành Viên Ban Tổ Chức (OrganizerMember)
-        _buildSectionCard(
-          context: context,
-          title: 'Thành Viên Ban Tổ Chức',
-          icon: Icons.group_outlined,
-          iconColor: const Color(0xFF6A020A),
-          actionWidget: TextButton.icon(
-            onPressed: () => _openAssign(
-              context,
-              currentEvent.eventId,
-              AssignableRoleCode.organizerMember,
-            ),
-            icon: const Icon(Icons.add, size: 14),
-            label: const Text('Thêm Thành Viên'),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF6A020A),
-              textStyle: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          child: otherMembers.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Chưa bổ sung thành viên ban tổ chức.',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF8B716E),
+              // 3. Thành Viên Ban Tổ Chức (OrganizerMember)
+              _buildSectionCard(
+                context: context,
+                title: 'Thành Viên Ban Tổ Chức',
+                icon: Icons.group_outlined,
+                iconColor: const Color(0xFF6A020A),
+                actionWidget: TextButton.icon(
+                  onPressed: () => _openAssign(
+                    context,
+                    currentEvent.eventId,
+                    AssignableRoleCode.organizerMember,
+                  ),
+                  icon: const Icon(Icons.add, size: 14),
+                  label: const Text('Thêm Thành Viên'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF6A020A),
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                )
-              : ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: otherMembers.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 6),
-                  itemBuilder: (context, idx) {
-                    final member = otherMembers[idx];
-                    return _buildPersonnelItem(
-                      context,
-                      member,
-                      'Phụ trách điều phối & hậu cần sự kiện',
-                      const Color(0xFF58413F),
-                      () => _openRevoke(context, member, currentEvent),
-                    );
-                  },
                 ),
-        ),
+                child: otherMembers.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Chưa bổ sung thành viên ban tổ chức.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontStyle: FontStyle.italic,
+                            color: Color(0xFF8B716E),
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: otherMembers.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 6),
+                        itemBuilder: (context, idx) {
+                          final member = otherMembers[idx];
+                          return _buildPersonnelItem(
+                            context,
+                            member,
+                            'Phụ trách điều phối & hậu cần sự kiện',
+                            const Color(0xFF58413F),
+                            () => _openRevoke(context, member, currentEvent),
+                          );
+                        },
+                      ),
+              ),
             ],
           ),
         ),

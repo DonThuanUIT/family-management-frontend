@@ -2,9 +2,27 @@ import 'package:flutter/material.dart';
 
 /// Danh mục thông báo cá nhân (US-39 & US-08)
 enum NotificationCategoryEnum {
-  event('Event', 'Sự Kiện', Icons.event_outlined, Color(0xFF0369A1), Color(0xFFE0F2FE)),
-  task('Task', 'Công Việc', Icons.assignment_late_outlined, Color(0xFF8B1E1E), Color(0xFFFFDAD6)),
-  finance('Finance', 'Tài Chính', Icons.account_balance_wallet_outlined, Color(0xFF006E2A), Color(0xFFE8F5E9));
+  event(
+    'Event',
+    'Sự Kiện',
+    Icons.event_outlined,
+    Color(0xFF0369A1),
+    Color(0xFFE0F2FE),
+  ),
+  task(
+    'Task',
+    'Công Việc',
+    Icons.assignment_late_outlined,
+    Color(0xFF8B1E1E),
+    Color(0xFFFFDAD6),
+  ),
+  finance(
+    'Finance',
+    'Tài Chính',
+    Icons.account_balance_wallet_outlined,
+    Color(0xFF006E2A),
+    Color(0xFFE8F5E9),
+  );
 
   final String code;
   final String displayName;
@@ -119,8 +137,10 @@ class NotificationModel {
         (metadata!['deceasedName'] as String).trim().isNotEmpty) {
       return (metadata!['deceasedName'] as String).trim();
     }
-    final titleMatch =
-        RegExp(r'(Cụ\s+[^(\n,]+)', caseSensitive: false).firstMatch(title);
+    final titleMatch = RegExp(
+      r'(Cụ\s+[^(\n,]+)',
+      caseSensitive: false,
+    ).firstMatch(title);
     if (titleMatch != null) {
       return titleMatch.group(1)!.trim();
     }
@@ -138,9 +158,9 @@ class NotificationModel {
       return (metadata!['lunarDate'] as String).trim();
     }
     final lunarMatch = RegExp(
-            r'(\d{1,2}/\d{1,2}(?:\s*Âm lịch|\s*ÂL)?)',
-            caseSensitive: false)
-        .firstMatch(content);
+      r'(\d{1,2}/\d{1,2}(?:\s*Âm lịch|\s*ÂL)?)',
+      caseSensitive: false,
+    ).firstMatch(content);
     if (lunarMatch != null) {
       return lunarMatch.group(1)!.trim();
     }
@@ -220,11 +240,14 @@ class NotificationModel {
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     final catStr = json['category'] as String?;
-    final category = NotificationCategoryEnum.fromCode(catStr) ?? NotificationCategoryEnum.task;
+    final category =
+        NotificationCategoryEnum.fromCode(catStr) ??
+        NotificationCategoryEnum.task;
 
     DateTime createdAtDate = DateTime.now();
     if (json['createdAt'] != null) {
-      createdAtDate = DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now();
+      createdAtDate =
+          DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now();
     }
 
     DateTime? readAtDate;
@@ -295,13 +318,33 @@ class UnreadCountModel {
 
     if (json['byCategory'] is Map) {
       final byCat = json['byCategory'] as Map<String, dynamic>;
-      ev = (byCat['event'] ?? byCat['Event'] ?? byCat['eventCount'] as num?)?.toInt() ?? 0;
-      tk = (byCat['task'] ?? byCat['Task'] ?? byCat['taskCount'] as num?)?.toInt() ?? 0;
-      fn = (byCat['finance'] ?? byCat['Finance'] ?? byCat['financeCount'] as num?)?.toInt() ?? 0;
+      ev =
+          (byCat['event'] ?? byCat['Event'] ?? byCat['eventCount'] as num?)
+              ?.toInt() ??
+          0;
+      tk =
+          (byCat['task'] ?? byCat['Task'] ?? byCat['taskCount'] as num?)
+              ?.toInt() ??
+          0;
+      fn =
+          (byCat['finance'] ??
+                  byCat['Finance'] ??
+                  byCat['financeCount'] as num?)
+              ?.toInt() ??
+          0;
     } else {
-      ev = ((json['eventCount'] ?? json['event'] ?? json['Event']) as num?)?.toInt() ?? 0;
-      tk = ((json['taskCount'] ?? json['task'] ?? json['Task']) as num?)?.toInt() ?? 0;
-      fn = ((json['financeCount'] ?? json['finance'] ?? json['Finance']) as num?)?.toInt() ?? 0;
+      ev =
+          ((json['eventCount'] ?? json['event'] ?? json['Event']) as num?)
+              ?.toInt() ??
+          0;
+      tk =
+          ((json['taskCount'] ?? json['task'] ?? json['Task']) as num?)
+              ?.toInt() ??
+          0;
+      fn =
+          ((json['financeCount'] ?? json['finance'] ?? json['Finance']) as num?)
+              ?.toInt() ??
+          0;
     }
 
     return UnreadCountModel(

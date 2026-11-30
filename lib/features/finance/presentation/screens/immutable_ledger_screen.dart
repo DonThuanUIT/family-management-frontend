@@ -21,10 +21,7 @@ import '../widgets/immutable_ledger_widgets.dart';
 class ImmutableLedgerScreen extends ConsumerStatefulWidget {
   final String? initialTransactionId;
 
-  const ImmutableLedgerScreen({
-    super.key,
-    this.initialTransactionId,
-  });
+  const ImmutableLedgerScreen({super.key, this.initialTransactionId});
 
   @override
   ConsumerState<ImmutableLedgerScreen> createState() =>
@@ -142,8 +139,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               ? 'Kiểm toán thành công: ${report.verifiedEntries}/${report.totalEntries} khối khớp chuỗi SHA-256.'
               : 'Cảnh báo: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256!',
         ),
-        backgroundColor:
-            report.valid ? const Color(0xFF0F766E) : const Color(0xFFBA1A1A),
+        backgroundColor: report.valid
+            ? const Color(0xFF0F766E)
+            : const Color(0xFFBA1A1A),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -215,7 +213,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       );
   }
 
-  void _handleProposeAdjustment(String transactionId, {bool fromSheet = false}) {
+  void _handleProposeAdjustment(
+    String transactionId, {
+    bool fromSheet = false,
+  }) {
     final encoded = Uri.encodeComponent(transactionId);
     if (fromSheet && _mobileSheetOpen) {
       Navigator.of(context).pop();
@@ -235,17 +236,20 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
             final ledgerState = sheetRef.watch(immutableLedgerProvider);
             final session = sheetRef.watch(dualRbacSessionProvider);
             final detail = ledgerState.selectedDetail;
-            final txId = detail?.transactionId ??
+            final txId =
+                detail?.transactionId ??
                 ledgerState.selectedTransactionId ??
                 '';
-            final canPropose = detail != null &&
+            final canPropose =
+                detail != null &&
                 session.canProposeLedgerAdjustment(eventId: detail.eventId);
 
             return FractionallySizedBox(
               heightFactor: 0.88,
               child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
                 child: Material(
                   color: Colors.white,
                   child: ImmutableLedgerDetailPanel(
@@ -320,8 +324,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                           isAuditing: state.isAuditing,
                           onRunAudit: _handleRunAudit,
                           canProposeAdjustment: canProposeBanner,
-                          onProposeAdjustment: () =>
-                              context.push('/finance/ledger/propose-adjustment'),
+                          onProposeAdjustment: () => context.push(
+                            '/finance/ledger/propose-adjustment',
+                          ),
                           onOpenAnnualAudit: () =>
                               context.push('/finance/ledger/annual-audit'),
                         ),
@@ -436,7 +441,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             ? state.brokenLinkFor(state.selectedTransactionId!)
                             : null,
                         blockNumbersByTxId: state.blockNumbersByTxId,
-                        canProposeAdjustment: state.selectedDetail != null &&
+                        canProposeAdjustment:
+                            state.selectedDetail != null &&
                             session.canProposeLedgerAdjustment(
                               eventId: state.selectedDetail!.eventId,
                             ),
@@ -468,9 +474,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       foregroundColor: const Color(0xFF2B1810),
       elevation: 0,
       surfaceTintColor: Colors.white,
-      shape: const Border(
-        bottom: BorderSide(color: Color(0xFFE6DFD8)),
-      ),
+      shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -488,8 +492,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
             decoration: BoxDecoration(
-              color:
-                  isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+              color: isBroken
+                  ? const Color(0xFFFEF2F2)
+                  : const Color(0xFFECFDF5),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: isBroken
@@ -621,10 +626,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                       children: [
                         _buildPeriodDropdown(state),
                         _buildSortToggleButton(state),
-                        SizedBox(
-                          width: 245,
-                          child: _buildSearchField(),
-                        ),
+                        SizedBox(width: 245, child: _buildSearchField()),
                       ],
                     ),
                   ],
@@ -688,7 +690,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                     Flexible(
                       child: Text(
                         'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF54433E),
+                        ),
                       ),
                     ),
                   ],
@@ -732,10 +737,12 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: ImmutableLedgerFilter.values
-                .map((f) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _buildSingleFilterChip(f, state.filter == f),
-                    ))
+                .map(
+                  (f) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _buildSingleFilterChip(f, state.filter == f),
+                  ),
+                )
                 .toList(),
           ),
         ),
@@ -762,7 +769,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               sortDirection: state.sortDirection,
               isBroken: state.isTransactionBroken(state.items[i].transactionId),
               isHighlighted:
-                  state.highlightedTransactionId == state.items[i].transactionId,
+                  state.highlightedTransactionId ==
+                  state.items[i].transactionId,
               onTap: () => _handleSelectItem(state.items[i], false),
               onQuickJump: (txId) => _handleQuickJump(txId, false),
               onCopyHash: () => _copyHash(state.items[i].recordHash),
@@ -849,9 +857,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           vertical: compact ? 9 : 11,
         ),
         minimumSize: const Size(0, 38),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(11),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
         textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
       ),
       child: Text(isDesc ? 'Mới nhất ↓' : 'Cũ nhất ↑'),
@@ -932,9 +938,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         fontWeight: FontWeight.w600,
         color: isSelected ? Colors.white : const Color(0xFF54433E),
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(999),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     );
   }
@@ -962,8 +966,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               OutlinedButton(
                 onPressed: state.page > 0
                     ? () => ref
-                        .read(immutableLedgerProvider.notifier)
-                        .goToPage(state.page - 1)
+                          .read(immutableLedgerProvider.notifier)
+                          .goToPage(state.page - 1)
                     : null,
                 child: const Text('Trước'),
               ),
@@ -971,8 +975,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               OutlinedButton(
                 onPressed: state.page + 1 < state.totalPages
                     ? () => ref
-                        .read(immutableLedgerProvider.notifier)
-                        .goToPage(state.page + 1)
+                          .read(immutableLedgerProvider.notifier)
+                          .goToPage(state.page + 1)
                     : null,
                 child: const Text('Sau'),
               ),
@@ -988,11 +992,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          const Icon(
-            Icons.error_outline,
-            size: 36,
-            color: Color(0xFFBA1A1A),
-          ),
+          const Icon(Icons.error_outline, size: 36, color: Color(0xFFBA1A1A)),
           const SizedBox(height: 8),
           Text(
             message,
@@ -1015,7 +1015,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
   }
 
   Widget _buildEmptyBox(ImmutableLedgerState state) {
-    final hasFilter = state.filter != ImmutableLedgerFilter.all ||
+    final hasFilter =
+        state.filter != ImmutableLedgerFilter.all ||
         state.keyword.trim().isNotEmpty ||
         state.hasDateFilter;
     return Padding(

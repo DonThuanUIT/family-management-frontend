@@ -69,10 +69,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                 style: const TextStyle(fontSize: 13, color: Color(0xFF54433E)),
               ),
               const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: onClose,
-                child: const Text('Đóng'),
-              ),
+              OutlinedButton(onPressed: onClose, child: const Text('Đóng')),
             ],
           ),
         ),
@@ -113,7 +110,9 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFE6DFD8)),
+                              border: Border.all(
+                                color: const Color(0xFFE6DFD8),
+                              ),
                             ),
                             child: Text(
                               'Khối #$blockNumber',
@@ -306,7 +305,10 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+          textStyle: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         child: const Text('Đề xuất bù trừ'),
       );
@@ -378,12 +380,15 @@ class _Sha256ProofCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final toneColor =
-        isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E);
-    final bgColor =
-        isBroken ? const Color(0x99FEF2F2) : const Color(0x99ECFDF5);
-    final borderColor =
-        isBroken ? const Color(0xFFFECACA) : const Color(0xFF99F6E4);
+    final toneColor = isBroken
+        ? const Color(0xFFBA1A1A)
+        : const Color(0xFF0F766E);
+    final bgColor = isBroken
+        ? const Color(0x99FEF2F2)
+        : const Color(0x99ECFDF5);
+    final borderColor = isBroken
+        ? const Color(0xFFFECACA)
+        : const Color(0xFF99F6E4);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -560,18 +565,18 @@ class _AccountingInfoCard extends StatelessWidget {
     final categoryOrEvent = item.eventName?.trim().isNotEmpty == true
         ? item.eventName!
         : (item.disbursementTitle?.trim().isNotEmpty == true
-            ? item.disbursementTitle!
-            : item.transactionType.displayName);
+              ? item.disbursementTitle!
+              : item.transactionType.displayName);
     final createdBy = item.createdByName?.trim().isNotEmpty == true
         ? item.createdByName!
         : (item.createdByAccountId.isNotEmpty
-            ? item.createdByAccountId
-            : 'Hệ thống');
+              ? item.createdByAccountId
+              : 'Hệ thống');
     final approvedBy = item.approvedByName?.trim().isNotEmpty == true
         ? item.approvedByName!
         : (item.approvedByAccountId.isNotEmpty
-            ? item.approvedByAccountId
-            : 'Trưởng tộc');
+              ? item.approvedByAccountId
+              : 'Trưởng tộc');
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -587,7 +592,10 @@ class _AccountingInfoCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _InfoCell(label: 'Thời gian ghi sổ', value: createdDateStr),
+                child: _InfoCell(
+                  label: 'Thời gian ghi sổ',
+                  value: createdDateStr,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

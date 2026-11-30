@@ -16,7 +16,8 @@ class ApproveJoinRequestDto {
     if (targetBranchId != null && targetBranchId!.trim().isNotEmpty) {
       map['targetBranchId'] = targetBranchId!.trim();
     }
-    if (proposedNewBranchName != null && proposedNewBranchName!.trim().isNotEmpty) {
+    if (proposedNewBranchName != null &&
+        proposedNewBranchName!.trim().isNotEmpty) {
       map['proposedNewBranchName'] = proposedNewBranchName!.trim();
     }
     return map;
@@ -28,13 +29,9 @@ class ApproveJoinRequestDto {
 class RejectJoinRequestDto {
   final String rejectionReason;
 
-  const RejectJoinRequestDto({
-    required this.rejectionReason,
-  });
+  const RejectJoinRequestDto({required this.rejectionReason});
 
-  Map<String, dynamic> toJson() => {
-        'rejectionReason': rejectionReason.trim(),
-      };
+  Map<String, dynamic> toJson() => {'rejectionReason': rejectionReason.trim()};
 }
 
 /// Phân trang dữ liệu phản hồi từ Backend Spring Boot cho danh sách đơn gia nhập (`Page<JoinRequestResponse>`).

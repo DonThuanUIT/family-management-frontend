@@ -59,7 +59,8 @@ class EventRegistrationSection extends ConsumerWidget {
                 ),
             ],
           ),
-          if (event.registrationDeadline != null || event.maxCapacity != null) ...[
+          if (event.registrationDeadline != null ||
+              event.maxCapacity != null) ...[
             const SizedBox(height: 8),
             _RegistrationDeadlineCapacityBanner(event: event),
           ],
@@ -108,8 +109,8 @@ class EventRegistrationSection extends ConsumerWidget {
                           isDeadlinePassed
                               ? 'Đã Hết Hạn Đăng Ký'
                               : isCapacityFull
-                                  ? 'Đã Hết Chỗ'
-                                  : 'Đăng Ký Tham Dự',
+                              ? 'Đã Hết Chỗ'
+                              : 'Đăng Ký Tham Dự',
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF7A1518),
@@ -117,8 +118,7 @@ class EventRegistrationSection extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 9),
                         ),
                       ),
-                    ]
-                    else
+                    ] else
                       _buildClosedNotice(isRegistrationClosed),
                   ],
                 );
@@ -162,11 +162,8 @@ class EventRegistrationSection extends ConsumerWidget {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: (canModifyExisting && !isSubmitting)
-                              ? () => _openEditDialog(
-                                    context,
-                                    ref,
-                                    registration,
-                                  )
+                              ? () =>
+                                    _openEditDialog(context, ref, registration)
                               : null,
                           icon: const Icon(Icons.edit_outlined, size: 15),
                           label: const Text(
@@ -188,11 +185,7 @@ class EventRegistrationSection extends ConsumerWidget {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: (canModifyExisting && !isSubmitting)
-                              ? () => _confirmCancel(
-                                    context,
-                                    ref,
-                                    registration,
-                                  )
+                              ? () => _confirmCancel(context, ref, registration)
                               : null,
                           icon: const Icon(Icons.cancel_outlined, size: 15),
                           label: const Text(
@@ -483,7 +476,8 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
     final savory = int.tryParse(_savoryCtrl.text.trim()) ?? 0;
     if (veg + savory > total) {
       setState(() {
-        _mealError = 'Tổng suất ăn chay + mặn ($veg + $savory) không được vượt quá tổng số người ($total)';
+        _mealError =
+            'Tổng suất ăn chay + mặn ($veg + $savory) không được vượt quá tổng số người ($total)';
       });
       return;
     }
@@ -502,7 +496,10 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+      title: Text(
+        widget.title,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -635,7 +632,9 @@ class _RegistrationDeadlineCapacityBannerState
   }
 
   @override
-  void didUpdateWidget(covariant _RegistrationDeadlineCapacityBanner oldWidget) {
+  void didUpdateWidget(
+    covariant _RegistrationDeadlineCapacityBanner oldWidget,
+  ) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.event.registrationDeadline !=
         widget.event.registrationDeadline) {
@@ -731,9 +730,7 @@ class _RegistrationDeadlineCapacityBannerState
                 Icon(
                   Icons.event_seat_outlined,
                   size: 15,
-                  color: isFull
-                      ? Colors.red.shade700
-                      : const Color(0xFF1B5E20),
+                  color: isFull ? Colors.red.shade700 : const Color(0xFF1B5E20),
                 ),
                 const SizedBox(width: 6),
                 Expanded(

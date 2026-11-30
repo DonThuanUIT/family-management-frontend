@@ -154,7 +154,10 @@ void main() {
         actionName: 'thêm thành viên',
       );
       expect(deniedRootReason, contains('ROLE_BRANCH_HEAD'));
-      expect(deniedRootReason, contains('phạm vi chi nhánh bạn đại diện quản lý'));
+      expect(
+        deniedRootReason,
+        contains('phạm vi chi nhánh bạn đại diện quản lý'),
+      );
 
       // 3. Thao tác trên Chi 3 (chi khác) -> Bị từ chối
       expect(
@@ -221,14 +224,13 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              dualRbacSessionProvider.overrideWith(() => MockDualRbacNotifier(kClanHeadSession)),
+              dualRbacSessionProvider.overrideWith(
+                () => MockDualRbacNotifier(kClanHeadSession),
+              ),
             ],
             child: MaterialApp(
               home: Scaffold(
-                body: BranchDetailSidebar(
-                  branch: chi2Branch,
-                  onClose: () {},
-                ),
+                body: BranchDetailSidebar(branch: chi2Branch, onClose: () {}),
               ),
             ),
           ),
@@ -249,38 +251,36 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Branch Head viewing OWN branch sees enabled buttons',
-      (WidgetTester tester) async {
-        tester.view.physicalSize = const Size(1280, 1000);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets('Branch Head viewing OWN branch sees enabled buttons', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              dualRbacSessionProvider.overrideWith(() => MockDualRbacNotifier(kBranchHeadChi2Session)),
-            ],
-            child: MaterialApp(
-              home: Scaffold(
-                body: BranchDetailSidebar(
-                  branch: chi2Branch,
-                  onClose: () {},
-                ),
-              ),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dualRbacSessionProvider.overrideWith(
+              () => MockDualRbacNotifier(kBranchHeadChi2Session),
+            ),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: BranchDetailSidebar(branch: chi2Branch, onClose: () {}),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        // Nút sáng, không có icon ổ khóa
-        expect(find.text('Thêm Thành Viên Vào Chi'), findsOneWidget);
-        expect(find.text('Chỉnh Sửa Thông Tin Chi'), findsOneWidget);
-        expect(find.text('Điều Chuyển Thành Viên / Chi'), findsOneWidget);
-        expect(find.byIcon(Icons.lock_outline), findsNothing);
-        expect(find.textContaining('Phạm vi chỉ đọc'), findsNothing);
-      },
-    );
+      // Nút sáng, không có icon ổ khóa
+      expect(find.text('Thêm Thành Viên Vào Chi'), findsOneWidget);
+      expect(find.text('Chỉnh Sửa Thông Tin Chi'), findsOneWidget);
+      expect(find.text('Điều Chuyển Thành Viên / Chi'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsNothing);
+      expect(find.textContaining('Phạm vi chỉ đọc'), findsNothing);
+    });
 
     testWidgets(
       'Branch Head viewing FOREIGN branch has buttons locked (disabled) with lock icon & alert banner',
@@ -292,7 +292,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              dualRbacSessionProvider.overrideWith(() => MockDualRbacNotifier(kBranchHeadChi2Session)),
+              dualRbacSessionProvider.overrideWith(
+                () => MockDualRbacNotifier(kBranchHeadChi2Session),
+              ),
             ],
             child: MaterialApp(
               home: Scaffold(
@@ -308,7 +310,9 @@ void main() {
 
         // 1. Alert Banner cảnh báo phạm vi xuất hiện
         expect(
-          find.textContaining('Phạm vi chỉ đọc: Bạn đang xem chi nhánh ngoài phạm vi phụ trách'),
+          find.textContaining(
+            'Phạm vi chỉ đọc: Bạn đang xem chi nhánh ngoài phạm vi phụ trách',
+          ),
           findsOneWidget,
         );
 
@@ -329,35 +333,37 @@ void main() {
     );
   });
 
-  group('[US-23] Widget Tests: HomeScreen Live Role Simulation & Tree Interaction', () {
-    const kMockBranchTree = BranchTreeNodeDto(
-      branchId: 'BR_ROOT',
-      clanId: 'CLAN_DEFAULT',
-      branchName: 'Chi Gốc (Đại Tôn)',
-      clanName: 'Dòng Họ Nguyễn Việt Nam',
-      generationLevel: 1,
-      representativeId: 'MEM_TRUONG_TOC',
-      representativeName: 'Nguyễn Trọng Hoàng',
-      memberCount: 1,
-      children: [
-        BranchTreeNodeDto(
-          branchId: 'BR_CHI_2',
-          clanId: 'CLAN_DEFAULT',
-          branchName: 'Chi 2 - Nhánh Giáp',
-          clanName: 'Dòng Họ Nguyễn Việt Nam',
-          generationLevel: 2,
-          parentBranchId: 'BR_ROOT',
-          representativeId: 'MEM_TRUONG_CHI',
-          representativeName: 'Nguyễn Văn An',
-          memberCount: 2,
-          children: [],
-        ),
-      ],
-    );
+  group(
+    '[US-23] Widget Tests: HomeScreen Live Role Simulation & Tree Interaction',
+    () {
+      const kMockBranchTree = BranchTreeNodeDto(
+        branchId: 'BR_ROOT',
+        clanId: 'CLAN_DEFAULT',
+        branchName: 'Chi Gốc (Đại Tôn)',
+        clanName: 'Dòng Họ Nguyễn Việt Nam',
+        generationLevel: 1,
+        representativeId: 'MEM_TRUONG_TOC',
+        representativeName: 'Nguyễn Trọng Hoàng',
+        memberCount: 1,
+        children: [
+          BranchTreeNodeDto(
+            branchId: 'BR_CHI_2',
+            clanId: 'CLAN_DEFAULT',
+            branchName: 'Chi 2 - Nhánh Giáp',
+            clanName: 'Dòng Họ Nguyễn Việt Nam',
+            generationLevel: 2,
+            parentBranchId: 'BR_ROOT',
+            representativeId: 'MEM_TRUONG_CHI',
+            representativeName: 'Nguyễn Văn An',
+            memberCount: 2,
+            children: [],
+          ),
+        ],
+      );
 
-    testWidgets(
-      'Branch Head 2 sees read-only actions on the root branch',
-      (WidgetTester tester) async {
+      testWidgets('Branch Head 2 sees read-only actions on the root branch', (
+        WidgetTester tester,
+      ) async {
         tester.view.physicalSize = const Size(1280, 1200);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() => tester.view.resetPhysicalSize());
@@ -367,18 +373,24 @@ void main() {
             overrides: [
               initialLocationProvider.overrideWithValue('/home'),
               dualRbacSessionProvider.overrideWith(
-                () => MockDualRbacNotifier(const DualRbacSession(
-                  accountId: 'ACC_BRANCH_HEAD',
-                  memberId: 'MEM_TRUONG_CHI',
-                  fullName: 'Nguyễn Văn An',
-                  branchName: 'Chi 2',
-                  managedBranchId: 'BR_CHI_2',
-                  globalRoles: {SystemRole.roleBranchHead},
-                )),
+                () => MockDualRbacNotifier(
+                  const DualRbacSession(
+                    accountId: 'ACC_BRANCH_HEAD',
+                    memberId: 'MEM_TRUONG_CHI',
+                    fullName: 'Nguyễn Văn An',
+                    branchName: 'Chi 2',
+                    managedBranchId: 'BR_CHI_2',
+                    globalRoles: {SystemRole.roleBranchHead},
+                  ),
+                ),
               ),
-              branchTreeProvider.overrideWith((ref) => Future.value(kMockBranchTree)),
-              branchMembersProvider('BR_ROOT').overrideWith((ref) => Future.value([])),
-              branchMembersProvider('BR_CHI_2').overrideWith((ref) => Future.value([])),
+              branchTreeProvider.overrideWith(
+                (ref) => Future.value(kMockBranchTree),
+              ),
+              branchMembersProvider('BR_ROOT')
+                  .overrideWith((ref) => Future.value([])),
+              branchMembersProvider('BR_CHI_2')
+                  .overrideWith((ref) => Future.value([])),
             ],
             child: const FamilyFundApp(),
           ),
@@ -393,7 +405,7 @@ void main() {
 
         expect(find.byIcon(Icons.lock_outline), findsWidgets);
         expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
-      },
-    );
-  });
+      });
+    },
+  );
 }

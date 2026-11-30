@@ -49,7 +49,8 @@ class CommonFundDisbursementRepositoryImpl
 
 final commonFundDisbursementRepositoryProvider =
     Provider<CommonFundDisbursementRepository>((ref) {
-  final remoteDataSource =
-      ref.watch(commonFundDisbursementRemoteDataSourceProvider);
-  return CommonFundDisbursementRepositoryImpl(remoteDataSource);
-});
+      final remoteDataSource = ref.watch(
+        commonFundDisbursementRemoteDataSourceProvider,
+      );
+      return CommonFundDisbursementRepositoryImpl(remoteDataSource);
+    });

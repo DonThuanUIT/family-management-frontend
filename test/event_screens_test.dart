@@ -26,87 +26,102 @@ class _EventTestSession extends DualRbacSessionNotifier {
 }
 
 Dio _eventTestDio() => Dio()
-  ..interceptors.add(InterceptorsWrapper(
-    onRequest: (request, handler) {
-      final path = request.path;
-      final Object? data;
-      if (path == 'events') {
-        data = testEvents.map((event) => event.toJson()).toList();
-      } else if (path == 'branches/tree') {
-        data = {'branchId': 'BR_TEST', 'clanName': 'Vũ Tộc Tiên Lạc', 'children': []};
-      } else if (path.endsWith('/notifications')) {
-        data = [];
-      } else if (path.startsWith('events/') && !path.endsWith('/registrations/me')) {
-        final eventId = path.split('/').last;
-        final event = testEvents.firstWhere((event) => event.eventId == eventId);
-        data = {
-          ...event.toJson(),
-          'personnel': event.personnel.map((member) => member.toJson()).toList(),
-        };
-      } else {
-        data = null;
-      }
-      handler.resolve(Response(
-        requestOptions: request,
-        data: {'success': true, 'data': data},
-      ));
-    },
-  ));
+  ..interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (request, handler) {
+        final path = request.path;
+        final Object? data;
+        if (path == 'events') {
+          data = testEvents.map((event) => event.toJson()).toList();
+        } else if (path == 'branches/tree') {
+          data = {
+            'branchId': 'BR_TEST',
+            'clanName': 'Vũ Tộc Tiên Lạc',
+            'children': [],
+          };
+        } else if (path.endsWith('/notifications')) {
+          data = [];
+        } else if (path.startsWith('events/') &&
+            !path.endsWith('/registrations/me')) {
+          final eventId = path.split('/').last;
+          final event = testEvents.firstWhere(
+            (event) => event.eventId == eventId,
+          );
+          data = {
+            ...event.toJson(),
+            'personnel': event.personnel
+                .map((member) => member.toJson())
+                .toList(),
+          };
+        } else {
+          data = null;
+        }
+        handler.resolve(
+          Response(
+            requestOptions: request,
+            data: {'success': true, 'data': data},
+          ),
+        );
+      },
+    ),
+  );
 
 void main() {
   late Dio dio;
   setUp(() => dio = _eventTestDio());
   tearDown(() => dio.close());
   testWidgets(
-      'EventListScreen renders HeritageNavBar, hero KPI bar, search bar and event cards',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    'EventListScreen renders HeritageNavBar, hero KPI bar, search bar and event cards',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // 1. Navigation & Clan Header
-    expect(find.byType(EventListScreen), findsOneWidget);
-    expect(find.byType(HeritageNavBar), findsOneWidget);
-    expect(find.text('Sổ Cái'), findsWidgets);
-    expect(find.text('Bảo Vật'), findsWidgets);
-    expect(find.text('TỘC SỰ & TẾ LỄ'), findsOneWidget);
-    expect(find.text('Vũ Tộc Tiên Lạc'), findsOneWidget);
+      // 1. Navigation & Clan Header
+      expect(find.byType(EventListScreen), findsOneWidget);
+      expect(find.byType(HeritageNavBar), findsOneWidget);
+      expect(find.text('Sổ Cái'), findsWidgets);
+      expect(find.text('Bảo Vật'), findsWidgets);
+      expect(find.text('TỘC SỰ & TẾ LỄ'), findsOneWidget);
+      expect(find.text('Vũ Tộc Tiên Lạc'), findsOneWidget);
 
-    // 2. Hero KPI metrics
-    expect(find.text('Kế Hoạch Tế Sự Niên Khóa'), findsOneWidget);
-    expect(find.text('Đang Mở'), findsOneWidget);
-    expect(find.text('Dự Toán'), findsWidgets);
-    expect(find.text('Tỷ Lệ Tự Tựu'), findsOneWidget);
+      // 2. Hero KPI metrics
+      expect(find.text('Kế Hoạch Tế Sự Niên Khóa'), findsOneWidget);
+      expect(find.text('Đang Mở'), findsOneWidget);
+      expect(find.text('Dự Toán'), findsWidgets);
+      expect(find.text('Tỷ Lệ Tự Tựu'), findsOneWidget);
 
-    // 3. Search & Quick Action Bar
-    expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Tạo Lễ Mới'), findsOneWidget);
-    expect(find.textContaining('Tất cả'), findsOneWidget);
-    expect(find.text('Đang mở ghi danh'), findsOneWidget);
+      // 3. Search & Quick Action Bar
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Tạo Lễ Mới'), findsOneWidget);
+      expect(find.textContaining('Tất cả'), findsOneWidget);
+      expect(find.text('Đang mở ghi danh'), findsOneWidget);
 
-    // 4. Events Feed
-    expect(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'), findsOneWidget);
-    expect(find.text('Khánh Thành Nhà Bia Tiên Liệt'), findsOneWidget);
-    expect(find.text('Lễ Mừng Thọ & Khen Thưởng Khuyến Học'), findsOneWidget);
+      // 4. Events Feed
+      expect(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'), findsOneWidget);
+      expect(find.text('Khánh Thành Nhà Bia Tiên Liệt'), findsOneWidget);
+      expect(find.text('Lễ Mừng Thọ & Khen Thưởng Khuyến Học'), findsOneWidget);
 
-    // 5. Dual Calendar (Lịch Âm + Dương)
-    expect(find.text('10/03'), findsOneWidget);
-    expect(find.text('ÂM LỊCH'), findsWidgets);
+      // 5. Dual Calendar (Lịch Âm + Dương)
+      expect(find.text('10/03'), findsOneWidget);
+      expect(find.text('ÂM LỊCH'), findsWidgets);
 
-    // 6. Collapsible Charter
-    expect(find.text('Tộc Ước Điều 7: Về Tế Lễ Tông Môn'), findsOneWidget);
-  });
+      // 6. Collapsible Charter
+      expect(find.text('Tộc Ước Điều 7: Về Tế Lễ Tông Môn'), findsOneWidget);
+    },
+  );
 
-  testWidgets('EventListScreen filters events when status tab is tapped',
-      (WidgetTester tester) async {
+  testWidgets('EventListScreen filters events when status tab is tapped', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -143,8 +158,9 @@ void main() {
     expect(find.text('Khánh Thành Nhà Bia Tiên Liệt'), findsOneWidget);
   });
 
-  testWidgets('EventListScreen opens CreateEventSheet when button is tapped',
-      (WidgetTester tester) async {
+  testWidgets('EventListScreen opens CreateEventSheet when button is tapped', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -172,182 +188,187 @@ void main() {
   });
 
   testWidgets(
-      'EventListScreen opens EventNotificationsDialog when notification bell is tapped',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    'EventListScreen opens EventNotificationsDialog when notification bell is tapped',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Thông báo sự kiện'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byTooltip('Thông báo sự kiện'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Thông Báo Tộc Sự Đã Phát'), findsOneWidget);
-    expect(
-      find.text('Lịch sử phát tin đến bà con dòng họ'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('EventListScreen opens EventDetailDialog when event card is tapped',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(
-      find.text('Mã sự kiện: EVT_2026_GIOTO • Trạng thái: Đang mở đăng ký'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)'),
-      findsOneWidget,
-    );
-    expect(find.text('Đổi Lịch Trình'), findsOneWidget);
-    expect(find.text('Thông Báo'), findsOneWidget);
-  });
+      expect(find.text('Thông Báo Tộc Sự Đã Phát'), findsOneWidget);
+      expect(find.text('Lịch sử phát tin đến bà con dòng họ'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'EventListScreen opens AssignPersonnelDialog when group icon is tapped',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
-          clanMembersProvider.overrideWith((ref) async => const [
+    'EventListScreen opens EventDetailDialog when event card is tapped',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.text('Mã sự kiện: EVT_2026_GIOTO • Trạng thái: Đang mở đăng ký'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)'),
+        findsOneWidget,
+      );
+      expect(find.text('Đổi Lịch Trình'), findsOneWidget);
+      expect(find.text('Thông Báo'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'EventListScreen opens AssignPersonnelDialog when group icon is tapped',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+            clanMembersProvider.overrideWith(
+              (ref) async => const [
                 BranchMemberItem(
                   memberId: 'MEM_TEST',
                   fullName: 'Thành viên kiểm thử',
                   generation: 1,
                   roleInBranch: 'Thành viên',
                 ),
-              ]),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+              ],
+            ),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byType(SingleChildScrollView).first,
-      const Offset(0, -200),
-    );
-    await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Chỉ định nhân sự BTC').first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Chỉ định nhân sự BTC').first);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Phân Định Nhân Sự Tế Sự'), findsOneWidget);
-    expect(find.text('Trưởng Ban Tổ Chức (Tối đa 1)'), findsOneWidget);
-    expect(find.text('Thủ Quỹ Sự Kiện (Tối đa 1)'), findsOneWidget);
-    expect(find.text('Lưu Chỉ Định'), findsOneWidget);
-  });
-
-  testWidgets(
-      'EventListScreen adapts layout between Mobile (390x844) and Desktop (1440x900)',
-      (WidgetTester tester) async {
-    // 1. Mobile viewport (390x844)
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_EventTestSession.new),
-          clanMembersProvider.overrideWith((ref) async => []),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(FloatingActionButton), findsOneWidget);
-    expect(find.byType(BottomNavigationBar), findsOneWidget);
-
-    // 2. Desktop viewport (1440x900)
-    tester.view.physicalSize = const Size(1440, 900);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.byType(BottomNavigationBar), findsNothing);
-    expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
-
-    // Tap Tạo Lễ Mới on Desktop -> opens centered Dialog instead of BottomSheet
-    await tester.tap(find.text('Tạo Lễ Mới'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(Dialog), findsOneWidget);
-    expect(find.byType(CreateEventSheet), findsOneWidget);
-  });
+      expect(find.text('Phân Định Nhân Sự Tế Sự'), findsOneWidget);
+      expect(find.text('Trưởng Ban Tổ Chức (Tối đa 1)'), findsOneWidget);
+      expect(find.text('Thủ Quỹ Sự Kiện (Tối đa 1)'), findsOneWidget);
+      expect(find.text('Lưu Chỉ Định'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'EventListScreen and EventDetailDialog hide admin/operation actions for plain ROLE_MEMBER',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'EventListScreen adapts layout between Mobile (390x844) and Desktop (1440x900)',
+    (WidgetTester tester) async {
+      // 1. Mobile viewport (390x844)
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/events'),
-          dioClientProvider.overrideWithValue(dio),
-          dualRbacSessionProvider.overrideWith(_MemberOnlyRbacNotifier.new),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_EventTestSession.new),
+            clanMembersProvider.overrideWith((ref) async => []),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Mobile FAB & Tạo Lễ Mới must be hidden for regular ROLE_MEMBER
-    expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.text('Tạo Lễ Mới'), findsNothing);
-    expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
-    expect(find.text('Chuyển Bước →'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
 
-    // Desktop viewport check too
-    tester.view.physicalSize = const Size(1440, 900);
-    await tester.pumpAndSettle();
-    expect(find.text('Tạo Lễ Mới'), findsNothing);
-    expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
-    expect(find.text('Chuyển Bước →'), findsNothing);
+      // 2. Desktop viewport (1440x900)
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpAndSettle();
 
-    // Open EventDetailDialog and ensure Phân công & Đổi Lịch Trình are hidden
-    await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
 
-    expect(find.text('Phân công'), findsNothing);
-    expect(find.text('Đổi Lịch Trình'), findsNothing);
-    expect(find.text('Thông Báo'), findsOneWidget);
-  });
+      // Tap Tạo Lễ Mới on Desktop -> opens centered Dialog instead of BottomSheet
+      await tester.tap(find.text('Tạo Lễ Mới'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(CreateEventSheet), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'EventListScreen and EventDetailDialog hide admin/operation actions for plain ROLE_MEMBER',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/events'),
+            dioClientProvider.overrideWithValue(dio),
+            dualRbacSessionProvider.overrideWith(_MemberOnlyRbacNotifier.new),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Mobile FAB & Tạo Lễ Mới must be hidden for regular ROLE_MEMBER
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Tạo Lễ Mới'), findsNothing);
+      expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
+      expect(find.text('Chuyển Bước →'), findsNothing);
+
+      // Desktop viewport check too
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpAndSettle();
+      expect(find.text('Tạo Lễ Mới'), findsNothing);
+      expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
+      expect(find.text('Chuyển Bước →'), findsNothing);
+
+      // Open EventDetailDialog and ensure Phân công & Đổi Lịch Trình are hidden
+      await tester.tap(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Phân công'), findsNothing);
+      expect(find.text('Đổi Lịch Trình'), findsNothing);
+      expect(find.text('Thông Báo'), findsOneWidget);
+    },
+  );
 }
 
 class _MemberOnlyRbacNotifier extends DualRbacSessionNotifier {

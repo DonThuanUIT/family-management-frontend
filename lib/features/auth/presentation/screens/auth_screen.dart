@@ -37,7 +37,9 @@ class AuthScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text('Họ tên: ${session.fullName}'),
                         Text('Mã thành viên (MEMBER): ${session.memberId}'),
-                        Text('Mã tài khoản (USER_ACCOUNT): ${session.accountId}'),
+                        Text(
+                          'Mã tài khoản (USER_ACCOUNT): ${session.accountId}',
+                        ),
                         Text('Chi nhánh: ${session.branchName}'),
                       ],
                     ),

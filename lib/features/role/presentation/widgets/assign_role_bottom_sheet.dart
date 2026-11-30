@@ -40,7 +40,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
   void initState() {
     super.initState();
     _selectedScope = widget.initialScope;
-    _selectedEventRole = widget.initialRole ?? AssignableRoleCode.headOfOrganizer;
+    _selectedEventRole =
+        widget.initialRole ?? AssignableRoleCode.headOfOrganizer;
     if (_selectedScope == RoleScopeType.branch) {
       _selectedBranchId = widget.initialTargetId;
     } else {
@@ -105,8 +106,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
       description: _reasonController.text.trim(),
     );
 
-    final success =
-        await ref.read(roleManagementProvider.notifier).assignRole(request);
+    final success = await ref
+        .read(roleManagementProvider.notifier)
+        .assignRole(request);
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -119,10 +121,11 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
             success
                 ? 'Đã chỉ định vai trò thành công và ghi Sổ Bộ!'
                 : ref.read(roleManagementProvider).errorMessage ??
-                    'Không thể chỉ định vai trò',
+                      'Không thể chỉ định vai trò',
           ),
-          backgroundColor:
-              success ? const Color(0xFF1B873F) : const Color(0xFFBA1A1A),
+          backgroundColor: success
+              ? const Color(0xFF1B873F)
+              : const Color(0xFFBA1A1A),
         ),
       );
     }
@@ -393,8 +396,11 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                 const SizedBox(width: 8),
                 const Row(
                   children: [
-                    Icon(Icons.verified_user,
-                        size: 13, color: Color(0xFF1B873F)),
+                    Icon(
+                      Icons.verified_user,
+                      size: 13,
+                      color: Color(0xFF1B873F),
+                    ),
                     SizedBox(width: 3),
                     Text(
                       'Chỉ chọn TK Active',
@@ -417,11 +423,15 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
               style: const TextStyle(fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'Tìm theo tên hoặc chi tộc...',
-                hintStyle:
-                    const TextStyle(fontSize: 11.5, color: Color(0xFF8B716E)),
+                hintStyle: const TextStyle(
+                  fontSize: 11.5,
+                  color: Color(0xFF8B716E),
+                ),
                 prefixIcon: const Icon(Icons.search, size: 18),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 filled: true,
                 fillColor: const Color(0xFFF4F3F1),
                 border: OutlineInputBorder(
@@ -445,8 +455,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         padding: EdgeInsets.all(16),
                         child: Text(
                           'Không tìm thấy thành viên nào',
-                          style:
-                              TextStyle(fontSize: 11, color: Color(0xFF8B716E)),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF8B716E),
+                          ),
                         ),
                       ),
                     )
@@ -485,8 +497,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                               color: isSelected
                                   ? const Color(0xFFFFDAD6).withAlpha(120)
                                   : (isInactive
-                                      ? const Color(0xFFF9F9F9)
-                                      : Colors.white),
+                                        ? const Color(0xFFF9F9F9)
+                                        : Colors.white),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: isSelected
@@ -704,7 +716,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
               : const Color(0xFFF4F3F1),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? const Color(0xFF6A020A) : const Color(0xFFE9E8E5),
+            color: isSelected
+                ? const Color(0xFF6A020A)
+                : const Color(0xFFE9E8E5),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -745,10 +759,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
             ),
             Text(
               subtitle,
-              style: const TextStyle(
-                fontSize: 9.5,
-                color: Color(0xFF58413F),
-              ),
+              style: const TextStyle(fontSize: 9.5, color: Color(0xFF58413F)),
             ),
           ],
         ),
@@ -767,7 +778,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
           color: isSelected ? const Color(0xFFFFDAD6) : const Color(0xFFF4F3F1),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? const Color(0xFF6A020A) : const Color(0xFFE9E8E5),
+            color: isSelected
+                ? const Color(0xFF6A020A)
+                : const Color(0xFFE9E8E5),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -777,7 +790,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? const Color(0xFF6A020A) : const Color(0xFF1A1C1A),
+            color: isSelected
+                ? const Color(0xFF6A020A)
+                : const Color(0xFF1A1C1A),
           ),
         ),
       ),

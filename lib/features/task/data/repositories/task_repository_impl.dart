@@ -87,7 +87,10 @@ class TaskRepositoryImpl implements TaskRepository {
         return UnauthorizedFailure(message: message, statusCode: statusCode);
       }
       if (statusCode == 400) {
-        return BusinessInvariantFailure(message: message, statusCode: statusCode);
+        return BusinessInvariantFailure(
+          message: message,
+          statusCode: statusCode,
+        );
       }
       return ServerFailure(message: message, statusCode: statusCode);
     }
@@ -104,4 +107,3 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   final remoteDataSource = ref.watch(taskRemoteDataSourceProvider);
   return TaskRepositoryImpl(remoteDataSource);
 });
-

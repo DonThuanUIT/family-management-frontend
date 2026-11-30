@@ -45,9 +45,7 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
   RootBranchState build() {
     // Tự động tải thông tin nhánh gốc từ API backend
     Future.microtask(() => loadRootBranch());
-    return const RootBranchState(
-      isLoading: true,
-    );
+    return const RootBranchState(isLoading: true);
   }
 
   /// Tải thông tin nhánh gốc từ Backend
@@ -72,7 +70,11 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
 
   /// Cập nhật thông tin nhánh gốc (PUT /api/v1/branches/root)
   Future<bool> updateRootBranch(UpdateRootBranchRequestDto request) async {
-    state = state.copyWith(isSaving: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+      isSaving: true,
+      errorMessage: null,
+      successMessage: null,
+    );
     try {
       final updated = await _repository.updateRootBranch(request);
       state = state.copyWith(
@@ -95,8 +97,8 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
 
 final rootBranchProvider =
     NotifierProvider<RootBranchNotifier, RootBranchState>(() {
-  return RootBranchNotifier();
-});
+      return RootBranchNotifier();
+    });
 
 /// Provider tải toàn bộ cấu trúc cây phả hệ từ Backend API (kết nối trực tiếp GET /api/v1/branches/tree)
 final branchTreeProvider = FutureProvider<BranchTreeNodeDto>((ref) async {
@@ -105,22 +107,30 @@ final branchTreeProvider = FutureProvider<BranchTreeNodeDto>((ref) async {
 });
 
 /// Provider tải danh sách thành viên của một chi/nhánh cụ thể từ Backend API
-final branchMembersProvider = FutureProvider.family<List<BranchMemberItem>, String>((ref, branchId) async {
-  final repository = ref.watch(genealogyRepositoryProvider);
-  return await repository.getBranchMembers(branchId);
-});
+final branchMembersProvider =
+    FutureProvider.family<List<BranchMemberItem>, String>((
+      ref,
+      branchId,
+    ) async {
+      final repository = ref.watch(genealogyRepositoryProvider);
+      return await repository.getBranchMembers(branchId);
+    });
 
 /// Provider tải danh sách toàn bộ thành viên dòng họ từ Backend API
 final clanMembersProvider = FutureProvider<List<BranchMemberItem>>((ref) async {
-  ref.watch(authStateProvider.select(
-    (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
-  ));
+  ref.watch(
+    authStateProvider.select(
+      (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+    ),
+  );
   final repository = ref.watch(genealogyRepositoryProvider);
   return await repository.getClanMembers();
 }, retry: (_, _) => null);
 
 /// Provider lấy danh sách thành viên trong phả hệ để phục vụ combobox đóng góp & gán vai trò
-final genealogyMemberListProvider = FutureProvider<List<BranchMemberItem>>((ref) async {
+final genealogyMemberListProvider = FutureProvider<List<BranchMemberItem>>((
+  ref,
+) async {
   return ref.watch(clanMembersProvider.future);
 });
 
@@ -130,26 +140,37 @@ class MemberSearchQueryNotifier extends Notifier<String> {
   String build() => '';
   void set(String val) => state = val;
 }
+
 final memberSearchQueryProvider =
-    NotifierProvider<MemberSearchQueryNotifier, String>(MemberSearchQueryNotifier.new);
+    NotifierProvider<MemberSearchQueryNotifier, String>(
+      MemberSearchQueryNotifier.new,
+    );
 
 class MemberSearchGenerationNotifier extends Notifier<int?> {
   @override
   int? build() => null;
   void set(int? val) => state = val;
 }
+
 final memberSearchGenerationProvider =
-    NotifierProvider<MemberSearchGenerationNotifier, int?>(MemberSearchGenerationNotifier.new);
+    NotifierProvider<MemberSearchGenerationNotifier, int?>(
+      MemberSearchGenerationNotifier.new,
+    );
 
 class MemberSearchBranchIdNotifier extends Notifier<String?> {
   @override
   String? build() => null;
   void set(String? val) => state = val;
 }
-final memberSearchBranchIdProvider =
-    NotifierProvider<MemberSearchBranchIdNotifier, String?>(MemberSearchBranchIdNotifier.new);
 
-final memberSearchResultsProvider = FutureProvider<List<MemberSearchDto>>((ref) async {
+final memberSearchBranchIdProvider =
+    NotifierProvider<MemberSearchBranchIdNotifier, String?>(
+      MemberSearchBranchIdNotifier.new,
+    );
+
+final memberSearchResultsProvider = FutureProvider<List<MemberSearchDto>>((
+  ref,
+) async {
   final query = ref.watch(memberSearchQueryProvider);
   final gen = ref.watch(memberSearchGenerationProvider);
   final branchId = ref.watch(memberSearchBranchIdProvider);
@@ -198,5 +219,5 @@ class LifeStatusActionNotifier extends Notifier<AsyncValue<void>> {
 
 final lifeStatusActionProvider =
     NotifierProvider<LifeStatusActionNotifier, AsyncValue<void>>(
-  LifeStatusActionNotifier.new,
-);
+      LifeStatusActionNotifier.new,
+    );

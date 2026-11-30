@@ -1,4 +1,5 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,15 +67,24 @@ abstract class ContributionRemoteDataSource {
 
   Future<ElectronicReceiptDto> getCashReceiptByNumber(String receiptNumber);
 
-  Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(String receiptNumber);
+  Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(
+    String receiptNumber,
+  );
 
-  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({bool includeFamily = false});
+  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({
+    bool includeFamily = false,
+  });
 
   Future<Uint8List> downloadReceiptPdf(String receiptNumber);
 
-  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({String? eventId});
+  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({
+    String? eventId,
+  });
 
-  Future<void> reconcileContribution(String contributionId, ReconcileContributionRequestDto request);
+  Future<void> reconcileContribution(
+    String contributionId,
+    ReconcileContributionRequestDto request,
+  );
 
   Future<void> auditClanAsset(String assetId, AuditClanAssetRequestDto request);
 
@@ -84,10 +94,14 @@ abstract class ContributionRemoteDataSource {
 
   Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId);
 
-  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId);
+  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(
+    String eventId,
+  );
 
   Future<ClanBankingInfoDto> getClanBankingInfo();
-  Future<ClanBankingInfoDto> updateClanBankingInfo(UpdateClanBankingRequestDto request);
+  Future<ClanBankingInfoDto> updateClanBankingInfo(
+    UpdateClanBankingRequestDto request,
+  );
 
   Future<List<EventItemBenchmarkDto>> getEventItemBenchmarks(String eventId);
   Future<List<EventItemBenchmarkDto>> getAllClanBenchmarks();
@@ -135,10 +149,7 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
       'allocations': allocations.map((e) => e.toJson()).toList(),
     };
 
-    final response = await _dio.post(
-      'contributions/cash',
-      data: payload,
-    );
+    final response = await _dio.post('contributions/cash', data: payload);
 
     final data = response.data['data'] as Map<String, dynamic>;
     return ElectronicReceiptDto.fromJson(data);
@@ -170,10 +181,7 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
       'allocations': allocations.map((e) => e.toJson()).toList(),
     };
 
-    final response = await _dio.post(
-      'contributions/in-kind',
-      data: payload,
-    );
+    final response = await _dio.post('contributions/in-kind', data: payload);
 
     final data = response.data['data'] as Map<String, dynamic>;
     return InKindElectronicReceiptDto.fromJson(data);
@@ -207,7 +215,9 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
 
     final rawList = response.data['data'] as List<dynamic>? ?? [];
     return rawList
-        .map((e) => InKindElectronicReceiptDto.fromJson(e as Map<String, dynamic>))
+        .map(
+          (e) => InKindElectronicReceiptDto.fromJson(e as Map<String, dynamic>),
+        )
         .toList();
   }
 
@@ -248,10 +258,7 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
     int page = 0,
     int size = 50,
   }) async {
-    final queryParams = <String, dynamic>{
-      'page': page,
-      'size': size,
-    };
+    final queryParams = <String, dynamic>{'page': page, 'size': size};
     if (keyword != null && keyword.isNotEmpty) {
       queryParams['keyword'] = keyword;
     }
@@ -269,23 +276,31 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<ElectronicReceiptDto> getCashReceiptByNumber(String receiptNumber) async {
-    final response = await _dio.get('contributions/cash/receipts/$receiptNumber');
+  Future<ElectronicReceiptDto> getCashReceiptByNumber(
+    String receiptNumber,
+  ) async {
+    final response = await _dio.get(
+      'contributions/cash/receipts/$receiptNumber',
+    );
     final data = response.data['data'] as Map<String, dynamic>;
     return ElectronicReceiptDto.fromJson(data);
   }
 
   @override
   Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(
-      String receiptNumber) async {
-    final response =
-        await _dio.get('contributions/in-kind/receipts/$receiptNumber');
+    String receiptNumber,
+  ) async {
+    final response = await _dio.get(
+      'contributions/in-kind/receipts/$receiptNumber',
+    );
     final data = response.data['data'] as Map<String, dynamic>;
     return InKindElectronicReceiptDto.fromJson(data);
   }
 
   @override
-  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({bool includeFamily = false}) async {
+  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({
+    bool includeFamily = false,
+  }) async {
     final response = await _dio.get(
       'contributions/my-history',
       queryParameters: {'includeFamily': includeFamily},
@@ -304,7 +319,9 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({String? eventId}) async {
+  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({
+    String? eventId,
+  }) async {
     final queryParams = <String, dynamic>{};
     if (eventId != null && eventId.isNotEmpty) {
       queryParams['eventId'] = eventId;
@@ -315,12 +332,18 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
     );
     final rawList = response.data['data'] as List<dynamic>? ?? [];
     return rawList
-        .map((e) => UnreconciledContributionDto.fromJson(e as Map<String, dynamic>))
+        .map(
+          (e) =>
+              UnreconciledContributionDto.fromJson(e as Map<String, dynamic>),
+        )
         .toList();
   }
 
   @override
-  Future<void> reconcileContribution(String contributionId, ReconcileContributionRequestDto request) async {
+  Future<void> reconcileContribution(
+    String contributionId,
+    ReconcileContributionRequestDto request,
+  ) async {
     await _dio.put(
       'contributions/vietqr/payments/$contributionId/confirm',
       data: request.toJson(),
@@ -328,24 +351,30 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<void> auditClanAsset(String assetId, AuditClanAssetRequestDto request) async {
-    await _dio.put(
-      'clan-assets/$assetId/audit',
-      data: request.toJson(),
-    );
+  Future<void> auditClanAsset(
+    String assetId,
+    AuditClanAssetRequestDto request,
+  ) async {
+    await _dio.put('clan-assets/$assetId/audit', data: request.toJson());
   }
 
   @override
-  Future<List<ClanAssetAuditResponseDto>> getClanAssetAudits(String assetId) async {
+  Future<List<ClanAssetAuditResponseDto>> getClanAssetAudits(
+    String assetId,
+  ) async {
     final response = await _dio.get('clan-assets/$assetId/audits');
     final rawList = response.data['data'] as List<dynamic>? ?? [];
     return rawList
-        .map((e) => ClanAssetAuditResponseDto.fromJson(e as Map<String, dynamic>))
+        .map(
+          (e) => ClanAssetAuditResponseDto.fromJson(e as Map<String, dynamic>),
+        )
         .toList();
   }
 
   @override
-  Future<VietQrResponseDto> generateVietQr(GenerateVietQrRequestDto request) async {
+  Future<VietQrResponseDto> generateVietQr(
+    GenerateVietQrRequestDto request,
+  ) async {
     final response = await _dio.post(
       'contributions/vietqr/generate',
       data: request.toJson(),
@@ -355,7 +384,9 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId) async {
+  Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(
+    String paymentId,
+  ) async {
     final response = await _dio.get('contributions/vietqr/payments/$paymentId');
     final data = response.data['data'];
     return data == null
@@ -364,8 +395,12 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId) async {
-    final response = await _dio.get('contributions/in-kind/events/$eventId/pending-check');
+  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(
+    String eventId,
+  ) async {
+    final response = await _dio.get(
+      'contributions/in-kind/events/$eventId/pending-check',
+    );
     final data = response.data['data'] as Map<String, dynamic>;
     return EventPendingInKindCheckResponseDto.fromJson(data);
   }
@@ -378,14 +413,21 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
   }
 
   @override
-  Future<ClanBankingInfoDto> updateClanBankingInfo(UpdateClanBankingRequestDto request) async {
-    final response = await _dio.put('clans/banking-info', data: request.toJson());
+  Future<ClanBankingInfoDto> updateClanBankingInfo(
+    UpdateClanBankingRequestDto request,
+  ) async {
+    final response = await _dio.put(
+      'clans/banking-info',
+      data: request.toJson(),
+    );
     final data = response.data['data'] as Map<String, dynamic>;
     return ClanBankingInfoDto.fromJson(data);
   }
 
   @override
-  Future<List<EventItemBenchmarkDto>> getEventItemBenchmarks(String eventId) async {
+  Future<List<EventItemBenchmarkDto>> getEventItemBenchmarks(
+    String eventId,
+  ) async {
     final response = await _dio.get('events/$eventId/benchmarks');
     final list = (response.data['data'] as List<dynamic>? ?? [])
         .map((e) => EventItemBenchmarkDto.fromJson(e as Map<String, dynamic>))
@@ -407,7 +449,10 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
     required String eventId,
     required CreateEventItemBenchmarkRequestDto request,
   }) async {
-    final response = await _dio.post('events/$eventId/benchmarks', data: request.toJson());
+    final response = await _dio.post(
+      'events/$eventId/benchmarks',
+      data: request.toJson(),
+    );
     final data = response.data['data'] as Map<String, dynamic>;
     return EventItemBenchmarkDto.fromJson(data);
   }
@@ -430,11 +475,15 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
     final payload = {
       'transferAmount': amount,
       'content': content,
-      'referenceCode': referenceCode ?? 'DEV_SIM_${DateTime.now().millisecondsSinceEpoch}',
+      'referenceCode':
+          referenceCode ?? 'DEV_SIM_${DateTime.now().millisecondsSinceEpoch}',
       if (allocations.isNotEmpty)
         'allocations': allocations.map((e) => e.toJson()).toList(),
     };
-    final response = await _dio.post('contributions/vietqr/webhook', data: payload);
+    final response = await _dio.post(
+      'contributions/vietqr/webhook',
+      data: payload,
+    );
     return response.data as Map<String, dynamic>;
   }
 
@@ -498,6 +547,6 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
 
 final contributionRemoteDataSourceProvider =
     Provider<ContributionRemoteDataSource>((ref) {
-  final dio = ref.watch(dioClientProvider);
-  return ContributionRemoteDataSourceImpl(dio);
-});
+      final dio = ref.watch(dioClientProvider);
+      return ContributionRemoteDataSourceImpl(dio);
+    });

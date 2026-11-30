@@ -233,8 +233,9 @@ class ImmutableLedgerState {
       isLoading: isLoading ?? this.isLoading,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
-      integrityReport:
-          integrityReport != null ? integrityReport() : this.integrityReport,
+      integrityReport: integrityReport != null
+          ? integrityReport()
+          : this.integrityReport,
       isAuditing: isAuditing ?? this.isAuditing,
       auditErrorMessage: auditErrorMessage != null
           ? auditErrorMessage()
@@ -242,8 +243,9 @@ class ImmutableLedgerState {
       selectedTransactionId: selectedTransactionId != null
           ? selectedTransactionId()
           : this.selectedTransactionId,
-      selectedDetail:
-          selectedDetail != null ? selectedDetail() : this.selectedDetail,
+      selectedDetail: selectedDetail != null
+          ? selectedDetail()
+          : this.selectedDetail,
       isLoadingDetail: isLoadingDetail ?? this.isLoadingDetail,
       detailErrorMessage: detailErrorMessage != null
           ? detailErrorMessage()
@@ -261,10 +263,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
   }
 
   Future<void> loadInitial({String? initialTransactionId}) async {
-    state = state.copyWith(
-      isLoading: true,
-      errorMessage: () => null,
-    );
+    state = state.copyWith(isLoading: true, errorMessage: () => null);
 
     LedgerHistoryPageModel? pageData;
     String? historyError;
@@ -301,10 +300,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       }
     }
 
-    await Future.wait([
-      fetchHistory(),
-      fetchIntegrity(),
-    ]);
+    await Future.wait([fetchHistory(), fetchIntegrity()]);
 
     if (!ref.mounted) return;
 
@@ -322,7 +318,8 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       existing: state.blockNumbersByTxId,
       pageResult: pageData!,
       sortDirection: state.sortDirection,
-      isUnfiltered: state.filter == ImmutableLedgerFilter.all &&
+      isUnfiltered:
+          state.filter == ImmutableLedgerFilter.all &&
           state.keyword.trim().isEmpty &&
           !state.hasDateFilter,
     );
@@ -445,7 +442,8 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       );
       if (!ref.mounted) return;
 
-      final isUnfiltered = state.filter == ImmutableLedgerFilter.all &&
+      final isUnfiltered =
+          state.filter == ImmutableLedgerFilter.all &&
           state.keyword.trim().isEmpty &&
           !state.hasDateFilter;
       final updatedBlocks = _mergeBlockNumbers(
@@ -479,10 +477,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
 
   Future<LedgerIntegrityReportModel?> runIntegrityAudit() async {
     if (state.isAuditing) return state.integrityReport;
-    state = state.copyWith(
-      isAuditing: true,
-      auditErrorMessage: () => null,
-    );
+    state = state.copyWith(isAuditing: true, auditErrorMessage: () => null);
     try {
       final report = await _repository.verifyLedgerIntegrity();
       if (!ref.mounted) return report;
@@ -572,7 +567,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       final blockNum = sortDirection == 'ASC'
           ? (pageResult.page * pageResult.size + i + 1)
           : (pageResult.totalElements -
-              (pageResult.page * pageResult.size + i));
+                (pageResult.page * pageResult.size + i));
       if (blockNum > 0) {
         next[pageResult.items[i].transactionId] = blockNum;
       }
@@ -581,7 +576,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
   }
 }
 
-final immutableLedgerProvider = NotifierProvider.autoDispose<
-    ImmutableLedgerNotifier, ImmutableLedgerState>(
-  ImmutableLedgerNotifier.new,
-);
+final immutableLedgerProvider =
+    NotifierProvider.autoDispose<ImmutableLedgerNotifier, ImmutableLedgerState>(
+      ImmutableLedgerNotifier.new,
+    );

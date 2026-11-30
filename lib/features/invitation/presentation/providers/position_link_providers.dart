@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,7 +42,8 @@ class ClanInvitesState {
   final List<PositionLinkItemModel> issuedCodes;
   final String searchQuery;
   final bool? filterStatus; // null: all, true: activated, false: pending
-  final InvitationCodeStatus? codeStatusFilter; // null: all, or active, usedUp, expired, revoked
+  final InvitationCodeStatus?
+  codeStatusFilter; // null: all, or active, usedUp, expired, revoked
   final int currentPage;
   final int itemsPerPage;
 
@@ -68,8 +70,11 @@ class ClanInvitesState {
   BranchSelectItem get selectedBranch {
     if (availableBranches.isEmpty) {
       return const BranchSelectItem(
-        id: '', name: 'Chưa có chi nhánh', leaderName: '',
-        baseGeneration: 0, rootAncestor: '',
+        id: '',
+        name: 'Chưa có chi nhánh',
+        leaderName: '',
+        baseGeneration: 0,
+        rootAncestor: '',
       );
     }
     return availableBranches.firstWhere(
@@ -154,7 +159,9 @@ class ClanInvitesState {
       issuedCodes: issuedCodes ?? this.issuedCodes,
       searchQuery: searchQuery ?? this.searchQuery,
       filterStatus: filterStatus != null ? filterStatus() : this.filterStatus,
-      codeStatusFilter: codeStatusFilter != null ? codeStatusFilter() : this.codeStatusFilter,
+      codeStatusFilter: codeStatusFilter != null
+          ? codeStatusFilter()
+          : this.codeStatusFilter,
       currentPage: currentPage ?? this.currentPage,
       itemsPerPage: itemsPerPage ?? this.itemsPerPage,
     );
@@ -163,8 +170,8 @@ class ClanInvitesState {
 
 final clanInvitesProvider =
     NotifierProvider<ClanInvitesNotifier, ClanInvitesState>(() {
-  return ClanInvitesNotifier();
-});
+      return ClanInvitesNotifier();
+    });
 
 class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   PositionLinkRepository get _repository =>
@@ -185,17 +192,20 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       final tree = await ref.read(branchTreeProvider.future);
       if (!ref.mounted) return;
       void addBranch(BranchTreeNodeDto branch) {
-        branches.add(BranchSelectItem(
-          id: branch.branchId,
-          name: branch.branchName,
-          leaderName: branch.representativeName ?? 'Chưa có đại diện',
-          baseGeneration: branch.generationLevel,
-          rootAncestor: branch.branchName,
-        ));
+        branches.add(
+          BranchSelectItem(
+            id: branch.branchId,
+            name: branch.branchName,
+            leaderName: branch.representativeName ?? 'Chưa có đại diện',
+            baseGeneration: branch.generationLevel,
+            rootAncestor: branch.branchName,
+          ),
+        );
         for (final child in branch.children) {
           addBranch(child);
         }
       }
+
       addBranch(tree);
       final preferred = initialBranchId ?? state.selectedBranchId;
       state = state.copyWith(
@@ -206,7 +216,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       );
     } catch (_) {
       if (ref.mounted) {
-        state = state.copyWith(errorMessage: 'Không thể tải danh sách chi nhánh.');
+        state = state.copyWith(
+          errorMessage: 'Không thể tải danh sách chi nhánh.',
+        );
       }
     }
   }
@@ -256,7 +268,11 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
   /// Thu hồi mã mời (PATCH /api/v1/invitations/{inviteCode}/deactivate - US-34)
   Future<bool> deactivateInvite(String inviteCode) async {
-    state = state.copyWith(isSubmitting: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+      isSubmitting: true,
+      errorMessage: null,
+      successMessage: null,
+    );
     try {
       await _repository.deactivateInvite(inviteCode);
       final updated = state.issuedCodes.map((item) {
@@ -286,15 +302,27 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     int additionalDays = 30,
     int? newMaxUses,
   }) async {
-    state = state.copyWith(isSubmitting: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+      isSubmitting: true,
+      errorMessage: null,
+      successMessage: null,
+    );
     try {
-      final targetIndex = state.issuedCodes.indexWhere((i) => i.code == inviteCode);
-      final targetItem = targetIndex != -1 ? state.issuedCodes[targetIndex] : null;
+      final targetIndex = state.issuedCodes.indexWhere(
+        (i) => i.code == inviteCode,
+      );
+      final targetItem = targetIndex != -1
+          ? state.issuedCodes[targetIndex]
+          : null;
       final currentExpiry = targetItem?.expiresAt ?? DateTime.now();
-      final baseDate = currentExpiry.isAfter(DateTime.now()) ? currentExpiry : DateTime.now();
+      final baseDate = currentExpiry.isAfter(DateTime.now())
+          ? currentExpiry
+          : DateTime.now();
       final newExpiry = baseDate.add(Duration(days: additionalDays));
 
-      final targetMaxUses = newMaxUses ?? ((targetItem?.maxUses ?? 1) < 10 ? 10 : targetItem!.maxUses + 5);
+      final targetMaxUses =
+          newMaxUses ??
+          ((targetItem?.maxUses ?? 1) < 10 ? 10 : targetItem!.maxUses + 5);
       final req = UpdateInvitationRequestDto(
         isActive: true,
         validityDays: additionalDays,
@@ -319,7 +347,8 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         issuedCodes: updatedList,
-        successMessage: 'Đã gia hạn mã $inviteCode thêm $additionalDays ngày thành công!',
+        successMessage:
+            'Đã gia hạn mã $inviteCode thêm $additionalDays ngày thành công!',
       );
       return true;
     } catch (e) {
@@ -337,7 +366,11 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     int maxUses = 10,
     int validityDays = 30,
   }) async {
-    state = state.copyWith(isSubmitting: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+      isSubmitting: true,
+      errorMessage: null,
+      successMessage: null,
+    );
     try {
       final req = CreateGeneralInviteRequestDto(
         targetBranchId: targetBranchId,
@@ -368,10 +401,20 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     int validityDays = 30,
     int maxUses = 10,
   }) async {
-    state = state.copyWith(isSubmitting: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+      isSubmitting: true,
+      errorMessage: null,
+      successMessage: null,
+    );
     try {
-      final req = UpdateInvitationRequestDto(validityDays: validityDays, maxUses: maxUses);
-      final newItem = await _repository.regenerateInvite(inviteCode, request: req);
+      final req = UpdateInvitationRequestDto(
+        validityDays: validityDays,
+        maxUses: maxUses,
+      );
+      final newItem = await _repository.regenerateInvite(
+        inviteCode,
+        request: req,
+      );
 
       final updatedList = state.issuedCodes.map((item) {
         if (item.code == inviteCode) {
@@ -384,7 +427,8 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         isSubmitting: false,
         issuedCodes: updatedList,
         currentShareableUrl: newItem.shareableUrl,
-        successMessage: 'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
+        successMessage:
+            'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
       );
       return true;
     } catch (e) {
@@ -413,13 +457,17 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
   /// Tạo hồ sơ ảo và sinh mã liên kết vị trí (POST /api/v1/branches/{branchId}/virtual-members - US-18)
   Future<bool> createVirtualMemberAndGenerateCode() async {
-    if (!state.availableBranches.any((branch) => branch.id == state.selectedBranchId)) {
+    if (!state.availableBranches.any(
+      (branch) => branch.id == state.selectedBranchId,
+    )) {
       state = state.copyWith(errorMessage: 'Vui lòng chọn chi nhánh.');
       return false;
     }
     final trimmedName = state.memberName.trim();
     if (trimmedName.isEmpty) {
-      state = state.copyWith(errorMessage: 'Vui lòng nhập tên thành viên dự kiến');
+      state = state.copyWith(
+        errorMessage: 'Vui lòng nhập tên thành viên dự kiến',
+      );
       return false;
     }
 
@@ -465,7 +513,8 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         currentShareableUrl: newUrl,
-        successMessage: 'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $newCode thành công!',
+        successMessage:
+            'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $newCode thành công!',
         issuedCodes: [newItem, ...state.issuedCodes],
         currentPage: 1,
       );

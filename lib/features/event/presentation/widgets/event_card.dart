@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/event_models.dart';
@@ -31,9 +31,7 @@ class EventCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isClosed
-              ? const Color(0xFFE5E0DB)
-              : const Color(0xFFE8DFD8),
+          color: isClosed ? const Color(0xFFE5E0DB) : const Color(0xFFE8DFD8),
           width: 1,
         ),
         boxShadow: [
@@ -99,7 +97,10 @@ class EventCard extends StatelessWidget {
 
               // 2. Body Card: Location, Metrics, Personnel & Progress
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -132,7 +133,10 @@ class EventCard extends StatelessWidget {
 
                     // Metrics Strip (3 ô số liệu)
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF9F7F4),
                         borderRadius: BorderRadius.circular(12),
@@ -169,8 +173,11 @@ class EventCard extends StatelessWidget {
                       Row(
                         children: [
                           if (event.headOfOrganizer != null) ...[
-                            const Icon(Icons.person_pin_circle_outlined,
-                                size: 14, color: Color(0xFF7A1518)),
+                            const Icon(
+                              Icons.person_pin_circle_outlined,
+                              size: 14,
+                              color: Color(0xFF7A1518),
+                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -186,8 +193,11 @@ class EventCard extends StatelessWidget {
                           ],
                           if (event.eventTreasurer != null) ...[
                             const SizedBox(width: 8),
-                            const Icon(Icons.account_balance_wallet_outlined,
-                                size: 14, color: Color(0xFF0F766E)),
+                            const Icon(
+                              Icons.account_balance_wallet_outlined,
+                              size: 14,
+                              color: Color(0xFF0F766E),
+                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -252,10 +262,15 @@ class EventCard extends StatelessWidget {
 
               // 3. Footer Action Buttons
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: const BoxDecoration(
                   color: Color(0xFFFAF8F5),
-                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(18),
+                  ),
                   border: Border(top: BorderSide(color: Color(0xFFF0EBE6))),
                 ),
                 child: Row(
@@ -286,7 +301,10 @@ class EventCard extends StatelessWidget {
                       tooltip: 'Bảng điều khiển ngân sách',
                       onPressed: () =>
                           context.push('/events/${event.eventId}/budget'),
-                      icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                      icon: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 18,
+                      ),
                       color: const Color(0xFF8B1E1E),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white,
@@ -412,10 +430,7 @@ class EventCard extends StatelessWidget {
             Container(
               width: 5,
               height: 5,
-              decoration: BoxDecoration(
-                color: text,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: text, shape: BoxShape.circle),
             ),
             const SizedBox(width: 4),
           ],
@@ -437,14 +452,10 @@ class EventCard extends StatelessWidget {
       width: 72,
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       decoration: BoxDecoration(
-        color: isClosed
-            ? const Color(0xFFF5F3F0)
-            : const Color(0xFFFFF9ED),
+        color: isClosed ? const Color(0xFFF5F3F0) : const Color(0xFFFFF9ED),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isClosed
-              ? const Color(0xFFE0DCD7)
-              : const Color(0xFFF5DCB7),
+          color: isClosed ? const Color(0xFFE0DCD7) : const Color(0xFFF5DCB7),
         ),
       ),
       child: Column(
@@ -497,7 +508,11 @@ class EventCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMetricColumn(String label, String value, {bool isHighlight = false}) {
+  Widget _buildMetricColumn(
+    String label,
+    String value, {
+    bool isHighlight = false,
+  }) {
     return Expanded(
       child: Column(
         children: [
@@ -526,10 +541,6 @@ class EventCard extends StatelessWidget {
   }
 
   Widget _buildVerticalDivider() {
-    return Container(
-      height: 24,
-      width: 1,
-      color: const Color(0xFFE5DDD5),
-    );
+    return Container(height: 24, width: 1, color: const Color(0xFFE5DDD5));
   }
 }

@@ -19,70 +19,71 @@ class MockPositionLinkRepository implements PositionLinkRepository {
   List<PositionLinkItemModel> mockItems;
 
   MockPositionLinkRepository([List<PositionLinkItemModel>? initial])
-      : mockItems = initial ??
-            [
-              PositionLinkItemModel(
-                code: 'CHI2-DOI5-9821',
-                branchId: 'chi-2',
-                branchName: 'Chi 2',
-                generation: 5,
-                fullName: 'Lê Hữu Tuấn',
-                issuedBy: 'Lê Văn Hùng (Trưởng Chi)',
-                createdAt: DateTime(2026, 11, 1),
-                isActivated: false,
-                shareableUrl: 'https://familyfund.app/join?code=CHI2-DOI5-9821',
-                maxUses: 1,
-                usedCount: 0,
-                expiresAt: DateTime.now().add(const Duration(days: 14)),
-                isActive: true,
-              ),
-              PositionLinkItemModel(
-                code: 'CHI2-GENERAL-88',
-                branchId: 'chi-2',
-                branchName: 'Chi 2',
-                generation: 0,
-                fullName: 'Mã Mời Nhánh Chi 2',
-                issuedBy: 'Lê Văn Hùng',
-                createdAt: DateTime(2026, 11, 5),
-                isActivated: true,
-                shareableUrl: 'https://familyfund.app/join?code=CHI2-GENERAL-88',
-                maxUses: 10,
-                usedCount: 10,
-                expiresAt: DateTime.now().add(const Duration(days: 5)),
-                isActive: true,
-                inviteType: 'GeneralInviteCode',
-              ),
-              PositionLinkItemModel(
-                code: 'CHI1-EXPIRED-01',
-                branchId: 'chi-1',
-                branchName: 'Chi 1',
-                generation: 4,
-                fullName: 'Lê Văn Minh',
-                issuedBy: 'Lê Văn An',
-                createdAt: DateTime(2026, 10, 1),
-                isActivated: false,
-                shareableUrl: 'https://familyfund.app/join?code=CHI1-EXPIRED-01',
-                maxUses: 1,
-                usedCount: 0,
-                expiresAt: DateTime.now().subtract(const Duration(days: 2)),
-                isActive: true,
-              ),
-              PositionLinkItemModel(
-                code: 'REVOKED-CODE-99',
-                branchId: 'chi-3',
-                branchName: 'Chi 3',
-                generation: 3,
-                fullName: 'Lê Tuấn Tú',
-                issuedBy: 'Lê Văn Cường',
-                createdAt: DateTime(2026, 10, 10),
-                isActivated: false,
-                shareableUrl: 'https://familyfund.app/join?code=REVOKED-CODE-99',
-                maxUses: 5,
-                usedCount: 2,
-                expiresAt: DateTime.now().add(const Duration(days: 20)),
-                isActive: false,
-              ),
-            ];
+    : mockItems =
+          initial ??
+          [
+            PositionLinkItemModel(
+              code: 'CHI2-DOI5-9821',
+              branchId: 'chi-2',
+              branchName: 'Chi 2',
+              generation: 5,
+              fullName: 'Lê Hữu Tuấn',
+              issuedBy: 'Lê Văn Hùng (Trưởng Chi)',
+              createdAt: DateTime(2026, 11, 1),
+              isActivated: false,
+              shareableUrl: 'https://familyfund.app/join?code=CHI2-DOI5-9821',
+              maxUses: 1,
+              usedCount: 0,
+              expiresAt: DateTime.now().add(const Duration(days: 14)),
+              isActive: true,
+            ),
+            PositionLinkItemModel(
+              code: 'CHI2-GENERAL-88',
+              branchId: 'chi-2',
+              branchName: 'Chi 2',
+              generation: 0,
+              fullName: 'Mã Mời Nhánh Chi 2',
+              issuedBy: 'Lê Văn Hùng',
+              createdAt: DateTime(2026, 11, 5),
+              isActivated: true,
+              shareableUrl: 'https://familyfund.app/join?code=CHI2-GENERAL-88',
+              maxUses: 10,
+              usedCount: 10,
+              expiresAt: DateTime.now().add(const Duration(days: 5)),
+              isActive: true,
+              inviteType: 'GeneralInviteCode',
+            ),
+            PositionLinkItemModel(
+              code: 'CHI1-EXPIRED-01',
+              branchId: 'chi-1',
+              branchName: 'Chi 1',
+              generation: 4,
+              fullName: 'Lê Văn Minh',
+              issuedBy: 'Lê Văn An',
+              createdAt: DateTime(2026, 10, 1),
+              isActivated: false,
+              shareableUrl: 'https://familyfund.app/join?code=CHI1-EXPIRED-01',
+              maxUses: 1,
+              usedCount: 0,
+              expiresAt: DateTime.now().subtract(const Duration(days: 2)),
+              isActive: true,
+            ),
+            PositionLinkItemModel(
+              code: 'REVOKED-CODE-99',
+              branchId: 'chi-3',
+              branchName: 'Chi 3',
+              generation: 3,
+              fullName: 'Lê Tuấn Tú',
+              issuedBy: 'Lê Văn Cường',
+              createdAt: DateTime(2026, 10, 10),
+              isActivated: false,
+              shareableUrl: 'https://familyfund.app/join?code=REVOKED-CODE-99',
+              maxUses: 5,
+              usedCount: 2,
+              expiresAt: DateTime.now().add(const Duration(days: 20)),
+              isActive: false,
+            ),
+          ];
 
   @override
   Future<CreateVirtualMemberResponseDto> createVirtualMember({
@@ -99,7 +100,8 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkPreviewDto> getPositionLinkPreview(
-      String inviteCode) async {
+    String inviteCode,
+  ) async {
     throw UnimplementedError();
   }
 
@@ -113,7 +115,8 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> createGeneralInvite(
-      CreateGeneralInviteRequestDto request) async {
+    CreateGeneralInviteRequestDto request,
+  ) async {
     final newItem = PositionLinkItemModel(
       code: 'GEN-${DateTime.now().millisecondsSinceEpoch % 10000}',
       branchId: request.targetBranchId ?? 'clan-root',
@@ -144,7 +147,9 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> updateInvite(
-      String inviteCode, UpdateInvitationRequestDto request) async {
+    String inviteCode,
+    UpdateInvitationRequestDto request,
+  ) async {
     final index = mockItems.indexWhere((i) => i.code == inviteCode);
     if (index != -1) {
       final updated = mockItems[index].copyWith(
@@ -159,8 +164,10 @@ class MockPositionLinkRepository implements PositionLinkRepository {
   }
 
   @override
-  Future<PositionLinkItemModel> regenerateInvite(String inviteCode,
-      {UpdateInvitationRequestDto? request}) async {
+  Future<PositionLinkItemModel> regenerateInvite(
+    String inviteCode, {
+    UpdateInvitationRequestDto? request,
+  }) async {
     final index = mockItems.indexWhere((i) => i.code == inviteCode);
     final target = index != -1 ? mockItems[index] : mockItems.first;
     final replacement = target.copyWith(
@@ -168,7 +175,9 @@ class MockPositionLinkRepository implements PositionLinkRepository {
       isActive: true,
       usedCount: 0,
       maxUses: request?.maxUses ?? target.maxUses,
-      expiresAt: DateTime.now().add(Duration(days: request?.validityDays ?? 30)),
+      expiresAt: DateTime.now().add(
+        Duration(days: request?.validityDays ?? 30),
+      ),
     );
     if (index != -1) {
       mockItems[index] = replacement;
@@ -303,17 +312,20 @@ void main() {
 
     tearDown(() => container.dispose());
 
-    test('loadInitialData loads issued codes and calculates status counts', () async {
-      final notifier = container.read(clanInvitesProvider.notifier);
-      await notifier.loadInitialData();
+    test(
+      'loadInitialData loads issued codes and calculates status counts',
+      () async {
+        final notifier = container.read(clanInvitesProvider.notifier);
+        await notifier.loadInitialData();
 
-      final state = container.read(clanInvitesProvider);
-      expect(state.issuedCodes.length, 4);
-      expect(state.activeCount, 1);
-      expect(state.usedUpCount, 1);
-      expect(state.expiredCount, 1);
-      expect(state.revokedCount, 1);
-    });
+        final state = container.read(clanInvitesProvider);
+        expect(state.issuedCodes.length, 4);
+        expect(state.activeCount, 1);
+        expect(state.usedUpCount, 1);
+        expect(state.expiredCount, 1);
+        expect(state.revokedCount, 1);
+      },
+    );
 
     test('deactivateInvite sets code to revoked', () async {
       final notifier = container.read(clanInvitesProvider.notifier);
@@ -323,10 +335,15 @@ void main() {
       expect(success, isTrue);
 
       final state = container.read(clanInvitesProvider);
-      final target = state.issuedCodes.firstWhere((i) => i.code == 'CHI2-DOI5-9821');
+      final target = state.issuedCodes.firstWhere(
+        (i) => i.code == 'CHI2-DOI5-9821',
+      );
       expect(target.isActive, isFalse);
       expect(target.status, InvitationCodeStatus.revoked);
-      expect(state.successMessage, contains('Đã thu hồi mã mời CHI2-DOI5-9821'));
+      expect(
+        state.successMessage,
+        contains('Đã thu hồi mã mời CHI2-DOI5-9821'),
+      );
     });
 
     test('extendInvite extends expiration and bumps max uses', () async {
@@ -341,7 +358,9 @@ void main() {
       expect(success, isTrue);
 
       final state = container.read(clanInvitesProvider);
-      final target = state.issuedCodes.firstWhere((i) => i.code == 'CHI1-EXPIRED-01');
+      final target = state.issuedCodes.firstWhere(
+        (i) => i.code == 'CHI1-EXPIRED-01',
+      );
       expect(target.maxUses, 15);
       expect(target.isExpired, isFalse);
       expect(target.status, InvitationCodeStatus.active);
@@ -364,16 +383,19 @@ void main() {
       expect(state.issuedCodes.first.inviteType, 'GeneralInviteCode');
     });
 
-    test('regenerateInvite replaces revoked code with fresh active code', () async {
-      final notifier = container.read(clanInvitesProvider.notifier);
-      await notifier.loadInitialData();
+    test(
+      'regenerateInvite replaces revoked code with fresh active code',
+      () async {
+        final notifier = container.read(clanInvitesProvider.notifier);
+        await notifier.loadInitialData();
 
-      final success = await notifier.regenerateInvite('REVOKED-CODE-99');
-      expect(success, isTrue);
+        final success = await notifier.regenerateInvite('REVOKED-CODE-99');
+        expect(success, isTrue);
 
-      final state = container.read(clanInvitesProvider);
-      expect(state.issuedCodes.any((i) => i.code == 'REGEN-9999'), isTrue);
-    });
+        final state = container.read(clanInvitesProvider);
+        expect(state.issuedCodes.any((i) => i.code == 'REGEN-9999'), isTrue);
+      },
+    );
 
     test('setCodeStatusFilter filters codes by selected status', () async {
       final notifier = container.read(clanInvitesProvider.notifier);
@@ -396,108 +418,106 @@ void main() {
   });
 
   group('US-34 Widget Tests: Table, Dialogs, Mobile Cards', () {
-    testWidgets('IssuedCodesTable displays columns, usage fraction and action buttons',
-        (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'IssuedCodesTable displays columns, usage fraction and action buttons',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final repo = MockPositionLinkRepository();
-      final items = await repo.getIssuedPositionLinks();
+        final repo = MockPositionLinkRepository();
+        final items = await repo.getIssuedPositionLinks();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(repo),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: IssuedCodesTable(items: items),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [positionLinkRepositoryProvider.overrideWithValue(repo)],
+            child: MaterialApp(
+              home: Scaffold(body: IssuedCodesTable(items: items)),
             ),
           ),
-        ),
-      );
+        );
 
-      // Verify Column headers
-      expect(find.text('MÃ MỜI'), findsOneWidget);
-      expect(find.text('LOẠI MÃ'), findsOneWidget);
-      expect(find.text('SỐ LƯỢT DÙNG (USED / MAX)'), findsOneWidget);
-      expect(find.text('TRẠNG THÁI'), findsOneWidget);
-      expect(find.text('THAO TÁC'), findsOneWidget);
+        // Verify Column headers
+        expect(find.text('MÃ MỜI'), findsOneWidget);
+        expect(find.text('LOẠI MÃ'), findsOneWidget);
+        expect(find.text('SỐ LƯỢT DÙNG (USED / MAX)'), findsOneWidget);
+        expect(find.text('TRẠNG THÁI'), findsOneWidget);
+        expect(find.text('THAO TÁC'), findsOneWidget);
 
-      // Verify Usage Count Display
-      expect(find.text('0 / 1 lượt'), findsNWidgets(2));
-      expect(find.text('10 / 10 lượt'), findsOneWidget);
-      expect(find.text('2 / 5 lượt'), findsOneWidget);
+        // Verify Usage Count Display
+        expect(find.text('0 / 1 lượt'), findsNWidgets(2));
+        expect(find.text('10 / 10 lượt'), findsOneWidget);
+        expect(find.text('2 / 5 lượt'), findsOneWidget);
 
-      // Verify Status Badges
-      expect(find.text('Hoạt Động'), findsOneWidget);
-      expect(find.text('Đã Dùng Hết'), findsOneWidget);
-      expect(find.text('Hết Hạn'), findsOneWidget);
-      expect(find.text('Đã Thu Hồi'), findsOneWidget);
+        // Verify Status Badges
+        expect(find.text('Hoạt Động'), findsOneWidget);
+        expect(find.text('Đã Dùng Hết'), findsOneWidget);
+        expect(find.text('Hết Hạn'), findsOneWidget);
+        expect(find.text('Đã Thu Hồi'), findsOneWidget);
 
-      // Verify Action buttons (Gia Hạn, Thu Hồi)
-      expect(find.text('Gia Hạn'), findsWidgets);
-      expect(find.text('Thu Hồi'), findsOneWidget);
-    });
+        // Verify Action buttons (Gia Hạn, Thu Hồi)
+        expect(find.text('Gia Hạn'), findsWidgets);
+        expect(find.text('Thu Hồi'), findsOneWidget);
+      },
+    );
 
-    testWidgets('IssuedCodesMobileList renders cleanly on 390x844 with zero overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'IssuedCodesMobileList renders cleanly on 390x844 with zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final repo = MockPositionLinkRepository();
-      final items = await repo.getIssuedPositionLinks();
+        final repo = MockPositionLinkRepository();
+        final items = await repo.getIssuedPositionLinks();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(repo),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: IssuedCodesMobileList(items: items),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [positionLinkRepositoryProvider.overrideWithValue(repo)],
+            child: MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: IssuedCodesMobileList(items: items),
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Assert items render
-      expect(find.text('CHI2-DOI5-9821'), findsOneWidget);
-      expect(find.text('CHI2-GENERAL-88'), findsOneWidget);
-      expect(find.text('Lê Hữu Tuấn'), findsOneWidget);
+        // Assert items render
+        expect(find.text('CHI2-DOI5-9821'), findsOneWidget);
+        expect(find.text('CHI2-GENERAL-88'), findsOneWidget);
+        expect(find.text('Lê Hữu Tuấn'), findsOneWidget);
 
-      // Usage text
-      expect(find.text('0 / 1 lượt'), findsNWidgets(2));
-      expect(find.text('10 / 10 lượt'), findsOneWidget);
+        // Usage text
+        expect(find.text('0 / 1 lượt'), findsNWidgets(2));
+        expect(find.text('10 / 10 lượt'), findsOneWidget);
 
-      // Status badges
-      expect(find.text('Hoạt Động'), findsOneWidget);
-      expect(find.text('Đã Dùng Hết'), findsOneWidget);
+        // Status badges
+        expect(find.text('Hoạt Động'), findsOneWidget);
+        expect(find.text('Đã Dùng Hết'), findsOneWidget);
 
-      // No RenderFlex overflow
-      expect(tester.takeException(), isNull);
-    });
+        // No RenderFlex overflow
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('RevokeInviteDialog opens and confirms deactivation',
-        (tester) async {
+    testWidgets('RevokeInviteDialog opens and confirms deactivation', (
+      tester,
+    ) async {
       final repo = MockPositionLinkRepository();
       final items = await repo.getIssuedPositionLinks();
       final target = items.first;
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(repo),
-          ],
+          overrides: [positionLinkRepositoryProvider.overrideWithValue(repo)],
           child: MaterialApp(
             home: Scaffold(
               body: Builder(
                 builder: (context) => ElevatedButton(
-                  onPressed: () => RevokeInviteDialog.show(context, item: target),
+                  onPressed: () =>
+                      RevokeInviteDialog.show(context, item: target),
                   child: const Text('Mở Modal Thu Hồi'),
                 ),
               ),
@@ -520,22 +540,22 @@ void main() {
       expect(find.text('Thu Hồi Mã Mời Gia Phả'), findsNothing);
     });
 
-    testWidgets('ExtendInviteDialog opens and confirms extension',
-        (tester) async {
+    testWidgets('ExtendInviteDialog opens and confirms extension', (
+      tester,
+    ) async {
       final repo = MockPositionLinkRepository();
       final items = await repo.getIssuedPositionLinks();
       final target = items[1]; // used up code
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(repo),
-          ],
+          overrides: [positionLinkRepositoryProvider.overrideWithValue(repo)],
           child: MaterialApp(
             home: Scaffold(
               body: Builder(
                 builder: (context) => ElevatedButton(
-                  onPressed: () => ExtendInviteDialog.show(context, item: target),
+                  onPressed: () =>
+                      ExtendInviteDialog.show(context, item: target),
                   child: const Text('Mở Modal Gia Hạn'),
                 ),
               ),
@@ -564,15 +584,14 @@ void main() {
       expect(find.text('Gia Hạn Mã Mời Gia Phả'), findsNothing);
     });
 
-    testWidgets('CreateGeneralInviteDialog opens and creates invite',
-        (tester) async {
+    testWidgets('CreateGeneralInviteDialog opens and creates invite', (
+      tester,
+    ) async {
       final repo = MockPositionLinkRepository();
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(repo),
-          ],
+          overrides: [positionLinkRepositoryProvider.overrideWithValue(repo)],
           child: MaterialApp(
             home: Scaffold(
               body: Builder(

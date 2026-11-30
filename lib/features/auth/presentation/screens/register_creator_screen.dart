@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -155,8 +155,11 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.workspace_premium_outlined,
-                              color: Color(0xFFE2AA36), size: 36),
+                          Icon(
+                            Icons.workspace_premium_outlined,
+                            color: Color(0xFFE2AA36),
+                            size: 36,
+                          ),
                           SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -443,10 +446,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
             // Gender Selection
             const Text(
               'Giới tính *',
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Row(

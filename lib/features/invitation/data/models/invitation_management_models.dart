@@ -32,7 +32,12 @@ enum InvitationCodeStatus {
   final Color bgColor;
   final IconData icon;
 
-  const InvitationCodeStatus(this.label, this.textColor, this.bgColor, this.icon);
+  const InvitationCodeStatus(
+    this.label,
+    this.textColor,
+    this.bgColor,
+    this.icon,
+  );
 }
 
 /// DTO tạo mã mời chung dòng họ hoặc chi nhánh (US-16 & US-34)

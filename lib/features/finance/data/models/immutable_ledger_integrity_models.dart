@@ -26,8 +26,8 @@ class LedgerBrokenLinkModel {
     final chainIndex = rawIndex is int
         ? rawIndex
         : (rawIndex is num
-            ? rawIndex.toInt()
-            : int.tryParse('${rawIndex ?? 0}') ?? 0);
+              ? rawIndex.toInt()
+              : int.tryParse('${rawIndex ?? 0}') ?? 0);
     return LedgerBrokenLinkModel(
       transactionId: json['transactionId'] as String? ?? '',
       chainIndex: chainIndex,
@@ -76,24 +76,25 @@ class LedgerIntegrityReportModel {
     final rawLinks = json['brokenLinks'];
     final parsedLinks = rawLinks is List
         ? rawLinks
-            .whereType<Map<String, dynamic>>()
-            .map(LedgerBrokenLinkModel.fromJson)
-            .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(LedgerBrokenLinkModel.fromJson)
+              .toList()
         : const <LedgerBrokenLinkModel>[];
 
     final rawTime = json['verifiedAt'];
     final parsedTime = rawTime is DateTime
         ? rawTime
         : (rawTime is String && rawTime.trim().isNotEmpty
-            ? DateTime.tryParse(rawTime.trim()) ?? DateTime.now()
-            : DateTime.now());
+              ? DateTime.tryParse(rawTime.trim()) ?? DateTime.now()
+              : DateTime.now());
 
     return LedgerIntegrityReportModel(
       clanId: json['clanId'] as String? ?? '',
       valid: json['valid'] == true,
       totalEntries: parseCount(json['totalEntries']),
       verifiedEntries: parseCount(json['verifiedEntries']),
-      genesisAnchor: (json['genesisAnchor'] as String?)?.trim().isNotEmpty == true
+      genesisAnchor:
+          (json['genesisAnchor'] as String?)?.trim().isNotEmpty == true
           ? (json['genesisAnchor'] as String).trim()
           : 'GENESIS',
       latestTransactionId: json['latestTransactionId'] as String?,

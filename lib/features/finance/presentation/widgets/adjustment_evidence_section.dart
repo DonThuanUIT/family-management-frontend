@@ -100,7 +100,8 @@ class _AdjustmentEvidenceSectionState
     } catch (_) {
       if (mounted) {
         setState(
-          () => _fileError = 'Không thể đọc tệp đã chọn. Vui lòng thử tệp khác.',
+          () =>
+              _fileError = 'Không thể đọc tệp đã chọn. Vui lòng thử tệp khác.',
         );
       }
     } finally {
@@ -193,8 +194,7 @@ class _AdjustmentEvidenceSectionState
                   maxLength: 500,
                   onChanged: widget.onUrlChanged,
                   decoration: InputDecoration(
-                    hintText:
-                        'https://storage.familyfund.vn/evidence/bien-ban-2026.pdf',
+                    hintText: 'https://storage.familyfund.vn/evidence/bien-ban-2026.pdf',
                     hintStyle: const TextStyle(
                       fontSize: 13.5,
                       color: Color(0xFF8B716E),
@@ -260,10 +260,7 @@ class _AdjustmentEvidenceSectionState
         decoration: BoxDecoration(
           color: const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: const Color(0xFFDFD8D0),
-            width: 1.5,
-          ),
+          border: Border.all(color: const Color(0xFFDFD8D0), width: 1.5),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -379,7 +376,10 @@ class _AdjustmentEvidenceSectionState
                             color: Color(0xFF58413F),
                           ),
                         ),
-                        const Text('•', style: TextStyle(color: Color(0xFF58413F))),
+                        const Text(
+                          '•',
+                          style: TextStyle(color: Color(0xFF58413F)),
+                        ),
                         const Text(
                           'Sẵn sàng tải lên khi gửi',
                           style: TextStyle(
@@ -488,7 +488,9 @@ class _ModeTab extends StatelessWidget {
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: selected ? AppTheme.primaryCrimson : const Color(0xFF58413F),
+              color: selected
+                  ? AppTheme.primaryCrimson
+                  : const Color(0xFF58413F),
             ),
           ),
         ),

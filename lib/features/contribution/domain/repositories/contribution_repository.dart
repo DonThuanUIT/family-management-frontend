@@ -1,4 +1,5 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
+
 import '../../data/models/contribution_models.dart';
 
 abstract class ContributionRepository {
@@ -62,15 +63,24 @@ abstract class ContributionRepository {
 
   Future<ElectronicReceiptDto> getCashReceiptByNumber(String receiptNumber);
 
-  Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(String receiptNumber);
+  Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(
+    String receiptNumber,
+  );
 
-  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({bool includeFamily = false});
+  Future<MemberContributionHistoryResponseDto> getMyContributionHistory({
+    bool includeFamily = false,
+  });
 
   Future<Uint8List> downloadReceiptPdf(String receiptNumber);
 
-  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({String? eventId});
+  Future<List<UnreconciledContributionDto>> getUnreconciledContributions({
+    String? eventId,
+  });
 
-  Future<void> reconcileContribution(String contributionId, ReconcileContributionRequestDto request);
+  Future<void> reconcileContribution(
+    String contributionId,
+    ReconcileContributionRequestDto request,
+  );
 
   Future<void> auditClanAsset(String assetId, AuditClanAssetRequestDto request);
 
@@ -80,10 +90,14 @@ abstract class ContributionRepository {
 
   Future<ElectronicReceiptDto?> getVietQrPaymentReceipt(String paymentId);
 
-  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(String eventId);
+  Future<EventPendingInKindCheckResponseDto> checkPendingInKindContributions(
+    String eventId,
+  );
 
   Future<ClanBankingInfoDto> getClanBankingInfo();
-  Future<ClanBankingInfoDto> updateClanBankingInfo(UpdateClanBankingRequestDto request);
+  Future<ClanBankingInfoDto> updateClanBankingInfo(
+    UpdateClanBankingRequestDto request,
+  );
 
   Future<List<EventItemBenchmarkDto>> getEventItemBenchmarks(String eventId);
   Future<List<EventItemBenchmarkDto>> getAllClanBenchmarks();

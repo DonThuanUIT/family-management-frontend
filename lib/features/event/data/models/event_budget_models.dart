@@ -63,9 +63,14 @@ class TaskBudgetBreakdownModel {
     return 'SAFE';
   }
 
-  String get formattedBudget => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(advanceBudget);
-  String get formattedActual => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(actualExpenseAmount);
-  String get formattedAdvance => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(advanceAmount);
+  String get formattedBudget =>
+      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(advanceBudget);
+  String get formattedActual => NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  ).format(actualExpenseAmount);
+  String get formattedAdvance =>
+      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(advanceAmount);
 
   factory TaskBudgetBreakdownModel.fromJson(Map<String, dynamic> json) {
     return TaskBudgetBreakdownModel(
@@ -76,15 +81,21 @@ class TaskBudgetBreakdownModel {
       assignedBranchId: json['assignedBranchId']?.toString(),
       advanceBudget: (json['advanceBudget'] as num?)?.toDouble() ?? 0.0,
       advanceAmount: (json['advanceAmount'] as num?)?.toDouble() ?? 0.0,
-      actualExpenseAmount: (json['actualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
-      verifiedActualExpenseAmount: (json['verifiedActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
+      actualExpenseAmount:
+          (json['actualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
+      verifiedActualExpenseAmount:
+          (json['verifiedActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
       advanceVoucherCount: (json['advanceVoucherCount'] as num?)?.toInt() ?? 0,
-      settlementVoucherCount: (json['settlementVoucherCount'] as num?)?.toInt() ?? 0,
-      needsExplanationCount: (json['needsExplanationCount'] as num?)?.toInt() ?? 0,
+      settlementVoucherCount:
+          (json['settlementVoucherCount'] as num?)?.toInt() ?? 0,
+      needsExplanationCount:
+          (json['needsExplanationCount'] as num?)?.toInt() ?? 0,
       advanceVariance: (json['advanceVariance'] as num?)?.toDouble() ?? 0.0,
-      actualExpenseVariance: (json['actualExpenseVariance'] as num?)?.toDouble() ?? 0.0,
+      actualExpenseVariance:
+          (json['actualExpenseVariance'] as num?)?.toDouble() ?? 0.0,
       isAdvanceOverTaskBudget: json['isAdvanceOverTaskBudget'] == true,
-      isActualExpenseOverTaskBudget: json['isActualExpenseOverTaskBudget'] == true,
+      isActualExpenseOverTaskBudget:
+          json['isActualExpenseOverTaskBudget'] == true,
       isOverTaskBudget: json['isOverTaskBudget'] == true,
     );
   }
@@ -173,7 +184,8 @@ class EventBudgetSummaryModel {
   });
 
   /// Tổng số tiền thực chi cộng với tạm ứng lưu động đang giải ngân
-  double get totalCommittedAmount => totalActualExpenseAmount + totalAdvanceAmount;
+  double get totalCommittedAmount =>
+      totalActualExpenseAmount + totalAdvanceAmount;
 
   /// Tỷ lệ tiêu dùng tổng thể so với dự toán (estimatedBudget)
   double get totalUtilizationPercent {
@@ -187,17 +199,30 @@ class EventBudgetSummaryModel {
   /// Số tiền chênh lệch khả dụng: nếu âm tức là vượt trần
   double get netRemainingBudget => estimatedBudget - totalCommittedAmount;
 
-  String get formattedEstimated => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(estimatedBudget);
-  String get formattedActual => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(totalActualExpenseAmount);
-  String get formattedAdvance => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(totalAdvanceAmount);
-  String get formattedOverrun => NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(overrunAmount);
+  String get formattedEstimated => NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  ).format(estimatedBudget);
+  String get formattedActual => NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  ).format(totalActualExpenseAmount);
+  String get formattedAdvance => NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  ).format(totalAdvanceAmount);
+  String get formattedOverrun =>
+      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(overrunAmount);
 
   factory EventBudgetSummaryModel.fromJson(Map<String, dynamic> json) {
     var rawTasks = json['taskBreakdowns'] as List<dynamic>?;
     List<TaskBudgetBreakdownModel> parsedTasks = [];
     if (rawTasks != null) {
       parsedTasks = rawTasks
-          .map((item) => TaskBudgetBreakdownModel.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) =>
+                TaskBudgetBreakdownModel.fromJson(item as Map<String, dynamic>),
+          )
           .toList();
     }
 
@@ -212,28 +237,41 @@ class EventBudgetSummaryModel {
       eventName: json['eventName']?.toString() ?? '',
       eventStatus: json['eventStatus']?.toString() ?? '',
       estimatedBudget: (json['estimatedBudget'] as num?)?.toDouble() ?? 0.0,
-      totalAdvanceBudget: (json['totalAdvanceBudget'] as num?)?.toDouble() ?? 0.0,
-      totalAdvanceAmount: (json['totalAdvanceAmount'] as num?)?.toDouble() ?? 0.0,
-      totalActualExpenseAmount: (json['totalActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
-      verifiedActualExpenseAmount: (json['verifiedActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
+      totalAdvanceBudget:
+          (json['totalAdvanceBudget'] as num?)?.toDouble() ?? 0.0,
+      totalAdvanceAmount:
+          (json['totalAdvanceAmount'] as num?)?.toDouble() ?? 0.0,
+      totalActualExpenseAmount:
+          (json['totalActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
+      verifiedActualExpenseAmount:
+          (json['verifiedActualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
       unallocatedBudget: (json['unallocatedBudget'] as num?)?.toDouble() ?? 0.0,
-      remainingBudgetByAdvance: (json['remainingBudgetByAdvance'] as num?)?.toDouble() ?? 0.0,
-      remainingBudgetByActualExpense: (json['remainingBudgetByActualExpense'] as num?)?.toDouble() ?? 0.0,
+      remainingBudgetByAdvance:
+          (json['remainingBudgetByAdvance'] as num?)?.toDouble() ?? 0.0,
+      remainingBudgetByActualExpense:
+          (json['remainingBudgetByActualExpense'] as num?)?.toDouble() ?? 0.0,
       overrunAmount: (json['overrunAmount'] as num?)?.toDouble() ?? 0.0,
-      taskBudgetUtilizationPercent: (json['taskBudgetUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
-      advanceUtilizationPercent: (json['advanceUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
-      actualExpenseUtilizationPercent: (json['actualExpenseUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
+      taskBudgetUtilizationPercent:
+          (json['taskBudgetUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
+      advanceUtilizationPercent:
+          (json['advanceUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
+      actualExpenseUtilizationPercent:
+          (json['actualExpenseUtilizationPercent'] as num?)?.toDouble() ?? 0.0,
       isOverBudget: json['isOverBudget'] == true,
       isAdvanceOverEstimated: json['isAdvanceOverEstimated'] == true,
-      isActualExpenseOverEstimated: json['isActualExpenseOverEstimated'] == true,
+      isActualExpenseOverEstimated:
+          json['isActualExpenseOverEstimated'] == true,
       isTaskBudgetOverEstimated: json['isTaskBudgetOverEstimated'] == true,
       hasTaskOverBudget: json['hasTaskOverBudget'] == true,
       warningLevel: json['warningLevel']?.toString() ?? 'NORMAL',
       warningMessages: parsedWarnings,
       totalTaskCount: (json['totalTaskCount'] as num?)?.toInt() ?? 0,
-      totalAdvanceVoucherCount: (json['totalAdvanceVoucherCount'] as num?)?.toInt() ?? 0,
-      totalSettlementVoucherCount: (json['totalSettlementVoucherCount'] as num?)?.toInt() ?? 0,
-      needsExplanationVoucherCount: (json['needsExplanationVoucherCount'] as num?)?.toInt() ?? 0,
+      totalAdvanceVoucherCount:
+          (json['totalAdvanceVoucherCount'] as num?)?.toInt() ?? 0,
+      totalSettlementVoucherCount:
+          (json['totalSettlementVoucherCount'] as num?)?.toInt() ?? 0,
+      needsExplanationVoucherCount:
+          (json['needsExplanationVoucherCount'] as num?)?.toInt() ?? 0,
       taskBreakdowns: parsedTasks,
     );
   }

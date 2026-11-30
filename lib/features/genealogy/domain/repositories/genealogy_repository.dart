@@ -7,11 +7,16 @@ import '../../data/models/privacy_setting_models.dart';
 
 abstract class GenealogyRepository {
   Future<FamilyBranchDetail> getRootBranch();
-  Future<FamilyBranchDetail> updateRootBranch(UpdateRootBranchRequestDto request);
+  Future<FamilyBranchDetail> updateRootBranch(
+    UpdateRootBranchRequestDto request,
+  );
   Future<BranchTreeNodeDto> getBranchTree();
   Future<List<BranchMemberItem>> getBranchMembers(String branchId);
   Future<List<BranchMemberItem>> getClanMembers();
-  Future<BranchDetailDto> updateBranch(String branchId, UpdateBranchRequestDto request);
+  Future<BranchDetailDto> updateBranch(
+    String branchId,
+    UpdateBranchRequestDto request,
+  );
   Future<void> assignMemberToBranch(String memberId, String branchId);
   Future<List<MemberSearchDto>> searchMembers({
     String? keyword,
@@ -22,7 +27,9 @@ abstract class GenealogyRepository {
     String? status,
   });
   Future<MemberPrivacySettingDto> getMyPrivacySettings();
-  Future<MemberPrivacySettingDto> updateMyPrivacySettings(UpdateMemberPrivacySettingRequestDto request);
+  Future<MemberPrivacySettingDto> updateMyPrivacySettings(
+    UpdateMemberPrivacySettingRequestDto request,
+  );
   Future<void> updateLifeStatus({
     required String memberId,
     required UpdateLifeStatusRequestDto request,

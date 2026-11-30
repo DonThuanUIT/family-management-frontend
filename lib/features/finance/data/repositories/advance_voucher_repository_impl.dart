@@ -4,8 +4,9 @@ import '../../domain/repositories/advance_voucher_repository.dart';
 import '../datasources/advance_voucher_remote_datasource.dart';
 import '../models/advance_voucher_models.dart';
 
-final advanceVoucherRepositoryProvider =
-    Provider<AdvanceVoucherRepository>((ref) {
+final advanceVoucherRepositoryProvider = Provider<AdvanceVoucherRepository>((
+  ref,
+) {
   final remote = ref.watch(advanceVoucherRemoteDataSourceProvider);
   return AdvanceVoucherRepositoryImpl(remote);
 });
@@ -17,7 +18,8 @@ class AdvanceVoucherRepositoryImpl implements AdvanceVoucherRepository {
 
   @override
   Future<AdvanceVoucherModel> createAdvanceVoucher(
-      CreateAdvanceVoucherRequestDto request) {
+    CreateAdvanceVoucherRequestDto request,
+  ) {
     return _remoteDataSource.createAdvanceVoucher(request);
   }
 
@@ -56,7 +58,8 @@ class AdvanceVoucherRepositoryImpl implements AdvanceVoucherRepository {
 
   @override
   Future<void> sendSettlementReminder(
-      SendSettlementReminderRequestDto request) {
+    SendSettlementReminderRequestDto request,
+  ) {
     return _remoteDataSource.sendSettlementReminder(request);
   }
 }

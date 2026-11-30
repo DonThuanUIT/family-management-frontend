@@ -21,25 +21,28 @@ void main() {
       expect(balance.latestTransactionId, 'LDG00DEMO20260001');
     });
 
-    test('ProposeCommonFundDisbursementRequestDto serializes & omits blank fields', () {
-      const dtoFull = ProposeCommonFundDisbursementRequestDto(
-        title: ' Trùng tu Tiền Đường ',
-        category: CommonFundExpenseCategoryEnum.templeMaintenance,
-        amount: 120000000,
-        beneficiaryName: 'CTCP Tu bổ Di tích',
-        beneficiaryMemberId: '  ',
-        purpose: ' Sửa chữa mái ngói dột ',
-        attachmentUrl: '/api/v1/ledger/evidence/uuid.pdf',
-      );
-      expect(dtoFull.toJson(), {
-        'title': 'Trùng tu Tiền Đường',
-        'category': 'TempleMaintenance',
-        'amount': 120000000.0,
-        'beneficiaryName': 'CTCP Tu bổ Di tích',
-        'purpose': 'Sửa chữa mái ngói dột',
-        'attachmentUrl': '/api/v1/ledger/evidence/uuid.pdf',
-      });
-    });
+    test(
+      'ProposeCommonFundDisbursementRequestDto serializes & omits blank fields',
+      () {
+        const dtoFull = ProposeCommonFundDisbursementRequestDto(
+          title: ' Trùng tu Tiền Đường ',
+          category: CommonFundExpenseCategoryEnum.templeMaintenance,
+          amount: 120000000,
+          beneficiaryName: 'CTCP Tu bổ Di tích',
+          beneficiaryMemberId: '  ',
+          purpose: ' Sửa chữa mái ngói dột ',
+          attachmentUrl: '/api/v1/ledger/evidence/uuid.pdf',
+        );
+        expect(dtoFull.toJson(), {
+          'title': 'Trùng tu Tiền Đường',
+          'category': 'TempleMaintenance',
+          'amount': 120000000.0,
+          'beneficiaryName': 'CTCP Tu bổ Di tích',
+          'purpose': 'Sửa chữa mái ngói dột',
+          'attachmentUrl': '/api/v1/ledger/evidence/uuid.pdf',
+        });
+      },
+    );
 
     test('ReviewCommonFundDisbursementRequestDto & ResponseModel parse Approved and Rejected', () {
       const approveDto = ReviewCommonFundDisbursementRequestDto(
@@ -91,7 +94,10 @@ void main() {
         approvedRes.disbursementRequest.approvalStatus,
         CommonFundDisbursementStatusEnum.approved,
       );
-      expect(approvedRes.disbursementRequest.ledgerTransactionId, 'LDG00DISB001');
+      expect(
+        approvedRes.disbursementRequest.ledgerTransactionId,
+        'LDG00DISB001',
+      );
       expect(approvedRes.ledgerEntry, isNotNull);
       expect(approvedRes.ledgerEntry!.amount, -120000000.0);
       expect(approvedRes.ledgerEntry!.runningBalance, 730000000.0);

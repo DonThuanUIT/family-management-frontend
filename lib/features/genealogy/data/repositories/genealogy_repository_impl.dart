@@ -21,7 +21,9 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
   }
 
   @override
-  Future<FamilyBranchDetail> updateRootBranch(UpdateRootBranchRequestDto request) async {
+  Future<FamilyBranchDetail> updateRootBranch(
+    UpdateRootBranchRequestDto request,
+  ) async {
     final dto = await _remoteDataSource.updateRootBranch(request);
     return _toEntity(dto);
   }
@@ -43,7 +45,10 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
 
   @override
   @override
-  Future<BranchDetailDto> updateBranch(String branchId, UpdateBranchRequestDto request) {
+  Future<BranchDetailDto> updateBranch(
+    String branchId,
+    UpdateBranchRequestDto request,
+  ) {
     return _remoteDataSource.updateBranch(branchId, request);
   }
 
@@ -78,7 +83,8 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
 
   @override
   Future<MemberPrivacySettingDto> updateMyPrivacySettings(
-      UpdateMemberPrivacySettingRequestDto request) {
+    UpdateMemberPrivacySettingRequestDto request,
+  ) {
     return _remoteDataSource.updateMyPrivacySettings(request);
   }
 
@@ -115,6 +121,7 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
   ) {
     return _remoteDataSource.confirmMemberImport(request);
   }
+
   FamilyBranchDetail _toEntity(BranchDetailDto dto) {
     return FamilyBranchDetail(
       branchId: dto.branchId,

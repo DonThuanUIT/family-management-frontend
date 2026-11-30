@@ -44,10 +44,7 @@ class _NotificationCenterDialogState
       backgroundColor: const Color(0xFFFCF9F6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 620,
-          maxHeight: 700,
-        ),
+        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 700),
         child: Column(
           children: [
             // 1. Header
@@ -99,11 +96,17 @@ class _NotificationCenterDialogState
                     icon: const Icon(Icons.done_all_rounded, size: 16),
                     label: const Text(
                       'Đọc tất cả',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     style: TextButton.styleFrom(
                       foregroundColor: AppTheme.primaryCrimson,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -137,39 +140,52 @@ class _NotificationCenterDialogState
                         _buildCategoryChip(
                           label: 'Công việc (Task)',
                           count: state.notifications
-                              .where((n) =>
-                                  n.category == NotificationCategoryEnum.task)
+                              .where(
+                                (n) =>
+                                    n.category == NotificationCategoryEnum.task,
+                              )
                               .length,
-                          isSelected: state.selectedCategory ==
+                          isSelected:
+                              state.selectedCategory ==
                               NotificationCategoryEnum.task,
                           highlightColor: AppTheme.primaryCrimson,
-                          onTap: () => notifier
-                              .setCategory(NotificationCategoryEnum.task),
+                          onTap: () => notifier.setCategory(
+                            NotificationCategoryEnum.task,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         _buildCategoryChip(
                           label: 'Sự kiện',
                           count: state.notifications
-                              .where((n) =>
-                                  n.category == NotificationCategoryEnum.event)
+                              .where(
+                                (n) =>
+                                    n.category ==
+                                    NotificationCategoryEnum.event,
+                              )
                               .length,
-                          isSelected: state.selectedCategory ==
+                          isSelected:
+                              state.selectedCategory ==
                               NotificationCategoryEnum.event,
-                          onTap: () => notifier
-                              .setCategory(NotificationCategoryEnum.event),
+                          onTap: () => notifier.setCategory(
+                            NotificationCategoryEnum.event,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         _buildCategoryChip(
                           label: 'Tài chính',
                           count: state.notifications
-                              .where((n) =>
-                                  n.category ==
-                                  NotificationCategoryEnum.finance)
+                              .where(
+                                (n) =>
+                                    n.category ==
+                                    NotificationCategoryEnum.finance,
+                              )
                               .length,
-                          isSelected: state.selectedCategory ==
+                          isSelected:
+                              state.selectedCategory ==
                               NotificationCategoryEnum.finance,
-                          onTap: () => notifier
-                              .setCategory(NotificationCategoryEnum.finance),
+                          onTap: () => notifier.setCategory(
+                            NotificationCategoryEnum.finance,
+                          ),
                         ),
                       ],
                     ),
@@ -184,8 +200,11 @@ class _NotificationCenterDialogState
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.bolt,
-                              size: 13, color: Color(0xFFB45309)),
+                          const Icon(
+                            Icons.bolt,
+                            size: 13,
+                            color: Color(0xFFB45309),
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'Tự động nhắc nhở trước hạn chót 24h',
@@ -233,39 +252,38 @@ class _NotificationCenterDialogState
                       ),
                     )
                   : state.notifications.isEmpty
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(vertical: 48),
-                          alignment: Alignment.center,
-                          child: const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.notifications_none_outlined,
-                                size: 48,
-                                color: Color(0xFFDAC1BA),
-                              ),
-                              SizedBox(height: 12),
-                              Text(
-                                'Hiện không có thông báo nào trong mục này.',
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: Color(0xFF54433E),
-                                ),
-                              ),
-                            ],
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(vertical: 48),
+                      alignment: Alignment.center,
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.notifications_none_outlined,
+                            size: 48,
+                            color: Color(0xFFDAC1BA),
                           ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: state.notifications.length,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final item = state.notifications[index];
-                            return _buildNotificationCard(
-                                context, item, notifier);
-                          },
-                        ),
+                          SizedBox(height: 12),
+                          Text(
+                            'Hiện không có thông báo nào trong mục này.',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: Color(0xFF54433E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: state.notifications.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final item = state.notifications[index];
+                        return _buildNotificationCard(context, item, notifier);
+                      },
+                    ),
             ),
 
             // 4. Footer Banner
@@ -281,8 +299,11 @@ class _NotificationCenterDialogState
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.verified_outlined,
-                      size: 14, color: Color(0xFF006E2A)),
+                  Icon(
+                    Icons.verified_outlined,
+                    size: 14,
+                    color: Color(0xFF006E2A),
+                  ),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -364,8 +385,9 @@ class _NotificationCenterDialogState
     final isDeadlineWarning = item.isTaskDeadlineWarning && !isEscalation12H;
     final isAnniversary = item.isDeathAnniversaryReminder;
     final timeFormat = DateFormat('HH:mm • dd/MM/yyyy');
-    final canCreateEvent =
-        ref.watch(dualRbacSessionProvider).canManageEventLifecycleAndPersonnel;
+    final canCreateEvent = ref
+        .watch(dualRbacSessionProvider)
+        .canManageEventLifecycleAndPersonnel;
 
     return Container(
       decoration: BoxDecoration(
@@ -377,13 +399,15 @@ class _NotificationCenterDialogState
           color: isEscalation12H
               ? const Color(0xFFBA1A1A)
               : (isDeadlineWarning
-                  ? const Color(0xFFE57373)
-                  : (isAnniversary
-                      ? const Color(0xFFE8B07A)
-                      : (item.isRead
-                          ? const Color(0xFFE6DFD8)
-                          : const Color(0xFFFFCDD2)))),
-          width: (isEscalation12H || isDeadlineWarning || isAnniversary) ? 1.4 : 1.0,
+                    ? const Color(0xFFE57373)
+                    : (isAnniversary
+                          ? const Color(0xFFE8B07A)
+                          : (item.isRead
+                                ? const Color(0xFFE6DFD8)
+                                : const Color(0xFFFFCDD2)))),
+          width: (isEscalation12H || isDeadlineWarning || isAnniversary)
+              ? 1.4
+              : 1.0,
         ),
         boxShadow: const [
           BoxShadow(
@@ -402,8 +426,10 @@ class _NotificationCenterDialogState
             children: [
               if (isEscalation12H)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFBA1A1A),
                     borderRadius: BorderRadius.circular(6),
@@ -411,8 +437,11 @@ class _NotificationCenterDialogState
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.warning_amber_rounded,
-                          size: 12, color: Colors.white),
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 12,
+                        color: Colors.white,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'LEO THANG 12H',
@@ -428,8 +457,10 @@ class _NotificationCenterDialogState
                 )
               else if (isDeadlineWarning)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFDAD6),
                     borderRadius: BorderRadius.circular(6),
@@ -454,8 +485,10 @@ class _NotificationCenterDialogState
                 )
               else if (isAnniversary)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF3E0),
                     borderRadius: BorderRadius.circular(6),
@@ -464,8 +497,11 @@ class _NotificationCenterDialogState
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.auto_stories,
-                          size: 12, color: Color(0xFFE65100)),
+                      Icon(
+                        Icons.auto_stories,
+                        size: 12,
+                        color: Color(0xFFE65100),
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'GIỖ CHẠP',
@@ -481,8 +517,10 @@ class _NotificationCenterDialogState
                 )
               else
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: item.category.backgroundColor,
                     borderRadius: BorderRadius.circular(6),
@@ -490,8 +528,11 @@ class _NotificationCenterDialogState
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(item.category.icon,
-                          size: 12, color: item.category.primaryColor),
+                      Icon(
+                        item.category.icon,
+                        size: 12,
+                        color: item.category.primaryColor,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         item.category.displayName,
@@ -537,8 +578,8 @@ class _NotificationCenterDialogState
               color: isDeadlineWarning
                   ? const Color(0xFF8B1E1E)
                   : (isAnniversary
-                      ? const Color(0xFF7A1518)
-                      : const Color(0xFF1C1C1A)),
+                        ? const Color(0xFF7A1518)
+                        : const Color(0xFF1C1C1A)),
             ),
           ),
           const SizedBox(height: 4),
@@ -565,8 +606,11 @@ class _NotificationCenterDialogState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      size: 14, color: Color(0xFFB45309)),
+                  const Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: Color(0xFFB45309),
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -601,9 +645,11 @@ class _NotificationCenterDialogState
                         initialEventName: 'Lễ Đám Giỗ ${item.deceasedName}',
                         initialLunarDate: item.deathDateLunar,
                         initialSolarDate: item.deathDateSolar,
-                        initialLocation: item.suggestedLocation ??
+                        initialLocation:
+                            item.suggestedLocation ??
                             'Từ đường Chi 2, Xã Kim Liên',
-                        initialDescription: item.suggestedDescription ??
+                        initialDescription:
+                            item.suggestedDescription ??
                             'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức tiền nhân.',
                         initialEstimatedBudget:
                             item.suggestedBudget ?? 35000000.0,
@@ -614,14 +660,18 @@ class _NotificationCenterDialogState
                   icon: const Icon(Icons.celebration_outlined, size: 14),
                   label: const Text(
                     'Tạo sự kiện Đám giỗ',
-                    style:
-                        TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF7A1518),
                     foregroundColor: Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -639,15 +689,20 @@ class _NotificationCenterDialogState
                   icon: const Icon(Icons.arrow_forward, size: 14),
                   label: const Text(
                     'Xem Công Việc',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isDeadlineWarning
                         ? AppTheme.primaryCrimson
                         : const Color(0xFF8F482F),
                     foregroundColor: Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -661,8 +716,10 @@ class _NotificationCenterDialogState
                   onPressed: () => notifier.markAsRead(item.notificationId),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFDAC1BA)),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

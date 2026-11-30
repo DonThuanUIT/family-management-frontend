@@ -10,9 +10,7 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            initialLocationProvider.overrideWithValue('/welcome'),
-          ],
+          overrides: [initialLocationProvider.overrideWithValue('/welcome')],
           child: const FamilyFundApp(),
         ),
       );
@@ -22,8 +20,10 @@ void main() {
       expect(find.text('Tạo cây gia phả mới'), findsOneWidget);
       expect(find.text('Nhập mã gia phả dòng họ'), findsOneWidget);
       expect(find.text('Đăng nhập ngay'), findsOneWidget);
-      expect(find.text('Trang nghiêm • Kế thừa • Muôn đời thịnh vượng'),
-          findsOneWidget);
+      expect(
+        find.text('Trang nghiêm • Kế thừa • Muôn đời thịnh vượng'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -32,9 +32,7 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            initialLocationProvider.overrideWithValue('/home'),
-          ],
+          overrides: [initialLocationProvider.overrideWithValue('/home')],
           child: const FamilyFundApp(),
         ),
       );

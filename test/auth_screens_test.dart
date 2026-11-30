@@ -1,4 +1,4 @@
-﻿import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/features/auth/data/datasources/biometric_session_storage.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter/material.dart';
@@ -14,34 +14,44 @@ class _EnrolledBiometricStorage extends BiometricSessionStorage {
 }
 
 void main() {
-  testWidgets('LoginScreen renders all input fields, buttons, and prefilled credentials',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/login'),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'LoginScreen renders all input fields, buttons, and prefilled credentials',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [initialLocationProvider.overrideWithValue('/login')],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
-    expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
-    expect(find.text('Mật khẩu *'), findsOneWidget);
-    expect(find.text('0901234567'), findsOneWidget);
-    expect(find.text('123456'), findsOneWidget);
-    expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
-    expect(find.text('Quên mật khẩu?'), findsOneWidget);
-    expect(find.byIcon(Icons.fingerprint), findsNothing);
-    expect(find.text('Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)'), findsOneWidget);
-    expect(find.text('Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)'), findsOneWidget);
-    expect(find.text('Xem trang giới thiệu & hướng dẫn đăng ký'), findsOneWidget);
-    expect(find.text('Đăng Ký'), findsOneWidget);
-  });
+      expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
+      expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
+      expect(find.text('Mật khẩu *'), findsOneWidget);
+      expect(find.text('0901234567'), findsOneWidget);
+      expect(find.text('123456'), findsOneWidget);
+      expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
+      expect(find.text('Quên mật khẩu?'), findsOneWidget);
+      expect(find.byIcon(Icons.fingerprint), findsNothing);
+      expect(
+        find.text('Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Xem trang giới thiệu & hướng dẫn đăng ký'),
+        findsOneWidget,
+      );
+      expect(find.text('Đăng Ký'), findsOneWidget);
+    },
+  );
 
-  testWidgets('LoginScreen offers biometric login on an enrolled device',
-      (tester) async {
+  testWidgets('LoginScreen offers biometric login on an enrolled device', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -59,34 +69,35 @@ void main() {
     expect(find.text('Bật sinh trắc học trên thiết bị này'), findsNothing);
   });
 
-  testWidgets('LoginScreen navigates to RegisterCreatorScreen when clicking register button',
-      (WidgetTester tester) async {
+  testWidgets(
+    'LoginScreen navigates to RegisterCreatorScreen when clicking register button',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [initialLocationProvider.overrideWithValue('/login')],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final registerBtn = find.text(
+        'Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)',
+      );
+      await tester.ensureVisible(registerBtn);
+      await tester.tap(registerBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
+      expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
+    },
+  );
+
+  testWidgets('InviteCodeScreen renders manual code input and QR trigger', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/login'),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final registerBtn = find.text('Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)');
-    await tester.ensureVisible(registerBtn);
-    await tester.tap(registerBtn);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
-    expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
-  });
-
-  testWidgets('InviteCodeScreen renders manual code input and QR trigger',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/invite-code'),
-        ],
+        overrides: [initialLocationProvider.overrideWithValue('/invite-code')],
         child: const FamilyFundApp(),
       ),
     );
@@ -100,34 +111,37 @@ void main() {
   });
 
   testWidgets(
-      'RegisterMemberScreen renders full name, phone, password and security assurance',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          initialLocationProvider.overrideWithValue('/register-member'),
-        ],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    'RegisterMemberScreen renders full name, phone, password and security assurance',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/register-member'),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('SỔ VÀNG GIA TỘC'), findsOneWidget);
-    expect(find.text('Ghi Tên Vào Gia Phả'), findsWidgets);
-    expect(find.text('Họ và tên khai sinh *'), findsOneWidget);
-    expect(find.text('Số điện thoại liên lạc *'), findsOneWidget);
-    expect(find.text('Mật khẩu bảo vệ tài khoản *'), findsOneWidget);
-    expect(find.text('Nhập lại mật khẩu *'), findsOneWidget);
-    expect(find.text('Hoàn tất đăng ký & Vào dòng họ'), findsOneWidget);
-    expect(
-      find.text(
-          'Quyền bảo vệ danh dự & sự minh bạch của dòng họ được đảm bảo.'),
-      findsOneWidget,
-    );
-  });
+      expect(find.text('SỔ VÀNG GIA TỘC'), findsOneWidget);
+      expect(find.text('Ghi Tên Vào Gia Phả'), findsWidgets);
+      expect(find.text('Họ và tên khai sinh *'), findsOneWidget);
+      expect(find.text('Số điện thoại liên lạc *'), findsOneWidget);
+      expect(find.text('Mật khẩu bảo vệ tài khoản *'), findsOneWidget);
+      expect(find.text('Nhập lại mật khẩu *'), findsOneWidget);
+      expect(find.text('Hoàn tất đăng ký & Vào dòng họ'), findsOneWidget);
+      expect(
+        find.text(
+          'Quyền bảo vệ danh dự & sự minh bạch của dòng họ được đảm bảo.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('RegisterCreatorScreen renders clan and creator fields',
-      (WidgetTester tester) async {
+  testWidgets('RegisterCreatorScreen renders clan and creator fields', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

@@ -21,8 +21,10 @@ class BranchContributionPill extends ConsumerWidget {
     this.isRootBranch = false,
   });
 
-  static final _currencyFormatter =
-      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+  static final _currencyFormatter = NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,8 +45,9 @@ class BranchContributionPill extends ConsumerWidget {
       year: filterState.selectedYear,
     );
 
-    final contributionAsync =
-        ref.watch(branchRecursiveContributionProvider(queryParam));
+    final contributionAsync = ref.watch(
+      branchRecursiveContributionProvider(queryParam),
+    );
 
     return contributionAsync.when(
       loading: () => Container(
@@ -99,7 +102,11 @@ class BranchContributionPill extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.info_outline, size: 13, color: Color(0xFF8B716E)),
+                    Icon(
+                      Icons.info_outline,
+                      size: 13,
+                      color: Color(0xFF8B716E),
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'Chưa ghi nhận cúng tiến',
@@ -128,12 +135,13 @@ class BranchContributionPill extends ConsumerWidget {
         // Trường hợp nhánh có đóng góp > 0đ -> Card phân rã mini tương tác
         final directPercent = summary.directPercentage;
         final descendantsPercent = summary.descendantsPercentage;
-        final eventLabel = filterState.selectedEventName != null &&
+        final eventLabel =
+            filterState.selectedEventName != null &&
                 filterState.selectedEventName!.isNotEmpty
             ? filterState.selectedEventName!
             : (filterState.selectedYear != null
-                ? 'NĂM ${filterState.selectedYear}'
-                : 'TOÀN BỘ NIÊN KHÓA');
+                  ? 'NĂM ${filterState.selectedYear}'
+                  : 'TOÀN BỘ NIÊN KHÓA');
 
         return Container(
           margin: const EdgeInsets.only(top: 10),
@@ -173,8 +181,11 @@ class BranchContributionPill extends ConsumerWidget {
                         Expanded(
                           child: Row(
                             children: [
-                              const Icon(Icons.stars,
-                                  size: 14, color: kSecondaryGold),
+                              const Icon(
+                                Icons.stars,
+                                size: 14,
+                                color: kSecondaryGold,
+                              ),
                               const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
@@ -206,8 +217,11 @@ class BranchContributionPill extends ConsumerWidget {
                                 color: kPrimaryMaroon,
                               ),
                             ),
-                            Icon(Icons.arrow_forward_ios,
-                                size: 9, color: kPrimaryMaroon),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 9,
+                              color: kPrimaryMaroon,
+                            ),
                           ],
                         ),
                       ],
@@ -229,7 +243,9 @@ class BranchContributionPill extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          _currencyFormatter.format(summary.totalRecursiveAmount),
+                          _currencyFormatter.format(
+                            summary.totalRecursiveAmount,
+                          ),
                           style: const TextStyle(
                             fontFamily: 'JetBrains Mono',
                             fontSize: 14.5,
@@ -250,13 +266,18 @@ class BranchContributionPill extends ConsumerWidget {
                           children: [
                             if (directPercent > 0)
                               Expanded(
-                                flex: (directPercent * 10).round().clamp(1, 1000),
+                                flex: (directPercent * 10).round().clamp(
+                                  1,
+                                  1000,
+                                ),
                                 child: Container(color: kPrimaryMaroon),
                               ),
                             if (descendantsPercent > 0)
                               Expanded(
-                                flex:
-                                    (descendantsPercent * 10).round().clamp(1, 1000),
+                                flex: (descendantsPercent * 10).round().clamp(
+                                  1,
+                                  1000,
+                                ),
                                 child: Container(color: kSecondaryGold),
                               ),
                           ],

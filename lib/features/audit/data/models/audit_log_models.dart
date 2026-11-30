@@ -65,19 +65,19 @@ class AuditLogItemModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'auditId': auditId,
-        'actionType': actionType,
-        'entityType': entityType,
-        'entityId': entityId,
-        'actorAccountId': actorAccountId,
-        'actorFullName': actorFullName,
-        'targetMemberId': targetMemberId,
-        'targetMemberFullName': targetMemberFullName,
-        'description': description,
-        'ipAddress': ipAddress,
-        'createdAt': createdAt.toIso8601String(),
-        'hasDiff': hasDiff,
-      };
+    'auditId': auditId,
+    'actionType': actionType,
+    'entityType': entityType,
+    'entityId': entityId,
+    'actorAccountId': actorAccountId,
+    'actorFullName': actorFullName,
+    'targetMemberId': targetMemberId,
+    'targetMemberFullName': targetMemberFullName,
+    'description': description,
+    'ipAddress': ipAddress,
+    'createdAt': createdAt.toIso8601String(),
+    'hasDiff': hasDiff,
+  };
 
   /// Tên hiển thị hành động tiếng Việt thân thiện
   String get actionDisplayName {
@@ -225,11 +225,13 @@ class AuditLogDetailModel {
     for (final field in fields) {
       final oldVal = oldValue?[field];
       final newVal = newValue?[field];
-      result.add(DiffFieldComparison(
-        fieldKey: field,
-        oldValue: oldVal,
-        newValue: newVal,
-      ));
+      result.add(
+        DiffFieldComparison(
+          fieldKey: field,
+          oldValue: oldVal,
+          newValue: newVal,
+        ),
+      );
     }
     return result;
   }
@@ -249,7 +251,10 @@ class DiffFieldComparison {
 
   bool get isAdded => oldValue == null && newValue != null;
   bool get isRemoved => oldValue != null && newValue == null;
-  bool get isModified => oldValue != null && newValue != null && oldValue.toString() != newValue.toString();
+  bool get isModified =>
+      oldValue != null &&
+      newValue != null &&
+      oldValue.toString() != newValue.toString();
   bool get isUnchanged => oldValue.toString() == newValue.toString();
 
   /// Tên nhãn tiếng Việt dễ hiểu cho các bô lão
@@ -316,7 +321,8 @@ class AuditLogPageResponse {
           .toList(),
       page: (json['page'] as num?)?.toInt() ?? 0,
       size: (json['size'] as num?)?.toInt() ?? 20,
-      totalElements: (json['totalElements'] as num?)?.toInt() ?? rawItems.length,
+      totalElements:
+          (json['totalElements'] as num?)?.toInt() ?? rawItems.length,
       totalPages: (json['totalPages'] as num?)?.toInt() ?? 1,
     );
   }

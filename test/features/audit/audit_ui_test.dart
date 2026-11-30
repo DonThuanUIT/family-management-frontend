@@ -51,48 +51,51 @@ class MockAuditRepository implements AuditRepository {
 
 void main() {
   group('System Audit Log UI Tests', () {
-    testWidgets('Renders SystemAuditLogScreen in Desktop mode with Data Table', (tester) async {
-      tester.view.physicalSize = const Size(1400, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'Renders SystemAuditLogScreen in Desktop mode with Data Table',
+      (tester) async {
+        tester.view.physicalSize = const Size(1400, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
-          ],
-          child: const MaterialApp(
-            home: SystemAuditLogScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
+            ],
+            child: const MaterialApp(home: SystemAuditLogScreen()),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // Check header and titles
-      expect(find.text('Nhật Ký Thao Tác Quan Trọng'), findsOneWidget);
-      expect(find.text('Bộ Lọc & Tìm Kiếm Nhật Ký'), findsOneWidget);
+        // Check header and titles
+        expect(find.text('Nhật Ký Thao Tác Quan Trọng'), findsOneWidget);
+        expect(find.text('Bộ Lọc & Tìm Kiếm Nhật Ký'), findsOneWidget);
 
-      // Check Stat Cards
-      expect(find.text('TỔNG THAO TÁC'), findsOneWidget);
-      expect(find.text('PHÂN QUYỀN / THU HỒI'), findsOneWidget);
-      expect(find.text('DUYỆT GIA NHẬP'), findsOneWidget);
-      expect(find.text('BIẾN ĐỘNG CÂY GIA PHẢ'), findsOneWidget);
+        // Check Stat Cards
+        expect(find.text('TỔNG THAO TÁC'), findsOneWidget);
+        expect(find.text('PHÂN QUYỀN / THU HỒI'), findsOneWidget);
+        expect(find.text('DUYỆT GIA NHẬP'), findsOneWidget);
+        expect(find.text('BIẾN ĐỘNG CÂY GIA PHẢ'), findsOneWidget);
 
-      // Check Quick Category Pills
-      expect(find.text('Tất cả'), findsOneWidget);
-      expect(find.text('Phân quyền & Thu hồi'), findsOneWidget);
+        // Check Quick Category Pills
+        expect(find.text('Tất cả'), findsOneWidget);
+        expect(find.text('Phân quyền & Thu hồi'), findsOneWidget);
 
-      // Check Table headers on Desktop
-      expect(find.text('THỜI ĐIỂM'), findsOneWidget);
-      expect(find.text('NGƯỜI THỰC HIỆN'), findsOneWidget);
-      expect(find.text('HÀNH ĐỘNG'), findsOneWidget);
-      expect(find.text('ĐỐI TƯỢNG'), findsOneWidget);
-      expect(find.text('NỘI DUNG TÓM TẮT'), findsOneWidget);
-    });
+        // Check Table headers on Desktop
+        expect(find.text('THỜI ĐIỂM'), findsOneWidget);
+        expect(find.text('NGƯỜI THỰC HIỆN'), findsOneWidget);
+        expect(find.text('HÀNH ĐỘNG'), findsOneWidget);
+        expect(find.text('ĐỐI TƯỢNG'), findsOneWidget);
+        expect(find.text('NỘI DUNG TÓM TẮT'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Renders SystemAuditLogScreen in Mobile mode (390x844)', (tester) async {
+    testWidgets('Renders SystemAuditLogScreen in Mobile mode (390x844)', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -102,9 +105,7 @@ void main() {
           overrides: [
             auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
           ],
-          child: const MaterialApp(
-            home: SystemAuditLogScreen(),
-          ),
+          child: const MaterialApp(home: SystemAuditLogScreen()),
         ),
       );
 
@@ -127,7 +128,102 @@ void main() {
       expect(find.text('Xem So Sánh Chi Tiết (Diff)'), findsOneWidget);
     });
 
-    testWidgets('Opens DiffViewerDialog on tap and switches between Visual and Raw JSON tabs', (tester) async {
+    testWidgets(
+      'Opens DiffViewerDialog on tap and switches between Visual and Raw JSON tabs',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 960);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(
+                body: DiffViewerDialog(
+                  auditId: 'AUD_01HZX87K91',
+                  isDesktop: true,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Check dialog elements
+        expect(find.text('So Sánh Trực Quan'), findsOneWidget);
+        expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
+        expect(
+          find.text(
+            'Bản ghi kiểm toán bất biến (Audit Immutability) • Chống giả mạo',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Đóng cửa sổ'), findsOneWidget);
+
+        // Switch to Raw JSON tab
+        await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
+        expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Renders DiffViewerDialog in Mobile Bottom Sheet mode (390x844)',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(
+                body: DiffViewerDialog(
+                  auditId: 'AUD_01HZX87K91',
+                  isDesktop: false,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Visual diff is rendered on mobile
+        expect(find.text('So Sánh Trực Quan'), findsOneWidget);
+        expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
+        expect(
+          find.text('Bản ghi kiểm toán bất biến (Audit Immutability)'),
+          findsOneWidget,
+        );
+        expect(find.text('Đóng cửa sổ'), findsOneWidget);
+
+        // Switch to Raw JSON on mobile
+        await tester.ensureVisible(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
+        expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Search input and quick category chips update audit filter', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 960);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -137,88 +233,7 @@ void main() {
           overrides: [
             auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
           ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: DiffViewerDialog(
-                auditId: 'AUD_01HZX87K91',
-                isDesktop: true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // Check dialog elements
-      expect(find.text('So Sánh Trực Quan'), findsOneWidget);
-      expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
-      expect(find.text('Bản ghi kiểm toán bất biến (Audit Immutability) • Chống giả mạo'), findsOneWidget);
-      expect(find.text('Đóng cửa sổ'), findsOneWidget);
-
-      // Switch to Raw JSON tab
-      await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
-      expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
-    });
-
-    testWidgets('Renders DiffViewerDialog in Mobile Bottom Sheet mode (390x844)', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: DiffViewerDialog(
-                auditId: 'AUD_01HZX87K91',
-                isDesktop: false,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // Visual diff is rendered on mobile
-      expect(find.text('So Sánh Trực Quan'), findsOneWidget);
-      expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
-      expect(find.text('Bản ghi kiểm toán bất biến (Audit Immutability)'), findsOneWidget);
-      expect(find.text('Đóng cửa sổ'), findsOneWidget);
-
-      // Switch to Raw JSON on mobile
-      await tester.ensureVisible(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
-      expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
-    });
-
-    testWidgets('Search input and quick category chips update audit filter', (tester) async {
-      tester.view.physicalSize = const Size(1280, 960);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
-          ],
-          child: const MaterialApp(
-            home: SystemAuditLogScreen(),
-          ),
+          child: const MaterialApp(home: SystemAuditLogScreen()),
         ),
       );
 
@@ -250,7 +265,9 @@ void main() {
       expect(fieldWidget.controller?.text, isEmpty);
     });
 
-    testWidgets('Opening a listed audit entry shows DiffViewerDialog', (tester) async {
+    testWidgets('Opening a listed audit entry shows DiffViewerDialog', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 960);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -260,16 +277,16 @@ void main() {
           overrides: [
             auditRepositoryProvider.overrideWithValue(MockAuditRepository()),
           ],
-          child: const MaterialApp(
-            home: SystemAuditLogScreen(),
-          ),
+          child: const MaterialApp(home: SystemAuditLogScreen()),
         ),
       );
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      final auditDiffButton = find.widgetWithText(OutlinedButton, 'Xem Diff').first;
+      final auditDiffButton = find
+          .widgetWithText(OutlinedButton, 'Xem Diff')
+          .first;
       await tester.ensureVisible(auditDiffButton);
       await tester.tap(auditDiffButton);
       await tester.pump();

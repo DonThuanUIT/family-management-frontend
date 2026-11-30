@@ -9,25 +9,24 @@ import '../../data/models/settlement_models.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 
 final settlementReceiptProvider = FutureProvider.autoDispose
-    .family<Uint8List, ({String settlementId, String fileName})>((ref, receipt) {
-  return ref
-      .watch(settlementRemoteDataSourceProvider)
-      .downloadReceipt(receipt.settlementId, receipt.fileName);
-});
+    .family<Uint8List, ({String settlementId, String fileName})>((
+      ref,
+      receipt,
+    ) {
+      return ref
+          .watch(settlementRemoteDataSourceProvider)
+          .downloadReceipt(receipt.settlementId, receipt.fileName);
+    });
 
 /// Cặp dữ liệu đối soát: Phiếu tạm ứng và Phiếu quyết toán tương ứng
 class AdvanceSettlementAuditItem {
   final AdvanceVoucherModel advance;
   final SettlementModel? settlement;
 
-  const AdvanceSettlementAuditItem({
-    required this.advance,
-    this.settlement,
-  });
+  const AdvanceSettlementAuditItem({required this.advance, this.settlement});
 
   /// Số tiền thực chi thực tế: lấy từ settlement nếu có, nếu chưa nộp thì bằng 0 hoặc bằng tạm ứng
-  double get actualExpenseAmount =>
-      settlement?.actualExpenseAmount ?? 0.0;
+  double get actualExpenseAmount => settlement?.actualExpenseAmount ?? 0.0;
 
   /// Số tiền chênh lệch (thực chi - tạm ứng)
   double get differenceAmount =>
@@ -41,15 +40,15 @@ class AdvanceSettlementAuditItem {
   bool get isExactMatch => differenceAmount == 0;
 
   bool get isPendingReview => switch (settlement?.settlementStatus) {
-        ExpenseSettlementStatusEnum.choDoiSoat ||
-        ExpenseSettlementStatusEnum.pendingReview => true,
-        null => advance.status == AdvanceVoucherStatusEnum.choDoiSoat,
-        _ => false,
-      };
+    ExpenseSettlementStatusEnum.choDoiSoat ||
+    ExpenseSettlementStatusEnum.pendingReview => true,
+    null => advance.status == AdvanceVoucherStatusEnum.choDoiSoat,
+    _ => false,
+  };
 
   bool get isNeedsExplanation =>
       settlement?.settlementStatus ==
-          ExpenseSettlementStatusEnum.needsExplanation;
+      ExpenseSettlementStatusEnum.needsExplanation;
 
   bool get isAwaitingBalance =>
       settlement?.settlementStatus == ExpenseSettlementStatusEnum.valid &&
@@ -70,29 +69,32 @@ final settlementByAdvanceProvider =
     }, retry: (_, _) => null);
 
 /// Provider tổng hợp danh sách phiếu tạm ứng và hồ sơ quyết toán trong sự kiện
-final eventSettlementsProvider = FutureProvider.family<
-    List<AdvanceSettlementAuditItem>, String>((ref, eventId) async {
-  final advanceDs = ref.watch(advanceVoucherRemoteDataSourceProvider);
-  final settlementDs = ref.watch(settlementRemoteDataSourceProvider);
+final eventSettlementsProvider =
+    FutureProvider.family<List<AdvanceSettlementAuditItem>, String>((
+      ref,
+      eventId,
+    ) async {
+      final advanceDs = ref.watch(advanceVoucherRemoteDataSourceProvider);
+      final settlementDs = ref.watch(settlementRemoteDataSourceProvider);
 
-  // 1. Lấy tất cả phiếu tạm ứng của sự kiện từ database
-  final advances = await advanceDs.getAdvanceVouchers(eventId: eventId);
+      // 1. Lấy tất cả phiếu tạm ứng của sự kiện từ database
+      final advances = await advanceDs.getAdvanceVouchers(eventId: eventId);
 
-  // 2. Với mỗi phiếu tạm ứng, thử lấy thông tin quyết toán tương ứng song song
-  final results = await Future.wait(
-    advances.map((adv) async {
-      final settlement = await settlementDs.getSettlementByAdvance(
-        adv.advanceVoucherId,
+      // 2. Với mỗi phiếu tạm ứng, thử lấy thông tin quyết toán tương ứng song song
+      final results = await Future.wait(
+        advances.map((adv) async {
+          final settlement = await settlementDs.getSettlementByAdvance(
+            adv.advanceVoucherId,
+          );
+          return AdvanceSettlementAuditItem(
+            advance: adv,
+            settlement: settlement,
+          );
+        }),
       );
-      return AdvanceSettlementAuditItem(
-        advance: adv,
-        settlement: settlement,
-      );
-    }),
-  );
 
-  return results;
-}, retry: (_, _) => null);
+      return results;
+    }, retry: (_, _) => null);
 
 /// Controller xử lý các nghiệp vụ nộp quyết toán, đối soát, từ chối và xác nhận chênh lệch
 class SettlementActionController {
@@ -120,7 +122,8 @@ class SettlementActionController {
 
   /// Thủ quỹ đối soát và duyệt quyết toán (US-12)
   Future<SettlementModel> reconcileSettlement(
-      ReconcileSettlementRequestDto request) async {
+    ReconcileSettlementRequestDto request,
+  ) async {
     final result = await _datasource.reconcileSettlement(request);
     _invalidateRelatedProviders(request.advanceVoucherId);
     return result;
@@ -128,7 +131,8 @@ class SettlementActionController {
 
   /// Thủ quỹ từ chối chứng từ: chuyển sang NeedsExplanation, bật cờ chặn khóa sổ (US-55)
   Future<SettlementModel> rejectSettlement(
-      RejectSettlementRequestDto request) async {
+    RejectSettlementRequestDto request,
+  ) async {
     final result = await _datasource.rejectSettlement(request);
     _invalidateRelatedProviders(request.advanceVoucherId);
     return result;
@@ -136,7 +140,8 @@ class SettlementActionController {
 
   /// Thủ quỹ xác nhận thu hồi tiền thừa (hoàn ứng) hoặc chi bù tiền thiếu (US-56)
   Future<SettlementModel> confirmSettlementBalance(
-      ConfirmSettlementBalanceRequestDto request) async {
+    ConfirmSettlementBalanceRequestDto request,
+  ) async {
     final result = await _datasource.confirmSettlementBalance(request);
     _invalidateRelatedProviders(request.advanceVoucherId);
     return result;
@@ -149,7 +154,8 @@ class SettlementActionController {
   }
 }
 
-final settlementActionControllerProvider =
-    Provider<SettlementActionController>((ref) {
-  return SettlementActionController(ref);
-});
+final settlementActionControllerProvider = Provider<SettlementActionController>(
+  (ref) {
+    return SettlementActionController(ref);
+  },
+);

@@ -204,7 +204,8 @@ class PositionLinkItemModel {
   });
 
   bool get isRevoked => !isActive;
-  bool get isExpired => expiresAt != null && expiresAt!.isBefore(DateTime.now());
+  bool get isExpired =>
+      expiresAt != null && expiresAt!.isBefore(DateTime.now());
   bool get isUsedUp => usedCount >= maxUses;
 
   /// Phân loại trạng thái vòng đời của mã mời (US-34)
@@ -355,9 +356,7 @@ class ClaimPositionResponseDto {
   factory ClaimPositionResponseDto.fromJson(Map<String, dynamic> json) {
     List<String> parsedRoles = ['ROLE_MEMBER'];
     if (json['roles'] is List) {
-      parsedRoles = (json['roles'] as List)
-          .map((e) => e.toString())
-          .toList();
+      parsedRoles = (json['roles'] as List).map((e) => e.toString()).toList();
     }
 
     return ClaimPositionResponseDto(

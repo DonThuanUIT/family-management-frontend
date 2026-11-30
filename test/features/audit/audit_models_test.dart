@@ -38,40 +38,40 @@ void main() {
       expect(model.actorFullName, 'Nguyễn Văn Trưởng');
     });
 
-    test('AuditLogDetailModel extracts and categorizes diff fields accurately', () {
-      final detail = AuditLogDetailModel(
-        auditId: 'AUD_01',
-        actionType: 'ROLE_ASSIGN',
-        entityType: 'ROLE',
-        entityId: 'BR_02',
-        oldValue: {
-          'roleCode': 'MEMBER',
-          'scopeId': 'BR_01',
-        },
-        newValue: {
-          'roleCode': 'ROLE_BRANCH_HEAD',
-          'scopeId': 'BR_01',
-          'accountId': 'ACC_08',
-        },
-        createdAt: DateTime.now(),
-      );
+    test(
+      'AuditLogDetailModel extracts and categorizes diff fields accurately',
+      () {
+        final detail = AuditLogDetailModel(
+          auditId: 'AUD_01',
+          actionType: 'ROLE_ASSIGN',
+          entityType: 'ROLE',
+          entityId: 'BR_02',
+          oldValue: {'roleCode': 'MEMBER', 'scopeId': 'BR_01'},
+          newValue: {
+            'roleCode': 'ROLE_BRANCH_HEAD',
+            'scopeId': 'BR_01',
+            'accountId': 'ACC_08',
+          },
+          createdAt: DateTime.now(),
+        );
 
-      final diffs = detail.diffFields;
-      expect(diffs.length, 3);
+        final diffs = detail.diffFields;
+        expect(diffs.length, 3);
 
-      final roleDiff = diffs.firstWhere((d) => d.fieldKey == 'roleCode');
-      expect(roleDiff.isModified, true);
-      expect(roleDiff.oldValue, 'MEMBER');
-      expect(roleDiff.newValue, 'ROLE_BRANCH_HEAD');
+        final roleDiff = diffs.firstWhere((d) => d.fieldKey == 'roleCode');
+        expect(roleDiff.isModified, true);
+        expect(roleDiff.oldValue, 'MEMBER');
+        expect(roleDiff.newValue, 'ROLE_BRANCH_HEAD');
 
-      final scopeDiff = diffs.firstWhere((d) => d.fieldKey == 'scopeId');
-      expect(scopeDiff.isUnchanged, true);
+        final scopeDiff = diffs.firstWhere((d) => d.fieldKey == 'scopeId');
+        expect(scopeDiff.isUnchanged, true);
 
-      final accountDiff = diffs.firstWhere((d) => d.fieldKey == 'accountId');
-      expect(accountDiff.isAdded, true);
-      expect(accountDiff.oldValue, null);
-      expect(accountDiff.newValue, 'ACC_08');
-    });
+        final accountDiff = diffs.firstWhere((d) => d.fieldKey == 'accountId');
+        expect(accountDiff.isAdded, true);
+        expect(accountDiff.oldValue, null);
+        expect(accountDiff.newValue, 'ACC_08');
+      },
+    );
 
     test('AuditLogPageResponse parses pagination attributes properly', () {
       final json = {
@@ -82,7 +82,7 @@ void main() {
             'entityType': 'GENEALOGY_BRANCH',
             'createdAt': '2026-11-05T06:40:02Z',
             'hasDiff': true,
-          }
+          },
         ],
         'page': 1,
         'size': 10,

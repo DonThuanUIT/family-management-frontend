@@ -19,12 +19,15 @@ enum AdvanceVoucherStatusEnum {
   static AdvanceVoucherStatusEnum fromCode(String? code) {
     if (code == null) return AdvanceVoucherStatusEnum.choGiaoTien;
     final lower = code.toLowerCase();
-    if (lower == 'pendingdisbursement') return AdvanceVoucherStatusEnum.choGiaoTien;
+    if (lower == 'pendingdisbursement')
+      return AdvanceVoucherStatusEnum.choGiaoTien;
     if (lower == 'undisbursed') return AdvanceVoucherStatusEnum.chuaTatToan;
-    if (lower == 'chodoisoat' || lower == 'pendingreview') return AdvanceVoucherStatusEnum.choDoiSoat;
+    if (lower == 'chodoisoat' || lower == 'pendingreview')
+      return AdvanceVoucherStatusEnum.choDoiSoat;
     if (lower == 'settled') return AdvanceVoucherStatusEnum.daTatToan;
     if (lower == 'cancelled') return AdvanceVoucherStatusEnum.daHuy;
-    if (lower == 'overdue' || lower == 'quahan') return AdvanceVoucherStatusEnum.quaHan;
+    if (lower == 'overdue' || lower == 'quahan')
+      return AdvanceVoucherStatusEnum.quaHan;
 
     return AdvanceVoucherStatusEnum.values.firstWhere(
       (e) => e.code.toLowerCase() == lower,
@@ -201,7 +204,8 @@ class AdvanceVoucherModel {
     }
 
     return AdvanceVoucherModel(
-      advanceVoucherId: json['advanceVoucherId'] as String? ??
+      advanceVoucherId:
+          json['advanceVoucherId'] as String? ??
           json['voucherId'] as String? ??
           '',
       taskId: json['taskId'] as String? ?? '',
@@ -209,18 +213,19 @@ class AdvanceVoucherModel {
       eventId: json['eventId'] as String?,
       eventName: json['eventName'] as String?,
       recipientMemberId: json['recipientMemberId'] as String? ?? '',
-      recipientMemberName: json['recipientMemberName'] as String? ??
+      recipientMemberName:
+          json['recipientMemberName'] as String? ??
           json['recipientName'] as String?,
       advanceAmount: amountInt,
       status: AdvanceVoucherStatusEnum.fromCode(json['status'] as String?),
       receivedDate: json['receivedDate'] != null
           ? DateTime.tryParse(json['receivedDate'].toString())?.toLocal() ??
-              DateTime.now()
+                DateTime.now()
           : DateTime.now(),
       settlementDeadline: json['settlementDeadline'] != null
           ? DateTime.tryParse(json['settlementDeadline'].toString())
-                  ?.toLocal() ??
-              DateTime.now()
+                    ?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
       commitmentNotes: json['commitmentNotes'] as String?,
       treasurerAccountId: json['treasurerAccountId'] as String?,
@@ -233,7 +238,7 @@ class AdvanceVoucherModel {
           : null,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString())?.toLocal() ??
-              DateTime.now()
+                DateTime.now()
           : DateTime.now(),
       updatedAt: json['updatedAt'] != null
           ? DateTime.tryParse(json['updatedAt'].toString())?.toLocal()
@@ -242,25 +247,25 @@ class AdvanceVoucherModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        'taskId': taskId,
-        'taskName': taskName,
-        if (eventId != null) 'eventId': eventId,
-        if (eventName != null) 'eventName': eventName,
-        'recipientMemberId': recipientMemberId,
-        'recipientMemberName': recipientMemberName,
-        'advanceAmount': advanceAmount,
-        'status': status.code,
-        'receivedDate': receivedDate.toUtc().toIso8601String(),
-        'settlementDeadline': settlementDeadline.toUtc().toIso8601String(),
-        'commitmentNotes': commitmentNotes,
-        'treasurerAccountId': treasurerAccountId,
-        'disbursedAt': disbursedAt?.toUtc().toIso8601String(),
-        'disbursementNotes': disbursementNotes,
-        if (overdueAt != null) 'overdueAt': overdueAt?.toUtc().toIso8601String(),
-        'createdAt': createdAt.toUtc().toIso8601String(),
-        'updatedAt': updatedAt?.toUtc().toIso8601String(),
-      };
+    'advanceVoucherId': advanceVoucherId,
+    'taskId': taskId,
+    'taskName': taskName,
+    if (eventId != null) 'eventId': eventId,
+    if (eventName != null) 'eventName': eventName,
+    'recipientMemberId': recipientMemberId,
+    'recipientMemberName': recipientMemberName,
+    'advanceAmount': advanceAmount,
+    'status': status.code,
+    'receivedDate': receivedDate.toUtc().toIso8601String(),
+    'settlementDeadline': settlementDeadline.toUtc().toIso8601String(),
+    'commitmentNotes': commitmentNotes,
+    'treasurerAccountId': treasurerAccountId,
+    'disbursedAt': disbursedAt?.toUtc().toIso8601String(),
+    'disbursementNotes': disbursementNotes,
+    if (overdueAt != null) 'overdueAt': overdueAt?.toUtc().toIso8601String(),
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt?.toUtc().toIso8601String(),
+  };
 
   AdvanceVoucherModel copyWith({
     String? advanceVoucherId,
@@ -364,10 +369,10 @@ class SendSettlementReminderRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'voucherId': voucherId,
-        if (customMessage != null && customMessage!.trim().isNotEmpty)
-          'customMessage': customMessage!.trim(),
-      };
+    'voucherId': voucherId,
+    if (customMessage != null && customMessage!.trim().isNotEmpty)
+      'customMessage': customMessage!.trim(),
+  };
 }
 
 /// Thống kê kết quả sau khi kích hoạt quét quá hạn thủ công (`POST /api/v1/advances/scan-overdue`).
@@ -393,7 +398,7 @@ class OverdueScanSummaryModel {
           (json['notificationsSentCount'] as num?)?.toInt() ?? 0,
       referenceTime: json['referenceTime'] != null
           ? DateTime.tryParse(json['referenceTime'].toString())?.toLocal() ??
-              DateTime.now()
+                DateTime.now()
           : DateTime.now(),
     );
   }

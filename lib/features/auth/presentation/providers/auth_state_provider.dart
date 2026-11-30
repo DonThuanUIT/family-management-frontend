@@ -8,24 +8,14 @@ import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/models/profile_models.dart';
 
-enum AuthStatus {
-  initial,
-  loading,
-  authenticated,
-  unauthenticated,
-  error,
-}
+enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
 class AuthState {
   final AuthStatus status;
   final String? errorMessage;
   final AuthTokenResponseDto? user;
 
-  const AuthState({
-    required this.status,
-    this.errorMessage,
-    this.user,
-  });
+  const AuthState({required this.status, this.errorMessage, this.user});
 
   bool get isAuthenticated => status == AuthStatus.authenticated;
   bool get isLoading => status == AuthStatus.loading;
@@ -54,7 +44,9 @@ class AuthNotifier extends Notifier<AuthState> {
     final token = await storage.getAccessToken();
     if (token != null && token.isNotEmpty) {
       try {
-        final profile = await ref.read(profileRemoteDataSourceProvider).getMyProfile();
+        final profile = await ref
+            .read(profileRemoteDataSourceProvider)
+            .getMyProfile();
         final user = AuthTokenResponseDto(
           accessToken: token,
           refreshToken: '',
@@ -79,14 +71,17 @@ class AuthNotifier extends Notifier<AuthState> {
     return false;
   }
 
-  Future<void> login(String loginIdentifier, String password, {bool enableBiometrics = false}) async {
+  Future<void> login(
+    String loginIdentifier,
+    String password, {
+    bool enableBiometrics = false,
+  }) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
     try {
       final dataSource = ref.read(authRemoteDataSourceProvider);
-      final response = await dataSource.login(LoginRequestDto(
-        loginIdentifier: loginIdentifier,
-        password: password,
-      ));
+      final response = await dataSource.login(
+        LoginRequestDto(loginIdentifier: loginIdentifier, password: password),
+      );
 
       final biometrics = ref.read(biometricSessionStorageProvider);
       await biometrics.forget();
@@ -113,9 +108,13 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       final token = await ref.read(biometricSessionStorageProvider).unlock();
       if (token == null || token.isEmpty) {
-        throw Exception('Hãy đăng nhập bằng mật khẩu để bật lại sinh trắc học.');
+        throw Exception(
+          'Hãy đăng nhập bằng mật khẩu để bật lại sinh trắc học.',
+        );
       }
-      final response = await ref.read(authRemoteDataSourceProvider).refreshSession(token);
+      final response = await ref
+          .read(authRemoteDataSourceProvider)
+          .refreshSession(token);
       await _startSession(response, persistAccess: false);
     } catch (e) {
       state = state.copyWith(
@@ -126,7 +125,10 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<void> _startSession(AuthTokenResponseDto response, {required bool persistAccess}) async {
+  Future<void> _startSession(
+    AuthTokenResponseDto response, {
+    required bool persistAccess,
+  }) async {
     final storage = ref.read(secureTokenStorageProvider);
     await storage.clearAll();
     if (persistAccess) {
@@ -134,7 +136,8 @@ class AuthNotifier extends Notifier<AuthState> {
     } else {
       storage.saveMemoryAccessToken(response.accessToken);
     }
-    if (response.clanId != null) await storage.saveActiveClanId(response.clanId!);
+    if (response.clanId != null)
+      await storage.saveActiveClanId(response.clanId!);
 
     UserProfileDto? profile;
     try {

@@ -21,10 +21,7 @@ class BranchRolesTab extends ConsumerWidget {
     );
   }
 
-  void _openRevoke(
-    BuildContext context,
-    BranchRoleOverviewModel branch,
-  ) {
+  void _openRevoke(BuildContext context, BranchRoleOverviewModel branch) {
     showDialog(
       context: context,
       builder: (_) => RevokeRoleDialog(
@@ -68,7 +65,11 @@ class BranchRolesTab extends ConsumerWidget {
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, color: Color(0xFF6A020A), size: 18),
+                    Icon(
+                      Icons.info_outline,
+                      color: Color(0xFF6A020A),
+                      size: 18,
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -236,8 +237,10 @@ class BranchRolesTab extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2.5,
+                ),
                 decoration: BoxDecoration(
                   color: hasRep
                       ? const Color(0xFFDCF5E3)

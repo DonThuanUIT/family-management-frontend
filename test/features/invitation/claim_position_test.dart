@@ -28,7 +28,8 @@ class MockPositionLinkRepo implements PositionLinkRepository {
 
   @override
   Future<PositionLinkPreviewDto> getPositionLinkPreview(
-      String inviteCode) async {
+    String inviteCode,
+  ) async {
     if (shouldFailLookup) {
       throw Exception('Mã liên kết không hợp lệ hoặc đã hết hạn');
     }
@@ -74,7 +75,8 @@ class MockPositionLinkRepo implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> createGeneralInvite(
-      CreateGeneralInviteRequestDto request) async {
+    CreateGeneralInviteRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 
@@ -83,13 +85,17 @@ class MockPositionLinkRepo implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> updateInvite(
-      String inviteCode, UpdateInvitationRequestDto request) async {
+    String inviteCode,
+    UpdateInvitationRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 
   @override
-  Future<PositionLinkItemModel> regenerateInvite(String inviteCode,
-      {UpdateInvitationRequestDto? request}) async {
+  Future<PositionLinkItemModel> regenerateInvite(
+    String inviteCode, {
+    UpdateInvitationRequestDto? request,
+  }) async {
     throw UnimplementedError();
   }
 }
@@ -171,9 +177,7 @@ void main() {
 
     test('lookupCode succeeds and updates state', () async {
       final container = ProviderContainer(
-        overrides: [
-          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [positionLinkRepositoryProvider.overrideWithValue(mockRepo)],
       );
       addTearDown(container.dispose);
 
@@ -193,9 +197,7 @@ void main() {
     test('lookupCode fails and sets previewError', () async {
       mockRepo.shouldFailLookup = true;
       final container = ProviderContainer(
-        overrides: [
-          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [positionLinkRepositoryProvider.overrideWithValue(mockRepo)],
       );
       addTearDown(container.dispose);
 
@@ -211,9 +213,7 @@ void main() {
 
     test('claim succeeds and transitions to success state', () async {
       final container = ProviderContainer(
-        overrides: [
-          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [positionLinkRepositoryProvider.overrideWithValue(mockRepo)],
       );
       addTearDown(container.dispose);
 
@@ -235,9 +235,7 @@ void main() {
     test('claim fails and sets claimError', () async {
       mockRepo.shouldFailClaim = true;
       final container = ProviderContainer(
-        overrides: [
-          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [positionLinkRepositoryProvider.overrideWithValue(mockRepo)],
       );
       addTearDown(container.dispose);
 
@@ -263,8 +261,9 @@ void main() {
       mockRepo = MockPositionLinkRepo();
     });
 
-    testWidgets('renders quick claim card and looks up position code',
-        (tester) async {
+    testWidgets('renders quick claim card and looks up position code', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -304,8 +303,9 @@ void main() {
       expect(find.text('Xác Nhận & Gia Nhập Cây Phả Hệ'), findsOneWidget);
     });
 
-    testWidgets('filling credentials and pressing submit triggers claim flow',
-        (tester) async {
+    testWidgets('filling credentials and pressing submit triggers claim flow', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -360,50 +360,54 @@ void main() {
       mockRepo = MockPositionLinkRepo();
     });
 
-    testWidgets('Desktop viewport (1280x900) renders Stitch W1 2-column layout',
-        (tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'Desktop viewport (1280x900) renders Stitch W1 2-column layout',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            positionLinkRepositoryProvider.overrideWithValue(mockRepo),
-          ],
-          child: const MaterialApp(
-            home: LoginScreen(initialTabIndex: 0),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              positionLinkRepositoryProvider.overrideWithValue(mockRepo),
+            ],
+            child: const MaterialApp(home: LoginScreen(initialTabIndex: 0)),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Bên trái: Editorial panel
-      expect(find.text('Gìn giữ cội nguồn, minh bạch tài chính gia tộc'), findsOneWidget);
-      expect(find.text('Trưởng Tộc Lê Phúc Khang'), findsOneWidget);
+        // Bên trái: Editorial panel
+        expect(
+          find.text('Gìn giữ cội nguồn, minh bạch tài chính gia tộc'),
+          findsOneWidget,
+        );
+        expect(find.text('Trưởng Tộc Lê Phúc Khang'), findsOneWidget);
 
-      // Bên phải: Segmented tab switcher
-      expect(find.text('Gia Nhập Bằng Mã Mời'), findsOneWidget);
-      expect(find.text('Đăng Nhập Mật Khẩu'), findsOneWidget);
+        // Bên phải: Segmented tab switcher
+        expect(find.text('Gia Nhập Bằng Mã Mời'), findsOneWidget);
+        expect(find.text('Đăng Nhập Mật Khẩu'), findsOneWidget);
 
-      // Đang ở tab 0 (Gia nhập bằng mã mời)
-      expect(find.text('Mã liên kết vị trí gia phả'), findsOneWidget);
+        // Đang ở tab 0 (Gia nhập bằng mã mời)
+        expect(find.text('Mã liên kết vị trí gia phả'), findsOneWidget);
 
-      // Chuyển sang Tab 1: Đăng nhập mật khẩu
-      final loginTab = find.text('Đăng Nhập Mật Khẩu');
-      await tester.tap(loginTab);
-      await tester.pumpAndSettle();
+        // Chuyển sang Tab 1: Đăng nhập mật khẩu
+        final loginTab = find.text('Đăng Nhập Mật Khẩu');
+        await tester.tap(loginTab);
+        await tester.pumpAndSettle();
 
-      // Kiểm tra các trường đăng nhập truyền thống
-      expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
-      expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
-      expect(find.text('Mật khẩu *'), findsOneWidget);
-      expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
-    });
+        // Kiểm tra các trường đăng nhập truyền thống
+        expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
+        expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
+        expect(find.text('Mật khẩu *'), findsOneWidget);
+        expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Mobile viewport (390x844) renders without overflow',
-        (tester) async {
+    testWidgets('Mobile viewport (390x844) renders without overflow', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -413,9 +417,7 @@ void main() {
           overrides: [
             positionLinkRepositoryProvider.overrideWithValue(mockRepo),
           ],
-          child: const MaterialApp(
-            home: LoginScreen(initialTabIndex: 0),
-          ),
+          child: const MaterialApp(home: LoginScreen(initialTabIndex: 0)),
         ),
       );
 

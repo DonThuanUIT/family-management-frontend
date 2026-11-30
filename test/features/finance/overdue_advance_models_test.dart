@@ -16,10 +16,7 @@ void main() {
     });
 
     test('displayName returns Quá hạn quyết toán', () {
-      expect(
-        AdvanceVoucherStatusEnum.quaHan.displayName,
-        'Quá hạn quyết toán',
-      );
+      expect(AdvanceVoucherStatusEnum.quaHan.displayName, 'Quá hạn quyết toán');
     });
 
     test('badge styling provides warning alert styling for QuaHan', () {
@@ -128,7 +125,10 @@ void main() {
 
       final json = dto.toJson();
       expect(json['voucherId'], 'ADV_001');
-      expect(json['customMessage'], 'Đề nghị khẩn trương nộp chứng từ trước ngày 20/11');
+      expect(
+        json['customMessage'],
+        'Đề nghị khẩn trương nộp chứng từ trước ngày 20/11',
+      );
     });
   });
 
@@ -169,8 +169,14 @@ void main() {
         },
       );
 
-      expect(treasurerSession.canViewOverdueAdvanceList(eventId: eventId), isTrue);
-      expect(treasurerSession.canUrgeAdvanceSettlement(eventId: eventId), isTrue);
+      expect(
+        treasurerSession.canViewOverdueAdvanceList(eventId: eventId),
+        isTrue,
+      );
+      expect(
+        treasurerSession.canUrgeAdvanceSettlement(eventId: eventId),
+        isTrue,
+      );
       expect(treasurerSession.canTriggerManualOverdueScan(), isFalse);
 
       final organizerMemberSession = createSession(
@@ -184,25 +190,48 @@ void main() {
         },
       );
 
-      expect(organizerMemberSession.canViewOverdueAdvanceList(eventId: eventId), isTrue);
-      expect(organizerMemberSession.canUrgeAdvanceSettlement(eventId: eventId), isTrue);
+      expect(
+        organizerMemberSession.canViewOverdueAdvanceList(eventId: eventId),
+        isTrue,
+      );
+      expect(
+        organizerMemberSession.canUrgeAdvanceSettlement(eventId: eventId),
+        isTrue,
+      );
       expect(organizerMemberSession.canTriggerManualOverdueScan(), isFalse);
     });
 
     test('Regular member has NO view and NO urge permissions', () {
-      final regularSession = createSession(globalRoles: {SystemRole.roleMember});
+      final regularSession = createSession(
+        globalRoles: {SystemRole.roleMember},
+      );
 
-      expect(regularSession.canViewOverdueAdvanceList(eventId: eventId), isFalse);
-      expect(regularSession.canUrgeAdvanceSettlement(eventId: eventId), isFalse);
+      expect(
+        regularSession.canViewOverdueAdvanceList(eventId: eventId),
+        isFalse,
+      );
+      expect(
+        regularSession.canUrgeAdvanceSettlement(eventId: eventId),
+        isFalse,
+      );
       expect(regularSession.canTriggerManualOverdueScan(), isFalse);
     });
 
-    test('Closed event revokes urge and manual scan permissions, but allows view', () {
-      final session = createSession(globalRoles: {SystemRole.roleClanHead});
+    test(
+      'Closed event revokes urge and manual scan permissions, but allows view',
+      () {
+        final session = createSession(globalRoles: {SystemRole.roleClanHead});
 
-      expect(session.canViewOverdueAdvanceList(isClosed: true, eventId: eventId), isTrue);
-      expect(session.canUrgeAdvanceSettlement(isClosed: true, eventId: eventId), isFalse);
-      expect(session.canTriggerManualOverdueScan(isClosed: true), isFalse);
-    });
+        expect(
+          session.canViewOverdueAdvanceList(isClosed: true, eventId: eventId),
+          isTrue,
+        );
+        expect(
+          session.canUrgeAdvanceSettlement(isClosed: true, eventId: eventId),
+          isFalse,
+        );
+        expect(session.canTriggerManualOverdueScan(isClosed: true), isFalse);
+      },
+    );
   });
 }

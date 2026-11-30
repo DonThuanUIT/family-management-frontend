@@ -9,7 +9,9 @@ import '../models/join_request_management_models.dart';
 
 final joinRequestRepositoryProvider = Provider<JoinRequestRepository>((ref) {
   final remoteDataSource = ref.watch(joinRequestRemoteDataSourceProvider);
-  final genealogyRemoteDataSource = ref.watch(genealogyRemoteDataSourceProvider);
+  final genealogyRemoteDataSource = ref.watch(
+    genealogyRemoteDataSourceProvider,
+  );
   return JoinRequestRepositoryImpl(
     remoteDataSource: remoteDataSource,
     genealogyRemoteDataSource: genealogyRemoteDataSource,

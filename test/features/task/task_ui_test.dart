@@ -25,7 +25,9 @@ class FakeTaskRepository implements TaskRepository {
     final index = mockTasks.indexWhere(
       (task) => task.eventId == eventId && task.taskId == taskId,
     );
-    final completed = mockTasks[index].copyWith(status: TaskStatusEnum.completed);
+    final completed = mockTasks[index].copyWith(
+      status: TaskStatusEnum.completed,
+    );
     mockTasks[index] = completed;
     return completed;
   }
@@ -46,7 +48,10 @@ class FakeTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<TaskModel> createTask(String eventId, CreateTaskRequestDto request) async {
+  Future<TaskModel> createTask(
+    String eventId,
+    CreateTaskRequestDto request,
+  ) async {
     final newTask = TaskModel(
       taskId: 'T-${mockTasks.length + 1}',
       eventId: eventId,
@@ -54,7 +59,8 @@ class FakeTaskRepository implements TaskRepository {
       details: request.details,
       advanceBudget: request.advanceBudget,
       deadline: request.deadline,
-      status: (request.assignedMemberId != null || request.assignedBranchId != null)
+      status:
+          (request.assignedMemberId != null || request.assignedBranchId != null)
           ? TaskStatusEnum.inProgress
           : TaskStatusEnum.unassigned,
       assignedMemberId: request.assignedMemberId,
@@ -95,17 +101,26 @@ class FakeEventRepository implements EventRepository {
   Future<EventModel> getEventDetail(String eventId) async => mockEvent;
 
   @override
-  Future<EventModel> createEvent(CreateEventRequestDto request) async => mockEvent;
+  Future<EventModel> createEvent(CreateEventRequestDto request) async =>
+      mockEvent;
 
   @override
-  Future<EventModel> updateEvent(String eventId, UpdateEventRequestDto request) async => mockEvent;
+  Future<EventModel> updateEvent(
+    String eventId,
+    UpdateEventRequestDto request,
+  ) async => mockEvent;
 
   @override
-  Future<EventModel> updateEventStatus(String eventId, String newStatus) async => mockEvent;
+  Future<EventModel> updateEventStatus(
+    String eventId,
+    String newStatus,
+  ) async => mockEvent;
 
   @override
   Future<List<EventPersonnelModel>> assignPersonnel(
-      String eventId, AssignPersonnelRequestDto request) async {
+    String eventId,
+    AssignPersonnelRequestDto request,
+  ) async {
     return [
       for (final item in request.personnel)
         EventPersonnelModel(memberId: item.memberId, eventRole: item.role),
@@ -113,7 +128,9 @@ class FakeEventRepository implements EventRepository {
   }
 
   @override
-  Future<List<EventNotificationModel>> getEventNotifications(String eventId) async => [];
+  Future<List<EventNotificationModel>> getEventNotifications(
+    String eventId,
+  ) async => [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -178,10 +195,7 @@ void main() {
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
     personnel: const [
-      EventPersonnelModel(
-        memberId: 'USER-TEST',
-        eventRole: 'HeadOfOrganizer',
-      ),
+      EventPersonnelModel(memberId: 'USER-TEST', eventRole: 'HeadOfOrganizer'),
     ],
   );
 
@@ -195,10 +209,7 @@ void main() {
     createdAt: DateTime(2025, 1, 1),
     updatedAt: DateTime(2025, 10, 2),
     personnel: const [
-      EventPersonnelModel(
-        memberId: 'USER-TEST',
-        eventRole: 'HeadOfOrganizer',
-      ),
+      EventPersonnelModel(memberId: 'USER-TEST', eventRole: 'HeadOfOrganizer'),
     ],
   );
 
@@ -210,151 +221,170 @@ void main() {
     globalRoles: {SystemRole.roleClanHead},
   );
 
-  testWidgets('EventTaskListScreen renders tasks, KPI cards, and status badges',
-      (WidgetTester tester) async {
-    final fakeTaskRepo = FakeTaskRepository(mockTasks: List.from(testTasks));
-    final fakeEventRepo = FakeEventRepository(mockEvent: openEvent);
+  testWidgets(
+    'EventTaskListScreen renders tasks, KPI cards, and status badges',
+    (WidgetTester tester) async {
+      final fakeTaskRepo = FakeTaskRepository(mockTasks: List.from(testTasks));
+      final fakeEventRepo = FakeEventRepository(mockEvent: openEvent);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
-          eventRepositoryProvider.overrideWithValue(fakeEventRepo),
-          dualRbacSessionProvider.overrideWith(() => FakeDualRbacNotifier(testSession)),
-        ],
-        child: const MaterialApp(
-          home: EventTaskListScreen(eventId: 'EV-01'),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
+            eventRepositoryProvider.overrideWithValue(fakeEventRepo),
+            dualRbacSessionProvider.overrideWith(
+              () => FakeDualRbacNotifier(testSession),
+            ),
+          ],
+          child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // 1. Header & Event Information
-    expect(find.text('Hạng Mục Công Việc Chuẩn Bị'), findsOneWidget);
-    expect(find.text('Đại Lễ Giỗ Tổ Tiên Lạc'), findsOneWidget);
+      // 1. Header & Event Information
+      expect(find.text('Hạng Mục Công Việc Chuẩn Bị'), findsOneWidget);
+      expect(find.text('Đại Lễ Giỗ Tổ Tiên Lạc'), findsOneWidget);
 
-    // 2. Action buttons for authorized user in Open event
-    expect(find.text('Tạo việc'), findsOneWidget);
+      // 2. Action buttons for authorized user in Open event
+      expect(find.text('Tạo việc'), findsOneWidget);
 
-    // 3. Task cards rendered
-    expect(find.text('Mua sắm lễ vật hương hoa'), findsOneWidget);
-    expect(find.text('Dựng rạp sân chính và bàn ghế'), findsOneWidget);
-    expect(find.text('Soạn bài văn tế Tổ tiên'), findsOneWidget);
+      // 3. Task cards rendered
+      expect(find.text('Mua sắm lễ vật hương hoa'), findsOneWidget);
+      expect(find.text('Dựng rạp sân chính và bàn ghế'), findsOneWidget);
+      expect(find.text('Soạn bài văn tế Tổ tiên'), findsOneWidget);
 
-    // 4. Assignee badges
-    expect(find.text('Nguyễn Văn Nam'), findsOneWidget);
-    expect(find.text('Chi Đệ Nhất'), findsOneWidget);
+      // 4. Assignee badges
+      expect(find.text('Nguyễn Văn Nam'), findsOneWidget);
+      expect(find.text('Chi Đệ Nhất'), findsOneWidget);
 
-    // 5. Advance budget display
-    expect(find.textContaining('3.500.000'), findsWidgets);
-    expect(find.textContaining('8.000.000'), findsWidgets);
-  });
+      // 5. Advance budget display
+      expect(find.textContaining('3.500.000'), findsWidgets);
+      expect(find.textContaining('8.000.000'), findsWidgets);
+    },
+  );
 
-  testWidgets('Reassignment shows save errors and keeps the confirmed assignee',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 950);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'Reassignment shows save errors and keeps the confirmed assignee',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 950);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final original = testTasks.first;
-    final newTask = original.copyWith(
-      assignedMemberId: 'MEM_NEW',
-      assignedMemberName: 'Người phụ trách mới',
-    );
-    final releaseStaleList = Completer<void>();
-    var taskListLoads = 0;
-    var saveAttempts = 0;
-    final dio = Dio()
-      ..interceptors.add(InterceptorsWrapper(
-        onRequest: (request, handler) async {
-          Object? data;
-          switch (request.path) {
-            case '/events/EV-01/tasks':
-              if (++taskListLoads > 1) await releaseStaleList.future;
-              data = [original.toJson()];
-            case '/events/EV-01/tasks/T-01/assign':
-              expect(request.method, 'POST');
-              expect(request.data, {'assignedMemberId': 'MEM_NEW'});
-              if (++saveAttempts == 1) {
-                handler.reject(DioException.badResponse(
-                  statusCode: 400,
-                  requestOptions: request,
-                  response: Response(
-                    requestOptions: request,
-                    statusCode: 400,
-                    data: {'message': 'Máy chủ từ chối phân công'},
-                  ),
-                ));
-                return;
+      final original = testTasks.first;
+      final newTask = original.copyWith(
+        assignedMemberId: 'MEM_NEW',
+        assignedMemberName: 'Người phụ trách mới',
+      );
+      final releaseStaleList = Completer<void>();
+      var taskListLoads = 0;
+      var saveAttempts = 0;
+      final dio = Dio()
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (request, handler) async {
+              Object? data;
+              switch (request.path) {
+                case '/events/EV-01/tasks':
+                  if (++taskListLoads > 1) await releaseStaleList.future;
+                  data = [original.toJson()];
+                case '/events/EV-01/tasks/T-01/assign':
+                  expect(request.method, 'POST');
+                  expect(request.data, {'assignedMemberId': 'MEM_NEW'});
+                  if (++saveAttempts == 1) {
+                    handler.reject(
+                      DioException.badResponse(
+                        statusCode: 400,
+                        requestOptions: request,
+                        response: Response(
+                          requestOptions: request,
+                          statusCode: 400,
+                          data: {'message': 'Máy chủ từ chối phân công'},
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  data = original.toJson();
+                case '/events/EV-01/tasks/T-01':
+                  data = newTask.toJson();
+                case '/advances':
+                  data = [];
+                case '/branches/tree':
+                  data = {'branchId': 'BR_A', 'children': []};
+                case 'members':
+                  data = [
+                    {
+                      'memberId': 'MEM_NEW',
+                      'fullName': newTask.assignedMemberName,
+                    },
+                  ];
+                default:
+                  throw StateError('Unexpected request: ${request.path}');
               }
-              data = original.toJson();
-            case '/events/EV-01/tasks/T-01':
-              data = newTask.toJson();
-            case '/advances':
-              data = [];
-            case '/branches/tree':
-              data = {'branchId': 'BR_A', 'children': []};
-            case 'members':
-              data = [
-                {'memberId': 'MEM_NEW', 'fullName': newTask.assignedMemberName},
-              ];
-            default:
-              throw StateError('Unexpected request: ${request.path}');
-          }
-          handler.resolve(Response(
-            requestOptions: request,
-            data: {'success': true, 'data': data},
-          ));
-        },
-      ));
-    final container = ProviderContainer(overrides: [
-      dioClientProvider.overrideWithValue(dio),
-      eventRepositoryProvider.overrideWithValue(
-        FakeEventRepository(mockEvent: openEvent),
-      ),
-      dualRbacSessionProvider.overrideWith(
-        () => FakeDualRbacNotifier(testSession),
-      ),
-    ]);
-    addTearDown(dio.close);
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
-    ));
-    await tester.pumpAndSettle();
-    final refresh = container.read(taskListProvider('EV-01').notifier).loadTasks();
-    await tester.pumpAndSettle();
+              handler.resolve(
+                Response(
+                  requestOptions: request,
+                  data: {'success': true, 'data': data},
+                ),
+              );
+            },
+          ),
+        );
+      final container = ProviderContainer(
+        overrides: [
+          dioClientProvider.overrideWithValue(dio),
+          eventRepositoryProvider.overrideWithValue(
+            FakeEventRepository(mockEvent: openEvent),
+          ),
+          dualRbacSessionProvider.overrideWith(
+            () => FakeDualRbacNotifier(testSession),
+          ),
+        ],
+      );
+      addTearDown(dio.close);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final refresh = container
+          .read(taskListProvider('EV-01').notifier)
+          .loadTasks();
+      await tester.pumpAndSettle();
 
-    final reassign = find.text('Phân công lại');
-    await tester.ensureVisible(reassign);
-    await tester.tap(reassign);
-    await tester.pumpAndSettle();
-    final save = find.widgetWithText(ElevatedButton, 'Lưu Phân Công');
-    expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
-    await tester.tap(find.text('Chọn lại'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bỏ chọn (Chưa giao)'), findsNothing);
-    await tester.tap(find.text('Người phụ trách mới'));
-    await tester.tap(find.text('Xác Nhận Chọn'));
-    await tester.pumpAndSettle();
+      final reassign = find.text('Phân công lại');
+      await tester.ensureVisible(reassign);
+      await tester.tap(reassign);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(ElevatedButton, 'Lưu Phân Công');
+      expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
+      await tester.tap(find.text('Chọn lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ chọn (Chưa giao)'), findsNothing);
+      await tester.tap(find.text('Người phụ trách mới'));
+      await tester.tap(find.text('Xác Nhận Chọn'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(save);
-    await tester.pumpAndSettle();
-    expect(find.text('Máy chủ từ chối phân công'), findsOneWidget);
-    await tester.tap(save);
-    await tester.pumpAndSettle();
-    releaseStaleList.complete();
-    await tester.pumpAndSettle();
-    await refresh;
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Máy chủ từ chối phân công'), findsOneWidget);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      releaseStaleList.complete();
+      await tester.pumpAndSettle();
+      await refresh;
 
-    expect(saveAttempts, 2);
-    expect(save, findsNothing);
-    expect(find.text('Người phụ trách mới'), findsOneWidget);
-    expect(find.text(original.assignedMemberName!), findsNothing);
-  });
+      expect(saveAttempts, 2);
+      expect(save, findsNothing);
+      expect(find.text('Người phụ trách mới'), findsOneWidget);
+      expect(find.text(original.assignedMemberName!), findsNothing);
+    },
+  );
 
   testWidgets('Completing a task moves it to the Đã xong tab', (tester) async {
     tester.view.physicalSize = const Size(1280, 950);
@@ -396,8 +426,9 @@ void main() {
     expect(find.text('Đã nghiệm thu'), findsOneWidget);
   });
 
-  testWidgets('EventTaskListScreen filters tasks by status tab',
-      (WidgetTester tester) async {
+  testWidgets('EventTaskListScreen filters tasks by status tab', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -411,11 +442,11 @@ void main() {
         overrides: [
           taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
           eventRepositoryProvider.overrideWithValue(fakeEventRepo),
-          dualRbacSessionProvider.overrideWith(() => FakeDualRbacNotifier(testSession)),
+          dualRbacSessionProvider.overrideWith(
+            () => FakeDualRbacNotifier(testSession),
+          ),
         ],
-        child: const MaterialApp(
-          home: EventTaskListScreen(eventId: 'EV-01'),
-        ),
+        child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
       ),
     );
 
@@ -437,36 +468,42 @@ void main() {
     expect(find.text('Dựng rạp sân chính và bàn ghế'), findsNothing);
   });
 
-  testWidgets('EventTaskListScreen renders Closed banner and blocks creation when event is Closed',
-      (WidgetTester tester) async {
-    final fakeTaskRepo = FakeTaskRepository(mockTasks: List.from(testTasks));
-    final fakeEventRepo = FakeEventRepository(mockEvent: closedEvent);
+  testWidgets(
+    'EventTaskListScreen renders Closed banner and blocks creation when event is Closed',
+    (WidgetTester tester) async {
+      final fakeTaskRepo = FakeTaskRepository(mockTasks: List.from(testTasks));
+      final fakeEventRepo = FakeEventRepository(mockEvent: closedEvent);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
-          eventRepositoryProvider.overrideWithValue(fakeEventRepo),
-          dualRbacSessionProvider.overrideWith(() => FakeDualRbacNotifier(testSession)),
-        ],
-        child: const MaterialApp(
-          home: EventTaskListScreen(eventId: 'EV-02'),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
+            eventRepositoryProvider.overrideWithValue(fakeEventRepo),
+            dualRbacSessionProvider.overrideWith(
+              () => FakeDualRbacNotifier(testSession),
+            ),
+          ],
+          child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-02')),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // 1. Closed warning banner must be shown
-    expect(find.text('Sự kiện đã kết thúc và khóa sổ (Closed)'), findsOneWidget);
+      // 1. Closed warning banner must be shown
+      expect(
+        find.text('Sự kiện đã kết thúc và khóa sổ (Closed)'),
+        findsOneWidget,
+      );
 
-    // 2. Create task floating button must NOT be rendered
-    expect(find.text('Tạo việc'), findsNothing);
-    expect(find.text('Tạo Công Việc'), findsNothing);
-  });
+      // 2. Create task floating button must NOT be rendered
+      expect(find.text('Tạo việc'), findsNothing);
+      expect(find.text('Tạo Công Việc'), findsNothing);
+    },
+  );
 
-  testWidgets('EventTaskListScreen renders Empty State when no tasks exist',
-      (WidgetTester tester) async {
+  testWidgets('EventTaskListScreen renders Empty State when no tasks exist', (
+    WidgetTester tester,
+  ) async {
     final fakeTaskRepo = FakeTaskRepository(mockTasks: []);
     final fakeEventRepo = FakeEventRepository(mockEvent: openEvent);
 
@@ -475,11 +512,11 @@ void main() {
         overrides: [
           taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
           eventRepositoryProvider.overrideWithValue(fakeEventRepo),
-          dualRbacSessionProvider.overrideWith(() => FakeDualRbacNotifier(testSession)),
+          dualRbacSessionProvider.overrideWith(
+            () => FakeDualRbacNotifier(testSession),
+          ),
         ],
-        child: const MaterialApp(
-          home: EventTaskListScreen(eventId: 'EV-01'),
-        ),
+        child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
       ),
     );
 

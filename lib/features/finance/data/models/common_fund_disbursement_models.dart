@@ -245,11 +245,13 @@ class CommonFundBalanceModel {
     return CommonFundBalanceModel(
       clanId: json['clanId'] as String? ?? '',
       availableBalance: _parseDisbAmount(json['availableBalance']),
-      pendingDisbursementAmount:
-          _parseDisbAmount(json['pendingDisbursementAmount']),
+      pendingDisbursementAmount: _parseDisbAmount(
+        json['pendingDisbursementAmount'],
+      ),
       latestTransactionId: json['latestTransactionId'] as String?,
-      latestTransactionAt:
-          _parseDisbNullableDateTime(json['latestTransactionAt']),
+      latestTransactionAt: _parseDisbNullableDateTime(
+        json['latestTransactionAt'],
+      ),
     );
   }
 }
@@ -379,8 +381,9 @@ class CommonFundDisbursementModel {
       requestId: json['requestId'] as String? ?? '',
       clanId: json['clanId'] as String? ?? '',
       title: json['title'] as String? ?? '',
-      category:
-          CommonFundExpenseCategoryEnum.fromCode(json['category'] as String?),
+      category: CommonFundExpenseCategoryEnum.fromCode(
+        json['category'] as String?,
+      ),
       amount: _parseDisbAmount(json['amount']),
       beneficiaryName: json['beneficiaryName'] as String?,
       beneficiaryMemberId: json['beneficiaryMemberId'] as String?,

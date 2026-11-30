@@ -151,38 +151,36 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                       ),
                     )
                   : state.errorMessage != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              state.errorMessage!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Color(0xFFBA1A1A)),
-                            ),
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          state.errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFBA1A1A)),
+                        ),
+                      ),
+                    )
+                  : state.filteredItems.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'Chưa có đề xuất bù trừ nào trong danh sách.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF58413F),
                           ),
-                        )
-                      : state.filteredItems.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(32),
-                                child: Text(
-                                  'Chưa có đề xuất bù trừ nào trong danh sách.',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xFF58413F),
-                                  ),
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: state.filteredItems.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) => _HistoryCard(
-                                item: state.filteredItems[index],
-                              ),
-                            ),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: state.filteredItems.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) =>
+                          _HistoryCard(item: state.filteredItems[index]),
+                    ),
             ),
           ],
         ),
@@ -229,11 +227,13 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
   Future<void> _openOrDownloadEvidence(String url, String fileName) async {
     setState(() => _downloading = true);
     try {
-      final bytes =
-          await ref.read(ledgerRepositoryProvider).downloadEvidenceBytes(url);
+      final bytes = await ref
+          .read(ledgerRepositoryProvider)
+          .downloadEvidenceBytes(url);
       if (!mounted) return;
       final lower = fileName.toLowerCase();
-      final isImage = lower.endsWith('.jpg') ||
+      final isImage =
+          lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
           lower.endsWith('.png');
       final mime = lower.endsWith('.pdf')
@@ -335,8 +335,10 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
     final amtColor = item.proposedAdjustmentAmount >= 0
         ? AppTheme.immutableLedgerTeal
         : const Color(0xFFBA1A1A);
-    final internalFileName = LedgerRemoteDataSourceImpl
-        .extractInternalEvidenceFilename(item.evidenceAttachmentUrl);
+    final internalFileName =
+        LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(
+          item.evidenceAttachmentUrl,
+        );
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -371,12 +373,16 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: item.approvalStatus.badgeBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: item.approvalStatus.badgeBorderColor),
+                  border: Border.all(
+                    color: item.approvalStatus.badgeBorderColor,
+                  ),
                 ),
                 child: Text(
                   item.approvalStatus.displayName,
@@ -429,9 +435,9 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                 onPressed: _downloading
                     ? null
                     : () => _openOrDownloadEvidence(
-                          item.evidenceAttachmentUrl!,
-                          internalFileName,
-                        ),
+                        item.evidenceAttachmentUrl!,
+                        internalFileName,
+                      ),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 44),
                   foregroundColor: AppTheme.primaryCrimson,

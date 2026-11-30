@@ -47,23 +47,35 @@ class EventLockPrecheckModel {
       summaryMessage: json['summaryMessage'] as String? ?? '',
       needsExplanationCount:
           (json['needsExplanationCount'] as num?)?.toInt() ?? 0,
-      needsExplanationVouchers: (json['needsExplanationVouchers'] as List<dynamic>?)
-              ?.map((e) =>
-                  PendingSettlementItemModel.fromJson(e as Map<String, dynamic>))
+      needsExplanationVouchers:
+          (json['needsExplanationVouchers'] as List<dynamic>?)
+              ?.map(
+                (e) => PendingSettlementItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           const [],
       unsettledAdvanceCount:
           (json['unsettledAdvanceCount'] as num?)?.toInt() ?? 0,
-      unsettledAdvanceVouchers: (json['unsettledAdvanceVouchers'] as List<dynamic>?)
-              ?.map((e) =>
-                  UnsettledAdvanceItemModel.fromJson(e as Map<String, dynamic>))
+      unsettledAdvanceVouchers:
+          (json['unsettledAdvanceVouchers'] as List<dynamic>?)
+              ?.map(
+                (e) => UnsettledAdvanceItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           const [],
       uncompletedTaskCount:
           (json['uncompletedTaskCount'] as num?)?.toInt() ?? 0,
-      uncompletedTasks: (json['uncompletedTasks'] as List<dynamic>?)
-              ?.map((e) =>
-                  UncompletedTaskItemModel.fromJson(e as Map<String, dynamic>))
+      uncompletedTasks:
+          (json['uncompletedTasks'] as List<dynamic>?)
+              ?.map(
+                (e) => UncompletedTaskItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           const [],
       checkedAt: json['checkedAt'] != null
@@ -73,21 +85,23 @@ class EventLockPrecheckModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'eventId': eventId,
-        'eventName': eventName,
-        'status': status,
-        'canClose': canClose,
-        'summaryMessage': summaryMessage,
-        'needsExplanationCount': needsExplanationCount,
-        'needsExplanationVouchers':
-            needsExplanationVouchers.map((e) => e.toJson()).toList(),
-        'unsettledAdvanceCount': unsettledAdvanceCount,
-        'unsettledAdvanceVouchers':
-            unsettledAdvanceVouchers.map((e) => e.toJson()).toList(),
-        'uncompletedTaskCount': uncompletedTaskCount,
-        'uncompletedTasks': uncompletedTasks.map((e) => e.toJson()).toList(),
-        'checkedAt': checkedAt?.toUtc().toIso8601String(),
-      };
+    'eventId': eventId,
+    'eventName': eventName,
+    'status': status,
+    'canClose': canClose,
+    'summaryMessage': summaryMessage,
+    'needsExplanationCount': needsExplanationCount,
+    'needsExplanationVouchers': needsExplanationVouchers
+        .map((e) => e.toJson())
+        .toList(),
+    'unsettledAdvanceCount': unsettledAdvanceCount,
+    'unsettledAdvanceVouchers': unsettledAdvanceVouchers
+        .map((e) => e.toJson())
+        .toList(),
+    'uncompletedTaskCount': uncompletedTaskCount,
+    'uncompletedTasks': uncompletedTasks.map((e) => e.toJson()).toList(),
+    'checkedAt': checkedAt?.toUtc().toIso8601String(),
+  };
 }
 
 /// Chi tiết khoản chi bị từ chối / cần giải trình chặn khóa sổ (NeedsExplanation).
@@ -133,25 +147,24 @@ class PendingSettlementItemModel {
       recipientMemberName: json['recipientMemberName'] as String? ?? '',
       actualExpenseAmount:
           (json['actualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
-      differenceAmount:
-          (json['differenceAmount'] as num?)?.toDouble() ?? 0.0,
+      differenceAmount: (json['differenceAmount'] as num?)?.toDouble() ?? 0.0,
       status: json['status'] as String? ?? 'NeedsExplanation',
       rejectionReason: json['rejectionReason'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'settlementVoucherId': settlementVoucherId,
-        'advanceVoucherId': advanceVoucherId,
-        'taskId': taskId,
-        'taskName': taskName,
-        'recipientMemberId': recipientMemberId,
-        'recipientMemberName': recipientMemberName,
-        'actualExpenseAmount': actualExpenseAmount,
-        'differenceAmount': differenceAmount,
-        'status': status,
-        'rejectionReason': rejectionReason,
-      };
+    'settlementVoucherId': settlementVoucherId,
+    'advanceVoucherId': advanceVoucherId,
+    'taskId': taskId,
+    'taskName': taskName,
+    'recipientMemberId': recipientMemberId,
+    'recipientMemberName': recipientMemberName,
+    'actualExpenseAmount': actualExpenseAmount,
+    'differenceAmount': differenceAmount,
+    'status': status,
+    'rejectionReason': rejectionReason,
+  };
 }
 
 /// Chi tiết khoản tạm ứng chưa được tất toán hoàn tất.
@@ -200,15 +213,15 @@ class UnsettledAdvanceItemModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        'taskId': taskId,
-        'taskName': taskName,
-        'recipientMemberId': recipientMemberId,
-        'recipientMemberName': recipientMemberName,
-        'advanceAmount': advanceAmount,
-        'status': status,
-        'settlementDeadline': settlementDeadline?.toUtc().toIso8601String(),
-      };
+    'advanceVoucherId': advanceVoucherId,
+    'taskId': taskId,
+    'taskName': taskName,
+    'recipientMemberId': recipientMemberId,
+    'recipientMemberName': recipientMemberName,
+    'advanceAmount': advanceAmount,
+    'status': status,
+    'settlementDeadline': settlementDeadline?.toUtc().toIso8601String(),
+  };
 }
 
 /// Chi tiết công việc sự kiện chưa hoàn thành.
@@ -248,11 +261,11 @@ class UncompletedTaskItemModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'taskId': taskId,
-        'taskName': taskName,
-        'status': status,
-        'assignedMemberId': assignedMemberId,
-        'assignedMemberName': assignedMemberName,
-        'deadline': deadline?.toUtc().toIso8601String(),
-      };
+    'taskId': taskId,
+    'taskName': taskName,
+    'status': status,
+    'assignedMemberId': assignedMemberId,
+    'assignedMemberName': assignedMemberName,
+    'deadline': deadline?.toUtc().toIso8601String(),
+  };
 }

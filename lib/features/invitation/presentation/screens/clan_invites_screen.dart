@@ -13,10 +13,7 @@ import '../widgets/pedigree_structure_card.dart';
 class ClanInvitesScreen extends ConsumerStatefulWidget {
   final String? initialBranchId;
 
-  const ClanInvitesScreen({
-    super.key,
-    this.initialBranchId,
-  });
+  const ClanInvitesScreen({super.key, this.initialBranchId});
 
   @override
   ConsumerState<ClanInvitesScreen> createState() => _ClanInvitesScreenState();
@@ -29,7 +26,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(clanInvitesProvider.notifier).loadInitialData(widget.initialBranchId);
+      ref
+          .read(clanInvitesProvider.notifier)
+          .loadInitialData(widget.initialBranchId);
     });
   }
 
@@ -48,8 +47,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFCF9F6),
       appBar: const HeritageNavBar(currentRoute: '/clan-invites'),
-      bottomNavigationBar:
-          const HeritageBottomNavBar(currentRoute: '/clan-invites'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/clan-invites',
+      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
           horizontal: isDesktop ? 32 : 16,
@@ -65,8 +65,10 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 if (state.errorMessage != null)
                   Container(
                     margin: const EdgeInsets.only(bottom: 16),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFDAD6),
                       borderRadius: BorderRadius.circular(10),
@@ -74,8 +76,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline,
-                            color: Color(0xFFBA1A1A), size: 20),
+                        const Icon(
+                          Icons.error_outline,
+                          color: Color(0xFFBA1A1A),
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -93,8 +98,10 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 if (state.successMessage != null)
                   Container(
                     margin: const EdgeInsets.only(bottom: 16),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF99F8A2).withAlpha(120),
                       borderRadius: BorderRadius.circular(10),
@@ -102,8 +109,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle_outline,
-                            color: Color(0xFF006E2A), size: 20),
+                        const Icon(
+                          Icons.check_circle_outline,
+                          color: Color(0xFF006E2A),
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -230,11 +240,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         SizedBox(height: 4),
         Text(
           'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ niên khóa 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
-          style: TextStyle(
-            fontSize: 12,
-            height: 1.4,
-            color: Color(0xFF54433E),
-          ),
+          style: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF54433E)),
         ),
       ],
     );
@@ -341,18 +347,19 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         const SizedBox(height: 6),
         const Text(
           'Định vị trước vị trí con cháu trên cây phả hệ, xuất mã liên kết để con cháu tự nhập vị trí không cần duyệt thủ công.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Color(0xFF54433E),
-          ),
+          style: TextStyle(fontSize: 14, color: Color(0xFF54433E)),
         ),
       ],
     );
   }
 
   /// Active Invites Table Section
-  Widget _buildTableSection(BuildContext context, ClanInvitesState state,
-      ClanInvitesNotifier notifier, bool isDesktop) {
+  Widget _buildTableSection(
+    BuildContext context,
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+    bool isDesktop,
+  ) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -441,10 +448,15 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                           : null,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         minimumSize: const Size(50, 30),
                       ),
-                      child: const Text('Trước', style: TextStyle(fontSize: 12)),
+                      child: const Text(
+                        'Trước',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ),
                     for (int p = 1; p <= state.totalPages; p++)
                       Padding(
@@ -482,7 +494,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                           : null,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         minimumSize: const Size(50, 30),
                       ),
                       child: const Text('Sau', style: TextStyle(fontSize: 12)),
@@ -532,7 +546,10 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
     );
   }
 
-  Widget _statusFilterChips(ClanInvitesNotifier notifier, ClanInvitesState state) {
+  Widget _statusFilterChips(
+    ClanInvitesNotifier notifier,
+    ClanInvitesState state,
+  ) {
     final current = state.codeStatusFilter;
 
     Widget chip({
@@ -605,28 +622,32 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           count: state.activeCount,
           isSelected: current == InvitationCodeStatus.active,
           activeColor: const Color(0xFF006E2A),
-          onTap: () => notifier.setCodeStatusFilter(InvitationCodeStatus.active),
+          onTap: () =>
+              notifier.setCodeStatusFilter(InvitationCodeStatus.active),
         ),
         chip(
           label: 'Đã Dùng Hết',
           count: state.usedUpCount,
           isSelected: current == InvitationCodeStatus.usedUp,
           activeColor: const Color(0xFF4A148C),
-          onTap: () => notifier.setCodeStatusFilter(InvitationCodeStatus.usedUp),
+          onTap: () =>
+              notifier.setCodeStatusFilter(InvitationCodeStatus.usedUp),
         ),
         chip(
           label: 'Hết Hạn',
           count: state.expiredCount,
           isSelected: current == InvitationCodeStatus.expired,
           activeColor: const Color(0xFF7A5900),
-          onTap: () => notifier.setCodeStatusFilter(InvitationCodeStatus.expired),
+          onTap: () =>
+              notifier.setCodeStatusFilter(InvitationCodeStatus.expired),
         ),
         chip(
           label: 'Đã Thu Hồi',
           count: state.revokedCount,
           isSelected: current == InvitationCodeStatus.revoked,
           activeColor: const Color(0xFFBA1A1A),
-          onTap: () => notifier.setCodeStatusFilter(InvitationCodeStatus.revoked),
+          onTap: () =>
+              notifier.setCodeStatusFilter(InvitationCodeStatus.revoked),
         ),
       ],
     );
@@ -665,11 +686,19 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             style: const TextStyle(fontSize: 12),
             decoration: InputDecoration(
               hintText: 'Tìm theo tên hoặc mã...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9E928E)),
-              prefixIcon:
-                  const Icon(Icons.search, size: 16, color: Color(0xFF756864)),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF9E928E),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 16,
+                color: Color(0xFF756864),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 8,
+              ),
               filled: true,
               fillColor: const Color(0xFFF6F3F1),
               border: OutlineInputBorder(
@@ -692,10 +721,22 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           onSelected: (val) => notifier.setCodeStatusFilter(val),
           itemBuilder: (context) => const [
             PopupMenuItem(value: null, child: Text('Tất cả trạng thái')),
-            PopupMenuItem(value: InvitationCodeStatus.active, child: Text('🟢 Hoạt Động')),
-            PopupMenuItem(value: InvitationCodeStatus.usedUp, child: Text('🟣 Đã Dùng Hết')),
-            PopupMenuItem(value: InvitationCodeStatus.expired, child: Text('🟡 Hết Hạn')),
-            PopupMenuItem(value: InvitationCodeStatus.revoked, child: Text('🔴 Đã Thu Hồi')),
+            PopupMenuItem(
+              value: InvitationCodeStatus.active,
+              child: Text('🟢 Hoạt Động'),
+            ),
+            PopupMenuItem(
+              value: InvitationCodeStatus.usedUp,
+              child: Text('🟣 Đã Dùng Hết'),
+            ),
+            PopupMenuItem(
+              value: InvitationCodeStatus.expired,
+              child: Text('🟡 Hết Hạn'),
+            ),
+            PopupMenuItem(
+              value: InvitationCodeStatus.revoked,
+              child: Text('🔴 Đã Thu Hồi'),
+            ),
           ],
           child: Container(
             padding: const EdgeInsets.all(7),
@@ -703,8 +744,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               color: const Color(0xFFF0EDEB),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.filter_list,
-                size: 20, color: Color(0xFF54433E)),
+            child: const Icon(
+              Icons.filter_list,
+              size: 20,
+              color: Color(0xFF54433E),
+            ),
           ),
         ),
 
@@ -713,7 +757,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           onTap: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Đang trích xuất danh sách mã liên kết ra file CSV...'),
+                content: Text(
+                  'Đang trích xuất danh sách mã liên kết ra file CSV...',
+                ),
                 backgroundColor: Color(0xFF8F482F),
               ),
             );
@@ -725,8 +771,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               color: const Color(0xFFF0EDEB),
               borderRadius: BorderRadius.circular(8),
             ),
-            child:
-                const Icon(Icons.download, size: 20, color: Color(0xFF54433E)),
+            child: const Icon(
+              Icons.download,
+              size: 20,
+              color: Color(0xFF54433E),
+            ),
           ),
         ),
       ],

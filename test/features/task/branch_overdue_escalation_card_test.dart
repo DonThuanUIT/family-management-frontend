@@ -39,13 +39,18 @@ class FakeTaskRepo implements TaskRepository {
 
   @override
   Future<TaskModel> createTask(
-      String eventId, CreateTaskRequestDto request) async {
+    String eventId,
+    CreateTaskRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 
   @override
   Future<TaskModel> assignTask(
-      String eventId, String taskId, AssignTaskRequestDto request) async {
+    String eventId,
+    String taskId,
+    AssignTaskRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 }
@@ -116,173 +121,204 @@ void main() {
   );
 
   group('BranchOverdueEscalationCard Widget Tests (US-47)', () {
-    testWidgets('Renders emergency header, branch name, and task items with badges',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BranchOverdueEscalationCard(
-                overdueTasks: [overdueTask1, overdueTask2],
-                branchName: 'Chi 2 - Nhánh Giáp',
+    testWidgets(
+      'Renders emergency header, branch name, and task items with badges',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BranchOverdueEscalationCard(
+                  overdueTasks: [overdueTask1, overdueTask2],
+                  branchName: 'Chi 2 - Nhánh Giáp',
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // 1. Header & Badge
-      expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsOneWidget);
-      expect(find.text('Cảnh Báo Quá Hạn Thuộc Chi 2 - Nhánh Giáp'), findsOneWidget);
-      expect(find.text('2 việc trễ'), findsOneWidget);
+        // 1. Header & Badge
+        expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsOneWidget);
+        expect(
+          find.text('Cảnh Báo Quá Hạn Thuộc Chi 2 - Nhánh Giáp'),
+          findsOneWidget,
+        );
+        expect(find.text('2 việc trễ'), findsOneWidget);
 
-      // 2. Task names & overdue badges
-      expect(find.text('Chuẩn bị bài tế văn & trang phục khánh tiết'), findsOneWidget);
-      expect(find.text('Mua sắm lễ vật tam sinh'), findsOneWidget);
-      expect(find.text('Trễ 14h'), findsOneWidget);
-      expect(find.text('Trễ 16h'), findsOneWidget);
+        // 2. Task names & overdue badges
+        expect(
+          find.text('Chuẩn bị bài tế văn & trang phục khánh tiết'),
+          findsOneWidget,
+        );
+        expect(find.text('Mua sắm lễ vật tam sinh'), findsOneWidget);
+        expect(find.text('Trễ 14h'), findsOneWidget);
+        expect(find.text('Trễ 16h'), findsOneWidget);
 
-      // 3. Action buttons
-      expect(find.text('Đôn đốc ngay'), findsNWidgets(2));
-    });
+        // 3. Action buttons
+        expect(find.text('Đôn đốc ngay'), findsNWidgets(2));
+      },
+    );
 
-    testWidgets('Tapping "Đôn đốc ngay" displays Nudge dialog and sends notification',
-        (tester) async {
-      TaskModel? nudgedTask;
+    testWidgets(
+      'Tapping "Đôn đốc ngay" displays Nudge dialog and sends notification',
+      (tester) async {
+        TaskModel? nudgedTask;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BranchOverdueEscalationCard(
-                overdueTasks: [overdueTask1],
-                branchName: 'Chi 2 - Nhánh Giáp',
-                onNudge: (t) => nudgedTask = t,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BranchOverdueEscalationCard(
+                  overdueTasks: [overdueTask1],
+                  branchName: 'Chi 2 - Nhánh Giáp',
+                  onNudge: (t) => nudgedTask = t,
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Tap "Đôn đốc ngay"
-      await tester.tap(find.text('Đôn đốc ngay'));
-      await tester.pumpAndSettle();
+        // Tap "Đôn đốc ngay"
+        await tester.tap(find.text('Đôn đốc ngay'));
+        await tester.pumpAndSettle();
 
-      // Dialog appears
-      expect(find.text('Đôn Đốc Tiến Độ'), findsOneWidget);
-      expect(find.textContaining('Kính gửi Nguyễn Văn Em'), findsOneWidget);
+        // Dialog appears
+        expect(find.text('Đôn Đốc Tiến Độ'), findsOneWidget);
+        expect(find.textContaining('Kính gửi Nguyễn Văn Em'), findsOneWidget);
 
-      // Confirm send
-      await tester.tap(find.text('Gửi Đôn Đốc'));
-      await tester.pumpAndSettle();
+        // Confirm send
+        await tester.tap(find.text('Gửi Đôn Đốc'));
+        await tester.pumpAndSettle();
 
-      // Callback invoked and SnackBar displayed
-      expect(nudgedTask, equals(overdueTask1));
-      expect(
-        find.text('Đã gửi thông báo đôn đốc thành công tới Nguyễn Văn Em!'),
-        findsOneWidget,
-      );
-    });
+        // Callback invoked and SnackBar displayed
+        expect(nudgedTask, equals(overdueTask1));
+        expect(
+          find.text('Đã gửi thông báo đôn đốc thành công tới Nguyễn Văn Em!'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('RBAC Visibility Matrix for BranchOverdueEscalationCard (US-47)', () {
-    testWidgets('Trưởng chi (ROLE_BRANCH_HEAD) sees escalation card for their branch',
-        (tester) async {
-      const branchHeadSession = DualRbacSession(
-        accountId: 'ACC_BH',
-        memberId: 'MEM_BH',
-        fullName: 'Nguyễn Văn An',
-        branchName: 'Chi 2 - Nhánh Giáp',
-        managedBranchId: 'BR_CHI_2',
-        globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
-      );
+    testWidgets(
+      'Trưởng chi (ROLE_BRANCH_HEAD) sees escalation card for their branch',
+      (tester) async {
+        const branchHeadSession = DualRbacSession(
+          accountId: 'ACC_BH',
+          memberId: 'MEM_BH',
+          fullName: 'Nguyễn Văn An',
+          branchName: 'Chi 2 - Nhánh Giáp',
+          managedBranchId: 'BR_CHI_2',
+          globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskRepositoryProvider.overrideWithValue(FakeTaskRepo([overdueTask1])),
-            eventRepositoryProvider.overrideWithValue(FakeEventRepo(testEvent)),
-            dualRbacSessionProvider
-                .overrideWith(() => FakeRbacNotifier(branchHeadSession)),
-          ],
-          child: const MaterialApp(
-            home: EventTaskListScreen(eventId: 'EVT-01'),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(
+                FakeTaskRepo([overdueTask1]),
+              ),
+              eventRepositoryProvider.overrideWithValue(
+                FakeEventRepo(testEvent),
+              ),
+              dualRbacSessionProvider.overrideWith(
+                () => FakeRbacNotifier(branchHeadSession),
+              ),
+            ],
+            child: const MaterialApp(
+              home: EventTaskListScreen(eventId: 'EVT-01'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Card is displayed for Trưởng chi
-      expect(find.byType(BranchOverdueEscalationCard), findsOneWidget);
-      expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsOneWidget);
-    });
+        // Card is displayed for Trưởng chi
+        expect(find.byType(BranchOverdueEscalationCard), findsOneWidget);
+        expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Thành viên con cháu (ROLE_MEMBER) NEVER sees the emergency escalation card',
-        (tester) async {
-      const memberSession = DualRbacSession(
-        accountId: 'ACC_MEM',
-        memberId: 'MEM_CON_CHAU',
-        fullName: 'Nguyễn Thị Mai Anh',
-        branchName: 'Chi 2 - Nhánh Giáp',
-        managedBranchId: null,
-        globalRoles: {SystemRole.roleMember},
-      );
+    testWidgets(
+      'Thành viên con cháu (ROLE_MEMBER) NEVER sees the emergency escalation card',
+      (tester) async {
+        const memberSession = DualRbacSession(
+          accountId: 'ACC_MEM',
+          memberId: 'MEM_CON_CHAU',
+          fullName: 'Nguyễn Thị Mai Anh',
+          branchName: 'Chi 2 - Nhánh Giáp',
+          managedBranchId: null,
+          globalRoles: {SystemRole.roleMember},
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskRepositoryProvider.overrideWithValue(FakeTaskRepo([overdueTask1])),
-            eventRepositoryProvider.overrideWithValue(FakeEventRepo(testEvent)),
-            dualRbacSessionProvider
-                .overrideWith(() => FakeRbacNotifier(memberSession)),
-          ],
-          child: const MaterialApp(
-            home: EventTaskListScreen(eventId: 'EVT-01'),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(
+                FakeTaskRepo([overdueTask1]),
+              ),
+              eventRepositoryProvider.overrideWithValue(
+                FakeEventRepo(testEvent),
+              ),
+              dualRbacSessionProvider.overrideWith(
+                () => FakeRbacNotifier(memberSession),
+              ),
+            ],
+            child: const MaterialApp(
+              home: EventTaskListScreen(eventId: 'EVT-01'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Card is strictly hidden for regular members
-      expect(find.byType(BranchOverdueEscalationCard), findsNothing);
-      expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsNothing);
-    });
+        // Card is strictly hidden for regular members
+        expect(find.byType(BranchOverdueEscalationCard), findsNothing);
+        expect(find.text('BÁO ĐỘNG VƯỢT CẤP (12H)'), findsNothing);
+      },
+    );
 
-    testWidgets('Trưởng chi of another branch (e.g. BR_CHI_3) does not see card for BR_CHI_2 tasks',
-        (tester) async {
-      const otherBranchHeadSession = DualRbacSession(
-        accountId: 'ACC_BH_OTHER',
-        memberId: 'MEM_BH_OTHER',
-        fullName: 'Lê Văn Khang',
-        branchName: 'Chi 3 - Nhánh Ất',
-        managedBranchId: 'BR_CHI_3',
-        globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
-      );
+    testWidgets(
+      'Trưởng chi of another branch (e.g. BR_CHI_3) does not see card for BR_CHI_2 tasks',
+      (tester) async {
+        const otherBranchHeadSession = DualRbacSession(
+          accountId: 'ACC_BH_OTHER',
+          memberId: 'MEM_BH_OTHER',
+          fullName: 'Lê Văn Khang',
+          branchName: 'Chi 3 - Nhánh Ất',
+          managedBranchId: 'BR_CHI_3',
+          globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
+        );
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskRepositoryProvider.overrideWithValue(FakeTaskRepo([overdueTask1])),
-            eventRepositoryProvider.overrideWithValue(FakeEventRepo(testEvent)),
-            dualRbacSessionProvider
-                .overrideWith(() => FakeRbacNotifier(otherBranchHeadSession)),
-          ],
-          child: const MaterialApp(
-            home: EventTaskListScreen(eventId: 'EVT-01'),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(
+                FakeTaskRepo([overdueTask1]),
+              ),
+              eventRepositoryProvider.overrideWithValue(
+                FakeEventRepo(testEvent),
+              ),
+              dualRbacSessionProvider.overrideWith(
+                () => FakeRbacNotifier(otherBranchHeadSession),
+              ),
+            ],
+            child: const MaterialApp(
+              home: EventTaskListScreen(eventId: 'EVT-01'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // No overdue tasks belonging to Chi 3 -> Card is not shown
-      expect(find.byType(BranchOverdueEscalationCard), findsNothing);
-    });
+        // No overdue tasks belonging to Chi 3 -> Card is not shown
+        expect(find.byType(BranchOverdueEscalationCard), findsNothing);
+      },
+    );
   });
 }

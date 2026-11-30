@@ -63,11 +63,13 @@ class _AdjustmentReviewDetailPanelState
   Future<void> _openOrDownloadEvidence(String url, String fileName) async {
     setState(() => _downloadingEvidence = true);
     try {
-      final bytes =
-          await ref.read(ledgerRepositoryProvider).downloadEvidenceBytes(url);
+      final bytes = await ref
+          .read(ledgerRepositoryProvider)
+          .downloadEvidenceBytes(url);
       if (!mounted) return;
       final lower = fileName.toLowerCase();
-      final isImage = lower.endsWith('.jpg') ||
+      final isImage =
+          lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
           lower.endsWith('.png');
       final mime = lower.endsWith('.pdf')
@@ -190,7 +192,7 @@ class _AdjustmentReviewDetailPanelState
     final effectiveOriginalAfter = isPending
         ? baseNetForOriginal + req.proposedAdjustmentAmount
         : (orig?.netAdjustedAmount ??
-            (req.originalTransactionAmount + req.proposedAdjustmentAmount));
+              (req.originalTransactionAmount + req.proposedAdjustmentAmount));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -348,11 +350,7 @@ class _AdjustmentReviewDetailPanelState
                   }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      origBox,
-                      const SizedBox(height: 12),
-                      impactBox,
-                    ],
+                    children: [origBox, const SizedBox(height: 12), impactBox],
                   );
                 },
               ),
@@ -362,7 +360,8 @@ class _AdjustmentReviewDetailPanelState
                 _buildSystemChecks(
                   isOverdraft: isOverdraft,
                   projectedFundBalance: projectedFundBalance,
-                  hasEvidence: req.evidenceAttachmentUrl != null &&
+                  hasEvidence:
+                      req.evidenceAttachmentUrl != null &&
                       req.evidenceAttachmentUrl!.trim().isNotEmpty,
                 ),
               ],
@@ -572,8 +571,9 @@ class _AdjustmentReviewDetailPanelState
         color: isOverdraft ? const Color(0xFFFFF8F8) : const Color(0xFFFAF9F6),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color:
-              isOverdraft ? const Color(0xFFBA1A1A) : const Color(0xFFE6DFD8),
+          color: isOverdraft
+              ? const Color(0xFFBA1A1A)
+              : const Color(0xFFE6DFD8),
           width: isOverdraft ? 1.5 : 1,
         ),
       ),
@@ -619,8 +619,9 @@ class _AdjustmentReviewDetailPanelState
           _ComparisonMetricRow(
             label: isPending ? 'Số dư Quỹ sau duyệt:' : 'Số dư Quỹ ghi nhận:',
             value: AppFormatters.formatVnd(afterBalance),
-            valueColor:
-                isOverdraft ? const Color(0xFFBA1A1A) : AppTheme.immutableLedgerTeal,
+            valueColor: isOverdraft
+                ? const Color(0xFFBA1A1A)
+                : AppTheme.immutableLedgerTeal,
             boldLabel: true,
             largeValue: true,
           ),
@@ -701,8 +702,9 @@ class _AdjustmentReviewDetailPanelState
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color:
-                hasEvidence ? const Color(0xFFFAF9F6) : const Color(0xFFFFFBEB),
+            color: hasEvidence
+                ? const Color(0xFFFAF9F6)
+                : const Color(0xFFFFFBEB),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: hasEvidence
@@ -880,17 +882,13 @@ class _AdjustmentReviewDetailPanelState
           Expanded(
             child: SelectableText(
               url,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF1A1C1A),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF1A1C1A)),
             ),
           ),
           IconButton(
             tooltip: 'Sao chép đường dẫn',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: () =>
-                _copyText(url, 'Đã sao chép đường dẫn biên bản.'),
+            onPressed: () => _copyText(url, 'Đã sao chép đường dẫn biên bản.'),
             icon: const Icon(Icons.copy_rounded, size: 18),
           ),
         ],

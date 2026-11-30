@@ -19,9 +19,17 @@ enum RoleScopeType {
 }
 
 enum AssignableRoleCode {
-  roleBranchHead('ROLE_BRANCH_HEAD', 'Trưởng Chi / Nhánh', RoleScopeType.branch),
+  roleBranchHead(
+    'ROLE_BRANCH_HEAD',
+    'Trưởng Chi / Nhánh',
+    RoleScopeType.branch,
+  ),
   headOfOrganizer('HeadOfOrganizer', 'Trưởng Ban Tổ Chức', RoleScopeType.event),
-  organizerMember('OrganizerMember', 'Thành Viên Ban Tổ Chức', RoleScopeType.event),
+  organizerMember(
+    'OrganizerMember',
+    'Thành Viên Ban Tổ Chức',
+    RoleScopeType.event,
+  ),
   eventTreasurer('EventTreasurer', 'Thủ Quỹ Sự Kiện', RoleScopeType.event);
 
   final String code;
@@ -72,13 +80,13 @@ class BranchRoleOverviewModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'branchId': branchId,
-        'branchName': branchName,
-        'generationLevel': generationLevel,
-        'representativeMemberId': representativeMemberId,
-        'representativeFullName': representativeFullName,
-        'representativeAccountId': representativeAccountId,
-      };
+    'branchId': branchId,
+    'branchName': branchName,
+    'generationLevel': generationLevel,
+    'representativeMemberId': representativeMemberId,
+    'representativeFullName': representativeFullName,
+    'representativeAccountId': representativeAccountId,
+  };
 }
 
 /// DTO thông tin ứng viên thành viên khi chọn bổ nhiệm
@@ -111,13 +119,13 @@ class MemberRoleOptionModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'memberId': memberId,
-        'fullName': fullName,
-        'branchId': branchId,
-        'branchName': branchName,
-        'hasActiveAccount': hasActiveAccount,
-        'accountId': accountId,
-      };
+    'memberId': memberId,
+    'fullName': fullName,
+    'branchId': branchId,
+    'branchName': branchName,
+    'hasActiveAccount': hasActiveAccount,
+    'accountId': accountId,
+  };
 }
 
 /// DTO trả về từ API `GET /api/v1/roles/overview`
@@ -135,24 +143,30 @@ class RoleManagementOverviewModel {
   factory RoleManagementOverviewModel.fromJson(Map<String, dynamic> json) {
     return RoleManagementOverviewModel(
       clanId: json['clanId'] as String? ?? '',
-      branches: (json['branches'] as List<dynamic>?)
-              ?.map((e) =>
-                  BranchRoleOverviewModel.fromJson(e as Map<String, dynamic>))
+      branches:
+          (json['branches'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    BranchRoleOverviewModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
-      members: (json['members'] as List<dynamic>?)
-              ?.map((e) =>
-                  MemberRoleOptionModel.fromJson(e as Map<String, dynamic>))
+      members:
+          (json['members'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    MemberRoleOptionModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'clanId': clanId,
-        'branches': branches.map((e) => e.toJson()).toList(),
-        'members': members.map((e) => e.toJson()).toList(),
-      };
+    'clanId': clanId,
+    'branches': branches.map((e) => e.toJson()).toList(),
+    'members': members.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Model nhật ký kiểm toán (Audit Log) từ `GET /api/v1/roles/audit-logs`
@@ -227,22 +241,22 @@ class AuditLogModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'auditId': auditId,
-        'clanId': clanId,
-        'actorAccountId': actorAccountId,
-        'actorFullName': actorFullName,
-        'targetMemberId': targetMemberId,
-        'targetFullName': targetFullName,
-        'targetAccountId': targetAccountId,
-        'actionType': actionType,
-        'roleCode': roleCode,
-        'roleDisplayName': roleDisplayName,
-        'scopeType': scopeType,
-        'scopeId': scopeId,
-        'scopeName': scopeName,
-        'description': description,
-        'createdAt': createdAt?.toIso8601String(),
-      };
+    'auditId': auditId,
+    'clanId': clanId,
+    'actorAccountId': actorAccountId,
+    'actorFullName': actorFullName,
+    'targetMemberId': targetMemberId,
+    'targetFullName': targetFullName,
+    'targetAccountId': targetAccountId,
+    'actionType': actionType,
+    'roleCode': roleCode,
+    'roleDisplayName': roleDisplayName,
+    'scopeType': scopeType,
+    'scopeId': scopeId,
+    'scopeName': scopeName,
+    'description': description,
+    'createdAt': createdAt?.toIso8601String(),
+  };
 }
 
 /// Request DTO gọi `POST /api/v1/roles/assign`
@@ -262,13 +276,13 @@ class RoleAssignmentRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'memberId': memberId,
-        'roleCode': roleCode,
-        'scopeType': scopeType,
-        'scopeId': scopeId,
-        if (description != null && description!.isNotEmpty)
-          'description': description,
-      };
+    'memberId': memberId,
+    'roleCode': roleCode,
+    'scopeType': scopeType,
+    'scopeId': scopeId,
+    if (description != null && description!.isNotEmpty)
+      'description': description,
+  };
 }
 
 /// Request DTO gọi `POST /api/v1/roles/revoke`
@@ -288,12 +302,12 @@ class RoleRevocationRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'memberId': memberId,
-        'roleCode': roleCode,
-        'scopeType': scopeType,
-        'scopeId': scopeId,
-        if (reason != null && reason!.isNotEmpty) 'reason': reason,
-      };
+    'memberId': memberId,
+    'roleCode': roleCode,
+    'scopeType': scopeType,
+    'scopeId': scopeId,
+    if (reason != null && reason!.isNotEmpty) 'reason': reason,
+  };
 }
 
 /// Response DTO từ các endpoint assign / revoke

@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -64,7 +63,8 @@ class _ReceiveContributionScreenState
     final canManageContributions = _selectedEventId != null
         ? ref.watch(canManageContributionEventProvider(_selectedEventId!))
         : events.any(
-            (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
+            (event) =>
+                ref.watch(canManageContributionEventProvider(event.eventId)),
           );
     final filteredCash = _getFilteredCash(uiState.cashReceipts);
     final filteredInKind = _getFilteredInKind(uiState.inKindReceipts);
@@ -429,7 +429,8 @@ class _ReceiveContributionScreenState
                   onPressed: () => context.pushNamed(
                     'bank-reconciliation',
                     queryParameters: {
-                      if (_selectedEventId != null) 'eventId': _selectedEventId!,
+                      if (_selectedEventId != null)
+                        'eventId': _selectedEventId!,
                     },
                   ),
                   icon: const Icon(Icons.rule, size: 18),
@@ -1702,7 +1703,8 @@ class _ReceiveContributionScreenState
               child: SizedBox(
                 width: 104,
                 height: 32,
-                child: isPending &&
+                child:
+                    isPending &&
                         ref.watch(canManageContributionEventProvider(r.eventId))
                     ? ElevatedButton.icon(
                         onPressed: () => _showProcessLifecycleDialog(r),
@@ -2074,7 +2076,9 @@ class _ReceiveContributionScreenState
                     child: const Text('Xem Phiếu'),
                   ),
                   if (isPending &&
-                      ref.watch(canManageContributionEventProvider(receipt.eventId))) ...[
+                      ref.watch(
+                        canManageContributionEventProvider(receipt.eventId),
+                      )) ...[
                     const SizedBox(width: 6),
                     ElevatedButton(
                       onPressed: () => _showProcessLifecycleDialog(receipt),
@@ -2212,29 +2216,42 @@ class _ReceiveContributionScreenState
                 child: const Text('Hủy'),
               ),
               ElevatedButton.icon(
-                onPressed: isSaving ? null : () async {
-                  setDialogState(() => isSaving = true);
-                  try {
-                    await ref.read(contributionUiProvider.notifier).processInKindLifecycle(
-                      contributionId: item.contributionId,
-                      targetStatus: selectedStatus,
-                      storageLocation: selectedStatus == InKindProcessingStatus.AddedToCommonAssets
-                          ? locationController.text.trim()
-                          : null,
-                    );
-                    if (!ctx.mounted) return;
-                    Navigator.of(ctx).pop();
-                    ScaffoldMessenger.of(this.context).showSnackBar(
-                      const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
-                    );
-                  } catch (error) {
-                    if (!ctx.mounted) return;
-                    setDialogState(() => isSaving = false);
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(content: Text('Không thể cập nhật hiện vật: $error')),
-                    );
-                  }
-                },
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        setDialogState(() => isSaving = true);
+                        try {
+                          await ref
+                              .read(contributionUiProvider.notifier)
+                              .processInKindLifecycle(
+                                contributionId: item.contributionId,
+                                targetStatus: selectedStatus,
+                                storageLocation:
+                                    selectedStatus ==
+                                        InKindProcessingStatus
+                                            .AddedToCommonAssets
+                                    ? locationController.text.trim()
+                                    : null,
+                              );
+                          if (!ctx.mounted) return;
+                          Navigator.of(ctx).pop();
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Đã lưu trạng thái hiện vật.'),
+                            ),
+                          );
+                        } catch (error) {
+                          if (!ctx.mounted) return;
+                          setDialogState(() => isSaving = false);
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Không thể cập nhật hiện vật: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      },
                 icon: const Icon(Icons.check, size: 16),
                 label: const Text('Lưu Trạng Thái'),
                 style: ElevatedButton.styleFrom(
@@ -2278,7 +2295,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   late TabController _tabController;
   bool _isSubmitting = false;
 
-  Future<void> _saveReceipt(Future<ElectronicReceiptDialog> Function() save) async {
+  Future<void> _saveReceipt(
+    Future<ElectronicReceiptDialog> Function() save,
+  ) async {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
     try {
@@ -2471,13 +2490,19 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
   Widget _buildCashForm(List<BranchMemberItem> memberList) {
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events.where(
-      (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
-    ).toList();
+    final events = eventState.events
+        .where(
+          (event) =>
+              ref.watch(canManageContributionEventProvider(event.eventId)),
+        )
+        .toList();
     if (events.isEmpty) {
-      return const Center(child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'));
+      return const Center(
+        child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+      );
     }
-    final effectiveEventId = events.any((event) => event.eventId == _selectedCashEventId)
+    final effectiveEventId =
+        events.any((event) => event.eventId == _selectedCashEventId)
         ? _selectedCashEventId
         : events.first.eventId;
 
@@ -2652,56 +2677,70 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 24),
 
           ElevatedButton.icon(
-            onPressed: _isSubmitting ? null : () async {
-              final amount =
-                  double.tryParse(_cashAmountController.text.trim()) ?? 0;
-              if (amount <= 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Vui lòng nhập số tiền hợp lệ lớn hơn 0!'),
-                    backgroundColor: Color(0xFFC64545),
-                  ),
-                );
-                return;
-              }
+            onPressed: _isSubmitting
+                ? null
+                : () async {
+                    final amount =
+                        double.tryParse(_cashAmountController.text.trim()) ?? 0;
+                    if (amount <= 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Vui lòng nhập số tiền hợp lệ lớn hơn 0!',
+                          ),
+                          backgroundColor: Color(0xFFC64545),
+                        ),
+                      );
+                      return;
+                    }
 
-              final String finalPayerId;
-              final String finalPayerName;
-              if (_isCashCustomMember) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
-                );
-                return;
-              } else {
-                final targetId = _selectedCashMemberId ?? memberList.firstOrNull?.memberId;
-                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
-                if (found == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
-                  );
-                  return;
-                }
-                finalPayerId = found.memberId;
-                finalPayerName = found.fullName;
-              }
+                    final String finalPayerId;
+                    final String finalPayerName;
+                    if (_isCashCustomMember) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                          ),
+                        ),
+                      );
+                      return;
+                    } else {
+                      final targetId =
+                          _selectedCashMemberId ??
+                          memberList.firstOrNull?.memberId;
+                      final found = memberList
+                          .where((member) => member.memberId == targetId)
+                          .firstOrNull;
+                      if (found == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Vui lòng chọn thành viên đóng góp.'),
+                          ),
+                        );
+                        return;
+                      }
+                      finalPayerId = found.memberId;
+                      finalPayerName = found.fullName;
+                    }
 
-              final chosenEventId = effectiveEventId;
-              if (chosenEventId == null) return;
+                    final chosenEventId = effectiveEventId;
+                    if (chosenEventId == null) return;
 
-              await _saveReceipt(() async {
-              final newReceipt = await ref
-                  .read(contributionUiProvider.notifier)
-                  .recordCashContribution(
-                    eventId: chosenEventId,
-                    payerMemberId: finalPayerId,
-                    payerMemberName: finalPayerName,
-                    amount: amount,
-                    paymentMethod: PaymentMethod.Cash,
-                  );
+                    await _saveReceipt(() async {
+                      final newReceipt = await ref
+                          .read(contributionUiProvider.notifier)
+                          .recordCashContribution(
+                            eventId: chosenEventId,
+                            payerMemberId: finalPayerId,
+                            payerMemberName: finalPayerName,
+                            amount: amount,
+                            paymentMethod: PaymentMethod.Cash,
+                          );
 
-              return ElectronicReceiptDialog(cashReceipt: newReceipt);
-              });
-            },
+                      return ElectronicReceiptDialog(cashReceipt: newReceipt);
+                    });
+                  },
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(
               'Xác Nhận & Cấp Phiếu Thu Điện Tử',
@@ -2723,13 +2762,19 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
   Widget _buildInKindForm(List<BranchMemberItem> memberList) {
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events.where(
-      (event) => ref.watch(canManageContributionEventProvider(event.eventId)),
-    ).toList();
+    final events = eventState.events
+        .where(
+          (event) =>
+              ref.watch(canManageContributionEventProvider(event.eventId)),
+        )
+        .toList();
     if (events.isEmpty) {
-      return const Center(child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'));
+      return const Center(
+        child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+      );
     }
-    final effectiveEventId = events.any((event) => event.eventId == _selectedInKindEventId)
+    final effectiveEventId =
+        events.any((event) => event.eventId == _selectedInKindEventId)
         ? _selectedInKindEventId
         : events.first.eventId;
 
@@ -2941,53 +2986,69 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 24),
 
           ElevatedButton.icon(
-            onPressed: _isSubmitting ? null : () async {
-              final val =
-                  double.tryParse(_convertedValueController.text.trim()) ?? 0;
-              final qty = double.tryParse(_quantityController.text.trim()) ?? 1;
+            onPressed: _isSubmitting
+                ? null
+                : () async {
+                    final val =
+                        double.tryParse(
+                          _convertedValueController.text.trim(),
+                        ) ??
+                        0;
+                    final qty =
+                        double.tryParse(_quantityController.text.trim()) ?? 1;
 
-              final String finalPayerId;
-              final String finalPayerName;
-              if (_isInKindCustomMember) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.')),
-                );
-                return;
-              } else {
-                final targetId = _selectedInKindMemberId ?? memberList.firstOrNull?.memberId;
-                final found = memberList.where((member) => member.memberId == targetId).firstOrNull;
-                if (found == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Vui lòng chọn thành viên đóng góp.')),
-                  );
-                  return;
-                }
-                finalPayerId = found.memberId;
-                finalPayerName = found.fullName;
-              }
+                    final String finalPayerId;
+                    final String finalPayerName;
+                    if (_isInKindCustomMember) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                          ),
+                        ),
+                      );
+                      return;
+                    } else {
+                      final targetId =
+                          _selectedInKindMemberId ??
+                          memberList.firstOrNull?.memberId;
+                      final found = memberList
+                          .where((member) => member.memberId == targetId)
+                          .firstOrNull;
+                      if (found == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Vui lòng chọn thành viên đóng góp.'),
+                          ),
+                        );
+                        return;
+                      }
+                      finalPayerId = found.memberId;
+                      finalPayerName = found.fullName;
+                    }
 
-              final chosenEventId = effectiveEventId;
-              if (chosenEventId == null) return;
+                    final chosenEventId = effectiveEventId;
+                    if (chosenEventId == null) return;
 
-              await _saveReceipt(() async {
-              final newReceipt = await ref
-                  .read(contributionUiProvider.notifier)
-                  .recordInKindContribution(
-                    eventId: chosenEventId,
-                    payerMemberId: finalPayerId,
-                    payerMemberName: finalPayerName,
-                    itemName: _itemNameController.text.trim(),
-                    quantity: qty,
-                    unit: _unitController.text.trim().isNotEmpty
-                        ? _unitController.text.trim()
-                        : 'món',
-                    conversionMethod: _conversionMethod,
-                    convertedMonetaryValue: val,
-                  );
+                    await _saveReceipt(() async {
+                      final newReceipt = await ref
+                          .read(contributionUiProvider.notifier)
+                          .recordInKindContribution(
+                            eventId: chosenEventId,
+                            payerMemberId: finalPayerId,
+                            payerMemberName: finalPayerName,
+                            itemName: _itemNameController.text.trim(),
+                            quantity: qty,
+                            unit: _unitController.text.trim().isNotEmpty
+                                ? _unitController.text.trim()
+                                : 'món',
+                            conversionMethod: _conversionMethod,
+                            convertedMonetaryValue: val,
+                          );
 
-              return ElectronicReceiptDialog(inKindReceipt: newReceipt);
-              });
-            },
+                      return ElectronicReceiptDialog(inKindReceipt: newReceipt);
+                    });
+                  },
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(
               'Tiếp Nhận Hiện Vật & Xuất Phiếu',

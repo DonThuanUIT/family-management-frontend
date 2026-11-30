@@ -53,8 +53,9 @@ class LedgerPickerState {
       items: items ?? this.items,
       summary: summary ?? this.summary,
       keyword: keyword ?? this.keyword,
-      selectedType:
-          clearSelectedType ? null : (selectedType ?? this.selectedType),
+      selectedType: clearSelectedType
+          ? null
+          : (selectedType ?? this.selectedType),
       page: page ?? this.page,
       totalPages: totalPages ?? this.totalPages,
     );
@@ -103,10 +104,7 @@ class LedgerPickerNotifier extends Notifier<LedgerPickerState> {
   }
 
   void setTypeFilter(LedgerTransactionTypeEnum? type) {
-    state = state.copyWith(
-      selectedType: type,
-      clearSelectedType: type == null,
-    );
+    state = state.copyWith(selectedType: type, clearSelectedType: type == null);
     loadLedger(showLoading: true, page: 0);
   }
 
@@ -151,8 +149,8 @@ class LedgerPickerNotifier extends Notifier<LedgerPickerState> {
 
 final ledgerPickerProvider =
     NotifierProvider<LedgerPickerNotifier, LedgerPickerState>(
-  LedgerPickerNotifier.new,
-);
+      LedgerPickerNotifier.new,
+    );
 
 class LedgerAdjustmentHistoryState {
   final bool isLoading;
@@ -168,7 +166,9 @@ class LedgerAdjustmentHistoryState {
   });
 
   int get pendingCount => items
-      .where((item) => item.approvalStatus == LedgerAdjustmentStatusEnum.pending)
+      .where(
+        (item) => item.approvalStatus == LedgerAdjustmentStatusEnum.pending,
+      )
       .length;
 
   List<LedgerAdjustmentRequestModel> get filteredItems {
@@ -188,8 +188,9 @@ class LedgerAdjustmentHistoryState {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       items: items ?? this.items,
-      statusFilter:
-          clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
+      statusFilter: clearStatusFilter
+          ? null
+          : (statusFilter ?? this.statusFilter),
     );
   }
 }
@@ -210,11 +211,7 @@ class LedgerAdjustmentHistoryNotifier
     }
     try {
       final list = await _repository.searchAdjustmentRequests();
-      state = state.copyWith(
-        isLoading: false,
-        items: list,
-        clearError: true,
-      );
+      state = state.copyWith(isLoading: false, items: list, clearError: true);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -235,7 +232,8 @@ class LedgerAdjustmentHistoryNotifier
   }
 }
 
-final ledgerAdjustmentHistoryProvider = NotifierProvider<
-    LedgerAdjustmentHistoryNotifier, LedgerAdjustmentHistoryState>(
-  LedgerAdjustmentHistoryNotifier.new,
-);
+final ledgerAdjustmentHistoryProvider =
+    NotifierProvider<
+      LedgerAdjustmentHistoryNotifier,
+      LedgerAdjustmentHistoryState
+    >(LedgerAdjustmentHistoryNotifier.new);

@@ -33,10 +33,7 @@ class FakeReviewDisbursementRepo implements CommonFundDisbursementRepository {
   int reviewCallCount = 0;
   ReviewCommonFundDisbursementRequestDto? lastReviewDto;
 
-  FakeReviewDisbursementRepo({
-    required this.balance,
-    required this.items,
-  });
+  FakeReviewDisbursementRepo({required this.balance, required this.items});
 
   @override
   Future<CommonFundBalanceModel> getFundBalance() async => balance;
@@ -81,8 +78,7 @@ class FakeReviewDisbursementRepo implements CommonFundDisbursementRepository {
     if (request.approved) {
       if (request.confirmPassword?.trim() != '123456') {
         throw const BusinessInvariantFailure(
-          message:
-              'Mật khẩu xác nhận không chính xác hoặc tài khoản không ở trạng thái hoạt động',
+          message: 'Mật khẩu xác nhận không chính xác hoặc tài khoản không ở trạng thái hoạt động',
           statusCode: 400,
         );
       }
@@ -90,7 +86,8 @@ class FakeReviewDisbursementRepo implements CommonFundDisbursementRepository {
       final newBalance = balance.availableBalance - existing.amount;
       balance = balance.copyWith(
         availableBalance: newBalance,
-        pendingDisbursementAmount: balance.pendingDisbursementAmount - existing.amount,
+        pendingDisbursementAmount:
+            balance.pendingDisbursementAmount - existing.amount,
       );
 
       final updated = CommonFundDisbursementModel(
@@ -177,7 +174,9 @@ class FakeDisbReviewLedgerRepo implements LedgerRepository {
   }
 
   @override
-  Future<LedgerAdjustmentRequestModel> getAdjustmentRequestById(String requestId) {
+  Future<LedgerAdjustmentRequestModel> getAdjustmentRequestById(
+    String requestId,
+  ) {
     throw UnimplementedError();
   }
 
@@ -342,121 +341,123 @@ void main() {
   }
 
   testWidgets(
-      'Desktop 1280x900: Overdraft blocks Approve, wrong password keeps dialog with inline error, correct password seals SHA-256 and updates Fund Balance',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Desktop 1280x900: Overdraft blocks Approve, wrong password keeps dialog with inline error, correct password seals SHA-256 and updates Fund Balance',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 1040000000,
-      ),
-      items: sampleItems,
-    );
+      final repo = FakeReviewDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 1040000000,
+        ),
+        items: sampleItems,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_review_queue_panel')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('disbursement_desktop_decision_bar')),
-      findsOneWidget,
-    );
+      expect(
+        find.byKey(const Key('disbursement_review_queue_panel')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('disbursement_desktop_decision_bar')),
+        findsOneWidget,
+      );
 
-    // 1. Overdraft item locks Approve while Reject remains enabled
-    await tester.tap(
-      find.byKey(const Key('disbursement_queue_item_CFD00OVERDRAFT02')),
-    );
-    await tester.pumpAndSettle();
+      // 1. Overdraft item locks Approve while Reject remains enabled
+      await tester.tap(
+        find.byKey(const Key('disbursement_queue_item_CFD00OVERDRAFT02')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_review_overdraft_banner')),
-      findsOneWidget,
-    );
-    final disabledApprove = tester.widget<ElevatedButton>(
-      find.byKey(const Key('approve_disbursement_button')),
-    );
-    expect(disabledApprove.onPressed, isNull);
-    final enabledReject = tester.widget<OutlinedButton>(
-      find.byKey(const Key('reject_disbursement_button')),
-    );
-    expect(enabledReject.onPressed, isNotNull);
+      expect(
+        find.byKey(const Key('disbursement_review_overdraft_banner')),
+        findsOneWidget,
+      );
+      final disabledApprove = tester.widget<ElevatedButton>(
+        find.byKey(const Key('approve_disbursement_button')),
+      );
+      expect(disabledApprove.onPressed, isNull);
+      final enabledReject = tester.widget<OutlinedButton>(
+        find.byKey(const Key('reject_disbursement_button')),
+      );
+      expect(enabledReject.onPressed, isNotNull);
 
-    // 2. Select valid item -> open Password 2FA modal
-    await tester.tap(
-      find.byKey(const Key('disbursement_queue_item_CFD00VALID000001')),
-    );
-    await tester.pumpAndSettle();
+      // 2. Select valid item -> open Password 2FA modal
+      await tester.tap(
+        find.byKey(const Key('disbursement_queue_item_CFD00VALID000001')),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('approve_disbursement_button')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('approve_disbursement_button')));
+      await tester.pumpAndSettle();
 
-    // Confirm disabled until password entered
-    final emptyPwdConfirm = tester.widget<ElevatedButton>(
-      find.byKey(const Key('confirm_approve_disbursement_button')),
-    );
-    expect(emptyPwdConfirm.onPressed, isNull);
+      // Confirm disabled until password entered
+      final emptyPwdConfirm = tester.widget<ElevatedButton>(
+        find.byKey(const Key('confirm_approve_disbursement_button')),
+      );
+      expect(emptyPwdConfirm.onPressed, isNull);
 
-    // Wrong password -> inline error shown cleanly without closing dialog
-    await tester.enterText(
-      find.byKey(const Key('approve_disbursement_password_input')),
-      'wrongpass',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('confirm_approve_disbursement_button')),
-    );
-    await tester.pumpAndSettle();
+      // Wrong password -> inline error shown cleanly without closing dialog
+      await tester.enterText(
+        find.byKey(const Key('approve_disbursement_password_input')),
+        'wrongpass',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirm_approve_disbursement_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('approve_disbursement_error_box')),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Mật khẩu xác nhận không chính xác'),
-      findsOneWidget,
-    );
+      expect(
+        find.byKey(const Key('approve_disbursement_error_box')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Mật khẩu xác nhận không chính xác'),
+        findsOneWidget,
+      );
 
-    // Correct password ('123456') -> seals SHA-256 & updates header balance (850M - 120M = 730M)
-    await tester.enterText(
-      find.byKey(const Key('approve_disbursement_password_input')),
-      '123456',
-    );
-    await tester.enterText(
-      find.byKey(const Key('approve_disbursement_description_input')),
-      'Trưởng tộc đã kiểm tra dự toán và ký duyệt chi.',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('confirm_approve_disbursement_button')),
-    );
-    await tester.pumpAndSettle();
+      // Correct password ('123456') -> seals SHA-256 & updates header balance (850M - 120M = 730M)
+      await tester.enterText(
+        find.byKey(const Key('approve_disbursement_password_input')),
+        '123456',
+      );
+      await tester.enterText(
+        find.byKey(const Key('approve_disbursement_description_input')),
+        'Trưởng tộc đã kiểm tra dự toán và ký duyệt chi.',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirm_approve_disbursement_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(repo.lastReviewDto?.confirmPassword, '123456');
-    expect(
-      find.byKey(const Key('disbursement_sealed_ledger_card')),
-      findsOneWidget,
-    );
-    expect(find.text('LDG00NEWDISB001'), findsOneWidget);
-    expect(find.text('c' * 64), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('disbursement_header_balance_pill')),
-        matching: find.textContaining('730.000.000'),
-      ),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(repo.lastReviewDto?.confirmPassword, '123456');
+      expect(
+        find.byKey(const Key('disbursement_sealed_ledger_card')),
+        findsOneWidget,
+      );
+      expect(find.text('LDG00NEWDISB001'), findsOneWidget);
+      expect(find.text('c' * 64), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('disbursement_header_balance_pill')),
+          matching: find.textContaining('730.000.000'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Medium Desktop 1024x800 renders cleanly with zero overflow',
-      (tester) async {
+  testWidgets('Medium Desktop 1024x800 renders cleanly with zero overflow', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1024, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -480,148 +481,159 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Reject flow enforces mandatory reason and keeps fund balance intact',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Reject flow enforces mandatory reason and keeps fund balance intact',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 1040000000,
-      ),
-      items: sampleItems,
-    );
+      final repo = FakeReviewDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 1040000000,
+        ),
+        items: sampleItems,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('reject_disbursement_button')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reject_disbursement_button')));
+      await tester.pumpAndSettle();
 
-    final emptyRejectBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('confirm_reject_disbursement_button')),
-    );
-    expect(emptyRejectBtn.onPressed, isNull);
+      final emptyRejectBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('confirm_reject_disbursement_button')),
+      );
+      expect(emptyRejectBtn.onPressed, isNull);
 
-    await tester.tap(
-      find.text('Thiếu hóa đơn, dự toán hoặc biên bản nghiệm thu đính kèm.'),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.text('Thiếu hóa đơn, dự toán hoặc biên bản nghiệm thu đính kèm.'),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.byKey(const Key('confirm_reject_disbursement_button')),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirm_reject_disbursement_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(repo.lastReviewDto?.approved, isFalse);
-    expect(find.byKey(const Key('disbursement_rejected_card')), findsOneWidget);
-    expect(repo.balance.availableBalance, 850000000);
-    expect(tester.takeException(), isNull);
-  });
+      expect(repo.lastReviewDto?.approved, isFalse);
+      expect(
+        find.byKey(const Key('disbursement_rejected_card')),
+        findsOneWidget,
+      );
+      expect(repo.balance.availableBalance, 850000000);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Mobile 390x844 navigates List <-> Detail with sticky bar & zero overflow',
-      (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Mobile 390x844 navigates List <-> Detail with sticky bar & zero overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 1040000000,
-      ),
-      items: sampleItems,
-    );
+      final repo = FakeReviewDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 1040000000,
+        ),
+        items: sampleItems,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_review_queue_panel')),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.byKey(const Key('disbursement_queue_item_CFD00VALID000001')),
-    );
-    await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('disbursement_review_queue_panel')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('disbursement_queue_item_CFD00VALID000001')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_mobile_decision_bar')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const Key('disbursement_review_back_button')));
-    await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('disbursement_mobile_decision_bar')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('disbursement_review_back_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_review_queue_panel')),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        find.byKey(const Key('disbursement_review_queue_panel')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('RBAC Guard locks Approve & Reject for BRANCH_HEAD & downloads evidence',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'RBAC Guard locks Approve & Reject for BRANCH_HEAD & downloads evidence',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    const branchHeadSession = DualRbacSession(
-      accountId: 'ACC_CHI',
-      memberId: 'MEM_CHI',
-      fullName: 'Trưởng chi 2',
-      branchName: 'Chi 2',
-      globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
-    );
+      const branchHeadSession = DualRbacSession(
+        accountId: 'ACC_CHI',
+        memberId: 'MEM_CHI',
+        fullName: 'Trưởng chi 2',
+        branchName: 'Chi 2',
+        globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
+      );
 
-    final repo = FakeReviewDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 1040000000,
-      ),
-      items: sampleItems,
-    );
-    final ledgerRepo = FakeDisbReviewLedgerRepo();
-    final fileActions = FakeDisbReviewFileActions();
+      final repo = FakeReviewDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 1040000000,
+        ),
+        items: sampleItems,
+      );
+      final ledgerRepo = FakeDisbReviewLedgerRepo();
+      final fileActions = FakeDisbReviewFileActions();
 
-    await tester.pumpWidget(
-      buildApp(
-        repo: repo,
-        ledgerRepo: ledgerRepo,
-        fileActions: fileActions,
-        session: branchHeadSession,
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildApp(
+          repo: repo,
+          ledgerRepo: ledgerRepo,
+          fileActions: fileActions,
+          session: branchHeadSession,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('disbursement_review_rbac_banner')),
-      findsOneWidget,
-    );
-    final approveBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('approve_disbursement_button')),
-    );
-    final rejectBtn = tester.widget<OutlinedButton>(
-      find.byKey(const Key('reject_disbursement_button')),
-    );
-    expect(approveBtn.onPressed, isNull);
-    expect(rejectBtn.onPressed, isNull);
+      expect(
+        find.byKey(const Key('disbursement_review_rbac_banner')),
+        findsOneWidget,
+      );
+      final approveBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('approve_disbursement_button')),
+      );
+      final rejectBtn = tester.widget<OutlinedButton>(
+        find.byKey(const Key('reject_disbursement_button')),
+      );
+      expect(approveBtn.onPressed, isNull);
+      expect(rejectBtn.onPressed, isNull);
 
-    final evBtn = find.byKey(const Key('disbursement_open_evidence_button'));
-    await tester.ensureVisible(evBtn);
-    await tester.tap(evBtn);
-    await tester.pumpAndSettle();
+      final evBtn = find.byKey(const Key('disbursement_open_evidence_button'));
+      await tester.ensureVisible(evBtn);
+      await tester.tap(evBtn);
+      await tester.pumpAndSettle();
 
-    expect(ledgerRepo.downloadCount, 1);
-    expect(fileActions.saveCount, 1);
-    expect(
-      fileActions.lastSavedName,
-      '661e8400-e29b-41d4-a716-446655440111.pdf',
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(ledgerRepo.downloadCount, 1);
+      expect(fileActions.saveCount, 1);
+      expect(
+        fileActions.lastSavedName,
+        '661e8400-e29b-41d4-a716-446655440111.pdf',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

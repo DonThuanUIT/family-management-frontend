@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -12,10 +12,7 @@ import 'assignee_picker_dialog.dart';
 class CreateTaskDialog extends ConsumerStatefulWidget {
   final EventModel event;
 
-  const CreateTaskDialog({
-    super.key,
-    required this.event,
-  });
+  const CreateTaskDialog({super.key, required this.event});
 
   /// Hiển thị thích ứng trên Web (Dialog) hoặc Mobile (ModalBottomSheet).
   static Future<bool?> show(BuildContext context, {required EventModel event}) {
@@ -52,7 +49,9 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
-  final TextEditingController _budgetController = TextEditingController(text: '0 ₫');
+  final TextEditingController _budgetController = TextEditingController(
+    text: '0 ₫',
+  );
 
   late DateTime _selectedDeadline;
   late TimeOfDay _selectedTime;
@@ -80,8 +79,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     final lastDeadline = _lastDeadline;
     final preferredDeadline = _eventTime
         .subtract(const Duration(days: 1))
-        .copyWith(hour: 17, minute: 0, second: 0, millisecond: 0, microsecond: 0);
-    _selectedDeadline = preferredDeadline.isBefore(firstDeadline) ||
+        .copyWith(
+          hour: 17,
+          minute: 0,
+          second: 0,
+          millisecond: 0,
+          microsecond: 0,
+        );
+    _selectedDeadline =
+        preferredDeadline.isBefore(firstDeadline) ||
             preferredDeadline.isAfter(lastDeadline)
         ? lastDeadline
         : preferredDeadline;
@@ -250,8 +256,9 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final canSetDeadline =
-        !_lastDeadline.isBefore(_firstDeadlineAfter(DateTime.now()));
+    final canSetDeadline = !_lastDeadline.isBefore(
+      _firstDeadlineAfter(DateTime.now()),
+    );
     final content = Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -371,8 +378,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       decoration: const InputDecoration(
                         labelText: 'Ngân sách tạm ứng dự kiến (VNĐ)',
                         prefixIcon: Icon(Icons.payments_outlined, size: 20),
-                        helperText:
-                            'Dự toán chuẩn bị; phiếu tạm ứng thực tế do Thủ quỹ duyệt',
+                        helperText: 'Dự toán chuẩn bị; phiếu tạm ứng thực tế do Thủ quỹ duyệt',
                       ),
                       onChanged: _onBudgetChanged,
                     ),
@@ -464,16 +470,20 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: _selectedAssignee != null &&
+                            child:
+                                _selectedAssignee != null &&
                                     _selectedAssignee!.isAssigned
                                 ? Chip(
                                     avatar: CircleAvatar(
                                       backgroundColor: AppTheme.primaryCrimson,
                                       child: Text(
-                                        _selectedAssignee!.displayName
+                                        _selectedAssignee!
+                                                .displayName
                                                 .isNotEmpty
                                             ? _selectedAssignee!
-                                                .displayName.characters.first
+                                                  .displayName
+                                                  .characters
+                                                  .first
                                             : '?',
                                         style: const TextStyle(
                                           color: Colors.white,
@@ -494,7 +504,10 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                                         _selectedAssignee = null;
                                       });
                                     },
-                                    deleteIcon: const Icon(Icons.close, size: 14),
+                                    deleteIcon: const Icon(
+                                      Icons.close,
+                                      size: 14,
+                                    ),
                                   )
                                 : const Text(
                                     'Chưa chỉ định (Trạng thái: Chưa giao)',
@@ -509,15 +522,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                           ElevatedButton.icon(
                             onPressed: _selectAssignee,
                             icon: const Icon(Icons.person_search, size: 16),
-                            label: const Text('Chọn',
-                                style: TextStyle(fontSize: 12)),
+                            label: const Text(
+                              'Chọn',
+                              style: TextStyle(fontSize: 12),
+                            ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
                               foregroundColor: AppTheme.primaryCrimson,
                               elevation: 0,
-                              side: const BorderSide(
-                                color: Color(0xFFD4C8BE),
-                              ),
+                              side: const BorderSide(color: Color(0xFFD4C8BE)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -538,17 +551,22 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
             decoration: BoxDecoration(
               color: const Color(0xFFF9F8F6),
               border: Border(top: BorderSide(color: Colors.grey.shade200)),
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(24),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 OutlinedButton(
-                  onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -562,7 +580,9 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 22, vertical: 10),
+                      horizontal: 22,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -602,4 +622,3 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     return content;
   }
 }
-

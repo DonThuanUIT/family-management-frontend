@@ -16,11 +16,11 @@ const List<String> _kRejectReasonChips = [
   'Cần họp Ban Thường Trực dòng họ thống nhất trước khi điều chỉnh.',
 ];
 
-typedef ReviewSubmitCallback = Future<ReviewLedgerAdjustmentResponseModel>
-    Function({
-  String? description,
-  String? rejectionReason,
-});
+typedef ReviewSubmitCallback =
+    Future<ReviewLedgerAdjustmentResponseModel> Function({
+      String? description,
+      String? rejectionReason,
+    });
 
 /// Hộp thoại Xác nhận Phê duyệt & Ghi bút toán Sổ cái bất biến (US-59).
 class ApproveLedgerAdjustmentDialog extends StatefulWidget {
@@ -248,13 +248,13 @@ class _ApproveLedgerAdjustmentDialogState
                         onPressed: _submitting
                             ? null
                             : () => setState(() {
-                                  _descController.value = TextEditingValue(
-                                    text: chip,
-                                    selection: TextSelection.collapsed(
-                                      offset: chip.length,
-                                    ),
-                                  );
-                                }),
+                                _descController.value = TextEditingValue(
+                                  text: chip,
+                                  selection: TextSelection.collapsed(
+                                    offset: chip.length,
+                                  ),
+                                );
+                              }),
                       ),
                     )
                     .toList(),
@@ -269,8 +269,7 @@ class _ApproveLedgerAdjustmentDialogState
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText:
-                      'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ lý do của Thủ quỹ...',
+                  hintText: 'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ lý do của Thủ quỹ...',
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -339,8 +338,10 @@ class _ApproveLedgerAdjustmentDialogState
                 backgroundColor: AppTheme.primaryCrimson,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -388,10 +389,8 @@ class RejectLedgerAdjustmentDialog extends StatefulWidget {
     return showDialog<ReviewLedgerAdjustmentResponseModel>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => RejectLedgerAdjustmentDialog(
-        request: request,
-        onConfirm: onConfirm,
-      ),
+      builder: (_) =>
+          RejectLedgerAdjustmentDialog(request: request, onConfirm: onConfirm),
     );
   }
 
@@ -567,8 +566,7 @@ class _RejectLedgerAdjustmentDialogState
                         ),
                         backgroundColor: const Color(0xFFFAF9F6),
                         side: const BorderSide(color: Color(0xFFE6DFD8)),
-                        onPressed:
-                            _submitting ? null : () => _appendChip(chip),
+                        onPressed: _submitting ? null : () => _appendChip(chip),
                       ),
                     )
                     .toList(),
@@ -674,8 +672,10 @@ class _RejectLedgerAdjustmentDialogState
                 disabledBackgroundColor: const Color(0xFFE3E2E0),
                 disabledForegroundColor: const Color(0xFF8B716E),
                 elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

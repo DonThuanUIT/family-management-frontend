@@ -77,8 +77,12 @@ class BranchRecursiveContributionDto {
     final rawChildren = json['childBranches'] as List<dynamic>?;
     final children = rawChildren != null
         ? rawChildren
-            .map((e) => BranchRecursiveContributionDto.fromJson(e as Map<String, dynamic>))
-            .toList()
+              .map(
+                (e) => BranchRecursiveContributionDto.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList()
         : <BranchRecursiveContributionDto>[];
 
     return BranchRecursiveContributionDto(
@@ -92,20 +96,31 @@ class BranchRecursiveContributionDto {
       eventName: json['eventName'] as String?,
       year: json['year'] as int?,
       directMemberCount: ((json['directMemberCount'] ?? 0) as num).toInt(),
-      totalRecursiveMemberCount: ((json['totalRecursiveMemberCount'] ?? 0) as num).toInt(),
-      directContributingMemberCount: ((json['directContributingMemberCount'] ?? 0) as num).toInt(),
-      totalRecursiveContributingMemberCount: ((json['totalRecursiveContributingMemberCount'] ?? 0) as num).toInt(),
-      directContributionCount: ((json['directContributionCount'] ?? 0) as num).toInt(),
+      totalRecursiveMemberCount:
+          ((json['totalRecursiveMemberCount'] ?? 0) as num).toInt(),
+      directContributingMemberCount:
+          ((json['directContributingMemberCount'] ?? 0) as num).toInt(),
+      totalRecursiveContributingMemberCount:
+          ((json['totalRecursiveContributingMemberCount'] ?? 0) as num).toInt(),
+      directContributionCount: ((json['directContributionCount'] ?? 0) as num)
+          .toInt(),
       directCashAmount: ((json['directCashAmount'] ?? 0) as num).toDouble(),
       directInKindAmount: ((json['directInKindAmount'] ?? 0) as num).toDouble(),
       directTotalAmount: ((json['directTotalAmount'] ?? 0) as num).toDouble(),
-      descendantsCashAmount: ((json['descendantsCashAmount'] ?? 0) as num).toDouble(),
-      descendantsInKindAmount: ((json['descendantsInKindAmount'] ?? 0) as num).toDouble(),
-      descendantsTotalAmount: ((json['descendantsTotalAmount'] ?? 0) as num).toDouble(),
-      totalRecursiveCashAmount: ((json['totalRecursiveCashAmount'] ?? 0) as num).toDouble(),
-      totalRecursiveInKindAmount: ((json['totalRecursiveInKindAmount'] ?? 0) as num).toDouble(),
-      totalRecursiveAmount: ((json['totalRecursiveAmount'] ?? 0) as num).toDouble(),
-      totalRecursiveAmountInWords: json['totalRecursiveAmountInWords'] as String?,
+      descendantsCashAmount: ((json['descendantsCashAmount'] ?? 0) as num)
+          .toDouble(),
+      descendantsInKindAmount: ((json['descendantsInKindAmount'] ?? 0) as num)
+          .toDouble(),
+      descendantsTotalAmount: ((json['descendantsTotalAmount'] ?? 0) as num)
+          .toDouble(),
+      totalRecursiveCashAmount: ((json['totalRecursiveCashAmount'] ?? 0) as num)
+          .toDouble(),
+      totalRecursiveInKindAmount:
+          ((json['totalRecursiveInKindAmount'] ?? 0) as num).toDouble(),
+      totalRecursiveAmount: ((json['totalRecursiveAmount'] ?? 0) as num)
+          .toDouble(),
+      totalRecursiveAmountInWords:
+          json['totalRecursiveAmountInWords'] as String?,
       childBranches: children,
     );
   }
@@ -124,7 +139,8 @@ class BranchRecursiveContributionDto {
       'directMemberCount': directMemberCount,
       'totalRecursiveMemberCount': totalRecursiveMemberCount,
       'directContributingMemberCount': directContributingMemberCount,
-      'totalRecursiveContributingMemberCount': totalRecursiveContributingMemberCount,
+      'totalRecursiveContributingMemberCount':
+          totalRecursiveContributingMemberCount,
       'directContributionCount': directContributionCount,
       'directCashAmount': directCashAmount,
       'directInKindAmount': directInKindAmount,

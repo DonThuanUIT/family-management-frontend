@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/formatters.dart';
@@ -8,10 +9,7 @@ import '../../data/models/task_models.dart';
 class TaskDeadlineCountdownCard extends StatefulWidget {
   final TaskModel task;
 
-  const TaskDeadlineCountdownCard({
-    super.key,
-    required this.task,
-  });
+  const TaskDeadlineCountdownCard({super.key, required this.task});
 
   @override
   State<TaskDeadlineCountdownCard> createState() =>
@@ -121,7 +119,11 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.check_circle_rounded, color: Color(0xFF81C784), size: 20),
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF81C784),
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Công việc đã hoàn thành đúng hạn',
@@ -144,7 +146,11 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -161,7 +167,10 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                         SizedBox(height: 2),
                         Text(
                           'Báo động vượt cấp đã được gửi tự động tới Ban tổ chức sự kiện.',
-                          style: TextStyle(color: Color(0xFFFFCDD2), fontSize: 11),
+                          style: TextStyle(
+                            color: Color(0xFFFFCDD2),
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
@@ -211,11 +220,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.bolt_rounded,
-                  color: Color(0xFFFFD54F),
-                  size: 16,
-                ),
+                Icon(Icons.bolt_rounded, color: Color(0xFFFFD54F), size: 16),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -243,9 +248,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: highlight
-            ? const Color(0xFF8B0000)
-            : Colors.black.withAlpha(35),
+        color: highlight ? const Color(0xFF8B0000) : Colors.black.withAlpha(35),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: highlight ? const Color(0xFFFF8A80) : Colors.white24,

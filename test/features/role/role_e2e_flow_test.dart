@@ -1,4 +1,5 @@
 import '../../support/event_fixtures.dart';
+
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
 import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
@@ -37,13 +38,15 @@ class LiveSimulationRoleRepository implements RoleRepository {
 
   @override
   Future<RoleAssignmentResponseDto> assignRole(
-      RoleAssignmentRequestDto request) async {
+    RoleAssignmentRequestDto request,
+  ) async {
     // 1. If branch assignment, update branch representative
     if (request.scopeType == 'BRANCH') {
       final updatedBranches = currentOverview.branches.map((b) {
         if (b.branchId == request.scopeId) {
-          final member = currentOverview.members
-              .firstWhere((m) => m.memberId == request.memberId);
+          final member = currentOverview.members.firstWhere(
+            (m) => m.memberId == request.memberId,
+          );
           return BranchRoleOverviewModel(
             branchId: b.branchId,
             branchName: b.branchName,
@@ -64,8 +67,9 @@ class LiveSimulationRoleRepository implements RoleRepository {
     }
 
     // 2. Insert audit log
-    final member = currentOverview.members
-        .firstWhere((m) => m.memberId == request.memberId);
+    final member = currentOverview.members.firstWhere(
+      (m) => m.memberId == request.memberId,
+    );
     currentLogs.insert(
       0,
       AuditLogModel(
@@ -76,8 +80,8 @@ class LiveSimulationRoleRepository implements RoleRepository {
         targetFullName: member.fullName,
         actionType: 'ASSIGN',
         roleCode: request.roleCode,
-        roleDisplayName:
-            AssignableRoleCode.fromCode(request.roleCode).displayName,
+        roleDisplayName: AssignableRoleCode.fromCode(request.roleCode)
+            .displayName,
         scopeType: request.scopeType,
         scopeId: request.scopeId,
         description: request.description,
@@ -97,7 +101,8 @@ class LiveSimulationRoleRepository implements RoleRepository {
 
   @override
   Future<RoleAssignmentResponseDto> revokeRole(
-      RoleRevocationRequestDto request) async {
+    RoleRevocationRequestDto request,
+  ) async {
     // 1. If branch revoke, clear representative
     if (request.scopeType == 'BRANCH') {
       final updatedBranches = currentOverview.branches.map((b) {
@@ -132,8 +137,8 @@ class LiveSimulationRoleRepository implements RoleRepository {
         targetFullName: 'Bác Nguyễn Trọng Khoa',
         actionType: 'REVOKE',
         roleCode: request.roleCode,
-        roleDisplayName:
-            AssignableRoleCode.fromCode(request.roleCode).displayName,
+        roleDisplayName: AssignableRoleCode.fromCode(request.roleCode)
+            .displayName,
         scopeType: request.scopeType,
         scopeId: request.scopeId,
         description: request.reason,
@@ -237,145 +242,153 @@ void main() {
   });
 
   testWidgets(
-      'FULL E2E LIVE USER JOURNEY: Appoint Branch Head, Block Inactive, Audit Log updates, and Revoke Event Role',
-      (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+    'FULL E2E LIVE USER JOURNEY: Appoint Branch Head, Block Inactive, Audit Log updates, and Revoke Event Role',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    // 1. Launch App Screen
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          roleRepositoryProvider.overrideWithValue(liveRoleRepo),
-          eventRepositoryProvider.overrideWithValue(liveEventRepo),
-        ],
-        child: const MaterialApp(
-          home: RoleManagementScreen(),
+      // 1. Launch App Screen
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            roleRepositoryProvider.overrideWithValue(liveRoleRepo),
+            eventRepositoryProvider.overrideWithValue(liveEventRepo),
+          ],
+          child: const MaterialApp(home: RoleManagementScreen()),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    // 2. Verify Initial Screen State
-    expect(find.text('Phân Quyền & Chức Sự'), findsOneWidget);
-    expect(find.text('Chi 1 (Trưởng Nam)'), findsOneWidget);
-    expect(find.text('Đã Bổ Nhiệm'), findsOneWidget);
-    expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
-    expect(find.text('Khuyết Trưởng Chi'), findsOneWidget);
+      // 2. Verify Initial Screen State
+      expect(find.text('Phân Quyền & Chức Sự'), findsOneWidget);
+      expect(find.text('Chi 1 (Trưởng Nam)'), findsOneWidget);
+      expect(find.text('Đã Bổ Nhiệm'), findsOneWidget);
+      expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
+      expect(find.text('Khuyết Trưởng Chi'), findsOneWidget);
 
-    // 3. Tap "+ Bổ Nhiệm" on Chi 2
-    final boNhiemBtn = find.widgetWithText(ElevatedButton, 'Bổ Nhiệm');
-    expect(boNhiemBtn, findsOneWidget);
-    await tester.tap(boNhiemBtn);
-    await tester.pumpAndSettle();
+      // 3. Tap "+ Bổ Nhiệm" on Chi 2
+      final boNhiemBtn = find.widgetWithText(ElevatedButton, 'Bổ Nhiệm');
+      expect(boNhiemBtn, findsOneWidget);
+      await tester.tap(boNhiemBtn);
+      await tester.pumpAndSettle();
 
-    // 4. Verify AssignRoleBottomSheet is open
-    expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-    expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
+      // 4. Verify AssignRoleBottomSheet is open
+      expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
+      expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
 
-    // 5. Test Negative Constraint: Try to select Inactive member (Nguyễn Văn Đức)
-    final inactiveMemberTile = find.text('Nguyễn Văn Đức');
-    expect(inactiveMemberTile, findsOneWidget);
-    await tester.tap(inactiveMemberTile);
-    await tester.pumpAndSettle();
+      // 5. Test Negative Constraint: Try to select Inactive member (Nguyễn Văn Đức)
+      final inactiveMemberTile = find.text('Nguyễn Văn Đức');
+      expect(inactiveMemberTile, findsOneWidget);
+      await tester.tap(inactiveMemberTile);
+      await tester.pumpAndSettle();
 
-    // Verify Error SnackBar shows up
-    expect(
-      find.text(
-          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.'),
-      findsOneWidget,
-    );
+      // Verify Error SnackBar shows up
+      expect(
+        find.text(
+          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.',
+        ),
+        findsOneWidget,
+      );
 
-    // 6. Test Member Filter / Search: Type "Hùng"
-    final searchInput = find.byType(TextField).first;
-    await tester.enterText(searchInput, 'Hùng');
-    await tester.pumpAndSettle();
+      // 6. Test Member Filter / Search: Type "Hùng"
+      final searchInput = find.byType(TextField).first;
+      await tester.enterText(searchInput, 'Hùng');
+      await tester.pumpAndSettle();
 
-    expect(
+      expect(
         find.descendant(
-            of: find.byType(AssignRoleBottomSheet),
-            matching: find.widgetWithText(InkWell, 'Nguyễn Văn Hùng')),
-        findsOneWidget);
-    expect(
+          of: find.byType(AssignRoleBottomSheet),
+          matching: find.widgetWithText(InkWell, 'Nguyễn Văn Hùng'),
+        ),
+        findsOneWidget,
+      );
+      expect(
         find.descendant(
-            of: find.byType(AssignRoleBottomSheet),
-            matching: find.widgetWithText(InkWell, 'Nguyễn Văn Bình')),
-        findsNothing);
+          of: find.byType(AssignRoleBottomSheet),
+          matching: find.widgetWithText(InkWell, 'Nguyễn Văn Bình'),
+        ),
+        findsNothing,
+      );
 
-    // 7. Select Active member (Nguyễn Văn Hùng)
-    await tester.tap(find.text('Nguyễn Văn Hùng'));
-    await tester.pumpAndSettle();
+      // 7. Select Active member (Nguyễn Văn Hùng)
+      await tester.tap(find.text('Nguyễn Văn Hùng'));
+      await tester.pumpAndSettle();
 
-    // 8. Enter Assignment Reason
-    final reasonInput = find.byType(TextField).last;
-    await tester.enterText(
-      reasonInput,
-      'Bổ nhiệm Trưởng chi 2 theo biểu quyết đại hội',
-    );
-    await tester.pumpAndSettle();
+      // 8. Enter Assignment Reason
+      final reasonInput = find.byType(TextField).last;
+      await tester.enterText(
+        reasonInput,
+        'Bổ nhiệm Trưởng chi 2 theo biểu quyết đại hội',
+      );
+      await tester.pumpAndSettle();
 
-    // 9. Submit Assignment
-    final confirmAssignBtn =
-        find.widgetWithText(ElevatedButton, 'Xác Nhận Chỉ Định');
-    await tester.ensureVisible(confirmAssignBtn);
-    await tester.tap(confirmAssignBtn);
-    await tester.pumpAndSettle();
+      // 9. Submit Assignment
+      final confirmAssignBtn = find.widgetWithText(
+        ElevatedButton,
+        'Xác Nhận Chỉ Định',
+      );
+      await tester.ensureVisible(confirmAssignBtn);
+      await tester.tap(confirmAssignBtn);
+      await tester.pumpAndSettle();
 
-    // 10. Verify Bottom Sheet closed and Chi 2 is now Appointed!
-    expect(find.byType(AssignRoleBottomSheet), findsNothing);
+      // 10. Verify Bottom Sheet closed and Chi 2 is now Appointed!
+      expect(find.byType(AssignRoleBottomSheet), findsNothing);
 
-    // Chi 2 now shows representative Nguyễn Văn Hùng
-    expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
-    expect(find.text('Nguyễn Văn Hùng'), findsOneWidget);
+      // Chi 2 now shows representative Nguyễn Văn Hùng
+      expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
+      expect(find.text('Nguyễn Văn Hùng'), findsOneWidget);
 
-    // 11. Switch to "Nhật Ký" Tab and verify Audit Log
-    await tester.tap(find.text('Nhật Ký'));
-    await tester.pumpAndSettle();
+      // 11. Switch to "Nhật Ký" Tab and verify Audit Log
+      await tester.tap(find.text('Nhật Ký'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('SỔ BỘ KIỂM TOÁN TÁC NGHIỆP'), findsOneWidget);
-    expect(find.text('Chỉ Định Vai Trò'), findsNWidgets(2));
-    expect(
-      find.text('“Lý do: Bổ nhiệm Trưởng chi 2 theo biểu quyết đại hội”'),
-      findsOneWidget,
-    );
+      expect(find.text('SỔ BỘ KIỂM TOÁN TÁC NGHIỆP'), findsOneWidget);
+      expect(find.text('Chỉ Định Vai Trò'), findsNWidgets(2));
+      expect(
+        find.text('“Lý do: Bổ nhiệm Trưởng chi 2 theo biểu quyết đại hội”'),
+        findsOneWidget,
+      );
 
-    // 12. Switch to "BTC Sự Kiện" Tab
-    await tester.tap(find.text('BTC Sự Kiện'));
-    await tester.pumpAndSettle();
+      // 12. Switch to "BTC Sự Kiện" Tab
+      await tester.tap(find.text('BTC Sự Kiện'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:'), findsOneWidget);
-    expect(find.text('Trưởng Ban Tổ Chức (Head)'), findsOneWidget);
+      expect(find.text('CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:'), findsOneWidget);
+      expect(find.text('Trưởng Ban Tổ Chức (Head)'), findsOneWidget);
 
-    // 13. Revoke role in Event: Tap Revoke icon on Head of Organizer
-    final revokeBtn = find.byTooltip('Thu hồi quyền hạn').first;
-    await tester.tap(revokeBtn);
-    await tester.pumpAndSettle();
+      // 13. Revoke role in Event: Tap Revoke icon on Head of Organizer
+      final revokeBtn = find.byTooltip('Thu hồi quyền hạn').first;
+      await tester.tap(revokeBtn);
+      await tester.pumpAndSettle();
 
-    // 14. Verify RevokeRoleDialog is open
-    expect(find.byType(RevokeRoleDialog), findsOneWidget);
-    expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
+      // 14. Verify RevokeRoleDialog is open
+      expect(find.byType(RevokeRoleDialog), findsOneWidget);
+      expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
 
-    // 15. Tap "Thu Hồi Ngay"
-    final confirmRevokeBtn =
-        find.widgetWithText(ElevatedButton, 'Thu Hồi Ngay');
-    await tester.tap(confirmRevokeBtn);
-    await tester.pumpAndSettle();
+      // 15. Tap "Thu Hồi Ngay"
+      final confirmRevokeBtn = find.widgetWithText(
+        ElevatedButton,
+        'Thu Hồi Ngay',
+      );
+      await tester.tap(confirmRevokeBtn);
+      await tester.pumpAndSettle();
 
-    // 16. Verify dialog closed
-    expect(find.byType(RevokeRoleDialog), findsNothing);
+      // 16. Verify dialog closed
+      expect(find.byType(RevokeRoleDialog), findsNothing);
 
-    // 17. Switch to "Nhật Ký" Tab again to verify the new REVOKE log entry
-    await tester.tap(find.text('Nhật Ký'));
-    await tester.pumpAndSettle();
+      // 17. Switch to "Nhật Ký" Tab again to verify the new REVOKE log entry
+      await tester.tap(find.text('Nhật Ký'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
-    expect(
-      find.text('“Lý do: Đã hoàn thành kỳ hạn phân công tế lễ”'),
-      findsOneWidget,
-    );
-  });
+      expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
+      expect(
+        find.text('“Lý do: Đã hoàn thành kỳ hạn phân công tế lễ”'),
+        findsOneWidget,
+      );
+    },
+  );
 }

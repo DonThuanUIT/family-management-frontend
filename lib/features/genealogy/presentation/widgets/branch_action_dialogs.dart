@@ -18,10 +18,7 @@ const Color _kSurfaceColor = Color(0xFFFFFFFF);
 class AddMemberToBranchDialog extends ConsumerStatefulWidget {
   final BranchUiDetail branch;
 
-  const AddMemberToBranchDialog({
-    super.key,
-    required this.branch,
-  });
+  const AddMemberToBranchDialog({super.key, required this.branch});
 
   static Future<bool?> show(BuildContext context, BranchUiDetail branch) {
     return showDialog<bool>(
@@ -31,10 +28,12 @@ class AddMemberToBranchDialog extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<AddMemberToBranchDialog> createState() => _AddMemberToBranchDialogState();
+  ConsumerState<AddMemberToBranchDialog> createState() =>
+      _AddMemberToBranchDialogState();
 }
 
-class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialog> {
+class _AddMemberToBranchDialogState
+    extends ConsumerState<AddMemberToBranchDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _fullNameController;
   late TextEditingController _generationController;
@@ -64,15 +63,17 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
 
     try {
       final birthDate = _birthYearController.text.trim();
-      await ref.read(dioClientProvider).post(
-        'branches/${widget.branch.id}/members',
-        data: {
-          'fullName': _fullNameController.text.trim(),
-          'generation': int.parse(_generationController.text),
-          'gender': _gender == 'female' ? 'Female' : 'Male',
-          if (birthDate.isNotEmpty) 'dateOfBirth': birthDate,
-        },
-      );
+      await ref
+          .read(dioClientProvider)
+          .post(
+            'branches/${widget.branch.id}/members',
+            data: {
+              'fullName': _fullNameController.text.trim(),
+              'generation': int.parse(_generationController.text),
+              'gender': _gender == 'female' ? 'Female' : 'Male',
+              if (birthDate.isNotEmpty) 'dateOfBirth': birthDate,
+            },
+          );
 
       if (!mounted) return;
       ref.invalidate(branchMembersProvider(widget.branch.id));
@@ -83,10 +84,16 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_outline,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Đã thêm thành viên "${_fullNameController.text.trim()}" vào ${widget.branch.name}!'),
+                child: Text(
+                  'Đã thêm thành viên "${_fullNameController.text.trim()}" vào ${widget.branch.name}!',
+                ),
               ),
             ],
           ),
@@ -131,7 +138,11 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
                         color: _kPrimaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.person_add_alt_1, color: _kPrimaryColor, size: 22),
+                      child: const Icon(
+                        Icons.person_add_alt_1,
+                        color: _kPrimaryColor,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -159,7 +170,11 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: _kSubtextColor),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: _kSubtextColor,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -241,7 +256,9 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
                     final date = value?.trim() ?? '';
                     if (date.isEmpty) return null;
                     try {
-                      if (DateFormat('yyyy-MM-dd').parseStrict(date).isAfter(DateTime.now())) {
+                      if (DateFormat('yyyy-MM-dd')
+                          .parseStrict(date)
+                          .isAfter(DateTime.now())) {
                         return 'Ngày sinh không được ở tương lai.';
                       }
                     } on FormatException {
@@ -257,7 +274,9 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: const Text('Hủy bỏ'),
                     ),
                     const SizedBox(width: 12),
@@ -267,10 +286,15 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
                           ? const SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
                             )
                           : const Icon(Icons.save, size: 18),
-                      label: Text(_isSubmitting ? 'Đang lưu...' : 'Thêm Thành Viên'),
+                      label: Text(
+                        _isSubmitting ? 'Đang lưu...' : 'Thêm Thành Viên',
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _kPrimaryColor,
                         foregroundColor: Colors.white,
@@ -291,10 +315,7 @@ class _AddMemberToBranchDialogState extends ConsumerState<AddMemberToBranchDialo
 class EditBranchInfoDialog extends ConsumerStatefulWidget {
   final BranchUiDetail branch;
 
-  const EditBranchInfoDialog({
-    super.key,
-    required this.branch,
-  });
+  const EditBranchInfoDialog({super.key, required this.branch});
 
   static Future<bool?> show(BuildContext context, BranchUiDetail branch) {
     return showDialog<bool>(
@@ -304,7 +325,8 @@ class EditBranchInfoDialog extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<EditBranchInfoDialog> createState() => _EditBranchInfoDialogState();
+  ConsumerState<EditBranchInfoDialog> createState() =>
+      _EditBranchInfoDialogState();
 }
 
 class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
@@ -319,7 +341,9 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.branch.name);
     _representativeId = widget.branch.representativeId;
-    _descriptionController = TextEditingController(text: widget.branch.description);
+    _descriptionController = TextEditingController(
+      text: widget.branch.description,
+    );
   }
 
   @override
@@ -334,14 +358,16 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
     setState(() => _isSaving = true);
 
     try {
-      await ref.read(genealogyRepositoryProvider).updateBranch(
-        widget.branch.id,
-        UpdateBranchRequestDto(
-          branchName: _nameController.text,
-          description: _descriptionController.text,
-          representativeId: _representativeId,
-        ),
-      );
+      await ref
+          .read(genealogyRepositoryProvider)
+          .updateBranch(
+            widget.branch.id,
+            UpdateBranchRequestDto(
+              branchName: _nameController.text,
+              description: _descriptionController.text,
+              representativeId: _representativeId,
+            ),
+          );
 
       if (!mounted) return;
       ref.invalidate(branchTreeProvider);
@@ -349,10 +375,16 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_outline,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Đã cập nhật thông tin "${_nameController.text.trim()}" thành công!'),
+                child: Text(
+                  'Đã cập nhật thông tin "${_nameController.text.trim()}" thành công!',
+                ),
               ),
             ],
           ),
@@ -396,7 +428,11 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                         color: _kPrimaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.edit_note, color: _kPrimaryColor, size: 22),
+                      child: const Icon(
+                        Icons.edit_note,
+                        color: _kPrimaryColor,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -424,7 +460,11 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: _kSubtextColor),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: _kSubtextColor,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -440,38 +480,53 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                     prefixIcon: Icon(Icons.account_tree_outlined, size: 18),
                     border: OutlineInputBorder(),
                   ),
-                  validator: (val) => val == null || val.trim().isEmpty ? 'Tên chi không được để trống' : null,
+                  validator: (val) => val == null || val.trim().isEmpty
+                      ? 'Tên chi không được để trống'
+                      : null,
                 ),
                 const SizedBox(height: 14),
 
-                ref.watch(branchMembersProvider(widget.branch.id)).when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, _) => TextButton(
-                    onPressed: () => ref.invalidate(branchMembersProvider(widget.branch.id)),
-                    child: const Text('Không thể tải thành viên chi. Thử lại'),
-                  ),
-                  data: (members) => DropdownButtonFormField<String>(
-                    initialValue: members.any((member) => member.memberId == _representativeId)
-                        ? _representativeId
-                        : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Người đại diện chi / Trưởng chi',
-                      prefixIcon: Icon(Icons.person_pin_outlined, size: 18),
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final member in members)
-                        DropdownMenuItem(
-                          value: member.memberId,
-                          child: Text(member.fullName, overflow: TextOverflow.ellipsis),
+                ref
+                    .watch(branchMembersProvider(widget.branch.id))
+                    .when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, _) => TextButton(
+                        onPressed: () => ref.invalidate(
+                          branchMembersProvider(widget.branch.id),
                         ),
-                    ],
-                    onChanged: _isSaving
-                        ? null
-                        : (value) => setState(() => _representativeId = value),
-                  ),
-                ),
+                        child: const Text(
+                          'Không thể tải thành viên chi. Thử lại',
+                        ),
+                      ),
+                      data: (members) => DropdownButtonFormField<String>(
+                        initialValue:
+                            members.any(
+                              (member) => member.memberId == _representativeId,
+                            )
+                            ? _representativeId
+                            : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Người đại diện chi / Trưởng chi',
+                          prefixIcon: Icon(Icons.person_pin_outlined, size: 18),
+                          border: OutlineInputBorder(),
+                        ),
+                        items: [
+                          for (final member in members)
+                            DropdownMenuItem(
+                              value: member.memberId,
+                              child: Text(
+                                member.fullName,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: _isSaving
+                            ? null
+                            : (value) =>
+                                  setState(() => _representativeId = value),
+                      ),
+                    ),
                 const SizedBox(height: 14),
 
                 TextFormField(
@@ -490,7 +545,9 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: const Text('Hủy bỏ'),
                     ),
                     const SizedBox(width: 12),
@@ -500,7 +557,10 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                           ? const SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
                             )
                           : const Icon(Icons.save, size: 18),
                       label: Text(_isSaving ? 'Đang lưu...' : 'Lưu Thay Đổi'),
@@ -524,23 +584,26 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
 class TransferBranchMemberDialog extends ConsumerStatefulWidget {
   final BranchUiDetail currentBranch;
 
-  const TransferBranchMemberDialog({
-    super.key,
-    required this.currentBranch,
-  });
+  const TransferBranchMemberDialog({super.key, required this.currentBranch});
 
-  static Future<bool?> show(BuildContext context, BranchUiDetail currentBranch) {
+  static Future<bool?> show(
+    BuildContext context,
+    BranchUiDetail currentBranch,
+  ) {
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => TransferBranchMemberDialog(currentBranch: currentBranch),
+      builder: (ctx) =>
+          TransferBranchMemberDialog(currentBranch: currentBranch),
     );
   }
 
   @override
-  ConsumerState<TransferBranchMemberDialog> createState() => _TransferBranchMemberDialogState();
+  ConsumerState<TransferBranchMemberDialog> createState() =>
+      _TransferBranchMemberDialogState();
 }
 
-class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMemberDialog> {
+class _TransferBranchMemberDialogState
+    extends ConsumerState<TransferBranchMemberDialog> {
   final _formKey = GlobalKey<FormState>();
   String? _selectedMemberId;
   String? _targetBranchId;
@@ -568,9 +631,9 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
 
     setState(() => _isTransferring = true);
     try {
-      await ref.read(genealogyRepositoryProvider).assignMemberToBranch(
-        _selectedMemberId!, _targetBranchId!,
-      );
+      await ref
+          .read(genealogyRepositoryProvider)
+          .assignMemberToBranch(_selectedMemberId!, _targetBranchId!);
 
       if (!mounted) return;
       ref.invalidate(branchMembersProvider(widget.currentBranch.id));
@@ -594,7 +657,10 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi: $e'), backgroundColor: const Color(0xFFBA1A1A)),
+        SnackBar(
+          content: Text('Lỗi: $e'),
+          backgroundColor: const Color(0xFFBA1A1A),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isTransferring = false);
@@ -612,6 +678,7 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
         addTargets(child);
       }
     }
+
     if (branchTree.value case final BranchTreeNodeDto root) addTargets(root);
 
     return Dialog(
@@ -635,7 +702,11 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                         color: _kPrimaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.alt_route_rounded, color: _kPrimaryColor, size: 22),
+                      child: const Icon(
+                        Icons.alt_route_rounded,
+                        color: _kPrimaryColor,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -663,7 +734,11 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: _kSubtextColor),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: _kSubtextColor,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -701,13 +776,15 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                       );
                     }).toList(),
                     onChanged: (val) => setState(() => _selectedMemberId = val),
-                    validator: (val) => val == null ? 'Vui lòng chọn thành viên' : null,
+                    validator: (val) =>
+                        val == null ? 'Vui lòng chọn thành viên' : null,
                   ),
                 const SizedBox(height: 14),
 
                 // Chọn chi nhánh đích
                 DropdownButtonFormField<String>(
-                  initialValue: targets.any((item) => item.branchId == _targetBranchId)
+                  initialValue:
+                      targets.any((item) => item.branchId == _targetBranchId)
                       ? _targetBranchId
                       : null,
                   decoration: const InputDecoration(
@@ -726,7 +803,8 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                   onChanged: targets.isEmpty || _isTransferring
                       ? null
                       : (val) => setState(() => _targetBranchId = val),
-                  validator: (val) => val == null ? 'Vui lòng chọn chi nhánh đích' : null,
+                  validator: (val) =>
+                      val == null ? 'Vui lòng chọn chi nhánh đích' : null,
                 ),
                 const SizedBox(height: 14),
 
@@ -734,7 +812,9 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                 if (branchTree.hasError)
                   TextButton(
                     onPressed: () => ref.invalidate(branchTreeProvider),
-                    child: const Text('Không thể tải danh sách chi nhánh. Thử lại'),
+                    child: const Text(
+                      'Không thể tải danh sách chi nhánh. Thử lại',
+                    ),
                   ),
                 const SizedBox(height: 24),
 
@@ -742,20 +822,31 @@ class _TransferBranchMemberDialogState extends ConsumerState<TransferBranchMembe
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: _isTransferring ? null : () => Navigator.of(context).pop(),
+                      onPressed: _isTransferring
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: const Text('Hủy bỏ'),
                     ),
                     const SizedBox(width: 12),
                     ElevatedButton.icon(
-                      onPressed: _isTransferring || targets.isEmpty ? null : _handleTransfer,
+                      onPressed: _isTransferring || targets.isEmpty
+                          ? null
+                          : _handleTransfer,
                       icon: _isTransferring
                           ? const SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
                             )
                           : const Icon(Icons.check, size: 18),
-                      label: Text(_isTransferring ? 'Đang chuyển...' : 'Xác Nhận Điều Chuyển'),
+                      label: Text(
+                        _isTransferring
+                            ? 'Đang chuyển...'
+                            : 'Xác Nhận Điều Chuyển',
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _kPrimaryColor,
                         foregroundColor: Colors.white,

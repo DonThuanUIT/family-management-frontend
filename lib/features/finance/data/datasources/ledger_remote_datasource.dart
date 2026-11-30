@@ -83,8 +83,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
     int size = 20,
   }) async {
     try {
-      final normalizedSort =
-          sortDirection.trim().toUpperCase() == 'ASC' ? 'ASC' : 'DESC';
+      final normalizedSort = sortDirection.trim().toUpperCase() == 'ASC'
+          ? 'ASC'
+          : 'DESC';
       final queryParams = <String, dynamic>{
         'page': page,
         'size': size,
@@ -453,13 +454,15 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
 
     if (statusCode == 401) {
       return UnauthorizedFailure(
-        message: serverMessage ?? 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.',
+        message:
+            serverMessage ?? 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.',
       );
     }
     if (statusCode == 403) {
       return ForbiddenFailure(
         message:
-            serverMessage ?? 'Bạn không có quyền thực hiện thao tác Sổ cái này.',
+            serverMessage ??
+            'Bạn không có quyền thực hiện thao tác Sổ cái này.',
       );
     }
     if (statusCode == 400 || statusCode == 404 || statusCode == 409) {
@@ -471,12 +474,16 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
     if (statusCode == 413 || statusCode == 415 || errorCode != null) {
       return MediaFailure(
         code: errorCode ?? 'MEDIA_ERROR',
-        message: serverMessage ?? 'Tệp biên bản không hợp lệ hoặc vượt dung lượng cho phép.',
+        message:
+            serverMessage ??
+            'Tệp biên bản không hợp lệ hoặc vượt dung lượng cho phép.',
         statusCode: statusCode,
       );
     }
     return ServerFailure(
-      message: serverMessage ?? 'Lỗi máy chủ khi xử lý Sổ cái (${statusCode ?? 'N/A'}).',
+      message:
+          serverMessage ??
+          'Lỗi máy chủ khi xử lý Sổ cái (${statusCode ?? 'N/A'}).',
       statusCode: statusCode,
     );
   }

@@ -14,13 +14,14 @@ abstract class SettlementRemoteDataSource {
   });
 
   Future<SettlementModel> reconcileSettlement(
-      ReconcileSettlementRequestDto request);
+    ReconcileSettlementRequestDto request,
+  );
 
-  Future<SettlementModel> rejectSettlement(
-      RejectSettlementRequestDto request);
+  Future<SettlementModel> rejectSettlement(RejectSettlementRequestDto request);
 
   Future<SettlementModel> confirmSettlementBalance(
-      ConfirmSettlementBalanceRequestDto request);
+    ConfirmSettlementBalanceRequestDto request,
+  );
 
   Future<SettlementModel> getSettlementById(String id);
 
@@ -35,7 +36,10 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   SettlementRemoteDataSourceImpl(this._dio);
 
   @override
-  Future<Uint8List> downloadReceipt(String settlementId, String fileName) async {
+  Future<Uint8List> downloadReceipt(
+    String settlementId,
+    String fileName,
+  ) async {
     final response = await _dio.get<Uint8List>(
       'settlements/${Uri.encodeComponent(settlementId)}/receipts/'
       '${Uri.encodeComponent(fileName)}',
@@ -54,16 +58,20 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
 
     if (files != null && files.isNotEmpty) {
       final formData = FormData();
-      formData.fields.add(MapEntry('advanceVoucherId', request.advanceVoucherId));
       formData.fields.add(
-          MapEntry('actualExpenseAmount', request.actualExpenseAmount.toString()));
+        MapEntry('advanceVoucherId', request.advanceVoucherId),
+      );
+      formData.fields.add(
+        MapEntry('actualExpenseAmount', request.actualExpenseAmount.toString()),
+      );
       if (request.expenseNotes != null && request.expenseNotes!.isNotEmpty) {
         formData.fields.add(MapEntry('expenseNotes', request.expenseNotes!));
       }
       if (request.invoiceAttachmentUrl != null &&
           request.invoiceAttachmentUrl!.isNotEmpty) {
-        formData.fields
-            .add(MapEntry('invoiceAttachmentUrl', request.invoiceAttachmentUrl!));
+        formData.fields.add(
+          MapEntry('invoiceAttachmentUrl', request.invoiceAttachmentUrl!),
+        );
       }
 
       for (int i = 0; i < files.length; i++) {
@@ -71,18 +79,15 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
         final name = (fileNames != null && i < fileNames.length)
             ? fileNames[i]
             : 'receipt_$i.jpg';
-        formData.files.add(MapEntry(
-          'files',
-          MultipartFile.fromBytes(bytes, filename: name),
-        ));
+        formData.files.add(
+          MapEntry('files', MultipartFile.fromBytes(bytes, filename: name)),
+        );
       }
 
       response = await _dio.post(
         'settlements/submit-receipts',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
     } else {
       response = await _dio.post(
@@ -103,7 +108,8 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
 
   @override
   Future<SettlementModel> reconcileSettlement(
-      ReconcileSettlementRequestDto request) async {
+    ReconcileSettlementRequestDto request,
+  ) async {
     final response = await _dio.post(
       'settlements/reconcile',
       data: request.toJson(),
@@ -121,7 +127,8 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
 
   @override
   Future<SettlementModel> rejectSettlement(
-      RejectSettlementRequestDto request) async {
+    RejectSettlementRequestDto request,
+  ) async {
     final response = await _dio.post(
       'settlements/reject',
       data: request.toJson(),
@@ -139,7 +146,8 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
 
   @override
   Future<SettlementModel> confirmSettlementBalance(
-      ConfirmSettlementBalanceRequestDto request) async {
+    ConfirmSettlementBalanceRequestDto request,
+  ) async {
     final response = await _dio.post(
       'settlements/confirm-balance',
       data: request.toJson(),
@@ -170,7 +178,9 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   }
 
   @override
-  Future<SettlementModel?> getSettlementByAdvance(String advanceVoucherId) async {
+  Future<SettlementModel?> getSettlementByAdvance(
+    String advanceVoucherId,
+  ) async {
     final String encodedId = Uri.encodeComponent(advanceVoucherId);
     final Response<dynamic> response;
     try {
@@ -201,8 +211,9 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   }
 }
 
-final settlementRemoteDataSourceProvider =
-    Provider<SettlementRemoteDataSource>((ref) {
-  final dio = ref.watch(dioClientProvider);
-  return SettlementRemoteDataSourceImpl(dio);
-});
+final settlementRemoteDataSourceProvider = Provider<SettlementRemoteDataSource>(
+  (ref) {
+    final dio = ref.watch(dioClientProvider);
+    return SettlementRemoteDataSourceImpl(dio);
+  },
+);

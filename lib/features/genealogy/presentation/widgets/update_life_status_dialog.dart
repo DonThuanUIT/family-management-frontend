@@ -18,10 +18,12 @@ class UpdateLifeStatusDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<UpdateLifeStatusDialog> createState() => _UpdateLifeStatusDialogState();
+  ConsumerState<UpdateLifeStatusDialog> createState() =>
+      _UpdateLifeStatusDialogState();
 }
 
-class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog> {
+class _UpdateLifeStatusDialogState
+    extends ConsumerState<UpdateLifeStatusDialog> {
   late bool _isDeceased;
   DateTime? _selectedDeathDate;
   late final TextEditingController _burialPlaceController;
@@ -31,8 +33,8 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
   void initState() {
     super.initState();
     _isDeceased = widget.member.isDeceased;
-    _selectedDeathDate = widget.member.deathDate ??
-        (_isDeceased ? DateTime.now() : null);
+    _selectedDeathDate =
+        widget.member.deathDate ?? (_isDeceased ? DateTime.now() : null);
     _burialPlaceController = TextEditingController(
       text: widget.member.burialPlace ?? '',
     );
@@ -97,7 +99,9 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
     VietnameseLunarDate? lunarPreview;
     int? age;
     if (_isDeceased && _selectedDeathDate != null) {
-      lunarPreview = VietnameseLunarCalendar.convertSolarToLunar(_selectedDeathDate!);
+      lunarPreview = VietnameseLunarCalendar.convertSolarToLunar(
+        _selectedDeathDate!,
+      );
       age = VietnameseLunarCalendar.calculateAge(
         widget.member.dateOfBirth,
         _selectedDeathDate,
@@ -129,7 +133,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                       decoration: BoxDecoration(
                         color: const Color(0xFF8B1E1E).withAlpha(16),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFD4A017), width: 1.2),
+                        border: Border.all(
+                          color: const Color(0xFFD4A017),
+                          width: 1.2,
+                        ),
                       ),
                       child: const Icon(
                         Icons.auto_stories_outlined,
@@ -163,7 +170,11 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: Color(0xFF7D6E66)),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: Color(0xFF7D6E66),
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -190,7 +201,9 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: !_isDeceased ? Colors.white : Colors.transparent,
+                              color: !_isDeceased
+                                  ? Colors.white
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: !_isDeceased
                                   ? const [
@@ -198,7 +211,7 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                                         color: Color(0x10000000),
                                         blurRadius: 4,
                                         offset: Offset(0, 2),
-                                      )
+                                      ),
                                     ]
                                   : null,
                             ),
@@ -242,7 +255,9 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: _isDeceased ? Colors.white : Colors.transparent,
+                              color: _isDeceased
+                                  ? Colors.white
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: _isDeceased
                                   ? const [
@@ -250,7 +265,7 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                                         color: Color(0x10000000),
                                         blurRadius: 4,
                                         offset: Offset(0, 2),
-                                      )
+                                      ),
                                     ]
                                   : null,
                             ),
@@ -294,7 +309,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                     onTap: () => _pickDeathDate(context),
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
@@ -302,7 +320,11 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.event, size: 20, color: Color(0xFF8B1E1E)),
+                          const Icon(
+                            Icons.event,
+                            size: 20,
+                            color: Color(0xFF8B1E1E),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -328,7 +350,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_drop_down, color: Color(0xFF7D6E66)),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            color: Color(0xFF7D6E66),
+                          ),
                         ],
                       ),
                     ),
@@ -349,7 +374,11 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.brightness_3, size: 16, color: Color(0xFFB8860B)),
+                              Icon(
+                                Icons.brightness_3,
+                                size: 16,
+                                color: Color(0xFFB8860B),
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Ngày Giỗ Tự Động (Âm Lịch):',
@@ -392,7 +421,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                     decoration: InputDecoration(
                       labelText: 'Nơi an táng / Phần mộ (Tùy chọn)',
                       hintText: 'Ví dụ: Khu lăng mộ tổ họ Nguyễn, nghĩa trang quê nhà...',
-                      prefixIcon: const Icon(Icons.location_on_outlined, color: Color(0xFF8B1E1E)),
+                      prefixIcon: const Icon(
+                        Icons.location_on_outlined,
+                        color: Color(0xFF8B1E1E),
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -405,7 +437,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF8B1E1E), width: 1.5),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF8B1E1E),
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
@@ -422,7 +457,11 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.shield_outlined, size: 16, color: Color(0xFF7D6E66)),
+                        Icon(
+                          Icons.shield_outlined,
+                          size: 16,
+                          color: Color(0xFF7D6E66),
+                        ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -448,7 +487,11 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.info_outline, size: 18, color: Color(0xFF006E2A)),
+                        Icon(
+                          Icons.info_outline,
+                          size: 18,
+                          color: Color(0xFF006E2A),
+                        ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -471,7 +514,9 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed: isLoading ? null : () => Navigator.of(context).pop(),
+                      onPressed: isLoading
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: const Text(
                         'Hủy',
                         style: TextStyle(color: Color(0xFF6B584E)),
@@ -485,7 +530,9 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                               if (_isDeceased && _selectedDeathDate == null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Vui lòng chọn ngày mất của thành viên'),
+                                    content: Text(
+                                      'Vui lòng chọn ngày mất của thành viên',
+                                    ),
                                     backgroundColor: Color(0xFF9B1C1C),
                                   ),
                                 );
@@ -494,9 +541,14 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
 
                               final request = UpdateLifeStatusRequestDto(
                                 status: _isDeceased ? 'Deceased' : 'Living',
-                                deathDate: _isDeceased ? _selectedDeathDate : null,
-                                burialPlace: _isDeceased &&
-                                        _burialPlaceController.text.trim().isNotEmpty
+                                deathDate: _isDeceased
+                                    ? _selectedDeathDate
+                                    : null,
+                                burialPlace:
+                                    _isDeceased &&
+                                        _burialPlaceController.text
+                                            .trim()
+                                            .isNotEmpty
                                     ? _burialPlaceController.text.trim()
                                     : null,
                               );
@@ -516,9 +568,17 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                                     const SnackBar(
                                       content: Row(
                                         children: [
-                                          Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                                          Icon(
+                                            Icons.check_circle_outline,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
                                           SizedBox(width: 8),
-                                          Expanded(child: Text('Cập nhật tình trạng thành viên thành công')),
+                                          Expanded(
+                                            child: Text(
+                                              'Cập nhật tình trạng thành viên thành công',
+                                            ),
+                                          ),
                                         ],
                                       ),
                                       backgroundColor: Color(0xFF006E2A),
@@ -526,16 +586,25 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                                     ),
                                   );
                                 } else {
-                                  final error = ref.read(lifeStatusActionProvider).error;
+                                  final error = ref
+                                      .read(lifeStatusActionProvider)
+                                      .error;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Row(
                                         children: [
-                                          const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                                          const Icon(
+                                            Icons.error_outline,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              error?.toString().replaceFirst('Exception: ', '') ??
+                                              error?.toString().replaceFirst(
+                                                    'Exception: ',
+                                                    '',
+                                                  ) ??
                                                   'Lỗi khi cập nhật tình trạng',
                                             ),
                                           ),
@@ -565,7 +634,10 @@ class _UpdateLifeStatusDialogState extends ConsumerState<UpdateLifeStatusDialog>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryCrimson,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),

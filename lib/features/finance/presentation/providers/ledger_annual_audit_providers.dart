@@ -129,8 +129,9 @@ class LedgerAnnualAuditState {
           ? latestTransaction()
           : this.latestTransaction,
       recentTransactions: recentTransactions ?? this.recentTransactions,
-      integrityReport:
-          integrityReport != null ? integrityReport() : this.integrityReport,
+      integrityReport: integrityReport != null
+          ? integrityReport()
+          : this.integrityReport,
       pendingAdjustmentCount:
           pendingAdjustmentCount ?? this.pendingAdjustmentCount,
       pendingDisbursementCount:
@@ -191,8 +192,9 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
       final pendingDisb = await pendingDisbFuture;
       if (!ref.mounted) return;
 
-      final latestTx =
-          pageResult.items.isNotEmpty ? pageResult.items.first : null;
+      final latestTx = pageResult.items.isNotEmpty
+          ? pageResult.items.first
+          : null;
       final systemBal =
           latestTx?.runningBalance ?? pageResult.summary.currentFundBalance;
 
@@ -276,8 +278,8 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
     try {
       String? resolvedUrl =
           (evidenceUrl != null && evidenceUrl.trim().isNotEmpty)
-              ? evidenceUrl.trim()
-              : null;
+          ? evidenceUrl.trim()
+          : null;
 
       if (evidenceFile != null) {
         final uploadRes = await _ledgerRepository.uploadEvidence(
@@ -358,8 +360,9 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
           : state.pendingDisbursementCount;
       if (!ref.mounted) return;
 
-      final latestTx =
-          pageResult.items.isNotEmpty ? pageResult.items.first : null;
+      final latestTx = pageResult.items.isNotEmpty
+          ? pageResult.items.first
+          : null;
       final systemBal =
           latestTx?.runningBalance ?? pageResult.summary.currentFundBalance;
 
@@ -409,7 +412,8 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
   }
 }
 
-final ledgerAnnualAuditProvider = NotifierProvider.autoDispose<
-    LedgerAnnualAuditNotifier, LedgerAnnualAuditState>(
-  LedgerAnnualAuditNotifier.new,
-);
+final ledgerAnnualAuditProvider =
+    NotifierProvider.autoDispose<
+      LedgerAnnualAuditNotifier,
+      LedgerAnnualAuditState
+    >(LedgerAnnualAuditNotifier.new);

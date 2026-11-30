@@ -46,13 +46,17 @@ class MemberPrivacyState {
   }) {
     return MemberPrivacyState(
       savedSettings: savedSettings ?? this.savedSettings,
-      draftShareDateOfBirth: draftShareDateOfBirth ?? this.draftShareDateOfBirth,
-      draftSharePhoneNumber: draftSharePhoneNumber ?? this.draftSharePhoneNumber,
+      draftShareDateOfBirth:
+          draftShareDateOfBirth ?? this.draftShareDateOfBirth,
+      draftSharePhoneNumber:
+          draftSharePhoneNumber ?? this.draftSharePhoneNumber,
       draftShareEmail: draftShareEmail ?? this.draftShareEmail,
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
+      successMessage: clearSuccess
+          ? null
+          : (successMessage ?? this.successMessage),
     );
   }
 }
@@ -66,7 +70,11 @@ class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
   }
 
   Future<void> loadSettings() async {
-    state = state.copyWith(isLoading: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearSuccess: true,
+    );
     try {
       final repository = ref.read(genealogyRepositoryProvider);
       final settings = await repository.getMyPrivacySettings();
@@ -109,7 +117,11 @@ class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
   }
 
   Future<bool> saveSettings() async {
-    state = state.copyWith(isSaving: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isSaving: true,
+      clearError: true,
+      clearSuccess: true,
+    );
     try {
       final repository = ref.read(genealogyRepositoryProvider);
       final request = UpdateMemberPrivacySettingRequestDto(
@@ -139,5 +151,5 @@ class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
 
 final memberPrivacyProvider =
     NotifierProvider<MemberPrivacyNotifier, MemberPrivacyState>(
-  MemberPrivacyNotifier.new,
-);
+      MemberPrivacyNotifier.new,
+    );

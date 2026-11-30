@@ -28,12 +28,16 @@ class RoleRepositoryImpl implements RoleRepository {
   }
 
   @override
-  Future<RoleAssignmentResponseDto> assignRole(RoleAssignmentRequestDto request) {
+  Future<RoleAssignmentResponseDto> assignRole(
+    RoleAssignmentRequestDto request,
+  ) {
     return _remoteDataSource.assignRole(request);
   }
 
   @override
-  Future<RoleAssignmentResponseDto> revokeRole(RoleRevocationRequestDto request) {
+  Future<RoleAssignmentResponseDto> revokeRole(
+    RoleRevocationRequestDto request,
+  ) {
     return _remoteDataSource.revokeRole(request);
   }
 }

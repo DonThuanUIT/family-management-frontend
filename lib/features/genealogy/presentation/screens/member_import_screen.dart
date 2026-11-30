@@ -20,7 +20,9 @@ class MemberImportScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
-    final bytes = await ref.read(memberImportProvider.notifier).downloadTemplateBytes();
+    final bytes = await ref
+        .read(memberImportProvider.notifier)
+        .downloadTemplateBytes();
     if (bytes == null || !context.mounted) return;
 
     const mimeType =
@@ -63,11 +65,9 @@ class MemberImportScreen extends ConsumerWidget {
     final bytes = await picked.readAsBytes();
     final size = await picked.length() ?? bytes.length;
 
-    await ref.read(memberImportProvider.notifier).uploadAndPreview(
-          bytes: bytes,
-          fileName: picked.name,
-          sizeBytes: size,
-        );
+    await ref
+        .read(memberImportProvider.notifier)
+        .uploadAndPreview(bytes: bytes, fileName: picked.name, sizeBytes: size);
   }
 
   @override
@@ -79,7 +79,9 @@ class MemberImportScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: _bgColor,
       appBar: const HeritageNavBar(currentRoute: '/members/import'),
-      bottomNavigationBar: const HeritageBottomNavBar(currentRoute: '/members/import'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/members/import',
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Center(
@@ -109,7 +111,10 @@ class MemberImportScreen extends ConsumerWidget {
                         SizedBox(height: 4),
                         Text(
                           'Tải file mẫu, tải lên danh sách thành viên để kiểm tra lỗi từng dòng và xác nhận nhập dữ liệu hợp lệ.',
-                          style: TextStyle(color: Color(0xFF54433E), fontSize: 13),
+                          style: TextStyle(
+                            color: Color(0xFF54433E),
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -128,7 +133,10 @@ class MemberImportScreen extends ConsumerWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _primaryColor,
                         side: const BorderSide(color: _primaryColor),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -158,14 +166,19 @@ class MemberImportScreen extends ConsumerWidget {
                               color: const Color(0xFFF5ECE6),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.upload_file, color: _primaryColor, size: 28),
+                            child: const Icon(
+                              Icons.upload_file,
+                              color: _primaryColor,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                state.selectedFileName ?? 'Chưa chọn file (.xlsx hoặc .csv)',
+                                state.selectedFileName ??
+                                    'Chưa chọn file (.xlsx hoặc .csv)',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15,
@@ -177,7 +190,10 @@ class MemberImportScreen extends ConsumerWidget {
                                 state.selectedFileSizeBytes != null
                                     ? 'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng'
                                     : 'Hỗ trợ định dạng .xlsx và .csv (UTF-8), tối đa 5 MB / 1.000 dòng',
-                                style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF54433E),
+                                ),
                               ),
                             ],
                           ),
@@ -198,12 +214,17 @@ class MemberImportScreen extends ConsumerWidget {
                               )
                             : const Icon(Icons.folder_open),
                         label: Text(
-                          state.isUploadingPreview ? 'Đang kiểm tra file...' : 'Chọn file Excel / CSV',
+                          state.isUploadingPreview
+                              ? 'Đang kiểm tra file...'
+                              : 'Chọn file Excel / CSV',
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -297,24 +318,33 @@ class MemberImportScreen extends ConsumerWidget {
                         children: [
                           ChoiceChip(
                             label: const Text('Tất cả'),
-                            selected: state.filterMode == MemberImportFilterMode.all,
+                            selected:
+                                state.filterMode == MemberImportFilterMode.all,
                             onSelected: (_) => ref
                                 .read(memberImportProvider.notifier)
                                 .setFilterMode(MemberImportFilterMode.all),
                           ),
                           ChoiceChip(
                             label: const Text('Hợp lệ'),
-                            selected: state.filterMode == MemberImportFilterMode.validOnly,
+                            selected:
+                                state.filterMode ==
+                                MemberImportFilterMode.validOnly,
                             onSelected: (_) => ref
                                 .read(memberImportProvider.notifier)
-                                .setFilterMode(MemberImportFilterMode.validOnly),
+                                .setFilterMode(
+                                  MemberImportFilterMode.validOnly,
+                                ),
                           ),
                           ChoiceChip(
                             label: const Text('Bị lỗi'),
-                            selected: state.filterMode == MemberImportFilterMode.errorOnly,
+                            selected:
+                                state.filterMode ==
+                                MemberImportFilterMode.errorOnly,
                             onSelected: (_) => ref
                                 .read(memberImportProvider.notifier)
-                                .setFilterMode(MemberImportFilterMode.errorOnly),
+                                .setFilterMode(
+                                  MemberImportFilterMode.errorOnly,
+                                ),
                           ),
                         ],
                       ),
@@ -331,9 +361,14 @@ class MemberImportScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       ElevatedButton.icon(
-                        onPressed: (preview.validCount == 0 || state.isConfirming || confirmResult != null)
+                        onPressed:
+                            (preview.validCount == 0 ||
+                                state.isConfirming ||
+                                confirmResult != null)
                             ? null
-                            : () => ref.read(memberImportProvider.notifier).confirmValidRows(),
+                            : () => ref
+                                  .read(memberImportProvider.notifier)
+                                  .confirmValidRows(),
                         icon: state.isConfirming
                             ? const SizedBox(
                                 width: 16,
@@ -350,7 +385,10 @@ class MemberImportScreen extends ConsumerWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green.shade700,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 22,
+                            vertical: 14,
+                          ),
                         ),
                       ),
                     ],
@@ -387,7 +425,11 @@ class _StatChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
       ),
     );
   }

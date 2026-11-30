@@ -42,7 +42,8 @@ class UserProfileDto {
       memberId: json['memberId']?.toString(),
       clanId: json['clanId']?.toString(),
       accountStatus: json['accountStatus']?.toString(),
-      roles: (json['roles'] as List<dynamic>?)
+      roles:
+          (json['roles'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],

@@ -93,10 +93,7 @@ class _HeritageShowcasePanel extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF6A020A),
-            Color(0xFF8B1E1E),
-          ],
+          colors: [Color(0xFF6A020A), Color(0xFF8B1E1E)],
         ),
       ),
       padding: const EdgeInsets.all(36),
@@ -168,13 +165,15 @@ class _HeritageShowcasePanel extends StatelessWidget {
               _PillarItem(
                 icon: Icons.account_tree_outlined,
                 title: 'Phả Hệ Đa Chi Trực Quan',
-                subtitle: 'Định vị thế hệ, chi phái và kết nối nguồn cội rõ ràng.',
+                subtitle:
+                    'Định vị thế hệ, chi phái và kết nối nguồn cội rõ ràng.',
               ),
               SizedBox(height: 14),
               _PillarItem(
                 icon: Icons.verified_user_outlined,
                 title: 'Sổ Cái Bất Biến Minh Bạch',
-                subtitle: 'Đối soát thu chi công khai và lưu vết kiểm toán toàn vẹn.',
+                subtitle:
+                    'Đối soát thu chi công khai và lưu vết kiểm toán toàn vẹn.',
               ),
               SizedBox(height: 14),
               _PillarItem(

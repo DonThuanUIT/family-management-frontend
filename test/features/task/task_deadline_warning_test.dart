@@ -21,24 +21,27 @@ void main() {
       );
 
       expect(taskSoon.isWithin24Hours, isTrue);
-      expect(taskSoon.remainingDuration?.inHours, 11);
+      expect(taskSoon.remainingDuration.inHours, 11);
     });
 
-    test('isWithin24Hours returns false when deadline is more than 24 hours away', () {
-      final taskFar = TaskModel(
-        taskId: 'T-FAR',
-        eventId: 'EV-01',
-        taskName: 'Sơn sửa từ đường',
-        status: TaskStatusEnum.inProgress,
-        advanceBudget: 2000000,
-        deadline: DateTime.now().add(const Duration(days: 3)),
-        assignedMemberId: 'MEM-01',
-        assignedMemberName: 'Nguyễn Văn A',
-        createdBy: 'ADMIN',
-      );
+    test(
+      'isWithin24Hours returns false when deadline is more than 24 hours away',
+      () {
+        final taskFar = TaskModel(
+          taskId: 'T-FAR',
+          eventId: 'EV-01',
+          taskName: 'Sơn sửa từ đường',
+          status: TaskStatusEnum.inProgress,
+          advanceBudget: 2000000,
+          deadline: DateTime.now().add(const Duration(days: 3)),
+          assignedMemberId: 'MEM-01',
+          assignedMemberName: 'Nguyễn Văn A',
+          createdBy: 'ADMIN',
+        );
 
-      expect(taskFar.isWithin24Hours, isFalse);
-    });
+        expect(taskFar.isWithin24Hours, isFalse);
+      },
+    );
 
     test('isWithin24Hours returns false when task is already completed', () {
       final taskDone = TaskModel(
@@ -56,31 +59,39 @@ void main() {
       expect(taskDone.isWithin24Hours, isFalse);
     });
 
-    test('isWithin24Hours returns false when deadline has passed (overdue)', () {
-      final taskOverdue = TaskModel(
-        taskId: 'T-OVERDUE',
-        eventId: 'EV-01',
-        taskName: 'Họp hội đồng gia tộc',
-        status: TaskStatusEnum.inProgress,
-        advanceBudget: 0,
-        deadline: DateTime.now().subtract(const Duration(hours: 2)),
-        assignedMemberId: 'MEM-01',
-        assignedMemberName: 'Nguyễn Văn A',
-        createdBy: 'ADMIN',
-      );
+    test(
+      'isWithin24Hours returns false when deadline has passed (overdue)',
+      () {
+        final taskOverdue = TaskModel(
+          taskId: 'T-OVERDUE',
+          eventId: 'EV-01',
+          taskName: 'Họp hội đồng gia tộc',
+          status: TaskStatusEnum.inProgress,
+          advanceBudget: 0,
+          deadline: DateTime.now().subtract(const Duration(hours: 2)),
+          assignedMemberId: 'MEM-01',
+          assignedMemberName: 'Nguyễn Văn A',
+          createdBy: 'ADMIN',
+        );
 
-      expect(taskOverdue.isWithin24Hours, isFalse);
-    });
+        expect(taskOverdue.isWithin24Hours, isFalse);
+      },
+    );
   });
 
   group('TaskDeadlineCountdownCard Widget Tests (Figma Screen 05)', () {
-    testWidgets('Renders countdown boxes and automated warning banner', (tester) async {
-      final deadline = DateTime.now().add(const Duration(hours: 18, minutes: 30));
+    testWidgets('Renders countdown boxes and automated warning banner', (
+      tester,
+    ) async {
+      final deadline = DateTime.now().add(
+        const Duration(hours: 18, minutes: 30),
+      );
       final task = TaskModel(
         taskId: 'T-05',
         eventId: 'EV-01',
         taskName: 'Chuẩn bị văn tế và sớ dâng hương',
-        details: 'Cần viết xong sớ và xin ý kiến cụ Trưởng tộc trước buổi lễ chính.',
+        details:
+            'Cần viết xong sớ và xin ý kiến cụ Trưởng tộc trước buổi lễ chính.',
         status: TaskStatusEnum.inProgress,
         deadline: deadline,
         assignedMemberId: 'MEM-TU-TRUONG',
@@ -93,9 +104,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: TaskDeadlineCountdownCard(
-                task: task,
-              ),
+              child: TaskDeadlineCountdownCard(task: task),
             ),
           ),
         ),
@@ -120,69 +129,75 @@ void main() {
   });
 
   group('TaskCard 24h Warning Badge Integration (Stitch W4)', () {
-    testWidgets('Displays "Còn 24h" amber badge when task deadline is within 24h', (tester) async {
-      final taskWithin24 = TaskModel(
-        taskId: 'T-WARN',
-        eventId: 'EV-01',
-        taskName: 'Thuê âm thanh ánh sáng',
-        status: TaskStatusEnum.inProgress,
-        advanceBudget: 1500000,
-        deadline: DateTime.now().add(const Duration(hours: 8)),
-        assignedMemberId: 'MEM-02',
-        assignedMemberName: 'Trần Văn Bình',
-        createdBy: 'ADMIN',
-      );
+    testWidgets(
+      'Displays "Còn 24h" amber badge when task deadline is within 24h',
+      (tester) async {
+        final taskWithin24 = TaskModel(
+          taskId: 'T-WARN',
+          eventId: 'EV-01',
+          taskName: 'Thuê âm thanh ánh sáng',
+          status: TaskStatusEnum.inProgress,
+          advanceBudget: 1500000,
+          deadline: DateTime.now().add(const Duration(hours: 8)),
+          assignedMemberId: 'MEM-02',
+          assignedMemberName: 'Trần Văn Bình',
+          createdBy: 'ADMIN',
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: TaskCard(
-              task: taskWithin24,
-              canManage: true,
-              isClosed: false,
-              onReassign: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TaskCard(
+                task: taskWithin24,
+                canManage: true,
+                isClosed: false,
+                onReassign: () {},
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Badge must appear
-      expect(find.text('Còn 24h'), findsOneWidget);
-      expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
-    });
+        // Badge must appear
+        expect(find.text('Còn 24h'), findsOneWidget);
+        expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
+      },
+    );
 
-    testWidgets('Does not display "Còn 24h" badge when task deadline is far away', (tester) async {
-      final taskFar = TaskModel(
-        taskId: 'T-FAR',
-        eventId: 'EV-01',
-        taskName: 'Lên kế hoạch cúng rằm tháng 7',
-        status: TaskStatusEnum.inProgress,
-        advanceBudget: 500000,
-        deadline: DateTime.now().add(const Duration(days: 10)),
-        assignedMemberId: 'MEM-03',
-        assignedMemberName: 'Lê Văn Cường',
-        createdBy: 'ADMIN',
-      );
+    testWidgets(
+      'Does not display "Còn 24h" badge when task deadline is far away',
+      (tester) async {
+        final taskFar = TaskModel(
+          taskId: 'T-FAR',
+          eventId: 'EV-01',
+          taskName: 'Lên kế hoạch cúng rằm tháng 7',
+          status: TaskStatusEnum.inProgress,
+          advanceBudget: 500000,
+          deadline: DateTime.now().add(const Duration(days: 10)),
+          assignedMemberId: 'MEM-03',
+          assignedMemberName: 'Lê Văn Cường',
+          createdBy: 'ADMIN',
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: TaskCard(
-              task: taskFar,
-              canManage: true,
-              isClosed: false,
-              onReassign: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TaskCard(
+                task: taskFar,
+                canManage: true,
+                isClosed: false,
+                onReassign: () {},
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Còn 24h'), findsNothing);
-    });
+        expect(find.text('Còn 24h'), findsNothing);
+      },
+    );
   });
 
   group('TaskModel Overdue Escalation Logic (US-47)', () {
@@ -211,7 +226,9 @@ void main() {
         taskName: 'Sắp xếp mâm cỗ',
         status: TaskStatusEnum.inProgress,
         advanceBudget: 200000,
-        deadline: DateTime.now().subtract(const Duration(hours: 11, minutes: 50)),
+        deadline: DateTime.now().subtract(
+          const Duration(hours: 11, minutes: 50),
+        ),
         assignedMemberId: 'MEM-02',
         assignedMemberName: 'Lê Văn B',
         createdBy: 'ADMIN',
@@ -238,47 +255,53 @@ void main() {
   });
 
   group('TaskCard 12h Overdue Escalation Integration (Stitch W4)', () {
-    testWidgets('Displays "Trễ 14h" badge and Stitch W4 Notice Box when task is overdue 12h+', (tester) async {
-      final taskOverdue14h = TaskModel(
-        taskId: 'T-STITCH-W4',
-        eventId: 'EV-01',
-        taskName: 'Chuẩn bị bài tế văn & trang phục khánh tiết',
-        details: 'Hoàn thiện bản thảo văn tế chữ Hán - Quốc ngữ',
-        status: TaskStatusEnum.inProgress,
-        advanceBudget: 1000000,
-        deadline: DateTime.now().subtract(const Duration(hours: 14)),
-        assignedBranchId: 'BR-01',
-        assignedBranchName: 'Chi 1 (Tiểu ban nghi lễ)',
-        createdBy: 'ADMIN',
-      );
+    testWidgets(
+      'Displays "Trễ 14h" badge and Stitch W4 Notice Box when task is overdue 12h+',
+      (tester) async {
+        final taskOverdue14h = TaskModel(
+          taskId: 'T-STITCH-W4',
+          eventId: 'EV-01',
+          taskName: 'Chuẩn bị bài tế văn & trang phục khánh tiết',
+          details: 'Hoàn thiện bản thảo văn tế chữ Hán - Quốc ngữ',
+          status: TaskStatusEnum.inProgress,
+          advanceBudget: 1000000,
+          deadline: DateTime.now().subtract(const Duration(hours: 14)),
+          assignedBranchId: 'BR-01',
+          assignedBranchName: 'Chi 1 (Tiểu ban nghi lễ)',
+          createdBy: 'ADMIN',
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: TaskCard(
-                task: taskOverdue14h,
-                canManage: true,
-                isClosed: false,
-                onReassign: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: TaskCard(
+                  task: taskOverdue14h,
+                  canManage: true,
+                  isClosed: false,
+                  onReassign: () {},
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Stitch W4 Escalation badge
-      expect(find.text('Trễ 14h'), findsOneWidget);
-      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        // Stitch W4 Escalation badge
+        expect(find.text('Trễ 14h'), findsOneWidget);
+        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
 
-      // Stitch W4 Notice Box
-      expect(find.text('ĐÃ BÁO ĐỘNG VƯỢT CẤP LÊN TRƯỞNG CHI'), findsOneWidget);
-      expect(
-        find.textContaining('Hệ thống đã tự động ghi vết cảnh báo'),
-        findsOneWidget,
-      );
-    });
+        // Stitch W4 Notice Box
+        expect(
+          find.text('ĐÃ BÁO ĐỘNG VƯỢT CẤP LÊN TRƯỞNG CHI'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Hệ thống đã tự động ghi vết cảnh báo'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

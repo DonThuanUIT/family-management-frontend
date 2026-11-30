@@ -41,11 +41,31 @@ class VietnameseLunarCalendar {
   static const double timeZone = 7.0;
 
   static const List<String> can = [
-    'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'
+    'Giáp',
+    'Ất',
+    'Bính',
+    'Đinh',
+    'Mậu',
+    'Kỷ',
+    'Canh',
+    'Tân',
+    'Nhâm',
+    'Quý',
   ];
 
   static const List<String> chi = [
-    'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'
+    'Tý',
+    'Sửu',
+    'Dần',
+    'Mão',
+    'Thìn',
+    'Tỵ',
+    'Ngọ',
+    'Mùi',
+    'Thân',
+    'Dậu',
+    'Tuất',
+    'Hợi',
   ];
 
   /// Chuyển đổi đối tượng DateTime Dương lịch sang Âm lịch.
@@ -141,7 +161,14 @@ class VietnameseLunarCalendar {
     final a = ((14 - mm) / 12).floor();
     final y = yy + 4800 - a;
     final m = mm + 12 * a - 3;
-    int jd = dd + ((153 * m + 2) / 5).floor() + 365 * y + (y / 4).floor() - (y / 100).floor() + (y / 400).floor() - 32045;
+    int jd =
+        dd +
+        ((153 * m + 2) / 5).floor() +
+        365 * y +
+        (y / 4).floor() -
+        (y / 100).floor() +
+        (y / 400).floor() -
+        32045;
     if (jd < 2299161) {
       jd = dd + ((153 * m + 2) / 5).floor() + 365 * y + (y / 4).floor() - 32083;
     }
@@ -154,20 +181,28 @@ class VietnameseLunarCalendar {
     final t3 = t2 * t;
     const dr = math.pi / 180;
 
-    double jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * t2 - 0.000000155 * t3;
+    double jd1 =
+        2415020.75933 + 29.53058868 * k + 0.0001178 * t2 - 0.000000155 * t3;
     jd1 += 0.00033 * math.sin((166.56 + 132.87 * t - 0.009173 * t2) * dr);
 
     final m = 359.2242 + 29.10535608 * k - 0.0000333 * t2 - 0.00000347 * t3;
     final mpr = 306.0253 + 385.81691806 * k + 0.0107306 * t2 + 0.00001236 * t3;
     final f = 21.2964 + 390.67050646 * k - 0.0016528 * t2 - 0.00000239 * t3;
 
-    double c1 = (0.1734 - 0.000393 * t) * math.sin(m * dr) + 0.0021 * math.sin(2 * m * dr);
+    double c1 =
+        (0.1734 - 0.000393 * t) * math.sin(m * dr) +
+        0.0021 * math.sin(2 * m * dr);
     c1 -= 0.4068 * math.sin(mpr * dr) + 0.0161 * math.sin(2 * mpr * dr);
     c1 -= 0.0004 * math.sin(3 * mpr * dr);
     c1 += 0.0104 * math.sin(2 * f * dr) - 0.0051 * math.sin((m + mpr) * dr);
-    c1 -= 0.0074 * math.sin((m - mpr) * dr) + 0.0004 * math.sin((2 * f + m) * dr);
-    c1 -= 0.0004 * math.sin((2 * f - m) * dr) - 0.0006 * math.sin((2 * f + mpr) * dr);
-    c1 += 0.0010 * math.sin((2 * f - mpr) * dr) + 0.0005 * math.sin((m + 2 * mpr) * dr);
+    c1 -=
+        0.0074 * math.sin((m - mpr) * dr) + 0.0004 * math.sin((2 * f + m) * dr);
+    c1 -=
+        0.0004 * math.sin((2 * f - m) * dr) -
+        0.0006 * math.sin((2 * f + mpr) * dr);
+    c1 +=
+        0.0010 * math.sin((2 * f - mpr) * dr) +
+        0.0005 * math.sin((m + 2 * mpr) * dr);
 
     final jd = jd1 + c1;
     return (jd + 0.5 + timeZone / 24.0).floor();
@@ -178,12 +213,14 @@ class VietnameseLunarCalendar {
     final t2 = t * t;
     const dr = math.pi / 180;
     final l0 = 280.46645 + 36000.76983 * t + 0.0003032 * t2;
-    final m = 357.52910 + 35999.05030 * t - 0.0001559 * t2 - 0.00000048 * t * t2;
+    final m =
+        357.52910 + 35999.05030 * t - 0.0001559 * t2 - 0.00000048 * t * t2;
     double c = (1.914600 - 0.004817 * t - 0.000014 * t2) * math.sin(m * dr);
     c += (0.019993 - 0.000101 * t) * math.sin(2 * m * dr);
     c += 0.000290 * math.sin(3 * m * dr);
     final theta = l0 + c;
-    double lambda = theta - 0.00569 - 0.00478 * math.sin((125.04 - 1934.136 * t) * dr);
+    double lambda =
+        theta - 0.00569 - 0.00478 * math.sin((125.04 - 1934.136 * t) * dr);
     lambda = lambda * dr;
     lambda = lambda - math.pi * 2 * (lambda / (math.pi * 2)).floor();
     return (lambda / math.pi * 6).floorToDouble();

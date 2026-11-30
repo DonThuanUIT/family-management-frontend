@@ -83,7 +83,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/login',
         name: 'login',
         builder: (context, state) {
-          final code = state.uri.queryParameters['code'] ??
+          final code =
+              state.uri.queryParameters['code'] ??
               state.uri.queryParameters['inviteCode'];
           final tabStr = state.uri.queryParameters['tab'];
           final tab = tabStr != null ? int.tryParse(tabStr) : null;
@@ -99,24 +100,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/claim-position',
         name: 'claim-position',
         builder: (context, state) {
-          final code = state.uri.queryParameters['code'] ??
+          final code =
+              state.uri.queryParameters['code'] ??
               state.uri.queryParameters['inviteCode'];
-          return LoginScreen(
-            initialInviteCode: code,
-            initialTabIndex: 0,
-          );
+          return LoginScreen(initialInviteCode: code, initialTabIndex: 0);
         },
       ),
       GoRoute(
         path: '/join',
         name: 'join',
         builder: (context, state) {
-          final code = state.uri.queryParameters['code'] ??
+          final code =
+              state.uri.queryParameters['code'] ??
               state.uri.queryParameters['inviteCode'];
-          return LoginScreen(
-            initialInviteCode: code,
-            initialTabIndex: 0,
-          );
+          return LoginScreen(initialInviteCode: code, initialTabIndex: 0);
         },
       ),
 
@@ -185,7 +182,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         redirect: (context, state) {
           final auth = ref.read(authStateProvider);
           final session = ref.read(dualRbacSessionProvider);
-          final isClanHead = session.isClanHead ||
+          final isClanHead =
+              session.isClanHead ||
               session.isAdmin ||
               auth.user?.roles.contains('ROLE_CLAN_HEAD') == true ||
               auth.user?.roles.contains('ROLE_ADMIN') == true;
@@ -202,7 +200,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         redirect: (context, state) {
           final auth = ref.read(authStateProvider);
           final session = ref.read(dualRbacSessionProvider);
-          final isClanHead = session.isClanHead ||
+          final isClanHead =
+              session.isClanHead ||
               session.isAdmin ||
               auth.user?.roles.contains('ROLE_CLAN_HEAD') == true ||
               auth.user?.roles.contains('ROLE_ADMIN') == true;
@@ -312,9 +311,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'immutable-ledger',
         builder: (context, state) {
           final transactionId = state.uri.queryParameters['transactionId'];
-          return ImmutableLedgerScreen(
-            initialTransactionId: transactionId,
-          );
+          return ImmutableLedgerScreen(initialTransactionId: transactionId);
         },
       ),
 
@@ -324,8 +321,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'annual-ledger-audit',
         builder: (context, state) {
           final rawYear = state.uri.queryParameters['year'];
-          final parsedYear =
-              rawYear != null ? int.tryParse(rawYear.trim()) : null;
+          final parsedYear = rawYear != null
+              ? int.tryParse(rawYear.trim())
+              : null;
           return AnnualLedgerAuditScreen(initialYear: parsedYear);
         },
       ),
@@ -348,9 +346,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'review-ledger-adjustments',
         builder: (context, state) {
           final requestId = state.uri.queryParameters['requestId'];
-          return ReviewLedgerAdjustmentScreen(
-            initialRequestId: requestId,
-          );
+          return ReviewLedgerAdjustmentScreen(initialRequestId: requestId);
         },
       ),
 
@@ -358,7 +354,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/finance/disbursements/propose',
         name: 'propose-common-fund-disbursement',
-        builder: (context, state) => const ProposeCommonFundDisbursementScreen(),
+        builder: (context, state) =>
+            const ProposeCommonFundDisbursementScreen(),
       ),
 
       // Route Trưởng Tộc Ký Duyệt Chi Quỹ Chung Kèm Xác Thực Mật Khẩu (US-60)

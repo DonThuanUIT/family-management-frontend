@@ -11,10 +11,7 @@ import '../widgets/join_requests_table.dart';
 class JoinRequestsManagementScreen extends ConsumerStatefulWidget {
   final String? initialBranchId;
 
-  const JoinRequestsManagementScreen({
-    super.key,
-    this.initialBranchId,
-  });
+  const JoinRequestsManagementScreen({super.key, this.initialBranchId});
 
   @override
   ConsumerState<JoinRequestsManagementScreen> createState() =>
@@ -50,8 +47,9 @@ class _JoinRequestsManagementScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFFCF9F6),
       appBar: const HeritageNavBar(currentRoute: '/join-requests'),
-      bottomNavigationBar:
-          const HeritageBottomNavBar(currentRoute: '/join-requests'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/join-requests',
+      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
           horizontal: isDesktop ? 32 : 16,
@@ -98,7 +96,9 @@ class _JoinRequestsManagementScreenState
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 60),
-                      child: CircularProgressIndicator(color: Color(0xFF8F482F)),
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF8F482F),
+                      ),
                     ),
                   )
                 else if (isDesktop)
@@ -121,10 +121,12 @@ class _JoinRequestsManagementScreenState
     required VoidCallback onClose,
   }) {
     final bgColor = isError ? const Color(0xFFFFDAD6) : const Color(0xFFE8F5E9);
-    final borderColor =
-        isError ? const Color(0xFFBA1A1A) : const Color(0xFF006E2A);
-    final textColor =
-        isError ? const Color(0xFF93000A) : const Color(0xFF00531E);
+    final borderColor = isError
+        ? const Color(0xFFBA1A1A)
+        : const Color(0xFF006E2A);
+    final textColor = isError
+        ? const Color(0xFF93000A)
+        : const Color(0xFF00531E);
     final icon = isError ? Icons.error_outline : Icons.check_circle_outline;
 
     return Container(
@@ -185,8 +187,11 @@ class _JoinRequestsManagementScreenState
               color: const Color(0xFF8F482F).withAlpha(25),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.shield_outlined,
-                color: Color(0xFF8F482F), size: 22),
+            child: const Icon(
+              Icons.shield_outlined,
+              color: Color(0xFF8F482F),
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           const Expanded(
@@ -327,10 +332,16 @@ class _JoinRequestsManagementScreenState
 
     if (isDesktop) {
       return Row(
-        children: cards.map((c) => Expanded(child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: _buildSingleKpiCard(c),
-        ))).toList(),
+        children: cards
+            .map(
+              (c) => Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: _buildSingleKpiCard(c),
+                ),
+              ),
+            )
+            .toList(),
       );
     } else {
       return GridView.count(
@@ -388,8 +399,9 @@ class _JoinRequestsManagementScreenState
                     style: TextStyle(
                       fontFamily: 'Plus Jakarta Sans',
                       fontSize: 11.5,
-                      fontWeight:
-                          item.isSelected ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: item.isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: const Color(0xFF54433E),
                     ),
                     maxLines: 1,
@@ -434,10 +446,15 @@ class _JoinRequestsManagementScreenState
             onChanged: notifier.setSearchQuery,
             decoration: InputDecoration(
               hintText: 'Tìm kiếm theo họ tên, số điện thoại, mã đơn...',
-              hintStyle:
-                  const TextStyle(fontSize: 13, color: Color(0xFF85736E)),
-              prefixIcon:
-                  const Icon(Icons.search, size: 20, color: Color(0xFF85736E)),
+              hintStyle: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF85736E),
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 20,
+                color: Color(0xFF85736E),
+              ),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 16),
@@ -456,8 +473,10 @@ class _JoinRequestsManagementScreenState
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: Color(0xFF8F482F), width: 1.5),
+                borderSide: const BorderSide(
+                  color: Color(0xFF8F482F),
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -484,24 +503,29 @@ class _JoinRequestsManagementScreenState
                     isSelected:
                         state.statusFilter == JoinRequestApprovalStatus.pending,
                     selectedColor: const Color(0xFF7A5900),
-                    onTap: () => notifier
-                        .setStatusFilter(JoinRequestApprovalStatus.pending),
+                    onTap: () => notifier.setStatusFilter(
+                      JoinRequestApprovalStatus.pending,
+                    ),
                   ),
                   _buildFilterChip(
                     label: 'Đã duyệt (${state.approvedCount})',
                     isSelected:
-                        state.statusFilter == JoinRequestApprovalStatus.approved,
+                        state.statusFilter ==
+                        JoinRequestApprovalStatus.approved,
                     selectedColor: const Color(0xFF006E2A),
-                    onTap: () => notifier
-                        .setStatusFilter(JoinRequestApprovalStatus.approved),
+                    onTap: () => notifier.setStatusFilter(
+                      JoinRequestApprovalStatus.approved,
+                    ),
                   ),
                   _buildFilterChip(
                     label: 'Đã từ chối (${state.rejectedCount})',
                     isSelected:
-                        state.statusFilter == JoinRequestApprovalStatus.rejected,
+                        state.statusFilter ==
+                        JoinRequestApprovalStatus.rejected,
                     selectedColor: const Color(0xFFBA1A1A),
-                    onTap: () => notifier
-                        .setStatusFilter(JoinRequestApprovalStatus.rejected),
+                    onTap: () => notifier.setStatusFilter(
+                      JoinRequestApprovalStatus.rejected,
+                    ),
                   ),
                 ],
               ),
@@ -518,28 +542,36 @@ class _JoinRequestsManagementScreenState
                       filled: true,
                       fillColor: const Color(0xFFFCF9F6),
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: const BorderSide(color: Color(0xFFDAC1BA)),
                       ),
                     ),
-                    hint: const Text('Tất cả chi nhánh',
-                        style: TextStyle(fontSize: 12)),
+                    hint: const Text(
+                      'Tất cả chi nhánh',
+                      style: TextStyle(fontSize: 12),
+                    ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('Tất cả chi nhánh',
-                            style: TextStyle(fontSize: 12)),
+                        child: Text(
+                          'Tất cả chi nhánh',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
-                      ...state.branchOptions.map((b) => DropdownMenuItem<String?>(
-                            value: b.branchId,
-                            child: Text(
-                              b.displayName,
-                              style: const TextStyle(fontSize: 12),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          )),
+                      ...state.branchOptions.map(
+                        (b) => DropdownMenuItem<String?>(
+                          value: b.branchId,
+                          child: Text(
+                            b.displayName,
+                            style: const TextStyle(fontSize: 12),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
                     ],
                     onChanged: (val) => notifier.setBranchFilter(val),
                   ),
@@ -564,7 +596,9 @@ class _JoinRequestsManagementScreenState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor.withAlpha(25) : const Color(0xFFF6F3F1),
+          color: isSelected
+              ? activeColor.withAlpha(25)
+              : const Color(0xFFF6F3F1),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? activeColor : const Color(0xFFDAC1BA),

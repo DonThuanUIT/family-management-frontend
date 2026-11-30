@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
@@ -56,7 +56,9 @@ class _MyContributionHistoryScreenState
 
   @override
   Widget build(BuildContext context) {
-    final historyAsync = ref.watch(myContributionHistoryProvider(_includeFamily));
+    final historyAsync = ref.watch(
+      myContributionHistoryProvider(_includeFamily),
+    );
     final isDesktop = MediaQuery.of(context).size.width >= 900;
 
     const kPrimaryColor = Color(0xFF8B1E1E);
@@ -65,7 +67,9 @@ class _MyContributionHistoryScreenState
     return Scaffold(
       backgroundColor: kBgColor,
       appBar: const HeritageNavBar(currentRoute: '/contributions/my-history'),
-      bottomNavigationBar: const HeritageBottomNavBar(currentRoute: '/contributions/my-history'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/contributions/my-history',
+      ),
       body: historyAsync.when(
         loading: () => const Center(
           child: Padding(
@@ -77,7 +81,10 @@ class _MyContributionHistoryScreenState
                 SizedBox(height: 16),
                 Text(
                   'Đang tải lịch sử công đức & đóng góp từ hệ thống...',
-                  style: TextStyle(fontFamily: 'Plus Jakarta Sans', color: Color(0xFF54433E)),
+                  style: TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    color: Color(0xFF54433E),
+                  ),
                 ),
               ],
             ),
@@ -89,19 +96,31 @@ class _MyContributionHistoryScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Color(0xFFBA1A1A)),
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Color(0xFFBA1A1A),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'Lỗi tải lịch sử đóng góp: $err',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFFBA1A1A), fontSize: 14),
+                  style: const TextStyle(
+                    color: Color(0xFFBA1A1A),
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
-                  onPressed: () => ref.refresh(myContributionHistoryProvider(_includeFamily)),
+                  onPressed: () => ref.refresh(
+                    myContributionHistoryProvider(_includeFamily),
+                  ),
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Thử lại'),
-                  style: ElevatedButton.styleFrom(backgroundColor: kPrimaryColor, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimaryColor,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -127,9 +146,15 @@ class _MyContributionHistoryScreenState
                               decoration: BoxDecoration(
                                 color: kPrimaryColor.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color(0xFFD4A017)),
+                                border: Border.all(
+                                  color: const Color(0xFFD4A017),
+                                ),
                               ),
-                              child: const Icon(Icons.history_edu, color: kPrimaryColor, size: 24),
+                              child: const Icon(
+                                Icons.history_edu,
+                                color: kPrimaryColor,
+                                size: 24,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Column(
@@ -159,7 +184,10 @@ class _MyContributionHistoryScreenState
 
                         // Switch xem cả hộ gia đình / nhánh
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
@@ -170,7 +198,10 @@ class _MyContributionHistoryScreenState
                             children: [
                               const Text(
                                 'Bao gồm gia đình/nhánh:',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Switch(
@@ -195,7 +226,8 @@ class _MyContributionHistoryScreenState
                             child: _buildSummaryCard(
                               title: 'TỔNG ĐÓNG GÓP CÁ NHÂN',
                               amount: history.totalPersonalContributed,
-                              subtitle: 'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                              subtitle:
+                                  'Các khoản ghi nhận đứng tên trực tiếp bạn',
                               icon: Icons.person_pin,
                               accentColor: const Color(0xFF2E8B43),
                             ),
@@ -218,7 +250,8 @@ class _MyContributionHistoryScreenState
                           _buildSummaryCard(
                             title: 'TỔNG ĐÓNG GÓP CÁ NHÂN',
                             amount: history.totalPersonalContributed,
-                            subtitle: 'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                            subtitle:
+                                'Các khoản ghi nhận đứng tên trực tiếp bạn',
                             icon: Icons.person_pin,
                             accentColor: const Color(0xFF2E8B43),
                           ),
@@ -226,7 +259,8 @@ class _MyContributionHistoryScreenState
                           _buildSummaryCard(
                             title: 'TỔNG ĐÓNG GÓP CẢ NHÁNH / GIA ĐÌNH',
                             amount: history.totalAllocated,
-                            subtitle: 'Bao gồm phần phân bổ công đức cho hộ gia đình',
+                            subtitle:
+                                'Bao gồm phần phân bổ công đức cho hộ gia đình',
                             icon: Icons.family_restroom,
                             accentColor: const Color(0xFFD4A017),
                           ),
@@ -234,46 +268,79 @@ class _MyContributionHistoryScreenState
                       ),
 
                     // Chi tiết phân rã đệ quy chi nhánh (US-11 & US-49: BranchContributionController)
-                    if (history.branchId != null && history.branchId!.isNotEmpty) ...[
+                    if (history.branchId != null &&
+                        history.branchId!.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      ref.watch(branchRecursiveContributionSummaryProvider(history.branchId!)).when(
-                        data: (branchSummary) => Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFFDF7),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFD4A017).withValues(alpha: 0.6)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.account_tree_outlined, color: Color(0xFF8B1E1E), size: 22),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'Tổng đóng góp đệ quy toàn chi phái ${branchSummary.branchName}: ',
-                                        style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2B1810), fontSize: 13),
-                                      ),
-                                      TextSpan(
-                                        text: _currencyFormat.format(branchSummary.totalRecursiveAmount),
-                                        style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF8B1E1E), fontSize: 13.5),
-                                      ),
-                                      TextSpan(
-                                        text: ' (Trực tiếp chi phái: ${_currencyFormat.format(branchSummary.directTotalAmount)} • Các nhánh con: ${_currencyFormat.format(branchSummary.descendantsTotalAmount)})',
-                                        style: const TextStyle(color: Color(0xFF6B584E), fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
+                      ref
+                          .watch(
+                            branchRecursiveContributionSummaryProvider(
+                              history.branchId!,
+                            ),
+                          )
+                          .when(
+                            data: (branchSummary) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFFDF7),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFFD4A017)
+                                      .withValues(alpha: 0.6),
                                 ),
                               ),
-                            ],
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.account_tree_outlined,
+                                    color: Color(0xFF8B1E1E),
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text:
+                                                'Tổng đóng góp đệ quy toàn chi phái ${branchSummary.branchName}: ',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF2B1810),
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: _currencyFormat.format(
+                                              branchSummary
+                                                  .totalRecursiveAmount,
+                                            ),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF8B1E1E),
+                                              fontSize: 13.5,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                ' (Trực tiếp chi phái: ${_currencyFormat.format(branchSummary.directTotalAmount)} • Các nhánh con: ${_currencyFormat.format(branchSummary.descendantsTotalAmount)})',
+                                            style: const TextStyle(
+                                              color: Color(0xFF6B584E),
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            loading: () => const SizedBox.shrink(),
+                            error: (_, __) => const SizedBox.shrink(),
                           ),
-                        ),
-                        loading: () => const SizedBox.shrink(),
-                        error: (_, __) => const SizedBox.shrink(),
-                      ),
                     ],
                     const SizedBox(height: 28),
 
@@ -284,7 +351,11 @@ class _MyContributionHistoryScreenState
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFE6DFD8)),
                         boxShadow: const [
-                          BoxShadow(color: Color(0x06000000), blurRadius: 10, offset: Offset(0, 2)),
+                          BoxShadow(
+                            color: Color(0x06000000),
+                            blurRadius: 10,
+                            offset: Offset(0, 2),
+                          ),
                         ],
                       ),
                       child: Column(
@@ -322,16 +393,26 @@ class _MyContributionHistoryScreenState
                               padding: const EdgeInsets.all(40),
                               child: Column(
                                 children: [
-                                  Icon(Icons.receipt_long_outlined, size: 48, color: Colors.grey.shade400),
+                                  Icon(
+                                    Icons.receipt_long_outlined,
+                                    size: 48,
+                                    color: Colors.grey.shade400,
+                                  ),
                                   const SizedBox(height: 12),
                                   const Text(
                                     'Chưa có lịch sử đóng góp nào được ghi nhận.',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Các khoản công đức trực tiếp hoặc qua VietQR sẽ tự động xuất hiện tại đây.',
-                                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -341,7 +422,10 @@ class _MyContributionHistoryScreenState
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: history.items.length,
-                              separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF0EDEB)),
+                              separatorBuilder: (_, __) => const Divider(
+                                height: 1,
+                                color: Color(0xFFF0EDEB),
+                              ),
                               itemBuilder: (ctx, idx) {
                                 final item = history.items[idx];
                                 return _buildHistoryItemRow(item, isDesktop);
@@ -374,7 +458,11 @@ class _MyContributionHistoryScreenState
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE6DFD8)),
         boxShadow: const [
-          BoxShadow(color: Color(0x06000000), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Row(
@@ -415,7 +503,10 @@ class _MyContributionHistoryScreenState
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF78655C)),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF78655C),
+                  ),
                 ),
               ],
             ),
@@ -425,16 +516,23 @@ class _MyContributionHistoryScreenState
     );
   }
 
-  Widget _buildHistoryItemRow(MemberContributionHistoryItemDto item, bool isDesktop) {
+  Widget _buildHistoryItemRow(
+    MemberContributionHistoryItemDto item,
+    bool isDesktop,
+  ) {
     const kPrimaryColor = Color(0xFF8B1E1E);
     final isCash = item.contributionType == 'Cash';
-    final dateStr = item.contributionDate != null ? _dateFormat.format(item.contributionDate!) : 'Chưa cập nhật';
+    final dateStr = item.contributionDate != null
+        ? _dateFormat.format(item.contributionDate!)
+        : 'Chưa cập nhật';
     final isDownloading = _downloadingReceiptNumber == item.receiptNumber;
 
     final typeIcon = Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isCash ? const Color(0xFF2E8B43).withValues(alpha: 0.1) : const Color(0xFFD4A017).withValues(alpha: 0.15),
+        color: isCash
+            ? const Color(0xFF2E8B43).withValues(alpha: 0.1)
+            : const Color(0xFFD4A017).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(
@@ -467,15 +565,24 @@ class _MyContributionHistoryScreenState
               ),
               child: Text(
                 item.paymentMethod.displayName,
-                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 3),
         Text(
-          isCash ? 'Đóng góp tiền mặt / chuyển khoản' : 'Hiện vật: ${item.itemName ?? 'Cúng tiến'}',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF2B1810)),
+          isCash
+              ? 'Đóng góp tiền mặt / chuyển khoản'
+              : 'Hiện vật: ${item.itemName ?? 'Cúng tiến'}',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13.5,
+            color: Color(0xFF2B1810),
+          ),
         ),
         Text(
           'Sự kiện: ${item.eventName ?? item.eventId} • $dateStr',
@@ -485,7 +592,9 @@ class _MyContributionHistoryScreenState
     );
 
     final amountContent = Column(
-      crossAxisAlignment: isDesktop ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: isDesktop
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
         Text(
           _currencyFormat.format(item.totalMonetaryValue),
@@ -496,21 +605,31 @@ class _MyContributionHistoryScreenState
             color: isCash ? const Color(0xFF2E8B43) : const Color(0xFFB36E1B),
           ),
         ),
-        if (item.myAllocatedAmount > 0 && item.myAllocatedAmount != item.totalMonetaryValue)
+        if (item.myAllocatedAmount > 0 &&
+            item.myAllocatedAmount != item.totalMonetaryValue)
           Text(
             'Phân bổ: ${_currencyFormat.format(item.myAllocatedAmount)}',
-            style: const TextStyle(fontSize: 11, color: Color(0xFF006E2A), fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF006E2A),
+              fontWeight: FontWeight.w600,
+            ),
           ),
       ],
     );
 
     final pdfButton = ElevatedButton.icon(
-      onPressed: isDownloading ? null : () => _handleDownloadPdf(item.receiptNumber),
+      onPressed: isDownloading
+          ? null
+          : () => _handleDownloadPdf(item.receiptNumber),
       icon: isDownloading
           ? const SizedBox(
               width: 14,
               height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
             )
           : const Icon(Icons.picture_as_pdf, size: 16),
       label: Text(isDownloading ? 'Đang tải...' : 'In / Tải PDF'),
@@ -538,10 +657,7 @@ class _MyContributionHistoryScreenState
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                amountContent,
-                pdfButton,
-              ],
+              children: [amountContent, pdfButton],
             ),
           ],
         ),

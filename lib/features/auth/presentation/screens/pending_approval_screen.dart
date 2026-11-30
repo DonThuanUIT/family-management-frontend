@@ -81,8 +81,11 @@ class PendingApprovalScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.assignment_outlined,
-                                  color: Color(0xFF7A1518), size: 20),
+                              const Icon(
+                                Icons.assignment_outlined,
+                                color: Color(0xFF7A1518),
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               const Expanded(
                                 child: Text(
@@ -97,12 +100,15 @@ class PendingApprovalScreen extends StatelessWidget {
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFFF3CD),
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                      color: const Color(0xFFFFEEBA)),
+                                    color: const Color(0xFFFFEEBA),
+                                  ),
                                 ),
                                 child: const Text(
                                   'Chờ Duyệt',
@@ -156,7 +162,9 @@ class PendingApprovalScreen extends StatelessWidget {
                             _buildDetailRow(
                               context,
                               'Thời gian gửi:',
-                              joinRequest!.createdAt!.replaceFirst('T', ' ').substring(0, 16),
+                              joinRequest!.createdAt!
+                                  .replaceFirst('T', ' ')
+                                  .substring(0, 16),
                             ),
                         ],
                       ),
@@ -183,8 +191,11 @@ class PendingApprovalScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.info_outline,
-                                color: Color(0xFF7A1518), size: 20),
+                            Icon(
+                              Icons.info_outline,
+                              color: Color(0xFF7A1518),
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Quy Trình Gia Nhập Phả Hệ',
@@ -267,10 +278,7 @@ class PendingApprovalScreen extends StatelessWidget {
             width: 140,
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF6B584E),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF6B584E)),
             ),
           ),
           Expanded(

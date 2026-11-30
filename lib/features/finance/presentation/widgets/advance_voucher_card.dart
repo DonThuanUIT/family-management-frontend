@@ -79,12 +79,14 @@ class AdvanceVoucherCard extends ConsumerWidget {
                 ],
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: status.badgeBackgroundColor,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: status.badgeBorderColor, width: 0.8),
+                  border: Border.all(
+                    color: status.badgeBorderColor,
+                    width: 0.8,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -114,10 +116,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
             children: [
               const Text(
                 'Số tiền tạm ứng:',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF6B5E55),
-                ),
+                style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
               ),
               Text(
                 voucher.formattedAdvanceAmount,
@@ -168,10 +167,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
               const SizedBox(width: 5),
               Text(
                 'Hạn nộp chứng từ: ${voucher.formattedSettlementDeadline}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Color(0xFF6B5E55),
-                ),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
               ),
             ],
           ),
@@ -230,10 +226,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   icon: const Icon(Icons.paid_outlined, size: 15),
                   label: const Text(
                     'Xác Nhận Đã Giải Ngân',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF047857),
@@ -287,10 +280,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                 icon: const Icon(Icons.receipt_long_rounded, size: 15),
                 label: const Text(
                   'Nộp Quyết Toán Thực Chi & Hóa Đơn',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF8B1E1E),
@@ -317,8 +307,11 @@ class AdvanceVoucherCard extends ConsumerWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.hourglass_top_rounded,
-                      size: 14, color: Color(0xFF854D0E)),
+                  Icon(
+                    Icons.hourglass_top_rounded,
+                    size: 14,
+                    color: Color(0xFF854D0E),
+                  ),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(

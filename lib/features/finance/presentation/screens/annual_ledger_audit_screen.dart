@@ -20,10 +20,7 @@ import '../widgets/ledger_annual_audit_widgets.dart';
 class AnnualLedgerAuditScreen extends ConsumerStatefulWidget {
   final int? initialYear;
 
-  const AnnualLedgerAuditScreen({
-    super.key,
-    this.initialYear,
-  });
+  const AnnualLedgerAuditScreen({super.key, this.initialYear});
 
   @override
   ConsumerState<AnnualLedgerAuditScreen> createState() =>
@@ -47,9 +44,12 @@ class _AnnualLedgerAuditScreenState
   void initState() {
     super.initState();
     Future.microtask(() async {
-      final canPerform =
-          ref.read(dualRbacSessionProvider).canPerformAnnualLedgerAudit;
-      await ref.read(ledgerAnnualAuditProvider.notifier).loadInitial(
+      final canPerform = ref
+          .read(dualRbacSessionProvider)
+          .canPerformAnnualLedgerAudit;
+      await ref
+          .read(ledgerAnnualAuditProvider.notifier)
+          .loadInitial(
             initialYear: widget.initialYear,
             canPerformAudit: canPerform,
           );
@@ -104,7 +104,8 @@ class _AnnualLedgerAuditScreenState
       return;
     }
 
-    final effectiveRefId = _selectedReferenceTxId ??
+    final effectiveRefId =
+        _selectedReferenceTxId ??
         state.latestTransaction?.transactionId ??
         'bút toán mới nhất';
 
@@ -119,18 +120,21 @@ class _AnnualLedgerAuditScreenState
     );
     if (!mounted || confirmed != true) return;
 
-    final canPerform =
-        ref.read(dualRbacSessionProvider).canPerformAnnualLedgerAudit;
+    final canPerform = ref
+        .read(dualRbacSessionProvider)
+        .canPerformAnnualLedgerAudit;
     final created = await ref
         .read(ledgerAnnualAuditProvider.notifier)
         .submitAudit(
           actualBalance: actual,
           referenceTransactionId: _selectedReferenceTxId,
           notes: _notesController.text,
-          evidenceFile:
-              _evidenceMode == EvidenceInputMode.file ? _selectedFile : null,
-          evidenceUrl:
-              _evidenceMode == EvidenceInputMode.url ? _evidenceUrl : null,
+          evidenceFile: _evidenceMode == EvidenceInputMode.file
+              ? _selectedFile
+              : null,
+          evidenceUrl: _evidenceMode == EvidenceInputMode.url
+              ? _evidenceUrl
+              : null,
           canPerformAudit: canPerform,
         );
     if (!mounted || created == null) return;
@@ -147,8 +151,9 @@ class _AnnualLedgerAuditScreenState
   }
 
   Future<void> _handleDownloadEvidence(String url) async {
-    final fileName =
-        LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(url);
+    final fileName = LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(
+      url,
+    );
     if (fileName == null) {
       _showSnackBar('Đường dẫn tham chiếu ngoài: $url');
       return;
@@ -161,8 +166,8 @@ class _AnnualLedgerAuditScreenState
       final mime = fileName.toLowerCase().endsWith('.pdf')
           ? 'application/pdf'
           : (fileName.toLowerCase().endsWith('.png')
-              ? 'image/png'
-              : 'image/jpeg');
+                ? 'image/png'
+                : 'image/jpeg');
       await ref.read(memberFileActionsProvider).save(bytes, fileName, mime);
       if (!mounted) return;
       _showSnackBar('Đã tải tệp chứng từ $fileName.');
@@ -179,8 +184,9 @@ class _AnnualLedgerAuditScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? const Color(0xFFBA1A1A) : const Color(0xFF2B1810),
+        backgroundColor: isError
+            ? const Color(0xFFBA1A1A)
+            : const Color(0xFF2B1810),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -234,9 +240,7 @@ class _AnnualLedgerAuditScreenState
       foregroundColor: const Color(0xFF2B1810),
       elevation: 0,
       surfaceTintColor: Colors.white,
-      shape: const Border(
-        bottom: BorderSide(color: Color(0xFFE6DFD8)),
-      ),
+      shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
       title: const Text(
         'Biên Bản Kiểm Kê Quỹ',
         maxLines: 1,
@@ -250,9 +254,7 @@ class _AnnualLedgerAuditScreenState
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 10),
-          child: Center(
-            child: _buildYearSelector(state, compact: true),
-          ),
+          child: Center(child: _buildYearSelector(state, compact: true)),
         ),
       ],
     );
@@ -408,10 +410,7 @@ class _AnnualLedgerAuditScreenState
           ),
           items: [
             for (final y in state.availableYears)
-              DropdownMenuItem<int>(
-                value: y,
-                child: Text('Năm $y'),
-              ),
+              DropdownMenuItem<int>(value: y, child: Text('Năm $y')),
           ],
           onChanged: (year) {
             if (year == null) return;
@@ -474,8 +473,7 @@ class _AnnualLedgerAuditScreenState
         ),
         child: Column(
           children: [
-            const Icon(Icons.error_outline,
-                size: 32, color: Color(0xFFBA1A1A)),
+            const Icon(Icons.error_outline, size: 32, color: Color(0xFFBA1A1A)),
             const SizedBox(height: 8),
             Text(
               state.errorMessage!,
@@ -632,8 +630,9 @@ class _AnnualLedgerAuditScreenState
   }
 
   Widget _buildAuditInputColumn(LedgerAnnualAuditState state) {
-    final diff =
-        _actualBalance == null ? null : _actualBalance! - state.systemBalance;
+    final diff = _actualBalance == null
+        ? null
+        : _actualBalance! - state.systemBalance;
     final showRefSelector = diff != null && diff.abs() >= 0.005;
 
     return Column(
@@ -707,18 +706,24 @@ class _AnnualLedgerAuditScreenState
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFDFD8D0), width: 1.5),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFDFD8D0),
+                      width: 1.5,
+                    ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFDFD8D0), width: 1.5),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFDFD8D0),
+                      width: 1.5,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF8B1E1E), width: 1.8),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF8B1E1E),
+                      width: 1.8,
+                    ),
                   ),
                 ),
               ),
@@ -884,8 +889,7 @@ class _AnnualLedgerAuditScreenState
                 maxLength: 2000,
                 style: const TextStyle(fontSize: 13, color: Color(0xFF2B1810)),
                 decoration: InputDecoration(
-                  hintText:
-                      'Ghi rõ nơi kiểm đếm (két sắt từ đường / sao kê ngân hàng) hoặc nguyên nhân chênh lệch nếu có...',
+                  hintText: 'Ghi rõ nơi kiểm đếm (két sắt từ đường / sao kê ngân hàng) hoặc nguyên nhân chênh lệch nếu có...',
                   filled: true,
                   fillColor: const Color(0xFFFAF9F6),
                   border: OutlineInputBorder(
@@ -941,8 +945,9 @@ class _TabChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color:
-                  selected ? const Color(0xFF8B1E1E) : const Color(0xFFE6DFD8),
+              color: selected
+                  ? const Color(0xFF8B1E1E)
+                  : const Color(0xFFE6DFD8),
             ),
           ),
           child: Row(

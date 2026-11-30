@@ -19,7 +19,8 @@ class PrivacySettingsScreen extends ConsumerWidget {
 
     // Lắng nghe thay đổi để hiển thị thông báo
     ref.listen<MemberPrivacyState>(memberPrivacyProvider, (prev, next) {
-      if (next.errorMessage != null && next.errorMessage != prev?.errorMessage) {
+      if (next.errorMessage != null &&
+          next.errorMessage != prev?.errorMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
@@ -39,7 +40,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.check_circle_outline,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(child: Text(next.successMessage!)),
               ],
@@ -57,8 +62,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
         currentRoute: '/privacy-settings',
         customTitle: 'Quyền Riêng Tư Cá Nhân',
       ),
-      bottomNavigationBar:
-          const HeritageBottomNavBar(currentRoute: '/privacy-settings'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/privacy-settings',
+      ),
       body: state.isLoading
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
@@ -68,7 +74,10 @@ class PrivacySettingsScreen extends ConsumerWidget {
               onRefresh: () => notifier.loadSettings(),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 24,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 680),
@@ -79,7 +88,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         const SizedBox(height: 20),
                         _buildSettingsCard(context, state, notifier),
                         const SizedBox(height: 20),
-                        _buildLivePreviewCard(context, state, authUser?.fullName),
+                        _buildLivePreviewCard(
+                          context,
+                          state,
+                          authUser?.fullName,
+                        ),
                         const SizedBox(height: 24),
                         _buildActionButtons(context, state, notifier),
                         const SizedBox(height: 32),
@@ -175,8 +188,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             const Divider(height: 1, color: Color(0xFFF0EBE5)),
             _buildSwitchItem(
               title: 'Chia sẻ ngày sinh & tuổi tác',
-              subtitle:
-                  'Cho phép các thành viên khác xem ngày, tháng, năm sinh trên cây phả hệ.',
+              subtitle: 'Cho phép các thành viên khác xem ngày, tháng, năm sinh trên cây phả hệ.',
               icon: Icons.cake_outlined,
               value: state.draftShareDateOfBirth,
               onChanged: notifier.toggleShareDateOfBirth,
@@ -184,8 +196,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             const Divider(height: 1, color: Color(0xFFF0EBE5), indent: 56),
             _buildSwitchItem(
               title: 'Chia sẻ số điện thoại liên lạc',
-              subtitle:
-                  'Cho phép hiển thị số điện thoại trên danh bạ liên lạc họ tộc.',
+              subtitle: 'Cho phép hiển thị số điện thoại trên danh bạ liên lạc họ tộc.',
               icon: Icons.phone_outlined,
               value: state.draftSharePhoneNumber,
               onChanged: notifier.toggleSharePhoneNumber,
@@ -193,8 +204,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             const Divider(height: 1, color: Color(0xFFF0EBE5), indent: 56),
             _buildSwitchItem(
               title: 'Chia sẻ hòm thư điện tử (Email)',
-              subtitle:
-                  'Cho phép thành viên gửi email trao đổi hoặc nhận thông báo việc họ.',
+              subtitle: 'Cho phép thành viên gửi email trao đổi hoặc nhận thông báo việc họ.',
               icon: Icons.email_outlined,
               value: state.draftShareEmail,
               onChanged: notifier.toggleShareEmail,
@@ -252,7 +262,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
     MemberPrivacyState state,
     String? userName,
   ) {
-    final name = userName?.isNotEmpty == true ? userName! : 'Thành viên gia tộc';
+    final name = userName?.isNotEmpty == true
+        ? userName!
+        : 'Thành viên gia tộc';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -265,7 +277,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.visibility_outlined, size: 18, color: Color(0xFF54433E)),
+              Icon(
+                Icons.visibility_outlined,
+                size: 18,
+                color: Color(0xFF54433E),
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -383,7 +399,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_outline, size: 11, color: Color(0xFF8F482F)),
+                const Icon(
+                  Icons.lock_outline,
+                  size: 11,
+                  color: Color(0xFF8F482F),
+                ),
                 const SizedBox(width: 4),
                 Text(
                   restrictedText,
@@ -414,7 +434,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               side: const BorderSide(color: Color(0xFFD4C8BC)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: const Text(
               'Khôi phục',
@@ -428,13 +450,16 @@ class PrivacySettingsScreen extends ConsumerWidget {
           const SizedBox(width: 12),
         ],
         ElevatedButton(
-          onPressed:
-              (state.hasChanges && !state.isSaving) ? notifier.saveSettings : null,
+          onPressed: (state.hasChanges && !state.isSaving)
+              ? notifier.saveSettings
+              : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppTheme.primaryCrimson,
             disabledBackgroundColor: const Color(0xFFD8D2CB),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             elevation: 1,
           ),
           child: state.isSaving

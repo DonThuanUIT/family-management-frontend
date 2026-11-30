@@ -57,8 +57,8 @@ class _EventLogisticsDashboardScreenState
       final mimeType = isCsv ? MimeType.csv : MimeType.microsoftExcel;
       final branchSuffix =
           (_selectedBranchId != null && _selectedBranchId!.isNotEmpty)
-              ? '_${_selectedBranchId!}'
-              : '';
+          ? '_${_selectedBranchId!}'
+          : '';
       final fileName =
           'danh_sach_diem_danh_chia_co_${widget.eventId}$branchSuffix';
 
@@ -94,10 +94,7 @@ class _EventLogisticsDashboardScreenState
       if (mounted) {
         final msg = e.toString().replaceFirst('Exception: ', '');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: Colors.red.shade700,
-          ),
+          SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700),
         );
       }
     } finally {
@@ -124,7 +121,8 @@ class _EventLogisticsDashboardScreenState
         actions: [
           IconButton(
             tooltip: 'Làm mới số liệu tức thời',
-            onPressed: () => ref.invalidate(eventLogisticsSummaryProvider(query)),
+            onPressed: () =>
+                ref.invalidate(eventLogisticsSummaryProvider(query)),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -139,8 +137,11 @@ class _EventLogisticsDashboardScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline,
-                    size: 48, color: Color(0xFFC62828)),
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Color(0xFFC62828),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   err.toString().replaceFirst('Exception: ', ''),
@@ -195,8 +196,11 @@ class _EventLogisticsDashboardScreenState
         children: [
           Row(
             children: [
-              const Icon(Icons.analytics_outlined,
-                  color: Color(0xFFFFD54F), size: 22),
+              const Icon(
+                Icons.analytics_outlined,
+                color: Color(0xFFFFD54F),
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -242,8 +246,10 @@ class _EventLogisticsDashboardScreenState
               prefixIcon: const Icon(Icons.account_tree_outlined, size: 18),
               filled: true,
               fillColor: Colors.white,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: Color(0xFFE0CFC2)),
@@ -292,8 +298,10 @@ class _EventLogisticsDashboardScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1B5E20),
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -308,8 +316,10 @@ class _EventLogisticsDashboardScreenState
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF7A1518),
                 side: const BorderSide(color: Color(0xFF7A1518)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 13,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -366,8 +376,8 @@ class _EventLogisticsDashboardScreenState
         final crossAxisCount = width >= 960
             ? 5
             : width >= 640
-                ? 3
-                : 2;
+            ? 3
+            : 2;
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -398,8 +408,11 @@ class _EventLogisticsDashboardScreenState
         children: [
           Row(
             children: [
-              const Icon(Icons.list_alt_rounded,
-                  color: Color(0xFF7A1518), size: 20),
+              const Icon(
+                Icons.list_alt_rounded,
+                color: Color(0xFF7A1518),
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
@@ -426,8 +439,9 @@ class _EventLogisticsDashboardScreenState
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
-                headingRowColor:
-                    WidgetStateProperty.all(const Color(0xFFFFF8EE)),
+                headingRowColor: WidgetStateProperty.all(
+                  const Color(0xFFFFF8EE),
+                ),
                 columns: const [
                   DataColumn(label: Text('Đại diện hộ')),
                   DataColumn(label: Text('Chi / Nhánh')),
@@ -442,30 +456,38 @@ class _EventLogisticsDashboardScreenState
                 rows: summary.registrations.map((item) {
                   return DataRow(
                     cells: [
-                      DataCell(Text(
-                        item.representativeName,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      )),
+                      DataCell(
+                        Text(
+                          item.representativeName,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
                       DataCell(Text(item.branchName ?? '-')),
                       DataCell(Text('${item.totalAttendees}')),
                       DataCell(Text('${item.savoryMeals}')),
                       DataCell(Text('${item.vegetarianMeals}')),
                       DataCell(Text('${item.shuttleSeats}')),
-                      DataCell(Text(
-                        (item.dietaryRequirements?.isNotEmpty ?? false)
-                            ? item.dietaryRequirements!
-                            : '-',
-                      )),
-                      DataCell(Text(
-                        (item.transportationNotes?.isNotEmpty ?? false)
-                            ? item.transportationNotes!
-                            : '-',
-                      )),
-                      DataCell(Text(
-                        item.registrationDate != null
-                            ? dateFmt.format(item.registrationDate!.toLocal())
-                            : '-',
-                      )),
+                      DataCell(
+                        Text(
+                          (item.dietaryRequirements?.isNotEmpty ?? false)
+                              ? item.dietaryRequirements!
+                              : '-',
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          (item.transportationNotes?.isNotEmpty ?? false)
+                              ? item.transportationNotes!
+                              : '-',
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          item.registrationDate != null
+                              ? dateFmt.format(item.registrationDate!.toLocal())
+                              : '-',
+                        ),
+                      ),
                     ],
                   );
                 }).toList(),

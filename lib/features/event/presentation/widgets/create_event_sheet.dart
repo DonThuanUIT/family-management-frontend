@@ -52,23 +52,29 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.initialEventName ?? '');
-    _locationController =
-        TextEditingController(text: widget.initialLocation ?? '');
-    _lunarController =
-        TextEditingController(text: widget.initialLunarDate ?? '');
+    _nameController = TextEditingController(
+      text: widget.initialEventName ?? '',
+    );
+    _locationController = TextEditingController(
+      text: widget.initialLocation ?? '',
+    );
+    _lunarController = TextEditingController(
+      text: widget.initialLunarDate ?? '',
+    );
     _budgetController = TextEditingController(
-      text: widget.initialEstimatedBudget != null &&
+      text:
+          widget.initialEstimatedBudget != null &&
               widget.initialEstimatedBudget! > 0
           ? NumberFormat('#,###', 'vi_VN').format(widget.initialEstimatedBudget)
           : '',
     );
-    _descController =
-        TextEditingController(text: widget.initialDescription ?? '');
+    _descController = TextEditingController(
+      text: widget.initialDescription ?? '',
+    );
     _maxCapacityController = TextEditingController();
 
-    _selectedDate = widget.initialSolarDate ??
-        DateTime.now().add(const Duration(days: 14));
+    _selectedDate =
+        widget.initialSolarDate ?? DateTime.now().add(const Duration(days: 14));
   }
 
   @override
@@ -106,7 +112,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
 
   Future<void> _pickDeadline() async {
     final now = DateTime.now();
-    final initialDate = _registrationDeadline ?? now.add(const Duration(days: 7));
+    final initialDate =
+        _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -145,14 +152,16 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
       _selectedTime.minute,
     );
 
-    final budget = double.tryParse(
+    final budget =
+        double.tryParse(
           _budgetController.text.replaceAll(',', '').replaceAll('.', '').trim(),
         ) ??
         0.0;
 
     final maxCapacityText = _maxCapacityController.text.trim();
-    final maxCapacity =
-        maxCapacityText.isNotEmpty ? int.tryParse(maxCapacityText) : null;
+    final maxCapacity = maxCapacityText.isNotEmpty
+        ? int.tryParse(maxCapacityText)
+        : null;
 
     final request = CreateEventRequestDto(
       eventName: _nameController.text.trim(),
@@ -173,12 +182,14 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
       if (_selectedTreasurer case final String memberId)
         (memberId: memberId, role: 'EventTreasurer'),
     ];
-    final result = await ref.read(eventListProvider.notifier).createEvent(
-      request,
-      personnel: personnel.isEmpty
-          ? null
-          : AssignPersonnelRequestDto(personnel: personnel),
-    );
+    final result = await ref
+        .read(eventListProvider.notifier)
+        .createEvent(
+          request,
+          personnel: personnel.isEmpty
+              ? null
+              : AssignPersonnelRequestDto(personnel: personnel),
+        );
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -188,11 +199,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(personnelFailed
-                ? 'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.'
-                : widget.fromAnniversaryReminder
-                    ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
-                    : 'Khởi tạo sự kiện mới thành công (Trạng thái: Draft)!'),
+            content: Text(
+              personnelFailed
+                  ? 'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.'
+                  : widget.fromAnniversaryReminder
+                  ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
+                  : 'Khởi tạo sự kiện mới thành công (Trạng thái: Draft)!',
+            ),
             backgroundColor: personnelFailed
                 ? const Color(0xFF8A4B08)
                 : const Color(0xFF1B5E20),
@@ -295,13 +308,17 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               if (widget.fromAnniversaryReminder) ...[
                 Container(
                   key: const Key('anniversary_prefill_banner'),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF9ED),
                     borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: const Color(0xFFF5DCB7), width: 1.2),
+                    border: Border.all(
+                      color: const Color(0xFFF5DCB7),
+                      width: 1.2,
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,7 +389,10 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       child: InputDecorator(
                         decoration: const InputDecoration(
                           labelText: 'Ngày Dương *',
-                          prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                          prefixIcon: Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                          ),
                         ),
                         child: Text(
                           DateFormat('dd/MM/yyyy').format(_selectedDate),
@@ -455,19 +475,23 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: 'Hạn Chót Đăng Ký',
-                          prefixIcon: const Icon(Icons.timer_outlined, size: 18),
+                          prefixIcon: const Icon(
+                            Icons.timer_outlined,
+                            size: 18,
+                          ),
                           suffixIcon: _registrationDeadline != null
                               ? IconButton(
                                   icon: const Icon(Icons.clear, size: 16),
                                   onPressed: () => setState(
-                                      () => _registrationDeadline = null),
+                                    () => _registrationDeadline = null,
+                                  ),
                                 )
                               : null,
                         ),
                         child: Text(
                           _registrationDeadline != null
                               ? DateFormat('dd/MM/yyyy HH:mm')
-                                  .format(_registrationDeadline!)
+                                    .format(_registrationDeadline!)
                               : 'Không giới hạn',
                           style: TextStyle(
                             fontSize: 12.5,

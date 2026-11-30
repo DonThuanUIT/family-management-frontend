@@ -58,8 +58,9 @@ class CommonFundOverviewState {
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       balance: balance ?? this.balance,
       items: items ?? this.items,
-      statusFilter:
-          clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
+      statusFilter: clearStatusFilter
+          ? null
+          : (statusFilter ?? this.statusFilter),
     );
   }
 }
@@ -117,8 +118,8 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
 
 final commonFundOverviewProvider =
     NotifierProvider<CommonFundOverviewNotifier, CommonFundOverviewState>(
-  CommonFundOverviewNotifier.new,
-);
+      CommonFundOverviewNotifier.new,
+    );
 
 /// Bộ lọc trạng thái hàng chờ ký duyệt chi Quỹ chung (US-60).
 enum DisbursementReviewStatusFilter {
@@ -348,8 +349,9 @@ class DisbursementReviewQueueNotifier
           }
         }
         if (matched != null) {
-          nextFilter =
-              DisbursementReviewStatusFilter.fromStatus(matched.approvalStatus);
+          nextFilter = DisbursementReviewStatusFilter.fromStatus(
+            matched.approvalStatus,
+          );
           nextSelectedId = matched.requestId;
         }
       }
@@ -497,8 +499,10 @@ class DisbursementReviewQueueNotifier
       );
       var nextAvailable = state.balance.availableBalance;
       var nextPendingAmount =
-          (state.balance.pendingDisbursementAmount - updatedReq.amount)
-              .clamp(0.0, double.infinity);
+          (state.balance.pendingDisbursementAmount - updatedReq.amount).clamp(
+            0.0,
+            double.infinity,
+          );
 
       if (response.ledgerEntry != null) {
         updatedSealed[requestId] = response.ledgerEntry!;
@@ -524,7 +528,8 @@ class DisbursementReviewQueueNotifier
   }
 }
 
-final disbursementReviewQueueProvider = NotifierProvider<
-    DisbursementReviewQueueNotifier, DisbursementReviewQueueState>(
-  DisbursementReviewQueueNotifier.new,
-);
+final disbursementReviewQueueProvider =
+    NotifierProvider<
+      DisbursementReviewQueueNotifier,
+      DisbursementReviewQueueState
+    >(DisbursementReviewQueueNotifier.new);

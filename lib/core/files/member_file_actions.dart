@@ -154,7 +154,9 @@ Future<void> validatePortraitDimensions(Uint8List bytes) async {
     if (offset >= bytes.length) throw invalid;
     final marker = bytes[offset++];
     if (marker == 0xda || marker == 0xd9) throw invalid;
-    if (marker == 0x01 || marker == 0xd8 || (marker >= 0xd0 && marker <= 0xd7)) {
+    if (marker == 0x01 ||
+        marker == 0xd8 ||
+        (marker >= 0xd0 && marker <= 0xd7)) {
       continue;
     }
     if (offset + 2 > bytes.length) throw invalid;

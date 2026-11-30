@@ -38,13 +38,10 @@ void main() {
             'transactionId': 'LDGMWYGB7CX9V7NQZ',
             'chainIndex': 2,
             'reason': 'recordHash không khớp chữ ký lưu sổ cái',
-            'expectedPreviousHash':
-                'f5ca443d668b5adf5c58c21c7d55187b11db87544d10ca8ff61e14fe18cfe2ff',
-            'actualPreviousHash':
-                'f5ca443d668b5adf5c58c21c7d55187b11db87544d10ca8ff61e14fe18cfe2ff',
+            'expectedPreviousHash': 'f5ca443d668b5adf5c58c21c7d55187b11db87544d10ca8ff61e14fe18cfe2ff',
+            'actualPreviousHash': 'f5ca443d668b5adf5c58c21c7d55187b11db87544d10ca8ff61e14fe18cfe2ff',
             'expectedRecordHash': 'aaaa' * 16,
-            'actualRecordHash':
-                '5ecbe194fcaab9e4e845d9f8f9ee7ae787e6af208a0c86d13efb24b8d94f072e',
+            'actualRecordHash': '5ecbe194fcaab9e4e845d9f8f9ee7ae787e6af208a0c86d13efb24b8d94f072e',
           },
         ],
         'verifiedAt': '2026-11-27T09:00:00Z',
@@ -61,17 +58,20 @@ void main() {
       );
     });
 
-    test('shortLedgerHash and shortLedgerHashCompact format GENESIS and hex', () {
-      const fullHash =
-          '8092d84cd50f51e38fc15ea98db9204566c3ace2d80ba105fee465ea422290d8';
+    test(
+      'shortLedgerHash and shortLedgerHashCompact format GENESIS and hex',
+      () {
+        const fullHash =
+            '8092d84cd50f51e38fc15ea98db9204566c3ace2d80ba105fee465ea422290d8';
 
-      expect(shortLedgerHash('GENESIS'), 'GENESIS');
-      expect(shortLedgerHash('  '), '');
-      expect(shortLedgerHash(fullHash), '8092d84c…2290d8');
+        expect(shortLedgerHash('GENESIS'), 'GENESIS');
+        expect(shortLedgerHash('  '), '');
+        expect(shortLedgerHash(fullHash), '8092d84c…2290d8');
 
-      expect(shortLedgerHashCompact('GENESIS'), 'GENESIS');
-      expect(shortLedgerHashCompact(''), '');
-      expect(shortLedgerHashCompact(fullHash), '8092d8…90d8');
-    });
+        expect(shortLedgerHashCompact('GENESIS'), 'GENESIS');
+        expect(shortLedgerHashCompact(''), '');
+        expect(shortLedgerHashCompact(fullHash), '8092d8…90d8');
+      },
+    );
   });
 }

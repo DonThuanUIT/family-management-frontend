@@ -6,7 +6,8 @@ import '../models/advance_voucher_models.dart';
 
 abstract class AdvanceVoucherRemoteDataSource {
   Future<AdvanceVoucherModel> createAdvanceVoucher(
-      CreateAdvanceVoucherRequestDto request);
+    CreateAdvanceVoucherRequestDto request,
+  );
 
   Future<AdvanceVoucherModel> confirmDisbursement(
     String advanceVoucherId,
@@ -35,17 +36,16 @@ class AdvanceVoucherRemoteDataSourceImpl
 
   @override
   Future<AdvanceVoucherModel> createAdvanceVoucher(
-      CreateAdvanceVoucherRequestDto request) async {
-    final response = await _dio.post(
-      '/advances',
-      data: request.toJson(),
-    );
+    CreateAdvanceVoucherRequestDto request,
+  ) async {
+    final response = await _dio.post('/advances', data: request.toJson());
 
     final data = response.data;
     if (data is Map<String, dynamic>) {
       if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
         return AdvanceVoucherModel.fromJson(
-            data['data'] as Map<String, dynamic>);
+          data['data'] as Map<String, dynamic>,
+        );
       }
       return AdvanceVoucherModel.fromJson(data);
     }
@@ -66,7 +66,8 @@ class AdvanceVoucherRemoteDataSourceImpl
     if (data is Map<String, dynamic>) {
       if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
         return AdvanceVoucherModel.fromJson(
-            data['data'] as Map<String, dynamic>);
+          data['data'] as Map<String, dynamic>,
+        );
       }
       return AdvanceVoucherModel.fromJson(data);
     }
@@ -119,19 +120,22 @@ class AdvanceVoucherRemoteDataSourceImpl
 
   @override
   Future<AdvanceVoucherModel> getAdvanceVoucherDetail(
-      String advanceVoucherId) async {
+    String advanceVoucherId,
+  ) async {
     final response = await _dio.get('/advances/$advanceVoucherId');
 
     final data = response.data;
     if (data is Map<String, dynamic>) {
       if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
         return AdvanceVoucherModel.fromJson(
-            data['data'] as Map<String, dynamic>);
+          data['data'] as Map<String, dynamic>,
+        );
       }
       return AdvanceVoucherModel.fromJson(data);
     }
     throw Exception(
-        'Không tìm thấy thông tin chi tiết phiếu tạm ứng $advanceVoucherId');
+      'Không tìm thấy thông tin chi tiết phiếu tạm ứng $advanceVoucherId',
+    );
   }
 
   @override
@@ -141,7 +145,8 @@ class AdvanceVoucherRemoteDataSourceImpl
     if (data is Map<String, dynamic>) {
       if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
         return OverdueScanSummaryModel.fromJson(
-            data['data'] as Map<String, dynamic>);
+          data['data'] as Map<String, dynamic>,
+        );
       }
       return OverdueScanSummaryModel.fromJson(data);
     }
@@ -150,7 +155,8 @@ class AdvanceVoucherRemoteDataSourceImpl
 
   @override
   Future<void> sendSettlementReminder(
-      SendSettlementReminderRequestDto request) async {
+    SendSettlementReminderRequestDto request,
+  ) async {
     await _dio.post(
       '/advances/${Uri.encodeComponent(request.voucherId)}/remind',
       data: {
@@ -163,6 +169,6 @@ class AdvanceVoucherRemoteDataSourceImpl
 
 final advanceVoucherRemoteDataSourceProvider =
     Provider<AdvanceVoucherRemoteDataSource>((ref) {
-  final dio = ref.watch(dioClientProvider);
-  return AdvanceVoucherRemoteDataSourceImpl(dio);
-});
+      final dio = ref.watch(dioClientProvider);
+      return AdvanceVoucherRemoteDataSourceImpl(dio);
+    });

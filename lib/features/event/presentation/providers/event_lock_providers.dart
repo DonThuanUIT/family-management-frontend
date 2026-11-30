@@ -9,13 +9,15 @@ import 'event_providers.dart';
 /// Provider quét thẩm định tiền khóa sổ sự kiện (Lock Precheck - US-57)
 final eventLockPrecheckProvider =
     FutureProvider.family<EventLockPrecheckModel, String>((ref, eventId) async {
-  final datasource = ref.watch(eventRemoteDataSourceProvider);
-  return await datasource.getLockPrecheck(eventId);
-});
+      final datasource = ref.watch(eventRemoteDataSourceProvider);
+      return await datasource.getLockPrecheck(eventId);
+    });
 
-final eventSurplusTransferProvider =
-    FutureProvider.autoDispose.family<LedgerHistoryItemModel?, String>((ref, eventId) {
-      return ref.watch(eventRemoteDataSourceProvider).getSurplusTransfer(eventId);
+final eventSurplusTransferProvider = FutureProvider.autoDispose
+    .family<LedgerHistoryItemModel?, String>((ref, eventId) {
+      return ref
+          .watch(eventRemoteDataSourceProvider)
+          .getSurplusTransfer(eventId);
     });
 
 /// Controller xử lý thao tác Khóa sổ sự kiện với xác thực 2 lớp (US-13, US-58)

@@ -151,30 +151,31 @@ void main() {
     return ProviderScope(
       overrides: [
         advanceVoucherRepositoryProvider.overrideWithValue(repository),
-        clanMembersProvider.overrideWith((ref) async => const [
-          BranchMemberItem(
-            memberId: 'MEM_001',
-            fullName: 'Nguyễn Văn Tuấn',
-            generation: 2,
-            roleInBranch: 'Thành viên',
-          ),
-        ]),
+        clanMembersProvider.overrideWith(
+          (ref) async => const [
+            BranchMemberItem(
+              memberId: 'MEM_001',
+              fullName: 'Nguyễn Văn Tuấn',
+              generation: 2,
+              roleInBranch: 'Thành viên',
+            ),
+          ],
+        ),
         if (session != null)
           dualRbacSessionProvider.overrideWith(
             () => _FixedDualRbacNotifier(session),
           ),
       ],
       child: MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(child: child),
-        ),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
       ),
     );
   }
 
   group('CreateAdvanceVoucherSheet (LapTamUngUI - AC-01)', () {
-    testWidgets('pre-fills task information and budget suggestion',
-        (tester) async {
+    testWidgets('pre-fills task information and budget suggestion', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -196,8 +197,9 @@ void main() {
       expect(find.text('Xác Nhận & Lập Phiếu Tạm Ứng'), findsOneWidget);
     });
 
-    testWidgets('submitting form triggers createAdvanceVoucher in repository',
-        (tester) async {
+    testWidgets('submitting form triggers createAdvanceVoucher in repository', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -216,8 +218,10 @@ void main() {
       await tester.enterText(notesFinder, 'Cam kết mua đúng phẩm chất');
       await tester.pumpAndSettle();
 
-      final submitBtn =
-          find.widgetWithText(ElevatedButton, 'Xác Nhận & Lập Phiếu Tạm Ứng');
+      final submitBtn = find.widgetWithText(
+        ElevatedButton,
+        'Xác Nhận & Lập Phiếu Tạm Ứng',
+      );
       await tester.tap(submitBtn);
       await tester.pumpAndSettle();
 
@@ -228,9 +232,11 @@ void main() {
   });
 
   group('ConfirmDisbursementDialog (AC-02 & AC-03)', () {
-    testWidgets('shows voucher details and confirms disbursement',
-        (tester) async {
-      final repo = FakeAdvanceVoucherRepository()..vouchers.add(samplePendingVoucher);
+    testWidgets('shows voucher details and confirms disbursement', (
+      tester,
+    ) async {
+      final repo = FakeAdvanceVoucherRepository()
+        ..vouchers.add(samplePendingVoucher);
 
       await tester.pumpWidget(
         createWidgetForTesting(
@@ -245,8 +251,10 @@ void main() {
       expect(find.textContaining('3.500.000'), findsWidgets);
       expect(find.text('Nguyễn Văn Tuấn'), findsOneWidget);
 
-      final confirmBtn =
-          find.widgetWithText(ElevatedButton, 'Xác Nhận Đã Giải Ngân');
+      final confirmBtn = find.widgetWithText(
+        ElevatedButton,
+        'Xác Nhận Đã Giải Ngân',
+      );
       expect(confirmBtn, findsOneWidget);
 
       await tester.tap(confirmBtn);
@@ -258,13 +266,15 @@ void main() {
   });
 
   group('TaskAdvanceVouchersSheet & AdvanceVoucherCard RBAC tests', () {
-    testWidgets('Treasurer sees "Xác Nhận Đã Giải Ngân" on pending voucher',
-        (tester) async {
+    testWidgets('Treasurer sees "Xác Nhận Đã Giải Ngân" on pending voucher', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      final repo = FakeAdvanceVoucherRepository()..vouchers.add(samplePendingVoucher);
+      final repo = FakeAdvanceVoucherRepository()
+        ..vouchers.add(samplePendingVoucher);
       final treasurerSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
@@ -290,76 +300,84 @@ void main() {
       expect(find.text('Xác Nhận Đã Giải Ngân'), findsOneWidget);
     });
 
-    testWidgets('Regular member cannot see "Lập Phiếu" or "Xác Nhận Đã Giải Ngân"',
-        (tester) async {
-      tester.view.physicalSize = const Size(800, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'Regular member cannot see "Lập Phiếu" or "Xác Nhận Đã Giải Ngân"',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final repo = FakeAdvanceVoucherRepository()..vouchers.add(samplePendingVoucher);
-      final memberSession = createTestSession(
-        globalRoles: {SystemRole.roleMember},
-      );
+        final repo = FakeAdvanceVoucherRepository()
+          ..vouchers.add(samplePendingVoucher);
+        final memberSession = createTestSession(
+          globalRoles: {SystemRole.roleMember},
+        );
 
-      await tester.pumpWidget(
-        createWidgetForTesting(
-          repository: repo,
-          session: memberSession,
-          child: TaskAdvanceVouchersSheet(task: sampleTask),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: repo,
+            session: memberSession,
+            child: TaskAdvanceVouchersSheet(task: sampleTask),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
-      expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
-      expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
-    });
+        expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
+        expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
+        expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
+      },
+    );
   });
 
   group('TaskCard integration tests', () {
-    testWidgets('Treasurer sees "Giải ngân" button when task has pending disbursement',
-        (tester) async {
+    testWidgets(
+      'Treasurer sees "Giải ngân" button when task has pending disbursement',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final repo = FakeAdvanceVoucherRepository()
+          ..vouchers.add(samplePendingVoucher);
+        final treasurerSession = createTestSession(
+          globalRoles: {SystemRole.roleMember},
+          eventRoles: {
+            eventId: const EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          },
+        );
+
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: repo,
+            session: treasurerSession,
+            child: TaskCard(
+              task: sampleTask,
+              canManage: true,
+              isClosed: false,
+              onReassign: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('task_disburse_button')), findsOneWidget);
+        expect(find.text('Giải ngân'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Regular member does NOT see "Giải ngân" button on TaskCard', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      final repo = FakeAdvanceVoucherRepository()..vouchers.add(samplePendingVoucher);
-      final treasurerSession = createTestSession(
-        globalRoles: {SystemRole.roleMember},
-        eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
-        },
-      );
-
-      await tester.pumpWidget(
-        createWidgetForTesting(
-          repository: repo,
-          session: treasurerSession,
-          child: TaskCard(
-            task: sampleTask,
-            canManage: true,
-            isClosed: false,
-            onReassign: () {},
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('task_disburse_button')), findsOneWidget);
-      expect(find.text('Giải ngân'), findsOneWidget);
-    });
-
-    testWidgets('Regular member does NOT see "Giải ngân" button on TaskCard',
-        (tester) async {
-      tester.view.physicalSize = const Size(800, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-
-      final repo = FakeAdvanceVoucherRepository()..vouchers.add(samplePendingVoucher);
+      final repo = FakeAdvanceVoucherRepository()
+        ..vouchers.add(samplePendingVoucher);
       final memberSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
       );

@@ -99,12 +99,16 @@ void main() {
         adjustmentReason: 'Điều chỉnh số liệu',
         evidenceAttachmentUrl: '   ',
       );
-      expect(dtoWithoutEvidence.toJson().containsKey('evidenceAttachmentUrl'), isFalse);
+      expect(
+        dtoWithoutEvidence.toJson().containsKey('evidenceAttachmentUrl'),
+        isFalse,
+      );
     });
 
     test('LedgerEvidenceUploadResult & internal proxy filename extractor', () {
       final res = LedgerEvidenceUploadResult.fromJson({
-        'evidenceUrl': '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
+        'evidenceUrl':
+            '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
         'fileName': '550e8400-e29b-41d4-a716-446655440000.pdf',
         'originalFilename': 'Bien_ban.pdf',
         'mimeType': 'application/pdf',
@@ -114,7 +118,9 @@ void main() {
 
       expect(res.fileName, '550e8400-e29b-41d4-a716-446655440000.pdf');
       expect(
-        LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(res.evidenceUrl),
+        LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(
+          res.evidenceUrl,
+        ),
         '550e8400-e29b-41d4-a716-446655440000.pdf',
       );
       expect(
@@ -165,7 +171,10 @@ void main() {
         branchName: 'Chi 2',
         globalRoles: {SystemRole.roleMember},
       );
-      expect(regularMember.canProposeLedgerAdjustment(eventId: 'EVT_CLOSED'), isFalse);
+      expect(
+        regularMember.canProposeLedgerAdjustment(eventId: 'EVT_CLOSED'),
+        isFalse,
+      );
       expect(regularMember.canAccessLedgerAdjustmentProposal, isFalse);
     });
 
