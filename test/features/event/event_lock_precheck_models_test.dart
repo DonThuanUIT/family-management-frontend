@@ -76,8 +76,14 @@ void main() {
       expect(model.unsettledAdvanceCount, equals(1));
       expect(model.uncompletedTaskCount, equals(1));
 
-      expect(model.needsExplanationVouchers[0].formattedActualExpense, contains('5.000.000'));
-      expect(model.unsettledAdvanceVouchers[0].formattedAdvanceAmount, contains('3.000.000'));
+      expect(
+        model.needsExplanationVouchers[0].formattedActualExpense,
+        contains('5.000.000'),
+      );
+      expect(
+        model.unsettledAdvanceVouchers[0].formattedAdvanceAmount,
+        contains('3.000.000'),
+      );
       expect(model.uncompletedTasks[0].taskName, equals('Dọn dẹp từ đường'));
     });
 
@@ -101,7 +107,7 @@ void main() {
             'differenceAmount': 200000.0,
             'status': 'NeedsExplanation',
             'rejectionReason': 'Hóa đơn rách',
-          }
+          },
         ],
         'unsettledAdvanceCount': 0,
         'unsettledAdvanceVouchers': [],
@@ -113,7 +119,10 @@ void main() {
       expect(model.eventId, equals('EVT_2026_TEST'));
       expect(model.canClose, isFalse);
       expect(model.needsExplanationCount, equals(1));
-      expect(model.needsExplanationVouchers[0].rejectionReason, equals('Hóa đơn rách'));
+      expect(
+        model.needsExplanationVouchers[0].rejectionReason,
+        equals('Hóa đơn rách'),
+      );
 
       final out = model.toJson();
       expect(out['eventId'], equals('EVT_2026_TEST'));

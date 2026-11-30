@@ -40,8 +40,9 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
   @override
   void didUpdateWidget(covariant AdjustmentAmountInputCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final desired =
-        widget.amount > 0 ? _formatRawDigits(widget.amount.round()) : '';
+    final desired = widget.amount > 0
+        ? _formatRawDigits(widget.amount.round())
+        : '';
     if (oldWidget.amount != widget.amount && _controller.text != desired) {
       _controller.value = TextEditingValue(
         text: desired,
@@ -102,11 +103,13 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
   Widget build(BuildContext context) {
     final isPlus = widget.direction >= 0;
     final signedAmount = (isPlus ? 1 : -1) * widget.amount;
-    final activeBorderColor =
-        isPlus ? AppTheme.immutableLedgerTeal : const Color(0xFFBA1A1A);
+    final activeBorderColor = isPlus
+        ? AppTheme.immutableLedgerTeal
+        : const Color(0xFFBA1A1A);
     final softBg = isPlus ? const Color(0xFFECFDF5) : const Color(0xFFFEF2F2);
-    final softBorder =
-        isPlus ? const Color(0xFF99F6E4) : const Color(0xFFFECACA);
+    final softBorder = isPlus
+        ? const Color(0xFF99F6E4)
+        : const Color(0xFFFECACA);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -136,7 +139,10 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                     ),
                     Text(
                       'Chọn chiều tác động lên Số dư Quỹ chung',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -387,10 +393,11 @@ class LedgerImpactPreviewCard extends StatelessWidget {
     final adjColor = signedAdjustmentAmount > 0
         ? AppTheme.immutableLedgerTeal
         : (signedAdjustmentAmount < 0
-            ? const Color(0xFFBA1A1A)
-            : const Color(0xFF58413F));
-    final projColor =
-        isNegativeFund ? const Color(0xFFBA1A1A) : AppTheme.immutableLedgerTeal;
+              ? const Color(0xFFBA1A1A)
+              : const Color(0xFF58413F));
+    final projColor = isNegativeFund
+        ? const Color(0xFFBA1A1A)
+        : AppTheme.immutableLedgerTeal;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -398,8 +405,9 @@ class LedgerImpactPreviewCard extends StatelessWidget {
         color: isNegativeFund ? const Color(0xFFFFF8F8) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color:
-              isNegativeFund ? const Color(0xFFBA1A1A) : const Color(0xFFE6DFD8),
+          color: isNegativeFund
+              ? const Color(0xFFBA1A1A)
+              : const Color(0xFFE6DFD8),
           width: isNegativeFund ? 1.5 : 1,
         ),
       ),
@@ -506,8 +514,9 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             const SizedBox(height: 6),
             _MetricRow(
               label: 'Giá trị hiện tại:',
-              value:
-                  formatSignedLedgerVnd(selectedTransaction!.netAdjustedAmount),
+              value: formatSignedLedgerVnd(
+                selectedTransaction!.netAdjustedAmount,
+              ),
               valueColor: const Color(0xFF1A1C1A),
             ),
             const SizedBox(height: 4),
@@ -631,8 +640,7 @@ class _DirectionOptionButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color:
-                        isSelected ? Colors.white : const Color(0xFF58413F),
+                    color: isSelected ? Colors.white : const Color(0xFF58413F),
                   ),
                 ),
               ),
@@ -648,9 +656,7 @@ class _DirectionOptionButton extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
-                      color: isSelected
-                          ? activeColor
-                          : const Color(0xFF58413F),
+                      color: isSelected ? activeColor : const Color(0xFF58413F),
                     ),
                   ),
                   Text(

@@ -19,7 +19,8 @@ void main() {
         'directInKindAmount': 5000000.0,
         'descendantsTotalAmount': 128500000.0,
         'totalRecursiveAmount': 148500000.0,
-        'totalRecursiveAmountInWords': 'Một trăm bốn mươi tám triệu năm trăm nghìn đồng',
+        'totalRecursiveAmountInWords':
+            'Một trăm bốn mươi tám triệu năm trăm nghìn đồng',
         'directContributingMemberCount': 3,
         'directContributionCount': 4,
         'childBranches': [
@@ -42,8 +43,8 @@ void main() {
             'descendantsTotalAmount': 33500000.0,
             'totalRecursiveAmount': 43500000.0,
             'childBranches': [],
-          }
-        ]
+          },
+        ],
       };
 
       final dto = BranchRecursiveContributionDto.fromJson(json);
@@ -85,13 +86,19 @@ void main() {
       final initial = container.read(treeContributionFilterProvider);
       expect(initial.isContributionViewEnabled, false);
 
-      container.read(treeContributionFilterProvider.notifier).toggleContributionView();
-      expect(container.read(treeContributionFilterProvider).isContributionViewEnabled, true);
+      container
+          .read(treeContributionFilterProvider.notifier)
+          .toggleContributionView();
+      expect(
+        container
+            .read(treeContributionFilterProvider)
+            .isContributionViewEnabled,
+        true,
+      );
 
-      container.read(treeContributionFilterProvider.notifier).setEventFilter(
-            eventId: 'EVT_2026_01',
-            eventName: 'Giỗ Tổ 2026',
-          );
+      container
+          .read(treeContributionFilterProvider.notifier)
+          .setEventFilter(eventId: 'EVT_2026_01', eventName: 'Giỗ Tổ 2026');
       final filtered = container.read(treeContributionFilterProvider);
       expect(filtered.selectedEventId, 'EVT_2026_01');
       expect(filtered.selectedEventName, 'Giỗ Tổ 2026');
@@ -99,13 +106,17 @@ void main() {
   });
 
   group('BranchContributionPill Widget Tests', () {
-    testWidgets('Hidden when contribution view mode is disabled', (tester) async {
+    testWidgets('Hidden when contribution view mode is disabled', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             treeContributionFilterProvider.overrideWith(
               () => _MockFilterNotifier(
-                const TreeContributionFilterState(isContributionViewEnabled: false),
+                const TreeContributionFilterState(
+                  isContributionViewEnabled: false,
+                ),
               ),
             ),
           ],
@@ -126,7 +137,9 @@ void main() {
       expect(find.byType(SizedBox), findsWidgets);
     });
 
-    testWidgets('Renders muted badge when branch has 0đ contribution', (tester) async {
+    testWidgets('Renders muted badge when branch has 0đ contribution', (
+      tester,
+    ) async {
       const emptyDto = BranchRecursiveContributionDto(
         branchId: 'BR_EMPTY',
         branchName: 'Chi Chưa Đóng',
@@ -138,7 +151,9 @@ void main() {
           overrides: [
             treeContributionFilterProvider.overrideWith(
               () => _MockFilterNotifier(
-                const TreeContributionFilterState(isContributionViewEnabled: true),
+                const TreeContributionFilterState(
+                  isContributionViewEnabled: true,
+                ),
               ),
             ),
             branchRecursiveContributionProvider.overrideWith(
@@ -161,7 +176,9 @@ void main() {
       expect(find.text('0đ'), findsOneWidget);
     });
 
-    testWidgets('Renders rich contribution card when amount > 0', (tester) async {
+    testWidgets('Renders rich contribution card when amount > 0', (
+      tester,
+    ) async {
       const summaryDto = BranchRecursiveContributionDto(
         branchId: 'BR_PHUC',
         branchName: 'Nhánh Cụ Nguyễn Văn Phúc',
@@ -205,7 +222,9 @@ void main() {
   });
 
   group('BranchContributionBreakdownBottomSheet Tests', () {
-    testWidgets('Renders formula, breakdown items, and PDF button', (tester) async {
+    testWidgets('Renders formula, breakdown items, and PDF button', (
+      tester,
+    ) async {
       const child1 = BranchRecursiveContributionDto(
         branchId: 'BR_TUAN',
         branchName: 'Chi Bác Tuấn',
@@ -241,7 +260,10 @@ void main() {
       expect(find.text('Công thức tính tổng nhánh:'), findsOneWidget);
       expect(find.text('Phân Rã Đóng Góp Thành Phần'), findsOneWidget);
       expect(find.text('Chi Bác Tuấn'), findsOneWidget);
-      expect(find.text('Trích Lục Sổ Vàng Nhánh Chi (PDF Dấu Đỏ)'), findsOneWidget);
+      expect(
+        find.text('Trích Lục Sổ Vàng Nhánh Chi (PDF Dấu Đỏ)'),
+        findsOneWidget,
+      );
 
       // Tap on Chi Bác Tuấn to drill down
       await tester.tap(find.text('Chi Bác Tuấn'));
@@ -254,7 +276,10 @@ void main() {
       await tester.tap(find.text('Quay lại'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Nhánh Nhánh Cụ Nguyễn Văn Phúc (Đời 9)'), findsOneWidget);
+      expect(
+        find.text('Nhánh Nhánh Cụ Nguyễn Văn Phúc (Đời 9)'),
+        findsOneWidget,
+      );
     });
   });
 }

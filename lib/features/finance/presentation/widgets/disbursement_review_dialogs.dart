@@ -16,12 +16,12 @@ const List<String> _kRejectDisbursementChips = [
   'Cần hoàn thiện thêm hồ sơ người thụ hưởng trước khi trình ký lại.',
 ];
 
-typedef DisbursementReviewSubmitCallback
-    = Future<ReviewCommonFundDisbursementResponseModel> Function({
-  String? confirmPassword,
-  String? rejectionReason,
-  String? description,
-});
+typedef DisbursementReviewSubmitCallback =
+    Future<ReviewCommonFundDisbursementResponseModel> Function({
+      String? confirmPassword,
+      String? rejectionReason,
+      String? description,
+    });
 
 /// Hộp thoại Ký duyệt chi Quỹ chung kèm xác thực lớp 2 bằng Mật khẩu Trưởng tộc (US-60).
 class ApproveDisbursementPasswordDialog extends StatefulWidget {
@@ -77,8 +77,7 @@ class _ApproveDisbursementPasswordDialogState
     final pwd = _passwordController.text.trim();
     if (pwd.isEmpty) {
       setState(() {
-        _errorMessage =
-            'Mật khẩu xác nhận không được để trống khi phê duyệt chi Quỹ chung.';
+        _errorMessage = 'Mật khẩu xác nhận không được để trống khi phê duyệt chi Quỹ chung.';
       });
       return;
     }
@@ -178,7 +177,8 @@ class _ApproveDisbursementPasswordDialogState
                     const SizedBox(height: 6),
                     _DialogSummaryLine(
                       label: 'Số tiền xuất Quỹ chung:',
-                      value: '−${AppFormatters.formatVnd(widget.request.amount)}',
+                      value:
+                          '−${AppFormatters.formatVnd(widget.request.amount)}',
                       valueColor: const Color(0xFFBA1A1A),
                       isMonospace: true,
                     ),
@@ -323,13 +323,13 @@ class _ApproveDisbursementPasswordDialogState
                         onPressed: _submitting
                             ? null
                             : () => setState(() {
-                                  _descController.value = TextEditingValue(
-                                    text: chip,
-                                    selection: TextSelection.collapsed(
-                                      offset: chip.length,
-                                    ),
-                                  );
-                                }),
+                                _descController.value = TextEditingValue(
+                                  text: chip,
+                                  selection: TextSelection.collapsed(
+                                    offset: chip.length,
+                                  ),
+                                );
+                              }),
                       ),
                     )
                     .toList(),
@@ -344,8 +344,7 @@ class _ApproveDisbursementPasswordDialogState
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText:
-                      'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ tiêu đề và mục đích phiếu chi...',
+                  hintText: 'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ tiêu đề và mục đích phiếu chi...',
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -417,8 +416,10 @@ class _ApproveDisbursementPasswordDialogState
                 disabledBackgroundColor: const Color(0xFFE3E2E0),
                 disabledForegroundColor: const Color(0xFF8B716E),
                 elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -434,9 +435,7 @@ class _ApproveDisbursementPasswordDialogState
                     )
                   : const Icon(Icons.verified_user_outlined, size: 18),
               label: Text(
-                _submitting
-                    ? 'Đang xác thực...'
-                    : 'Xác Thực & Phê Duyệt Chi',
+                _submitting ? 'Đang xác thực...' : 'Xác Thực & Phê Duyệt Chi',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -466,10 +465,8 @@ class RejectDisbursementDialog extends StatefulWidget {
     return showDialog<ReviewCommonFundDisbursementResponseModel>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => RejectDisbursementDialog(
-        request: request,
-        onConfirm: onConfirm,
-      ),
+      builder: (_) =>
+          RejectDisbursementDialog(request: request, onConfirm: onConfirm),
     );
   }
 
@@ -644,8 +641,7 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                         ),
                         backgroundColor: const Color(0xFFFAF9F6),
                         side: const BorderSide(color: Color(0xFFE6DFD8)),
-                        onPressed:
-                            _submitting ? null : () => _appendChip(chip),
+                        onPressed: _submitting ? null : () => _appendChip(chip),
                       ),
                     )
                     .toList(),
@@ -751,8 +747,10 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                 disabledBackgroundColor: const Color(0xFFE3E2E0),
                 disabledForegroundColor: const Color(0xFF8B716E),
                 elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

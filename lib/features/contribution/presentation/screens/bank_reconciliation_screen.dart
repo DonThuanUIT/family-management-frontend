@@ -320,8 +320,12 @@ class _BankReconciliationScreenState
   @override
   Widget build(BuildContext context) {
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events.where((event) =>
-        ref.watch(canManageContributionEventProvider(event.eventId))).toList();
+    final events = eventState.events
+        .where(
+          (event) =>
+              ref.watch(canManageContributionEventProvider(event.eventId)),
+        )
+        .toList();
     final requestedId = _selectedEventId ?? widget.eventId;
     final eventId = events.any((event) => event.eventId == requestedId)
         ? requestedId
@@ -331,9 +335,13 @@ class _BankReconciliationScreenState
       backgroundColor: const Color(0xFFFAF9F6),
       appBar: const HeritageNavBar(currentRoute: '/contributions'),
       body: eventId == null
-          ? Center(child: eventState.isLoading
-              ? const CircularProgressIndicator()
-              : const Text('Bạn chưa có quyền đối soát VietQR cho sự kiện nào.'))
+          ? Center(
+              child: eventState.isLoading
+                  ? const CircularProgressIndicator()
+                  : const Text(
+                      'Bạn chưa có quyền đối soát VietQR cho sự kiện nào.',
+                    ),
+            )
           : Column(
               children: [
                 Padding(
@@ -342,15 +350,21 @@ class _BankReconciliationScreenState
                     key: ValueKey(eventId),
                     initialValue: eventId,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Sự kiện đối soát VietQR'),
+                    decoration: const InputDecoration(
+                      labelText: 'Sự kiện đối soát VietQR',
+                    ),
                     items: [
                       for (final event in events)
                         DropdownMenuItem(
                           value: event.eventId,
-                          child: Text(event.eventName, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            event.eventName,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
-                    onChanged: (value) => setState(() => _selectedEventId = value),
+                    onChanged: (value) =>
+                        setState(() => _selectedEventId = value),
                   ),
                 ),
                 Expanded(child: _buildPending(context, eventId)),
@@ -360,308 +374,306 @@ class _BankReconciliationScreenState
   }
 
   Widget _buildPending(BuildContext context, String eventId) {
-    final unreconciledAsync = ref.watch(unreconciledContributionsProvider(eventId));
+    final unreconciledAsync = ref.watch(
+      unreconciledContributionsProvider(eventId),
+    );
     const kPrimaryColor = Color(0xFF8B1E1E);
     return unreconciledAsync.when(
-        loading: () => const Center(
-          child: Padding(
-            padding: EdgeInsets.all(40),
-            child: CircularProgressIndicator(color: kPrimaryColor),
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(40),
+          child: CircularProgressIndicator(color: kPrimaryColor),
+        ),
+      ),
+      error: (err, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 48,
+                color: Color(0xFFBA1A1A),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Lỗi tải danh sách đối soát: $err',
+                style: const TextStyle(color: Color(0xFFBA1A1A)),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () =>
+                    ref.refresh(unreconciledContributionsProvider(eventId)),
+                child: const Text('Thử lại'),
+              ),
+            ],
           ),
         ),
-        error: (err, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Color(0xFFBA1A1A),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Lỗi tải danh sách đối soát: $err',
-                  style: const TextStyle(color: Color(0xFFBA1A1A)),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => ref.refresh(
-                    unreconciledContributionsProvider(eventId),
-                  ),
-                  child: const Text('Thử lại'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        data: (unreconciledList) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1050),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF3F51B5)
-                                    .withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.account_balance,
-                                color: Color(0xFF3F51B5),
-                                size: 26,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Đối Soát VietQR',
-                                  style: TextStyle(
-                                    fontFamily: 'Merriweather',
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
-                                  ),
-                                ),
-                                Text(
-                                  'Đối chiếu mã lượt, số tiền và mã giao dịch trên sao kê',
-                                  style: TextStyle(
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    fontSize: 12,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () => ref.refresh(
-                            unreconciledContributionsProvider(eventId),
-                          ),
-                          icon: const Icon(Icons.refresh, size: 16),
-                          label: const Text('Làm mới'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFF3F51B5),
-                            side: const BorderSide(color: Color(0xFF3F51B5)),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Thẻ thống kê
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE6DFD8)),
-                      ),
-                      child: Row(
+      ),
+      data: (unreconciledList) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
                         children: [
-                          const Icon(
-                            Icons.pending_actions,
-                            color: Color(0xFFE65100),
-                            size: 32,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'GIAO DỊCH CHỜ THỦ QUỸ ĐỐI SOÁT KHỚP SỐ',
-                                  style: TextStyle(
-                                    fontFamily: 'JetBrains Mono',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF6B584E),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${unreconciledList.length} khoản chuyển khoản cần xác nhận',
-                                  style: const TextStyle(
-                                    fontFamily: 'Merriweather',
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
-                                  ),
-                                ),
-                              ],
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3F51B5)
+                                  .withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
                             ),
+                            child: const Icon(
+                              Icons.account_balance,
+                              color: Color(0xFF3F51B5),
+                              size: 26,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Đối Soát VietQR',
+                                style: TextStyle(
+                                  fontFamily: 'Merriweather',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2B1810),
+                                ),
+                              ),
+                              Text(
+                                'Đối chiếu mã lượt, số tiền và mã giao dịch trên sao kê',
+                                style: TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 12,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Danh sách
-                    if (unreconciledList.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(40),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE6DFD8)),
+                      ElevatedButton.icon(
+                        onPressed: () => ref.refresh(
+                          unreconciledContributionsProvider(eventId),
                         ),
-                        child: const Center(
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Làm mới'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF3F51B5),
+                          side: const BorderSide(color: Color(0xFF3F51B5)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Thẻ thống kê
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE6DFD8)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.pending_actions,
+                          color: Color(0xFFE65100),
+                          size: 32,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.check_circle_outline,
-                                color: Color(0xFF006E2A),
-                                size: 48,
-                              ),
-                              SizedBox(height: 12),
-                              Text(
-                                'Tất cả các khoản chuyển khoản ngân hàng đã được đối soát khớp số 100%!',
+                              const Text(
+                                'GIAO DỊCH CHỜ THỦ QUỸ ĐỐI SOÁT KHỚP SỐ',
                                 style: TextStyle(
+                                  fontFamily: 'JetBrains Mono',
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 14,
+                                  color: Color(0xFF6B584E),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${unreconciledList.length} khoản chuyển khoản cần xác nhận',
+                                style: const TextStyle(
+                                  fontFamily: 'Merriweather',
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2B1810),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      )
-                    else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: unreconciledList.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (ctx, idx) {
-                          final item = unreconciledList[idx];
-                          final dateStr = item.contributionDate != null
-                              ? _dateFormat.format(item.contributionDate!)
-                              : 'Chưa cập nhật';
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
 
-                          return Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFE6DFD8),
+                  // Danh sách
+                  if (unreconciledList.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(40),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE6DFD8)),
+                      ),
+                      child: const Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline,
+                              color: Color(0xFF006E2A),
+                              size: 48,
+                            ),
+                            SizedBox(height: 12),
+                            Text(
+                              'Tất cả các khoản chuyển khoản ngân hàng đã được đối soát khớp số 100%!',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF3F51B5)
-                                        .withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(
-                                    Icons.qr_code_2,
-                                    color: Color(0xFF3F51B5),
-                                    size: 24,
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  flex: 4,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.receiptNumber,
-                                        style: const TextStyle(
-                                          fontFamily: 'JetBrains Mono',
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12.5,
-                                          color: Color(0xFF8B1E1E),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        item.payerMemberName ??
-                                            item.payerMemberId,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          color: Color(0xFF6B584E),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 3,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        _currencyFormat.format(item.amount),
-                                        style: const TextStyle(
-                                          fontFamily: 'Merriweather',
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: Color(0xFF2E8B43),
-                                        ),
-                                      ),
-                                      const Text(
-                                        'Chờ đối soát sao kê',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Color(0xFFE65100),
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                ElevatedButton.icon(
-                                  onPressed: () => _showReconcileDialog(item),
-                                  icon: const Icon(Icons.rule, size: 16),
-                                  label: const Text('Đối Soát Khớp Số'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF3F51B5),
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 10,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                          ],
+                        ),
                       ),
-                  ],
-                ),
+                    )
+                  else
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: unreconciledList.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (ctx, idx) {
+                        final item = unreconciledList[idx];
+                        final dateStr = item.contributionDate != null
+                            ? _dateFormat.format(item.contributionDate!)
+                            : 'Chưa cập nhật';
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE6DFD8)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF3F51B5)
+                                      .withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.qr_code_2,
+                                  color: Color(0xFF3F51B5),
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                flex: 4,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.receiptNumber,
+                                      style: const TextStyle(
+                                        fontFamily: 'JetBrains Mono',
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12.5,
+                                        color: Color(0xFF8B1E1E),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      item.payerMemberName ??
+                                          item.payerMemberId,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: Color(0xFF6B584E),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                flex: 3,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      _currencyFormat.format(item.amount),
+                                      style: const TextStyle(
+                                        fontFamily: 'Merriweather',
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: Color(0xFF2E8B43),
+                                      ),
+                                    ),
+                                    const Text(
+                                      'Chờ đối soát sao kê',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFFE65100),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              ElevatedButton.icon(
+                                onPressed: () => _showReconcileDialog(item),
+                                icon: const Icon(Icons.rule, size: 16),
+                                label: const Text('Đối Soát Khớp Số'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF3F51B5),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        );
+      },
     );
   }
 }

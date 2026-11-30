@@ -24,5 +24,7 @@ class FamilyBranchDetail {
     this.createdAt,
   });
 
-  bool get isRoot => generationLevel == 1 && (parentBranchId == null || parentBranchId!.isEmpty);
+  bool get isRoot =>
+      generationLevel == 1 &&
+      (parentBranchId == null || parentBranchId!.isEmpty);
 }

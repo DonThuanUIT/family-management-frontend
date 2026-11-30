@@ -28,15 +28,20 @@ class OverdueAdvanceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(dualRbacSessionProvider);
     final voucherEventId = voucher.eventId ?? eventId;
-    final event = voucherEventId == null || session.isAdmin || session.isClanHead
+    final event =
+        voucherEventId == null || session.isAdmin || session.isClanHead
         ? null
         : ref.watch(eventDetailsProvider(voucherEventId)).value;
     final managedBranchId = session.managedBranchId;
-    final branchMatches = !session.isBranchHead ||
+    final branchMatches =
+        !session.isBranchHead ||
         (managedBranchId != null &&
-            (ref.watch(branchMembersProvider(managedBranchId)).value?.any(
-                  (member) => member.memberId == voucher.recipientMemberId,
-                ) ??
+            (ref
+                    .watch(branchMembersProvider(managedBranchId))
+                    .value
+                    ?.any(
+                      (member) => member.memberId == voucher.recipientMemberId,
+                    ) ??
                 false));
     final canUrge = session.canUrgeAdvanceSettlement(
       isClosed: isClosed || event?.isClosed == true,
@@ -72,10 +77,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(
-                width: 6,
-                color: const Color(0xFFBA1A1A),
-              ),
+              child: Container(width: 6, color: const Color(0xFFBA1A1A)),
             ),
 
             Padding(
@@ -109,7 +111,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3.5),
+                          horizontal: 8,
+                          vertical: 3.5,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFBA1A1A),
                           borderRadius: BorderRadius.circular(8),
@@ -144,8 +148,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                     children: [
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor:
-                            AppTheme.primaryCrimson.withAlpha(20),
+                        backgroundColor: AppTheme.primaryCrimson.withAlpha(20),
                         child: Text(
                           recipientName.isNotEmpty
                               ? recipientName.characters.first
@@ -214,7 +217,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                   // 3. Mốc thời gian đối soát & Hạn chót
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10),
@@ -324,7 +329,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             backgroundColor: AppTheme.primaryCrimson,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 7),
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
                             minimumSize: const Size(0, 34),
                             elevation: 0,
                             shape: RoundedRectangleBorder(

@@ -15,11 +15,7 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
   final TaskModel task;
   final EventModel? event;
 
-  const TaskAdvanceVouchersSheet({
-    super.key,
-    required this.task,
-    this.event,
-  });
+  const TaskAdvanceVouchersSheet({super.key, required this.task, this.event});
 
   static Future<void> show(
     BuildContext context, {
@@ -170,10 +166,7 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: () async {
-                    await CreateAdvanceVoucherSheet.show(
-                      context,
-                      task: task,
-                    );
+                    await CreateAdvanceVoucherSheet.show(context, task: task);
                   },
                   icon: const Icon(Icons.add_card_outlined, size: 16),
                   label: const Text('Lập Phiếu Tạm Ứng Mới'),
@@ -195,44 +188,46 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
             child: state.isLoading && state.vouchers.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : state.vouchers.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.receipt_long_outlined,
-                              size: 40,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Chưa có phiếu tạm ứng nào cho hạng mục này',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: Color(0xFF6B5E55),
-                              ),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          size: 40,
+                          color: Colors.grey.shade400,
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: state.vouchers.length,
-                        itemBuilder: (context, index) {
-                          final voucher = state.vouchers[index];
-                          return AdvanceVoucherCard(
-                            voucher: voucher,
-                            isClosed: isClosed,
-                            personnel: event?.personnel,
-                            eventId: task.eventId,
-                            onDisbursed: () {
-                              ref
-                                  .read(taskAdvanceVouchersProvider(task.taskId)
-                                      .notifier)
-                                  .loadVouchers();
-                            },
-                          );
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Chưa có phiếu tạm ứng nào cho hạng mục này',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF6B5E55),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: state.vouchers.length,
+                    itemBuilder: (context, index) {
+                      final voucher = state.vouchers[index];
+                      return AdvanceVoucherCard(
+                        voucher: voucher,
+                        isClosed: isClosed,
+                        personnel: event?.personnel,
+                        eventId: task.eventId,
+                        onDisbursed: () {
+                          ref
+                              .read(
+                                taskAdvanceVouchersProvider(task.taskId)
+                                    .notifier,
+                              )
+                              .loadVouchers();
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

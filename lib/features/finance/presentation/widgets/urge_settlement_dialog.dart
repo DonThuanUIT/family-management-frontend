@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -147,10 +147,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                 SizedBox(height: 2),
                 Text(
                   'Gửi lời nhắc thu hồi chứng từ và hoàn ứng',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF6B5E55),
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF6B5E55)),
                 ),
               ],
             ),
@@ -177,8 +174,10 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                     children: [
                       const Text(
                         'Người nhận:',
-                        style:
-                            TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Flexible(
                         child: Text(
@@ -199,8 +198,10 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                     children: [
                       const Text(
                         'Số tiền tạm ứng:',
-                        style:
-                            TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Text(
                         v.formattedAdvanceAmount,
@@ -219,8 +220,10 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                     children: [
                       const Text(
                         'Hạn quyết toán:',
-                        style:
-                            TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -236,7 +239,9 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFBA1A1A),
                               borderRadius: BorderRadius.circular(6),

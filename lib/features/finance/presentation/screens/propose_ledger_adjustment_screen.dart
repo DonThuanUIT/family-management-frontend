@@ -46,10 +46,7 @@ const List<_ReasonSuggestion> _kLedgerReasonSuggestions = [
 class ProposeLedgerAdjustmentScreen extends ConsumerStatefulWidget {
   final String? initialTransactionId;
 
-  const ProposeLedgerAdjustmentScreen({
-    super.key,
-    this.initialTransactionId,
-  });
+  const ProposeLedgerAdjustmentScreen({super.key, this.initialTransactionId});
 
   @override
   ConsumerState<ProposeLedgerAdjustmentScreen> createState() =>
@@ -94,8 +91,9 @@ class _ProposeLedgerAdjustmentScreenState
       _initialTxError = null;
     });
     try {
-      final tx =
-          await ref.read(ledgerRepositoryProvider).getTransactionDetail(txId);
+      final tx = await ref
+          .read(ledgerRepositoryProvider)
+          .getTransactionDetail(txId);
       if (!mounted) return;
       if (tx.isLockedByPendingAdjustment) {
         setState(() {
@@ -197,13 +195,14 @@ class _ProposeLedgerAdjustmentScreenState
       signedAmount: signed,
       projectedFundBalance: projected,
       adjustmentReason: _reasonController.text.trim(),
-      selectedFile:
-          _evidenceMode == EvidenceInputMode.file ? _selectedFile : null,
+      selectedFile: _evidenceMode == EvidenceInputMode.file
+          ? _selectedFile
+          : null,
       externalEvidenceUrl:
           _evidenceMode == EvidenceInputMode.url &&
-                  _evidenceUrl.trim().isNotEmpty
-              ? _evidenceUrl.trim()
-              : null,
+              _evidenceUrl.trim().isNotEmpty
+          ? _evidenceUrl.trim()
+          : null,
     );
 
     if (created == null || !mounted) return;
@@ -433,8 +432,9 @@ class _ProposeLedgerAdjustmentScreenState
     final signedAmount = _direction * _amount;
     final blockingReason = _computeBlockingReason(session, currentFundBalance);
     final canSubmit = blockingReason == null;
-    final canProposeForSelection =
-        session.canProposeLedgerAdjustment(eventId: _selectedTransaction?.eventId);
+    final canProposeForSelection = session.canProposeLedgerAdjustment(
+      eventId: _selectedTransaction?.eventId,
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF9F6),
@@ -442,9 +442,7 @@ class _ProposeLedgerAdjustmentScreenState
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFFE6DFD8)),
-        ),
+        shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
         leading: IconButton(
           tooltip: 'Quay lại',
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -506,7 +504,10 @@ class _ProposeLedgerAdjustmentScreenState
                 children: [
                   const Text(
                     'Lịch sử',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   if (historyState.pendingCount > 0) ...[
                     const SizedBox(width: 6),
@@ -695,7 +696,10 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                     Text(
                       'Chọn bút toán cần lập đề xuất điều chỉnh bù trừ',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -728,7 +732,9 @@ class _ProposeLedgerAdjustmentScreenState
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
+                child: CircularProgressIndicator(
+                  color: AppTheme.primaryCrimson,
+                ),
               ),
             )
           else if (tx == null)
@@ -910,8 +916,8 @@ class _ProposeLedgerAdjustmentScreenState
                                 color: tx.amount > 0
                                     ? AppTheme.immutableLedgerTeal
                                     : (tx.amount < 0
-                                        ? const Color(0xFFBA1A1A)
-                                        : const Color(0xFF58413F)),
+                                          ? const Color(0xFFBA1A1A)
+                                          : const Color(0xFF58413F)),
                               ),
                             ),
                           ],
@@ -924,7 +930,9 @@ class _ProposeLedgerAdjustmentScreenState
                           minimumSize: const Size(48, 48),
                           foregroundColor: AppTheme.primaryCrimson,
                           backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppTheme.primaryCrimson),
+                          side: const BorderSide(
+                            color: AppTheme.primaryCrimson,
+                          ),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1004,7 +1012,10 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                     Text(
                       'Ghi rõ căn cứ đối soát để Trưởng tộc xem xét phê duyệt',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -1079,8 +1090,7 @@ class _ProposeLedgerAdjustmentScreenState
             maxLength: 2000,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText:
-                  'Nhập chi tiết nguyên nhân sai lệch, số hóa đơn/biên bản đối chiếu hoặc quyết định của Ban Tổ Chức...',
+              hintText: 'Nhập chi tiết nguyên nhân sai lệch, số hóa đơn/biên bản đối chiếu hoặc quyết định của Ban Tổ Chức...',
               hintStyle: const TextStyle(
                 fontSize: 14,
                 color: Color(0xFF8B716E),
@@ -1190,8 +1200,9 @@ class _ProposeLedgerAdjustmentScreenState
         children: [
           ElevatedButton.icon(
             key: const Key('submit_adjustment_desktop_button'),
-            onPressed:
-                canSubmit ? () => _onSubmitPressed(currentFundBalance) : null,
+            onPressed: canSubmit
+                ? () => _onSubmitPressed(currentFundBalance)
+                : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
               backgroundColor: AppTheme.primaryCrimson,
@@ -1288,8 +1299,9 @@ class _ProposeLedgerAdjustmentScreenState
             const SizedBox(height: 8),
             ElevatedButton.icon(
               key: const Key('submit_adjustment_mobile_button'),
-              onPressed:
-                  canSubmit ? () => _onSubmitPressed(currentFundBalance) : null,
+              onPressed: canSubmit
+                  ? () => _onSubmitPressed(currentFundBalance)
+                  : null,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 backgroundColor: AppTheme.primaryCrimson,

@@ -16,7 +16,9 @@ abstract class PositionLinkRepository {
     required ClaimPositionRequestDto request,
   });
 
-  Future<PositionLinkItemModel> createGeneralInvite(CreateGeneralInviteRequestDto request);
+  Future<PositionLinkItemModel> createGeneralInvite(
+    CreateGeneralInviteRequestDto request,
+  );
 
   Future<void> deactivateInvite(String inviteCode);
 

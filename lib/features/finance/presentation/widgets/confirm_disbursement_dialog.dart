@@ -9,10 +9,7 @@ import '../providers/advance_voucher_providers.dart';
 class ConfirmDisbursementDialog extends ConsumerStatefulWidget {
   final AdvanceVoucherModel voucher;
 
-  const ConfirmDisbursementDialog({
-    super.key,
-    required this.voucher,
-  });
+  const ConfirmDisbursementDialog({super.key, required this.voucher});
 
   static Future<AdvanceVoucherModel?> show(
     BuildContext context, {
@@ -160,7 +157,10 @@ class _ConfirmDisbursementDialogState
                     children: [
                       const Text(
                         'Mã phiếu:',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Text(
                         voucher.advanceVoucherId,
@@ -178,7 +178,10 @@ class _ConfirmDisbursementDialogState
                     children: [
                       const Text(
                         'Người nhận:',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Text(
                         recipientName,
@@ -196,7 +199,10 @@ class _ConfirmDisbursementDialogState
                     children: [
                       const Text(
                         'Số tiền giải ngân:',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF6B5E55)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                       Text(
                         AppFormatters.formatVnd(voucher.advanceAmount),
@@ -228,8 +234,7 @@ class _ConfirmDisbursementDialogState
               controller: _notesController,
               maxLines: 2,
               decoration: InputDecoration(
-                hintText:
-                    'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
+                hintText: 'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
                 filled: true,
                 fillColor: Colors.white,
                 contentPadding: const EdgeInsets.all(10),
@@ -245,10 +250,7 @@ class _ConfirmDisbursementDialogState
       actions: [
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-          child: const Text(
-            'Hủy',
-            style: TextStyle(color: Color(0xFF6B5E55)),
-          ),
+          child: const Text('Hủy', style: TextStyle(color: Color(0xFF6B5E55))),
         ),
         ElevatedButton.icon(
           onPressed: _isSubmitting ? null : _confirm,
@@ -262,7 +264,9 @@ class _ConfirmDisbursementDialogState
                   ),
                 )
               : const Icon(Icons.check_circle_rounded, size: 16),
-          label: Text(_isSubmitting ? 'Đang xử lý...' : 'Xác Nhận Đã Giải Ngân'),
+          label: Text(
+            _isSubmitting ? 'Đang xử lý...' : 'Xác Nhận Đã Giải Ngân',
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF047857),
             foregroundColor: Colors.white,

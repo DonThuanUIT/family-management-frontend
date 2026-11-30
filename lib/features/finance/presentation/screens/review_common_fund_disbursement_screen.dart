@@ -13,10 +13,7 @@ import '../widgets/disbursement_review_dialogs.dart';
 class ReviewCommonFundDisbursementScreen extends ConsumerStatefulWidget {
   final String? initialRequestId;
 
-  const ReviewCommonFundDisbursementScreen({
-    super.key,
-    this.initialRequestId,
-  });
+  const ReviewCommonFundDisbursementScreen({super.key, this.initialRequestId});
 
   @override
   ConsumerState<ReviewCommonFundDisbursementScreen> createState() =>
@@ -36,7 +33,9 @@ class _ReviewCommonFundDisbursementScreenState
       _mobileShowingDetail = true;
     }
     Future.microtask(
-      () => ref.read(disbursementReviewQueueProvider.notifier).loadQueue(
+      () => ref
+          .read(disbursementReviewQueueProvider.notifier)
+          .loadQueue(
             showLoading: true,
             preferredRequestId: widget.initialRequestId,
           ),
@@ -58,22 +57,24 @@ class _ReviewCommonFundDisbursementScreenState
       context,
       request: req,
       availableBalance: availableBalance,
-      onConfirm: ({
-        String? confirmPassword,
-        String? rejectionReason,
-        String? description,
-      }) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: true,
-          confirmPassword: confirmPassword,
-          description: description,
-        );
-      },
+      onConfirm:
+          ({
+            String? confirmPassword,
+            String? rejectionReason,
+            String? description,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: true,
+              confirmPassword: confirmPassword,
+              description: description,
+            );
+          },
     );
 
     if (result != null && mounted) {
-      final txId = result.ledgerEntry?.transactionId ??
+      final txId =
+          result.ledgerEntry?.transactionId ??
           result.disbursementRequest.ledgerTransactionId ??
           '';
       ScaffoldMessenger.of(context).showSnackBar(
@@ -95,17 +96,18 @@ class _ReviewCommonFundDisbursementScreenState
     final result = await RejectDisbursementDialog.show(
       context,
       request: req,
-      onConfirm: ({
-        String? confirmPassword,
-        String? rejectionReason,
-        String? description,
-      }) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: false,
-          rejectionReason: rejectionReason,
-        );
-      },
+      onConfirm:
+          ({
+            String? confirmPassword,
+            String? rejectionReason,
+            String? description,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: false,
+              rejectionReason: rejectionReason,
+            );
+          },
     );
 
     if (result != null && mounted) {
@@ -130,7 +132,8 @@ class _ReviewCommonFundDisbursementScreenState
     final showHeaderBalancePill = screenWidth >= 720;
 
     final selected = state.selectedRequest;
-    final isPendingSelected = selected != null &&
+    final isPendingSelected =
+        selected != null &&
         selected.approvalStatus == CommonFundDisbursementStatusEnum.pending;
     final isOverdraftSelected =
         isPendingSelected && (selected.amount > state.availableBalance);
@@ -247,8 +250,8 @@ class _ReviewCommonFundDisbursementScreenState
               onPressed: state.isLoading
                   ? null
                   : () => ref
-                      .read(disbursementReviewQueueProvider.notifier)
-                      .loadQueue(showLoading: true),
+                        .read(disbursementReviewQueueProvider.notifier)
+                        .loadQueue(showLoading: true),
               icon: const Icon(
                 Icons.refresh_rounded,
                 size: 20,
@@ -307,14 +310,15 @@ class _ReviewCommonFundDisbursementScreenState
                                             padding: const EdgeInsets.only(
                                               bottom: 12,
                                             ),
-                                            child: DisbursementReviewDetailPanel(
-                                              request: selected,
-                                              balance: state.balance,
-                                              sealedEntry:
-                                                  state.selectedSealedEntry,
-                                              isLoadingLedgerDetail:
-                                                  state.isLoadingLedgerDetail,
-                                            ),
+                                            child:
+                                                DisbursementReviewDetailPanel(
+                                                  request: selected,
+                                                  balance: state.balance,
+                                                  sealedEntry:
+                                                      state.selectedSealedEntry,
+                                                  isLoadingLedgerDetail: state
+                                                      .isLoadingLedgerDetail,
+                                                ),
                                           ),
                                   ),
                                   if (isPendingSelected) ...[
@@ -354,24 +358,25 @@ class _ReviewCommonFundDisbursementScreenState
                   child: !_mobileShowingDetail
                       ? _buildQueuePanel(state: state, isDesktop: false)
                       : (selected == null
-                          ? _buildEmptyDetailCard()
-                          : SingleChildScrollView(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: DisbursementReviewDetailPanel(
-                                request: selected,
-                                balance: state.balance,
-                                sealedEntry: state.selectedSealedEntry,
-                                isLoadingLedgerDetail:
-                                    state.isLoadingLedgerDetail,
-                              ),
-                            )),
+                            ? _buildEmptyDetailCard()
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: DisbursementReviewDetailPanel(
+                                  request: selected,
+                                  balance: state.balance,
+                                  sealedEntry: state.selectedSealedEntry,
+                                  isLoadingLedgerDetail:
+                                      state.isLoadingLedgerDetail,
+                                ),
+                              )),
                 ),
               ],
             ),
           );
         },
       ),
-      bottomNavigationBar: (!isDesktop &&
+      bottomNavigationBar:
+          (!isDesktop &&
               _mobileShowingDetail &&
               isPendingSelected &&
               !state.isLoading)
@@ -681,7 +686,8 @@ class _ReviewCommonFundDisbursementScreenState
                       final item = filtered[index];
                       final isSelected =
                           item.requestId == state.selectedRequestId;
-                      final isOver = item.approvalStatus ==
+                      final isOver =
+                          item.approvalStatus ==
                               CommonFundDisbursementStatusEnum.pending &&
                           item.amount > state.availableBalance;
                       return _DisbursementQueueCard(
@@ -731,8 +737,8 @@ class _ReviewCommonFundDisbursementScreenState
     final helperText = !canReview
         ? 'Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.'
         : isOverdraft
-            ? 'Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.'
-            : 'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.';
+        ? 'Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.'
+        : 'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.';
 
     return Container(
       key: const Key('disbursement_desktop_decision_bar'),
@@ -948,8 +954,9 @@ class _DisbursementQueueCard extends StatelessWidget {
           color: isSelected ? const Color(0xFFFDF2F2) : const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color:
-                isSelected ? AppTheme.primaryCrimson : const Color(0xFFE6DFD8),
+            color: isSelected
+                ? AppTheme.primaryCrimson
+                : const Color(0xFFE6DFD8),
             width: isSelected ? 1.6 : 1,
           ),
         ),
@@ -980,8 +987,9 @@ class _DisbursementQueueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: item.approvalStatus.badgeBackgroundColor,
                     borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: item.approvalStatus.badgeBorderColor),
+                    border: Border.all(
+                      color: item.approvalStatus.badgeBorderColor,
+                    ),
                   ),
                   child: Text(
                     shortStatus,

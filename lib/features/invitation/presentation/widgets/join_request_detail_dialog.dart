@@ -24,18 +24,18 @@ class JoinRequestDetailDialog extends ConsumerStatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (_) => JoinRequestDetailDialog(
-        request: request,
-        onProcessed: onProcessed,
-      ),
+      builder: (_) =>
+          JoinRequestDetailDialog(request: request, onProcessed: onProcessed),
     );
   }
 
   @override
-  ConsumerState<JoinRequestDetailDialog> createState() => _JoinRequestDetailDialogState();
+  ConsumerState<JoinRequestDetailDialog> createState() =>
+      _JoinRequestDetailDialogState();
 }
 
-class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialog> {
+class _JoinRequestDetailDialogState
+    extends ConsumerState<JoinRequestDetailDialog> {
   late String _selectedTargetBranchId;
   late TextEditingController _branchNameController;
 
@@ -59,17 +59,22 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
     super.dispose();
   }
 
-  bool get _isPending => widget.request.approvalStatus == JoinRequestApprovalStatus.pending;
-  bool get _isBranchChanged => _selectedTargetBranchId != widget.request.targetBranchId;
+  bool get _isPending =>
+      widget.request.approvalStatus == JoinRequestApprovalStatus.pending;
+  bool get _isBranchChanged =>
+      _selectedTargetBranchId != widget.request.targetBranchId;
 
   Future<void> _handleApprove() async {
     final notifier = ref.read(joinRequestsProvider.notifier);
-    final isNewChild = widget.request.proposalType == ProposalType.newChildBranch;
+    final isNewChild =
+        widget.request.proposalType == ProposalType.newChildBranch;
 
     final success = await notifier.approveRequest(
       widget.request.requestId,
       targetBranchId: _selectedTargetBranchId,
-      proposedNewBranchName: isNewChild ? _branchNameController.text.trim() : null,
+      proposedNewBranchName: isNewChild
+          ? _branchNameController.text.trim()
+          : null,
     );
 
     if (mounted && success) {
@@ -94,11 +99,15 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(joinRequestsProvider);
-    final isLoading = state.isActionLoading && state.actionRequestId == widget.request.requestId;
+    final isLoading =
+        state.isActionLoading &&
+        state.actionRequestId == widget.request.requestId;
     final branchOptions = state.branchOptions;
 
     // Ensure selected branch ID exists in branchOptions
-    final hasMatchingBranch = branchOptions.any((b) => b.branchId == _selectedTargetBranchId);
+    final hasMatchingBranch = branchOptions.any(
+      (b) => b.branchId == _selectedTargetBranchId,
+    );
     if (!hasMatchingBranch && branchOptions.isNotEmpty) {
       _selectedTargetBranchId = branchOptions.first.branchId;
     }
@@ -125,7 +134,11 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                       color: const Color(0xFF8F482F).withAlpha(25),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.assignment_ind_outlined, color: Color(0xFF8F482F), size: 22),
+                    child: const Icon(
+                      Icons.assignment_ind_outlined,
+                      color: Color(0xFF8F482F),
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -197,7 +210,8 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                           _buildInfoRow(
                             icon: Icons.phone_outlined,
                             label: 'Số điện thoại:',
-                            value: widget.request.phoneNumber ?? 'Chưa cập nhật',
+                            value:
+                                widget.request.phoneNumber ?? 'Chưa cập nhật',
                             isMono: true,
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
@@ -220,7 +234,9 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                             value: _formatGender(widget.request.gender),
                           ),
                           if (widget.request.relationshipNote != null &&
-                              widget.request.relationshipNote!.trim().isNotEmpty) ...[
+                              widget.request.relationshipNote!
+                                  .trim()
+                                  .isNotEmpty) ...[
                             const Divider(height: 16, color: Color(0xFFF0EDEB)),
                             _buildInfoRow(
                               icon: Icons.family_restroom_outlined,
@@ -244,7 +260,9 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                           _buildInfoRow(
                             icon: Icons.merge_type_outlined,
                             label: 'Loại đề xuất:',
-                            value: widget.request.proposalType == ProposalType.newChildBranch
+                            value:
+                                widget.request.proposalType ==
+                                    ProposalType.newChildBranch
                                 ? 'Đề xuất tách chi nhánh con mới'
                                 : 'Gia nhập nhánh đã có sẵn',
                             valueColor: const Color(0xFF006E2A),
@@ -267,7 +285,9 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                               color: const Color(0xFFFAF9F5),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: _isBranchChanged ? const Color(0xFF006E2A) : const Color(0xFFDAC1BA),
+                                color: _isBranchChanged
+                                    ? const Color(0xFF006E2A)
+                                    : const Color(0xFFDAC1BA),
                                 width: _isBranchChanged ? 1.5 : 1.0,
                               ),
                             ),
@@ -276,7 +296,11 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.edit_location_alt_outlined, size: 18, color: Color(0xFF8F482F)),
+                                    const Icon(
+                                      Icons.edit_location_alt_outlined,
+                                      size: 18,
+                                      color: Color(0xFF8F482F),
+                                    ),
                                     const SizedBox(width: 8),
                                     const Expanded(
                                       child: Text(
@@ -291,11 +315,19 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                                     ),
                                     if (_isBranchChanged)
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF006E2A).withAlpha(25),
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: const Color(0xFF006E2A)),
+                                          color: const Color(0xFF006E2A)
+                                              .withAlpha(25),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          border: Border.all(
+                                            color: const Color(0xFF006E2A),
+                                          ),
                                         ),
                                         child: const Text(
                                           'Đã đổi nhánh',
@@ -313,20 +345,31 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
 
                                 if (_isPending)
                                   DropdownButtonFormField<String>(
-                                    key: const ValueKey('branch_override_dropdown'),
+                                    key: const ValueKey(
+                                      'branch_override_dropdown',
+                                    ),
                                     initialValue: _selectedTargetBranchId,
                                     isExpanded: true,
                                     decoration: InputDecoration(
                                       filled: true,
                                       fillColor: Colors.white,
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(color: Color(0xFFDAC1BA)),
+                                        borderSide: const BorderSide(
+                                          color: Color(0xFFDAC1BA),
+                                        ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(color: Color(0xFF8F482F), width: 1.5),
+                                        borderSide: const BorderSide(
+                                          color: Color(0xFF8F482F),
+                                          width: 1.5,
+                                        ),
                                       ),
                                     ),
                                     items: branchOptions.map((b) {
@@ -337,7 +380,11 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                                           style: TextStyle(
                                             fontFamily: 'Plus Jakarta Sans',
                                             fontSize: 13,
-                                            fontWeight: b.branchId == widget.request.targetBranchId
+                                            fontWeight:
+                                                b.branchId ==
+                                                    widget
+                                                        .request
+                                                        .targetBranchId
                                                 ? FontWeight.bold
                                                 : FontWeight.normal,
                                           ),
@@ -374,7 +421,8 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                                 ),
 
                                 // Custom branch name input if NewChildBranch
-                                if (widget.request.proposalType == ProposalType.newChildBranch) ...[
+                                if (widget.request.proposalType ==
+                                    ProposalType.newChildBranch) ...[
                                   const SizedBox(height: 12),
                                   const Text(
                                     'Tên chi nhánh con mới đề xuất:',
@@ -391,10 +439,16 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                                     decoration: InputDecoration(
                                       filled: true,
                                       fillColor: Colors.white,
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(color: Color(0xFFDAC1BA)),
+                                        borderSide: const BorderSide(
+                                          color: Color(0xFFDAC1BA),
+                                        ),
                                       ),
                                       hintText: 'Nhập tên chi nhánh con mới...',
                                     ),
@@ -415,7 +469,10 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
             if (state.errorMessage != null)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
                 color: const Color(0xFFFFDAD6),
                 child: Text(
                   state.errorMessage!,
@@ -433,20 +490,32 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
               decoration: const BoxDecoration(
                 color: Color(0xFFFAF9F5),
                 border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
               ),
               child: Row(
                 children: [
                   OutlinedButton(
-                    onPressed: isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       side: const BorderSide(color: Color(0xFFDAC1BA)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const Text(
                       'Đóng',
-                      style: TextStyle(color: Color(0xFF54433E), fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Color(0xFF54433E),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -454,7 +523,11 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                   if (_isPending) ...[
                     OutlinedButton.icon(
                       onPressed: isLoading ? null : _handleOpenReject,
-                      icon: const Icon(Icons.close_rounded, size: 16, color: Color(0xFFBA1A1A)),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: Color(0xFFBA1A1A),
+                      ),
                       label: const Text(
                         'Từ Chối',
                         style: TextStyle(
@@ -465,8 +538,13 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFFBA1A1A)),
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -483,27 +561,42 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
                             )
                           : const Icon(Icons.check_circle_outline, size: 18),
                       label: Text(
-                        isLoading ? 'Đang xử lý...' : (_isBranchChanged ? 'Duyệt Vào Nhánh Mới' : 'Phê Duyệt Đơn'),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        isLoading
+                            ? 'Đang xử lý...'
+                            : (_isBranchChanged
+                                  ? 'Duyệt Vào Nhánh Mới'
+                                  : 'Phê Duyệt Đơn'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF006E2A),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         elevation: 1,
                       ),
                     ),
                   ] else ...[
                     Text(
-                      widget.request.approvalStatus == JoinRequestApprovalStatus.approved
+                      widget.request.approvalStatus ==
+                              JoinRequestApprovalStatus.approved
                           ? 'Đơn này đã được phê duyệt'
                           : 'Đơn này đã bị từ chối',
                       style: TextStyle(
                         fontFamily: 'Plus Jakarta Sans',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: widget.request.approvalStatus == JoinRequestApprovalStatus.approved
+                        color:
+                            widget.request.approvalStatus ==
+                                JoinRequestApprovalStatus.approved
                             ? const Color(0xFF006E2A)
                             : const Color(0xFFBA1A1A),
                       ),
@@ -655,14 +748,17 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
   }
 
   Widget _buildProcessedNotice() {
-    final isApproved = widget.request.approvalStatus == JoinRequestApprovalStatus.approved;
+    final isApproved =
+        widget.request.approvalStatus == JoinRequestApprovalStatus.approved;
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isApproved ? const Color(0xFFF1F8F3) : const Color(0xFFFFF1EF),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: isApproved ? const Color(0xFF006E2A) : const Color(0xFFBA1A1A)),
+        border: Border.all(
+          color: isApproved ? const Color(0xFF006E2A) : const Color(0xFFBA1A1A),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,16 +768,22 @@ class _JoinRequestDetailDialogState extends ConsumerState<JoinRequestDetailDialo
               Icon(
                 isApproved ? Icons.verified : Icons.cancel_outlined,
                 size: 18,
-                color: isApproved ? const Color(0xFF006E2A) : const Color(0xFFBA1A1A),
+                color: isApproved
+                    ? const Color(0xFF006E2A)
+                    : const Color(0xFFBA1A1A),
               ),
               const SizedBox(width: 8),
               Text(
-                isApproved ? 'Đơn Đã Được Phê Chuẩn Chính Thức' : 'Đơn Bị Từ Chối Gia Nhập',
+                isApproved
+                    ? 'Đơn Đã Được Phê Chuẩn Chính Thức'
+                    : 'Đơn Bị Từ Chối Gia Nhập',
                 style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: isApproved ? const Color(0xFF006E2A) : const Color(0xFFBA1A1A),
+                  color: isApproved
+                      ? const Color(0xFF006E2A)
+                      : const Color(0xFFBA1A1A),
                 ),
               ),
             ],

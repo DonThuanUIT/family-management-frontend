@@ -48,7 +48,9 @@ class PositionLinkRepositoryImpl implements PositionLinkRepository {
   }
 
   @override
-  Future<PositionLinkItemModel> createGeneralInvite(CreateGeneralInviteRequestDto request) {
+  Future<PositionLinkItemModel> createGeneralInvite(
+    CreateGeneralInviteRequestDto request,
+  ) {
     return _remoteDataSource.createGeneralInvite(request);
   }
 

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/event_providers.dart';
@@ -81,7 +81,10 @@ class EventNotificationsDialog extends ConsumerWidget {
                     return const Center(
                       child: Text(
                         'Chưa có thông báo nào được phát cho sự kiện này.',
-                        style: TextStyle(fontSize: 12.5, color: Color(0xFF8A7A70)),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Color(0xFF8A7A70),
+                        ),
                       ),
                     );
                   }

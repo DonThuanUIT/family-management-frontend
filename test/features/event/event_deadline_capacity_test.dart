@@ -19,8 +19,7 @@ class _FakeDeadlineEventRepository implements EventRepository {
     String eventId, {
     String? branchId,
     String format = 'xlsx',
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -61,8 +60,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            eventRepositoryProvider
-                .overrideWithValue(_FakeDeadlineEventRepository()),
+            eventRepositoryProvider.overrideWithValue(
+              _FakeDeadlineEventRepository(),
+            ),
           ],
           child: MaterialApp(
             home: Scaffold(
@@ -76,7 +76,10 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byKey(const Key('registration_countdown_row')), findsOneWidget);
+      expect(
+        find.byKey(const Key('registration_countdown_row')),
+        findsOneWidget,
+      );
       expect(find.textContaining('Còn lại: 2 ngày'), findsOneWidget);
       expect(
         find.byKey(const Key('registration_remaining_slots_row')),
@@ -104,8 +107,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            eventRepositoryProvider
-                .overrideWithValue(_FakeDeadlineEventRepository()),
+            eventRepositoryProvider.overrideWithValue(
+              _FakeDeadlineEventRepository(),
+            ),
           ],
           child: MaterialApp(
             home: Scaffold(
@@ -135,11 +139,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [clanMembersProvider.overrideWith((ref) async => [])],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: CreateEventSheet(),
-            ),
-          ),
+          child: const MaterialApp(home: Scaffold(body: CreateEventSheet())),
         ),
       );
 

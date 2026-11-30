@@ -226,8 +226,9 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
           }
         }
         if (matched != null) {
-          nextFilter =
-              LedgerReviewStatusFilter.fromStatus(matched.approvalStatus);
+          nextFilter = LedgerReviewStatusFilter.fromStatus(
+            matched.approvalStatus,
+          );
           nextSelectedId = matched.requestId;
         }
       }
@@ -342,8 +343,9 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
       }
       if (matchedLinked != null) {
         try {
-          final fullAdjTx =
-              await _repository.getTransactionDetail(matchedLinked.transactionId);
+          final fullAdjTx = await _repository.getTransactionDetail(
+            matchedLinked.transactionId,
+          );
           final sealed = ImmutableLedgerEntryModel.fromHistoryItem(fullAdjTx);
           final updatedSealed = Map<String, ImmutableLedgerEntryModel>.from(
             state.sealedEntriesByRequestId,
@@ -351,7 +353,7 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
           state = state.copyWith(sealedEntriesByRequestId: updatedSealed);
         } catch (error) {
           state = state.copyWith(errorMessage: formatLedgerFailure(error));
-      }
+        }
       }
     }
   }
@@ -415,5 +417,5 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
 
 final ledgerReviewQueueProvider =
     NotifierProvider<LedgerReviewQueueNotifier, LedgerReviewQueueState>(
-  LedgerReviewQueueNotifier.new,
-);
+      LedgerReviewQueueNotifier.new,
+    );

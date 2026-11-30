@@ -33,7 +33,8 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
     final freeAfterPending = available - pendingSum;
 
     final isOverAvailable = projected < 0;
-    final isExceedPendingBuffer = !isOverAvailable &&
+    final isExceedPendingBuffer =
+        !isOverAvailable &&
         pendingSum > 0 &&
         proposedAmount > 0 &&
         proposedAmount > freeAfterPending;
@@ -303,7 +304,9 @@ class _ProposeDisbursementConfirmDialogState
         if (mounted) {
           setState(() => _statusText = 'Đang tải lên tài liệu chứng từ...');
         }
-        final uploaded = await ref.read(ledgerRepositoryProvider).uploadEvidence(
+        final uploaded = await ref
+            .read(ledgerRepositoryProvider)
+            .uploadEvidence(
               bytes: widget.selectedFile!.bytes,
               filename: widget.selectedFile!.name,
             );
@@ -325,9 +328,10 @@ class _ProposeDisbursementConfirmDialogState
               beneficiaryMemberId: widget.beneficiaryMemberId,
               purpose: widget.purpose.trim(),
               attachmentUrl:
-                  resolvedAttachmentUrl != null && resolvedAttachmentUrl.isNotEmpty
-                      ? resolvedAttachmentUrl
-                      : null,
+                  resolvedAttachmentUrl != null &&
+                      resolvedAttachmentUrl.isNotEmpty
+                  ? resolvedAttachmentUrl
+                  : null,
             ),
           );
 
@@ -348,7 +352,8 @@ class _ProposeDisbursementConfirmDialogState
   @override
   Widget build(BuildContext context) {
     final hasFile = widget.selectedFile != null;
-    final hasUrl = widget.externalAttachmentUrl != null &&
+    final hasUrl =
+        widget.externalAttachmentUrl != null &&
         widget.externalAttachmentUrl!.trim().isNotEmpty;
     final evidenceLabel = hasFile
         ? '${widget.selectedFile!.name} (${widget.selectedFile!.formattedSize})'
@@ -479,7 +484,10 @@ class _ProposeDisbursementConfirmDialogState
                 ),
                 child: Text(
                   widget.purpose.trim(),
-                  style: const TextStyle(fontSize: 13.5, color: Color(0xFF1A1C1A)),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: Color(0xFF1A1C1A),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -569,7 +577,9 @@ class _ProposeDisbursementConfirmDialogState
           runSpacing: 8,
           children: [
             TextButton(
-              onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+              onPressed: _isSubmitting
+                  ? null
+                  : () => Navigator.of(context).pop(),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               child: const Text(
                 'Kiểm tra lại',
@@ -587,7 +597,10 @@ class _ProposeDisbursementConfirmDialogState
                 backgroundColor: AppTheme.primaryCrimson,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -670,7 +683,10 @@ class DisbursementHistorySheet extends ConsumerWidget {
                   ),
                   IconButton(
                     tooltip: 'Làm mới',
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                     onPressed: () => ref
                         .read(commonFundOverviewProvider.notifier)
                         .loadOverview(showLoading: true),
@@ -678,7 +694,10 @@ class DisbursementHistorySheet extends ConsumerWidget {
                   ),
                   IconButton(
                     tooltip: 'Đóng',
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, color: Color(0xFF1A1C1A)),
                   ),
@@ -734,38 +753,37 @@ class DisbursementHistorySheet extends ConsumerWidget {
                       ),
                     )
                   : state.errorMessage != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              state.errorMessage!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Color(0xFFBA1A1A)),
-                            ),
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          state.errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFBA1A1A)),
+                        ),
+                      ),
+                    )
+                  : state.filteredItems.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'Chưa có đề xuất chi Quỹ chung nào trong danh sách.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF58413F),
                           ),
-                        )
-                      : state.filteredItems.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(32),
-                                child: Text(
-                                  'Chưa có đề xuất chi Quỹ chung nào trong danh sách.',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xFF58413F),
-                                  ),
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: state.filteredItems.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (_, idx) => _DisbursementHistoryCard(
-                                item: state.filteredItems[idx],
-                              ),
-                            ),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: state.filteredItems.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (_, idx) => _DisbursementHistoryCard(
+                        item: state.filteredItems[idx],
+                      ),
+                    ),
             ),
           ],
         ),
@@ -815,15 +833,17 @@ class _DisbursementHistoryCardState
   Future<void> _downloadAttachment(String url, String fileName) async {
     setState(() => _downloading = true);
     try {
-      final bytes =
-          await ref.read(ledgerRepositoryProvider).downloadEvidenceBytes(url);
+      final bytes = await ref
+          .read(ledgerRepositoryProvider)
+          .downloadEvidenceBytes(url);
       if (!mounted) return;
       final lower = fileName.toLowerCase();
       final mime = lower.endsWith('.pdf')
           ? 'application/pdf'
           : (lower.endsWith('.png') ? 'image/png' : 'image/jpeg');
-      final saved =
-          await ref.read(memberFileActionsProvider).save(bytes, fileName, mime);
+      final saved = await ref
+          .read(memberFileActionsProvider)
+          .save(bytes, fileName, mime);
       if (mounted && saved) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -851,8 +871,10 @@ class _DisbursementHistoryCardState
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final internalName = LedgerRemoteDataSourceImpl
-        .extractInternalEvidenceFilename(item.attachmentUrl);
+    final internalName =
+        LedgerRemoteDataSourceImpl.extractInternalEvidenceFilename(
+          item.attachmentUrl,
+        );
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -922,7 +944,9 @@ class _DisbursementHistoryCardState
                 decoration: BoxDecoration(
                   color: item.approvalStatus.badgeBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: item.approvalStatus.badgeBorderColor),
+                  border: Border.all(
+                    color: item.approvalStatus.badgeBorderColor,
+                  ),
                 ),
                 child: Text(
                   item.approvalStatus.displayName,
@@ -973,7 +997,7 @@ class _DisbursementHistoryCardState
               onPressed: _downloading
                   ? null
                   : () =>
-                      _downloadAttachment(item.attachmentUrl!, internalName),
+                        _downloadAttachment(item.attachmentUrl!, internalName),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 42),
                 foregroundColor: AppTheme.primaryCrimson,

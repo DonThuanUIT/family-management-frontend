@@ -56,8 +56,8 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
   Future<void> _handleRevoke() async {
     final finalReason = _selectedReason == 'Lý do khác'
         ? (_customReasonController.text.trim().isNotEmpty
-            ? _customReasonController.text.trim()
-            : 'Thay đổi nhân sự theo quyết định của Ban Trị Sự')
+              ? _customReasonController.text.trim()
+              : 'Thay đổi nhân sự theo quyết định của Ban Trị Sự')
         : _selectedReason;
 
     setState(() => _isSubmitting = true);
@@ -70,8 +70,9 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
       reason: finalReason,
     );
 
-    final success =
-        await ref.read(roleManagementProvider.notifier).revokeRole(request);
+    final success = await ref
+        .read(roleManagementProvider.notifier)
+        .revokeRole(request);
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -84,10 +85,11 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
             success
                 ? 'Đã thu hồi thành công vai trò "${widget.roleDisplayName}" của ${widget.memberName}!'
                 : ref.read(roleManagementProvider).errorMessage ??
-                    'Không thể thu hồi vai trò',
+                      'Không thể thu hồi vai trò',
           ),
-          backgroundColor:
-              success ? const Color(0xFF1B873F) : const Color(0xFFBA1A1A),
+          backgroundColor: success
+              ? const Color(0xFF1B873F)
+              : const Color(0xFFBA1A1A),
         ),
       );
     }
@@ -209,8 +211,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide:
-                            const BorderSide(color: Color(0xFFDFBFBC)),
+                        borderSide: const BorderSide(color: Color(0xFFDFBFBC)),
                       ),
                     ),
                     items: _reasons

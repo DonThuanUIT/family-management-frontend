@@ -68,9 +68,9 @@ class _FakeLogisticsEventRepository implements EventRepository {
       branchName: branchId == null
           ? null
           : _branches
-              .where((b) => b.branchId == branchId)
-              .map((b) => b.branchName)
-              .firstOrNull,
+                .where((b) => b.branchId == branchId)
+                .map((b) => b.branchName)
+                .firstOrNull,
       totalRegistrations: filtered.length,
       totalAttendees: filtered.fold(0, (s, i) => s + i.totalAttendees),
       totalSavoryMeals: filtered.fold(0, (s, i) => s + i.savoryMeals),
@@ -111,9 +111,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            eventRepositoryProvider.overrideWithValue(fakeRepo),
-          ],
+          overrides: [eventRepositoryProvider.overrideWithValue(fakeRepo)],
           child: MaterialApp(
             home: EventLogisticsDashboardScreen(
               eventId: 'EVT_42',

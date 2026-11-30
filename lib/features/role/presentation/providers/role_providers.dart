@@ -132,5 +132,5 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
 
 final roleManagementProvider =
     NotifierProvider<RoleManagementNotifier, RoleManagementState>(
-  RoleManagementNotifier.new,
-);
+      RoleManagementNotifier.new,
+    );

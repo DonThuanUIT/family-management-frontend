@@ -130,28 +130,31 @@ void main() {
   );
 
   group('EventBudgetSummaryModel & TaskBudgetBreakdownModel Unit Tests', () {
-    test('JSON serialization & calculations work correctly for over budget', () {
-      final json = kMockOverBudget.toJson();
-      final parsed = EventBudgetSummaryModel.fromJson(json);
+    test(
+      'JSON serialization & calculations work correctly for over budget',
+      () {
+        final json = kMockOverBudget.toJson();
+        final parsed = EventBudgetSummaryModel.fromJson(json);
 
-      expect(parsed.eventId, 'EVT_2026_GIOTO');
-      expect(parsed.isOverBudget, isTrue);
-      expect(parsed.totalCommittedAmount, 272500000.0);
-      expect(parsed.overrunAmount, 22500000.0);
-      expect(parsed.totalUtilizationPercent, 109.0);
-      expect(parsed.taskBreakdowns.length, 2);
+        expect(parsed.eventId, 'EVT_2026_GIOTO');
+        expect(parsed.isOverBudget, isTrue);
+        expect(parsed.totalCommittedAmount, 272500000.0);
+        expect(parsed.overrunAmount, 22500000.0);
+        expect(parsed.totalUtilizationPercent, 109.0);
+        expect(parsed.taskBreakdowns.length, 2);
 
-      final task1 = parsed.taskBreakdowns.first;
-      expect(task1.taskId, 'TSK-01');
-      expect(task1.isOverTaskBudget, isTrue);
-      expect(task1.totalCommitted, 114800000.0);
-      expect(task1.alertCategory, 'CRITICAL');
+        final task1 = parsed.taskBreakdowns.first;
+        expect(task1.taskId, 'TSK-01');
+        expect(task1.isOverTaskBudget, isTrue);
+        expect(task1.totalCommitted, 114800000.0);
+        expect(task1.alertCategory, 'CRITICAL');
 
-      final task2 = parsed.taskBreakdowns[1];
-      expect(task2.taskId, 'TSK-02');
-      expect(task2.isOverTaskBudget, isFalse);
-      expect(task2.alertCategory, 'WARNING'); // 48M / 50M = 96%
-    });
+        final task2 = parsed.taskBreakdowns[1];
+        expect(task2.taskId, 'TSK-02');
+        expect(task2.isOverTaskBudget, isFalse);
+        expect(task2.alertCategory, 'WARNING'); // 48M / 50M = 96%
+      },
+    );
 
     test('Safe budget handles netRemainingBudget and SAFE category', () {
       expect(kMockSafeBudget.isOverBudget, isFalse);
@@ -162,12 +165,12 @@ void main() {
   });
 
   group('EventBudgetHeroCard Widget Tests', () {
-    testWidgets('Renders Critical Red Warning when isOverBudget is true', (tester) async {
+    testWidgets('Renders Critical Red Warning when isOverBudget is true', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: EventBudgetHeroCard(budget: kMockOverBudget),
-          ),
+          home: Scaffold(body: EventBudgetHeroCard(budget: kMockOverBudget)),
         ),
       );
       await tester.pumpAndSettle();
@@ -181,12 +184,12 @@ void main() {
       expect(find.textContaining('109.0%'), findsOneWidget);
     });
 
-    testWidgets('Renders Safe State when isOverBudget is false', (tester) async {
+    testWidgets('Renders Safe State when isOverBudget is false', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: EventBudgetHeroCard(budget: kMockSafeBudget),
-          ),
+          home: Scaffold(body: EventBudgetHeroCard(budget: kMockSafeBudget)),
         ),
       );
       await tester.pumpAndSettle();
@@ -240,7 +243,9 @@ void main() {
   });
 
   group('EventBudgetDashboardScreen Full Screen Widget Tests', () {
-    testWidgets('Renders complete dashboard with Hero Card and Task section', (tester) async {
+    testWidgets('Renders complete dashboard with Hero Card and Task section', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

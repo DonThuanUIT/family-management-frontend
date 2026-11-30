@@ -9,11 +9,7 @@ class RevokeInviteDialog extends ConsumerStatefulWidget {
   final PositionLinkItemModel item;
   final VoidCallback? onRevoked;
 
-  const RevokeInviteDialog({
-    super.key,
-    required this.item,
-    this.onRevoked,
-  });
+  const RevokeInviteDialog({super.key, required this.item, this.onRevoked});
 
   static Future<void> show(
     BuildContext context, {
@@ -23,10 +19,7 @@ class RevokeInviteDialog extends ConsumerStatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => RevokeInviteDialog(
-        item: item,
-        onRevoked: onRevoked,
-      ),
+      builder: (_) => RevokeInviteDialog(item: item, onRevoked: onRevoked),
     );
   }
 
@@ -97,14 +90,19 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         SizedBox(height: 2),
                         Text(
                           'Vô hiệu hóa sớm mã truy cập gia nhập',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     color: const Color(0xFF54433E),
                   ),
                 ],
@@ -126,7 +124,10 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                       children: [
                         const Text(
                           'Mã mời: ',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         Text(
                           widget.item.code,
@@ -144,7 +145,10 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                       children: [
                         const Text(
                           'Đối tượng / Tên: ',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         Expanded(
                           child: Text(
@@ -164,7 +168,10 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                       children: [
                         const Text(
                           'Lượt đã dùng: ',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         Text(
                           '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
@@ -193,7 +200,11 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFBA1A1A)),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 18,
+                      color: Color(0xFFBA1A1A),
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -215,15 +226,25 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFDAC1BA)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const Text(
                       'Hủy Bỏ',
-                      style: TextStyle(color: Color(0xFF54433E), fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Color(0xFF54433E),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -241,13 +262,21 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         : const Icon(Icons.delete_outline, size: 16),
                     label: Text(
                       _isLoading ? 'Đang thu hồi...' : 'Xác Nhận Thu Hồi',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFBA1A1A),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],

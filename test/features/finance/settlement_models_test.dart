@@ -78,22 +78,25 @@ void main() {
       expect(model.formattedDifferenceAmount, contains('1.500.000'));
     });
 
-    test('Khớp đúng (Exact Match): Thực chi bằng tạm ứng -> difference == 0', () {
-      final model = SettlementModel(
-        settlementVoucherId: 'SET-03',
-        advanceVoucherId: 'ADV-03',
-        advanceAmount: 5000000,
-        actualExpenseAmount: 5000000,
-        differenceAmount: 0,
-        advanceVoucherStatus: AdvanceVoucherStatusEnum.daTatToan,
-        settlementStatus: ExpenseSettlementStatusEnum.settled,
-      );
+    test(
+      'Khớp đúng (Exact Match): Thực chi bằng tạm ứng -> difference == 0',
+      () {
+        final model = SettlementModel(
+          settlementVoucherId: 'SET-03',
+          advanceVoucherId: 'ADV-03',
+          advanceAmount: 5000000,
+          actualExpenseAmount: 5000000,
+          differenceAmount: 0,
+          advanceVoucherStatus: AdvanceVoucherStatusEnum.daTatToan,
+          settlementStatus: ExpenseSettlementStatusEnum.settled,
+        );
 
-      expect(model.isDeficit, isFalse);
-      expect(model.isRefund, isFalse);
-      expect(model.isExactMatch, isTrue);
-      expect(model.differenceDescription, contains('Khớp hoàn toàn'));
-    });
+        expect(model.isDeficit, isFalse);
+        expect(model.isRefund, isFalse);
+        expect(model.isExactMatch, isTrue);
+        expect(model.differenceDescription, contains('Khớp hoàn toàn'));
+      },
+    );
 
     test('invoiceAttachmentUrls parses multiple URLs split by semicolon', () {
       final model = SettlementModel(
@@ -108,9 +111,18 @@ void main() {
       );
 
       expect(model.invoiceAttachmentUrls.length, equals(3));
-      expect(model.invoiceAttachmentUrls[0], equals('https://example.com/inv1.jpg'));
-      expect(model.invoiceAttachmentUrls[1], equals('https://example.com/inv2.png'));
-      expect(model.invoiceAttachmentUrls[2], equals('https://example.com/inv3.pdf'));
+      expect(
+        model.invoiceAttachmentUrls[0],
+        equals('https://example.com/inv1.jpg'),
+      );
+      expect(
+        model.invoiceAttachmentUrls[1],
+        equals('https://example.com/inv2.png'),
+      );
+      expect(
+        model.invoiceAttachmentUrls[2],
+        equals('https://example.com/inv3.pdf'),
+      );
     });
 
     test('fromJson and toJson roundtrip', () {

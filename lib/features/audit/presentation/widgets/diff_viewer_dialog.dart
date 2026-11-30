@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,16 +11,14 @@ import '../providers/audit_providers.dart';
 /// Phương thức tiện ích mở Diff Viewer thích ứng:
 /// - Màn hình rộng (Desktop / Tablet >= 860px): Centered Modal Dialog
 /// - Màn hình hẹp (Mobile < 860px): Draggable Bottom Sheet
-void showDiffViewer({
-  required BuildContext context,
-  required String auditId,
-}) {
+void showDiffViewer({required BuildContext context, required String auditId}) {
   final isDesktop = MediaQuery.of(context).size.width >= 860;
 
   if (isDesktop) {
     showDialog(
       context: context,
-      barrierColor: const Color(0xFF2A2A2A).withAlpha(115), // rgba(42,42,42,0.45)
+      barrierColor: const Color(0xFF2A2A2A)
+          .withAlpha(115), // rgba(42,42,42,0.45)
       builder: (_) => DiffViewerDialog(auditId: auditId, isDesktop: true),
     );
   } else {
@@ -80,7 +79,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Color(0xFFD32F2F), size: 40),
+              const Icon(
+                Icons.error_outline,
+                color: Color(0xFFD32F2F),
+                size: 40,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Không thể tải chi tiết kiểm toán: $err',
@@ -101,10 +104,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
         elevation: 8,
         insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 980,
-            maxHeight: 850,
-          ),
+          constraints: const BoxConstraints(maxWidth: 980, maxHeight: 850),
           child: content,
         ),
       );
@@ -164,11 +164,16 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF1B873F).withAlpha(25),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF1B873F).withAlpha(60)),
+                            border: Border.all(
+                              color: const Color(0xFF1B873F).withAlpha(60),
+                            ),
                           ),
                           child: Text(
                             detail.actionType,
@@ -182,7 +187,8 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            detail.description ?? 'Chi tiết thay đổi dữ liệu kiểm toán',
+                            detail.description ??
+                                'Chi tiết thay đổi dữ liệu kiểm toán',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -207,7 +213,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close, color: Color(0xFF58413F), size: 22),
+                icon: const Icon(
+                  Icons.close,
+                  color: Color(0xFF58413F),
+                  size: 22,
+                ),
                 splashRadius: 20,
               ),
             ],
@@ -232,21 +242,52 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   child: widget.isDesktop
                       ? Row(
                           children: [
-                            _metaField('NGƯỜI THỰC HIỆN', detail.actorFullName ?? detail.actorAccountId ?? 'Hệ thống', mono: false),
-                            _metaField('ĐỐI TƯỢNG TÁC ĐỘNG', '${detail.entityType} • ${detail.entityId ?? "-"}', mono: true),
+                            _metaField(
+                              'NGƯỜI THỰC HIỆN',
+                              detail.actorFullName ??
+                                  detail.actorAccountId ??
+                                  'Hệ thống',
+                              mono: false,
+                            ),
+                            _metaField(
+                              'ĐỐI TƯỢNG TÁC ĐỘNG',
+                              '${detail.entityType} • ${detail.entityId ?? "-"}',
+                              mono: true,
+                            ),
                             if (detail.targetMemberFullName != null)
-                              _metaField('THÀNH VIÊN LIÊN QUAN', detail.targetMemberFullName!, mono: false),
+                              _metaField(
+                                'THÀNH VIÊN LIÊN QUAN',
+                                detail.targetMemberFullName!,
+                                mono: false,
+                              ),
                           ],
                         )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _metaField('NGƯỜI THỰC HIỆN', detail.actorFullName ?? detail.actorAccountId ?? 'Hệ thống', mono: false, isFlex: false),
+                            _metaField(
+                              'NGƯỜI THỰC HIỆN',
+                              detail.actorFullName ??
+                                  detail.actorAccountId ??
+                                  'Hệ thống',
+                              mono: false,
+                              isFlex: false,
+                            ),
                             const SizedBox(height: 10),
-                            _metaField('ĐỐI TƯỢNG TÁC ĐỘNG', '${detail.entityType} • ${detail.entityId ?? "-"}', mono: true, isFlex: false),
+                            _metaField(
+                              'ĐỐI TƯỢNG TÁC ĐỘNG',
+                              '${detail.entityType} • ${detail.entityId ?? "-"}',
+                              mono: true,
+                              isFlex: false,
+                            ),
                             if (detail.targetMemberFullName != null) ...[
                               const SizedBox(height: 10),
-                              _metaField('THÀNH VIÊN LIÊN QUAN', detail.targetMemberFullName!, mono: false, isFlex: false),
+                              _metaField(
+                                'THÀNH VIÊN LIÊN QUAN',
+                                detail.targetMemberFullName!,
+                                mono: false,
+                                isFlex: false,
+                              ),
                             ],
                           ],
                         ),
@@ -276,12 +317,19 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           color: const Color(0xFF8B1E1E),
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x338B1E1E), blurRadius: 4, offset: Offset(0, 2)),
+                            BoxShadow(
+                              color: Color(0x338B1E1E),
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
                           ],
                         ),
                         labelColor: Colors.white,
                         unselectedLabelColor: const Color(0xFF58413F),
-                        labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        labelStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                         tabs: const [
                           Tab(text: 'So Sánh Trực Quan'),
                           Tab(text: '{ } Dữ Liệu Gốc (Raw JSON)'),
@@ -292,9 +340,15 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _legendItem(const Color(0xFFD32F2F), 'Giá trị cũ (Bị thay/Xóa)'),
+                          _legendItem(
+                            const Color(0xFFD32F2F),
+                            'Giá trị cũ (Bị thay/Xóa)',
+                          ),
                           const SizedBox(width: 16),
-                          _legendItem(const Color(0xFF1B873F), 'Giá trị mới (Áp dụng)'),
+                          _legendItem(
+                            const Color(0xFF1B873F),
+                            'Giá trị mới (Áp dụng)',
+                          ),
                         ],
                       ),
                   ],
@@ -337,7 +391,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     Expanded(
                       child: Row(
                         children: const [
-                          Icon(Icons.verified_user, color: Color(0xFF1B873F), size: 18),
+                          Icon(
+                            Icons.verified_user,
+                            color: Color(0xFF1B873F),
+                            size: 18,
+                          ),
                           SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -358,11 +416,19 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF8B1E1E),
-                        side: const BorderSide(color: Color(0xFF8B1E1E), width: 1.5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        side: const BorderSide(
+                          color: Color(0xFF8B1E1E),
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         minimumSize: const Size(120, 48),
                       ),
-                      child: const Text('Đóng cửa sổ', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        'Đóng cửa sổ',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 )
@@ -372,7 +438,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        Icon(Icons.verified_user, color: Color(0xFF1B873F), size: 16),
+                        Icon(
+                          Icons.verified_user,
+                          color: Color(0xFF1B873F),
+                          size: 16,
+                        ),
                         SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -393,11 +463,19 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         onPressed: () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF8B1E1E),
-                          side: const BorderSide(color: Color(0xFF8B1E1E), width: 1.5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          side: const BorderSide(
+                            color: Color(0xFF8B1E1E),
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           minimumSize: const Size.fromHeight(48),
                         ),
-                        child: const Text('Đóng cửa sổ', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Đóng cửa sổ',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ],
@@ -407,7 +485,12 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
     );
   }
 
-  Widget _metaField(String label, String value, {bool mono = false, bool isFlex = true}) {
+  Widget _metaField(
+    String label,
+    String value, {
+    bool mono = false,
+    bool isFlex = true,
+  }) {
     final col = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -455,7 +538,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
         const SizedBox(width: 6),
         Text(
           text,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF58413F)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF58413F),
+          ),
         ),
       ],
     );
@@ -483,18 +570,52 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           borderRadius: BorderRadius.circular(10),
           child: ListView.separated(
             itemCount: diffFields.length + 1,
-            separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFE5E5E5)),
+            separatorBuilder: (_, _) =>
+                const Divider(height: 1, color: Color(0xFFE5E5E5)),
             itemBuilder: (context, index) {
               if (index == 0) {
                 // Table header
                 return Container(
                   color: const Color(0xFFF4F3F1),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   child: const Row(
                     children: [
-                      Expanded(flex: 3, child: Text('TRƯỜNG THÔNG TIN', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF58413F)))),
-                      Expanded(flex: 4, child: Text('GIÁ TRỊ CŨ (TRƯỚC THAO TÁC)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF58413F)))),
-                      Expanded(flex: 4, child: Text('GIÁ TRỊ MỚI (SAU THAO TÁC)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF58413F)))),
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          'TRƯỜNG THÔNG TIN',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF58413F),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          'GIÁ TRỊ CŨ (TRƯỚC THAO TÁC)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF58413F),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          'GIÁ TRỊ MỚI (SAU THAO TÁC)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF58413F),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -502,7 +623,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
 
               final field = diffFields[index - 1];
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -513,11 +637,19 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         children: [
                           Text(
                             field.labelDisplayName,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF1A1C1A)),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: Color(0xFF1A1C1A),
+                            ),
                           ),
                           Text(
                             field.fieldKey,
-                            style: const TextStyle(fontSize: 11.5, color: Color(0xFF58413F), fontFamily: 'monospace'),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Color(0xFF58413F),
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ],
                       ),
@@ -527,17 +659,32 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: field.oldValue != null ? const Color(0xFFD32F2F).withAlpha(15) : Colors.transparent,
+                          color: field.oldValue != null
+                              ? const Color(0xFFD32F2F).withAlpha(15)
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(4),
-                          border: field.oldValue != null ? const Border(left: BorderSide(color: Color(0xFFD32F2F), width: 3)) : null,
+                          border: field.oldValue != null
+                              ? const Border(
+                                  left: BorderSide(
+                                    color: Color(0xFFD32F2F),
+                                    width: 3,
+                                  ),
+                                )
+                              : null,
                         ),
                         child: Text(
-                          field.oldValue != null ? field.oldValue.toString() : '(Trống / Chưa có)',
+                          field.oldValue != null
+                              ? field.oldValue.toString()
+                              : '(Trống / Chưa có)',
                           style: TextStyle(
                             fontSize: 13,
                             fontFamily: 'monospace',
-                            color: field.oldValue != null ? const Color(0xFF991B1B) : const Color(0xFF58413F),
-                            fontStyle: field.oldValue == null ? FontStyle.italic : FontStyle.normal,
+                            color: field.oldValue != null
+                                ? const Color(0xFF991B1B)
+                                : const Color(0xFF58413F),
+                            fontStyle: field.oldValue == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
                           ),
                         ),
                       ),
@@ -550,10 +697,17 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         decoration: BoxDecoration(
                           color: const Color(0xFF1B873F).withAlpha(20),
                           borderRadius: BorderRadius.circular(4),
-                          border: const Border(left: BorderSide(color: Color(0xFF1B873F), width: 3)),
+                          border: const Border(
+                            left: BorderSide(
+                              color: Color(0xFF1B873F),
+                              width: 3,
+                            ),
+                          ),
                         ),
                         child: Text(
-                          field.newValue != null ? field.newValue.toString() : '(Đã xóa)',
+                          field.newValue != null
+                              ? field.newValue.toString()
+                              : '(Đã xóa)',
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -589,22 +743,37 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
               children: [
                 Text(
                   field.labelDisplayName,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF1A1C1A)),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5,
+                    color: Color(0xFF1A1C1A),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: field.oldValue != null ? const Color(0xFFD32F2F).withAlpha(15) : const Color(0xFFF4F3F1),
+                    color: field.oldValue != null
+                        ? const Color(0xFFD32F2F).withAlpha(15)
+                        : const Color(0xFFF4F3F1),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border(left: BorderSide(color: field.oldValue != null ? const Color(0xFFD32F2F) : const Color(0xFFE5E5E5), width: 3)),
+                    border: Border(
+                      left: BorderSide(
+                        color: field.oldValue != null
+                            ? const Color(0xFFD32F2F)
+                            : const Color(0xFFE5E5E5),
+                        width: 3,
+                      ),
+                    ),
                   ),
                   child: Text(
                     'Cũ: ${field.oldValue != null ? field.oldValue.toString() : "(Trống)"}',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontFamily: 'monospace',
-                      color: field.oldValue != null ? const Color(0xFF991B1B) : const Color(0xFF58413F),
+                      color: field.oldValue != null
+                          ? const Color(0xFF991B1B)
+                          : const Color(0xFF58413F),
                     ),
                   ),
                 ),
@@ -614,7 +783,9 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   decoration: BoxDecoration(
                     color: const Color(0xFF1B873F).withAlpha(20),
                     borderRadius: BorderRadius.circular(4),
-                    border: const Border(left: BorderSide(color: Color(0xFF1B873F), width: 3)),
+                    border: const Border(
+                      left: BorderSide(color: Color(0xFF1B873F), width: 3),
+                    ),
                   ),
                   child: Text(
                     'Mới: ${field.newValue != null ? field.newValue.toString() : "(Đã xóa)"}',
@@ -636,32 +807,65 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
 
   Widget _buildRawJsonDiffView(AuditLogDetailModel detail) {
     const encoder = JsonEncoder.withIndent('  ');
-    final oldJsonStr = detail.oldValue != null ? encoder.convert(detail.oldValue) : 'null (Không có dữ liệu trước thao tác)';
-    final newJsonStr = detail.newValue != null ? encoder.convert(detail.newValue) : 'null (Dữ liệu đã bị xóa)';
+    final oldJsonStr = detail.oldValue != null
+        ? encoder.convert(detail.oldValue)
+        : 'null (Không có dữ liệu trước thao tác)';
+    final newJsonStr = detail.newValue != null
+        ? encoder.convert(detail.newValue)
+        : 'null (Dữ liệu đã bị xóa)';
 
     if (widget.isDesktop) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: _jsonPanel(context, 'DỮ LIỆU CŨ (old_value JSON)', oldJsonStr, const Color(0xFFD32F2F))),
+          Expanded(
+            child: _jsonPanel(
+              context,
+              'DỮ LIỆU CŨ (old_value JSON)',
+              oldJsonStr,
+              const Color(0xFFD32F2F),
+            ),
+          ),
           const SizedBox(width: 14),
-          Expanded(child: _jsonPanel(context, 'DỮ LIỆU MỚI (new_value JSON)', newJsonStr, const Color(0xFF1B873F))),
+          Expanded(
+            child: _jsonPanel(
+              context,
+              'DỮ LIỆU MỚI (new_value JSON)',
+              newJsonStr,
+              const Color(0xFF1B873F),
+            ),
+          ),
         ],
       );
     } else {
       return SingleChildScrollView(
         child: Column(
           children: [
-            _jsonPanel(context, 'DỮ LIỆU CŨ (old_value JSON)', oldJsonStr, const Color(0xFFD32F2F)),
+            _jsonPanel(
+              context,
+              'DỮ LIỆU CŨ (old_value JSON)',
+              oldJsonStr,
+              const Color(0xFFD32F2F),
+            ),
             const SizedBox(height: 12),
-            _jsonPanel(context, 'DỮ LIỆU MỚI (new_value JSON)', newJsonStr, const Color(0xFF1B873F)),
+            _jsonPanel(
+              context,
+              'DỮ LIỆU MỚI (new_value JSON)',
+              newJsonStr,
+              const Color(0xFF1B873F),
+            ),
           ],
         ),
       );
     }
   }
 
-  Widget _jsonPanel(BuildContext context, String title, String jsonContent, Color accentColor) {
+  Widget _jsonPanel(
+    BuildContext context,
+    String title,
+    String jsonContent,
+    Color accentColor,
+  ) {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF1C1D1C),
@@ -675,7 +879,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: const BoxDecoration(
               color: Color(0xFF2B2D2B),
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8)),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(8),
+                topRight: Radius.circular(8),
+              ),
               border: Border(bottom: BorderSide(color: Color(0xFF3D3F3D))),
             ),
             child: Row(
@@ -684,13 +891,24 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 Expanded(
                   child: Row(
                     children: [
-                      Container(width: 8, height: 8, decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle)),
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           title,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFFF1F1EE), fontSize: 11.5, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Color(0xFFF1F1EE),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -700,12 +918,25 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: jsonContent));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Đã sao chép JSON vào clipboard!'), duration: Duration(seconds: 1)),
+                      const SnackBar(
+                        content: Text('Đã sao chép JSON vào clipboard!'),
+                        duration: Duration(seconds: 1),
+                      ),
                     );
                   },
-                  icon: const Icon(Icons.copy, size: 14, color: Color(0xFFD4AF37)),
-                  label: const Text('Sao chép', style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5)),
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(60, 28)),
+                  icon: const Icon(
+                    Icons.copy,
+                    size: 14,
+                    color: Color(0xFFD4AF37),
+                  ),
+                  label: const Text(
+                    'Sao chép',
+                    style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(60, 28),
+                  ),
                 ),
               ],
             ),

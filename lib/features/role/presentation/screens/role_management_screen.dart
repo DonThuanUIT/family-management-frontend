@@ -187,9 +187,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: const Border(
-            top: BorderSide(color: Color(0xFFE9E8E5)),
-          ),
+          border: const Border(top: BorderSide(color: Color(0xFFE9E8E5))),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withAlpha(8),
@@ -204,58 +202,58 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1200),
               child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Expanded(
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 8,
-                      height: 8,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Color(0xFF1B873F),
-                          shape: BoxShape.circle,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 8,
+                          height: 8,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xFF1B873F),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'RBAC 2.0 • Ghi log tự động',
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF58413F),
+                        SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'RBAC 2.0 • Ghi log tự động',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF58413F),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: _openAssignBottomSheet,
-                icon: const Icon(Icons.person_add, size: 16),
-                label: const Text('Chỉ Định Quyền Mới'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A020A),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: _openAssignBottomSheet,
+                    icon: const Icon(Icons.person_add, size: 16),
+                    label: const Text('Chỉ Định Quyền Mới'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6A020A),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 2,
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-              ),
-            ],
+                ],
               ),
             ),
           ),
@@ -273,8 +271,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
   }) {
     final isSelected = tab == currentTab;
     return InkWell(
-      onTap: () =>
-          ref.read(roleManagementProvider.notifier).switchTab(tab),
+      onTap: () => ref.read(roleManagementProvider.notifier).switchTab(tab),
       borderRadius: BorderRadius.circular(9),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -319,8 +316,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
             if (count > 0) ...[
               const SizedBox(width: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? const Color(0xFFFFDAD6)

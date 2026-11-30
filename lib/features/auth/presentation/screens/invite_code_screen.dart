@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -142,8 +142,11 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.mark_email_read_outlined,
-                                color: Color(0xFFE2AA36), size: 26),
+                            Icon(
+                              Icons.mark_email_read_outlined,
+                              color: Color(0xFFE2AA36),
+                              size: 26,
+                            ),
                             SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -293,8 +296,10 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                                 });
                                 _checkInviteCode();
                               },
-                              icon: const Icon(Icons.qr_code_scanner,
-                                  color: Color(0xFF4A3800)),
+                              icon: const Icon(
+                                Icons.qr_code_scanner,
+                                color: Color(0xFF4A3800),
+                              ),
                               label: const Text(
                                 'Quét mã QR Thư Mời Gia Tộc',
                                 style: TextStyle(
@@ -305,8 +310,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFFBD754),
                                 elevation: 0,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -343,8 +349,11 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.verified,
-                                  color: Color(0xFF006E2A), size: 22),
+                              const Icon(
+                                Icons.verified,
+                                color: Color(0xFF006E2A),
+                                size: 22,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -389,8 +398,11 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.verified,
-                                  color: Color(0xFF0F766E), size: 22),
+                              Icon(
+                                Icons.verified,
+                                color: Color(0xFF0F766E),
+                                size: 22,
+                              ),
                               SizedBox(width: 8),
                               Text(
                                 'Xác Nhận Thư Mời Hợp Lệ',
@@ -403,10 +415,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                             ],
                           ),
                           const Divider(height: 20),
-                          _infoRow(
-                            'Mã mời:',
-                            _previewData!.inviteCode,
-                          ),
+                          _infoRow('Mã mời:', _previewData!.inviteCode),
                           _infoRow(
                             'Dòng họ tiếp nhận:',
                             _previewData!.clanName ??
@@ -445,8 +454,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF7A1518),
                                 foregroundColor: Colors.white,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -490,10 +500,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
             width: 130,
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF6B584E),
-              ),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF6B584E)),
             ),
           ),
           Expanded(

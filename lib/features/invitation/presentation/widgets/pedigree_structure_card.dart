@@ -10,8 +10,9 @@ class PedigreeStructureCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(clanInvitesProvider);
     final selectedBranch = state.selectedBranch;
-    final memberName =
-        state.memberName.trim().isNotEmpty ? state.memberName.trim() : 'Lê Hữu Tuấn';
+    final memberName = state.memberName.trim().isNotEmpty
+        ? state.memberName.trim()
+        : 'Lê Hữu Tuấn';
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -36,8 +37,10 @@ class PedigreeStructureCard extends ConsumerWidget {
             children: [
               // 1. Header bar
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEBE6E0),
                   borderRadius: BorderRadius.circular(8),
@@ -160,7 +163,9 @@ class PedigreeStructureCard extends ConsumerWidget {
                                 children: [
                                   const TextSpan(
                                     text: 'Trưởng Nhánh: ',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   TextSpan(text: selectedBranch.leaderName),
                                 ],
@@ -197,7 +202,9 @@ class PedigreeStructureCard extends ConsumerWidget {
                                 children: [
                                   const TextSpan(
                                     text: 'Vị Trí Đích: ',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   TextSpan(
                                     text:

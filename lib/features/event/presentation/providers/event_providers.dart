@@ -50,8 +50,9 @@ class EventListState {
   }
 
   // KPI Metrics
-  int get openEventsCount =>
-      events.where((e) => e.status == 'RegistrationOpen' || e.status == 'Ongoing').length;
+  int get openEventsCount => events
+      .where((e) => e.status == 'RegistrationOpen' || e.status == 'Ongoing')
+      .length;
 
   double get totalBudgetMillions {
     final sum = events.fold<double>(0.0, (acc, e) => acc + e.estimatedBudget);
@@ -119,7 +120,8 @@ class EventListNotifier extends Notifier<EventListState> {
       return EventCreationResult.failed;
     }
     state = state.copyWith(events: [created, ...state.events]);
-    if (personnel != null && !await assignPersonnel(created.eventId, personnel)) {
+    if (personnel != null &&
+        !await assignPersonnel(created.eventId, personnel)) {
       return EventCreationResult.createdWithoutPersonnel;
     }
     return EventCreationResult.created;
@@ -128,7 +130,9 @@ class EventListNotifier extends Notifier<EventListState> {
   Future<bool> updateStatus(String eventId, String newStatus) async {
     try {
       final updated = await _repository.updateEventStatus(eventId, newStatus);
-      final list = state.events.map((e) => e.eventId == eventId ? updated : e).toList();
+      final list = state.events
+          .map((e) => e.eventId == eventId ? updated : e)
+          .toList();
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -137,7 +141,9 @@ class EventListNotifier extends Notifier<EventListState> {
   }
 
   Future<bool> assignPersonnel(
-      String eventId, AssignPersonnelRequestDto request) async {
+    String eventId,
+    AssignPersonnelRequestDto request,
+  ) async {
     try {
       final personnel = await _repository.assignPersonnel(eventId, request);
       final list = state.events.map((e) {
@@ -154,11 +160,14 @@ class EventListNotifier extends Notifier<EventListState> {
   }
 
   Future<bool> updateEvent(
-      String eventId, UpdateEventRequestDto request) async {
+    String eventId,
+    UpdateEventRequestDto request,
+  ) async {
     try {
       final updated = await _repository.updateEvent(eventId, request);
-      final list =
-          state.events.map((e) => e.eventId == eventId ? updated : e).toList();
+      final list = state.events
+          .map((e) => e.eventId == eventId ? updated : e)
+          .toList();
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -169,20 +178,24 @@ class EventListNotifier extends Notifier<EventListState> {
 
 enum EventCreationResult { created, createdWithoutPersonnel, failed }
 
-final eventListProvider =
-    NotifierProvider<EventListNotifier, EventListState>(EventListNotifier.new);
+final eventListProvider = NotifierProvider<EventListNotifier, EventListState>(
+  EventListNotifier.new,
+);
 
 final eventNotificationsProvider =
-    FutureProvider.family<List<EventNotificationModel>, String>((ref, eventId) async {
-  final repo = ref.watch(eventRepositoryProvider);
-  return repo.getEventNotifications(eventId);
-});
+    FutureProvider.family<List<EventNotificationModel>, String>((
+      ref,
+      eventId,
+    ) async {
+      final repo = ref.watch(eventRepositoryProvider);
+      return repo.getEventNotifications(eventId);
+    });
 
 final myRegistrationProvider =
     FutureProvider.family<RegistrationModel?, String>((ref, eventId) async {
-  final repo = ref.watch(eventRepositoryProvider);
-  return repo.getMyRegistration(eventId);
-});
+      final repo = ref.watch(eventRepositoryProvider);
+      return repo.getMyRegistration(eventId);
+    });
 
 class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
   @override
@@ -194,7 +207,9 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      await ref.read(eventRepositoryProvider).registerAttendees(eventId, request);
+      await ref
+          .read(eventRepositoryProvider)
+          .registerAttendees(eventId, request);
       state = const AsyncValue.data(null);
       ref.invalidate(myRegistrationProvider(eventId));
       return null;
@@ -229,7 +244,9 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      await ref.read(eventRepositoryProvider).cancelRegistration(registrationId);
+      await ref
+          .read(eventRepositoryProvider)
+          .cancelRegistration(registrationId);
       state = const AsyncValue.data(null);
       ref.invalidate(myRegistrationProvider(eventId));
       return null;
@@ -247,8 +264,8 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
 
 final registrationActionProvider =
     NotifierProvider<RegistrationActionNotifier, AsyncValue<void>>(
-  RegistrationActionNotifier.new,
-);
+      RegistrationActionNotifier.new,
+    );
 
 /// Key lọc Dashboard Hậu Cần Sự Kiện (US-42).
 typedef LogisticsSummaryQuery = ({String eventId, String? branchId});
@@ -256,17 +273,19 @@ typedef LogisticsSummaryQuery = ({String eventId, String? branchId});
 /// Provider tải bảng tổng hợp hậu cần tức thời cho BTC theo sự kiện và chi/nhánh (US-42).
 final eventLogisticsSummaryProvider = FutureProvider.autoDispose
     .family<EventLogisticsSummaryModel, LogisticsSummaryQuery>((ref, query) {
-  final repo = ref.watch(eventRepositoryProvider);
-  return repo.getEventRegistrationSummary(
-    query.eventId,
-    branchId: query.branchId,
-  );
-});
+      final repo = ref.watch(eventRepositoryProvider);
+      return repo.getEventRegistrationSummary(
+        query.eventId,
+        branchId: query.branchId,
+      );
+    });
 
-final eventDetailsProvider = FutureProvider.autoDispose.family<EventModel, String>(
-  (ref, eventId) => ref.watch(eventRepositoryProvider).getEventDetail(eventId),
-  retry: (_, _) => null,
-);
+final eventDetailsProvider = FutureProvider.autoDispose
+    .family<EventModel, String>(
+      (ref, eventId) =>
+          ref.watch(eventRepositoryProvider).getEventDetail(eventId),
+      retry: (_, _) => null,
+    );
 
 /// [US-37] Bộ lọc danh mục công việc trên Bảng điều khiển Ngân sách
 enum TaskBudgetFilterCategory { all, warning, safe }
@@ -280,12 +299,12 @@ class TaskBudgetFilterNotifier extends Notifier<TaskBudgetFilterCategory> {
 
 final taskBudgetFilterProvider =
     NotifierProvider<TaskBudgetFilterNotifier, TaskBudgetFilterCategory>(
-  TaskBudgetFilterNotifier.new,
-);
+      TaskBudgetFilterNotifier.new,
+    );
 
 /// [US-37] Provider truy vấn tổng hợp ngân sách và cờ cảnh báo vượt trần dự toán sự kiện
 final eventBudgetSummaryProvider = FutureProvider.autoDispose
     .family<EventBudgetSummaryModel, String>((ref, eventId) {
-  final repo = ref.watch(eventRepositoryProvider);
-  return repo.getEventBudgetSummary(eventId);
-});
+      final repo = ref.watch(eventRepositoryProvider);
+      return repo.getEventBudgetSummary(eventId);
+    });

@@ -102,7 +102,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFBA1A1A),
                           borderRadius: BorderRadius.circular(6),
@@ -236,10 +238,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(
-                width: 6,
-                color: const Color(0xFFBA1A1A),
-              ),
+              child: Container(width: 6, color: const Color(0xFFBA1A1A)),
             ),
 
             // Nội dung chính
@@ -340,8 +339,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
 
                   // 2. Banner giải thích cơ chế leo thang
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withAlpha(180),
                       borderRadius: BorderRadius.circular(8),
@@ -511,8 +512,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 ElevatedButton.icon(
                                   onPressed: () =>
                                       _showNudgeDialog(context, task),
-                                  icon: const Icon(Icons.campaign_outlined,
-                                      size: 14),
+                                  icon: const Icon(
+                                    Icons.campaign_outlined,
+                                    size: 14,
+                                  ),
                                   label: const Text('Đôn đốc ngay'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFFBA1A1A),

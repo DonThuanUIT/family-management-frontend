@@ -37,7 +37,9 @@ class ProfileState {
       isUpdatingContact: isUpdatingContact ?? this.isUpdatingContact,
       isChangingPassword: isChangingPassword ?? this.isChangingPassword,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
+      successMessage: clearSuccess
+          ? null
+          : (successMessage ?? this.successMessage),
     );
   }
 }
@@ -51,14 +53,15 @@ class ProfileNotifier extends Notifier<ProfileState> {
   }
 
   Future<void> loadProfile() async {
-    state = state.copyWith(isLoading: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearSuccess: true,
+    );
     try {
       final dataSource = ref.read(profileRemoteDataSourceProvider);
       final profile = await dataSource.getMyProfile();
-      state = state.copyWith(
-        isLoading: false,
-        profile: profile,
-      );
+      state = state.copyWith(isLoading: false, profile: profile);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -72,7 +75,11 @@ class ProfileNotifier extends Notifier<ProfileState> {
     String? email,
     String? address,
   }) async {
-    state = state.copyWith(isUpdatingContact: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isUpdatingContact: true,
+      clearError: true,
+      clearSuccess: true,
+    );
     try {
       final dataSource = ref.read(profileRemoteDataSourceProvider);
       final request = UpdateContactProfileRequestDto(
@@ -101,7 +108,11 @@ class ProfileNotifier extends Notifier<ProfileState> {
     required String newPassword,
     required String confirmPassword,
   }) async {
-    state = state.copyWith(isChangingPassword: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isChangingPassword: true,
+      clearError: true,
+      clearSuccess: true,
+    );
     try {
       final dataSource = ref.read(profileRemoteDataSourceProvider);
       final request = ChangePasswordRequestDto(

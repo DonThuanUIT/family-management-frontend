@@ -24,18 +24,18 @@ class RejectJoinRequestDialog extends ConsumerStatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => RejectJoinRequestDialog(
-        request: request,
-        onRejected: onRejected,
-      ),
+      builder: (_) =>
+          RejectJoinRequestDialog(request: request, onRejected: onRejected),
     );
   }
 
   @override
-  ConsumerState<RejectJoinRequestDialog> createState() => _RejectJoinRequestDialogState();
+  ConsumerState<RejectJoinRequestDialog> createState() =>
+      _RejectJoinRequestDialogState();
 }
 
-class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialog> {
+class _RejectJoinRequestDialogState
+    extends ConsumerState<RejectJoinRequestDialog> {
   final TextEditingController _reasonController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -75,7 +75,9 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(joinRequestsProvider);
-    final isLoading = state.isActionLoading && state.actionRequestId == widget.request.requestId;
+    final isLoading =
+        state.isActionLoading &&
+        state.actionRequestId == widget.request.requestId;
 
     return Dialog(
       backgroundColor: const Color(0xFFFCF9F6),
@@ -134,7 +136,9 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 20),
-                      onPressed: isLoading ? null : () => Navigator.of(context).pop(),
+                      onPressed: isLoading
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       color: const Color(0xFF54433E),
                     ),
                   ],
@@ -152,7 +156,11 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, size: 18, color: Color(0xFFBA1A1A)),
+                      Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: Color(0xFFBA1A1A),
+                      ),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -189,20 +197,31 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                       onTap: isLoading ? null : () => _applyTemplate(template),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF8F482F).withAlpha(30) : Colors.white,
+                          color: isSelected
+                              ? const Color(0xFF8F482F).withAlpha(30)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF8F482F) : const Color(0xFFDAC1BA),
+                            color: isSelected
+                                ? const Color(0xFF8F482F)
+                                : const Color(0xFFDAC1BA),
                           ),
                         ),
                         child: Text(
                           template,
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                            color: isSelected ? const Color(0xFF8F482F) : const Color(0xFF2B1810),
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            color: isSelected
+                                ? const Color(0xFF8F482F)
+                                : const Color(0xFF2B1810),
                           ),
                         ),
                       ),
@@ -230,7 +249,10 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                   maxLength: 500,
                   decoration: InputDecoration(
                     hintText: 'Nhập chi tiết lý do từ chối để thông báo cho ứng viên...',
-                    hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF85736E)),
+                    hintStyle: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF85736E),
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -239,7 +261,10 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFBA1A1A), width: 1.5),
+                      borderSide: const BorderSide(
+                        color: Color(0xFFBA1A1A),
+                        width: 1.5,
+                      ),
                     ),
                     contentPadding: const EdgeInsets.all(12),
                   ),
@@ -274,11 +299,18 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: isLoading ? null : () => Navigator.of(context).pop(),
+                      onPressed: isLoading
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         side: const BorderSide(color: Color(0xFFDAC1BA)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       child: const Text(
                         'Hủy Bỏ',
@@ -312,8 +344,13 @@ class _RejectJoinRequestDialogState extends ConsumerState<RejectJoinRequestDialo
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFBA1A1A),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         elevation: 1,
                       ),
                     ),

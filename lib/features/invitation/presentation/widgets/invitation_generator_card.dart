@@ -62,7 +62,10 @@ class _InvitationGeneratorCardState
               // 1. Header Card with Wrap to prevent overflow
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9F7F4),
                   borderRadius: BorderRadius.circular(10),
@@ -98,7 +101,9 @@ class _InvitationGeneratorCardState
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFDBD0),
                         borderRadius: BorderRadius.circular(20),
@@ -166,7 +171,8 @@ class _InvitationGeneratorCardState
                           _buildGenerateButton(state, notifier),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: _buildCopyableLinkBox(state, notifier)),
+                            child: _buildCopyableLinkBox(state, notifier),
+                          ),
                         ],
                       ),
               ),
@@ -177,7 +183,10 @@ class _InvitationGeneratorCardState
     );
   }
 
-  Widget _buildBranchField(ClanInvitesState state, ClanInvitesNotifier notifier) {
+  Widget _buildBranchField(
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,7 +200,10 @@ class _InvitationGeneratorCardState
             ),
             children: [
               TextSpan(text: 'Nhánh Gia Đình Tiếp Nhận '),
-              TextSpan(text: '*', style: TextStyle(color: Color(0xFF8F482F))),
+              TextSpan(
+                text: '*',
+                style: TextStyle(color: Color(0xFF8F482F)),
+              ),
             ],
           ),
         ),
@@ -207,7 +219,9 @@ class _InvitationGeneratorCardState
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               isExpanded: true,
-              value: state.selectedBranchId.isEmpty ? null : state.selectedBranchId,
+              value: state.selectedBranchId.isEmpty
+                  ? null
+                  : state.selectedBranchId,
               icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF54433E)),
               style: const TextStyle(
                 fontSize: 12.5,
@@ -217,10 +231,7 @@ class _InvitationGeneratorCardState
               items: state.availableBranches.map((branch) {
                 return DropdownMenuItem<String>(
                   value: branch.id,
-                  child: Text(
-                    branch.name,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(branch.name, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               onChanged: (val) {
@@ -254,7 +265,10 @@ class _InvitationGeneratorCardState
             ),
             children: [
               TextSpan(text: 'Tên Thành Viên Dự Kiến '),
-              TextSpan(text: '*', style: TextStyle(color: Color(0xFF8F482F))),
+              TextSpan(
+                text: '*',
+                style: TextStyle(color: Color(0xFF8F482F)),
+              ),
             ],
           ),
         ),
@@ -270,9 +284,14 @@ class _InvitationGeneratorCardState
             ),
             decoration: InputDecoration(
               hintText: 'Họ và tên chữ đầy đủ...',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9E928E)),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF9E928E),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: const Color(0xFFF6F3F1),
               border: OutlineInputBorder(
@@ -285,7 +304,10 @@ class _InvitationGeneratorCardState
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFF8F482F), width: 1.5),
+                borderSide: const BorderSide(
+                  color: Color(0xFF8F482F),
+                  width: 1.5,
+                ),
               ),
             ),
             onChanged: (val) => notifier.setMemberName(val),
@@ -301,7 +323,9 @@ class _InvitationGeneratorCardState
   }
 
   Widget _buildGenerationField(
-      ClanInvitesState state, ClanInvitesNotifier notifier) {
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -315,7 +339,10 @@ class _InvitationGeneratorCardState
             ),
             children: [
               TextSpan(text: 'Thế Hệ (Đời thứ) '),
-              TextSpan(text: '*', style: TextStyle(color: Color(0xFF8F482F))),
+              TextSpan(
+                text: '*',
+                style: TextStyle(color: Color(0xFF8F482F)),
+              ),
             ],
           ),
         ),
@@ -378,7 +405,9 @@ class _InvitationGeneratorCardState
   }
 
   Widget _buildGenerateButton(
-      ClanInvitesState state, ClanInvitesNotifier notifier) {
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+  ) {
     return ElevatedButton.icon(
       onPressed: state.isSubmitting
           ? null
@@ -410,15 +439,15 @@ class _InvitationGeneratorCardState
         disabledBackgroundColor: const Color(0xFFB58E81),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }
 
   Widget _buildCopyableLinkBox(
-      ClanInvitesState state, ClanInvitesNotifier notifier) {
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

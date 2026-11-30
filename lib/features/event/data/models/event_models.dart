@@ -1,11 +1,13 @@
 import 'package:intl/intl.dart';
+
 import '../../../../core/security/rbac_models.dart';
 
 /// Model nhân sự ban tổ chức được chỉ định cho sự kiện (`event_personnel`).
 class EventPersonnelModel {
   final String memberId;
   final String? memberName;
-  final String eventRole; // 'HeadOfOrganizer', 'EventTreasurer', 'OrganizerMember'
+  final String
+  eventRole; // 'HeadOfOrganizer', 'EventTreasurer', 'OrganizerMember'
   final bool isReadOnly;
   final DateTime? assignedAt;
 
@@ -36,9 +38,9 @@ class EventPersonnelModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'memberId': memberId,
-        'eventRole': eventRole,
-      };
+    'memberId': memberId,
+    'eventRole': eventRole,
+  };
 }
 
 /// Thông tin đăng ký tham dự sự kiện của hộ gia đình (US-06 / US-41).
@@ -103,14 +105,14 @@ class RegisterAttendeesRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'totalAttendees': totalAttendees,
-        'vegetarianMeals': vegetarianMeals,
-        'savoryMeals': savoryMeals,
-        if (dietaryRequirements != null && dietaryRequirements!.trim().isNotEmpty)
-          'dietaryRequirements': dietaryRequirements!.trim(),
-        if (transportationNotes != null && transportationNotes!.trim().isNotEmpty)
-          'transportationNotes': transportationNotes!.trim(),
-      };
+    'totalAttendees': totalAttendees,
+    'vegetarianMeals': vegetarianMeals,
+    'savoryMeals': savoryMeals,
+    if (dietaryRequirements != null && dietaryRequirements!.trim().isNotEmpty)
+      'dietaryRequirements': dietaryRequirements!.trim(),
+    if (transportationNotes != null && transportationNotes!.trim().isNotEmpty)
+      'transportationNotes': transportationNotes!.trim(),
+  };
 }
 
 /// DTO cập nhật đăng ký tham dự trước khi chốt (`PUT /api/v1/registrations/{id}` - US-41).
@@ -130,14 +132,14 @@ class UpdateRegistrationRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'totalAttendees': totalAttendees,
-        'vegetarianMeals': vegetarianMeals,
-        'savoryMeals': savoryMeals,
-        if (dietaryRequirements != null && dietaryRequirements!.trim().isNotEmpty)
-          'dietaryRequirements': dietaryRequirements!.trim(),
-        if (transportationNotes != null && transportationNotes!.trim().isNotEmpty)
-          'transportationNotes': transportationNotes!.trim(),
-      };
+    'totalAttendees': totalAttendees,
+    'vegetarianMeals': vegetarianMeals,
+    'savoryMeals': savoryMeals,
+    if (dietaryRequirements != null && dietaryRequirements!.trim().isNotEmpty)
+      'dietaryRequirements': dietaryRequirements!.trim(),
+    if (transportationNotes != null && transportationNotes!.trim().isNotEmpty)
+      'transportationNotes': transportationNotes!.trim(),
+  };
 }
 
 /// Model bản ghi thông báo sự kiện (`event_notifications` - US-22).
@@ -229,7 +231,8 @@ class EventModel {
   });
 
   bool get isRegistrationDeadlinePassed =>
-      registrationDeadline != null && DateTime.now().isAfter(registrationDeadline!);
+      registrationDeadline != null &&
+      DateTime.now().isAfter(registrationDeadline!);
 
   int? get effectiveRemainingSlots {
     if (remainingSlots != null) return remainingSlots;
@@ -292,8 +295,11 @@ class EventModel {
   }
 
   factory EventModel.fromJson(Map<String, dynamic> json) {
-    final personnelList = (json['personnel'] as List<dynamic>?)
-            ?.map((e) => EventPersonnelModel.fromJson(e as Map<String, dynamic>))
+    final personnelList =
+        (json['personnel'] as List<dynamic>?)
+            ?.map(
+              (e) => EventPersonnelModel.fromJson(e as Map<String, dynamic>),
+            )
             .toList() ??
         [];
 
@@ -307,7 +313,8 @@ class EventModel {
       eventName: (json['eventName'] as String?) ?? '',
       description: json['description'] as String?,
       eventDatetime: json['eventDatetime'] != null
-          ? DateTime.tryParse(json['eventDatetime'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['eventDatetime'].toString()) ??
+                DateTime.now()
           : DateTime.now(),
       eventDateLunar: json['eventDateLunar'] as String?,
       location: (json['location'] as String?) ?? '',
@@ -323,13 +330,15 @@ class EventModel {
           ? DateTime.tryParse(json['closedAt'].toString())
           : null,
       personnel: personnelList,
-      registeredHouseholds: (json['registeredHouseholds'] as num?)?.toInt() ?? 0,
+      registeredHouseholds:
+          (json['registeredHouseholds'] as num?)?.toInt() ?? 0,
       banquetTables: (json['banquetTables'] as num?)?.toInt() ?? 0,
       completedTasks: (json['completedTasks'] as num?)?.toInt() ?? 0,
       totalTasks: (json['totalTasks'] as num?)?.toInt() ?? 0,
       donatedAmount: (json['donatedAmount'] as num?)?.toDouble() ?? 0.0,
       registrationDeadline: json['registrationDeadline'] != null
-          ? DateTime.tryParse(json['registrationDeadline'].toString())?.toLocal()
+          ? DateTime.tryParse(json['registrationDeadline'].toString())
+                ?.toLocal()
           : null,
       maxCapacity: (json['maxCapacity'] as num?)?.toInt(),
       currentAttendees: (json['currentAttendees'] as num?)?.toInt() ?? 0,
@@ -338,15 +347,15 @@ class EventModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'eventId': eventId,
-        'eventName': eventName,
-        'description': description,
-        'eventDatetime': eventDatetime.toIso8601String(),
-        'eventDateLunar': eventDateLunar,
-        'location': location,
-        'estimatedBudget': estimatedBudget,
-        'status': status,
-      };
+    'eventId': eventId,
+    'eventName': eventName,
+    'description': description,
+    'eventDatetime': eventDatetime.toIso8601String(),
+    'eventDateLunar': eventDateLunar,
+    'location': location,
+    'estimatedBudget': estimatedBudget,
+    'status': status,
+  };
 
   EventModel copyWith({
     String? eventName,
@@ -416,18 +425,18 @@ class CreateEventRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'eventName': eventName.trim(),
-        if (description != null && description!.trim().isNotEmpty)
-          'description': description!.trim(),
-        'eventDatetime': eventDatetime.toUtc().toIso8601String(),
-        if (eventDateLunar != null && eventDateLunar!.trim().isNotEmpty)
-          'eventDateLunar': eventDateLunar!.trim(),
-        'location': location.trim(),
-        'estimatedBudget': estimatedBudget,
-        if (registrationDeadline != null)
-          'registrationDeadline': registrationDeadline!.toUtc().toIso8601String(),
-        if (maxCapacity != null) 'maxCapacity': maxCapacity,
-      };
+    'eventName': eventName.trim(),
+    if (description != null && description!.trim().isNotEmpty)
+      'description': description!.trim(),
+    'eventDatetime': eventDatetime.toUtc().toIso8601String(),
+    if (eventDateLunar != null && eventDateLunar!.trim().isNotEmpty)
+      'eventDateLunar': eventDateLunar!.trim(),
+    'location': location.trim(),
+    'estimatedBudget': estimatedBudget,
+    if (registrationDeadline != null)
+      'registrationDeadline': registrationDeadline!.toUtc().toIso8601String(),
+    if (maxCapacity != null) 'maxCapacity': maxCapacity,
+  };
 }
 
 /// DTO cập nhật sự kiện (`PUT /api/v1/events/{eventId}` - US-22).
@@ -453,17 +462,17 @@ class UpdateEventRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'eventName': eventName.trim(),
-        if (description != null && description!.trim().isNotEmpty)
-          'description': description!.trim(),
-        'eventDatetime': eventDatetime.toUtc().toIso8601String(),
-        if (eventDateLunar != null && eventDateLunar!.trim().isNotEmpty)
-          'eventDateLunar': eventDateLunar!.trim(),
-        'location': location.trim(),
-        'estimatedBudget': estimatedBudget,
-        'registrationDeadline': registrationDeadline?.toUtc().toIso8601String(),
-        'maxCapacity': maxCapacity,
-      };
+    'eventName': eventName.trim(),
+    if (description != null && description!.trim().isNotEmpty)
+      'description': description!.trim(),
+    'eventDatetime': eventDatetime.toUtc().toIso8601String(),
+    if (eventDateLunar != null && eventDateLunar!.trim().isNotEmpty)
+      'eventDateLunar': eventDateLunar!.trim(),
+    'location': location.trim(),
+    'estimatedBudget': estimatedBudget,
+    'registrationDeadline': registrationDeadline?.toUtc().toIso8601String(),
+    'maxCapacity': maxCapacity,
+  };
 }
 
 /// DTO chuyển đổi trạng thái vòng đời (`PATCH /api/v1/events/{eventId}/status`).
@@ -472,9 +481,7 @@ class UpdateEventStatusRequestDto {
 
   const UpdateEventStatusRequestDto({required this.newStatus});
 
-  Map<String, dynamic> toJson() => {
-        'status': newStatus,
-      };
+  Map<String, dynamic> toJson() => {'status': newStatus};
 }
 
 /// DTO chỉ định nhân sự (`POST /api/v1/events/{eventId}/personnel`).
@@ -484,11 +491,11 @@ class AssignPersonnelRequestDto {
   const AssignPersonnelRequestDto({required this.personnel});
 
   Map<String, dynamic> toJson() => {
-        'personnel': [
-          for (final item in personnel)
-            {'memberId': item.memberId, 'role': item.role},
-        ],
-      };
+    'personnel': [
+      for (final item in personnel)
+        {'memberId': item.memberId, 'role': item.role},
+    ],
+  };
 }
 
 /// Tùy chọn chi/nhánh trong bộ lọc Dashboard Hậu Cần (US-42).
@@ -599,16 +606,25 @@ class EventLogisticsSummaryModel {
       totalRegistrations: (json['totalRegistrations'] as num?)?.toInt() ?? 0,
       totalAttendees: (json['totalAttendees'] as num?)?.toInt() ?? 0,
       totalSavoryMeals: (json['totalSavoryMeals'] as num?)?.toInt() ?? 0,
-      totalVegetarianMeals: (json['totalVegetarianMeals'] as num?)?.toInt() ?? 0,
+      totalVegetarianMeals:
+          (json['totalVegetarianMeals'] as num?)?.toInt() ?? 0,
       totalShuttleSeats: (json['totalShuttleSeats'] as num?)?.toInt() ?? 0,
-      availableBranches: (json['availableBranches'] as List<dynamic>?)
-              ?.map((e) =>
-                  LogisticsBranchOptionModel.fromJson(e as Map<String, dynamic>))
+      availableBranches:
+          (json['availableBranches'] as List<dynamic>?)
+              ?.map(
+                (e) => LogisticsBranchOptionModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           const [],
-      registrations: (json['registrations'] as List<dynamic>?)
-              ?.map((e) => HouseholdLogisticsItemModel.fromJson(
-                  e as Map<String, dynamic>))
+      registrations:
+          (json['registrations'] as List<dynamic>?)
+              ?.map(
+                (e) => HouseholdLogisticsItemModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           const [],
     );

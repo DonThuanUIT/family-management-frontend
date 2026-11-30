@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/branch_models.dart';
@@ -45,7 +45,8 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
   void initState() {
     super.initState();
     _transferMode = widget.initialMember != null ? 1 : 0;
-    _selectedSourceBranchId = widget.initialBranchId ?? widget.rootTree.branchId;
+    _selectedSourceBranchId =
+        widget.initialBranchId ?? widget.rootTree.branchId;
     _selectedMember = widget.initialMember;
   }
 
@@ -58,6 +59,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
         dfs(child);
       }
     }
+
     dfs(node);
     return map.values.toList();
   }
@@ -81,6 +83,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
         dfs(c);
       }
     }
+
     dfs(node);
     return result;
   }
@@ -100,8 +103,12 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
 
     final descendants = _getDescendantBranchIds(sourceNode);
     if (descendants.contains(_selectedTargetParentBranchId)) {
-      final targetNode = _findBranch(widget.rootTree, _selectedTargetParentBranchId!);
-      final targetName = targetNode?.branchName ?? _selectedTargetParentBranchId;
+      final targetNode = _findBranch(
+        widget.rootTree,
+        _selectedTargetParentBranchId!,
+      );
+      final targetName =
+          targetNode?.branchName ?? _selectedTargetParentBranchId;
       return 'VI PHẠM VÒNG LẶP ĐỆ QUY (CYCLIC LOOP): Chi nhánh đích "$targetName" hiện là nhánh con/cháu trực thuộc của "${sourceNode.branchName}". Việc đảo ngược quan hệ cha-con sẽ tạo vòng lặp khép kín làm sập cấu trúc cây gia phả!';
     }
 
@@ -113,8 +120,12 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
     if (_selectedMember == null || _selectedTargetBranchForMember == null) {
       return null;
     }
-    final targetBranch = _findBranch(widget.rootTree, _selectedTargetBranchForMember!);
-    if (targetBranch != null && _selectedMember!.generation < targetBranch.generationLevel) {
+    final targetBranch = _findBranch(
+      widget.rootTree,
+      _selectedTargetBranchForMember!,
+    );
+    if (targetBranch != null &&
+        _selectedMember!.generation < targetBranch.generationLevel) {
       return 'LỖI PHÂN CẤP THẾ HỆ: Thành viên đời ${_selectedMember!.generation} không thể chuyển sang chi nhánh đời ${targetBranch.generationLevel} (${_selectedMember!.generation} < ${targetBranch.generationLevel}).';
     }
     return null;
@@ -131,8 +142,12 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
     try {
       if (_transferMode == 0) {
         // Điều chuyển chi nhánh
-        final sourceNode = _findBranch(widget.rootTree, _selectedSourceBranchId);
-        if (sourceNode == null) throw Exception('Không tìm thấy chi nhánh nguồn');
+        final sourceNode = _findBranch(
+          widget.rootTree,
+          _selectedSourceBranchId,
+        );
+        if (sourceNode == null)
+          throw Exception('Không tìm thấy chi nhánh nguồn');
         if (_selectedTargetParentBranchId == null) {
           throw Exception('Vui lòng chọn nhánh cha đích');
         }
@@ -193,10 +208,13 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
     const kPrimaryColor = Color(0xFF8F482F);
     final allBranches = _flattenBranches(widget.rootTree);
     final cycleError = _transferMode == 0 ? _checkBranchCycleError() : null;
-    final generationError = _transferMode == 1 ? _checkMemberGenerationError() : null;
+    final generationError = _transferMode == 1
+        ? _checkMemberGenerationError()
+        : null;
     final hasValidationError = cycleError != null || generationError != null;
 
-    final canConfirm = !_isSubmitting &&
+    final canConfirm =
+        !_isSubmitting &&
         !hasValidationError &&
         ((_transferMode == 0 && _selectedTargetParentBranchId != null) ||
             (_transferMode == 1 &&
@@ -224,7 +242,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                       color: kPrimaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.swap_horiz_rounded, color: kPrimaryColor, size: 24),
+                    child: const Icon(
+                      Icons.swap_horiz_rounded,
+                      color: kPrimaryColor,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -281,9 +303,14 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   });
                 },
                 style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: kPrimaryColor.withValues(alpha: 0.12),
+                  selectedBackgroundColor: kPrimaryColor.withValues(
+                    alpha: 0.12,
+                  ),
                   selectedForegroundColor: kPrimaryColor,
-                  textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -293,22 +320,36 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 // 1. Chọn Chi Nhánh Nguồn
                 const Text(
                   '1. Chọn chi nhánh cần điều chuyển:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1C1C1A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Color(0xFF1C1C1A),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   value: _selectedSourceBranchId,
                   decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                   ),
                   items: allBranches.map((b) {
-                    final isRoot = b.parentBranchId == null || b.generationLevel == 1;
+                    final isRoot =
+                        b.parentBranchId == null || b.generationLevel == 1;
                     return DropdownMenuItem(
                       value: b.branchId,
                       child: Text(
                         '${b.branchName} (Đời ${b.generationLevel})${isRoot ? ' • [Nhánh Gốc]' : ''}',
-                        style: TextStyle(fontWeight: isRoot ? FontWeight.bold : FontWeight.normal),
+                        style: TextStyle(
+                          fontWeight: isRoot
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -326,15 +367,24 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 // 2. Chọn Nhánh Cha Đích
                 const Text(
                   '2. Chọn nhánh cha đích mới:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1C1C1A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Color(0xFF1C1C1A),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   value: _selectedTargetParentBranchId,
                   hint: const Text('-- Chọn nhánh cha muốn kết nối vào --'),
                   decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                   ),
                   items: allBranches.map((b) {
                     final isSource = b.branchId == _selectedSourceBranchId;
@@ -345,7 +395,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         '${b.branchName} (Đời ${b.generationLevel})${isSource ? ' [Nhánh hiện tại]' : ''}',
                         style: TextStyle(
                           color: isSource ? Colors.grey : Colors.black87,
-                          fontWeight: isSource ? FontWeight.normal : FontWeight.w600,
+                          fontWeight: isSource
+                              ? FontWeight.normal
+                              : FontWeight.w600,
                         ),
                       ),
                     );
@@ -361,7 +413,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 // Mode 1: Điều chuyển thành viên
                 const Text(
                   '1. Chọn thành viên cần điều chuyển:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1C1C1A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Color(0xFF1C1C1A),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Consumer(
@@ -369,17 +425,21 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                     final membersAsync = ref.watch(clanMembersProvider);
                     return membersAsync.when(
                       loading: () => const LinearProgressIndicator(),
-                      error: (e, _) => Text('Lỗi tải thành viên: $e',
-                          style: const TextStyle(color: Colors.red)),
+                      error: (e, _) => Text(
+                        'Lỗi tải thành viên: $e',
+                        style: const TextStyle(color: Colors.red),
+                      ),
                       data: (members) {
                         final uniqueMembers = <String, BranchMemberItem>{};
                         for (final m in members) {
                           uniqueMembers.putIfAbsent(m.memberId, () => m);
                         }
                         final uniqueList = uniqueMembers.values.toList();
-                        final isSelectedValueValid = _selectedMember != null &&
-                            uniqueMembers
-                                .containsKey(_selectedMember!.memberId);
+                        final isSelectedValueValid =
+                            _selectedMember != null &&
+                            uniqueMembers.containsKey(
+                              _selectedMember!.memberId,
+                            );
 
                         return DropdownButtonFormField<String>(
                           value: isSelectedValueValid
@@ -388,15 +448,19 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                           hint: const Text('-- Chọn thành viên dòng họ --'),
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8)),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 12),
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                           ),
                           items: uniqueList.map((m) {
                             return DropdownMenuItem(
                               value: m.memberId,
                               child: Text(
-                                  '${m.fullName} • Mã: ${m.memberId} (Đời ${m.generation})'),
+                                '${m.fullName} • Mã: ${m.memberId} (Đời ${m.generation})',
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
@@ -416,20 +480,31 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 // 2. Chọn Chi Nhánh Đích
                 const Text(
                   '2. Chọn chi nhánh đích chuyển tới:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1C1C1A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Color(0xFF1C1C1A),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   value: _selectedTargetBranchForMember,
                   hint: const Text('-- Chọn chi nhánh chuyển tới --'),
                   decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                   ),
                   items: allBranches.map((b) {
                     return DropdownMenuItem(
                       value: b.branchId,
-                      child: Text('${b.branchName} • Đời ${b.generationLevel} (${b.memberCount} thành viên)'),
+                      child: Text(
+                        '${b.branchName} • Đời ${b.generationLevel} (${b.memberCount} thành viên)',
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -449,12 +524,19 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF0F0),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFBA1A1A), width: 1.5),
+                    border: Border.all(
+                      color: const Color(0xFFBA1A1A),
+                      width: 1.5,
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: Color(0xFFBA1A1A), size: 24),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: Color(0xFFBA1A1A),
+                        size: 24,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -481,12 +563,19 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF7ED),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFC2410C), width: 1.5),
+                    border: Border.all(
+                      color: const Color(0xFFC2410C),
+                      width: 1.5,
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.error_outline, color: Color(0xFFC2410C), size: 22),
+                      const Icon(
+                        Icons.error_outline,
+                        color: Color(0xFFC2410C),
+                        size: 22,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -515,12 +604,19 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error, color: Color(0xFFBA1A1A), size: 20),
+                      const Icon(
+                        Icons.error,
+                        color: Color(0xFFBA1A1A),
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Lỗi máy chủ: $_backendErrorMessage',
-                          style: const TextStyle(fontSize: 12.5, color: Color(0xFFBA1A1A)),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFFBA1A1A),
+                          ),
                         ),
                       ),
                     ],
@@ -535,9 +631,14 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                     child: const Text('Hủy'),
                   ),
@@ -548,19 +649,27 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Icon(Icons.check, size: 18),
                     label: Text(
                       _isSubmitting
                           ? 'Đang xử lý...'
-                          : (_transferMode == 0 ? 'Xác Nhận Đổi Nhánh Cha' : 'Xác Nhận Đổi Chi Phái'),
+                          : (_transferMode == 0
+                                ? 'Xác Nhận Đổi Nhánh Cha'
+                                : 'Xác Nhận Đổi Chi Phái'),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: kPrimaryColor,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor: Colors.grey.shade300,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],

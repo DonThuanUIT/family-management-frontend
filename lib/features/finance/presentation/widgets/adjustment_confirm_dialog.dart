@@ -104,8 +104,8 @@ class _AdjustmentConfirmDialogState
           adjustmentReason: widget.adjustmentReason.trim(),
           evidenceAttachmentUrl:
               resolvedEvidenceUrl != null && resolvedEvidenceUrl.isNotEmpty
-                  ? resolvedEvidenceUrl
-                  : null,
+              ? resolvedEvidenceUrl
+              : null,
         ),
       );
 
@@ -126,7 +126,8 @@ class _AdjustmentConfirmDialogState
   @override
   Widget build(BuildContext context) {
     final hasFile = widget.selectedFile != null;
-    final hasUrl = widget.externalEvidenceUrl != null &&
+    final hasUrl =
+        widget.externalEvidenceUrl != null &&
         widget.externalEvidenceUrl!.trim().isNotEmpty;
     final hasEvidence = hasFile || hasUrl;
 
@@ -222,8 +223,9 @@ class _AdjustmentConfirmDialogState
                     const Divider(height: 18, color: Color(0xFFE6DFD8)),
                     _ConfirmRow(
                       label: 'Số dư Quỹ sau duyệt:',
-                      value:
-                          AppFormatters.formatVnd(widget.projectedFundBalance),
+                      value: AppFormatters.formatVnd(
+                        widget.projectedFundBalance,
+                      ),
                       valueColor: AppTheme.immutableLedgerTeal,
                       isMonospace: true,
                     ),

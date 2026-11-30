@@ -31,22 +31,25 @@ void main() {
     });
   }
 
-  test('uses the settlement status to classify approval and rejected receipts', () {
-    final pendingBalance = AdvanceSettlementAuditItem(
-      advance: advance.copyWith(status: AdvanceVoucherStatusEnum.daTatToan),
-      settlement: settlement('Valid'),
-    );
-    expect(pendingBalance.isAwaitingBalance, isTrue);
-    expect(pendingBalance.isSettled, isFalse);
-    expect(pendingBalance.isPendingReview, isFalse);
+  test(
+    'uses the settlement status to classify approval and rejected receipts',
+    () {
+      final pendingBalance = AdvanceSettlementAuditItem(
+        advance: advance.copyWith(status: AdvanceVoucherStatusEnum.daTatToan),
+        settlement: settlement('Valid'),
+      );
+      expect(pendingBalance.isAwaitingBalance, isTrue);
+      expect(pendingBalance.isSettled, isFalse);
+      expect(pendingBalance.isPendingReview, isFalse);
 
-    final needsExplanation = AdvanceSettlementAuditItem(
-      advance: advance,
-      settlement: settlement('NeedsExplanation'),
-    );
-    expect(needsExplanation.isNeedsExplanation, isTrue);
-    expect(needsExplanation.isPendingReview, isFalse);
-  });
+      final needsExplanation = AdvanceSettlementAuditItem(
+        advance: advance,
+        settlement: settlement('NeedsExplanation'),
+      );
+      expect(needsExplanation.isNeedsExplanation, isTrue);
+      expect(needsExplanation.isPendingReview, isFalse);
+    },
+  );
 
   testWidgets('resubmission requires a new receipt', (tester) async {
     await tester.pumpWidget(
@@ -72,21 +75,27 @@ void main() {
   test('requests stored receipt bytes from the settlement API', () async {
     final bytes = Uint8List.fromList([1, 2, 3]);
     final dio = Dio()
-      ..interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
-        expect(request.path, 'settlements/STL_01/receipts/receipt.png');
-        expect(request.responseType, ResponseType.bytes);
-        handler.resolve(Response(requestOptions: request, data: bytes));
-      }));
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            expect(request.path, 'settlements/STL_01/receipts/receipt.png');
+            expect(request.responseType, ResponseType.bytes);
+            handler.resolve(Response(requestOptions: request, data: bytes));
+          },
+        ),
+      );
     final container = ProviderContainer(
       overrides: [dioClientProvider.overrideWithValue(dio)],
     );
     addTearDown(dio.close);
     addTearDown(container.dispose);
 
-    final result = await container.read(settlementReceiptProvider((
-      settlementId: 'STL_01',
-      fileName: 'receipt.png',
-    )).future);
+    final result = await container.read(
+      settlementReceiptProvider((
+        settlementId: 'STL_01',
+        fileName: 'receipt.png',
+      )).future,
+    );
     expect(result, bytes);
   });
 

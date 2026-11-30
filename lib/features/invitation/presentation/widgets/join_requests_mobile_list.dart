@@ -9,10 +9,7 @@ import 'reject_join_request_dialog.dart';
 class JoinRequestsMobileList extends ConsumerWidget {
   final List<JoinRequestResponseDto> requests;
 
-  const JoinRequestsMobileList({
-    super.key,
-    required this.requests,
-  });
+  const JoinRequestsMobileList({super.key, required this.requests});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +24,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final item = requests[index];
-        final isPending = item.approvalStatus == JoinRequestApprovalStatus.pending;
+        final isPending =
+            item.approvalStatus == JoinRequestApprovalStatus.pending;
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -78,14 +76,22 @@ class JoinRequestsMobileList extends ConsumerWidget {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF0EDEB),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                item.gender == 'Male' ? 'Nam' : (item.gender == 'Female' ? 'Nữ' : 'Khác'),
-                                style: const TextStyle(fontSize: 10, color: Color(0xFF54433E)),
+                                item.gender == 'Male'
+                                    ? 'Nam'
+                                    : (item.gender == 'Female' ? 'Nữ' : 'Khác'),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Color(0xFF54433E),
+                                ),
                               ),
                             ),
                           ],
@@ -103,7 +109,11 @@ class JoinRequestsMobileList extends ConsumerWidget {
               // 2. Body Details
               Row(
                 children: [
-                  const Icon(Icons.account_tree_outlined, size: 15, color: Color(0xFF8F482F)),
+                  const Icon(
+                    Icons.account_tree_outlined,
+                    size: 15,
+                    color: Color(0xFF8F482F),
+                  ),
                   const SizedBox(width: 6),
                   const Text(
                     'Nhánh đề xuất: ',
@@ -138,7 +148,10 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       const SizedBox(width: 6),
                       const Text(
                         'Mã đơn: ',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF54433E),
+                        ),
                       ),
                       Text(
                         item.requestId,
@@ -152,7 +165,10 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     ],
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: item.proposalType == ProposalType.newChildBranch
                           ? const Color(0xFFE8F5E9)
@@ -160,7 +176,9 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      item.proposalType == ProposalType.newChildBranch ? 'Tách nhánh mới' : 'Gia nhập nhánh',
+                      item.proposalType == ProposalType.newChildBranch
+                          ? 'Tách nhánh mới'
+                          : 'Gia nhập nhánh',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -173,7 +191,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                 ],
               ),
 
-              if (item.relationshipNote != null && item.relationshipNote!.trim().isNotEmpty) ...[
+              if (item.relationshipNote != null &&
+                  item.relationshipNote!.trim().isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,22 +223,37 @@ class JoinRequestsMobileList extends ConsumerWidget {
                 alignment: WrapAlignment.end,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () => JoinRequestDetailDialog.show(context, request: item),
-                    icon: const Icon(Icons.edit_note_outlined, size: 16, color: Color(0xFF54433E)),
+                    onPressed: () =>
+                        JoinRequestDetailDialog.show(context, request: item),
+                    icon: const Icon(
+                      Icons.edit_note_outlined,
+                      size: 16,
+                      color: Color(0xFF54433E),
+                    ),
                     label: const Text(
                       'Chi Tiết & Đổi Nhánh',
                       style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
                     ),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       side: const BorderSide(color: Color(0xFFDAC1BA)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                     ),
                   ),
                   if (isPending) ...[
                     OutlinedButton.icon(
-                      onPressed: () => RejectJoinRequestDialog.show(context, request: item),
-                      icon: const Icon(Icons.close, size: 15, color: Color(0xFFBA1A1A)),
+                      onPressed: () =>
+                          RejectJoinRequestDialog.show(context, request: item),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 15,
+                        color: Color(0xFFBA1A1A),
+                      ),
                       label: const Text(
                         'Từ Chối',
                         style: TextStyle(
@@ -230,22 +264,36 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFFBA1A1A)),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
                     ),
                     ElevatedButton.icon(
-                      onPressed: () => JoinRequestDetailDialog.show(context, request: item),
+                      onPressed: () =>
+                          JoinRequestDetailDialog.show(context, request: item),
                       icon: const Icon(Icons.check, size: 15),
                       label: const Text(
                         'Duyệt Đơn',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF006E2A),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                         elevation: 0,
                       ),
                     ),

@@ -21,7 +21,9 @@ class TaskRemoteDataSource {
       (data) => TaskModel.fromJson(data as Map<String, dynamic>),
     );
     return apiResponse.data ??
-        (throw const FormatException('Máy chủ chưa trả về công việc đã hoàn thành'));
+        (throw const FormatException(
+          'Máy chủ chưa trả về công việc đã hoàn thành',
+        ));
   }
 
   /// Lấy danh sách công việc chuẩn bị của một sự kiện kèm bộ lọc tuỳ chọn.
@@ -136,4 +138,3 @@ class TaskRemoteDataSource {
     return normalized == null || normalized.isEmpty ? null : normalized;
   }
 }
-

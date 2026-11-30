@@ -14,10 +14,7 @@ import '../providers/event_providers.dart';
 class EventLockScreen extends ConsumerStatefulWidget {
   final String eventId;
 
-  const EventLockScreen({
-    super.key,
-    required this.eventId,
-  });
+  const EventLockScreen({super.key, required this.eventId});
 
   @override
   ConsumerState<EventLockScreen> createState() => _EventLockScreenState();
@@ -72,7 +69,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               '1. Sau khi khóa sổ, toàn bộ quyền thêm, sửa, xóa các khoản thu chi, tạm ứng và phân công của sự kiện sẽ chuyển vĩnh viễn sang trạng thái CHỈ ĐỌC (Read-Only).\n'
               '2. Hệ thống sẽ tự động chốt số liệu và phát sinh bản ghi KẾT CHUYỂN THẶNG DƯ (Surplus Transfer) vào Quỹ Chung của Dòng họ trên Sổ Cái Bất Biến (IMMUTABLE_LEDGER).\n\n'
               'Bạn có chắc chắn muốn tiến hành khóa sổ sự kiện này?',
-              style: TextStyle(fontSize: 12.5, height: 1.45, color: Color(0xFF1F1610)),
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.45,
+                color: Color(0xFF1F1610),
+              ),
             ),
           ],
         ),
@@ -91,8 +92,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text('Xác Nhận Khóa Sổ',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Xác Nhận Khóa Sổ',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -156,8 +159,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              size: 18, color: Color(0xFF1A1C1A)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 18,
+            color: Color(0xFF1A1C1A),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -183,10 +189,14 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              loading: () => const Text('Đang quét điều kiện...',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF6B5E55))),
-              error: (_, _) => Text('Sự kiện ID: ${widget.eventId}',
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B5E55))),
+              loading: () => const Text(
+                'Đang quét điều kiện...',
+                style: TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
+              ),
+              error: (_, _) => Text(
+                'Sự kiện ID: ${widget.eventId}',
+                style: const TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
+              ),
             ),
           ],
         ),
@@ -222,8 +232,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded,
-                    size: 48, color: dangerColor),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 48,
+                  color: dangerColor,
+                ),
                 const SizedBox(height: 12),
                 const Text(
                   'Không thể kiểm tra điều kiện khóa sổ sự kiện',
@@ -233,7 +246,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 Text(
                   formatErrorMessage(err),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF6B5E55),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
@@ -267,14 +283,21 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                   children: [
                     // 1. Thẻ Trạng Thái Khóa Sổ / Banner Thành Công Thặng Dư (Task #208 - US-58)
                     if (isAlreadyClosed)
-                      ref.watch(eventSurplusTransferProvider(widget.eventId)).when(
-                        data: (transfer) => _buildClosedSuccessCard(transfer),
-                        loading: () => _buildClosedSimpleBanner('Đang tải giao dịch kết chuyển.'),
-                        error: (_, _) => _buildClosedSimpleBanner(
-                          'Không thể tải giao dịch kết chuyển.',
-                          onRetry: () => ref.invalidate(eventSurplusTransferProvider(widget.eventId)),
-                        ),
-                      )
+                      ref
+                          .watch(eventSurplusTransferProvider(widget.eventId))
+                          .when(
+                            data: (transfer) =>
+                                _buildClosedSuccessCard(transfer),
+                            loading: () => _buildClosedSimpleBanner(
+                              'Đang tải giao dịch kết chuyển.',
+                            ),
+                            error: (_, _) => _buildClosedSimpleBanner(
+                              'Không thể tải giao dịch kết chuyển.',
+                              onRetry: () => ref.invalidate(
+                                eventSurplusTransferProvider(widget.eventId),
+                              ),
+                            ),
+                          )
                     else
                       _buildPrecheckStatusBanner(precheck, hasEnded),
 
@@ -307,13 +330,13 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     // Điều kiện 1: Toàn bộ chứng từ chi hợp lệ (0 khoản NeedsExplanation)
                     _buildChecklistCriterion(
                       title: '1. Không còn chứng từ chi bị từ chối / cần giải trình',
-                      subtitle:
-                          'Tất cả chứng từ chi tiêu thực tế đã được thủ quỹ thẩm định hợp lệ.',
+                      subtitle: 'Tất cả chứng từ chi tiêu thực tế đã được thủ quỹ thẩm định hợp lệ.',
                       isPassed: precheck.needsExplanationCount == 0,
                       blockingCount: precheck.needsExplanationCount,
                       blockingDetailsWidget: precheck.needsExplanationCount > 0
                           ? _buildNeedsExplanationList(
-                              precheck.needsExplanationVouchers)
+                              precheck.needsExplanationVouchers,
+                            )
                           : null,
                     ),
 
@@ -322,13 +345,13 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     // Điều kiện 2: Toàn bộ phiếu tạm ứng đã được tất toán (0 phiếu chưa tất toán)
                     _buildChecklistCriterion(
                       title: '2. Toàn bộ phiếu tạm ứng đã tất toán hoàn tất',
-                      subtitle:
-                          'Không còn khoản tạm ứng nào đang lưu động chưa nộp chứng từ hoặc chưa hoàn ứng.',
+                      subtitle: 'Không còn khoản tạm ứng nào đang lưu động chưa nộp chứng từ hoặc chưa hoàn ứng.',
                       isPassed: precheck.unsettledAdvanceCount == 0,
                       blockingCount: precheck.unsettledAdvanceCount,
                       blockingDetailsWidget: precheck.unsettledAdvanceCount > 0
                           ? _buildUnsettledAdvancesList(
-                              precheck.unsettledAdvanceVouchers)
+                              precheck.unsettledAdvanceVouchers,
+                            )
                           : null,
                     ),
 
@@ -336,13 +359,15 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
                     // Điều kiện 3: Toàn bộ công việc sự kiện đã hoàn thành (0 task chưa xong)
                     _buildChecklistCriterion(
-                      title: '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành',
-                      subtitle:
-                          'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Done.',
+                      title:
+                          '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành',
+                      subtitle: 'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Done.',
                       isPassed: precheck.uncompletedTaskCount == 0,
                       blockingCount: precheck.uncompletedTaskCount,
                       blockingDetailsWidget: precheck.uncompletedTaskCount > 0
-                          ? _buildUncompletedTasksList(precheck.uncompletedTasks)
+                          ? _buildUncompletedTasksList(
+                              precheck.uncompletedTasks,
+                            )
                           : null,
                     ),
 
@@ -372,9 +397,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                   canClose
                                       ? Icons.lock_open_rounded
                                       : Icons.lock_clock_rounded,
-                                  color: canClose
-                                      ? emeraldColor
-                                      : dangerColor,
+                                  color: canClose ? emeraldColor : dangerColor,
                                   size: 24,
                                 ),
                                 const SizedBox(width: 12),
@@ -384,9 +407,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        canClose
-                                            ? 'Sẵn sàng khóa sổ sự kiện'
-                                            : 'Chưa đủ điều kiện khóa sổ sự kiện',
+                                        canClose ? 'Sẵn sàng khóa sổ sự kiện' : 'Chưa đủ điều kiện khóa sổ sự kiện',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
@@ -439,12 +460,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primaryColor,
                                   foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      Colors.grey.shade300,
-                                  disabledForegroundColor:
-                                      Colors.grey.shade600,
+                                  disabledBackgroundColor: Colors.grey.shade300,
+                                  disabledForegroundColor: Colors.grey.shade600,
                                   padding: const EdgeInsets.symmetric(
-                                      vertical: 14),
+                                    vertical: 14,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -468,8 +488,12 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         ),
                       ),
                       error: (_, _) => OutlinedButton(
-                        onPressed: () => ref.invalidate(eventBudgetSummaryProvider(widget.eventId)),
-                        child: const Text('Không thể tải báo cáo quyết toán. Thử lại'),
+                        onPressed: () => ref.invalidate(
+                          eventBudgetSummaryProvider(widget.eventId),
+                        ),
+                        child: const Text(
+                          'Không thể tải báo cáo quyết toán. Thử lại',
+                        ),
                       ),
                     ),
                   ],
@@ -483,7 +507,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
   }
 
   // Banner tiền thẩm định
-  Widget _buildPrecheckStatusBanner(EventLockPrecheckModel precheck, bool hasEnded) {
+  Widget _buildPrecheckStatusBanner(
+    EventLockPrecheckModel precheck,
+    bool hasEnded,
+  ) {
     final canClose = precheck.canClose && hasEnded;
     final blockingCount = precheck.totalBlockingCount + (hasEnded ? 0 : 1);
     final summary = !hasEnded && precheck.canClose
@@ -531,8 +558,8 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                   summary.isNotEmpty
                       ? summary
                       : (canClose
-                          ? 'Mọi công việc, chứng từ chi tiêu và tạm ứng đều đã hoàn tất đối soát.'
-                          : 'Hệ thống đã phát hiện các điểm nghẽn chặn khóa sổ theo quy định minh bạch tài chính gia tộc.'),
+                            ? 'Mọi công việc, chứng từ chi tiêu và tạm ứng đều đã hoàn tất đối soát.'
+                            : 'Hệ thống đã phát hiện các điểm nghẽn chặn khóa sổ theo quy định minh bạch tài chính gia tộc.'),
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF1F1610),
@@ -549,7 +576,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
   Widget _buildClosedSuccessCard(LedgerHistoryItemModel? transfer) {
     if (transfer == null) {
-      return _buildClosedSimpleBanner('Không có giao dịch kết chuyển thặng dư.');
+      return _buildClosedSimpleBanner(
+        'Không có giao dịch kết chuyển thặng dư.',
+      );
     }
 
     final amount = AppFormatters.formatVnd(transfer.amount.round());
@@ -660,14 +689,18 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                            fontSize: 11, color: Color(0xFF6B5E55)),
+                          fontSize: 11,
+                          color: Color(0xFF6B5E55),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: isPassed
                         ? const Color(0xFFDCFCE7)
@@ -696,8 +729,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
   }
 
   // Danh sách chứng từ chi bị từ chối / cần giải trình (Task #196)
-  Widget _buildNeedsExplanationList(
-      List<PendingSettlementItemModel> vouchers) {
+  Widget _buildNeedsExplanationList(List<PendingSettlementItemModel> vouchers) {
     return Container(
       color: const Color(0xFFFFF9F9),
       padding: const EdgeInsets.all(12),
@@ -724,8 +756,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.report_problem_outlined,
-                      size: 16, color: dangerColor),
+                  const Icon(
+                    Icons.report_problem_outlined,
+                    size: 16,
+                    color: dangerColor,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -743,7 +778,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         Text(
                           'Người nhận: ${v.recipientMemberName} | Thực chi: ${v.formattedActualExpense}',
                           style: const TextStyle(
-                              fontSize: 11, color: Color(0xFF6B5E55)),
+                            fontSize: 11,
+                            color: Color(0xFF6B5E55),
+                          ),
                         ),
                         if (v.rejectionReason.isNotEmpty) ...[
                           const SizedBox(height: 2),
@@ -767,9 +804,13 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       foregroundColor: primaryColor,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    child: const Text('Xử lý ngay',
-                        style: TextStyle(
-                            fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Xử lý ngay',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -826,7 +867,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         Text(
                           'Người nhận: ${a.recipientMemberName} | Tạm ứng: ${a.formattedAdvanceAmount}',
                           style: const TextStyle(
-                              fontSize: 11, color: Color(0xFF6B5E55)),
+                            fontSize: 11,
+                            color: Color(0xFF6B5E55),
+                          ),
                         ),
                       ],
                     ),
@@ -839,9 +882,13 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       foregroundColor: primaryColor,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    child: const Text('Đối soát ngay',
-                        style: TextStyle(
-                            fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Đối soát ngay',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -880,8 +927,11 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.assignment_late_outlined,
-                      size: 16, color: dangerColor),
+                  const Icon(
+                    Icons.assignment_late_outlined,
+                    size: 16,
+                    color: dangerColor,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -899,7 +949,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         Text(
                           'Phụ trách: ${t.assignedMemberName ?? "Chưa phân công"} | Trạng thái: ${t.status}',
                           style: const TextStyle(
-                              fontSize: 11, color: Color(0xFF6B5E55)),
+                            fontSize: 11,
+                            color: Color(0xFF6B5E55),
+                          ),
                         ),
                       ],
                     ),
@@ -912,9 +964,13 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       foregroundColor: primaryColor,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    child: const Text('Xem việc',
-                        style: TextStyle(
-                            fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Xem việc',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -951,8 +1007,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.analytics_outlined,
-                      color: primaryColor, size: 20),
+                  Icon(Icons.analytics_outlined, color: primaryColor, size: 20),
                   SizedBox(width: 8),
                   Text(
                     'Báo Cáo Quyết Toán Minh Bạch',
@@ -967,12 +1022,17 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               ),
               IconButton(
                 tooltip: 'In / Tải Báo Cáo Quyết Toán',
-                icon: const Icon(Icons.print_outlined,
-                    size: 18, color: primaryColor),
+                icon: const Icon(
+                  Icons.print_outlined,
+                  size: 18,
+                  color: primaryColor,
+                ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Đang chuẩn bị bản in báo cáo quyết toán sự kiện...'),
+                      content: Text(
+                        'Đang chuẩn bị bản in báo cáo quyết toán sự kiện...',
+                      ),
                     ),
                   );
                 },
@@ -1007,7 +1067,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               Expanded(
                 child: _buildMetricTile(
                   'Tổng Thực Chi Đã Duyệt',
-                  AppFormatters.formatVnd(budget.verifiedActualExpenseAmount.round()),
+                  AppFormatters.formatVnd(
+                    budget.verifiedActualExpenseAmount.round(),
+                  ),
                   primaryColor,
                 ),
               ),
@@ -1047,7 +1109,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       child: Text(
                         t.taskName,
                         style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF4B5563)),
+                          fontSize: 12,
+                          color: Color(0xFF4B5563),
+                        ),
                       ),
                     ),
                     Text(
@@ -1079,8 +1143,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF8A7A70))),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF8A7A70)),
+          ),
           const SizedBox(height: 4),
           Text(
             value,

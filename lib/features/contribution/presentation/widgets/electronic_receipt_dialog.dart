@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../data/models/contribution_models.dart';
 import '../services/contribution_pdf_service.dart';
@@ -18,8 +19,10 @@ class ElectronicReceiptDialog extends StatelessWidget {
     super.key,
     this.cashReceipt,
     this.inKindReceipt,
-  }) : assert(cashReceipt != null || inKindReceipt != null,
-            'Phải truyền cashReceipt hoặc inKindReceipt');
+  }) : assert(
+         cashReceipt != null || inKindReceipt != null,
+         'Phải truyền cashReceipt hoặc inKindReceipt',
+       );
 
   bool get isInKind => inKindReceipt != null;
 
@@ -31,7 +34,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
       : (cashReceipt!.payerMemberName ?? cashReceipt!.payerMemberId);
 
   String get eventName => isInKind
-      ? (inKindReceipt!.eventName ?? 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026')
+      ? (inKindReceipt!.eventName ??
+            'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026')
       : (cashReceipt!.eventName ?? 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026');
 
   DateTime get date => isInKind
@@ -43,19 +47,24 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormatter =
-        NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'vi_VN',
+      symbol: 'đ',
+    );
     final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(date);
 
-    final amountValue =
-        isInKind ? inKindReceipt!.convertedMonetaryValue : cashReceipt!.amount;
+    final amountValue = isInKind
+        ? inKindReceipt!.convertedMonetaryValue
+        : cashReceipt!.amount;
     final rawAmountWords = isInKind
         ? (inKindReceipt!.convertedMonetaryValueInWords ?? '')
         : (cashReceipt!.amountInWords ?? '');
-    final amountWords = (rawAmountWords.isNotEmpty && !rawAmountWords.contains(RegExp(r'\d')))
+    final amountWords =
+        (rawAmountWords.isNotEmpty && !rawAmountWords.contains(RegExp(r'\d')))
         ? rawAmountWords
         : VietnameseMoneyConverter.toWords(amountValue);
-    final isAddedToClanAssets = isInKind &&
+    final isAddedToClanAssets =
+        isInKind &&
         inKindReceipt!.processingStatus ==
             InKindProcessingStatus.AddedToCommonAssets;
 
@@ -92,7 +101,11 @@ class ElectronicReceiptDialog extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified, color: Color(0xFFD4A017), size: 24),
+                  const Icon(
+                    Icons.verified,
+                    color: Color(0xFFD4A017),
+                    size: 24,
+                  ),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
@@ -169,7 +182,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                  'Đã sao chép mã biên lai "$receiptNumber" vào bộ nhớ tạm!'),
+                                'Đã sao chép mã biên lai "$receiptNumber" vào bộ nhớ tạm!',
+                              ),
                               backgroundColor: const Color(0xFF2E8B43),
                               duration: const Duration(seconds: 2),
                             ),
@@ -178,12 +192,15 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF5F0E8),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                                color: const Color(0xFFD4A017).withAlpha(100)),
+                              color: const Color(0xFFD4A017).withAlpha(100),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -198,8 +215,11 @@ class ElectronicReceiptDialog extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              const Icon(Icons.copy_rounded,
-                                  size: 14, color: Color(0xFF8B1E1E)),
+                              const Icon(
+                                Icons.copy_rounded,
+                                size: 14,
+                                color: Color(0xFF8B1E1E),
+                              ),
                             ],
                           ),
                         ),
@@ -213,40 +233,65 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     const SizedBox(height: 8),
                     _buildRow('Thời gian ghi nhận:', formattedDate),
                     const SizedBox(height: 8),
-                    _buildRow('Người cúng tiến:', payerName,
-                        isBold: true, highlightColor: const Color(0xFF8B1E1E)),
+                    _buildRow(
+                      'Người cúng tiến:',
+                      payerName,
+                      isBold: true,
+                      highlightColor: const Color(0xFF8B1E1E),
+                    ),
                     const SizedBox(height: 8),
 
                     if (isInKind) ...[
-                      _buildRow('Hiện vật dâng lễ:', inKindReceipt!.itemName,
-                          isBold: true),
+                      _buildRow(
+                        'Hiện vật dâng lễ:',
+                        inKindReceipt!.itemName,
+                        isBold: true,
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Số lượng / Đơn vị:',
-                          '${inKindReceipt!.quantity} ${inKindReceipt!.unit}'),
+                      _buildRow(
+                        'Số lượng / Đơn vị:',
+                        '${inKindReceipt!.quantity} ${inKindReceipt!.unit}',
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Cách thức định giá:',
-                          inKindReceipt!.conversionMethod.displayName),
+                      _buildRow(
+                        'Cách thức định giá:',
+                        inKindReceipt!.conversionMethod.displayName,
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Giá trị quy đổi:',
-                          currencyFormatter.format(amountValue),
-                          isBold: true, highlightColor: const Color(0xFF2E8B43)),
+                      _buildRow(
+                        'Giá trị quy đổi:',
+                        currencyFormatter.format(amountValue),
+                        isBold: true,
+                        highlightColor: const Color(0xFF2E8B43),
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Trạng thái vòng đời:',
-                          inKindReceipt!.processingStatus.displayName,
-                          highlightColor: Color(inKindReceipt!.processingStatus.colorValue)),
+                      _buildRow(
+                        'Trạng thái vòng đời:',
+                        inKindReceipt!.processingStatus.displayName,
+                        highlightColor: Color(
+                          inKindReceipt!.processingStatus.colorValue,
+                        ),
+                      ),
                       if (inKindReceipt!.storageLocation != null) ...[
                         const SizedBox(height: 8),
-                        _buildRow('Vị trí lưu kho:',
-                            inKindReceipt!.storageLocation!,
-                            isBold: true),
+                        _buildRow(
+                          'Vị trí lưu kho:',
+                          inKindReceipt!.storageLocation!,
+                          isBold: true,
+                        ),
                       ],
                     ] else ...[
-                      _buildRow('Hình thức đóng góp:',
-                          cashReceipt!.paymentMethod.displayName),
+                      _buildRow(
+                        'Hình thức đóng góp:',
+                        cashReceipt!.paymentMethod.displayName,
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Số tiền cúng đức:',
-                          currencyFormatter.format(amountValue),
-                          isBold: true, highlightColor: const Color(0xFF2E8B43)),
+                      _buildRow(
+                        'Số tiền cúng đức:',
+                        currencyFormatter.format(amountValue),
+                        isBold: true,
+                        highlightColor: const Color(0xFF2E8B43),
+                      ),
                     ],
 
                     if (amountWords.isNotEmpty) ...[
@@ -254,7 +299,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF9F6F0),
                           borderRadius: BorderRadius.circular(8),
@@ -266,9 +313,10 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             const Text(
                               'Bằng chữ: ',
                               style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF54433E)),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF54433E),
+                              ),
                             ),
                             Expanded(
                               child: Text(
@@ -311,16 +359,19 @@ class ElectronicReceiptDialog extends StatelessWidget {
                           children: allocations.map((alloc) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               child: Row(
                                 children: [
                                   Expanded(
                                     child: Text(
                                       '• ${alloc.memberName} (${alloc.generation})',
                                       style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF2B1810)),
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF2B1810),
+                                      ),
                                     ),
                                   ),
                                   Text(
@@ -335,8 +386,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                                   Text(
                                     '(${alloc.percentage.toStringAsFixed(0)}%)',
                                     style: const TextStyle(
-                                        fontSize: 11.5,
-                                        color: Color(0xFF6B584E)),
+                                      fontSize: 11.5,
+                                      color: Color(0xFF6B584E),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -350,7 +402,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFBF4EB),
                           borderRadius: BorderRadius.circular(8),
@@ -358,8 +412,11 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.account_balance,
-                                size: 16, color: Color(0xFF8B1E1E)),
+                            Icon(
+                              Icons.account_balance,
+                              size: 16,
+                              color: Color(0xFF8B1E1E),
+                            ),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -383,8 +440,11 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildSigner('NGƯỜI DÂNG LỄ', '(Ký & ghi rõ họ tên)',
-                            payerName),
+                        _buildSigner(
+                          'NGƯỜI DÂNG LỄ',
+                          '(Ký & ghi rõ họ tên)',
+                          payerName,
+                        ),
                         Transform.rotate(
                           angle: -0.05,
                           child: _buildTreasurerStamp(
@@ -399,7 +459,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     const SizedBox(height: 20),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F0E8),
                         borderRadius: BorderRadius.circular(8),
@@ -408,8 +470,11 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.shield_outlined,
-                              size: 18, color: Color(0xFF2E8B43)),
+                          Icon(
+                            Icons.shield_outlined,
+                            size: 18,
+                            color: Color(0xFF2E8B43),
+                          ),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -522,8 +587,12 @@ class ElectronicReceiptDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String label, String value,
-      {bool isBold = false, Color? highlightColor}) {
+  Widget _buildRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    Color? highlightColor,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

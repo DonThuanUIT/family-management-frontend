@@ -58,8 +58,7 @@ class _FakeEventRepository implements EventRepository {
   Future<List<EventPersonnelModel>> assignPersonnel(
     String eventId,
     AssignPersonnelRequestDto request,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<EventModel> createEvent(CreateEventRequestDto request) =>
@@ -80,12 +79,13 @@ class _FakeEventRepository implements EventRepository {
   Future<RegistrationModel> registerAttendees(
     String eventId,
     RegisterAttendeesRequestDto request,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
-  Future<EventModel> updateEvent(String eventId, UpdateEventRequestDto request) =>
-      throw UnimplementedError();
+  Future<EventModel> updateEvent(
+    String eventId,
+    UpdateEventRequestDto request,
+  ) => throw UnimplementedError();
 
   @override
   Future<EventModel> updateEventStatus(String eventId, String newStatus) =>
@@ -95,16 +95,14 @@ class _FakeEventRepository implements EventRepository {
   Future<EventLogisticsSummaryModel> getEventRegistrationSummary(
     String eventId, {
     String? branchId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<Uint8List> exportEventRegistrationSummary(
     String eventId, {
     String? branchId,
     String format = 'xlsx',
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -125,95 +123,95 @@ EventModel _buildEvent(String status) {
 
 void main() {
   testWidgets(
-      'US-41: RegistrationOpen cho phép bấm Chỉnh sửa đăng ký & Hủy đăng ký',
-      (tester) async {
-    final fakeRepo = _FakeEventRepository(
-      myRegistration: const RegistrationModel(
-        registrationId: 'REG_1',
-        eventId: 'EVT_1',
-        representativeMemberId: 'MEM_1',
-        representativeMemberName: 'Nguyễn Văn A',
-        totalAttendees: 3,
-        vegetarianMeals: 1,
-        savoryMeals: 2,
-        status: 'Confirmed',
-      ),
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          eventRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: EventRegistrationSection(event: _buildEvent('RegistrationOpen')),
-          ),
+    'US-41: RegistrationOpen cho phép bấm Chỉnh sửa đăng ký & Hủy đăng ký',
+    (tester) async {
+      final fakeRepo = _FakeEventRepository(
+        myRegistration: const RegistrationModel(
+          registrationId: 'REG_1',
+          eventId: 'EVT_1',
+          representativeMemberId: 'MEM_1',
+          representativeMemberName: 'Nguyễn Văn A',
+          totalAttendees: 3,
+          vegetarianMeals: 1,
+          savoryMeals: 2,
+          status: 'Confirmed',
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.text('Chỉnh sửa đăng ký'), findsOneWidget);
-    expect(find.text('Hủy đăng ký'), findsOneWidget);
-
-    await tester.tap(find.text('Chỉnh sửa đăng ký'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu Thay Đổi'));
-    await tester.pumpAndSettle();
-    expect(fakeRepo.updateCalled, isTrue);
-
-    await tester.tap(find.text('Hủy đăng ký'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Xác nhận hủy'));
-    await tester.pumpAndSettle();
-    expect(fakeRepo.cancelCalled, isTrue);
-  });
-
-  testWidgets(
-      'US-41: RegistrationClosed tự động khóa nút và hiện thông báo liên hệ BTC',
-      (tester) async {
-    final fakeRepo = _FakeEventRepository(
-      myRegistration: const RegistrationModel(
-        registrationId: 'REG_1',
-        eventId: 'EVT_1',
-        representativeMemberId: 'MEM_1',
-        representativeMemberName: 'Nguyễn Văn A',
-        totalAttendees: 3,
-        vegetarianMeals: 1,
-        savoryMeals: 2,
-        status: 'Confirmed',
-      ),
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          eventRepositoryProvider.overrideWithValue(fakeRepo),
-        ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: EventRegistrationSection(
-              event: _buildEvent('RegistrationClosed'),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [eventRepositoryProvider.overrideWithValue(fakeRepo)],
+          child: MaterialApp(
+            home: Scaffold(
+              body: EventRegistrationSection(
+                event: _buildEvent('RegistrationOpen'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('liên hệ trực tiếp Ban tổ chức (BTC)'),
-      findsOneWidget,
-    );
+      expect(find.text('Chỉnh sửa đăng ký'), findsOneWidget);
+      expect(find.text('Hủy đăng ký'), findsOneWidget);
 
-    final editBtn = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Chỉnh sửa đăng ký'),
-    );
-    final cancelBtn = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Hủy đăng ký'),
-    );
-    expect(editBtn.onPressed, isNull);
-    expect(cancelBtn.onPressed, isNull);
-  });
+      await tester.tap(find.text('Chỉnh sửa đăng ký'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu Thay Đổi'));
+      await tester.pumpAndSettle();
+      expect(fakeRepo.updateCalled, isTrue);
+
+      await tester.tap(find.text('Hủy đăng ký'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xác nhận hủy'));
+      await tester.pumpAndSettle();
+      expect(fakeRepo.cancelCalled, isTrue);
+    },
+  );
+
+  testWidgets(
+    'US-41: RegistrationClosed tự động khóa nút và hiện thông báo liên hệ BTC',
+    (tester) async {
+      final fakeRepo = _FakeEventRepository(
+        myRegistration: const RegistrationModel(
+          registrationId: 'REG_1',
+          eventId: 'EVT_1',
+          representativeMemberId: 'MEM_1',
+          representativeMemberName: 'Nguyễn Văn A',
+          totalAttendees: 3,
+          vegetarianMeals: 1,
+          savoryMeals: 2,
+          status: 'Confirmed',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [eventRepositoryProvider.overrideWithValue(fakeRepo)],
+          child: MaterialApp(
+            home: Scaffold(
+              body: EventRegistrationSection(
+                event: _buildEvent('RegistrationClosed'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('liên hệ trực tiếp Ban tổ chức (BTC)'),
+        findsOneWidget,
+      );
+
+      final editBtn = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Chỉnh sửa đăng ký'),
+      );
+      final cancelBtn = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Hủy đăng ký'),
+      );
+      expect(editBtn.onPressed, isNull);
+      expect(cancelBtn.onPressed, isNull);
+    },
+  );
 }

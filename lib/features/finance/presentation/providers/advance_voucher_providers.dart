@@ -72,15 +72,13 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
         clearError: true,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
   Future<AdvanceVoucherModel> createVoucher(
-      CreateAdvanceVoucherRequestDto request) async {
+    CreateAdvanceVoucherRequestDto request,
+  ) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final created = await _repository.createAdvanceVoucher(request);
@@ -123,7 +121,9 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
   }
 }
 
-final taskAdvanceVouchersProvider = NotifierProvider.family<
-    TaskAdvanceVouchersNotifier, TaskAdvanceVouchersState, String>(
-  (taskId) => TaskAdvanceVouchersNotifier(taskId),
-);
+final taskAdvanceVouchersProvider =
+    NotifierProvider.family<
+      TaskAdvanceVouchersNotifier,
+      TaskAdvanceVouchersState,
+      String
+    >((taskId) => TaskAdvanceVouchersNotifier(taskId));

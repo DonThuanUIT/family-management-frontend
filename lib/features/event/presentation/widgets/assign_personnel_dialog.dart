@@ -52,10 +52,9 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
           (memberId: memberId, role: 'EventTreasurer'),
       ],
     );
-    final ok = await ref.read(eventListProvider.notifier).assignPersonnel(
-      event.eventId,
-      request,
-    );
+    final ok = await ref
+        .read(eventListProvider.notifier)
+        .assignPersonnel(event.eventId, request);
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -63,9 +62,11 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
       if (ok) Navigator.pop(context);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(ok
-              ? 'Đã lưu chỉ định nhân sự sự kiện.'
-              : 'Có lỗi xảy ra khi lưu chỉ định nhân sự'),
+          content: Text(
+            ok
+                ? 'Đã lưu chỉ định nhân sự sự kiện.'
+                : 'Có lỗi xảy ra khi lưu chỉ định nhân sự',
+          ),
           backgroundColor: ok ? const Color(0xFF1B5E20) : Colors.red,
         ),
       );
@@ -96,7 +97,8 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                 child: const Text('Đóng'),
               ),
               TextButton(
-                onPressed: () => setState(() => _eventDetail = _loadEventDetail()),
+                onPressed: () =>
+                    setState(() => _eventDetail = _loadEventDetail()),
                 child: const Text('Thử lại'),
               ),
             ],
@@ -176,12 +178,19 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.lock_outline, size: 16, color: Color(0xFFE65100)),
+                    Icon(
+                      Icons.lock_outline,
+                      size: 16,
+                      color: Color(0xFFE65100),
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Sự kiện đã Đóng Sổ (Closed). Quyền hạn đã tự động chuyển sang chế độ Chỉ Đọc (Read-Only).',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFFE65100)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Color(0xFFE65100),
+                        ),
                       ),
                     ),
                   ],
@@ -210,8 +219,10 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isSubmitting ||
-                              (_selectedHead == null && _selectedTreasurer == null)
+                      onPressed:
+                          _isSubmitting ||
+                              (_selectedHead == null &&
+                                  _selectedTreasurer == null)
                           ? null
                           : () => _submitAssignment(event),
                       style: ElevatedButton.styleFrom(

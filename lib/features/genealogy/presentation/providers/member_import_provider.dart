@@ -56,13 +56,17 @@ class MemberImportState {
     bool clearError = false,
   }) {
     return MemberImportState(
-      isDownloadingTemplate: isDownloadingTemplate ?? this.isDownloadingTemplate,
+      isDownloadingTemplate:
+          isDownloadingTemplate ?? this.isDownloadingTemplate,
       isUploadingPreview: isUploadingPreview ?? this.isUploadingPreview,
       isConfirming: isConfirming ?? this.isConfirming,
       selectedFileName: selectedFileName ?? this.selectedFileName,
-      selectedFileSizeBytes: selectedFileSizeBytes ?? this.selectedFileSizeBytes,
+      selectedFileSizeBytes:
+          selectedFileSizeBytes ?? this.selectedFileSizeBytes,
       preview: clearPreview ? null : (preview ?? this.preview),
-      confirmResult: clearConfirmResult ? null : (confirmResult ?? this.confirmResult),
+      confirmResult: clearConfirmResult
+          ? null
+          : (confirmResult ?? this.confirmResult),
       filterMode: filterMode ?? this.filterMode,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -123,10 +127,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
         bytes: bytes,
         fileName: fileName,
       );
-      state = state.copyWith(
-        isUploadingPreview: false,
-        preview: result,
-      );
+      state = state.copyWith(isUploadingPreview: false, preview: result);
     } catch (e) {
       state = state.copyWith(
         isUploadingPreview: false,
@@ -156,10 +157,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       final result = await _repository.confirmMemberImport(
         ConfirmMemberImportRequestDto(rows: validRows),
       );
-      state = state.copyWith(
-        isConfirming: false,
-        confirmResult: result,
-      );
+      state = state.copyWith(isConfirming: false, confirmResult: result);
 
       if (result.insertedCount > 0) {
         ref.invalidate(branchTreeProvider);
@@ -168,10 +166,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       }
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isConfirming: false,
-        errorMessage: _cleanError(e),
-      );
+      state = state.copyWith(isConfirming: false, errorMessage: _cleanError(e));
       return false;
     }
   }
@@ -192,5 +187,5 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
 
 final memberImportProvider =
     NotifierProvider<MemberImportNotifier, MemberImportState>(
-  MemberImportNotifier.new,
-);
+      MemberImportNotifier.new,
+    );

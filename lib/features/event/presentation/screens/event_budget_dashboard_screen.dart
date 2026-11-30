@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,10 +12,7 @@ import '../../../finance/presentation/widgets/overdue_advance_alert_banner.dart'
 class EventBudgetDashboardScreen extends ConsumerWidget {
   final String eventId;
 
-  const EventBudgetDashboardScreen({
-    super.key,
-    required this.eventId,
-  });
+  const EventBudgetDashboardScreen({super.key, required this.eventId});
 
   static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
   static const Color backgroundColor = Color(0xFFFAF9F6); // Trắng ngà
@@ -31,7 +28,11 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: Color(0xFF1A1C1A)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 18,
+            color: Color(0xFF1A1C1A),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -71,14 +72,22 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Đối Soát Quyết Toán (US-12)',
-            icon: const Icon(Icons.fact_check_outlined, size: 20, color: primaryColor),
+            icon: const Icon(
+              Icons.fact_check_outlined,
+              size: 20,
+              color: primaryColor,
+            ),
             onPressed: () {
               context.push('/events/$eventId/settlements');
             },
           ),
           IconButton(
             tooltip: 'Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)',
-            icon: const Icon(Icons.lock_clock_outlined, size: 20, color: Color(0xFF047857)),
+            icon: const Icon(
+              Icons.lock_clock_outlined,
+              size: 20,
+              color: Color(0xFF047857),
+            ),
             onPressed: () {
               context.push('/events/$eventId/lock');
             },
@@ -86,15 +95,22 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Làm mới số liệu',
             icon: const Icon(Icons.refresh, size: 20, color: subtextColor),
-            onPressed: () => ref.invalidate(eventBudgetSummaryProvider(eventId)),
+            onPressed: () =>
+                ref.invalidate(eventBudgetSummaryProvider(eventId)),
           ),
           IconButton(
             tooltip: 'Xuất Báo Cáo Ngân Sách (PDF/Excel)',
-            icon: const Icon(Icons.file_download_outlined, size: 20, color: primaryColor),
+            icon: const Icon(
+              Icons.file_download_outlined,
+              size: 20,
+              color: primaryColor,
+            ),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Đang khởi tạo trích xuất báo cáo đối soát ngân sách sự kiện...'),
+                  content: Text(
+                    'Đang khởi tạo trích xuất báo cáo đối soát ngân sách sự kiện...',
+                  ),
                   duration: Duration(seconds: 2),
                 ),
               );
@@ -127,7 +143,11 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 42, color: Color(0xFFBA1A1A)),
+                const Icon(
+                  Icons.error_outline,
+                  size: 42,
+                  color: Color(0xFFBA1A1A),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   'Không thể tải dữ liệu ngân sách: $err',
@@ -140,10 +160,13 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
-                  onPressed: () => ref.invalidate(eventBudgetSummaryProvider(eventId)),
+                  onPressed: () =>
+                      ref.invalidate(eventBudgetSummaryProvider(eventId)),
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Thử Lại'),
-                  style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                  ),
                 ),
               ],
             ),
@@ -185,7 +208,11 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                 ),
               );
             },
-            icon: const Icon(Icons.download_rounded, size: 16, color: primaryColor),
+            icon: const Icon(
+              Icons.download_rounded,
+              size: 16,
+              color: primaryColor,
+            ),
             label: const Text(
               'Xuất Báo Cáo',
               style: TextStyle(
@@ -206,9 +233,15 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
 
           final settlementsButton = OutlinedButton.icon(
             onPressed: () {
-              context.push('/events/$eventId/settlements?eventName=${Uri.encodeComponent(budget.eventName)}');
+              context.push(
+                '/events/$eventId/settlements?eventName=${Uri.encodeComponent(budget.eventName)}',
+              );
             },
-            icon: const Icon(Icons.fact_check_outlined, size: 16, color: primaryColor),
+            icon: const Icon(
+              Icons.fact_check_outlined,
+              size: 16,
+              color: primaryColor,
+            ),
             label: const Text(
               'Đối Soát Quyết Toán',
               style: TextStyle(
@@ -277,7 +310,9 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: const Color(0xFFE5DDD5)),
+                                border: Border.all(
+                                  color: const Color(0xFFE5DDD5),
+                                ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withAlpha(6),
@@ -365,10 +400,15 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
 
                   // 3. Thanh Hành Động Chân Trang (Gọn gàng & An toàn)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: const Border(top: BorderSide(color: Color(0xFFE5DDD5))),
+                      border: const Border(
+                        top: BorderSide(color: Color(0xFFE5DDD5)),
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withAlpha(5),

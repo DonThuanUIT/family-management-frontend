@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -55,9 +55,13 @@ class _TaskBudgetBreakdownSectionState
     final filterCategory = ref.watch(taskBudgetFilterProvider);
 
     final warningTasks = widget.tasks
-        .where((t) => t.alertCategory == 'CRITICAL' || t.alertCategory == 'WARNING')
+        .where(
+          (t) => t.alertCategory == 'CRITICAL' || t.alertCategory == 'WARNING',
+        )
         .toList();
-    final safeTasks = widget.tasks.where((t) => t.alertCategory == 'SAFE').toList();
+    final safeTasks = widget.tasks
+        .where((t) => t.alertCategory == 'SAFE')
+        .toList();
 
     List<TaskBudgetBreakdownModel> displayedTasks;
     switch (filterCategory) {
@@ -82,7 +86,11 @@ class _TaskBudgetBreakdownSectionState
             Expanded(
               child: Row(
                 children: [
-                  const Icon(Icons.account_tree_outlined, size: 16, color: primaryColor),
+                  const Icon(
+                    Icons.account_tree_outlined,
+                    size: 16,
+                    color: primaryColor,
+                  ),
                   const SizedBox(width: 6),
                   const Flexible(
                     child: Text(
@@ -120,24 +128,27 @@ class _TaskBudgetBreakdownSectionState
               _buildFilterChip(
                 label: 'Tất cả (${widget.tasks.length})',
                 isSelected: filterCategory == TaskBudgetFilterCategory.all,
-                onSelected: () => ref.read(taskBudgetFilterProvider.notifier).setFilter(
-                    TaskBudgetFilterCategory.all),
+                onSelected: () => ref
+                    .read(taskBudgetFilterProvider.notifier)
+                    .setFilter(TaskBudgetFilterCategory.all),
                 activeColor: primaryColor,
               ),
               const SizedBox(width: 8),
               _buildFilterChip(
                 label: '⚠️ Cần chú ý (${warningTasks.length})',
                 isSelected: filterCategory == TaskBudgetFilterCategory.warning,
-                onSelected: () => ref.read(taskBudgetFilterProvider.notifier).setFilter(
-                    TaskBudgetFilterCategory.warning),
+                onSelected: () => ref
+                    .read(taskBudgetFilterProvider.notifier)
+                    .setFilter(TaskBudgetFilterCategory.warning),
                 activeColor: criticalRed,
               ),
               const SizedBox(width: 8),
               _buildFilterChip(
                 label: '✅ An toàn (${safeTasks.length})',
                 isSelected: filterCategory == TaskBudgetFilterCategory.safe,
-                onSelected: () => ref.read(taskBudgetFilterProvider.notifier).setFilter(
-                    TaskBudgetFilterCategory.safe),
+                onSelected: () => ref
+                    .read(taskBudgetFilterProvider.notifier)
+                    .setFilter(TaskBudgetFilterCategory.safe),
                 activeColor: safeGreen,
               ),
             ],
@@ -205,7 +216,7 @@ class _TaskBudgetBreakdownSectionState
                     color: activeColor.withAlpha(40),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -226,7 +237,10 @@ class _TaskBudgetBreakdownSectionState
     final isExpanded = _expandedTaskIds.contains(task.taskId);
     final percent = task.utilizationPercent;
     final isOver = task.isOverTaskBudget;
-    final currencyFormatter = NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'vi_VN',
+      symbol: 'đ',
+    );
 
     Color badgeBg;
     Color badgeText;
@@ -253,7 +267,9 @@ class _TaskBudgetBreakdownSectionState
         border: Border.all(
           color: isOver
               ? criticalRed.withAlpha(120)
-              : (percent >= 90 ? goldColor.withAlpha(140) : const Color(0xFFE5DDD5)),
+              : (percent >= 90
+                    ? goldColor.withAlpha(140)
+                    : const Color(0xFFE5DDD5)),
           width: isOver ? 1.2 : 1,
         ),
         boxShadow: [
@@ -290,7 +306,9 @@ class _TaskBudgetBreakdownSectionState
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 1.5),
+                                  horizontal: 6,
+                                  vertical: 1.5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: badgeBg,
                                   borderRadius: BorderRadius.circular(4),
@@ -341,7 +359,9 @@ class _TaskBudgetBreakdownSectionState
                             fontFamily: 'JetBrains Mono',
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: isOver ? criticalRed : const Color(0xFF1A1C1A),
+                            color: isOver
+                                ? criticalRed
+                                : const Color(0xFF1A1C1A),
                           ),
                         ),
                         Text(
@@ -356,7 +376,9 @@ class _TaskBudgetBreakdownSectionState
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      isExpanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
                       size: 18,
                       color: const Color(0xFF8A7A70),
                     ),
@@ -372,7 +394,9 @@ class _TaskBudgetBreakdownSectionState
                     value: (percent / 100.0).clamp(0.0, 1.0),
                     backgroundColor: const Color(0xFFF0EBE6),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isOver ? criticalRed : (percent >= 90 ? goldColor : safeGreen),
+                      isOver
+                          ? criticalRed
+                          : (percent >= 90 ? goldColor : safeGreen),
                     ),
                     minHeight: 4,
                   ),
@@ -398,7 +422,9 @@ class _TaskBudgetBreakdownSectionState
                   ),
                   const SizedBox(height: 4),
                   _buildDetailRow(
-                    label: isOver ? 'Bội chi định mức:' : 'Dư khả dụng còn lại:',
+                    label: isOver
+                        ? 'Bội chi định mức:'
+                        : 'Dư khả dụng còn lại:',
                     value: isOver
                         ? '-${currencyFormatter.format((task.totalCommitted - task.advanceBudget).abs())}'
                         : '+${currencyFormatter.format((task.advanceBudget - task.totalCommitted).clamp(0, double.infinity))}',
@@ -423,7 +449,10 @@ class _TaskBudgetBreakdownSectionState
                       ),
                       style: TextButton.styleFrom(
                         foregroundColor: primaryColor,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),

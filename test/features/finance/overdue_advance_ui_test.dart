@@ -135,16 +135,15 @@ void main() {
           ),
       ],
       child: MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(child: child),
-        ),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
       ),
     );
   }
 
   group('OverdueAdvanceVouchersScreen (US-48 AC-01 & AC-03)', () {
-    testWidgets('renders KPI summary, list of overdue cards, and filters',
-        (tester) async {
+    testWidgets('renders KPI summary, list of overdue cards, and filters', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1000, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -189,8 +188,9 @@ void main() {
       expect(find.text('ADV_OVERDUE_02'), findsOneWidget);
     });
 
-    testWidgets('Admin sees manual scan button and tapping triggers scan',
-        (tester) async {
+    testWidgets('Admin sees manual scan button and tapping triggers scan', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1000, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -229,8 +229,9 @@ void main() {
   });
 
   group('OverdueAdvanceCard & UrgeSettlementDialog (AC-02)', () {
-    testWidgets('clicking "Đôn Đốc Thu Hồi" opens dialog and confirms send',
-        (tester) async {
+    testWidgets('clicking "Đôn Đốc Thu Hồi" opens dialog and confirms send', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -266,10 +267,12 @@ void main() {
 
       // Dialog opens
       expect(find.text('Đôn Đốc Quyết Toán Tạm Ứng'), findsOneWidget);
-      expect(find.textContaining('Kính gửi anh/chị Nguyễn Văn Tuấn'), findsWidgets);
+      expect(
+        find.textContaining('Kính gửi anh/chị Nguyễn Văn Tuấn'),
+        findsWidgets,
+      );
 
-      final sendBtn =
-          find.widgetWithText(ElevatedButton, 'Gửi Đôn Đốc Ngay');
+      final sendBtn = find.widgetWithText(ElevatedButton, 'Gửi Đôn Đốc Ngay');
       expect(sendBtn, findsOneWidget);
 
       await tester.tap(sendBtn);
@@ -281,8 +284,9 @@ void main() {
   });
 
   group('OverdueAdvanceAlertBanner (AC-04)', () {
-    testWidgets('BTC sees alert banner when overdue vouchers exist',
-        (tester) async {
+    testWidgets('BTC sees alert banner when overdue vouchers exist', (
+      tester,
+    ) async {
       final repo = FakeAdvanceVoucherRepository()
         ..vouchers.add(sampleOverdueVoucher1);
 
@@ -311,11 +315,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('3.500.000'), findsWidgets);
-      expect(find.byKey(const Key('open_overdue_advances_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('open_overdue_advances_button')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('Regular member does NOT see alert banner',
-        (tester) async {
+    testWidgets('Regular member does NOT see alert banner', (tester) async {
       final repo = FakeAdvanceVoucherRepository()
         ..vouchers.add(sampleOverdueVoucher1);
 
@@ -332,10 +338,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'),
-        findsNothing,
-      );
+      expect(find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'), findsNothing);
     });
   });
 }

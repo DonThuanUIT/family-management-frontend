@@ -121,8 +121,10 @@ class _PositionLinkQuickClaimCardState
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF8F482F).withAlpha(15),
                       borderRadius: BorderRadius.circular(4),
@@ -142,7 +144,10 @@ class _PositionLinkQuickClaimCardState
               ),
               const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF6F3F1),
                   borderRadius: BorderRadius.circular(10),
@@ -150,8 +155,8 @@ class _PositionLinkQuickClaimCardState
                     color: state.previewError != null
                         ? const Color(0xFFBA1A1A)
                         : (state.preview != null
-                            ? const Color(0xFF006E2A)
-                            : const Color(0xFFDAC1BA)),
+                              ? const Color(0xFF006E2A)
+                              : const Color(0xFFDAC1BA)),
                     width: state.preview != null ? 1.5 : 1.0,
                   ),
                 ),
@@ -200,7 +205,9 @@ class _PositionLinkQuickClaimCardState
                     else if (state.preview != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3.5),
+                          horizontal: 8,
+                          vertical: 3.5,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF99F8A2).withAlpha(120),
                           borderRadius: BorderRadius.circular(20),
@@ -211,8 +218,11 @@ class _PositionLinkQuickClaimCardState
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.check_circle,
-                                size: 14, color: Color(0xFF006E2A)),
+                            const Icon(
+                              Icons.check_circle,
+                              size: 14,
+                              color: Color(0xFF006E2A),
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               'Khớp ${state.preview!.branchName}',
@@ -233,8 +243,11 @@ class _PositionLinkQuickClaimCardState
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(Icons.info_outline,
-                        size: 15, color: Color(0xFF874E00)),
+                    const Icon(
+                      Icons.info_outline,
+                      size: 15,
+                      color: Color(0xFF874E00),
+                    ),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
@@ -251,8 +264,11 @@ class _PositionLinkQuickClaimCardState
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(Icons.error_outline,
-                        size: 15, color: Color(0xFFBA1A1A)),
+                    const Icon(
+                      Icons.error_outline,
+                      size: 15,
+                      color: Color(0xFFBA1A1A),
+                    ),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
@@ -285,7 +301,10 @@ class _PositionLinkQuickClaimCardState
               ),
               const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF6F3F1),
                   borderRadius: BorderRadius.circular(10),
@@ -293,8 +312,11 @@ class _PositionLinkQuickClaimCardState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.person,
-                        size: 18, color: Color(0xFF8F482F)),
+                    const Icon(
+                      Icons.person,
+                      size: 18,
+                      color: Color(0xFF8F482F),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -312,8 +334,11 @@ class _PositionLinkQuickClaimCardState
                     ),
                     const Tooltip(
                       message: 'Hồ sơ đã được Trưởng chi tạo sẵn trên phả hệ',
-                      child: Icon(Icons.lock_outline,
-                          size: 16, color: Color(0xFF87736D)),
+                      child: Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: Color(0xFF87736D),
+                      ),
                     ),
                   ],
                 ),
@@ -342,19 +367,20 @@ class _PositionLinkQuickClaimCardState
                 style: const TextStyle(fontSize: 14),
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(Icons.call,
-                      size: 18, color: Color(0xFF87736D)),
+                  prefixIcon: const Icon(
+                    Icons.call,
+                    size: 18,
+                    color: Color(0xFF87736D),
+                  ),
                   filled: true,
                   fillColor: const Color(0xFFF6F3F1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFE5E0DA)),
+                    borderSide: const BorderSide(color: Color(0xFFE5E0DA)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFE5E0DA)),
+                    borderSide: const BorderSide(color: Color(0xFFE5E0DA)),
                   ),
                 ),
                 validator: (val) {
@@ -390,8 +416,11 @@ class _PositionLinkQuickClaimCardState
                 style: const TextStyle(fontSize: 14),
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(Icons.lock,
-                      size: 18, color: Color(0xFF87736D)),
+                  prefixIcon: const Icon(
+                    Icons.lock,
+                    size: 18,
+                    color: Color(0xFF87736D),
+                  ),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -410,13 +439,11 @@ class _PositionLinkQuickClaimCardState
                   fillColor: const Color(0xFFF6F3F1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFE5E0DA)),
+                    borderSide: const BorderSide(color: Color(0xFFE5E0DA)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFE5E0DA)),
+                    borderSide: const BorderSide(color: Color(0xFFE5E0DA)),
                   ),
                 ),
                 validator: (val) {
@@ -443,8 +470,11 @@ class _PositionLinkQuickClaimCardState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline,
-                      color: Color(0xFFBA1A1A), size: 18),
+                  const Icon(
+                    Icons.error_outline,
+                    color: Color(0xFFBA1A1A),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

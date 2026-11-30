@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,10 +19,7 @@ import '../widgets/electronic_receipt_dialog.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 
 /// Hình thức đóng góp trực tuyến
-enum ContributionScope {
-  individual,
-  jointGroup,
-}
+enum ContributionScope { individual, jointGroup }
 
 /// Trạng thái của từng dòng thành viên khi đóng góp theo Hộ gia đình / Nhóm con cháu
 class AllocationItemState {
@@ -38,7 +36,10 @@ class AllocationItemState {
   }) : amountController = TextEditingController(text: initialAmount);
 
   double get amount =>
-      double.tryParse(amountController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0.0;
+      double.tryParse(
+        amountController.text.replaceAll(RegExp(r'[^0-9]'), ''),
+      ) ??
+      0.0;
 
   void dispose() {
     amountController.dispose();
@@ -114,7 +115,9 @@ class _OnlineContributionScreenState
   void _startAutoPaymentListener(String paymentId) {
     _stopAutoPaymentListener();
     var checking = false;
-    _paymentCheckTimer = Timer.periodic(const Duration(seconds: 4), (timer) async {
+    _paymentCheckTimer = Timer.periodic(const Duration(seconds: 4), (
+      timer,
+    ) async {
       if (!mounted || _generatedQr?.paymentId != paymentId) {
         timer.cancel();
         return;
@@ -125,8 +128,11 @@ class _OnlineContributionScreenState
         final receipt = await ref
             .read(contributionRepositoryProvider)
             .getVietQrPaymentReceipt(paymentId);
-        if (receipt == null || !mounted || !timer.isActive ||
-            _generatedQr?.paymentId != paymentId) return;
+        if (receipt == null ||
+            !mounted ||
+            !timer.isActive ||
+            _generatedQr?.paymentId != paymentId)
+          return;
 
         _stopAutoPaymentListener();
         setState(() => _generatedQr = null);
@@ -148,7 +154,9 @@ class _OnlineContributionScreenState
 
     final authState = ref.read(authStateProvider);
     final session = ref.read(dualRbacSessionProvider);
-    final userMemberId = (authState.user?.memberId != null && authState.user!.memberId!.isNotEmpty)
+    final userMemberId =
+        (authState.user?.memberId != null &&
+            authState.user!.memberId!.isNotEmpty)
         ? authState.user!.memberId!
         : session.memberId;
 
@@ -172,7 +180,9 @@ class _OnlineContributionScreenState
     }
 
     // Thêm ô thứ 2 cho thành viên tiếp theo trong gia đình nếu có
-    final remaining = members.where((m) => m.memberId != primaryMember?.memberId).toList();
+    final remaining = members
+        .where((m) => m.memberId != primaryMember?.memberId)
+        .toList();
     if (remaining.isNotEmpty) {
       final secondMember = remaining.first;
       _groupAllocations.add(
@@ -184,15 +194,15 @@ class _OnlineContributionScreenState
         ),
       );
     } else {
-      _groupAllocations.add(
-        AllocationItemState(initialAmount: '500000'),
-      );
+      _groupAllocations.add(AllocationItemState(initialAmount: '500000'));
     }
   }
 
   void _addGroupAllocationRow(List<BranchMemberItem> members) {
-    final selectedIds =
-        _groupAllocations.map((a) => a.memberId).whereType<String>().toSet();
+    final selectedIds = _groupAllocations
+        .map((a) => a.memberId)
+        .whereType<String>()
+        .toSet();
     final candidate = members.firstWhere(
       (m) => !selectedIds.contains(m.memberId),
       orElse: () => members.isNotEmpty
@@ -210,7 +220,9 @@ class _OnlineContributionScreenState
         AllocationItemState(
           memberId: candidate.memberId.isNotEmpty ? candidate.memberId : null,
           memberName: candidate.fullName.isNotEmpty ? candidate.fullName : null,
-          generation: candidate.roleInBranch.isNotEmpty ? candidate.roleInBranch : null,
+          generation: candidate.roleInBranch.isNotEmpty
+              ? candidate.roleInBranch
+              : null,
           initialAmount: '500000',
         ),
       );
@@ -221,7 +233,9 @@ class _OnlineContributionScreenState
     if (_groupAllocations.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Cần ít nhất 1 thành viên trong danh sách đóng góp nhóm.'),
+          content: Text(
+            'Cần ít nhất 1 thành viên trong danh sách đóng góp nhóm.',
+          ),
           backgroundColor: Color(0xFFC64545),
         ),
       );
@@ -239,16 +253,21 @@ class _OnlineContributionScreenState
 
     if (_scope == ContributionScope.individual) {
       totalAmount =
-          double.tryParse(_amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+          double.tryParse(_amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
+          0;
       if (totalAmount < 1000) {
-        setState(() => _errorMessage = 'Số tiền đóng góp tối thiểu là 1,000 VNĐ');
+        setState(
+          () => _errorMessage = 'Số tiền đóng góp tối thiểu là 1,000 VNĐ',
+        );
         return;
       }
       allocationsToCommit = [];
     } else {
       if (_groupAllocations.isEmpty) {
-        setState(() => _errorMessage =
-            'Vui lòng thêm ít nhất một thành viên trong nhóm đóng góp');
+        setState(
+          () => _errorMessage =
+              'Vui lòng thêm ít nhất một thành viên trong nhóm đóng góp',
+        );
         return;
       }
 
@@ -256,18 +275,24 @@ class _OnlineContributionScreenState
       for (int i = 0; i < _groupAllocations.length; i++) {
         final item = _groupAllocations[i];
         if (item.memberId == null || item.memberId!.trim().isEmpty) {
-          setState(() =>
-              _errorMessage = 'Vui lòng chọn thành viên cho dòng thứ ${i + 1}');
+          setState(
+            () => _errorMessage =
+                'Vui lòng chọn thành viên cho dòng thứ ${i + 1}',
+          );
           return;
         }
         if (item.amount < 1000) {
-          setState(() => _errorMessage =
-              'Số tiền cho ${item.memberName ?? "thành viên"} phải từ 1,000 VNĐ trở lên');
+          setState(
+            () => _errorMessage =
+                'Số tiền cho ${item.memberName ?? "thành viên"} phải từ 1,000 VNĐ trở lên',
+          );
           return;
         }
         if (seenIds.contains(item.memberId)) {
-          setState(() => _errorMessage =
-              'Thành viên "${item.memberName}" bị trùng lặp. Mỗi thành viên chỉ chọn 1 lần.');
+          setState(
+            () => _errorMessage =
+                'Thành viên "${item.memberName}" bị trùng lặp. Mỗi thành viên chỉ chọn 1 lần.',
+          );
           return;
         }
         seenIds.add(item.memberId!);
@@ -276,7 +301,8 @@ class _OnlineContributionScreenState
       totalAmount = _totalGroupAmount;
       if (totalAmount < 1000) {
         setState(
-            () => _errorMessage = 'Tổng số tiền đóng góp tối thiểu là 1,000 VNĐ');
+          () => _errorMessage = 'Tổng số tiền đóng góp tối thiểu là 1,000 VNĐ',
+        );
         return;
       }
 
@@ -398,7 +424,9 @@ class _OnlineContributionScreenState
     final sub62_08 = tlv('08', qr.transferContent);
     final f62 = tlv('62', sub62_08);
 
-    final rawWithoutCrc = '$f00$f01$f38$f53$f54$f58$f62' '6304';
+    final rawWithoutCrc =
+        '$f00$f01$f38$f53$f54$f58$f62'
+        '6304';
     final crc = calcCrc16(rawWithoutCrc);
     return '$rawWithoutCrc$crc';
   }
@@ -426,8 +454,9 @@ class _OnlineContributionScreenState
     return Scaffold(
       backgroundColor: kBgColor,
       appBar: const HeritageNavBar(currentRoute: '/contributions/online'),
-      bottomNavigationBar:
-          const HeritageBottomNavBar(currentRoute: '/contributions/online'),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/contributions/online',
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Center(
@@ -446,8 +475,11 @@ class _OnlineContributionScreenState
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: const Color(0xFFD4A017)),
                       ),
-                      child: const Icon(Icons.qr_code_2,
-                          color: kPrimaryColor, size: 28),
+                      child: const Icon(
+                        Icons.qr_code_2,
+                        color: kPrimaryColor,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     const Expanded(
@@ -479,7 +511,9 @@ class _OnlineContributionScreenState
                 const SizedBox(height: 20),
 
                 // Hiển thị tài khoản ngân hàng chính thức của Dòng họ (Multi-tenant Clan Banking Info)
-                ref.watch(clanBankingInfoProvider).when(
+                ref
+                    .watch(clanBankingInfoProvider)
+                    .when(
                       data: (banking) => Container(
                         margin: const EdgeInsets.only(bottom: 20),
                         padding: const EdgeInsets.all(16),
@@ -487,8 +521,9 @@ class _OnlineContributionScreenState
                           color: const Color(0xFFFDFBF7),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: const Color(0xFFD4A017)
-                                  .withValues(alpha: 0.5)),
+                            color: const Color(0xFFD4A017)
+                                .withValues(alpha: 0.5),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -499,8 +534,11 @@ class _OnlineContributionScreenState
                                     .withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.account_balance,
-                                  color: Color(0xFF8B1E1E), size: 22),
+                              child: const Icon(
+                                Icons.account_balance,
+                                color: Color(0xFF8B1E1E),
+                                size: 22,
+                              ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -545,7 +583,9 @@ class _OnlineContributionScreenState
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                          color: const Color(0xFFD4A017), width: 1.5),
+                        color: const Color(0xFFD4A017),
+                        width: 1.5,
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color(0x0A000000),
@@ -566,8 +606,11 @@ class _OnlineContributionScreenState
                                     .withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Icon(Icons.festival,
-                                  color: Color(0xFF8B1E1E), size: 18),
+                              child: const Icon(
+                                Icons.festival,
+                                color: Color(0xFF8B1E1E),
+                                size: 18,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             const Text(
@@ -581,22 +624,29 @@ class _OnlineContributionScreenState
                               ),
                             ),
                             const Spacer(),
-                            if (ongoingEvents
-                                .any((e) => e.eventId == _selectedEventId))
+                            if (ongoingEvents.any(
+                              (e) => e.eventId == _selectedEventId,
+                            ))
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFDCFCE7),
                                   borderRadius: BorderRadius.circular(12),
-                                  border:
-                                      Border.all(color: const Color(0xFF86EFAC)),
+                                  border: Border.all(
+                                    color: const Color(0xFF86EFAC),
+                                  ),
                                 ),
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.fiber_manual_record,
-                                        size: 8, color: Color(0xFF16A34A)),
+                                    Icon(
+                                      Icons.fiber_manual_record,
+                                      size: 8,
+                                      color: Color(0xFF16A34A),
+                                    ),
                                     SizedBox(width: 4),
                                     Text(
                                       '⚡ Sự kiện đang diễn ra',
@@ -613,21 +663,28 @@ class _OnlineContributionScreenState
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
-                          value: events.any((e) => e.eventId == _selectedEventId)
+                          value:
+                              events.any((e) => e.eventId == _selectedEventId)
                               ? _selectedEventId
                               : (events.isNotEmpty
-                                  ? events.first.eventId
-                                  : _selectedEventId),
+                                    ? events.first.eventId
+                                    : _selectedEventId),
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 12),
-                            prefixIcon: const Icon(Icons.event_available,
-                                color: Color(0xFF8B1E1E)),
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.event_available,
+                              color: Color(0xFF8B1E1E),
+                            ),
                           ),
                           items: events.map((ev) {
-                            final isOngoing = ev.status == 'Ongoing' ||
+                            final isOngoing =
+                                ev.status == 'Ongoing' ||
                                 ev.status == 'RegistrationOpen';
                             return DropdownMenuItem<String>(
                               value: ev.eventId,
@@ -667,9 +724,10 @@ class _OnlineContributionScreenState
                       border: Border.all(color: const Color(0xFFE6DFD8)),
                       boxShadow: const [
                         BoxShadow(
-                            color: Color(0x06000000),
-                            blurRadius: 10,
-                            offset: Offset(0, 3)),
+                          color: Color(0x06000000),
+                          blurRadius: 10,
+                          offset: Offset(0, 3),
+                        ),
                       ],
                     ),
                     child: Column(
@@ -697,23 +755,25 @@ class _OnlineContributionScreenState
                                   borderRadius: BorderRadius.circular(9),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: _scope == ContributionScope.individual
+                                      color:
+                                          _scope == ContributionScope.individual
                                           ? Colors.white
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(9),
                                       boxShadow:
                                           _scope == ContributionScope.individual
-                                              ? const [
-                                                  BoxShadow(
-                                                    color: Color(0x14000000),
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 2),
-                                                  )
-                                                ]
-                                              : null,
+                                          ? const [
+                                              BoxShadow(
+                                                color: Color(0x14000000),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 2),
+                                              ),
+                                            ]
+                                          : null,
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -722,7 +782,8 @@ class _OnlineContributionScreenState
                                         Icon(
                                           Icons.person,
                                           size: 18,
-                                          color: _scope ==
+                                          color:
+                                              _scope ==
                                                   ContributionScope.individual
                                               ? kPrimaryColor
                                               : const Color(0xFF6B584E),
@@ -733,11 +794,13 @@ class _OnlineContributionScreenState
                                           style: TextStyle(
                                             fontFamily: 'Plus Jakarta Sans',
                                             fontSize: 13.5,
-                                            fontWeight: _scope ==
+                                            fontWeight:
+                                                _scope ==
                                                     ContributionScope.individual
                                                 ? FontWeight.bold
                                                 : FontWeight.w600,
-                                            color: _scope ==
+                                            color:
+                                                _scope ==
                                                     ContributionScope.individual
                                                 ? kPrimaryColor
                                                 : const Color(0xFF6B584E),
@@ -756,30 +819,33 @@ class _OnlineContributionScreenState
                                       _errorMessage = null;
                                       if (_groupAllocations.isEmpty) {
                                         _initializeDefaultGroupAllocations(
-                                            memberList);
+                                          memberList,
+                                        );
                                       }
                                     });
                                   },
                                   borderRadius: BorderRadius.circular(9),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: _scope == ContributionScope.jointGroup
+                                      color:
+                                          _scope == ContributionScope.jointGroup
                                           ? Colors.white
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(9),
                                       boxShadow:
                                           _scope == ContributionScope.jointGroup
-                                              ? const [
-                                                  BoxShadow(
-                                                    color: Color(0x14000000),
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 2),
-                                                  )
-                                                ]
-                                              : null,
+                                          ? const [
+                                              BoxShadow(
+                                                color: Color(0x14000000),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 2),
+                                              ),
+                                            ]
+                                          : null,
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -788,7 +854,8 @@ class _OnlineContributionScreenState
                                         Icon(
                                           Icons.family_restroom,
                                           size: 18,
-                                          color: _scope ==
+                                          color:
+                                              _scope ==
                                                   ContributionScope.jointGroup
                                               ? kPrimaryColor
                                               : const Color(0xFF6B584E),
@@ -799,11 +866,13 @@ class _OnlineContributionScreenState
                                           style: TextStyle(
                                             fontFamily: 'Plus Jakarta Sans',
                                             fontSize: 13.5,
-                                            fontWeight: _scope ==
+                                            fontWeight:
+                                                _scope ==
                                                     ContributionScope.jointGroup
                                                 ? FontWeight.bold
                                                 : FontWeight.w600,
-                                            color: _scope ==
+                                            color:
+                                                _scope ==
                                                     ContributionScope.jointGroup
                                                 ? kPrimaryColor
                                                 : const Color(0xFF6B584E),
@@ -844,11 +913,16 @@ class _OnlineContributionScreenState
                             decoration: InputDecoration(
                               suffixText: 'VNĐ',
                               suffixStyle: const TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                               border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 14),
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -867,7 +941,9 @@ class _OnlineContributionScreenState
                                 },
                                 backgroundColor: const Color(0xFFF9F7F5),
                                 labelStyle: const TextStyle(
-                                    fontWeight: FontWeight.w600, fontSize: 12),
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
                               );
                             }).toList(),
                           ),
@@ -878,8 +954,9 @@ class _OnlineContributionScreenState
                             decoration: BoxDecoration(
                               color: const Color(0xFFFDFBF7),
                               borderRadius: BorderRadius.circular(14),
-                              border:
-                                  Border.all(color: const Color(0xFFE8DFD8)),
+                              border: Border.all(
+                                color: const Color(0xFFE8DFD8),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -890,8 +967,11 @@ class _OnlineContributionScreenState
                                   children: [
                                     const Row(
                                       children: [
-                                        Icon(Icons.diversity_3,
-                                            color: Color(0xFF8B1E1E), size: 20),
+                                        Icon(
+                                          Icons.diversity_3,
+                                          color: Color(0xFF8B1E1E),
+                                          size: 20,
+                                        ),
                                         SizedBox(width: 8),
                                         Text(
                                           'Phân bổ thành viên trong gia đình',
@@ -906,7 +986,9 @@ class _OnlineContributionScreenState
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF8B1E1E)
                                             .withValues(alpha: 0.1),
@@ -934,29 +1016,39 @@ class _OnlineContributionScreenState
                                 ),
                                 const SizedBox(height: 16),
 
-                                ...List.generate(_groupAllocations.length, (index) {
+                                ...List.generate(_groupAllocations.length, (
+                                  index,
+                                ) {
                                   final item = _groupAllocations[index];
                                   return _buildAllocationRow(
-                                      index, item, memberList);
+                                    index,
+                                    item,
+                                    memberList,
+                                  );
                                 }),
 
                                 const SizedBox(height: 4),
                                 OutlinedButton.icon(
                                   onPressed: () =>
                                       _addGroupAllocationRow(memberList),
-                                  icon: const Icon(Icons.person_add_alt_1,
-                                      size: 18),
+                                  icon: const Icon(
+                                    Icons.person_add_alt_1,
+                                    size: 18,
+                                  ),
                                   label: const Text(
-                                      '＋ Thêm Thành Viên Trong Gia Đình / Nhóm'),
+                                    '＋ Thêm Thành Viên Trong Gia Đình / Nhóm',
+                                  ),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: const Color(0xFF8B1E1E),
                                     side: const BorderSide(
-                                        color: Color(0xFFD4A017)),
+                                      color: Color(0xFFD4A017),
+                                    ),
                                     shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
+                                      vertical: 12,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -964,14 +1056,17 @@ class _OnlineContributionScreenState
                                 // Bảng tổng cộng
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 12),
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF8B1E1E)
                                         .withValues(alpha: 0.06),
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
-                                        color: const Color(0xFF8B1E1E)
-                                            .withValues(alpha: 0.2)),
+                                      color: const Color(0xFF8B1E1E)
+                                          .withValues(alpha: 0.2),
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
@@ -987,8 +1082,9 @@ class _OnlineContributionScreenState
                                         ),
                                       ),
                                       Text(
-                                        _currencyFormat
-                                            .format(_totalGroupAmount),
+                                        _currencyFormat.format(
+                                          _totalGroupAmount,
+                                        ),
                                         style: const TextStyle(
                                           fontFamily: 'Merriweather',
                                           fontSize: 18,
@@ -1025,7 +1121,8 @@ class _OnlineContributionScreenState
                                 ? 'VD: Gia đình con cháu anh Tuấn kính cúng tiến ngày Đại lễ Giỗ Tổ...'
                                 : 'VD: Con cháu chi 2 kính cúng tiến ngày Đại lễ Giỗ Tổ...',
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             contentPadding: const EdgeInsets.all(12),
                           ),
                         ),
@@ -1037,19 +1134,26 @@ class _OnlineContributionScreenState
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFF0F0),
                               borderRadius: BorderRadius.circular(8),
-                              border:
-                                  Border.all(color: const Color(0xFFBA1A1A)),
+                              border: Border.all(
+                                color: const Color(0xFFBA1A1A),
+                              ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.error_outline,
-                                    color: Color(0xFFBA1A1A), size: 20),
+                                const Icon(
+                                  Icons.error_outline,
+                                  color: Color(0xFFBA1A1A),
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(_errorMessage!,
-                                      style: const TextStyle(
-                                          color: Color(0xFFBA1A1A),
-                                          fontSize: 13)),
+                                  child: Text(
+                                    _errorMessage!,
+                                    style: const TextStyle(
+                                      color: Color(0xFFBA1A1A),
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -1065,24 +1169,29 @@ class _OnlineContributionScreenState
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white),
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
                                 )
                               : const Icon(Icons.qr_code_2, size: 20),
                           label: Text(
                             _isGenerating
                                 ? 'Đang tạo mã VietQR...'
                                 : _scope == ContributionScope.jointGroup
-                                    ? 'Tạo Mã VietQR Cúng Tiến Cho Cả Gia Đình'
-                                    : 'Tạo Mã VietQR Thanh Toán Ngân Hàng',
+                                ? 'Tạo Mã VietQR Cúng Tiến Cho Cả Gia Đình'
+                                : 'Tạo Mã VietQR Thanh Toán Ngân Hàng',
                             style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 15),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: kPrimaryColor,
                             foregroundColor: Colors.white,
                             minimumSize: const Size.fromHeight(50),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                       ],
@@ -1095,30 +1204,38 @@ class _OnlineContributionScreenState
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border:
-                          Border.all(color: const Color(0xFFD4A017), width: 1.5),
+                      border: Border.all(
+                        color: const Color(0xFFD4A017),
+                        width: 1.5,
+                      ),
                       boxShadow: const [
                         BoxShadow(
-                            color: Color(0x0A000000),
-                            blurRadius: 16,
-                            offset: Offset(0, 4)),
+                          color: Color(0x0A000000),
+                          blurRadius: 16,
+                          offset: Offset(0, 4),
+                        ),
                       ],
                     ),
                     child: Column(
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 6),
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
-                            color:
-                                const Color(0xFF006E2A).withValues(alpha: 0.1),
+                            color: const Color(0xFF006E2A)
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.check_circle,
-                                  color: Color(0xFF006E2A), size: 16),
+                              const Icon(
+                                Icons.check_circle,
+                                color: Color(0xFF006E2A),
+                                size: 16,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 _committedAllocations.isNotEmpty
@@ -1138,7 +1255,9 @@ class _OnlineContributionScreenState
                         // Banner tự động lắng nghe Webhook ngân hàng
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF0FDF4),
                             borderRadius: BorderRadius.circular(10),
@@ -1152,7 +1271,8 @@ class _OnlineContributionScreenState
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                      Color(0xFF16A34A)),
+                                    Color(0xFF16A34A),
+                                  ),
                                 ),
                               ),
                               SizedBox(width: 10),
@@ -1179,7 +1299,9 @@ class _OnlineContributionScreenState
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                                color: const Color(0xFFD4AF37), width: 1.5),
+                              color: const Color(0xFFD4AF37),
+                              width: 1.5,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.08),
@@ -1194,14 +1316,19 @@ class _OnlineContributionScreenState
                               // Header chuẩn VietQR & Napas 247
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 10),
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
                                 decoration: const BoxDecoration(
                                   color: Color(0xFFFAF6EE),
                                   borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(14)),
+                                    top: Radius.circular(14),
+                                  ),
                                   border: Border(
-                                      bottom:
-                                          BorderSide(color: Color(0xFFE6DFD8))),
+                                    bottom: BorderSide(
+                                      color: Color(0xFFE6DFD8),
+                                    ),
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisAlignment:
@@ -1211,11 +1338,14 @@ class _OnlineContributionScreenState
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 2),
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFF005BAA),
-                                            borderRadius:
-                                                BorderRadius.circular(4),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                           ),
                                           child: const Text(
                                             'VietQR',
@@ -1230,11 +1360,14 @@ class _OnlineContributionScreenState
                                         const SizedBox(width: 6),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 2),
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFED1C24),
-                                            borderRadius:
-                                                BorderRadius.circular(4),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                           ),
                                           child: const Text(
                                             'napas 247',
@@ -1248,7 +1381,10 @@ class _OnlineContributionScreenState
                                       ],
                                     ),
                                     Text(
-                                      _generatedQr!.bankName.split('-').first.trim(),
+                                      _generatedQr!.bankName
+                                          .split('-')
+                                          .first
+                                          .trim(),
                                       style: const TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -1312,16 +1448,20 @@ class _OnlineContributionScreenState
                               color: const Color(0xFFFFFDF8),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                  color: const Color(0xFFD4A017)
-                                      .withValues(alpha: 0.6)),
+                                color: const Color(0xFFD4A017)
+                                    .withValues(alpha: 0.6),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.group,
-                                        color: Color(0xFF8B1E1E), size: 18),
+                                    const Icon(
+                                      Icons.group,
+                                      color: Color(0xFF8B1E1E),
+                                      size: 18,
+                                    ),
                                     const SizedBox(width: 8),
                                     Text(
                                       'Phân bổ công đức theo Hộ Gia Đình (${_committedAllocations.length} người):',
@@ -1337,8 +1477,9 @@ class _OnlineContributionScreenState
                                 const SizedBox(height: 10),
                                 ..._committedAllocations.map(
                                   (alloc) => Padding(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -1382,7 +1523,9 @@ class _OnlineContributionScreenState
                           child: Column(
                             children: [
                               _copyableRow(
-                                  'Ngân hàng thụ hưởng', _generatedQr!.bankName),
+                                'Ngân hàng thụ hưởng',
+                                _generatedQr!.bankName,
+                              ),
                               const Divider(height: 16),
                               _copyableRow(
                                 'Số tài khoản',
@@ -1391,7 +1534,9 @@ class _OnlineContributionScreenState
                               ),
                               const Divider(height: 16),
                               _copyableRow(
-                                  'Tên chủ tài khoản', _generatedQr!.accountName),
+                                'Tên chủ tài khoản',
+                                _generatedQr!.accountName,
+                              ),
                               const Divider(height: 16),
                               _copyableRow(
                                 'Nội dung chuyển khoản (bắt buộc)',
@@ -1418,27 +1563,31 @@ class _OnlineContributionScreenState
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(Icons.bolt,
-                                      color: Color(0xFF006E2A), size: 20),
+                                  const Icon(
+                                    Icons.bolt,
+                                    color: Color(0xFF006E2A),
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: RichText(
                                       text: const TextSpan(
                                         style: TextStyle(
-                                            fontFamily: 'Plus Jakarta Sans',
-                                            fontSize: 12.5,
-                                            color: Color(0xFF2B1810),
-                                            height: 1.4),
+                                          fontFamily: 'Plus Jakarta Sans',
+                                          fontSize: 12.5,
+                                          color: Color(0xFF2B1810),
+                                          height: 1.4,
+                                        ),
                                         children: [
                                           TextSpan(
                                             text: 'Chờ xác nhận thanh toán. ',
                                             style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                color: Color(0xFF006E2A)),
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF006E2A),
+                                            ),
                                           ),
                                           TextSpan(
-                                            text:
-                                                'Giữ nguyên nội dung chuyển khoản. Phiếu thu xuất hiện khi giao dịch của lượt VietQR này được hệ thống hoặc thủ quỹ xác nhận.',
+                                            text: 'Giữ nguyên nội dung chuyển khoản. Phiếu thu xuất hiện khi giao dịch của lượt VietQR này được hệ thống hoặc thủ quỹ xác nhận.',
                                           ),
                                         ],
                                       ),
@@ -1478,7 +1627,8 @@ class _OnlineContributionScreenState
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: const Color(0xFF006E2A),
                                   side: const BorderSide(
-                                      color: Color(0xFF006E2A)),
+                                    color: Color(0xFF006E2A),
+                                  ),
                                   minimumSize: const Size.fromHeight(48),
                                 ),
                               ),
@@ -1498,7 +1648,10 @@ class _OnlineContributionScreenState
   }
 
   Widget _buildAllocationRow(
-      int index, AllocationItemState item, List<BranchMemberItem> members) {
+    int index,
+    AllocationItemState item,
+    List<BranchMemberItem> members,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -1527,17 +1680,21 @@ class _OnlineContributionScreenState
             flex: 5,
             child: DropdownButtonFormField<String>(
               isExpanded: true,
-              value: (item.memberId != null &&
+              value:
+                  (item.memberId != null &&
                       members.any((m) => m.memberId == item.memberId))
                   ? item.memberId
                   : null,
               decoration: InputDecoration(
                 labelText: 'Chọn con cháu / thành viên *',
                 isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               items: members.map((m) {
                 return DropdownMenuItem<String>(
@@ -1575,10 +1732,13 @@ class _OnlineContributionScreenState
                 labelText: 'Số tiền (VNĐ) *',
                 suffixText: 'đ',
                 isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               onChanged: (_) {
                 setState(() {});
@@ -1589,8 +1749,11 @@ class _OnlineContributionScreenState
             const SizedBox(width: 6),
             IconButton(
               onPressed: () => _removeGroupAllocationRow(index),
-              icon: const Icon(Icons.remove_circle_outline,
-                  color: Color(0xFFBA1A1A), size: 20),
+              icon: const Icon(
+                Icons.remove_circle_outline,
+                color: Color(0xFFBA1A1A),
+                size: 20,
+              ),
               tooltip: 'Xóa người này',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
@@ -1601,13 +1764,19 @@ class _OnlineContributionScreenState
     );
   }
 
-  Widget _copyableRow(String label, String value,
-      {bool canCopy = false, bool isBold = false}) {
+  Widget _copyableRow(
+    String label,
+    String value, {
+    bool canCopy = false,
+    bool isBold = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF54433E))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+        ),
         const SizedBox(width: 8),
         Flexible(
           child: Row(
@@ -1634,8 +1803,7 @@ class _OnlineContributionScreenState
                   onTap: () => _copyToClipboard(value, label),
                   child: const Padding(
                     padding: EdgeInsets.all(4),
-                    child:
-                        Icon(Icons.copy, size: 16, color: Color(0xFF8B1E1E)),
+                    child: Icon(Icons.copy, size: 16, color: Color(0xFF8B1E1E)),
                   ),
                 ),
               ],

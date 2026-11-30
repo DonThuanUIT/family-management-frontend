@@ -86,8 +86,11 @@ class _OverdueAdvanceVouchersScreenState
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              size: 18, color: Color(0xFF1F1610)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 18,
+            color: Color(0xFF1F1610),
+          ),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Column(
@@ -156,26 +159,27 @@ class _OverdueAdvanceVouchersScreenState
                 child: state.isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : state.filteredVouchers.isEmpty
-                        ? _buildEmptyState(state)
-                        : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                            itemCount: state.filteredVouchers.length,
-                            itemBuilder: (context, index) {
-                              final voucher = state.filteredVouchers[index];
-                              return OverdueAdvanceCard(
-                                voucher: voucher,
-                                isClosed: widget.isClosed,
-                                eventId: widget.eventId,
-                                onReminderSent: () {
-                                  ref
-                                      .read(overdueAdvanceListProvider(
-                                              widget.eventId)
-                                          .notifier)
-                                      .loadOverdueVouchers(showLoading: false);
-                                },
-                              );
+                    ? _buildEmptyState(state)
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: state.filteredVouchers.length,
+                        itemBuilder: (context, index) {
+                          final voucher = state.filteredVouchers[index];
+                          return OverdueAdvanceCard(
+                            voucher: voucher,
+                            isClosed: widget.isClosed,
+                            eventId: widget.eventId,
+                            onReminderSent: () {
+                              ref
+                                  .read(
+                                    overdueAdvanceListProvider(widget.eventId)
+                                        .notifier,
+                                  )
+                                  .loadOverdueVouchers(showLoading: false);
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
@@ -280,8 +284,10 @@ class _OverdueAdvanceVouchersScreenState
             onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: 'Tìm theo họ tên người nhận, công việc, mã phiếu...',
-              hintStyle:
-                  const TextStyle(fontSize: 12.5, color: Color(0xFF8A7A70)),
+              hintStyle: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF8A7A70),
+              ),
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
@@ -320,8 +326,9 @@ class _OverdueAdvanceVouchersScreenState
                       filter.label,
                       style: TextStyle(
                         fontSize: 11.5,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: isSelected
                             ? Colors.white
                             : const Color(0xFF1F1610),
@@ -330,8 +337,9 @@ class _OverdueAdvanceVouchersScreenState
                     selected: isSelected,
                     onSelected: (_) {
                       ref
-                          .read(overdueAdvanceListProvider(widget.eventId)
-                              .notifier)
+                          .read(
+                            overdueAdvanceListProvider(widget.eventId).notifier,
+                          )
                           .setDaysFilter(filter);
                     },
                     selectedColor: AppTheme.primaryCrimson,
@@ -355,7 +363,8 @@ class _OverdueAdvanceVouchersScreenState
   }
 
   Widget _buildEmptyState(OverdueAdvanceListState state) {
-    final hasSearchOrFilter = state.searchQuery.isNotEmpty ||
+    final hasSearchOrFilter =
+        state.searchQuery.isNotEmpty ||
         state.daysFilter != OverdueDaysFilter.all;
 
     return Center(

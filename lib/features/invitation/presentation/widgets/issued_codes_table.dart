@@ -15,10 +15,7 @@ import 'revoke_invite_dialog.dart';
 class IssuedCodesTable extends ConsumerWidget {
   final List<PositionLinkItemModel> items;
 
-  const IssuedCodesTable({
-    super.key,
-    required this.items,
-  });
+  const IssuedCodesTable({super.key, required this.items});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,7 +165,10 @@ class IssuedCodesTable extends ConsumerWidget {
                         icon: const Icon(Icons.copy_rounded, size: 14),
                         tooltip: 'Sao chép mã',
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                        constraints: const BoxConstraints(
+                          minWidth: 24,
+                          minHeight: 24,
+                        ),
                         color: const Color(0xFF8F482F),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: item.code));
@@ -189,7 +189,10 @@ class IssuedCodesTable extends ConsumerWidget {
                 DataCell(
                   isGeneral
                       ? Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE0F2FE),
                             borderRadius: BorderRadius.circular(6),
@@ -198,7 +201,11 @@ class IssuedCodesTable extends ConsumerWidget {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.diversity_3, size: 12, color: Color(0xFF0369A1)),
+                              Icon(
+                                Icons.diversity_3,
+                                size: 12,
+                                color: Color(0xFF0369A1),
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 'Mã Chung Gia Phả',
@@ -213,7 +220,10 @@ class IssuedCodesTable extends ConsumerWidget {
                           ),
                         )
                       : Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF3E8FF),
                             borderRadius: BorderRadius.circular(6),
@@ -222,8 +232,11 @@ class IssuedCodesTable extends ConsumerWidget {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.person_pin_circle_outlined,
-                                  size: 12, color: Color(0xFF6B21A8)),
+                              Icon(
+                                Icons.person_pin_circle_outlined,
+                                size: 12,
+                                color: Color(0xFF6B21A8),
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 'Vị Trí Đích Danh',
@@ -267,7 +280,10 @@ class IssuedCodesTable extends ConsumerWidget {
                           if (item.generation > 0) ...[
                             const SizedBox(width: 4),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF0EDEB),
                                 borderRadius: BorderRadius.circular(4),
@@ -296,7 +312,10 @@ class IssuedCodesTable extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: item.isUsedUp
                               ? const Color(0xFFF3E5F5)
@@ -373,16 +392,25 @@ class IssuedCodesTable extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: status.bgColor,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: status.textColor.withAlpha(50)),
+                          border: Border.all(
+                            color: status.textColor.withAlpha(50),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(status.icon, size: 12, color: status.textColor),
+                            Icon(
+                              status.icon,
+                              size: 12,
+                              color: status.textColor,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               status.label,
@@ -422,12 +450,13 @@ class IssuedCodesTable extends ConsumerWidget {
                     children: [
                       // Nút Gia hạn
                       OutlinedButton.icon(
-                        onPressed: () => ExtendInviteDialog.show(
-                          context,
-                          item: item,
+                        onPressed: () =>
+                            ExtendInviteDialog.show(context, item: item),
+                        icon: const Icon(
+                          Icons.more_time_rounded,
+                          size: 13,
+                          color: Color(0xFF006E2A),
                         ),
-                        icon: const Icon(Icons.more_time_rounded,
-                            size: 13, color: Color(0xFF006E2A)),
                         label: const Text(
                           'Gia Hạn',
                           style: TextStyle(
@@ -439,7 +468,10 @@ class IssuedCodesTable extends ConsumerWidget {
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Color(0xFF81C784)),
                           backgroundColor: const Color(0xFFF1F8E9),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           minimumSize: const Size(0, 30),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
@@ -450,12 +482,13 @@ class IssuedCodesTable extends ConsumerWidget {
                       // Nút Thu hồi mã (khi còn đang Active)
                       if (status == InvitationCodeStatus.active)
                         OutlinedButton.icon(
-                          onPressed: () => RevokeInviteDialog.show(
-                            context,
-                            item: item,
+                          onPressed: () =>
+                              RevokeInviteDialog.show(context, item: item),
+                          icon: const Icon(
+                            Icons.cancel_outlined,
+                            size: 13,
+                            color: Color(0xFFBA1A1A),
                           ),
-                          icon: const Icon(Icons.cancel_outlined,
-                              size: 13, color: Color(0xFFBA1A1A)),
                           label: const Text(
                             'Thu Hồi',
                             style: TextStyle(
@@ -467,7 +500,10 @@ class IssuedCodesTable extends ConsumerWidget {
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Color(0xFFFFCDD2)),
                             backgroundColor: const Color(0xFFFFEBEE),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             minimumSize: const Size(0, 30),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
@@ -478,15 +514,26 @@ class IssuedCodesTable extends ConsumerWidget {
                       // Menu thêm (Sao chép link, Cấp lại / Tái tạo mã, Xem cây)
                       PopupMenuButton<String>(
                         tooltip: 'Thao tác khác',
-                        icon: const Icon(Icons.more_vert, size: 16, color: Color(0xFF54433E)),
+                        icon: const Icon(
+                          Icons.more_vert,
+                          size: 16,
+                          color: Color(0xFF54433E),
+                        ),
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                         onSelected: (val) {
                           if (val == 'copy') {
-                            Clipboard.setData(ClipboardData(text: item.shareableUrl));
+                            Clipboard.setData(
+                              ClipboardData(text: item.shareableUrl),
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Đã sao chép liên kết mời: ${item.shareableUrl}'),
+                                content: Text(
+                                  'Đã sao chép liên kết mời: ${item.shareableUrl}',
+                                ),
                                 backgroundColor: const Color(0xFF8F482F),
                               ),
                             );
@@ -503,9 +550,16 @@ class IssuedCodesTable extends ConsumerWidget {
                             value: 'copy',
                             child: Row(
                               children: [
-                                Icon(Icons.link, size: 15, color: Color(0xFF8F482F)),
+                                Icon(
+                                  Icons.link,
+                                  size: 15,
+                                  color: Color(0xFF8F482F),
+                                ),
                                 SizedBox(width: 8),
-                                Text('Sao chép liên kết', style: TextStyle(fontSize: 12)),
+                                Text(
+                                  'Sao chép liên kết',
+                                  style: TextStyle(fontSize: 12),
+                                ),
                               ],
                             ),
                           ),
@@ -513,9 +567,16 @@ class IssuedCodesTable extends ConsumerWidget {
                             value: 'regenerate',
                             child: Row(
                               children: [
-                                Icon(Icons.refresh_rounded, size: 15, color: Color(0xFF0369A1)),
+                                Icon(
+                                  Icons.refresh_rounded,
+                                  size: 15,
+                                  color: Color(0xFF0369A1),
+                                ),
                                 SizedBox(width: 8),
-                                Text('Tái tạo mã mới', style: TextStyle(fontSize: 12)),
+                                Text(
+                                  'Tái tạo mã mới',
+                                  style: TextStyle(fontSize: 12),
+                                ),
                               ],
                             ),
                           ),
@@ -524,9 +585,16 @@ class IssuedCodesTable extends ConsumerWidget {
                               value: 'view_tree',
                               child: Row(
                                 children: [
-                                  Icon(Icons.visibility_outlined, size: 15, color: Color(0xFF54433E)),
+                                  Icon(
+                                    Icons.visibility_outlined,
+                                    size: 15,
+                                    color: Color(0xFF54433E),
+                                  ),
                                   SizedBox(width: 8),
-                                  Text('Xem vị trí cây', style: TextStyle(fontSize: 12)),
+                                  Text(
+                                    'Xem vị trí cây',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                 ],
                               ),
                             ),
@@ -556,12 +624,20 @@ class IssuedCodesTable extends ConsumerWidget {
     if (diff < 0) {
       return const Text(
         'Đã hết hạn',
-        style: TextStyle(fontSize: 10, color: Color(0xFFBA1A1A), fontWeight: FontWeight.bold),
+        style: TextStyle(
+          fontSize: 10,
+          color: Color(0xFFBA1A1A),
+          fontWeight: FontWeight.bold,
+        ),
       );
     } else if (diff == 0) {
       return const Text(
         'Hết hạn hôm nay',
-        style: TextStyle(fontSize: 10, color: Color(0xFFE65100), fontWeight: FontWeight.bold),
+        style: TextStyle(
+          fontSize: 10,
+          color: Color(0xFFE65100),
+          fontWeight: FontWeight.bold,
+        ),
       );
     } else {
       return Text(

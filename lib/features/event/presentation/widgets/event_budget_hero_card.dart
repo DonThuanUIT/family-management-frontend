@@ -26,7 +26,10 @@ class EventBudgetHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormatter = NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'vi_VN',
+      symbol: 'đ',
+    );
     final isOver = budget.isOverBudget;
     final percent = budget.totalUtilizationPercent;
 
@@ -40,7 +43,9 @@ class EventBudgetHeroCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: (isOver ? criticalRed : primaryColor).withAlpha(isOver ? 20 : 12),
+            color: (isOver ? criticalRed : primaryColor).withAlpha(
+              isOver ? 20 : 12,
+            ),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -60,7 +65,10 @@ class EventBudgetHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: isOver ? criticalRed : const Color(0xFFE8F5E9),
                         borderRadius: BorderRadius.circular(20),
@@ -69,7 +77,9 @@ class EventBudgetHeroCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isOver ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+                            isOver
+                                ? Icons.warning_amber_rounded
+                                : Icons.check_circle_outline,
                             size: 14,
                             color: isOver ? Colors.white : safeGreen,
                           ),
@@ -221,12 +231,24 @@ class EventBudgetHeroCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              _buildLegendItem(primaryColor, 'Thực chi: ${_formatCompact(budget.totalActualExpenseAmount)}'),
-              _buildLegendItem(goldColor, 'Tạm ứng: ${_formatCompact(budget.totalAdvanceAmount)}'),
+              _buildLegendItem(
+                primaryColor,
+                'Thực chi: ${_formatCompact(budget.totalActualExpenseAmount)}',
+              ),
+              _buildLegendItem(
+                goldColor,
+                'Tạm ứng: ${_formatCompact(budget.totalAdvanceAmount)}',
+              ),
               if (isOver)
-                _buildLegendItem(criticalRed, 'Vượt: ${_formatCompact(budget.overrunAmount)}')
+                _buildLegendItem(
+                  criticalRed,
+                  'Vượt: ${_formatCompact(budget.overrunAmount)}',
+                )
               else
-                _buildLegendItem(safeGreen, 'Khả dụng: ${_formatCompact(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}'),
+                _buildLegendItem(
+                  safeGreen,
+                  'Khả dụng: ${_formatCompact(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}',
+                ),
             ],
           ),
 
@@ -236,10 +258,14 @@ class EventBudgetHeroCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: isOver ? criticalRed.withAlpha(15) : const Color(0xFFFFF8E1),
+                color: isOver
+                    ? criticalRed.withAlpha(15)
+                    : const Color(0xFFFFF8E1),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isOver ? criticalRed.withAlpha(60) : const Color(0xFFFFD54F),
+                  color: isOver
+                      ? criticalRed.withAlpha(60)
+                      : const Color(0xFFFFD54F),
                   width: 0.8,
                 ),
               ),
@@ -308,11 +334,7 @@ class EventBudgetHeroCard extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return Container(
-      height: 24,
-      width: 1,
-      color: const Color(0xFFE5DDD5),
-    );
+    return Container(height: 24, width: 1, color: const Color(0xFFE5DDD5));
   }
 
   Widget _buildSegmentedProgressBar({
@@ -322,7 +344,9 @@ class EventBudgetHeroCard extends StatelessWidget {
     required double overrun,
     required bool isOver,
   }) {
-    final denom = isOver ? (actual + advance) : (estimated > 0 ? estimated : 1.0);
+    final denom = isOver
+        ? (actual + advance)
+        : (estimated > 0 ? estimated : 1.0);
     final actualFlex = denom > 0 ? (actual / denom * 1000).toInt() : 0;
     final advanceFlex = denom > 0 ? (advance / denom * 1000).toInt() : 0;
     final remainingAmount = estimated - actual - advance;

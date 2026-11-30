@@ -36,10 +36,12 @@ class TreeContributionFilterState {
     return TreeContributionFilterState(
       isContributionViewEnabled:
           isContributionViewEnabled ?? this.isContributionViewEnabled,
-      selectedEventId:
-          clearEvent ? null : (selectedEventId ?? this.selectedEventId),
-      selectedEventName:
-          clearEvent ? null : (selectedEventName ?? this.selectedEventName),
+      selectedEventId: clearEvent
+          ? null
+          : (selectedEventId ?? this.selectedEventId),
+      selectedEventName: clearEvent
+          ? null
+          : (selectedEventName ?? this.selectedEventName),
       selectedYear: clearYear ? null : (selectedYear ?? this.selectedYear),
     );
   }
@@ -97,9 +99,10 @@ class TreeContributionFilterNotifier
 }
 
 final treeContributionFilterProvider =
-    NotifierProvider<TreeContributionFilterNotifier, TreeContributionFilterState>(
-  TreeContributionFilterNotifier.new,
-);
+    NotifierProvider<
+      TreeContributionFilterNotifier,
+      TreeContributionFilterState
+    >(TreeContributionFilterNotifier.new);
 
 /// Tham số tra cứu đóng góp đệ quy cho một chi/nhánh
 class BranchContributionQueryParam {
@@ -127,14 +130,15 @@ class BranchContributionQueryParam {
 }
 
 /// Provider tra cứu chi tiết phân rã đệ quy đóng góp của một nhánh (US-11)
-final branchRecursiveContributionProvider = FutureProvider.family<
-    BranchRecursiveContributionDto, BranchContributionQueryParam>(
-  (ref, param) async {
-    final repo = ref.watch(contributionRepositoryProvider);
-    return repo.getRecursiveBranchContributionSummary(
-      branchId: param.branchId,
-      eventId: param.eventId,
-      year: param.year,
-    );
-  },
-);
+final branchRecursiveContributionProvider =
+    FutureProvider.family<
+      BranchRecursiveContributionDto,
+      BranchContributionQueryParam
+    >((ref, param) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getRecursiveBranchContributionSummary(
+        branchId: param.branchId,
+        eventId: param.eventId,
+        year: param.year,
+      );
+    });

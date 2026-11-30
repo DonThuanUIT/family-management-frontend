@@ -102,16 +102,15 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     }
     return Consumer(
       builder: (context, ref, child) => ref
-          .watch(settlementReceiptProvider((
-            settlementId: settlementId,
-            fileName: fileName,
-          )))
+          .watch(
+            settlementReceiptProvider((
+              settlementId: settlementId,
+              fileName: fileName,
+            )),
+          )
           .when(
-            data: (bytes) => Image.memory(
-              bytes,
-              fit: fit,
-              errorBuilder: (_, _, _) => error,
-            ),
+            data: (bytes) =>
+                Image.memory(bytes, fit: fit, errorBuilder: (_, _, _) => error),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => error,
           ),
@@ -124,11 +123,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           .read(settlementRemoteDataSourceProvider)
           .downloadReceipt(settlementId, fileName);
       if (!mounted) return;
-      await ref.read(memberFileActionsProvider).save(
-            bytes,
-            fileName,
-            'application/pdf',
-          );
+      await ref
+          .read(memberFileActionsProvider)
+          .save(bytes, fileName, 'application/pdf');
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -166,11 +163,16 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     child: const Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.broken_image_rounded,
-                            size: 48, color: dangerColor),
+                        Icon(
+                          Icons.broken_image_rounded,
+                          size: 48,
+                          color: dangerColor,
+                        ),
                         SizedBox(height: 12),
-                        Text('Không thể tải hình ảnh hóa đơn',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          'Không thể tải hình ảnh hóa đơn',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ),
@@ -202,7 +204,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     await showDialog<bool>(
       context: context,
       builder: (ctx) {
-        final actual = item.settlement?.actualExpenseAmount ??
+        final actual =
+            item.settlement?.actualExpenseAmount ??
             item.advance.advanceAmount.toDouble();
         final actualCtrl = TextEditingController(
           text: NumberFormat('#,###', 'vi_VN').format(actual.round()),
@@ -212,14 +215,17 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
         );
 
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Row(
             children: [
               Icon(Icons.fact_check_rounded, color: emeraldColor, size: 22),
               SizedBox(width: 8),
-              Text('Duyệt Đối Soát Quyết Toán',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                'Duyệt Đối Soát Quyết Toán',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           content: SingleChildScrollView(
@@ -229,11 +235,16 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               children: [
                 Text(
                   'Xác nhận duyệt chứng từ hợp lệ cho phiếu tạm ứng ${item.advance.advanceVoucherId}.',
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF6B5E55)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF6B5E55),
+                  ),
                 ),
                 const SizedBox(height: 14),
-                const Text('Số tiền thực chi được duyệt (VNĐ):',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Số tiền thực chi được duyệt (VNĐ):',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: actualCtrl,
@@ -242,13 +253,17 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   decoration: const InputDecoration(
                     suffixText: 'đ',
                     border: OutlineInputBorder(),
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text('Ghi chú của Thủ quỹ:',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Ghi chú của Thủ quỹ:',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: notesCtrl,
@@ -269,14 +284,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             ),
             ElevatedButton(
               onPressed: () async {
-                final clean =
-                    actualCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
+                final clean = actualCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
                 final amount = double.tryParse(clean);
                 Navigator.pop(ctx, true);
 
                 try {
-                  final controller =
-                      ref.read(settlementActionControllerProvider);
+                  final controller = ref.read(
+                    settlementActionControllerProvider,
+                  );
                   final approved = await controller.reconcileSettlement(
                     ReconcileSettlementRequestDto(
                       advanceVoucherId: item.advance.advanceVoucherId,
@@ -287,16 +302,19 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     ),
                   );
                   if (context.mounted) {
-                    final needsBalance = approved.settlementStatus ==
+                    final needsBalance =
+                        approved.settlementStatus ==
                             ExpenseSettlementStatusEnum.valid &&
                         approved.differenceAmount != 0;
                     _tabController.animateTo(needsBalance ? 3 : 4);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: emeraldColor,
-                        content: Text(needsBalance
-                            ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
-                            : 'Đã duyệt và tất toán phiếu.'),
+                        content: Text(
+                          needsBalance
+                              ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
+                              : 'Đã duyệt và tất toán phiếu.',
+                        ),
                       ),
                     );
                   }
@@ -332,8 +350,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              size: 18, color: Color(0xFF1A1C1A)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 18,
+            color: Color(0xFF1A1C1A),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -371,8 +392,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           ),
           IconButton(
             tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
-            icon: const Icon(Icons.lock_clock_outlined,
-                size: 20, color: primaryColor),
+            icon: const Icon(
+              Icons.lock_clock_outlined,
+              size: 20,
+              color: primaryColor,
+            ),
             onPressed: () {
               context.push('/events/${widget.eventId}/lock');
             },
@@ -420,8 +444,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             children: [
               CircularProgressIndicator(strokeWidth: 2.5, color: primaryColor),
               SizedBox(height: 12),
-              Text('Đang tải danh sách hồ sơ quyết toán từ máy chủ...',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55))),
+              Text(
+                'Đang tải danh sách hồ sơ quyết toán từ máy chủ...',
+                style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+              ),
             ],
           ),
         ),
@@ -431,8 +457,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded,
-                    size: 48, color: dangerColor),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 48,
+                  color: dangerColor,
+                ),
                 const SizedBox(height: 12),
                 const Text(
                   'Không thể tải dữ liệu quyết toán từ máy chủ',
@@ -442,7 +471,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 Text(
                   _loadErrorMessage(err),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF6B5E55),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
@@ -466,7 +498,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               _buildAuditList(items),
               _buildAuditList(items.where((i) => i.isPendingReview).toList()),
               _buildAuditList(
-                  items.where((i) => i.isNeedsExplanation).toList()),
+                items.where((i) => i.isNeedsExplanation).toList(),
+              ),
               _buildAuditList(items.where((i) => i.isAwaitingBalance).toList()),
               _buildAuditList(items.where((i) => i.isSettled).toList()),
             ],
@@ -513,8 +546,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.inventory_2_outlined,
-                  size: 48, color: Colors.grey.shade400),
+              Icon(
+                Icons.inventory_2_outlined,
+                size: 48,
+                color: Colors.grey.shade400,
+              ),
               const SizedBox(height: 12),
               const Text(
                 'Không có hồ sơ quyết toán nào trong danh mục này',
@@ -549,12 +585,15 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     final event = session.accountId.isNotEmpty
         ? ref.watch(eventDetailsProvider(widget.eventId)).value
         : null;
-    final canReview = event != null && session.canDisburseAdvanceVoucher(
-      isClosed: event.isClosed,
-      eventId: widget.eventId,
-      personnel: event.personnel,
-    );
-    final canSubmit = event != null &&
+    final canReview =
+        event != null &&
+        session.canDisburseAdvanceVoucher(
+          isClosed: event.isClosed,
+          eventId: widget.eventId,
+          personnel: event.personnel,
+        );
+    final canSubmit =
+        event != null &&
         !event.isClosed &&
         (session.isAdmin ||
             session.isClanHead ||
@@ -577,8 +616,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           color: isNeedsExplanation
               ? dangerColor
               : (isPendingReview
-                  ? amberColor.withAlpha(150)
-                  : const Color(0xFFEADBCE)),
+                    ? amberColor.withAlpha(150)
+                    : const Color(0xFFEADBCE)),
           width: isNeedsExplanation ? 1.5 : 1.0,
         ),
         boxShadow: [
@@ -598,13 +637,15 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: const BoxDecoration(
                 color: Color(0xFFFFDAD6),
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(14)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.report_problem_rounded,
-                      color: dangerColor, size: 16),
+                  const Icon(
+                    Icons.report_problem_rounded,
+                    color: dangerColor,
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -631,8 +672,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.receipt_outlined,
-                            size: 16, color: Color(0xFF8A7A70)),
+                        const Icon(
+                          Icons.receipt_outlined,
+                          size: 16,
+                          color: Color(0xFF8A7A70),
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           adv.advanceVoucherId,
@@ -674,13 +718,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.person_outline,
-                        size: 14, color: Color(0xFF8A7A70)),
+                    const Icon(
+                      Icons.person_outline,
+                      size: 14,
+                      color: Color(0xFF8A7A70),
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Người nhận: ${adv.recipientMemberName ?? adv.recipientMemberId}',
                       style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF6B5E55)),
+                        fontSize: 12,
+                        color: Color(0xFF6B5E55),
+                      ),
                     ),
                   ],
                 ),
@@ -701,9 +750,13 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Tạm ứng ban đầu',
-                                style: TextStyle(
-                                    fontSize: 11, color: Color(0xFF8A7A70))),
+                            const Text(
+                              'Tạm ứng ban đầu',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF8A7A70),
+                              ),
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               adv.formattedAdvanceAmount,
@@ -727,14 +780,19 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Thực chi thực tế',
-                                  style: TextStyle(
-                                      fontSize: 11, color: Color(0xFF8A7A70))),
+                              const Text(
+                                'Thực chi thực tế',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF8A7A70),
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 item.actualExpenseAmount > 0
                                     ? AppFormatters.formatVnd(
-                                        item.actualExpenseAmount.round())
+                                        item.actualExpenseAmount.round(),
+                                      )
                                     : 'Chưa nộp',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -763,25 +821,26 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                 item.isDeficit
                                     ? (isSettled ? 'Đã chi bù' : 'Cần chi bù')
                                     : (item.isRefund
-                                        ? (isSettled
-                                            ? 'Đã hoàn ứng'
-                                            : 'Cần hoàn ứng')
-                                        : 'Chênh lệch'),
+                                          ? (isSettled
+                                                ? 'Đã hoàn ứng'
+                                                : 'Cần hoàn ứng')
+                                          : 'Chênh lệch'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: item.isDeficit
                                       ? amberColor
                                       : (item.isRefund
-                                          ? emeraldColor
-                                          : const Color(0xFF8A7A70)),
+                                            ? emeraldColor
+                                            : const Color(0xFF8A7A70)),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 item.actualExpenseAmount > 0
                                     ? AppFormatters.formatVnd(
-                                        item.differenceAmount.abs().round())
+                                        item.differenceAmount.abs().round(),
+                                      )
                                     : '0 đ',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -789,8 +848,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                   color: item.isDeficit
                                       ? amberColor
                                       : (item.isRefund
-                                          ? emeraldColor
-                                          : const Color(0xFF8A7A70)),
+                                            ? emeraldColor
+                                            : const Color(0xFF8A7A70)),
                                 ),
                               ),
                             ],
@@ -815,25 +874,32 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline,
-                            color: dangerColor, size: 16),
+                        const Icon(
+                          Icons.info_outline,
+                          color: dangerColor,
+                          size: 16,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Lý do yêu cầu giải trình:',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: dangerColor)),
+                              const Text(
+                                'Lý do yêu cầu giải trình:',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: dangerColor,
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 stm.rejectionReason!,
                                 style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF1F1610),
-                                    height: 1.3),
+                                  fontSize: 12,
+                                  color: Color(0xFF1F1610),
+                                  height: 1.3,
+                                ),
                               ),
                             ],
                           ),
@@ -850,16 +916,20 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.notes,
-                          size: 14, color: Color(0xFF8A7A70)),
+                      const Icon(
+                        Icons.notes,
+                        size: 14,
+                        color: Color(0xFF8A7A70),
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Giải trình chi: ${stm.expenseNotes!}',
                           style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF4B5563),
-                              fontStyle: FontStyle.italic),
+                            fontSize: 11.5,
+                            color: Color(0xFF4B5563),
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ],
@@ -869,11 +939,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 // 6. Minh chứng / Ảnh hóa đơn (Task #190, Task #193)
                 if (stm != null && stm.invoiceAttachmentUrls.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text('Minh chứng hóa đơn đính kèm:',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F1610))),
+                  const Text(
+                    'Minh chứng hóa đơn đính kèm:',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1F1610),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -885,14 +958,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       return InkWell(
                         onTap: isStoredPdf
                             ? () => _downloadReceiptPdf(
-                                  stm.settlementVoucherId,
-                                  fileName,
-                                )
+                                stm.settlementVoucherId,
+                                fileName,
+                              )
                             : () => _showImagePreview(
-                                  context,
-                                  stm.settlementVoucherId,
-                                  url,
-                                ),
+                                context,
+                                stm.settlementVoucherId,
+                                url,
+                              ),
                         borderRadius: BorderRadius.circular(8),
                         child: Container(
                           width: 64,
@@ -910,8 +983,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                     url,
                                     fit: BoxFit.cover,
                                     error: const Center(
-                                      child: Icon(Icons.image_outlined,
-                                          color: Color(0xFF8A7A70), size: 24),
+                                      child: Icon(
+                                        Icons.image_outlined,
+                                        color: Color(0xFF8A7A70),
+                                        size: 24,
+                                      ),
                                     ),
                                   ),
                           ),
@@ -938,7 +1014,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           );
                           if (ok == true && mounted) {
                             ref.invalidate(
-                                eventSettlementsProvider(widget.eventId));
+                              eventSettlementsProvider(widget.eventId),
+                            );
                             _tabController.animateTo(1);
                           }
                         },
@@ -947,15 +1024,17 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           isNeedsExplanation
                               ? 'Gửi lại chứng từ'
                               : (stm == null
-                                  ? 'Nộp quyết toán'
-                                  : 'Cập nhật chứng từ'),
+                                    ? 'Nộp quyết toán'
+                                    : 'Cập nhật chứng từ'),
                           style: const TextStyle(fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: primaryColor,
                           side: const BorderSide(color: primaryColor),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -977,17 +1056,22 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           );
                           if (ok == true) {
                             ref.invalidate(
-                                eventSettlementsProvider(widget.eventId));
+                              eventSettlementsProvider(widget.eventId),
+                            );
                           }
                         },
                         icon: const Icon(Icons.close_rounded, size: 14),
-                        label: const Text('Từ chối',
-                            style: TextStyle(fontSize: 12)),
+                        label: const Text(
+                          'Từ chối',
+                          style: TextStyle(fontSize: 12),
+                        ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: dangerColor,
                           side: const BorderSide(color: dangerColor),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -999,15 +1083,21 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       ElevatedButton.icon(
                         onPressed: () => _handleReconcileDirect(context, item),
                         icon: const Icon(Icons.check_rounded, size: 14),
-                        label: const Text('Duyệt quyết toán',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Duyệt quyết toán',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: emeraldColor,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -1025,7 +1115,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           );
                           if (ok == true && mounted) {
                             ref.invalidate(
-                                eventSettlementsProvider(widget.eventId));
+                              eventSettlementsProvider(widget.eventId),
+                            );
                             _tabController.animateTo(4);
                           }
                         },
@@ -1040,15 +1131,20 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                               ? 'Xác nhận chi bù'
                               : 'Xác nhận hoàn ứng',
                           style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.bold),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              item.isDeficit ? amberColor : emeraldColor,
+                          backgroundColor: item.isDeficit
+                              ? amberColor
+                              : emeraldColor,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -1060,7 +1156,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     if (isSettled)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(8),
@@ -1069,8 +1167,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.check_circle,
-                                color: emeraldColor, size: 14),
+                            Icon(
+                              Icons.check_circle,
+                              color: emeraldColor,
+                              size: 14,
+                            ),
                             SizedBox(width: 4),
                             Text(
                               'Đã Hoàn Tất Tất Toán',

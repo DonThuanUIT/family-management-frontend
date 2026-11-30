@@ -1,4 +1,4 @@
-﻿import 'package:familyfund_app/core/theme/app_theme.dart';
+import 'package:familyfund_app/core/theme/app_theme.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/contribution/data/models/contribution_models.dart';
 import 'package:familyfund_app/features/contribution/data/repositories/contribution_repository_impl.dart';
@@ -17,16 +17,16 @@ import 'package:familyfund_app/features/event/presentation/providers/event_provi
 class _ContributionEventRepository implements EventRepository {
   @override
   Future<List<EventModel>> getEvents() async => [
-        EventModel(
-          eventId: 'EVT-GIO-TO-2026',
-          eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
-          eventDatetime: DateTime(2026, 12, 20),
-          createdAt: DateTime(2026, 3),
-          updatedAt: DateTime(2026, 3),
-          location: 'Từ đường',
-          status: 'Ongoing',
-        ),
-      ];
+    EventModel(
+      eventId: 'EVT-GIO-TO-2026',
+      eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
+      eventDatetime: DateTime(2026, 12, 20),
+      createdAt: DateTime(2026, 3),
+      updatedAt: DateTime(2026, 3),
+      location: 'Từ đường',
+      status: 'Ongoing',
+    ),
+  ];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -35,29 +35,30 @@ class _ContributionEventRepository implements EventRepository {
 class _ContributionManager extends DualRbacSessionNotifier {
   @override
   DualRbacSession build() => const DualRbacSession(
-        accountId: 'test-manager',
-        memberId: 'test-member',
-        fullName: 'Trưởng tộc',
-        branchName: 'Chi gốc',
-        globalRoles: {SystemRole.roleClanHead},
-      );
+    accountId: 'test-manager',
+    memberId: 'test-member',
+    fullName: 'Trưởng tộc',
+    branchName: 'Chi gốc',
+    globalRoles: {SystemRole.roleClanHead},
+  );
 }
 
 class _EventTreasurer extends DualRbacSessionNotifier {
   @override
   DualRbacSession build() => const DualRbacSession(
-        accountId: 'test-treasurer',
-        memberId: 'test-member',
-        fullName: 'Thủ quỹ sự kiện',
-        branchName: 'Chi gốc',
-        globalRoles: {SystemRole.roleBranchHead},
-      );
+    accountId: 'test-treasurer',
+    memberId: 'test-member',
+    fullName: 'Thủ quỹ sự kiện',
+    branchName: 'Chi gốc',
+    globalRoles: {SystemRole.roleBranchHead},
+  );
 }
 
 class FakeContributionRepository implements ContributionRepository {
   @override
-  Future<List<ElectronicReceiptDto>> getCashContributionsByEvent(
-      {required String eventId}) async {
+  Future<List<ElectronicReceiptDto>> getCashContributionsByEvent({
+    required String eventId,
+  }) async {
     return [
       ElectronicReceiptDto(
         receiptNumber: 'PT-20260328-09482',
@@ -136,8 +137,11 @@ class FakeContributionRepository implements ContributionRepository {
   }
 
   @override
-  Future<List<ClanAssetDto>> getClanAssets(
-      {String? keyword, int page = 0, int size = 50}) async {
+  Future<List<ClanAssetDto>> getClanAssets({
+    String? keyword,
+    int page = 0,
+    int size = 50,
+  }) async {
     return [
       ClanAssetDto(
         assetId: 'AST-2026-001',
@@ -235,13 +239,16 @@ class FakeContributionRepository implements ContributionRepository {
   }
 
   @override
-  Future<ElectronicReceiptDto> getCashReceiptByNumber(String receiptNumber) async {
+  Future<ElectronicReceiptDto> getCashReceiptByNumber(
+    String receiptNumber,
+  ) async {
     throw UnimplementedError();
   }
 
   @override
   Future<InKindElectronicReceiptDto> getInKindReceiptByNumber(
-      String receiptNumber) async {
+    String receiptNumber,
+  ) async {
     throw UnimplementedError();
   }
 
@@ -250,42 +257,48 @@ class FakeContributionRepository implements ContributionRepository {
 }
 
 void main() {
-  test('event treasurer can manage contributions only for their event', () async {
-    final repository = _ContributionEventRepository();
-    final summary = (await repository.getEvents()).single;
-    final container = ProviderContainer(overrides: [
-      dualRbacSessionProvider.overrideWith(_EventTreasurer.new),
-      eventDetailsProvider.overrideWith((ref, eventId) async {
-        return summary.copyWith(
-          personnel: eventId == 'assigned'
-              ? const [
-                  EventPersonnelModel(
-                    memberId: 'test-member',
-                    eventRole: 'EventTreasurer',
-                  ),
-                ]
-              : const [],
-        );
-      }),
-    ]);
-    addTearDown(container.dispose);
-    final assigned = container.listen(
-      canManageContributionEventProvider('assigned'),
-      (_, _) {},
-    );
-    final other = container.listen(
-      canManageContributionEventProvider('other'),
-      (_, _) {},
-    );
-    await container.read(eventDetailsProvider('assigned').future);
-    await container.read(eventDetailsProvider('other').future);
+  test(
+    'event treasurer can manage contributions only for their event',
+    () async {
+      final repository = _ContributionEventRepository();
+      final summary = (await repository.getEvents()).single;
+      final container = ProviderContainer(
+        overrides: [
+          dualRbacSessionProvider.overrideWith(_EventTreasurer.new),
+          eventDetailsProvider.overrideWith((ref, eventId) async {
+            return summary.copyWith(
+              personnel: eventId == 'assigned'
+                  ? const [
+                      EventPersonnelModel(
+                        memberId: 'test-member',
+                        eventRole: 'EventTreasurer',
+                      ),
+                    ]
+                  : const [],
+            );
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      final assigned = container.listen(
+        canManageContributionEventProvider('assigned'),
+        (_, _) {},
+      );
+      final other = container.listen(
+        canManageContributionEventProvider('other'),
+        (_, _) {},
+      );
+      await container.read(eventDetailsProvider('assigned').future);
+      await container.read(eventDetailsProvider('other').future);
 
-    expect(assigned.read(), isTrue);
-    expect(other.read(), isFalse);
-  });
+      expect(assigned.read(), isTrue);
+      expect(other.read(), isFalse);
+    },
+  );
 
-  testWidgets('renders ReceiveContributionScreen with stats and transactions',
-      (tester) async {
+  testWidgets('renders ReceiveContributionScreen with stats and transactions', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -294,9 +307,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          contributionRepositoryProvider
-              .overrideWithValue(FakeContributionRepository()),
-          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
+          contributionRepositoryProvider.overrideWithValue(
+            FakeContributionRepository(),
+          ),
+          eventRepositoryProvider.overrideWithValue(
+            _ContributionEventRepository(),
+          ),
           dualRbacSessionProvider.overrideWith(_ContributionManager.new),
         ],
         child: MaterialApp(
@@ -316,7 +332,10 @@ void main() {
       find.text('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026').last,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026'), findsOneWidget);
+    expect(
+      find.text('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026'),
+      findsOneWidget,
+    );
     expect(find.text('Lập Phiếu Đóng Góp Mới'), findsOneWidget);
 
     // Verify Stat Cards
@@ -325,12 +344,15 @@ void main() {
 
     // Verify real seeded transactions
     expect(find.text('PT-20260328-09482'), findsOneWidget);
-    expect(find.text('Bộ đỉnh đồng tam sự chạm khắc song long (1.0 bộ)'),
-        findsOneWidget);
+    expect(
+      find.text('Bộ đỉnh đồng tam sự chạm khắc song long (1.0 bộ)'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('renders ClanAssetInventoryScreen and displays assets',
-      (tester) async {
+  testWidgets('renders ClanAssetInventoryScreen and displays assets', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -339,9 +361,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          contributionRepositoryProvider
-              .overrideWithValue(FakeContributionRepository()),
-          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
+          contributionRepositoryProvider.overrideWithValue(
+            FakeContributionRepository(),
+          ),
+          eventRepositoryProvider.overrideWithValue(
+            _ContributionEventRepository(),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.lightTheme,
@@ -358,52 +383,61 @@ void main() {
     expect(find.text('TỔNG GIÁ TRỊ QUY ĐỔI ƯỚC TÍNH'), findsOneWidget);
 
     // Verify real asset in the list
-    expect(find.text('Bộ đỉnh đồng tam sự chạm khắc song long'), findsOneWidget);
+    expect(
+      find.text('Bộ đỉnh đồng tam sự chạm khắc song long'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
-      'ClanAssetInventoryScreen displays consumed and returned in-kind history',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'ClanAssetInventoryScreen displays consumed and returned in-kind history',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          contributionRepositoryProvider
-              .overrideWithValue(FakeContributionRepository()),
-          eventRepositoryProvider.overrideWithValue(_ContributionEventRepository()),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: const ClanAssetInventoryScreen(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            contributionRepositoryProvider.overrideWithValue(
+              FakeContributionRepository(),
+            ),
+            eventRepositoryProvider.overrideWithValue(
+              _ContributionEventRepository(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const ClanAssetInventoryScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify 4 overview cards
-    expect(find.text('ĐÃ TIÊU HAO & HOÀN TRẢ'), findsOneWidget);
+      // Verify 4 overview cards
+      expect(find.text('ĐÃ TIÊU HAO & HOÀN TRẢ'), findsOneWidget);
 
-    // Verify Tab 3 exists
-    final tab3Finder = find.textContaining('Nhật Ký Đã Tiêu Hao & Hoàn Trả');
-    expect(tab3Finder, findsOneWidget);
+      // Verify Tab 3 exists
+      final tab3Finder = find.textContaining('Nhật Ký Đã Tiêu Hao & Hoàn Trả');
+      expect(tab3Finder, findsOneWidget);
 
-    // Switch to Tab 3
-    await tester.tap(tab3Finder);
-    await tester.pumpAndSettle();
+      // Switch to Tab 3
+      await tester.tap(tab3Finder);
+      await tester.pumpAndSettle();
 
-    // Verify audit banner text
-    expect(find.textContaining('Lưu Trữ Lịch Sử Vĩnh Viễn'), findsOneWidget);
+      // Verify audit banner text
+      expect(find.textContaining('Lưu Trữ Lịch Sử Vĩnh Viễn'), findsOneWidget);
 
-    // Verify real consumed and returned items exist in Tab 3
-    expect(find.textContaining('10 Mâm xôi gấc & gà trống thiến tế tổ'),
-        findsOneWidget);
-    expect(find.text('ĐÃ TIÊU HAO CHO CỖ BÀN'), findsOneWidget);
-    
-    expect(find.text('ĐÃ HOÀN TRẢ GIA CHỦ'), findsOneWidget);
-  });
+      // Verify real consumed and returned items exist in Tab 3
+      expect(
+        find.textContaining('10 Mâm xôi gấc & gà trống thiến tế tổ'),
+        findsOneWidget,
+      );
+      expect(find.text('ĐÃ TIÊU HAO CHO CỖ BÀN'), findsOneWidget);
+
+      expect(find.text('ĐÃ HOÀN TRẢ GIA CHỦ'), findsOneWidget);
+    },
+  );
 }

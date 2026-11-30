@@ -13,11 +13,7 @@ class AssignTaskDialog extends ConsumerStatefulWidget {
   final EventModel event;
   final TaskModel task;
 
-  const AssignTaskDialog({
-    super.key,
-    required this.event,
-    required this.task,
-  });
+  const AssignTaskDialog({super.key, required this.event, required this.task});
 
   static Future<bool?> show(
     BuildContext context, {
@@ -169,7 +165,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   ),
                 ),
                 IconButton(
-                  onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => Navigator.pop(context),
                   icon: const Icon(Icons.close, size: 20),
                 ),
               ],
@@ -275,13 +273,20 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                       elevation: 0,
                       side: const BorderSide(color: Color(0xFFD4C8BE)),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text('Chọn lại',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Chọn lại',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -303,7 +308,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 OutlinedButton(
-                  onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => Navigator.pop(context),
                   child: const Text('Hủy bỏ'),
                 ),
                 const SizedBox(width: 10),
@@ -313,7 +320,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -340,4 +349,3 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
     );
   }
 }
-

@@ -1,4 +1,4 @@
-﻿import 'package:intl/intl.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -7,8 +7,10 @@ import '../../data/models/contribution_models.dart';
 
 /// Dịch vụ xuất file PDF Sổ Cái và Biên Lai Điện Tử chuẩn Di Sản & In Ấn.
 class ContributionPdfService {
-  static final currencyFormatter =
-      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+  static final currencyFormatter = NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  );
 
   /// Xuất file PDF Sổ Cái Đối Soát Đóng Góp Sự Kiện
   static Future<void> exportLedgerPdf({
@@ -21,10 +23,14 @@ class ContributionPdfService {
     final boldFont = await PdfGoogleFonts.robotoBold();
     final italicFont = await PdfGoogleFonts.robotoItalic();
 
-    final totalCash =
-        cashReceipts.fold<double>(0.0, (sum, item) => sum + item.amount);
+    final totalCash = cashReceipts.fold<double>(
+      0.0,
+      (sum, item) => sum + item.amount,
+    );
     final totalInKind = inKindReceipts.fold<double>(
-        0.0, (sum, item) => sum + item.convertedMonetaryValue);
+      0.0,
+      (sum, item) => sum + item.convertedMonetaryValue,
+    );
     final totalCount = cashReceipts.length + inKindReceipts.length;
 
     pdf.addPage(
@@ -123,38 +129,53 @@ class ContributionPdfService {
               children: [
                 pw.Column(
                   children: [
-                    pw.Text('TỔNG GIAO DỊCH',
-                        style: pw.TextStyle(font: boldFont, fontSize: 9)),
+                    pw.Text(
+                      'TỔNG GIAO DỊCH',
+                      style: pw.TextStyle(font: boldFont, fontSize: 9),
+                    ),
                     pw.SizedBox(height: 2),
-                    pw.Text('$totalCount khoản',
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 12,
-                            color: PdfColors.brown900)),
+                    pw.Text(
+                      '$totalCount khoản',
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 12,
+                        color: PdfColors.brown900,
+                      ),
+                    ),
                   ],
                 ),
                 pw.Column(
                   children: [
-                    pw.Text('TIỀN MẶT / CHUYỂN KHOẢN',
-                        style: pw.TextStyle(font: boldFont, fontSize: 9)),
+                    pw.Text(
+                      'TIỀN MẶT / CHUYỂN KHOẢN',
+                      style: pw.TextStyle(font: boldFont, fontSize: 9),
+                    ),
                     pw.SizedBox(height: 2),
-                    pw.Text(currencyFormatter.format(totalCash),
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 12,
-                            color: PdfColors.green800)),
+                    pw.Text(
+                      currencyFormatter.format(totalCash),
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 12,
+                        color: PdfColors.green800,
+                      ),
+                    ),
                   ],
                 ),
                 pw.Column(
                   children: [
-                    pw.Text('HIỆN VẬT QUY ĐỔI',
-                        style: pw.TextStyle(font: boldFont, fontSize: 9)),
+                    pw.Text(
+                      'HIỆN VẬT QUY ĐỔI',
+                      style: pw.TextStyle(font: boldFont, fontSize: 9),
+                    ),
                     pw.SizedBox(height: 2),
-                    pw.Text(currencyFormatter.format(totalInKind),
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 12,
-                            color: PdfColors.amber800)),
+                    pw.Text(
+                      currencyFormatter.format(totalInKind),
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 12,
+                        color: PdfColors.amber800,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -163,8 +184,10 @@ class ContributionPdfService {
           pw.SizedBox(height: 16),
 
           // Bảng kê chi tiết
-          pw.Text('CHI TIẾT CÁC KHOẢN CÚNG TIẾN',
-              style: pw.TextStyle(font: boldFont, fontSize: 11)),
+          pw.Text(
+            'CHI TIẾT CÁC KHOẢN CÚNG TIẾN',
+            style: pw.TextStyle(font: boldFont, fontSize: 11),
+          ),
           pw.SizedBox(height: 8),
 
           pw.TableHelper.fromTextArray(
@@ -174,7 +197,7 @@ class ContributionPdfService {
               'Người cúng tiến / Nội dung',
               'Hình thức',
               'Số tiền / Giá trị',
-              'Trạng thái'
+              'Trạng thái',
             ],
             headerStyle: pw.TextStyle(font: boldFont, fontSize: 8.5),
             headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
@@ -189,31 +212,38 @@ class ContributionPdfService {
               5: pw.Alignment.center,
             },
             data: [
-              ...cashReceipts.map((r) => [
-                    r.receiptNumber,
-                    DateFormat('dd/MM/yyyy HH:mm')
-                        .format(r.contributionDate ?? DateTime.now()),
-                    '${r.payerMemberName ?? r.payerMemberId}\n(ID: ${r.payerMemberId})',
-                    r.paymentMethod.displayName,
-                    currencyFormatter.format(r.amount),
-                    'Đã tất toán',
-                  ]),
-              ...inKindReceipts.map((r) => [
-                    r.receiptNumber,
-                    DateFormat('dd/MM/yyyy HH:mm')
-                        .format(r.contributionDate ?? DateTime.now()),
-                    '${r.itemName} (${r.quantity} ${r.unit})\nCúng tiến: ${r.payerMemberName ?? r.payerMemberId}',
-                    'Hiện vật lễ',
-                    '~ ${currencyFormatter.format(r.convertedMonetaryValue)}',
-                    r.processingStatus.displayName,
-                  ]),
+              ...cashReceipts.map(
+                (r) => [
+                  r.receiptNumber,
+                  DateFormat('dd/MM/yyyy HH:mm')
+                      .format(r.contributionDate ?? DateTime.now()),
+                  '${r.payerMemberName ?? r.payerMemberId}\n(ID: ${r.payerMemberId})',
+                  r.paymentMethod.displayName,
+                  currencyFormatter.format(r.amount),
+                  'Đã tất toán',
+                ],
+              ),
+              ...inKindReceipts.map(
+                (r) => [
+                  r.receiptNumber,
+                  DateFormat('dd/MM/yyyy HH:mm')
+                      .format(r.contributionDate ?? DateTime.now()),
+                  '${r.itemName} (${r.quantity} ${r.unit})\nCúng tiến: ${r.payerMemberName ?? r.payerMemberId}',
+                  'Hiện vật lễ',
+                  '~ ${currencyFormatter.format(r.convertedMonetaryValue)}',
+                  r.processingStatus.displayName,
+                ],
+              ),
             ],
           ),
           pw.SizedBox(height: 28),
 
           // Khối chứng thực trích xuất tự động (không qua phê duyệt giấy tờ trung gian)
           pw.Container(
-            padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const pw.EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             decoration: pw.BoxDecoration(
               color: PdfColors.grey100,
               borderRadius: pw.BorderRadius.circular(6),
@@ -260,7 +290,10 @@ class ContributionPdfService {
             child: pw.Text(
               'Chứng từ điện tử được niêm phong từ Sổ Cái Bất Biến FamilyFund',
               style: pw.TextStyle(
-                  font: italicFont, fontSize: 8, color: PdfColors.grey600),
+                font: italicFont,
+                fontSize: 8,
+                color: PdfColors.grey600,
+              ),
             ),
           ),
         ],
@@ -284,10 +317,10 @@ class ContributionPdfService {
     final italicFont = await PdfGoogleFonts.robotoItalic();
 
     final isCash = cashReceipt != null;
-    final receiptNumber =
-        isCash ? cashReceipt.receiptNumber : inKindReceipt!.receiptNumber;
-    final eventName =
-        isCash ? cashReceipt.eventName : inKindReceipt!.eventName;
+    final receiptNumber = isCash
+        ? cashReceipt.receiptNumber
+        : inKindReceipt!.receiptNumber;
+    final eventName = isCash ? cashReceipt.eventName : inKindReceipt!.eventName;
     final payerName = isCash
         ? (cashReceipt.payerMemberName ?? cashReceipt.payerMemberId)
         : (inKindReceipt!.payerMemberName ?? inKindReceipt.payerMemberId);
@@ -326,14 +359,21 @@ class ContributionPdfService {
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text('ĐẠI GIA TỘC VIỆT NAM',
-                          style: pw.TextStyle(
-                              font: boldFont,
-                              fontSize: 11,
-                              color: PdfColors.brown900)),
-                      pw.Text('BAN QUẢN LÝ TÀI CHÍNH DÒNG HỌ',
-                          style: pw.TextStyle(
-                              fontSize: 8, color: PdfColors.grey700)),
+                      pw.Text(
+                        'ĐẠI GIA TỘC VIỆT NAM',
+                        style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 11,
+                          color: PdfColors.brown900,
+                        ),
+                      ),
+                      pw.Text(
+                        'BAN QUẢN LÝ TÀI CHÍNH DÒNG HỌ',
+                        style: pw.TextStyle(
+                          fontSize: 8,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
                     ],
                   ),
                   pw.BarcodeWidget(
@@ -357,55 +397,76 @@ class ContributionPdfService {
                           ? 'BIÊN LAI ĐÓNG GÓP TÀI CHÍNH'
                           : 'BIÊN LAI TIẾP NHẬN HIỆN VẬT CÚNG TIẾN',
                       style: pw.TextStyle(
-                          font: boldFont,
-                          fontSize: 13,
-                          color: PdfColors.brown900),
+                        font: boldFont,
+                        fontSize: 13,
+                        color: PdfColors.brown900,
+                      ),
                     ),
                     pw.SizedBox(height: 2),
-                    pw.Text('Mã số: $receiptNumber',
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 9,
-                            color: PdfColors.brown700)),
+                    pw.Text(
+                      'Mã số: $receiptNumber',
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 9,
+                        color: PdfColors.brown700,
+                      ),
+                    ),
                   ],
                 ),
               ),
               pw.SizedBox(height: 14),
 
               // Thông tin chi tiết
-              pw.Text('Sự kiện / Lễ giỗ: $eventName',
-                  style: const pw.TextStyle(fontSize: 9.5)),
+              pw.Text(
+                'Sự kiện / Lễ giỗ: $eventName',
+                style: const pw.TextStyle(fontSize: 9.5),
+              ),
               pw.SizedBox(height: 4),
               pw.Text(
-                  'Thời gian ghi nhận: ${DateFormat('dd/MM/yyyy HH:mm').format(date)}',
-                  style: const pw.TextStyle(fontSize: 9.5)),
+                'Thời gian ghi nhận: ${DateFormat('dd/MM/yyyy HH:mm').format(date)}',
+                style: const pw.TextStyle(fontSize: 9.5),
+              ),
               pw.SizedBox(height: 4),
-              pw.Text('Người cúng tiến: $payerName',
-                  style: pw.TextStyle(
-                      font: boldFont, fontSize: 10, color: PdfColors.brown900)),
+              pw.Text(
+                'Người cúng tiến: $payerName',
+                style: pw.TextStyle(
+                  font: boldFont,
+                  fontSize: 10,
+                  color: PdfColors.brown900,
+                ),
+              ),
               pw.SizedBox(height: 4),
               if (!isCash && inKindReceipt != null) ...[
                 pw.Text(
-                    'Hiện vật dâng lễ: ${inKindReceipt.itemName} (${inKindReceipt.quantity} ${inKindReceipt.unit})',
-                    style: const pw.TextStyle(fontSize: 9.5)),
+                  'Hiện vật dâng lễ: ${inKindReceipt.itemName} (${inKindReceipt.quantity} ${inKindReceipt.unit})',
+                  style: const pw.TextStyle(fontSize: 9.5),
+                ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                    'Phương thức định giá: ${inKindReceipt.conversionMethod.displayName}',
-                    style: const pw.TextStyle(fontSize: 9.5)),
+                  'Phương thức định giá: ${inKindReceipt.conversionMethod.displayName}',
+                  style: const pw.TextStyle(fontSize: 9.5),
+                ),
                 pw.SizedBox(height: 4),
               ],
-              pw.Text('Số tiền / Giá trị quy đổi: $amountText',
-                  style: pw.TextStyle(
-                      font: boldFont,
-                      fontSize: 11,
-                      color: PdfColors.green900)),
+              pw.Text(
+                'Số tiền / Giá trị quy đổi: $amountText',
+                style: pw.TextStyle(
+                  font: boldFont,
+                  fontSize: 11,
+                  color: PdfColors.green900,
+                ),
+              ),
               pw.SizedBox(height: 4),
               pw.Container(
-                padding:
-                    const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
                 color: PdfColors.grey100,
-                child: pw.Text('Bằng chữ: $inWords',
-                    style: pw.TextStyle(font: italicFont, fontSize: 8.5)),
+                child: pw.Text(
+                  'Bằng chữ: $inWords',
+                  style: pw.TextStyle(font: italicFont, fontSize: 8.5),
+                ),
               ),
               pw.SizedBox(height: 16),
 
@@ -415,24 +476,36 @@ class ContributionPdfService {
                 children: [
                   pw.Column(
                     children: [
-                      pw.Text('NGƯỜI DÂNG LỄ',
-                          style: pw.TextStyle(font: boldFont, fontSize: 9)),
-                      pw.Text('(Ký & ghi rõ họ tên)',
-                          style: pw.TextStyle(font: italicFont, fontSize: 7.5)),
+                      pw.Text(
+                        'NGƯỜI DÂNG LỄ',
+                        style: pw.TextStyle(font: boldFont, fontSize: 9),
+                      ),
+                      pw.Text(
+                        '(Ký & ghi rõ họ tên)',
+                        style: pw.TextStyle(font: italicFont, fontSize: 7.5),
+                      ),
                       pw.SizedBox(height: 28),
-                      pw.Text(payerName,
-                          style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
+                      pw.Text(
+                        payerName,
+                        style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                      ),
                     ],
                   ),
                   pw.Column(
                     children: [
-                      pw.Text('NGƯỜI THU TIỀN / THỦ QUỸ',
-                          style: pw.TextStyle(font: boldFont, fontSize: 9)),
-                      pw.Text('(Ký nhận & đóng mộc chứng thực)',
-                          style: pw.TextStyle(font: italicFont, fontSize: 7.5)),
+                      pw.Text(
+                        'NGƯỜI THU TIỀN / THỦ QUỸ',
+                        style: pw.TextStyle(font: boldFont, fontSize: 9),
+                      ),
+                      pw.Text(
+                        '(Ký nhận & đóng mộc chứng thực)',
+                        style: pw.TextStyle(font: italicFont, fontSize: 7.5),
+                      ),
                       pw.SizedBox(height: 28),
-                      pw.Text('Ban Tiếp Nhận & Thủ Quỹ Dòng Họ',
-                          style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
+                      pw.Text(
+                        'Ban Tiếp Nhận & Thủ Quỹ Dòng Họ',
+                        style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                      ),
                     ],
                   ),
                 ],
@@ -442,7 +515,10 @@ class ContributionPdfService {
                 child: pw.Text(
                   'Chứng từ điện tử hợp lệ đã ghi nhận vào Sổ cái gia tộc & đối soát 1:1',
                   style: pw.TextStyle(
-                      font: italicFont, fontSize: 7.5, color: PdfColors.grey600),
+                    font: italicFont,
+                    fontSize: 7.5,
+                    color: PdfColors.grey600,
+                  ),
                 ),
               ),
             ],
@@ -470,7 +546,9 @@ class ContributionPdfService {
     final cName = clanName ?? 'DÒNG HỌ NGUYỄN TỘC (ĐẠI TÔN)';
     final eventText = summary.eventName != null && summary.eventName!.isNotEmpty
         ? summary.eventName!
-        : (summary.year != null ? 'Niên khóa ${summary.year}' : 'Toàn bộ thời gian');
+        : (summary.year != null
+              ? 'Niên khóa ${summary.year}'
+              : 'Toàn bộ thời gian');
 
     pdf.addPage(
       pw.Page(
@@ -497,29 +575,44 @@ class ContributionPdfService {
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text(cName,
-                          style: pw.TextStyle(
-                              font: boldFont,
-                              fontSize: 10,
-                              color: PdfColors.brown900)),
-                      pw.Text('BAN KHÁNH TIẾT & TỪ ĐƯỜNG TỔ',
-                          style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
-                      pw.Text('Sổ Vàng Công Đức Lưu Niên',
-                          style: pw.TextStyle(
-                              font: italicFont,
-                              fontSize: 8,
-                              color: PdfColors.grey700)),
+                      pw.Text(
+                        cName,
+                        style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 10,
+                          color: PdfColors.brown900,
+                        ),
+                      ),
+                      pw.Text(
+                        'BAN KHÁNH TIẾT & TỪ ĐƯỜNG TỔ',
+                        style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                      ),
+                      pw.Text(
+                        'Sổ Vàng Công Đức Lưu Niên',
+                        style: pw.TextStyle(
+                          font: italicFont,
+                          fontSize: 8,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
                     ],
                   ),
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.center,
                     children: [
-                      pw.Text('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
-                          style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
-                      pw.Text('Độc lập - Tự do - Hạnh phúc',
-                          style: pw.TextStyle(font: italicFont, fontSize: 8)),
+                      pw.Text(
+                        'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+                        style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                      ),
+                      pw.Text(
+                        'Độc lập - Tự do - Hạnh phúc',
+                        style: pw.TextStyle(font: italicFont, fontSize: 8),
+                      ),
                       pw.Container(
-                          width: 80, height: 0.5, color: PdfColors.grey700),
+                        width: 80,
+                        height: 0.5,
+                        color: PdfColors.grey700,
+                      ),
                     ],
                   ),
                 ],
@@ -530,22 +623,28 @@ class ContributionPdfService {
               pw.Center(
                 child: pw.Column(
                   children: [
-                    pw.Text('GIẤY TRÍCH LỤC SỔ VÀNG CÔNG ĐỨC',
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 15,
-                            color: PdfColors.brown900)),
+                    pw.Text(
+                      'GIẤY TRÍCH LỤC SỔ VÀNG CÔNG ĐỨC',
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 15,
+                        color: PdfColors.brown900,
+                      ),
+                    ),
                     pw.SizedBox(height: 3),
                     pw.Text(
                       'NHÁNH: ${summary.branchName.toUpperCase()} (ĐỜI ${summary.generationLevel ?? '?'})',
                       style: pw.TextStyle(
-                          font: boldFont,
-                          fontSize: 11,
-                          color: PdfColors.amber900),
+                        font: boldFont,
+                        fontSize: 11,
+                        color: PdfColors.amber900,
+                      ),
                     ),
                     pw.SizedBox(height: 2),
-                    pw.Text('Thuộc sự kiện: $eventText',
-                        style: pw.TextStyle(font: italicFont, fontSize: 9)),
+                    pw.Text(
+                      'Thuộc sự kiện: $eventText',
+                      style: pw.TextStyle(font: italicFont, fontSize: 9),
+                    ),
                   ],
                 ),
               ),
@@ -556,7 +655,9 @@ class ContributionPdfService {
                 padding: const pw.EdgeInsets.all(10),
                 decoration: pw.BoxDecoration(
                   color: PdfColors.grey100,
-                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+                  borderRadius: const pw.BorderRadius.all(
+                    pw.Radius.circular(6),
+                  ),
                   border: pw.Border.all(color: PdfColors.grey300),
                 ),
                 child: pw.Column(
@@ -565,49 +666,65 @@ class ContributionPdfService {
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text('Người đại diện chi nhánh:',
-                            style: pw.TextStyle(font: boldFont, fontSize: 9.5)),
-                        pw.Text(summary.representativeName ?? 'Chưa chỉ định',
-                            style: pw.TextStyle(font: boldFont, fontSize: 9.5)),
+                        pw.Text(
+                          'Người đại diện chi nhánh:',
+                          style: pw.TextStyle(font: boldFont, fontSize: 9.5),
+                        ),
+                        pw.Text(
+                          summary.representativeName ?? 'Chưa chỉ định',
+                          style: pw.TextStyle(font: boldFont, fontSize: 9.5),
+                        ),
                       ],
                     ),
                     pw.SizedBox(height: 4),
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text('Tổng số nhân khẩu nhánh & con cháu:',
-                            style: pw.TextStyle(fontSize: 9)),
                         pw.Text(
-                            '${summary.totalRecursiveMemberCount} người (${summary.totalRecursiveContributingMemberCount} người đã dâng cúng)',
-                            style: pw.TextStyle(fontSize: 9)),
+                          'Tổng số nhân khẩu nhánh & con cháu:',
+                          style: pw.TextStyle(fontSize: 9),
+                        ),
+                        pw.Text(
+                          '${summary.totalRecursiveMemberCount} người (${summary.totalRecursiveContributingMemberCount} người đã dâng cúng)',
+                          style: pw.TextStyle(fontSize: 9),
+                        ),
                       ],
                     ),
                     pw.SizedBox(height: 4),
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text('TỔNG MỨC ĐÓNG GÓP ĐỆ QUY (∑):',
-                            style: pw.TextStyle(
-                                font: boldFont,
-                                fontSize: 11,
-                                color: PdfColors.brown900)),
                         pw.Text(
-                            currencyFormatter.format(summary.totalRecursiveAmount),
-                            style: pw.TextStyle(
-                                font: boldFont,
-                                fontSize: 13,
-                                color: PdfColors.brown900)),
+                          'TỔNG MỨC ĐÓNG GÓP ĐỆ QUY (∑):',
+                          style: pw.TextStyle(
+                            font: boldFont,
+                            fontSize: 11,
+                            color: PdfColors.brown900,
+                          ),
+                        ),
+                        pw.Text(
+                          currencyFormatter.format(
+                            summary.totalRecursiveAmount,
+                          ),
+                          style: pw.TextStyle(
+                            font: boldFont,
+                            fontSize: 13,
+                            color: PdfColors.brown900,
+                          ),
+                        ),
                       ],
                     ),
                     if (summary.totalRecursiveAmountInWords != null &&
                         summary.totalRecursiveAmountInWords!.isNotEmpty) ...[
                       pw.SizedBox(height: 2),
                       pw.Text(
-                          'Bằng chữ: ${summary.totalRecursiveAmountInWords}',
-                          style: pw.TextStyle(
-                              font: italicFont,
-                              fontSize: 8.5,
-                              color: PdfColors.brown800)),
+                        'Bằng chữ: ${summary.totalRecursiveAmountInWords}',
+                        style: pw.TextStyle(
+                          font: italicFont,
+                          fontSize: 8.5,
+                          color: PdfColors.brown800,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -615,91 +732,130 @@ class ContributionPdfService {
               pw.SizedBox(height: 14),
 
               // Bảng phân rã cơ cấu
-              pw.Text('CƠ CẤU ĐỆ QUY CÔNG ĐỨC CHI TIẾT:',
-                  style: pw.TextStyle(font: boldFont, fontSize: 9.5)),
+              pw.Text(
+                'CƠ CẤU ĐỆ QUY CÔNG ĐỨC CHI TIẾT:',
+                style: pw.TextStyle(font: boldFont, fontSize: 9.5),
+              ),
               pw.SizedBox(height: 6),
               pw.Table(
-                border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+                border: pw.TableBorder.all(
+                  color: PdfColors.grey400,
+                  width: 0.5,
+                ),
                 children: [
                   pw.TableRow(
-                    decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                    decoration: const pw.BoxDecoration(
+                      color: PdfColors.grey200,
+                    ),
                     children: [
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('Hạng Mục Thành Phần',
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Hạng Mục Thành Phần',
+                          style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('Chi Tiết Quy Đổi',
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Chi Tiết Quy Đổi',
+                          style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('Số Tiền (VNĐ)',
-                              textAlign: pw.TextAlign.right,
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Số Tiền (VNĐ)',
+                          textAlign: pw.TextAlign.right,
+                          style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text('Tỷ Lệ',
-                              textAlign: pw.TextAlign.center,
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Tỷ Lệ',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                        ),
+                      ),
                     ],
                   ),
                   // Dòng tự thân
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                              'Đóng góp trực tiếp (Tự thân chi)\n${summary.directMemberCount} nhân khẩu',
-                              style: pw.TextStyle(font: boldFont, fontSize: 8))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Đóng góp trực tiếp (Tự thân chi)\n${summary.directMemberCount} nhân khẩu',
+                          style: pw.TextStyle(font: boldFont, fontSize: 8),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                              'Tiền mặt: ${currencyFormatter.format(summary.directCashAmount)}\nHiện vật: ${currencyFormatter.format(summary.directInKindAmount)}',
-                              style: pw.TextStyle(fontSize: 7.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Tiền mặt: ${currencyFormatter.format(summary.directCashAmount)}\nHiện vật: ${currencyFormatter.format(summary.directInKindAmount)}',
+                          style: pw.TextStyle(fontSize: 7.5),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                              currencyFormatter.format(summary.directTotalAmount),
-                              textAlign: pw.TextAlign.right,
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          currencyFormatter.format(summary.directTotalAmount),
+                          textAlign: pw.TextAlign.right,
+                          style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                        ),
+                      ),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                              '${summary.directPercentage.toStringAsFixed(1)}%',
-                              textAlign: pw.TextAlign.center,
-                              style: pw.TextStyle(fontSize: 8))),
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          '${summary.directPercentage.toStringAsFixed(1)}%',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(fontSize: 8),
+                        ),
+                      ),
                     ],
                   ),
                   // Các nhánh con
-                  ...summary.childBranches.map((child) => pw.TableRow(
-                        children: [
-                          pw.Padding(
-                              padding: const pw.EdgeInsets.all(5),
-                              child: pw.Text(
-                                  '${child.branchName} (Đời ${child.generationLevel ?? '?'})\nĐại diện: ${child.representativeName ?? '—'}',
-                                  style: pw.TextStyle(fontSize: 8))),
-                          pw.Padding(
-                              padding: const pw.EdgeInsets.all(5),
-                              child: pw.Text(
-                                  'Tự thân: ${currencyFormatter.format(child.directTotalAmount)}\nCộng dồn con: ${currencyFormatter.format(child.descendantsTotalAmount)}',
-                                  style: pw.TextStyle(fontSize: 7.5))),
-                          pw.Padding(
-                              padding: const pw.EdgeInsets.all(5),
-                              child: pw.Text(
-                                  currencyFormatter.format(child.totalRecursiveAmount),
-                                  textAlign: pw.TextAlign.right,
-                                  style: pw.TextStyle(font: boldFont, fontSize: 8.5))),
-                          pw.Padding(
-                              padding: const pw.EdgeInsets.all(5),
-                              child: pw.Text(
-                                  summary.totalRecursiveAmount > 0
-                                      ? '${((child.totalRecursiveAmount / summary.totalRecursiveAmount) * 100).toStringAsFixed(1)}%'
-                                      : '0.0%',
-                                  textAlign: pw.TextAlign.center,
-                                  style: pw.TextStyle(fontSize: 8))),
-                        ],
-                      )),
+                  ...summary.childBranches.map(
+                    (child) => pw.TableRow(
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            '${child.branchName} (Đời ${child.generationLevel ?? '?'})\nĐại diện: ${child.representativeName ?? '—'}',
+                            style: pw.TextStyle(fontSize: 8),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            'Tự thân: ${currencyFormatter.format(child.directTotalAmount)}\nCộng dồn con: ${currencyFormatter.format(child.descendantsTotalAmount)}',
+                            style: pw.TextStyle(fontSize: 7.5),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            currencyFormatter.format(
+                              child.totalRecursiveAmount,
+                            ),
+                            textAlign: pw.TextAlign.right,
+                            style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            summary.totalRecursiveAmount > 0
+                                ? '${((child.totalRecursiveAmount / summary.totalRecursiveAmount) * 100).toStringAsFixed(1)}%'
+                                : '0.0%',
+                            textAlign: pw.TextAlign.center,
+                            style: pw.TextStyle(fontSize: 8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               pw.Spacer(),
@@ -711,13 +867,19 @@ class ContributionPdfService {
                   pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.center,
                     children: [
-                      pw.Text('ĐẠI DIỆN CHI NHÁNH',
-                          style: pw.TextStyle(font: boldFont, fontSize: 9)),
-                      pw.Text('(Ký & ghi rõ họ tên)',
-                          style: pw.TextStyle(font: italicFont, fontSize: 7.5)),
+                      pw.Text(
+                        'ĐẠI DIỆN CHI NHÁNH',
+                        style: pw.TextStyle(font: boldFont, fontSize: 9),
+                      ),
+                      pw.Text(
+                        '(Ký & ghi rõ họ tên)',
+                        style: pw.TextStyle(font: italicFont, fontSize: 7.5),
+                      ),
                       pw.SizedBox(height: 35),
-                      pw.Text(summary.representativeName ?? summary.branchName,
-                          style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
+                      pw.Text(
+                        summary.representativeName ?? summary.branchName,
+                        style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                      ),
                     ],
                   ),
                   pw.Stack(
@@ -726,13 +888,19 @@ class ContributionPdfService {
                       pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.center,
                         children: [
-                          pw.Text('TM. HỘI ĐỒNG GIA TỘC',
-                              style: pw.TextStyle(font: boldFont, fontSize: 9)),
-                          pw.Text('TRƯỞNG TỘC & THỦ QUỸ',
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
+                          pw.Text(
+                            'TM. HỘI ĐỒNG GIA TỘC',
+                            style: pw.TextStyle(font: boldFont, fontSize: 9),
+                          ),
+                          pw.Text(
+                            'TRƯỞNG TỘC & THỦ QUỸ',
+                            style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                          ),
                           pw.SizedBox(height: 35),
-                          pw.Text('Ban Khánh Tiết Từ Đường',
-                              style: pw.TextStyle(font: boldFont, fontSize: 8.5)),
+                          pw.Text(
+                            'Ban Khánh Tiết Từ Đường',
+                            style: pw.TextStyle(font: boldFont, fontSize: 8.5),
+                          ),
                         ],
                       ),
                       // Con dấu tròn đỏ
@@ -741,16 +909,20 @@ class ContributionPdfService {
                         height: 65,
                         decoration: pw.BoxDecoration(
                           shape: pw.BoxShape.circle,
-                          border: pw.Border.all(color: PdfColors.red800, width: 1.5),
+                          border: pw.Border.all(
+                            color: PdfColors.red800,
+                            width: 1.5,
+                          ),
                         ),
                         child: pw.Center(
                           child: pw.Text(
                             'NGUYỄN TỘC\nĐẠI TÔN\n★ DẤU ĐỎ ★',
                             textAlign: pw.TextAlign.center,
                             style: pw.TextStyle(
-                                font: boldFont,
-                                fontSize: 6.5,
-                                color: PdfColors.red800),
+                              font: boldFont,
+                              fontSize: 6.5,
+                              color: PdfColors.red800,
+                            ),
                           ),
                         ),
                       ),
@@ -763,7 +935,10 @@ class ContributionPdfService {
                 child: pw.Text(
                   'Văn bản trích lục từ Hệ thống Quản trị Gia phả & Sổ vàng công đức dòng họ',
                   style: pw.TextStyle(
-                      font: italicFont, fontSize: 7.5, color: PdfColors.grey600),
+                    font: italicFont,
+                    fontSize: 7.5,
+                    color: PdfColors.grey600,
+                  ),
                 ),
               ),
             ],

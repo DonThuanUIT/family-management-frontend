@@ -67,7 +67,8 @@ class _SubmitSettlementDialogState
   @override
   void initState() {
     super.initState();
-    final initAmount = widget.initialSettlement?.actualExpenseAmount ??
+    final initAmount =
+        widget.initialSettlement?.actualExpenseAmount ??
         widget.voucher.advanceAmount.toDouble();
     _calculatedActual = initAmount;
 
@@ -101,9 +102,7 @@ class _SubmitSettlementDialogState
 
   Future<void> _pickImages() async {
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.image,
-      );
+      final result = await FilePicker.pickFiles(type: FileType.image);
 
       if (result.isNotEmpty) {
         for (final f in result) {
@@ -170,14 +169,17 @@ class _SubmitSettlementDialogState
       final confirm = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: amberColor, size: 22),
               SizedBox(width: 8),
-              Text('Chưa đính kèm hóa đơn',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                'Chưa đính kèm hóa đơn',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           content: const Text(
@@ -213,12 +215,10 @@ class _SubmitSettlementDialogState
         expenseNotes: _notesController.text.trim().isNotEmpty
             ? _notesController.text.trim()
             : null,
-        invoiceAttachmentUrl:
-            combinedUrls.isNotEmpty ? combinedUrls : null,
+        invoiceAttachmentUrl: combinedUrls.isNotEmpty ? combinedUrls : null,
       );
 
-      final controller =
-          ref.read(settlementActionControllerProvider);
+      final controller = ref.read(settlementActionControllerProvider);
       await controller.submitReceipts(
         request,
         files: _pickedFileBytes.isNotEmpty ? _pickedFileBytes : null,
@@ -296,8 +296,11 @@ class _SubmitSettlementDialogState
                       color: primaryColor.withAlpha(25),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.receipt_long_rounded,
-                        color: primaryColor, size: 22),
+                    child: const Icon(
+                      Icons.receipt_long_rounded,
+                      color: primaryColor,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -326,8 +329,14 @@ class _SubmitSettlementDialogState
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20, color: Color(0xFF8A7A70)),
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Color(0xFF8A7A70),
+                    ),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                   ),
                 ],
               ),
@@ -355,9 +364,13 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Hạng mục công việc:',
-                                    style: TextStyle(
-                                        fontSize: 12, color: Color(0xFF6B5E55))),
+                                const Text(
+                                  'Hạng mục công việc:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF6B5E55),
+                                  ),
+                                ),
                                 Text(
                                   widget.voucher.taskName ?? 'Chưa xác định',
                                   style: const TextStyle(
@@ -372,9 +385,13 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Người nhận tạm ứng:',
-                                    style: TextStyle(
-                                        fontSize: 12, color: Color(0xFF6B5E55))),
+                                const Text(
+                                  'Người nhận tạm ứng:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF6B5E55),
+                                  ),
+                                ),
                                 Text(
                                   widget.voucher.recipientMemberName ??
                                       widget.voucher.recipientMemberId,
@@ -390,11 +407,14 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Số tiền đã nhận tạm ứng:',
-                                    style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF1F1610))),
+                                const Text(
+                                  'Số tiền đã nhận tạm ứng:',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF1F1610),
+                                  ),
+                                ),
                                 Text(
                                   widget.voucher.formattedAdvanceAmount,
                                   style: const TextStyle(
@@ -434,13 +454,16 @@ class _SubmitSettlementDialogState
                             _calculatedActual = numVal;
                           });
                           if (clean.isNotEmpty) {
-                            final formatted = NumberFormat('#,###', 'vi_VN')
-                                .format(numVal.round());
+                            final formatted = NumberFormat(
+                              '#,###',
+                              'vi_VN',
+                            ).format(numVal.round());
                             if (formatted != val) {
                               _expenseController.value = TextEditingValue(
                                 text: formatted,
                                 selection: TextSelection.collapsed(
-                                    offset: formatted.length),
+                                  offset: formatted.length,
+                                ),
                               );
                             }
                           }
@@ -455,24 +478,28 @@ class _SubmitSettlementDialogState
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 12),
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFD6C7BC)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD6C7BC),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(
-                                color: primaryColor, width: 1.5),
+                              color: primaryColor,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Vui lòng nhập số tiền thực chi';
                           }
-                          final clean =
-                              value.replaceAll(RegExp(r'[^0-9]'), '');
+                          final clean = value.replaceAll(RegExp(r'[^0-9]'), '');
                           if (double.tryParse(clean) == null) {
                             return 'Số tiền không hợp lệ';
                           }
@@ -485,13 +512,17 @@ class _SubmitSettlementDialogState
                       // Thanh đối soát chênh lệch tự động tức thời
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: _difference > 0
                               ? const Color(0xFFFEF3C7) // Quỹ chi bù
                               : (_difference < 0
-                                  ? const Color(0xFFE0F2FE) // Thành viên hoàn trả
-                                  : const Color(0xFFDCFCE7)), // Khớp đúng
+                                    ? const Color(
+                                        0xFFE0F2FE,
+                                      ) // Thành viên hoàn trả
+                                    : const Color(0xFFDCFCE7)), // Khớp đúng
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: _difference > 0
@@ -506,14 +537,14 @@ class _SubmitSettlementDialogState
                               _difference > 0
                                   ? Icons.add_circle_outline
                                   : (_difference < 0
-                                      ? Icons.remove_circle_outline
-                                      : Icons.check_circle_outline),
+                                        ? Icons.remove_circle_outline
+                                        : Icons.check_circle_outline),
                               size: 18,
                               color: _difference > 0
                                   ? amberColor
                                   : (_difference < 0
-                                      ? infoColor
-                                      : successColor),
+                                        ? infoColor
+                                        : successColor),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -524,16 +555,16 @@ class _SubmitSettlementDialogState
                                     _difference > 0
                                         ? 'CHI BÙ: Thực chi vượt tạm ứng'
                                         : (_difference < 0
-                                            ? 'HOÀN ỨNG: Thực chi ít hơn tạm ứng'
-                                            : 'ĐỐI SOÁT KHỚP ĐÚNG HOÀN TOÀN'),
+                                              ? 'HOÀN ỨNG: Thực chi ít hơn tạm ứng'
+                                              : 'ĐỐI SOÁT KHỚP ĐÚNG HOÀN TOÀN'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                       color: _difference > 0
                                           ? amberColor
                                           : (_difference < 0
-                                              ? infoColor
-                                              : successColor),
+                                                ? infoColor
+                                                : successColor),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -541,8 +572,8 @@ class _SubmitSettlementDialogState
                                     _difference > 0
                                         ? 'Quỹ sự kiện cần chi trả thêm: ${AppFormatters.formatVnd(_difference.round())}'
                                         : (_difference < 0
-                                            ? 'Thành viên cần nộp lại cho quỹ: ${AppFormatters.formatVnd(_difference.abs().round())}'
-                                            : 'Số tiền thực tế vừa khớp đúng với khoản tạm ứng ban đầu.'),
+                                              ? 'Thành viên cần nộp lại cho quỹ: ${AppFormatters.formatVnd(_difference.abs().round())}'
+                                              : 'Số tiền thực tế vừa khớp đúng với khoản tạm ứng ban đầu.'),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -572,22 +603,26 @@ class _SubmitSettlementDialogState
                         controller: _notesController,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText:
-                              'Mô tả chi tiết các khoản chi, lý do vượt ngân sách (nếu có)...',
+                          hintText: 'Mô tả chi tiết các khoản chi, lý do vượt ngân sách (nếu có)...',
                           hintStyle: const TextStyle(
-                              fontSize: 12, color: Color(0xFF9E8F84)),
+                            fontSize: 12,
+                            color: Color(0xFF9E8F84),
+                          ),
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: Color(0xFFD6C7BC)),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD6C7BC),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(
-                                color: primaryColor, width: 1.5),
+                              color: primaryColor,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -611,10 +646,14 @@ class _SubmitSettlementDialogState
                           ),
                           TextButton.icon(
                             onPressed: _pickImages,
-                            icon: const Icon(Icons.add_photo_alternate_outlined,
-                                size: 16),
-                            label: const Text('Chọn ảnh từ máy',
-                                style: TextStyle(fontSize: 12)),
+                            icon: const Icon(
+                              Icons.add_photo_alternate_outlined,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Chọn ảnh từ máy',
+                              style: TextStyle(fontSize: 12),
+                            ),
                             style: TextButton.styleFrom(
                               foregroundColor: primaryColor,
                             ),
@@ -628,7 +667,9 @@ class _SubmitSettlementDialogState
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: List.generate(_pickedFileBytes.length, (idx) {
+                          children: List.generate(_pickedFileBytes.length, (
+                            idx,
+                          ) {
                             return Stack(
                               children: [
                                 Container(
@@ -637,10 +678,10 @@ class _SubmitSettlementDialogState
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                        color: const Color(0xFFD6C7BC)),
+                                      color: const Color(0xFFD6C7BC),
+                                    ),
                                     image: DecorationImage(
-                                      image:
-                                          MemoryImage(_pickedFileBytes[idx]),
+                                      image: MemoryImage(_pickedFileBytes[idx]),
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -670,14 +711,19 @@ class _SubmitSettlementDialogState
                               decoration: InputDecoration(
                                 hintText: 'Hoặc dán URL hóa đơn/biên lai (https://...)',
                                 hintStyle: const TextStyle(
-                                    fontSize: 11.5, color: Color(0xFF9E8F84)),
+                                  fontSize: 11.5,
+                                  color: Color(0xFF9E8F84),
+                                ),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
+                                  horizontal: 10,
+                                  vertical: 10,
+                                ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   borderSide: const BorderSide(
-                                      color: Color(0xFFD6C7BC)),
+                                    color: Color(0xFFD6C7BC),
+                                  ),
                                 ),
                               ),
                               onFieldSubmitted: (_) => _addUrl(),
@@ -692,13 +738,17 @@ class _SubmitSettlementDialogState
                               elevation: 0,
                               side: const BorderSide(color: Color(0xFFD6C7BC)),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: const Text('Thêm link',
-                                style: TextStyle(fontSize: 12)),
+                            child: const Text(
+                              'Thêm link',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ),
                         ],
                       ),
@@ -712,15 +762,20 @@ class _SubmitSettlementDialogState
                             return Container(
                               margin: const EdgeInsets.only(bottom: 4),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF3EFEA),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.link,
-                                      size: 14, color: Color(0xFF8A7A70)),
+                                  const Icon(
+                                    Icons.link,
+                                    size: 14,
+                                    color: Color(0xFF8A7A70),
+                                  ),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
@@ -728,17 +783,23 @@ class _SubmitSettlementDialogState
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                          fontSize: 11,
-                                          fontFamily: 'monospace'),
+                                        fontSize: 11,
+                                        fontFamily: 'monospace',
+                                      ),
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.close,
-                                        size: 14, color: Color(0xFFBA1A1A)),
+                                    icon: const Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: Color(0xFFBA1A1A),
+                                    ),
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     onPressed: () {
-                                      setState(() => _enteredUrls.removeAt(idx));
+                                      setState(
+                                        () => _enteredUrls.removeAt(idx),
+                                      );
                                     },
                                   ),
                                 ],
@@ -758,20 +819,25 @@ class _SubmitSettlementDialogState
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
                 border: Border(top: BorderSide(color: Color(0xFFEADBCE))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFD6C7BC)),
                       foregroundColor: const Color(0xFF6B5E55),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -795,8 +861,8 @@ class _SubmitSettlementDialogState
                       _isSubmitting
                           ? 'Đang gửi hồ sơ...'
                           : (_isResubmission
-                              ? 'Gửi lại chứng từ'
-                              : 'Gửi Hồ Sơ Quyết Toán'),
+                                ? 'Gửi lại chứng từ'
+                                : 'Gửi Hồ Sơ Quyết Toán'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -804,7 +870,9 @@ class _SubmitSettlementDialogState
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 10),
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

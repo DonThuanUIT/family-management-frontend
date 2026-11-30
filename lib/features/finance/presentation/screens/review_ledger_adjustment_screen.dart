@@ -15,10 +15,7 @@ import '../widgets/review_decision_dialogs.dart';
 class ReviewLedgerAdjustmentScreen extends ConsumerStatefulWidget {
   final String? initialRequestId;
 
-  const ReviewLedgerAdjustmentScreen({
-    super.key,
-    this.initialRequestId,
-  });
+  const ReviewLedgerAdjustmentScreen({super.key, this.initialRequestId});
 
   @override
   ConsumerState<ReviewLedgerAdjustmentScreen> createState() =>
@@ -38,7 +35,9 @@ class _ReviewLedgerAdjustmentScreenState
       _mobileShowingDetail = true;
     }
     Future.microtask(
-      () => ref.read(ledgerReviewQueueProvider.notifier).loadQueue(
+      () => ref
+          .read(ledgerReviewQueueProvider.notifier)
+          .loadQueue(
             showLoading: true,
             preferredRequestId: widget.initialRequestId,
           ),
@@ -123,9 +122,11 @@ class _ReviewLedgerAdjustmentScreenState
     final showHeaderBalancePill = screenWidth >= 720;
 
     final selected = state.selectedRequest;
-    final isPendingSelected = selected != null &&
+    final isPendingSelected =
+        selected != null &&
         selected.approvalStatus == LedgerAdjustmentStatusEnum.pending;
-    final isOverdraftSelected = isPendingSelected &&
+    final isOverdraftSelected =
+        isPendingSelected &&
         (state.currentFundBalance + selected.proposedAdjustmentAmount < 0);
 
     final mobileSubtitle = _mobileShowingDetail
@@ -138,9 +139,7 @@ class _ReviewLedgerAdjustmentScreenState
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFFE6DFD8)),
-        ),
+        shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
         leading: IconButton(
           key: const Key('review_back_button'),
           tooltip: 'Quay lại',
@@ -242,8 +241,8 @@ class _ReviewLedgerAdjustmentScreenState
               onPressed: state.isLoading
                   ? null
                   : () => ref
-                      .read(ledgerReviewQueueProvider.notifier)
-                      .loadQueue(showLoading: true),
+                        .read(ledgerReviewQueueProvider.notifier)
+                        .loadQueue(showLoading: true),
               icon: const Icon(
                 Icons.refresh_rounded,
                 size: 20,
@@ -304,8 +303,8 @@ class _ReviewLedgerAdjustmentScreenState
                                             ),
                                             child: AdjustmentReviewDetailPanel(
                                               request: selected,
-                                              originalTransaction:
-                                                  state.selectedOriginalTransaction,
+                                              originalTransaction: state
+                                                  .selectedOriginalTransaction,
                                               isLoadingOriginal:
                                                   state.isLoadingDetail,
                                               sealedEntry:
@@ -353,25 +352,26 @@ class _ReviewLedgerAdjustmentScreenState
                   child: !_mobileShowingDetail
                       ? _buildQueuePanel(state: state, isDesktop: false)
                       : (selected == null
-                          ? _buildEmptyDetailCard()
-                          : SingleChildScrollView(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: AdjustmentReviewDetailPanel(
-                                request: selected,
-                                originalTransaction:
-                                    state.selectedOriginalTransaction,
-                                isLoadingOriginal: state.isLoadingDetail,
-                                sealedEntry: state.selectedSealedEntry,
-                                currentFundBalance: state.currentFundBalance,
-                              ),
-                            )),
+                            ? _buildEmptyDetailCard()
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: AdjustmentReviewDetailPanel(
+                                  request: selected,
+                                  originalTransaction:
+                                      state.selectedOriginalTransaction,
+                                  isLoadingOriginal: state.isLoadingDetail,
+                                  sealedEntry: state.selectedSealedEntry,
+                                  currentFundBalance: state.currentFundBalance,
+                                ),
+                              )),
                 ),
               ],
             ),
           );
         },
       ),
-      bottomNavigationBar: (!isDesktop &&
+      bottomNavigationBar:
+          (!isDesktop &&
               _mobileShowingDetail &&
               isPendingSelected &&
               !state.isLoading)
@@ -640,7 +640,8 @@ class _ReviewLedgerAdjustmentScreenState
                       final item = filtered[index];
                       final isSelected =
                           item.requestId == state.selectedRequestId;
-                      final isOverdraft = item.approvalStatus ==
+                      final isOverdraft =
+                          item.approvalStatus ==
                               LedgerAdjustmentStatusEnum.pending &&
                           (state.currentFundBalance +
                                   item.proposedAdjustmentAmount <
@@ -692,8 +693,8 @@ class _ReviewLedgerAdjustmentScreenState
     final helperText = !canApprove
         ? 'Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.'
         : isOverdraft
-            ? 'Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.'
-            : 'Chọn quyết định thẩm định để mở hộp thoại xác nhận & ghi ý kiến.';
+        ? 'Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.'
+        : 'Chọn quyết định thẩm định để mở hộp thoại xác nhận & ghi ý kiến.';
 
     return Container(
       key: const Key('desktop_decision_action_bar'),
@@ -908,9 +909,7 @@ class _QueueItemCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFFDF2F2)
-              : const Color(0xFFFAF9F6),
+          color: isSelected ? const Color(0xFFFDF2F2) : const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected

@@ -7,10 +7,7 @@ import '../../data/models/member_import_models.dart';
 class MemberImportPreviewTable extends StatelessWidget {
   final List<ImportMemberPreviewRowDto> rows;
 
-  const MemberImportPreviewTable({
-    super.key,
-    required this.rows,
-  });
+  const MemberImportPreviewTable({super.key, required this.rows});
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +42,69 @@ class MemberImportPreviewTable extends StatelessWidget {
           dataRowMaxHeight: 110,
           columnSpacing: 18,
           columns: const [
-            DataColumn(label: Text('Dòng', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Trạng thái', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Mã TV', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Họ và tên', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Ngày sinh', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Giới tính', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Đời', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Mã nhánh', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Tình trạng', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Ngày mất / Giỗ ÂL', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Nguyên nhân lỗi', style: TextStyle(fontWeight: FontWeight.bold))),
+            DataColumn(
+              label: Text(
+                'Dòng',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Trạng thái',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Mã TV',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Họ và tên',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Ngày sinh',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Giới tính',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text('Đời', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            DataColumn(
+              label: Text(
+                'Mã nhánh',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Tình trạng',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Ngày mất / Giỗ ÂL',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Nguyên nhân lỗi',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
           rows: rows.map((row) {
             final isError = !row.valid;
@@ -66,7 +115,7 @@ class MemberImportPreviewTable extends StatelessWidget {
             final dobText = row.dateOfBirth ?? row.rawDateOfBirth ?? '—';
             final deathText = row.status == 'Deceased'
                 ? '${row.deathDate ?? row.rawDeathDate ?? '—'}'
-                    '${row.deathDateLunar != null ? '\n(${row.deathDateLunar})' : ''}'
+                      '${row.deathDateLunar != null ? '\n(${row.deathDateLunar})' : ''}'
                 : '—';
 
             return DataRow(
@@ -75,21 +124,32 @@ class MemberImportPreviewTable extends StatelessWidget {
                 DataCell(Text('#${row.rowNumber}')),
                 DataCell(
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: isError ? Colors.red.shade100 : Colors.green.shade100,
+                      color: isError
+                          ? Colors.red.shade100
+                          : Colors.green.shade100,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isError ? Colors.red.shade400 : Colors.green.shade400,
+                        color: isError
+                            ? Colors.red.shade400
+                            : Colors.green.shade400,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          isError ? Icons.error_outline : Icons.check_circle_outline,
+                          isError
+                              ? Icons.error_outline
+                              : Icons.check_circle_outline,
                           size: 14,
-                          color: isError ? Colors.red.shade800 : Colors.green.shade800,
+                          color: isError
+                              ? Colors.red.shade800
+                              : Colors.green.shade800,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -97,7 +157,9 @@ class MemberImportPreviewTable extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isError ? Colors.red.shade900 : Colors.green.shade900,
+                            color: isError
+                                ? Colors.red.shade900
+                                : Colors.green.shade900,
                           ),
                         ),
                       ],
@@ -110,7 +172,9 @@ class MemberImportPreviewTable extends StatelessWidget {
                     row.fullName ?? '—',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: isError ? Colors.red.shade900 : const Color(0xFF1C1C1A),
+                      color: isError
+                          ? Colors.red.shade900
+                          : const Color(0xFF1C1C1A),
                     ),
                   ),
                 ),
@@ -124,7 +188,9 @@ class MemberImportPreviewTable extends StatelessWidget {
                         : (row.branchId ?? '—'),
                   ),
                 ),
-                DataCell(Text(row.status == 'Deceased' ? 'Đã mất' : 'Còn sống')),
+                DataCell(
+                  Text(row.status == 'Deceased' ? 'Đã mất' : 'Còn sống'),
+                ),
                 DataCell(Text(deathText)),
                 DataCell(
                   ConstrainedBox(

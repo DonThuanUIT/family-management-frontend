@@ -33,8 +33,9 @@ class TaskListState {
         final nameMatch = task.taskName.toLowerCase().contains(query);
         final detailMatch =
             task.details?.toLowerCase().contains(query) ?? false;
-        final assigneeMatch =
-            task.assigneeDisplayName.toLowerCase().contains(query);
+        final assigneeMatch = task.assigneeDisplayName.toLowerCase().contains(
+          query,
+        );
         if (!nameMatch && !detailMatch && !assigneeMatch) {
           return false;
         }
@@ -73,8 +74,9 @@ class TaskListState {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       tasks: tasks ?? this.tasks,
-      selectedStatus:
-          clearStatus ? null : (selectedStatus ?? this.selectedStatus),
+      selectedStatus: clearStatus
+          ? null
+          : (selectedStatus ?? this.selectedStatus),
       searchQuery: searchQuery ?? this.searchQuery,
     );
   }
@@ -104,27 +106,17 @@ class TaskListNotifier extends Notifier<TaskListState> {
     try {
       final list = await _repository.getTasks(eventId);
       if (version != _loadVersion) return;
-      state = state.copyWith(
-        isLoading: false,
-        clearError: true,
-        tasks: list,
-      );
+      state = state.copyWith(isLoading: false, clearError: true, tasks: list);
     } catch (e) {
       if (version != _loadVersion) return;
       final message = e is Failure ? e.message : e.toString();
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: message,
-      );
+      state = state.copyWith(isLoading: false, errorMessage: message);
     }
   }
 
   /// Thay đổi bộ lọc trạng thái (null = Tất cả).
   void setStatusFilter(TaskStatusEnum? status) {
-    state = state.copyWith(
-      selectedStatus: status,
-      clearStatus: status == null,
-    );
+    state = state.copyWith(selectedStatus: status, clearStatus: status == null);
   }
 
   /// Cập nhật từ khóa tìm kiếm.
@@ -170,5 +162,5 @@ class TaskListNotifier extends Notifier<TaskListState> {
 
 final taskListProvider =
     NotifierProvider.family<TaskListNotifier, TaskListState, String>(
-  (eventId) => TaskListNotifier(eventId),
-);
+      (eventId) => TaskListNotifier(eventId),
+    );

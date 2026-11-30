@@ -34,11 +34,17 @@ class AuthEditorialPanel extends StatelessWidget {
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFD4A017), width: 1.2),
+                      border: Border.all(
+                        color: const Color(0xFFD4A017),
+                        width: 1.2,
+                      ),
                     ),
                     child: const Center(
-                      child: Icon(Icons.account_balance,
-                          color: Color(0xFFD4A017), size: 22),
+                      child: Icon(
+                        Icons.account_balance,
+                        color: Color(0xFFD4A017),
+                        size: 22,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -73,8 +79,10 @@ class AuthEditorialPanel extends StatelessWidget {
 
               // 2. Pill Category
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF8F482F).withAlpha(20),
                   borderRadius: BorderRadius.circular(20),
@@ -82,8 +90,11 @@ class AuthEditorialPanel extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.account_tree,
-                        size: 15, color: Color(0xFF8F482F)),
+                    Icon(
+                      Icons.account_tree,
+                      size: 15,
+                      color: Color(0xFF8F482F),
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'CỔNG ĐĂNG NHẬP GIA PHẢ',
@@ -165,7 +176,9 @@ class AuthEditorialPanel extends StatelessWidget {
                     color: const Color(0xFF7A1518),
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: const Color(0xFFD4A017), width: 1.2),
+                      color: const Color(0xFFD4A017),
+                      width: 1.2,
+                    ),
                   ),
                   child: const Center(
                     child: Text(

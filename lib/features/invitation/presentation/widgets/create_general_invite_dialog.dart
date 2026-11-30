@@ -7,15 +7,9 @@ import '../providers/position_link_providers.dart';
 class CreateGeneralInviteDialog extends ConsumerStatefulWidget {
   final VoidCallback? onCreated;
 
-  const CreateGeneralInviteDialog({
-    super.key,
-    this.onCreated,
-  });
+  const CreateGeneralInviteDialog({super.key, this.onCreated});
 
-  static Future<void> show(
-    BuildContext context, {
-    VoidCallback? onCreated,
-  }) {
+  static Future<void> show(BuildContext context, {VoidCallback? onCreated}) {
     return showDialog(
       context: context,
       barrierDismissible: false,
@@ -114,7 +108,9 @@ class _CreateGeneralInviteDialogState
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     color: const Color(0xFF54433E),
                   ),
                 ],
@@ -132,7 +128,10 @@ class _CreateGeneralInviteDialogState
               ),
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 2,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(8),
@@ -142,13 +141,19 @@ class _CreateGeneralInviteDialogState
                   child: DropdownButton<String?>(
                     value: _selectedBranchId,
                     isExpanded: true,
-                    icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF8F482F)),
+                    icon: const Icon(
+                      Icons.arrow_drop_down,
+                      color: Color(0xFF8F482F),
+                    ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
                         child: Text(
                           '🏛️ Toàn Tộc (Chi Gốc / Tất cả các nhánh)',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       ...state.availableBranches.map((b) {
@@ -197,7 +202,9 @@ class _CreateGeneralInviteDialogState
                       fontFamily: 'monospace',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : const Color(0xFF54433E),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFF54433E),
                     ),
                     backgroundColor: Colors.white,
                     side: BorderSide(
@@ -241,7 +248,9 @@ class _CreateGeneralInviteDialogState
                       fontFamily: 'monospace',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : const Color(0xFF54433E),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFF54433E),
                     ),
                     backgroundColor: Colors.white,
                     side: BorderSide(
@@ -268,7 +277,11 @@ class _CreateGeneralInviteDialogState
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: Color(0xFF8F482F)),
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: Color(0xFF8F482F),
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -290,11 +303,18 @@ class _CreateGeneralInviteDialogState
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFDAC1BA)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const Text(
                       'Hủy Bỏ',
@@ -319,13 +339,21 @@ class _CreateGeneralInviteDialogState
                         : const Icon(Icons.add, size: 16),
                     label: Text(
                       _isLoading ? 'Đang tạo...' : 'Tạo Mã Mời Ngay',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF8F482F),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],

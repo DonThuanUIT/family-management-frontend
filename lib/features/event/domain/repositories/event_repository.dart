@@ -10,13 +10,19 @@ abstract class EventRepository {
   Future<EventModel> updateEvent(String eventId, UpdateEventRequestDto request);
   Future<EventModel> updateEventStatus(String eventId, String newStatus);
   Future<List<EventPersonnelModel>> assignPersonnel(
-      String eventId, AssignPersonnelRequestDto request);
+    String eventId,
+    AssignPersonnelRequestDto request,
+  );
   Future<List<EventNotificationModel>> getEventNotifications(String eventId);
   Future<RegistrationModel?> getMyRegistration(String eventId);
   Future<RegistrationModel> registerAttendees(
-      String eventId, RegisterAttendeesRequestDto request);
+    String eventId,
+    RegisterAttendeesRequestDto request,
+  );
   Future<RegistrationModel> updateRegistration(
-      String registrationId, UpdateRegistrationRequestDto request);
+    String registrationId,
+    UpdateRegistrationRequestDto request,
+  );
   Future<RegistrationModel> cancelRegistration(String registrationId);
   Future<EventLogisticsSummaryModel> getEventRegistrationSummary(
     String eventId, {

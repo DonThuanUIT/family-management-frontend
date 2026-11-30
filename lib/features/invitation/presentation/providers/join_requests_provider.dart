@@ -72,8 +72,12 @@ class JoinRequestsState {
       requests: requests ?? this.requests,
       allLoadedRequests: allLoadedRequests ?? this.allLoadedRequests,
       selectedRequest: selectedRequest ?? this.selectedRequest,
-      statusFilter: clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
-      branchFilter: clearBranchFilter ? null : (branchFilter ?? this.branchFilter),
+      statusFilter: clearStatusFilter
+          ? null
+          : (statusFilter ?? this.statusFilter),
+      branchFilter: clearBranchFilter
+          ? null
+          : (branchFilter ?? this.branchFilter),
       searchQuery: searchQuery ?? this.searchQuery,
       branchOptions: branchOptions ?? this.branchOptions,
       pendingCount: pendingCount ?? this.pendingCount,
@@ -115,9 +119,15 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
       );
 
       final all = pageData.content;
-      final pending = all.where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending).length;
-      final approved = all.where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved).length;
-      final rejected = all.where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected).length;
+      final pending = all
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending)
+          .length;
+      final approved = all
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved)
+          .length;
+      final rejected = all
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected)
+          .length;
 
       final displayed = _filterList(
         items: all,
@@ -201,10 +211,7 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
       branchId: state.branchFilter,
       query: query,
     );
-    state = state.copyWith(
-      searchQuery: query,
-      requests: displayed,
-    );
+    state = state.copyWith(searchQuery: query, requests: displayed);
   }
 
   /// Chọn đơn để xem chi tiết
@@ -231,7 +238,10 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         proposedNewBranchName: proposedNewBranchName,
       );
 
-      final updated = await _repository.approveJoinRequest(requestId, request: reqDto);
+      final updated = await _repository.approveJoinRequest(
+        requestId,
+        request: reqDto,
+      );
 
       // Cập nhật danh sách nội bộ
       final newAll = state.allLoadedRequests.map((item) {
@@ -241,9 +251,15 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         return item;
       }).toList();
 
-      final pending = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending).length;
-      final approved = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved).length;
-      final rejected = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected).length;
+      final pending = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending)
+          .length;
+      final approved = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved)
+          .length;
+      final rejected = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected)
+          .length;
 
       final displayed = _filterList(
         items: newAll,
@@ -252,7 +268,9 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         query: state.searchQuery,
       );
 
-      final selected = state.selectedRequest?.requestId == requestId ? updated : state.selectedRequest;
+      final selected = state.selectedRequest?.requestId == requestId
+          ? updated
+          : state.selectedRequest;
 
       state = state.copyWith(
         isActionLoading: false,
@@ -264,14 +282,16 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         approvedCount: approved,
         rejectedCount: rejected,
         totalCount: newAll.length,
-        successMessage: 'Phê duyệt thành công! Thành viên "${updated.fullName}" đã được tiếp nhận vào gia phả.',
+        successMessage:
+            'Phê duyệt thành công! Thành viên "${updated.fullName}" đã được tiếp nhận vào gia phả.',
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isActionLoading: false,
         actionRequestId: null,
-        errorMessage: 'Lỗi khi phê duyệt: ${e.toString().replaceAll("Exception: ", "")}',
+        errorMessage:
+            'Lỗi khi phê duyệt: ${e.toString().replaceAll("Exception: ", "")}',
       );
       return false;
     }
@@ -294,7 +314,9 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
     );
 
     try {
-      final reqDto = RejectJoinRequestDto(rejectionReason: rejectionReason.trim());
+      final reqDto = RejectJoinRequestDto(
+        rejectionReason: rejectionReason.trim(),
+      );
       final updated = await _repository.rejectJoinRequest(requestId, reqDto);
 
       final newAll = state.allLoadedRequests.map((item) {
@@ -304,9 +326,15 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         return item;
       }).toList();
 
-      final pending = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending).length;
-      final approved = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved).length;
-      final rejected = newAll.where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected).length;
+      final pending = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.pending)
+          .length;
+      final approved = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.approved)
+          .length;
+      final rejected = newAll
+          .where((r) => r.approvalStatus == JoinRequestApprovalStatus.rejected)
+          .length;
 
       final displayed = _filterList(
         items: newAll,
@@ -315,7 +343,9 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         query: state.searchQuery,
       );
 
-      final selected = state.selectedRequest?.requestId == requestId ? updated : state.selectedRequest;
+      final selected = state.selectedRequest?.requestId == requestId
+          ? updated
+          : state.selectedRequest;
 
       state = state.copyWith(
         isActionLoading: false,
@@ -327,24 +357,23 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         approvedCount: approved,
         rejectedCount: rejected,
         totalCount: newAll.length,
-        successMessage: 'Đã từ chối yêu cầu gia nhập của "${updated.fullName}".',
+        successMessage:
+            'Đã từ chối yêu cầu gia nhập của "${updated.fullName}".',
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isActionLoading: false,
         actionRequestId: null,
-        errorMessage: 'Lỗi khi từ chối đơn: ${e.toString().replaceAll("Exception: ", "")}',
+        errorMessage:
+            'Lỗi khi từ chối đơn: ${e.toString().replaceAll("Exception: ", "")}',
       );
       return false;
     }
   }
 
   void clearMessages() {
-    state = state.copyWith(
-      errorMessage: null,
-      successMessage: null,
-    );
+    state = state.copyWith(errorMessage: null, successMessage: null);
   }
 
   List<JoinRequestResponseDto> _filterList({
@@ -357,15 +386,21 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
       if (status != null && item.approvalStatus != status) {
         return false;
       }
-      if (branchId != null && branchId.trim().isNotEmpty && item.targetBranchId != branchId.trim()) {
+      if (branchId != null &&
+          branchId.trim().isNotEmpty &&
+          item.targetBranchId != branchId.trim()) {
         return false;
       }
       if (query.trim().isNotEmpty) {
         final q = query.trim().toLowerCase();
         final matchName = item.fullName.toLowerCase().contains(q);
         final matchPhone = (item.phoneNumber ?? '').toLowerCase().contains(q);
-        final matchCode = item.requestId.toLowerCase().contains(q) || item.inviteCode.toLowerCase().contains(q);
-        final matchBranch = (item.targetBranchName ?? '').toLowerCase().contains(q);
+        final matchCode =
+            item.requestId.toLowerCase().contains(q) ||
+            item.inviteCode.toLowerCase().contains(q);
+        final matchBranch = (item.targetBranchName ?? '')
+            .toLowerCase()
+            .contains(q);
         if (!matchName && !matchPhone && !matchCode && !matchBranch) {
           return false;
         }
@@ -377,5 +412,5 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
 
 final joinRequestsProvider =
     NotifierProvider<JoinRequestsNotifier, JoinRequestsState>(
-  JoinRequestsNotifier.new,
-);
+      JoinRequestsNotifier.new,
+    );

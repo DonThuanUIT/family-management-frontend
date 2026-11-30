@@ -71,8 +71,7 @@ class _RejectSettlementDialogState
     setState(() => _isSubmitting = true);
 
     try {
-      final controller =
-          ref.read(settlementActionControllerProvider);
+      final controller = ref.read(settlementActionControllerProvider);
       await controller.rejectSettlement(
         RejectSettlementRequestDto(
           advanceVoucherId: widget.advanceVoucherId,
@@ -132,9 +131,12 @@ class _RejectSettlementDialogState
               padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFDAD6).withAlpha(120),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
-                border: const Border(bottom: BorderSide(color: Color(0xFFFFB4AB))),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+                border: const Border(
+                  bottom: BorderSide(color: Color(0xFFFFB4AB)),
+                ),
               ),
               child: Row(
                 children: [
@@ -144,8 +146,11 @@ class _RejectSettlementDialogState
                       color: dangerColor.withAlpha(20),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.gavel_rounded,
-                        color: dangerColor, size: 22),
+                    child: const Icon(
+                      Icons.gavel_rounded,
+                      color: dangerColor,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -173,8 +178,14 @@ class _RejectSettlementDialogState
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20, color: Color(0xFF410002)),
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Color(0xFF410002),
+                    ),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                   ),
                 ],
               ),
@@ -199,8 +210,11 @@ class _RejectSettlementDialogState
                       child: const Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.report_problem_rounded,
-                              color: dangerColor, size: 20),
+                          Icon(
+                            Icons.report_problem_rounded,
+                            color: dangerColor,
+                            size: 20,
+                          ),
                           SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -236,8 +250,13 @@ class _RejectSettlementDialogState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Mã phiếu tạm ứng:',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55))),
+                        const Text(
+                          'Mã phiếu tạm ứng:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF6B5E55),
+                          ),
+                        ),
                         Text(
                           widget.advanceVoucherId,
                           style: const TextStyle(
@@ -254,8 +273,13 @@ class _RejectSettlementDialogState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Người nhận tạm ứng:',
-                              style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55))),
+                          const Text(
+                            'Người nhận tạm ứng:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF6B5E55),
+                            ),
+                          ),
                           Text(
                             widget.recipientName!,
                             style: const TextStyle(
@@ -285,21 +309,26 @@ class _RejectSettlementDialogState
                       maxLines: 4,
                       maxLength: 1000,
                       decoration: InputDecoration(
-                        hintText:
-                            'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
+                        hintText: 'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
                         hintStyle: const TextStyle(
-                            fontSize: 12, color: Color(0xFF9E8F84)),
+                          fontSize: 12,
+                          color: Color(0xFF9E8F84),
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: const EdgeInsets.all(12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Color(0xFFD6C7BC)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFD6C7BC),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide:
-                              const BorderSide(color: dangerColor, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: dangerColor,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                       validator: (value) {
@@ -322,20 +351,25 @@ class _RejectSettlementDialogState
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
                 border: Border(top: BorderSide(color: Color(0xFFEADBCE))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFD6C7BC)),
                       foregroundColor: const Color(0xFF6B5E55),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -356,9 +390,7 @@ class _RejectSettlementDialogState
                           )
                         : const Icon(Icons.close_rounded, size: 16),
                     label: Text(
-                      _isSubmitting
-                          ? 'Đang ghi nhận...'
-                          : 'Xác Nhận Từ Chối',
+                      _isSubmitting ? 'Đang ghi nhận...' : 'Xác Nhận Từ Chối',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -366,7 +398,9 @@ class _RejectSettlementDialogState
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 10),
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

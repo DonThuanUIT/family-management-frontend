@@ -71,7 +71,8 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkPreviewDto> getPositionLinkPreview(
-      String inviteCode) async {
+    String inviteCode,
+  ) async {
     return PositionLinkPreviewDto(
       inviteCode: inviteCode,
       clanId: 'LE',
@@ -107,7 +108,8 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> createGeneralInvite(
-      CreateGeneralInviteRequestDto request) async {
+    CreateGeneralInviteRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 
@@ -116,20 +118,25 @@ class MockPositionLinkRepository implements PositionLinkRepository {
 
   @override
   Future<PositionLinkItemModel> updateInvite(
-      String inviteCode, UpdateInvitationRequestDto request) async {
+    String inviteCode,
+    UpdateInvitationRequestDto request,
+  ) async {
     throw UnimplementedError();
   }
 
   @override
-  Future<PositionLinkItemModel> regenerateInvite(String inviteCode,
-      {UpdateInvitationRequestDto? request}) async {
+  Future<PositionLinkItemModel> regenerateInvite(
+    String inviteCode, {
+    UpdateInvitationRequestDto? request,
+  }) async {
     throw UnimplementedError();
   }
 }
 
 void main() {
-  testWidgets('ClanInvitesScreen renders desktop elements properly',
-      (WidgetTester tester) async {
+  testWidgets('ClanInvitesScreen renders desktop elements properly', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -142,9 +149,7 @@ void main() {
           positionLinkRepositoryProvider.overrideWithValue(mockRepo),
           branchTreeProvider.overrideWith((ref) async => invitationBranch),
         ],
-        child: const MaterialApp(
-          home: ClanInvitesScreen(),
-        ),
+        child: const MaterialApp(home: ClanInvitesScreen()),
       ),
     );
 
@@ -163,8 +168,9 @@ void main() {
     expect(find.text('Chờ Kích Hoạt'), findsWidgets);
   });
 
-  testWidgets('ClanInvitesScreen renders mobile elements properly',
-      (WidgetTester tester) async {
+  testWidgets('ClanInvitesScreen renders mobile elements properly', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -177,9 +183,7 @@ void main() {
           positionLinkRepositoryProvider.overrideWithValue(mockRepo),
           branchTreeProvider.overrideWith((ref) async => invitationBranch),
         ],
-        child: const MaterialApp(
-          home: ClanInvitesScreen(),
-        ),
+        child: const MaterialApp(home: ClanInvitesScreen()),
       ),
     );
 

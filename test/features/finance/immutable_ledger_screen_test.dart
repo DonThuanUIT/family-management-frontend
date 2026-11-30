@@ -313,10 +313,12 @@ void main() {
       key: scopeKey,
       overrides: [
         ledgerRepositoryProvider.overrideWithValue(repo),
-        dualRbacSessionProvider
-            .overrideWith(() => _FixedLedgerRbacNotifier(session)),
-        notificationListProvider
-            .overrideWith(() => _IdleNotificationListNotifier()),
+        dualRbacSessionProvider.overrideWith(
+          () => _FixedLedgerRbacNotifier(session),
+        ),
+        notificationListProvider.overrideWith(
+          () => _IdleNotificationListNotifier(),
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
@@ -367,14 +369,117 @@ void main() {
   );
 
   testWidgets(
-      'Desktop (1280px) & Laptop (1024px) render 5 cash-flow columns, Lunar dates, running balance, and SHA-256 without overflow',
-      (tester) async {
-    for (final viewportSize in [
-      const Size(1280, 900),
-      const Size(1024, 800),
-    ]) {
-      tester.view.physicalSize = viewportSize;
+    'Desktop (1280px) & Laptop (1024px) render 5 cash-flow columns, Lunar dates, running balance, and SHA-256 without overflow',
+    (tester) async {
+      for (final viewportSize in [
+        const Size(1280, 900),
+        const Size(1024, 800),
+      ]) {
+        tester.view.physicalSize = viewportSize;
+        tester.view.devicePixelRatio = 1.0;
+
+        final repo = FakeImmutableLedgerRepository(
+          allItems: chainedItems,
+          integrityReport: LedgerIntegrityReportModel(
+            clanId: 'CLAN_DEFAULT',
+            valid: true,
+            totalEntries: 4,
+            verifiedEntries: 4,
+            verifiedAt: DateTime(2026, 11, 27, 16, 0),
+          ),
+        );
+
+        await tester.pumpWidget(
+          buildTestApp(
+            repo: repo,
+            session: clanHeadSession,
+            scopeKey: ValueKey(viewportSize.width),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sổ Cái Quỹ Chung Bất Biến'), findsOneWidget);
+        expect(find.text('BIẾN ĐỘNG'), findsOneWidget);
+        expect(find.text('SỐ DƯ LŨY KẾ'), findsOneWidget);
+        expect(find.text('NIÊM PHONG SHA-256'), findsOneWidget);
+        expect(find.text(AppFormatters.formatVnd(99800000)), findsWidgets);
+        expect(
+          find.text('+${AppFormatters.formatVnd(164800000)}'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('-${AppFormatters.formatVnd(65000000)}'),
+          findsOneWidget,
+        );
+        expect(find.text('Bất biến'), findsNWidgets(4));
+        expect(find.text('8092d8…90d8'), findsOneWidget);
+        expect(find.text('← GENESIS'), findsOneWidget);
+        expect(find.textContaining('ÂL'), findsWidgets);
+        expect(find.textContaining('Ròng sau bù trừ:'), findsOneWidget);
+        expect(find.text('Đề xuất bù trừ'), findsOneWidget);
+
+        expectNoEditOrDeleteButtons();
+        expect(tester.takeException(), isNull);
+      }
+      tester.view.resetPhysicalSize();
+    },
+  );
+
+  testWidgets(
+    'Zero Edit/Delete controls exist across all 4 roles and RBAC hides + Đề xuất bù trừ for Member',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      for (final session in [
+        clanHeadSession,
+        branchHeadSession,
+        memberSession,
+        adminSession,
+      ]) {
+        final repo = FakeImmutableLedgerRepository(
+          allItems: chainedItems,
+          integrityReport: LedgerIntegrityReportModel(
+            clanId: 'CLAN_DEFAULT',
+            valid: true,
+            totalEntries: 4,
+            verifiedEntries: 4,
+            verifiedAt: DateTime(2026, 11, 27, 16, 0),
+          ),
+        );
+        await tester.pumpWidget(
+          buildTestApp(
+            repo: repo,
+            session: session,
+            scopeKey: ValueKey(session.accountId),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expectNoEditOrDeleteButtons();
+
+        if (session == clanHeadSession || session == adminSession) {
+          expect(find.text('Đề xuất bù trừ'), findsOneWidget);
+        } else {
+          expect(find.text('Đề xuất bù trừ'), findsNothing);
+        }
+
+        // Also verify inside the inspection drawer
+        await tester.tap(find.text('Tu sửa mái ngói Từ đường họ Nguyễn'));
+        await tester.pumpAndSettle();
+        expectNoEditOrDeleteButtons();
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+      }
+    },
+  );
+
+  testWidgets(
+    'Clicking Quick-Jump tag scrolls & highlights target row, or opens detail when filtered out',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
       final repo = FakeImmutableLedgerRepository(
         allItems: chainedItems,
@@ -388,50 +493,52 @@ void main() {
       );
 
       await tester.pumpWidget(
-        buildTestApp(
-          repo: repo,
-          session: clanHeadSession,
-          scopeKey: ValueKey(viewportSize.width),
-        ),
+        buildTestApp(repo: repo, session: clanHeadSession),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sổ Cái Quỹ Chung Bất Biến'), findsOneWidget);
-      expect(find.text('BIẾN ĐỘNG'), findsOneWidget);
-      expect(find.text('SỐ DƯ LŨY KẾ'), findsOneWidget);
-      expect(find.text('NIÊM PHONG SHA-256'), findsOneWidget);
-      expect(find.text(AppFormatters.formatVnd(99800000)), findsWidgets);
-      expect(find.text('+${AppFormatters.formatVnd(164800000)}'), findsOneWidget);
-      expect(find.text('-${AppFormatters.formatVnd(65000000)}'), findsOneWidget);
-      expect(find.text('Bất biến'), findsNWidgets(4));
-      expect(find.text('8092d8…90d8'), findsOneWidget);
-      expect(find.text('← GENESIS'), findsOneWidget);
-      expect(find.textContaining('ÂL'), findsWidgets);
+      // 1. Click visible Quick-Jump tag on adjustment row (#3 -> #2)
+      final jumpToOrig = find.text('↳ Gốc: LDG00DEMO20260002 ↓');
+      expect(jumpToOrig, findsOneWidget);
+      await tester.tap(jumpToOrig);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
       expect(
-        find.textContaining('Ròng sau bù trừ:'),
+        find.text('Đã nhảy tới bút toán LDG00DEMO20260002'),
         findsOneWidget,
       );
-      expect(find.text('Đề xuất bù trừ'), findsOneWidget);
 
-      expectNoEditOrDeleteButtons();
-      expect(tester.takeException(), isNull);
-    }
-    tester.view.resetPhysicalSize();
-  });
+      // Clear highlight timer before ending test
+      await tester.pump(const Duration(seconds: 3));
+
+      // 2. Filter to 'Chi quỹ chung' so adjustment LDGMWYGB7CX9V7NQZ is hidden
+      await tester.tap(find.widgetWithText(FilterChip, 'Chi quỹ chung'));
+      await tester.pumpAndSettle();
+
+      // Click Quick-Jump tag on original row (#2 -> hidden #3) -> opens detail drawer directly
+      final jumpToAdj = find.text('⇄ Bù trừ (1): LDGMWYGB7CX9V7NQZ ↑');
+      expect(jumpToAdj, findsOneWidget);
+      await tester.tap(jumpToAdj);
+      await tester.pumpAndSettle();
+
+      expect(find.text('LIÊN KẾT GIAO DỊCH GỐC'), findsOneWidget);
+      expect(
+        find.text(
+          'Bút toán LDGMWYGB7CX9V7NQZ nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
-      'Zero Edit/Delete controls exist across all 4 roles and RBAC hides + Đề xuất bù trừ for Member',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+    'Period dropdown and Sort toggle forward from/to/sortDirection and show reconciliation strip',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    for (final session in [
-      clanHeadSession,
-      branchHeadSession,
-      memberSession,
-      adminSession,
-    ]) {
       final repo = FakeImmutableLedgerRepository(
         allItems: chainedItems,
         integrityReport: LedgerIntegrityReportModel(
@@ -442,338 +549,242 @@ void main() {
           verifiedAt: DateTime(2026, 11, 27, 16, 0),
         ),
       );
+
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, session: clanHeadSession),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.lastSortDirection, 'DESC');
+
+      // Toggle sort direction DESC -> ASC
+      await tester.tap(find.text('Mới nhất ↓'));
+      await tester.pumpAndSettle();
+      expect(repo.lastSortDirection, 'ASC');
+      expect(find.text('Cũ nhất ↑'), findsOneWidget);
+      // Arrow on Quick-Jump tag adapts when sorted ASC
+      expect(find.text('↳ Gốc: LDG00DEMO20260002 ↑'), findsOneWidget);
+
+      // Select Period 'Năm nay' -> forwards from/to and shows reconciliation strip
+      await tester.tap(find.byType(DropdownButton<ImmutableLedgerPeriod>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Năm nay').last);
+      await tester.pumpAndSettle();
+
+      expect(repo.lastFrom, isNotNull);
+      expect(repo.lastTo, isNotNull);
+      expect(find.text('Đối chiếu Năm nay:'), findsOneWidget);
+      expect(find.textContaining('Đầu kỳ: '), findsOneWidget);
+      expect(find.textContaining('Cuối kỳ: '), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Clicking Kiểm toán chuỗi invokes verifyLedgerIntegrity and shows broken-link banner',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final repo = FakeImmutableLedgerRepository(
+        allItems: chainedItems,
+        integrityReport: LedgerIntegrityReportModel(
+          clanId: 'CLAN_DEFAULT',
+          valid: true,
+          totalEntries: 4,
+          verifiedEntries: 4,
+          verifiedAt: DateTime(2026, 11, 27, 16, 0),
+        ),
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, session: clanHeadSession),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.verifyCallCount, 1);
+
+      repo.integrityReport = LedgerIntegrityReportModel(
+        clanId: 'CLAN_DEFAULT',
+        valid: false,
+        totalEntries: 4,
+        verifiedEntries: 2,
+        brokenLinks: const [
+          LedgerBrokenLinkModel(
+            transactionId: 'LDGMWYGB7CX9V7NQZ',
+            chainIndex: 2,
+            reason: 'recordHash không khớp chữ ký lưu sổ cái',
+          ),
+        ],
+        verifiedAt: DateTime(2026, 11, 27, 16, 5),
+      );
+
+      await tester.tap(find.text('Kiểm toán chuỗi'));
+      await tester.pumpAndSettle();
+
+      expect(repo.verifyCallCount, 2);
+      expect(
+        find.text('Cảnh báo bảo mật: Phát hiện 1 sai lệch chuỗi SHA-256'),
+        findsOneWidget,
+      );
+      expect(find.text('Kiểm tra khối #3'), findsOneWidget);
+      expect(find.text('Sai lệch'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Desktop detail drawer displays 64-char hashes, bidirectional jump, and RBAC footer',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final repo = FakeImmutableLedgerRepository(
+        allItems: chainedItems,
+        integrityReport: LedgerIntegrityReportModel(
+          clanId: 'CLAN_DEFAULT',
+          valid: true,
+          totalEntries: 4,
+          verifiedEntries: 4,
+          verifiedAt: DateTime(2026, 11, 27, 16, 0),
+        ),
+      );
+
+      // 1. Clan Head sees 'Đề xuất bù trừ' on non-adjustment transaction
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, session: clanHeadSession),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Chi tổ chức Đại lễ Giỗ Tổ Xuân 2026'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chứng thực chuỗi SHA-256'), findsOneWidget);
+      expect(find.text(hash2), findsOneWidget);
+      expect(find.text(hash1), findsOneWidget);
+      expect(find.text('BÚT TOÁN BÙ TRỪ LIÊN QUAN (1)'), findsOneWidget);
+      // Expect 2 buttons with text 'Đề xuất bù trừ' (banner + drawer footer)
+      expect(find.text('Đề xuất bù trừ'), findsNWidgets(2));
+
+      // Jump to adjustment transaction inside drawer
+      final adjFinder = find.text(
+        '${formatSignedLedgerVnd(14800000)} • LDGMWYGB7CX9V7NQZ',
+      );
+      await tester.ensureVisible(adjFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(adjFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.text('LIÊN KẾT GIAO DỊCH GỐC'), findsOneWidget);
+      expect(find.text('Chỉ đọc'), findsOneWidget);
+
+      // Close drawer before switching to Member session
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      // 2. Member role sees 'Chỉ đọc' even on original transaction
       await tester.pumpWidget(
         buildTestApp(
           repo: repo,
-          session: session,
-          scopeKey: ValueKey(session.accountId),
+          session: memberSession,
+          scopeKey: const ValueKey('member-scope'),
         ),
       );
       await tester.pumpAndSettle();
-      expectNoEditOrDeleteButtons();
 
-      if (session == clanHeadSession || session == adminSession) {
-        expect(find.text('Đề xuất bù trừ'), findsOneWidget);
-      } else {
-        expect(find.text('Đề xuất bù trừ'), findsNothing);
-      }
-
-      // Also verify inside the inspection drawer
       await tester.tap(find.text('Tu sửa mái ngói Từ đường họ Nguyễn'));
       await tester.pumpAndSettle();
+
+      expect(find.text('Chỉ đọc'), findsOneWidget);
+      expect(find.text('Đề xuất bù trừ'), findsNothing);
       expectNoEditOrDeleteButtons();
-      await tester.tap(find.byIcon(Icons.close));
-      await tester.pumpAndSettle();
-    }
-  });
+    },
+  );
 
   testWidgets(
-      'Clicking Quick-Jump tag scrolls & highlights target row, or opens detail when filtered out',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+    'Filter chips and keyword search forward exact parameters to repository',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
-
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: clanHeadSession),
-    );
-    await tester.pumpAndSettle();
-
-    // 1. Click visible Quick-Jump tag on adjustment row (#3 -> #2)
-    final jumpToOrig = find.text('↳ Gốc: LDG00DEMO20260002 ↓');
-    expect(jumpToOrig, findsOneWidget);
-    await tester.tap(jumpToOrig);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(
-      find.text('Đã nhảy tới bút toán LDG00DEMO20260002'),
-      findsOneWidget,
-    );
-
-    // Clear highlight timer before ending test
-    await tester.pump(const Duration(seconds: 3));
-
-    // 2. Filter to 'Chi quỹ chung' so adjustment LDGMWYGB7CX9V7NQZ is hidden
-    await tester.tap(find.widgetWithText(FilterChip, 'Chi quỹ chung'));
-    await tester.pumpAndSettle();
-
-    // Click Quick-Jump tag on original row (#2 -> hidden #3) -> opens detail drawer directly
-    final jumpToAdj = find.text('⇄ Bù trừ (1): LDGMWYGB7CX9V7NQZ ↑');
-    expect(jumpToAdj, findsOneWidget);
-    await tester.tap(jumpToAdj);
-    await tester.pumpAndSettle();
-
-    expect(find.text('LIÊN KẾT GIAO DỊCH GỐC'), findsOneWidget);
-    expect(
-      find.text(
-        'Bút toán LDGMWYGB7CX9V7NQZ nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets(
-      'Period dropdown and Sort toggle forward from/to/sortDirection and show reconciliation strip',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
-
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: clanHeadSession),
-    );
-    await tester.pumpAndSettle();
-    expect(repo.lastSortDirection, 'DESC');
-
-    // Toggle sort direction DESC -> ASC
-    await tester.tap(find.text('Mới nhất ↓'));
-    await tester.pumpAndSettle();
-    expect(repo.lastSortDirection, 'ASC');
-    expect(find.text('Cũ nhất ↑'), findsOneWidget);
-    // Arrow on Quick-Jump tag adapts when sorted ASC
-    expect(find.text('↳ Gốc: LDG00DEMO20260002 ↑'), findsOneWidget);
-
-    // Select Period 'Năm nay' -> forwards from/to and shows reconciliation strip
-    await tester.tap(find.byType(DropdownButton<ImmutableLedgerPeriod>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Năm nay').last);
-    await tester.pumpAndSettle();
-
-    expect(repo.lastFrom, isNotNull);
-    expect(repo.lastTo, isNotNull);
-    expect(find.text('Đối chiếu Năm nay:'), findsOneWidget);
-    expect(find.textContaining('Đầu kỳ: '), findsOneWidget);
-    expect(find.textContaining('Cuối kỳ: '), findsOneWidget);
-  });
-
-  testWidgets(
-      'Clicking Kiểm toán chuỗi invokes verifyLedgerIntegrity and shows broken-link banner',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
-
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: clanHeadSession),
-    );
-    await tester.pumpAndSettle();
-    expect(repo.verifyCallCount, 1);
-
-    repo.integrityReport = LedgerIntegrityReportModel(
-      clanId: 'CLAN_DEFAULT',
-      valid: false,
-      totalEntries: 4,
-      verifiedEntries: 2,
-      brokenLinks: const [
-        LedgerBrokenLinkModel(
-          transactionId: 'LDGMWYGB7CX9V7NQZ',
-          chainIndex: 2,
-          reason: 'recordHash không khớp chữ ký lưu sổ cái',
+      final repo = FakeImmutableLedgerRepository(
+        allItems: chainedItems,
+        integrityReport: LedgerIntegrityReportModel(
+          clanId: 'CLAN_DEFAULT',
+          valid: true,
+          totalEntries: 4,
+          verifiedEntries: 4,
+          verifiedAt: DateTime(2026, 11, 27, 16, 0),
         ),
-      ],
-      verifiedAt: DateTime(2026, 11, 27, 16, 5),
-    );
+      );
 
-    await tester.tap(find.text('Kiểm toán chuỗi'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildTestApp(repo: repo, session: clanHeadSession),
+      );
+      await tester.pumpAndSettle();
 
-    expect(repo.verifyCallCount, 2);
-    expect(
-      find.text('Cảnh báo bảo mật: Phát hiện 1 sai lệch chuỗi SHA-256'),
-      findsOneWidget,
-    );
-    expect(find.text('Kiểm tra khối #3'), findsOneWidget);
-    expect(find.text('Sai lệch'), findsOneWidget);
-  });
+      // Filter by 'Có bù trừ' -> onlyWithAdjustments = true
+      await tester.tap(find.widgetWithText(FilterChip, 'Có bù trừ'));
+      await tester.pumpAndSettle();
+      expect(repo.lastOnlyWithAdjustments, isTrue);
+      expect(repo.lastTransactionType, isNull);
 
-  testWidgets(
-      'Desktop detail drawer displays 64-char hashes, bidirectional jump, and RBAC footer',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+      // Filter by 'Chi quỹ chung' -> transactionType = commonFundDisbursement
+      await tester.tap(find.widgetWithText(FilterChip, 'Chi quỹ chung'));
+      await tester.pumpAndSettle();
+      expect(
+        repo.lastTransactionType,
+        LedgerTransactionTypeEnum.commonFundDisbursement,
+      );
+      expect(repo.lastOnlyWithAdjustments, isNull);
 
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
+      // Reset filter & search by keyword
+      await tester.tap(find.widgetWithText(FilterChip, 'Tất cả'));
+      await tester.pumpAndSettle();
 
-    // 1. Clan Head sees 'Đề xuất bù trừ' on non-adjustment transaction
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: clanHeadSession),
-    );
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'GENESIS');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Chi tổ chức Đại lễ Giỗ Tổ Xuân 2026'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Chứng thực chuỗi SHA-256'), findsOneWidget);
-    expect(find.text(hash2), findsOneWidget);
-    expect(find.text(hash1), findsOneWidget);
-    expect(find.text('BÚT TOÁN BÙ TRỪ LIÊN QUAN (1)'), findsOneWidget);
-    // Expect 2 buttons with text 'Đề xuất bù trừ' (banner + drawer footer)
-    expect(find.text('Đề xuất bù trừ'), findsNWidgets(2));
-
-    // Jump to adjustment transaction inside drawer
-    final adjFinder = find.text(
-      '${formatSignedLedgerVnd(14800000)} • LDGMWYGB7CX9V7NQZ',
-    );
-    await tester.ensureVisible(adjFinder);
-    await tester.pumpAndSettle();
-    await tester.tap(adjFinder);
-    await tester.pumpAndSettle();
-
-    expect(find.text('LIÊN KẾT GIAO DỊCH GỐC'), findsOneWidget);
-    expect(find.text('Chỉ đọc'), findsOneWidget);
-
-    // Close drawer before switching to Member session
-    await tester.tap(find.byIcon(Icons.close));
-    await tester.pumpAndSettle();
-
-    // 2. Member role sees 'Chỉ đọc' even on original transaction
-    await tester.pumpWidget(
-      buildTestApp(
-        repo: repo,
-        session: memberSession,
-        scopeKey: const ValueKey('member-scope'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Tu sửa mái ngói Từ đường họ Nguyễn'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Chỉ đọc'), findsOneWidget);
-    expect(find.text('Đề xuất bù trừ'), findsNothing);
-    expectNoEditOrDeleteButtons();
-  });
+      expect(repo.lastKeyword, 'GENESIS');
+    },
+  );
 
   testWidgets(
-      'Filter chips and keyword search forward exact parameters to repository',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+    'Mobile (390x844) renders 2-column Biến động & Số dư lũy kế, Quick-Jump tags, and opens bottom sheet without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
+      final repo = FakeImmutableLedgerRepository(
+        allItems: chainedItems,
+        integrityReport: LedgerIntegrityReportModel(
+          clanId: 'CLAN_DEFAULT',
+          valid: true,
+          totalEntries: 4,
+          verifiedEntries: 4,
+          verifiedAt: DateTime(2026, 11, 27, 16, 0),
+        ),
+      );
 
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: clanHeadSession),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildTestApp(repo: repo, session: memberSession));
+      await tester.pumpAndSettle();
 
-    // Filter by 'Có bù trừ' -> onlyWithAdjustments = true
-    await tester.tap(find.widgetWithText(FilterChip, 'Có bù trừ'));
-    await tester.pumpAndSettle();
-    expect(repo.lastOnlyWithAdjustments, isTrue);
-    expect(repo.lastTransactionType, isNull);
+      expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Biến động'), findsWidgets);
+      expect(find.text('Số dư lũy kế'), findsWidgets);
+      expect(find.text('8092d8…90d8'), findsOneWidget);
+      expect(find.text('↳ Gốc: LDG00DEMO20260002 ↓'), findsOneWidget);
+      expectNoEditOrDeleteButtons();
 
-    // Filter by 'Chi quỹ chung' -> transactionType = commonFundDisbursement
-    await tester.tap(find.widgetWithText(FilterChip, 'Chi quỹ chung'));
-    await tester.pumpAndSettle();
-    expect(
-      repo.lastTransactionType,
-      LedgerTransactionTypeEnum.commonFundDisbursement,
-    );
-    expect(repo.lastOnlyWithAdjustments, isNull);
+      await tester.tap(find.text('Tu sửa mái ngói Từ đường họ Nguyễn'));
+      await tester.pumpAndSettle();
 
-    // Reset filter & search by keyword
-    await tester.tap(find.widgetWithText(FilterChip, 'Tất cả'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), 'GENESIS');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-
-    expect(repo.lastKeyword, 'GENESIS');
-  });
-
-  testWidgets(
-      'Mobile (390x844) renders 2-column Biến động & Số dư lũy kế, Quick-Jump tags, and opens bottom sheet without overflow',
-      (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-
-    final repo = FakeImmutableLedgerRepository(
-      allItems: chainedItems,
-      integrityReport: LedgerIntegrityReportModel(
-        clanId: 'CLAN_DEFAULT',
-        valid: true,
-        totalEntries: 4,
-        verifiedEntries: 4,
-        verifiedAt: DateTime(2026, 11, 27, 16, 0),
-      ),
-    );
-
-    await tester.pumpWidget(
-      buildTestApp(repo: repo, session: memberSession),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
-    expect(find.text('Biến động'), findsWidgets);
-    expect(find.text('Số dư lũy kế'), findsWidgets);
-    expect(find.text('8092d8…90d8'), findsOneWidget);
-    expect(find.text('↳ Gốc: LDG00DEMO20260002 ↓'), findsOneWidget);
-    expectNoEditOrDeleteButtons();
-
-    await tester.tap(find.text('Tu sửa mái ngói Từ đường họ Nguyễn'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Chứng thực chuỗi SHA-256'), findsOneWidget);
-    expect(find.text('Chỉ đọc'), findsOneWidget);
-    expectNoEditOrDeleteButtons();
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Chứng thực chuỗi SHA-256'), findsOneWidget);
+      expect(find.text('Chỉ đọc'), findsOneWidget);
+      expectNoEditOrDeleteButtons();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

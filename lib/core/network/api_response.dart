@@ -33,7 +33,8 @@ class ApiResponse<T> {
   ) {
     // Backend trả về 'success' (boolean) thay vì 'code'
     final success = (json['success'] as bool?) ?? true;
-    final int statusCode = (json['code'] as num?)?.toInt() ?? (success ? 200 : 400);
+    final int statusCode =
+        (json['code'] as num?)?.toInt() ?? (success ? 200 : 400);
 
     return ApiResponse<T>(
       code: statusCode,

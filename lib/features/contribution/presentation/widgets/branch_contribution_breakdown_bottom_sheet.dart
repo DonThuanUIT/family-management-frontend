@@ -48,8 +48,10 @@ class BranchContributionBreakdownBottomSheet extends ConsumerStatefulWidget {
 
 class _BranchContributionBreakdownBottomSheetState
     extends ConsumerState<BranchContributionBreakdownBottomSheet> {
-  static final _currencyFormatter =
-      NumberFormat.currency(locale: 'vi_VN', symbol: 'đ');
+  static final _currencyFormatter = NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: 'đ',
+  );
 
   // Lịch sử duyệt đệ quy (Breadcrumb navigation stack)
   late List<BranchRecursiveContributionDto> _navigationStack;
@@ -85,9 +87,12 @@ class _BranchContributionBreakdownBottomSheetState
     const kBorderColor = Color(0xFFE5E5E5);
 
     final summary = _currentSummary;
-    final eventNameText = summary.eventName != null && summary.eventName!.isNotEmpty
+    final eventNameText =
+        summary.eventName != null && summary.eventName!.isNotEmpty
         ? summary.eventName!
-        : (summary.year != null ? 'Niên khóa ${summary.year}' : 'Toàn bộ thời gian');
+        : (summary.year != null
+              ? 'Niên khóa ${summary.year}'
+              : 'Toàn bộ thời gian');
 
     return Container(
       constraints: BoxConstraints(
@@ -125,7 +130,9 @@ class _BranchContributionBreakdownBottomSheetState
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: kPrimaryMaroon.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
@@ -164,7 +171,11 @@ class _BranchContributionBreakdownBottomSheetState
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close, size: 20, color: Color(0xFF58413F)),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: Color(0xFF58413F),
+                  ),
                   style: IconButton.styleFrom(
                     backgroundColor: const Color(0xFFF4F3F1),
                     padding: const EdgeInsets.all(6),
@@ -191,7 +202,11 @@ class _BranchContributionBreakdownBottomSheetState
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.arrow_back_ios, size: 12, color: kPrimaryMaroon),
+                        Icon(
+                          Icons.arrow_back_ios,
+                          size: 12,
+                          color: kPrimaryMaroon,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Quay lại',
@@ -211,7 +226,11 @@ class _BranchContributionBreakdownBottomSheetState
                   Expanded(
                     child: Text(
                       _navigationStack
-                          .map((e) => e.branchName.replaceAll('Nhánh ', '').replaceAll('Chi ', ''))
+                          .map(
+                            (e) => e.branchName
+                                .replaceAll('Nhánh ', '')
+                                .replaceAll('Chi ', ''),
+                          )
                           .join(' > '),
                       style: const TextStyle(
                         fontFamily: 'Be Vietnam Pro',
@@ -251,7 +270,11 @@ class _BranchContributionBreakdownBottomSheetState
                   // 2. Section Tiêu Đề Phân Rã
                   Row(
                     children: [
-                      Icon(Icons.pie_chart_outline, size: 18, color: kPrimaryMaroon),
+                      Icon(
+                        Icons.pie_chart_outline,
+                        size: 18,
+                        color: kPrimaryMaroon,
+                      ),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
@@ -283,7 +306,9 @@ class _BranchContributionBreakdownBottomSheetState
                   if (summary.hasChildBranches)
                     ...summary.childBranches.map((child) {
                       final percent = summary.totalRecursiveAmount > 0
-                          ? (child.totalRecursiveAmount / summary.totalRecursiveAmount) * 100
+                          ? (child.totalRecursiveAmount /
+                                    summary.totalRecursiveAmount) *
+                                100
                           : 0.0;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -307,7 +332,11 @@ class _BranchContributionBreakdownBottomSheetState
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.info_outline, size: 16, color: Color(0xFF8B716E)),
+                          Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: Color(0xFF8B716E),
+                          ),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -330,7 +359,11 @@ class _BranchContributionBreakdownBottomSheetState
                     height: 48,
                     child: ElevatedButton.icon(
                       onPressed: () => _exportPdf(summary),
-                      icon: const Icon(Icons.picture_as_pdf, color: Colors.white, size: 18),
+                      icon: const Icon(
+                        Icons.picture_as_pdf,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: const Text(
                         'Trích Lục Sổ Vàng Nhánh Chi (PDF Dấu Đỏ)',
                         style: TextStyle(
@@ -396,7 +429,10 @@ class _BranchContributionBreakdownBottomSheetState
               const SizedBox(width: 8),
               Flexible(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFED65B).withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
@@ -454,44 +490,46 @@ class _BranchContributionBreakdownBottomSheetState
 
           // Các dòng nhánh con
           if (summary.hasChildBranches)
-            ...summary.childBranches.map((child) => Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    children: [
-                      const Text(
-                        '+ ',
-                        style: TextStyle(
-                          fontFamily: 'JetBrains Mono',
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF8B716E),
-                        ),
+            ...summary.childBranches.map(
+              (child) => Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    const Text(
+                      '+ ',
+                      style: TextStyle(
+                        fontFamily: 'JetBrains Mono',
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF8B716E),
                       ),
-                      Text(
-                        _currencyFormatter.format(child.totalRecursiveAmount),
+                    ),
+                    Text(
+                      _currencyFormatter.format(child.totalRecursiveAmount),
+                      style: const TextStyle(
+                        fontFamily: 'JetBrains Mono',
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1C1A),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '(${child.branchName})',
                         style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1C1A),
+                          fontFamily: 'Be Vietnam Pro',
+                          fontSize: 11.5,
+                          color: Color(0xFF58413F),
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          '(${child.branchName})',
-                          style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
-                            fontSize: 11.5,
-                            color: Color(0xFF58413F),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                )),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
           const SizedBox(height: 8),
           const Divider(height: 1, color: Color(0xFFE5E5E5)),
@@ -733,7 +771,11 @@ class _BranchContributionBreakdownBottomSheetState
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Icon(Icons.chevron_right, size: 18, color: Color(0xFF8B716E)),
+                      const Icon(
+                        Icons.chevron_right,
+                        size: 18,
+                        color: Color(0xFF8B716E),
+                      ),
                     ],
                   ),
                 ),

@@ -51,11 +51,13 @@ class _DisbursementReviewDetailPanelState
   Future<void> _openOrDownloadEvidence(String url, String fileName) async {
     setState(() => _downloadingEvidence = true);
     try {
-      final bytes =
-          await ref.read(ledgerRepositoryProvider).downloadEvidenceBytes(url);
+      final bytes = await ref
+          .read(ledgerRepositoryProvider)
+          .downloadEvidenceBytes(url);
       if (!mounted) return;
       final lower = fileName.toLowerCase();
-      final isImage = lower.endsWith('.jpg') ||
+      final isImage =
+          lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
           lower.endsWith('.png');
       final mime = lower.endsWith('.pdf')
@@ -364,7 +366,8 @@ class _DisbursementReviewDetailPanelState
                 _buildSystemChecks(
                   isOverdraft: isOverdraft,
                   projectedBalance: projectedBalance,
-                  hasAttachment: req.attachmentUrl != null &&
+                  hasAttachment:
+                      req.attachmentUrl != null &&
                       req.attachmentUrl!.trim().isNotEmpty,
                 ),
               ],
@@ -442,7 +445,8 @@ class _DisbursementReviewDetailPanelState
         // =====================================================================
         // CARD 3: KẾT QUẢ THẨM ĐỊNH (APPROVED SHA-256 HOẶC REJECTED)
         // =====================================================================
-        if (req.approvalStatus == CommonFundDisbursementStatusEnum.approved) ...[
+        if (req.approvalStatus ==
+            CommonFundDisbursementStatusEnum.approved) ...[
           const SizedBox(height: 16),
           _buildApprovedOutcomeCard(req, sealed),
         ] else if (req.approvalStatus ==
@@ -515,8 +519,9 @@ class _DisbursementReviewDetailPanelState
         color: isOverdraft ? const Color(0xFFFFF8F8) : const Color(0xFFFAF9F6),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color:
-              isOverdraft ? const Color(0xFFBA1A1A) : const Color(0xFFE6DFD8),
+          color: isOverdraft
+              ? const Color(0xFFBA1A1A)
+              : const Color(0xFFE6DFD8),
           width: isOverdraft ? 1.5 : 1,
         ),
       ),
@@ -647,8 +652,9 @@ class _DisbursementReviewDetailPanelState
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color:
-                hasAttachment ? const Color(0xFFFAF9F6) : const Color(0xFFFFFBEB),
+            color: hasAttachment
+                ? const Color(0xFFFAF9F6)
+                : const Color(0xFFFFFBEB),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: hasAttachment
@@ -831,8 +837,7 @@ class _DisbursementReviewDetailPanelState
           IconButton(
             tooltip: 'Sao chép đường dẫn',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: () =>
-                _copyText(url, 'Đã sao chép đường dẫn chứng từ.'),
+            onPressed: () => _copyText(url, 'Đã sao chép đường dẫn chứng từ.'),
             icon: const Icon(Icons.copy_rounded, size: 18),
           ),
         ],

@@ -42,8 +42,9 @@ class OverdueAdvanceListState {
         final matchRecipient = (voucher.recipientMemberName ?? '')
             .toLowerCase()
             .contains(query);
-        final matchTask =
-            (voucher.taskName ?? '').toLowerCase().contains(query);
+        final matchTask = (voucher.taskName ?? '').toLowerCase().contains(
+          query,
+        );
         final matchId = voucher.advanceVoucherId.toLowerCase().contains(query);
         final matchTaskId = voucher.taskId.toLowerCase().contains(query);
         if (!matchRecipient && !matchTask && !matchId && !matchTaskId) {
@@ -129,9 +130,7 @@ class OverdueAdvanceListNotifier extends Notifier<OverdueAdvanceListState> {
     }
     try {
       // Tải cả phiếu trạng thái QuaHan và ChuaTatToan để phát hiện các phiếu đã quá hạn
-      final list = await _repository.getAdvanceVouchers(
-        eventId: eventId,
-      );
+      final list = await _repository.getAdvanceVouchers(eventId: eventId);
 
       final overdueList = list.where((v) => v.isOverdue).toList()
         ..sort((a, b) => b.overdueDays.compareTo(a.overdueDays));
@@ -142,10 +141,7 @@ class OverdueAdvanceListNotifier extends Notifier<OverdueAdvanceListState> {
         clearError: true,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -162,27 +158,18 @@ class OverdueAdvanceListNotifier extends Notifier<OverdueAdvanceListState> {
     state = state.copyWith(isScanning: true, clearError: true);
     try {
       final summary = await _repository.scanOverdueVouchers();
-      state = state.copyWith(
-        isScanning: false,
-        lastScanSummary: summary,
-      );
+      state = state.copyWith(isScanning: false, lastScanSummary: summary);
       // Tải lại danh sách sau khi quét
       await loadOverdueVouchers(showLoading: false);
       return summary;
     } catch (e) {
-      state = state.copyWith(
-        isScanning: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isScanning: false, errorMessage: e.toString());
       rethrow;
     }
   }
 
   /// Gửi thông điệp đôn đốc thu hồi tạm ứng tới người nhận.
-  Future<void> sendReminder(
-    String voucherId, {
-    String? customMessage,
-  }) async {
+  Future<void> sendReminder(String voucherId, {String? customMessage}) async {
     await _repository.sendSettlementReminder(
       SendSettlementReminderRequestDto(
         voucherId: voucherId,
@@ -193,7 +180,9 @@ class OverdueAdvanceListNotifier extends Notifier<OverdueAdvanceListState> {
 }
 
 /// Provider quản lý danh sách phiếu tạm ứng quá hạn theo từng sự kiện (`eventId`) hoặc toàn cục (`null` / rỗng).
-final overdueAdvanceListProvider = NotifierProvider.family<
-    OverdueAdvanceListNotifier, OverdueAdvanceListState, String?>(
-  (eventId) => OverdueAdvanceListNotifier(eventId),
-);
+final overdueAdvanceListProvider =
+    NotifierProvider.family<
+      OverdueAdvanceListNotifier,
+      OverdueAdvanceListState,
+      String?
+    >((eventId) => OverdueAdvanceListNotifier(eventId));

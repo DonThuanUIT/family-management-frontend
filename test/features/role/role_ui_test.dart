@@ -1,4 +1,5 @@
 import '../../support/event_fixtures.dart';
+
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
 import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
@@ -16,10 +17,7 @@ class FakeRoleRepository implements RoleRepository {
   RoleManagementOverviewModel mockOverview;
   List<AuditLogModel> mockLogs;
 
-  FakeRoleRepository({
-    required this.mockOverview,
-    required this.mockLogs,
-  });
+  FakeRoleRepository({required this.mockOverview, required this.mockLogs});
 
   @override
   Future<RoleManagementOverviewModel> getOverview() async {
@@ -36,7 +34,9 @@ class FakeRoleRepository implements RoleRepository {
   }
 
   @override
-  Future<RoleAssignmentResponseDto> assignRole(RoleAssignmentRequestDto request) async {
+  Future<RoleAssignmentResponseDto> assignRole(
+    RoleAssignmentRequestDto request,
+  ) async {
     mockLogs.insert(
       0,
       AuditLogModel(
@@ -64,7 +64,9 @@ class FakeRoleRepository implements RoleRepository {
   }
 
   @override
-  Future<RoleAssignmentResponseDto> revokeRole(RoleRevocationRequestDto request) async {
+  Future<RoleAssignmentResponseDto> revokeRole(
+    RoleRevocationRequestDto request,
+  ) async {
     mockLogs.insert(
       0,
       AuditLogModel(
@@ -181,9 +183,7 @@ void main() {
         roleRepositoryProvider.overrideWithValue(fakeRoleRepo),
         eventRepositoryProvider.overrideWithValue(fakeEventRepo),
       ],
-      child: const MaterialApp(
-        home: RoleManagementScreen(),
-      ),
+      child: const MaterialApp(home: RoleManagementScreen()),
     );
   }
 
@@ -199,7 +199,9 @@ void main() {
       expect(find.text('Nhật Ký'), findsOneWidget);
     });
 
-    testWidgets('renders Branch Tab with appointed and vacant branch cards', (tester) async {
+    testWidgets('renders Branch Tab with appointed and vacant branch cards', (
+      tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
 
@@ -212,7 +214,9 @@ void main() {
       expect(find.text('Bổ Nhiệm'), findsOneWidget);
     });
 
-    testWidgets('switches to Event Roles Tab and Audit Log Tab when tapped', (tester) async {
+    testWidgets('switches to Event Roles Tab and Audit Log Tab when tapped', (
+      tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
 
@@ -234,21 +238,26 @@ void main() {
       expect(find.text('“Lý do: Bổ nhiệm Trưởng chi”'), findsOneWidget);
     });
 
-    testWidgets('opens AssignRoleBottomSheet when Chỉ Định Quyền Mới is tapped', (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'opens AssignRoleBottomSheet when Chỉ Định Quyền Mới is tapped',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Chỉ Định Quyền Mới'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Chỉ Định Quyền Mới'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-      expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
-      expect(find.text('Cấp Chi Nhánh'), findsOneWidget);
-      expect(find.text('Cấp Sự Kiện'), findsOneWidget);
-      expect(find.text('Xác Nhận Chỉ Định'), findsOneWidget);
-    });
+        expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
+        expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
+        expect(find.text('Cấp Chi Nhánh'), findsOneWidget);
+        expect(find.text('Cấp Sự Kiện'), findsOneWidget);
+        expect(find.text('Xác Nhận Chỉ Định'), findsOneWidget);
+      },
+    );
 
-    testWidgets('opens RevokeRoleDialog when revoke button is tapped', (tester) async {
+    testWidgets('opens RevokeRoleDialog when revoke button is tapped', (
+      tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
 

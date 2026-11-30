@@ -15,10 +15,7 @@ import '../providers/advance_voucher_providers.dart';
 class CreateAdvanceVoucherSheet extends ConsumerStatefulWidget {
   final TaskModel task;
 
-  const CreateAdvanceVoucherSheet({
-    super.key,
-    required this.task,
-  });
+  const CreateAdvanceVoucherSheet({super.key, required this.task});
 
   static Future<AdvanceVoucherModel?> show(
     BuildContext context, {
@@ -162,8 +159,9 @@ class _CreateAdvanceVoucherSheetState
             ),
             backgroundColor: const Color(0xFF15803D),
             behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -319,36 +317,46 @@ class _CreateAdvanceVoucherSheetState
                 ),
               ),
               const SizedBox(height: 6),
-              ref.watch(clanMembersProvider).when(
-                loading: () => const LinearProgressIndicator(),
-                error: (_, _) => TextButton(
-                  onPressed: () => ref.invalidate(clanMembersProvider),
-                  child: const Text('Không thể tải thành viên. Thử lại'),
-                ),
-                data: (members) => DropdownButtonFormField<String>(
-                  initialValue: members.any((member) => member.memberId == _recipientMemberId)
-                      ? _recipientMemberId
-                      : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Chọn người nhận kinh phí',
-                    prefixIcon: Icon(Icons.person_outline, size: 20),
-                    border: OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final member in members)
-                      DropdownMenuItem(
-                        value: member.memberId,
-                        child: Text(member.fullName, overflow: TextOverflow.ellipsis),
+              ref
+                  .watch(clanMembersProvider)
+                  .when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, _) => TextButton(
+                      onPressed: () => ref.invalidate(clanMembersProvider),
+                      child: const Text('Không thể tải thành viên. Thử lại'),
+                    ),
+                    data: (members) => DropdownButtonFormField<String>(
+                      initialValue:
+                          members.any(
+                            (member) => member.memberId == _recipientMemberId,
+                          )
+                          ? _recipientMemberId
+                          : null,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        hintText: 'Chọn người nhận kinh phí',
+                        prefixIcon: Icon(Icons.person_outline, size: 20),
+                        border: OutlineInputBorder(),
                       ),
-                  ],
-                  onChanged: _isSubmitting
-                      ? null
-                      : (value) => setState(() => _recipientMemberId = value),
-                  validator: (value) =>
-                      value == null ? 'Vui lòng chọn người nhận tạm ứng' : null,
-                ),
-              ),
+                      items: [
+                        for (final member in members)
+                          DropdownMenuItem(
+                            value: member.memberId,
+                            child: Text(
+                              member.fullName,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: _isSubmitting
+                          ? null
+                          : (value) =>
+                                setState(() => _recipientMemberId = value),
+                      validator: (value) => value == null
+                          ? 'Vui lòng chọn người nhận tạm ứng'
+                          : null,
+                    ),
+                  ),
               const SizedBox(height: 14),
 
               // 4. Số tiền tạm ứng
@@ -368,8 +376,7 @@ class _CreateAdvanceVoucherSheetState
                 onChanged: _onAmountChanged,
                 decoration: InputDecoration(
                   hintText: 'Nhập số tiền tạm ứng',
-                  prefixIcon:
-                      const Icon(Icons.payments_outlined, size: 20),
+                  prefixIcon: const Icon(Icons.payments_outlined, size: 20),
                   suffixText: '₫',
                   suffixStyle: const TextStyle(fontWeight: FontWeight.bold),
                   filled: true,
@@ -421,17 +428,23 @@ class _CreateAdvanceVoucherSheetState
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 12),
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                  color: const Color(0xFFD1D5DB)),
+                                color: const Color(0xFFD1D5DB),
+                              ),
                               color: Colors.white,
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.calendar_today_outlined,
-                                    size: 16, color: Color(0xFF6B5E55)),
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 16,
+                                  color: Color(0xFF6B5E55),
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   AppFormatters.formatDate(_receivedDate),
@@ -466,17 +479,23 @@ class _CreateAdvanceVoucherSheetState
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 12),
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                  color: const Color(0xFFD1D5DB)),
+                                color: const Color(0xFFD1D5DB),
+                              ),
                               color: Colors.white,
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.event_available_outlined,
-                                    size: 16, color: Color(0xFF6B5E55)),
+                                const Icon(
+                                  Icons.event_available_outlined,
+                                  size: 16,
+                                  color: Color(0xFF6B5E55),
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   AppFormatters.formatDate(_settlementDeadline),

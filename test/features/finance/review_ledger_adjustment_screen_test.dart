@@ -257,7 +257,8 @@ void main() {
         transactionType: LedgerTransactionTypeEnum.surplusTransfer,
         amount: 150000000,
         runningBalance: 150000000,
-        description: 'Chuyển thặng dư Đại lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
+        description:
+            'Chuyển thặng dư Đại lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
         createdAt: DateTime(2026, 11, 25, 9, 0),
         netAdjustedAmount: 150000000,
       ),
@@ -282,8 +283,7 @@ void main() {
         originalTransactionType: LedgerTransactionTypeEnum.surplusTransfer,
         originalTransactionAmount: 150000000,
         proposedAdjustmentAmount: 14800000,
-        adjustmentReason:
-            'Đối soát lại phiếu thu tiền công đức bổ sung từ Chi 3 nộp sau đại lễ.',
+        adjustmentReason: 'Đối soát lại phiếu thu tiền công đức bổ sung từ Chi 3 nộp sau đại lễ.',
         evidenceAttachmentUrl:
             '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
         proposedByAccountId: 'ACC_THU_QUY',
@@ -298,8 +298,7 @@ void main() {
             LedgerTransactionTypeEnum.commonFundDisbursement,
         originalTransactionAmount: -50000000,
         proposedAdjustmentAmount: -120000000,
-        adjustmentReason:
-            'Kiểm thử đề xuất trừ vượt số dư Quỹ chung để kiểm tra khóa nút Phê duyệt.',
+        adjustmentReason: 'Kiểm thử đề xuất trừ vượt số dư Quỹ chung để kiểm tra khóa nút Phê duyệt.',
         proposedByAccountId: 'ACC_THU_QUY',
         approvalStatus: LedgerAdjustmentStatusEnum.pending,
         createdAt: DateTime(2026, 11, 27, 9, 45),
@@ -347,284 +346,292 @@ void main() {
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
-        home: ReviewLedgerAdjustmentScreen(
-          initialRequestId: initialRequestId,
-        ),
+        home: ReviewLedgerAdjustmentScreen(initialRequestId: initialRequestId),
       ),
     );
   }
 
   testWidgets(
-      'Desktop 1280x900: Overdraft blocks Approve, Valid Approve seals SHA-256 entry and updates Fund Balance',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Desktop 1280x900: Overdraft blocks Approve, Valid Approve seals SHA-256 entry and updates Fund Balance',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-      currentFundBalance: 100000000,
-    );
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+        currentFundBalance: 100000000,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    // Master-Detail visible side by side
-    expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
-    expect(
-      find.byKey(const Key('desktop_decision_action_bar')),
-      findsOneWidget,
-    );
-    expect(find.text('LAR00VALID000001'), findsAtLeastNWidgets(1));
+      // Master-Detail visible side by side
+      expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
+      expect(
+        find.byKey(const Key('desktop_decision_action_bar')),
+        findsOneWidget,
+      );
+      expect(find.text('LAR00VALID000001'), findsAtLeastNWidgets(1));
 
-    // Select overdraft item -> Approve disabled, Reject stays enabled
-    await tester.tap(find.byKey(const Key('queue_item_LAR00OVERDRAFT02')));
-    await tester.pumpAndSettle();
+      // Select overdraft item -> Approve disabled, Reject stays enabled
+      await tester.tap(find.byKey(const Key('queue_item_LAR00OVERDRAFT02')));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('review_overdraft_warning_banner')),
-      findsOneWidget,
-    );
-    final disabledApprove = tester.widget<ElevatedButton>(
-      find.byKey(const Key('approve_adjustment_button')),
-    );
-    expect(disabledApprove.onPressed, isNull);
-    final enabledReject = tester.widget<OutlinedButton>(
-      find.byKey(const Key('reject_adjustment_button')),
-    );
-    expect(enabledReject.onPressed, isNotNull);
+      expect(
+        find.byKey(const Key('review_overdraft_warning_banner')),
+        findsOneWidget,
+      );
+      final disabledApprove = tester.widget<ElevatedButton>(
+        find.byKey(const Key('approve_adjustment_button')),
+      );
+      expect(disabledApprove.onPressed, isNull);
+      final enabledReject = tester.widget<OutlinedButton>(
+        find.byKey(const Key('reject_adjustment_button')),
+      );
+      expect(enabledReject.onPressed, isNotNull);
 
-    // Select valid item -> Approve dialog -> Confirm -> Sealed SHA-256 card
-    await tester.tap(find.byKey(const Key('queue_item_LAR00VALID000001')));
-    await tester.pumpAndSettle();
+      // Select valid item -> Approve dialog -> Confirm -> Sealed SHA-256 card
+      await tester.tap(find.byKey(const Key('queue_item_LAR00VALID000001')));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('approve_adjustment_button')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('approve_adjustment_button')));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('approve_description_input')),
-      findsOneWidget,
-    );
-    await tester.enterText(
-      find.byKey(const Key('approve_description_input')),
-      'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',
-    );
-    await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('approve_description_input')),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('approve_description_input')),
+        'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('confirm_approve_adjustment_button')));
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirm_approve_adjustment_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(repo.reviewCallCount, 1);
-    expect(repo.lastReviewDto?.requestId, 'LAR00VALID000001');
-    expect(repo.lastReviewDto?.approved, isTrue);
-    expect(
-      repo.lastReviewDto?.description,
-      'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',
-    );
+      expect(repo.reviewCallCount, 1);
+      expect(repo.lastReviewDto?.requestId, 'LAR00VALID000001');
+      expect(repo.lastReviewDto?.approved, isTrue);
+      expect(
+        repo.lastReviewDto?.description,
+        'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',
+      );
 
-    expect(find.byKey(const Key('sealed_ledger_entry_card')), findsOneWidget);
-    expect(find.text('LDG00NEWADJUST01'), findsOneWidget);
-    expect(find.text('b' * 64), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('header_fund_balance_pill')),
-        matching: find.textContaining('114.800.000'),
-      ),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-      'Medium Desktop 1024x800: Master-Detail + Decision Bar fit cleanly with zero overflow',
-      (tester) async {
-    tester.view.physicalSize = const Size(1024, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-      currentFundBalance: 100000000,
-    );
-
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
-    expect(
-      find.byKey(const Key('desktop_decision_action_bar')),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byKey(const Key('sealed_ledger_entry_card')), findsOneWidget);
+      expect(find.text('LDG00NEWADJUST01'), findsOneWidget);
+      expect(find.text('b' * 64), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('header_fund_balance_pill')),
+          matching: find.textContaining('114.800.000'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
-      'Reject flow: Enforces mandatory rejectionReason >= 5 chars and renders rejected outcome card',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Medium Desktop 1024x800: Master-Detail + Decision Bar fit cleanly with zero overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(1024, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-      currentFundBalance: 100000000,
-    );
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+        currentFundBalance: 100000000,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('queue_item_LAR00OVERDRAFT02')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('reject_adjustment_button')));
-    await tester.pumpAndSettle();
-
-    // Initially confirm button is disabled
-    final initialConfirmBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('confirm_reject_adjustment_button')),
-    );
-    expect(initialConfirmBtn.onPressed, isNull);
-
-    // Quick chip populates valid reason and enables confirm button
-    await tester.tap(
-      find.text('Số liệu đối chiếu chưa khớp với sao kê ngân hàng.'),
-    );
-    await tester.pumpAndSettle();
-
-    final enabledConfirmBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('confirm_reject_adjustment_button')),
-    );
-    expect(enabledConfirmBtn.onPressed, isNotNull);
-
-    await tester.tap(find.byKey(const Key('confirm_reject_adjustment_button')));
-    await tester.pumpAndSettle();
-
-    expect(repo.reviewCallCount, 1);
-    expect(repo.lastReviewDto?.approved, isFalse);
-    expect(
-      repo.lastReviewDto?.rejectionReason,
-      'Số liệu đối chiếu chưa khớp với sao kê ngân hàng.',
-    );
-    expect(repo.currentFundBalance, 100000000);
-    expect(find.byKey(const Key('rejected_outcome_card')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
+      expect(
+        find.byKey(const Key('desktop_decision_action_bar')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
-      'Mobile 390x844: Navigates List <-> Detail cleanly without overflow and shows sticky footer',
-      (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Reject flow: Enforces mandatory rejectionReason >= 5 chars and renders rejected outcome card',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-      currentFundBalance: 100000000,
-    );
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+        currentFundBalance: 100000000,
+      );
 
-    await tester.pumpWidget(buildApp(repo: repo));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    // Initially on Queue List
-    expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
-    expect(
-      find.byKey(const Key('mobile_decision_action_bar')),
-      findsNothing,
-    );
+      await tester.tap(find.byKey(const Key('queue_item_LAR00OVERDRAFT02')));
+      await tester.pumpAndSettle();
 
-    // Tap item -> enters Detail screen with sticky footer
-    await tester.tap(find.byKey(const Key('queue_item_LAR00VALID000001')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reject_adjustment_button')));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('mobile_decision_action_bar')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('approve_adjustment_button')), findsOneWidget);
-    expect(find.byKey(const Key('reject_adjustment_button')), findsOneWidget);
+      // Initially confirm button is disabled
+      final initialConfirmBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('confirm_reject_adjustment_button')),
+      );
+      expect(initialConfirmBtn.onPressed, isNull);
 
-    // Tap AppBar back -> returns to Queue List
-    await tester.tap(find.byKey(const Key('review_back_button')));
-    await tester.pumpAndSettle();
+      // Quick chip populates valid reason and enables confirm button
+      await tester.tap(
+        find.text('Số liệu đối chiếu chưa khớp với sao kê ngân hàng.'),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      final enabledConfirmBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('confirm_reject_adjustment_button')),
+      );
+      expect(enabledConfirmBtn.onPressed, isNotNull);
+
+      await tester.tap(
+        find.byKey(const Key('confirm_reject_adjustment_button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repo.reviewCallCount, 1);
+      expect(repo.lastReviewDto?.approved, isFalse);
+      expect(
+        repo.lastReviewDto?.rejectionReason,
+        'Số liệu đối chiếu chưa khớp với sao kê ngân hàng.',
+      );
+      expect(repo.currentFundBalance, 100000000);
+      expect(find.byKey(const Key('rejected_outcome_card')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
-      'RBAC Guard: BRANCH_HEAD sees read-only banner and both Approve & Reject are disabled',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Mobile 390x844: Navigates List <-> Detail cleanly without overflow and shows sticky footer',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    const branchHeadSession = DualRbacSession(
-      accountId: 'ACC_BRANCH',
-      memberId: 'MEM_BRANCH',
-      fullName: 'Trưởng chi 2',
-      branchName: 'Chi 2',
-      globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
-    );
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+        currentFundBalance: 100000000,
+      );
 
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-    );
+      await tester.pumpWidget(buildApp(repo: repo));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      buildApp(repo: repo, session: branchHeadSession),
-    );
-    await tester.pumpAndSettle();
+      // Initially on Queue List
+      expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
+      expect(find.byKey(const Key('mobile_decision_action_bar')), findsNothing);
 
-    expect(find.byKey(const Key('review_rbac_warning_banner')), findsOneWidget);
-    final approveBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('approve_adjustment_button')),
-    );
-    final rejectBtn = tester.widget<OutlinedButton>(
-      find.byKey(const Key('reject_adjustment_button')),
-    );
-    expect(approveBtn.onPressed, isNull);
-    expect(rejectBtn.onPressed, isNull);
-    expect(tester.takeException(), isNull);
-  });
+      // Tap item -> enters Detail screen with sticky footer
+      await tester.tap(find.byKey(const Key('queue_item_LAR00VALID000001')));
+      await tester.pumpAndSettle();
 
-  testWidgets('Evidence button downloads internal PDF via authenticated proxy',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+      expect(
+        find.byKey(const Key('mobile_decision_action_bar')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('approve_adjustment_button')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('reject_adjustment_button')), findsOneWidget);
 
-    final repo = FakeReviewLedgerRepository(
-      ledgerItems: sampleLedger,
-      adjustmentItems: sampleAdjustments,
-    );
-    final fileActions = FakeReviewFileActions();
+      // Tap AppBar back -> returns to Queue List
+      await tester.tap(find.byKey(const Key('review_back_button')));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      buildApp(repo: repo, fileActions: fileActions),
-    );
-    await tester.pumpAndSettle();
+      expect(find.byKey(const Key('review_queue_panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-    final evidenceBtn = find.byKey(const Key('review_open_evidence_button'));
-    await tester.ensureVisible(evidenceBtn);
-    await tester.tap(evidenceBtn);
-    await tester.pumpAndSettle();
+  testWidgets(
+    'RBAC Guard: BRANCH_HEAD sees read-only banner and both Approve & Reject are disabled',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    expect(repo.downloadEvidenceCallCount, 1);
-    expect(
-      repo.lastDownloadedEvidenceUrl,
-      '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
-    );
-    expect(fileActions.saveCallCount, 1);
-    expect(
-      fileActions.lastSavedFilename,
-      '550e8400-e29b-41d4-a716-446655440000.pdf',
-    );
-    expect(fileActions.lastSavedMimeType, 'application/pdf');
-    expect(tester.takeException(), isNull);
-  });
+      const branchHeadSession = DualRbacSession(
+        accountId: 'ACC_BRANCH',
+        memberId: 'MEM_BRANCH',
+        fullName: 'Trưởng chi 2',
+        branchName: 'Chi 2',
+        globalRoles: {SystemRole.roleBranchHead, SystemRole.roleMember},
+      );
+
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+      );
+
+      await tester.pumpWidget(buildApp(repo: repo, session: branchHeadSession));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('review_rbac_warning_banner')),
+        findsOneWidget,
+      );
+      final approveBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('approve_adjustment_button')),
+      );
+      final rejectBtn = tester.widget<OutlinedButton>(
+        find.byKey(const Key('reject_adjustment_button')),
+      );
+      expect(approveBtn.onPressed, isNull);
+      expect(rejectBtn.onPressed, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Evidence button downloads internal PDF via authenticated proxy',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final repo = FakeReviewLedgerRepository(
+        ledgerItems: sampleLedger,
+        adjustmentItems: sampleAdjustments,
+      );
+      final fileActions = FakeReviewFileActions();
+
+      await tester.pumpWidget(buildApp(repo: repo, fileActions: fileActions));
+      await tester.pumpAndSettle();
+
+      final evidenceBtn = find.byKey(const Key('review_open_evidence_button'));
+      await tester.ensureVisible(evidenceBtn);
+      await tester.tap(evidenceBtn);
+      await tester.pumpAndSettle();
+
+      expect(repo.downloadEvidenceCallCount, 1);
+      expect(
+        repo.lastDownloadedEvidenceUrl,
+        '/api/v1/ledger/evidence/550e8400-e29b-41d4-a716-446655440000.pdf',
+      );
+      expect(fileActions.saveCallCount, 1);
+      expect(
+        fileActions.lastSavedFilename,
+        '550e8400-e29b-41d4-a716-446655440000.pdf',
+      );
+      expect(fileActions.lastSavedMimeType, 'application/pdf');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

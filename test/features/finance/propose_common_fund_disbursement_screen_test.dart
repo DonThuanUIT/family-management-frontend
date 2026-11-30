@@ -33,10 +33,7 @@ class FakeProposeDisbursementRepo implements CommonFundDisbursementRepository {
   int proposeCallCount = 0;
   ProposeCommonFundDisbursementRequestDto? lastDto;
 
-  FakeProposeDisbursementRepo({
-    required this.balance,
-    required this.items,
-  });
+  FakeProposeDisbursementRepo({required this.balance, required this.items});
 
   @override
   Future<CommonFundBalanceModel> getFundBalance() async => balance;
@@ -254,151 +251,157 @@ void main() {
   }
 
   testWidgets(
-      'Desktop 1280x900: Overdraft blocks submit, Member selector + Deferred PDF upload -> Confirm -> CFD success',
-      (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    'Desktop 1280x900: Overdraft blocks submit, Member selector + Deferred PDF upload -> Confirm -> CFD success',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final disbRepo = FakeProposeDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 100000000,
-      ),
-      items: const [],
-    );
-    final ledgerRepo = FakeEvidenceLedgerRepo();
-    final fileActions = FakeDisbFileActions([
-      SelectedMediaFile(
-        'Du_toan_trung_tu_2026.pdf',
-        1024,
-        () async => Uint8List.fromList('%PDF-1.4\n%%EOF'.codeUnits),
-      ),
-    ]);
+      final disbRepo = FakeProposeDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 100000000,
+        ),
+        items: const [],
+      );
+      final ledgerRepo = FakeEvidenceLedgerRepo();
+      final fileActions = FakeDisbFileActions([
+        SelectedMediaFile(
+          'Du_toan_trung_tu_2026.pdf',
+          1024,
+          () async => Uint8List.fromList('%PDF-1.4\n%%EOF'.codeUnits),
+        ),
+      ]);
 
-    await tester.pumpWidget(
-      buildApp(
-        disbRepo: disbRepo,
-        ledgerRepo: ledgerRepo,
-        fileActions: fileActions,
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildApp(
+          disbRepo: disbRepo,
+          ledgerRepo: ledgerRepo,
+          fileActions: fileActions,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // 1. Select category & fill title
-    await tester.tap(find.byKey(const Key('category_card_ReliefSupport')));
-    await tester.enterText(
-      find.byKey(const Key('disbursement_title_input')),
-      'Hỗ trợ gia đình anh Hòa sửa mái nhà sau bão',
-    );
-    await tester.pumpAndSettle();
+      // 1. Select category & fill title
+      await tester.tap(find.byKey(const Key('category_card_ReliefSupport')));
+      await tester.enterText(
+        find.byKey(const Key('disbursement_title_input')),
+        'Hỗ trợ gia đình anh Hòa sửa mái nhà sau bão',
+      );
+      await tester.pumpAndSettle();
 
-    // 2. Overdraft amount (900,000,000 > 850,000,000) shows hard block
-    await tester.enterText(
-      find.byKey(const Key('disbursement_amount_input')),
-      '900000000',
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('disbursement_overdraft_warning')), findsOneWidget);
-    final blockedBtn = tester.widget<ElevatedButton>(
-      find.byKey(const Key('submit_disbursement_desktop_button')),
-    );
-    expect(blockedBtn.onPressed, isNull);
+      // 2. Overdraft amount (900,000,000 > 850,000,000) shows hard block
+      await tester.enterText(
+        find.byKey(const Key('disbursement_amount_input')),
+        '900000000',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('disbursement_overdraft_warning')),
+        findsOneWidget,
+      );
+      final blockedBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('submit_disbursement_desktop_button')),
+      );
+      expect(blockedBtn.onPressed, isNull);
 
-    // 3. Valid amount 25,000,000 + Member beneficiary
-    await tester.enterText(
-      find.byKey(const Key('disbursement_amount_input')),
-      '25000000',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Hai mươi lăm triệu đồng chẵn'),
-      findsOneWidget,
-    );
+      // 3. Valid amount 25,000,000 + Member beneficiary
+      await tester.enterText(
+        find.byKey(const Key('disbursement_amount_input')),
+        '25000000',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Hai mươi lăm triệu đồng chẵn'),
+        findsOneWidget,
+      );
 
-    await tester.ensureVisible(
-      find.byKey(const Key('beneficiary_mode_member')),
-    );
-    await tester.tap(find.byKey(const Key('beneficiary_mode_member')));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('beneficiary_mode_member')),
+      );
+      await tester.tap(find.byKey(const Key('beneficiary_mode_member')));
+      await tester.pumpAndSettle();
 
-    // 4. Purpose + Deferred PDF upload
-    await tester.ensureVisible(
-      find.byKey(const Key('disbursement_purpose_input')),
-    );
-    await tester.tap(find.textContaining('+ Gợi ý mẫu'));
-    await tester.pumpAndSettle();
+      // 4. Purpose + Deferred PDF upload
+      await tester.ensureVisible(
+        find.byKey(const Key('disbursement_purpose_input')),
+      );
+      await tester.tap(find.textContaining('+ Gợi ý mẫu'));
+      await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('evidence_dropzone_button')));
-    await tester.tap(find.byKey(const Key('evidence_dropzone_button')));
-    await tester.pumpAndSettle();
-    expect(find.text('Du_toan_trung_tu_2026.pdf'), findsOneWidget);
-    expect(ledgerRepo.uploadCallCount, 0);
+      await tester.ensureVisible(
+        find.byKey(const Key('evidence_dropzone_button')),
+      );
+      await tester.tap(find.byKey(const Key('evidence_dropzone_button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Du_toan_trung_tu_2026.pdf'), findsOneWidget);
+      expect(ledgerRepo.uploadCallCount, 0);
 
-    // 5. Submit -> Confirm -> uploads + proposes
-    await tester.ensureVisible(
-      find.byKey(const Key('submit_disbursement_desktop_button')),
-    );
-    await tester.tap(
-      find.byKey(const Key('submit_disbursement_desktop_button')),
-    );
-    await tester.pumpAndSettle();
+      // 5. Submit -> Confirm -> uploads + proposes
+      await tester.ensureVisible(
+        find.byKey(const Key('submit_disbursement_desktop_button')),
+      );
+      await tester.tap(
+        find.byKey(const Key('submit_disbursement_desktop_button')),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.byKey(const Key('confirm_submit_disbursement_button')),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('confirm_submit_disbursement_button')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(ledgerRepo.uploadCallCount, 1);
-    expect(ledgerRepo.lastFilename, 'Du_toan_trung_tu_2026.pdf');
-    expect(disbRepo.proposeCallCount, 1);
-    expect(
-      disbRepo.lastDto?.category,
-      CommonFundExpenseCategoryEnum.reliefSupport,
-    );
-    expect(disbRepo.lastDto?.amount, 25000000.0);
-    expect(disbRepo.lastDto?.beneficiaryMemberId, 'MEM_HOA_01');
-    expect(
-      disbRepo.lastDto?.attachmentUrl,
-      '/api/v1/ledger/evidence/661e8400-e29b-41d4-a716-446655440111.pdf',
-    );
-    expect(find.text('CFD00NEW999888777'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(ledgerRepo.uploadCallCount, 1);
+      expect(ledgerRepo.lastFilename, 'Du_toan_trung_tu_2026.pdf');
+      expect(disbRepo.proposeCallCount, 1);
+      expect(
+        disbRepo.lastDto?.category,
+        CommonFundExpenseCategoryEnum.reliefSupport,
+      );
+      expect(disbRepo.lastDto?.amount, 25000000.0);
+      expect(disbRepo.lastDto?.beneficiaryMemberId, 'MEM_HOA_01');
+      expect(
+        disbRepo.lastDto?.attachmentUrl,
+        '/api/v1/ledger/evidence/661e8400-e29b-41d4-a716-446655440111.pdf',
+      );
+      expect(find.text('CFD00NEW999888777'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Mobile 390x844 layout renders cleanly with sticky footer and zero overflow',
-      (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Mobile 390x844 layout renders cleanly with sticky footer and zero overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final disbRepo = FakeProposeDisbursementRepo(
-      balance: const CommonFundBalanceModel(
-        clanId: 'CLAN_01',
-        availableBalance: 850000000,
-        pendingDisbursementAmount: 0,
-      ),
-      items: const [],
-    );
+      final disbRepo = FakeProposeDisbursementRepo(
+        balance: const CommonFundBalanceModel(
+          clanId: 'CLAN_01',
+          availableBalance: 850000000,
+          pendingDisbursementAmount: 0,
+        ),
+        items: const [],
+      );
 
-    await tester.pumpWidget(
-      buildApp(
-        disbRepo: disbRepo,
-        ledgerRepo: FakeEvidenceLedgerRepo(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        buildApp(disbRepo: disbRepo, ledgerRepo: FakeEvidenceLedgerRepo()),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('submit_disbursement_mobile_button')),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        find.byKey(const Key('submit_disbursement_mobile_button')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Regular MEMBER sees RBAC warning banner and cannot submit',
-      (tester) async {
+  testWidgets('Regular MEMBER sees RBAC warning banner and cannot submit', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

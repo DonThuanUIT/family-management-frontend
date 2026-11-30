@@ -203,14 +203,15 @@ class SettlementModel {
       advanceAmount: (json['advanceAmount'] as num?)?.toDouble() ?? 0.0,
       actualExpenseAmount:
           (json['actualExpenseAmount'] as num?)?.toDouble() ?? 0.0,
-      differenceAmount:
-          (json['differenceAmount'] as num?)?.toDouble() ?? 0.0,
+      differenceAmount: (json['differenceAmount'] as num?)?.toDouble() ?? 0.0,
       invoiceAttachmentUrl: json['invoiceAttachmentUrl'] as String?,
       expenseNotes: json['expenseNotes'] as String?,
       advanceVoucherStatus: AdvanceVoucherStatusEnum.fromCode(
-          json['advanceVoucherStatus'] as String?),
+        json['advanceVoucherStatus'] as String?,
+      ),
       settlementStatus: ExpenseSettlementStatusEnum.fromCode(
-          json['settlementStatus'] as String?),
+        json['settlementStatus'] as String?,
+      ),
       submittedByAccountId: json['submittedByAccountId'] as String?,
       treasurerAccountId: json['treasurerAccountId'] as String?,
       treasurerName: json['treasurerName'] as String?,
@@ -228,30 +229,30 @@ class SettlementModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'settlementVoucherId': settlementVoucherId,
-        'advanceVoucherId': advanceVoucherId,
-        'taskId': taskId,
-        'taskName': taskName,
-        'eventId': eventId,
-        'eventName': eventName,
-        'clanId': clanId,
-        'recipientMemberId': recipientMemberId,
-        'recipientName': recipientName,
-        'advanceAmount': advanceAmount,
-        'actualExpenseAmount': actualExpenseAmount,
-        'differenceAmount': differenceAmount,
-        'invoiceAttachmentUrl': invoiceAttachmentUrl,
-        'expenseNotes': expenseNotes,
-        'advanceVoucherStatus': advanceVoucherStatus.code,
-        'settlementStatus': settlementStatus.code,
-        'submittedByAccountId': submittedByAccountId,
-        'treasurerAccountId': treasurerAccountId,
-        'treasurerName': treasurerName,
-        'rejectionReason': rejectionReason,
-        'settledAt': settledAt?.toUtc().toIso8601String(),
-        'createdAt': createdAt?.toUtc().toIso8601String(),
-        'updatedAt': updatedAt?.toUtc().toIso8601String(),
-      };
+    'settlementVoucherId': settlementVoucherId,
+    'advanceVoucherId': advanceVoucherId,
+    'taskId': taskId,
+    'taskName': taskName,
+    'eventId': eventId,
+    'eventName': eventName,
+    'clanId': clanId,
+    'recipientMemberId': recipientMemberId,
+    'recipientName': recipientName,
+    'advanceAmount': advanceAmount,
+    'actualExpenseAmount': actualExpenseAmount,
+    'differenceAmount': differenceAmount,
+    'invoiceAttachmentUrl': invoiceAttachmentUrl,
+    'expenseNotes': expenseNotes,
+    'advanceVoucherStatus': advanceVoucherStatus.code,
+    'settlementStatus': settlementStatus.code,
+    'submittedByAccountId': submittedByAccountId,
+    'treasurerAccountId': treasurerAccountId,
+    'treasurerName': treasurerName,
+    'rejectionReason': rejectionReason,
+    'settledAt': settledAt?.toUtc().toIso8601String(),
+    'createdAt': createdAt?.toUtc().toIso8601String(),
+    'updatedAt': updatedAt?.toUtc().toIso8601String(),
+  };
 }
 
 /// DTO nộp ảnh hóa đơn / chứng từ thực tế (US-54).
@@ -269,12 +270,12 @@ class SubmitReceiptsRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        'actualExpenseAmount': actualExpenseAmount,
-        if (expenseNotes != null) 'expenseNotes': expenseNotes,
-        if (invoiceAttachmentUrl != null)
-          'invoiceAttachmentUrl': invoiceAttachmentUrl,
-      };
+    'advanceVoucherId': advanceVoucherId,
+    'actualExpenseAmount': actualExpenseAmount,
+    if (expenseNotes != null) 'expenseNotes': expenseNotes,
+    if (invoiceAttachmentUrl != null)
+      'invoiceAttachmentUrl': invoiceAttachmentUrl,
+  };
 }
 
 /// DTO đối soát chứng từ thực chi và tự động sinh phiếu quyết toán (US-12).
@@ -290,11 +291,10 @@ class ReconcileSettlementRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        if (actualExpenseAmount != null)
-          'actualExpenseAmount': actualExpenseAmount,
-        if (expenseNotes != null) 'expenseNotes': expenseNotes,
-      };
+    'advanceVoucherId': advanceVoucherId,
+    if (actualExpenseAmount != null) 'actualExpenseAmount': actualExpenseAmount,
+    if (expenseNotes != null) 'expenseNotes': expenseNotes,
+  };
 }
 
 /// DTO từ chối chứng từ chi: đổi status sang 'NeedsExplanation' và bật cờ chặn khóa sổ (US-55).
@@ -308,9 +308,9 @@ class RejectSettlementRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        'rejectionReason': rejectionReason,
-      };
+    'advanceVoucherId': advanceVoucherId,
+    'rejectionReason': rejectionReason,
+  };
 }
 
 /// DTO xác nhận nhận lại tiền thừa (hoàn ứng) hoặc chi bù tiền thiếu (US-56).
@@ -328,9 +328,9 @@ class ConfirmSettlementBalanceRequestDto {
   });
 
   Map<String, dynamic> toJson() => {
-        'advanceVoucherId': advanceVoucherId,
-        if (amount != null) 'amount': amount,
-        if (paymentMethod != null) 'paymentMethod': paymentMethod,
-        if (notes != null) 'notes': notes,
-      };
+    'advanceVoucherId': advanceVoucherId,
+    if (amount != null) 'amount': amount,
+    if (paymentMethod != null) 'paymentMethod': paymentMethod,
+    if (notes != null) 'notes': notes,
+  };
 }

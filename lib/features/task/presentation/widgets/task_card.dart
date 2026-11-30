@@ -57,7 +57,9 @@ class TaskCard extends StatelessWidget {
 
     return Consumer(
       builder: (context, ref, _) {
-        final advanceState = ref.watch(taskAdvanceVouchersProvider(task.taskId));
+        final advanceState = ref.watch(
+          taskAdvanceVouchersProvider(task.taskId),
+        );
         final session = ref.watch(dualRbacSessionProvider);
         final canCreateAdvance = session.canCreateAdvanceVoucher(
           isClosed: isClosed,
@@ -79,10 +81,7 @@ class TaskCard extends StatelessWidget {
           canCreateAdvance: canCreateAdvance,
           canDisburseAdvance: canDisburseAdvance,
           onDisburse: (voucher) {
-            ConfirmDisbursementDialog.show(
-              context,
-              voucher: voucher,
-            );
+            ConfirmDisbursementDialog.show(context, voucher: voucher);
           },
         );
       },
@@ -165,18 +164,10 @@ class _TaskCardView extends StatelessWidget {
                 left: 0,
                 top: 0,
                 bottom: 0,
-                child: Container(
-                  width: 6,
-                  color: const Color(0xFFBA1A1A),
-                ),
+                child: Container(width: 6, color: const Color(0xFFBA1A1A)),
               ),
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                isOverdue12H ? 16 : 14,
-                10,
-                14,
-                10,
-              ),
+              padding: EdgeInsets.fromLTRB(isOverdue12H ? 16 : 14, 10, 14, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -203,7 +194,9 @@ class _TaskCardView extends StatelessWidget {
                           if (task.isOverdue12Hours) ...[
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 3.5),
+                                horizontal: 7,
+                                vertical: 3.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFBA1A1A),
                                 borderRadius: BorderRadius.circular(8),
@@ -234,7 +227,9 @@ class _TaskCardView extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 3.5),
+                                  horizontal: 7,
+                                  vertical: 3.5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFEF3C7),
                                   borderRadius: BorderRadius.circular(8),
@@ -267,7 +262,9 @@ class _TaskCardView extends StatelessWidget {
                           ] else ...[
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 3.5),
+                                horizontal: 7,
+                                vertical: 3.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: status.badgeBackgroundColor,
                                 borderRadius: BorderRadius.circular(8),
@@ -314,7 +311,9 @@ class _TaskCardView extends StatelessWidget {
                       // Thông số chi tiết (Hạn chót, Tạm ứng, Phụ trách)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 8),
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF9F8F6),
                           borderRadius: BorderRadius.circular(10),
@@ -329,8 +328,11 @@ class _TaskCardView extends StatelessWidget {
                                 const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.schedule,
-                                        size: 13, color: Color(0xFF8A7A70)),
+                                    Icon(
+                                      Icons.schedule,
+                                      size: 13,
+                                      color: Color(0xFF8A7A70),
+                                    ),
                                     SizedBox(width: 5),
                                     Text(
                                       'Hạn chót:',
@@ -362,8 +364,10 @@ class _TaskCardView extends StatelessWidget {
                             // Tạm ứng dự kiến & Trạng thái phiếu (US-46)
                             InkWell(
                               onTap: () {
-                                TaskAdvanceVouchersSheet.show(context,
-                                    task: task);
+                                TaskAdvanceVouchersSheet.show(
+                                  context,
+                                  task: task,
+                                );
                               },
                               borderRadius: BorderRadius.circular(6),
                               child: Row(
@@ -377,38 +381,41 @@ class _TaskCardView extends StatelessWidget {
                                         advanceState.totalDisbursedAmount > 0
                                             ? Icons.paid_outlined
                                             : (advanceState
-                                                    .hasPendingDisbursement
-                                                ? Icons.hourglass_top_rounded
-                                                : Icons.request_quote_outlined),
+                                                      .hasPendingDisbursement
+                                                  ? Icons.hourglass_top_rounded
+                                                  : Icons
+                                                        .request_quote_outlined),
                                         size: 13,
-                                        color: advanceState
-                                                    .totalDisbursedAmount >
+                                        color:
+                                            advanceState.totalDisbursedAmount >
                                                 0
                                             ? const Color(0xFF047857)
                                             : (advanceState
-                                                    .hasPendingDisbursement
-                                                ? const Color(0xFFB45309)
-                                                : const Color(0xFF8A7A70)),
+                                                      .hasPendingDisbursement
+                                                  ? const Color(0xFFB45309)
+                                                  : const Color(0xFF8A7A70)),
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
                                         advanceState.totalDisbursedAmount > 0
                                             ? 'Đã tạm ứng:'
                                             : (advanceState
-                                                    .hasPendingDisbursement
-                                                ? 'Chờ giải ngân:'
-                                                : 'Tạm ứng:'),
+                                                      .hasPendingDisbursement
+                                                  ? 'Chờ giải ngân:'
+                                                  : 'Tạm ứng:'),
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: advanceState
+                                          color:
+                                              advanceState
                                                       .totalDisbursedAmount >
                                                   0
                                               ? const Color(0xFF047857)
                                               : (advanceState
-                                                      .hasPendingDisbursement
-                                                  ? const Color(0xFFB45309)
-                                                  : const Color(0xFF6B5E55)),
-                                          fontWeight: (advanceState
+                                                        .hasPendingDisbursement
+                                                    ? const Color(0xFFB45309)
+                                                    : const Color(0xFF6B5E55)),
+                                          fontWeight:
+                                              (advanceState
                                                           .totalDisbursedAmount >
                                                       0 ||
                                                   advanceState
@@ -424,25 +431,27 @@ class _TaskCardView extends StatelessWidget {
                                     child: Text(
                                       advanceState.totalDisbursedAmount > 0
                                           ? AppFormatters.formatVnd(
-                                              advanceState.totalDisbursedAmount)
+                                              advanceState.totalDisbursedAmount,
+                                            )
                                           : (advanceState.hasPendingDisbursement
-                                              ? AppFormatters.formatVnd(
-                                                  advanceState
-                                                      .latestPendingVoucher!
-                                                      .advanceAmount)
-                                              : task.formattedAdvanceBudget),
+                                                ? AppFormatters.formatVnd(
+                                                    advanceState
+                                                        .latestPendingVoucher!
+                                                        .advanceAmount,
+                                                  )
+                                                : task.formattedAdvanceBudget),
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
                                         color:
                                             advanceState.totalDisbursedAmount >
-                                                    0
-                                                ? const Color(0xFF047857)
-                                                : (advanceState
-                                                        .hasPendingDisbursement
-                                                    ? const Color(0xFFB45309)
-                                                    : AppTheme.primaryCrimson),
+                                                0
+                                            ? const Color(0xFF047857)
+                                            : (advanceState
+                                                      .hasPendingDisbursement
+                                                  ? const Color(0xFFB45309)
+                                                  : AppTheme.primaryCrimson),
                                         fontFamily: 'monospace',
                                       ),
                                     ),
@@ -462,8 +471,11 @@ class _TaskCardView extends StatelessWidget {
                               children: [
                                 const Row(
                                   children: [
-                                    Icon(Icons.person_pin_outlined,
-                                        size: 13, color: Color(0xFF8A7A70)),
+                                    Icon(
+                                      Icons.person_pin_outlined,
+                                      size: 13,
+                                      color: Color(0xFF8A7A70),
+                                    ),
                                     SizedBox(width: 5),
                                     Text(
                                       'Phụ trách:',
@@ -485,10 +497,13 @@ class _TaskCardView extends StatelessWidget {
                                                   .primaryCrimson
                                                   .withAlpha(25),
                                               child: Text(
-                                                task.assigneeDisplayName
+                                                task
+                                                        .assigneeDisplayName
                                                         .isNotEmpty
-                                                    ? task.assigneeDisplayName
-                                                        .characters.first
+                                                    ? task
+                                                          .assigneeDisplayName
+                                                          .characters
+                                                          .first
                                                     : '?',
                                                 style: const TextStyle(
                                                   fontSize: 8.5,
@@ -532,7 +547,9 @@ class _TaskCardView extends StatelessWidget {
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFDAD6),
                             borderRadius: BorderRadius.circular(8),
@@ -600,8 +617,11 @@ class _TaskCardView extends StatelessWidget {
                       if (isCompleted)
                         const Row(
                           children: [
-                            Icon(Icons.check_circle,
-                                color: Color(0xFF047857), size: 15),
+                            Icon(
+                              Icons.check_circle,
+                              color: Color(0xFF047857),
+                              size: 15,
+                            ),
                             SizedBox(width: 4),
                             Text(
                               'Đã nghiệm thu',
@@ -629,10 +649,13 @@ class _TaskCardView extends StatelessWidget {
                                   key: const Key('task_disburse_button'),
                                   onPressed: () {
                                     onDisburse?.call(
-                                        advanceState.latestPendingVoucher!);
+                                      advanceState.latestPendingVoucher!,
+                                    );
                                   },
-                                  icon: const Icon(Icons.payments_outlined,
-                                      size: 13),
+                                  icon: const Icon(
+                                    Icons.payments_outlined,
+                                    size: 13,
+                                  ),
                                   label: const Text(
                                     'Giải ngân',
                                     style: TextStyle(
@@ -644,7 +667,9 @@ class _TaskCardView extends StatelessWidget {
                                     backgroundColor: const Color(0xFF047857),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
                                     minimumSize: const Size(0, 32),
                                     elevation: 0.5,
                                     shape: RoundedRectangleBorder(
@@ -664,8 +689,10 @@ class _TaskCardView extends StatelessWidget {
                                       task: task,
                                     );
                                   },
-                                  icon: const Icon(Icons.receipt_long_rounded,
-                                      size: 13),
+                                  icon: const Icon(
+                                    Icons.receipt_long_rounded,
+                                    size: 13,
+                                  ),
                                   label: const Text(
                                     'Tạm ứng',
                                     style: TextStyle(
@@ -680,7 +707,9 @@ class _TaskCardView extends StatelessWidget {
                                       width: 1,
                                     ),
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
                                     minimumSize: const Size(0, 32),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8),
@@ -710,11 +739,14 @@ class _TaskCardView extends StatelessWidget {
                                     side: BorderSide(
                                       color: isClosed
                                           ? Colors.grey.shade300
-                                          : AppTheme.primaryCrimson
-                                              .withAlpha(120),
+                                          : AppTheme.primaryCrimson.withAlpha(
+                                              120,
+                                            ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
                                     minimumSize: const Size(0, 32),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8),
@@ -736,7 +768,9 @@ class _TaskCardView extends StatelessWidget {
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: const Color(0xFF047857),
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
                                     minimumSize: const Size(0, 32),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8),

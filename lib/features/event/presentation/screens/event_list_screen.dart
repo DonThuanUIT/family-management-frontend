@@ -104,7 +104,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       return;
     }
 
-    final nextStatusName = EventLifecycleStatus.fromCode(nextStatus).displayName;
+    final nextStatusName = EventLifecycleStatus.fromCode(nextStatus)
+        .displayName;
 
     showDialog(
       context: context,
@@ -144,8 +145,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           ? 'Đã chuyển trạng thái sự kiện sang "$nextStatusName"!'
                           : 'Lỗi khi chuyển trạng thái!',
                     ),
-                    backgroundColor:
-                        success ? const Color(0xFF1B5E20) : Colors.red,
+                    backgroundColor: success
+                        ? const Color(0xFF1B5E20)
+                        : Colors.red,
                   ),
                 );
               }
@@ -511,10 +513,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF6A020A),
-              Color(0xFF8B1E1E),
-            ],
+            colors: [Color(0xFF6A020A), Color(0xFF8B1E1E)],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
@@ -534,11 +533,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF7A1719),
-            Color(0xFF8B1E1E),
-            Color(0xFFF9F7F4),
-          ],
+          colors: [Color(0xFF7A1719), Color(0xFF8B1E1E), Color(0xFFF9F7F4)],
           stops: [0.0, 0.72, 1.0],
         ),
       ),
@@ -665,13 +660,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           horizontal: isDesktop ? 18 : 12,
           vertical: isDesktop ? 14 : 10,
         ),
-        textStyle: const TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.bold,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
 
@@ -691,17 +681,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
             eventState.selectedFilter,
           ),
           const SizedBox(width: 6),
-          _buildFilterTab(
-            'ongoing',
-            'Đang diễn ra',
-            eventState.selectedFilter,
-          ),
+          _buildFilterTab('ongoing', 'Đang diễn ra', eventState.selectedFilter),
           const SizedBox(width: 6),
-          _buildFilterTab(
-            'completed',
-            'Đã bế mạc',
-            eventState.selectedFilter,
-          ),
+          _buildFilterTab('completed', 'Đã bế mạc', eventState.selectedFilter),
         ],
       ),
     );
@@ -726,10 +708,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                 Expanded(flex: 4, child: searchField),
                 const SizedBox(width: 16),
                 Expanded(flex: 5, child: filterTabs),
-                if (canCreateEvent) ...[
-                  const SizedBox(width: 12),
-                  createBtn,
-                ],
+                if (canCreateEvent) ...[const SizedBox(width: 12), createBtn],
               ],
             )
           : Column(
@@ -768,7 +747,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     if (eventState.errorMessage != null) {
       return Center(
         child: OutlinedButton(
-          onPressed: () => ref.read(eventListProvider.notifier).loadEvents(showLoading: true),
+          onPressed: () => ref
+              .read(eventListProvider.notifier)
+              .loadEvents(showLoading: true),
           child: const Text('Không thể tải danh sách sự kiện. Thử lại'),
         ),
       );
@@ -913,9 +894,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF7A1518)
-              : const Color(0xFFF5F0EB),
+          color: isSelected ? const Color(0xFF7A1518) : const Color(0xFFF5F0EB),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(

@@ -953,23 +953,23 @@ class _ClanAssetInventoryScreenState
             runSpacing: 8,
             children: [
               if (_canAuditAssets)
-              OutlinedButton.icon(
-                onPressed: () => _showAssetAuditModal(asset),
-                icon: const Icon(Icons.edit_calendar, size: 16),
-                label: const Text('Kiểm Kê Hiện Trạng'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF006E2A),
-                  side: const BorderSide(color: Color(0xFF006E2A)),
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                OutlinedButton.icon(
+                  onPressed: () => _showAssetAuditModal(asset),
+                  icon: const Icon(Icons.edit_calendar, size: 16),
+                  label: const Text('Kiểm Kê Hiện Trạng'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF006E2A),
+                    side: const BorderSide(color: Color(0xFF006E2A)),
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
-              ),
               OutlinedButton.icon(
                 onPressed: () => _showAssetAuditHistoryModal(asset),
                 icon: const Icon(Icons.history, size: 16),
@@ -1039,14 +1039,17 @@ class _ClanAssetInventoryScreenState
     String? storageLocation,
   }) async {
     if (!ref.read(canManageContributionEventProvider(item.eventId)) ||
-        !_updatingContributions.add(item.contributionId)) return false;
+        !_updatingContributions.add(item.contributionId))
+      return false;
     setState(() {});
     try {
-      await ref.read(contributionUiProvider.notifier).processInKindLifecycle(
-        contributionId: item.contributionId,
-        targetStatus: status,
-        storageLocation: storageLocation,
-      );
+      await ref
+          .read(contributionUiProvider.notifier)
+          .processInKindLifecycle(
+            contributionId: item.contributionId,
+            targetStatus: status,
+            storageLocation: storageLocation,
+          );
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
@@ -1300,69 +1303,83 @@ class _ClanAssetInventoryScreenState
                       ),
                     ),
                     const Divider(height: 20, color: Color(0xFFF0EDEB)),
-                    if (ref.watch(canManageContributionEventProvider(item.eventId)))
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _updatingContributions.contains(item.contributionId)
-                              ? null
-                              : () => _saveLifecycle(item, InKindProcessingStatus.Consumed),
-                          icon: const Icon(Icons.restaurant, size: 16),
-                          label: const Text('Đã Tiêu Hao Cỗ'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF475569),
-                            side: const BorderSide(color: Color(0xFF94A3B8)),
-                            minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: _updatingContributions.contains(item.contributionId)
-                              ? null
-                              : () => _saveLifecycle(item, InKindProcessingStatus.Returned),
-                          icon: const Icon(Icons.assignment_return, size: 16),
-                          label: const Text('Đã Hoàn Trả Gia Chủ'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF0284C7),
-                            side: const BorderSide(color: Color(0xFF38BDF8)),
-                            minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                    if (ref.watch(
+                      canManageContributionEventProvider(item.eventId),
+                    ))
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed:
+                                _updatingContributions.contains(
+                                  item.contributionId,
+                                )
+                                ? null
+                                : () => _saveLifecycle(
+                                    item,
+                                    InKindProcessingStatus.Consumed,
+                                  ),
+                            icon: const Icon(Icons.restaurant, size: 16),
+                            label: const Text('Đã Tiêu Hao Cỗ'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF475569),
+                              side: const BorderSide(color: Color(0xFF94A3B8)),
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () => _promptAddToAssetsDialog(item),
-                          icon: const Icon(Icons.account_balance, size: 16),
-                          label: const Text('Nhập Kho Từ Đường'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B1E1E),
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            elevation: 1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                          OutlinedButton.icon(
+                            onPressed:
+                                _updatingContributions.contains(
+                                  item.contributionId,
+                                )
+                                ? null
+                                : () => _saveLifecycle(
+                                    item,
+                                    InKindProcessingStatus.Returned,
+                                  ),
+                            icon: const Icon(Icons.assignment_return, size: 16),
+                            label: const Text('Đã Hoàn Trả Gia Chủ'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF0284C7),
+                              side: const BorderSide(color: Color(0xFF38BDF8)),
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                          ElevatedButton.icon(
+                            onPressed: () => _promptAddToAssetsDialog(item),
+                            icon: const Icon(Icons.account_balance, size: 16),
+                            label: const Text('Nhập Kho Từ Đường'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF8B1E1E),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 42),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              elevation: 1,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               );
@@ -2418,9 +2435,9 @@ class _ClanAssetInventoryScreenState
       return;
     }
     try {
-      final response = await ref.read(dioClientProvider).get(
-        'contributions/in-kind/${Uri.encodeComponent(contributionId)}',
-      );
+      final response = await ref
+          .read(dioClientProvider)
+          .get('contributions/in-kind/${Uri.encodeComponent(contributionId)}');
       final receipt = ApiResponse.requireData(
         response.data,
         InKindElectronicReceiptDto.fromJson,
@@ -3229,7 +3246,8 @@ class _ClanAssetInventoryScreenState
   // Xem lịch sử kiểm kê tài sản (US-52, Task #184)
   void _showAssetAuditHistoryModal(ClanAssetDto asset) {
     final session = ref.read(dualRbacSessionProvider);
-    final canAudit = session.isAdmin || session.isClanHead || session.isBranchHead;
+    final canAudit =
+        session.isAdmin || session.isClanHead || session.isBranchHead;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -3344,27 +3362,30 @@ class _ClanAssetInventoryScreenState
                               ),
                               const SizedBox(height: 14),
                               if (canAudit)
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.of(ctx).pop();
-                                  _showAssetAuditModal(asset);
-                                },
-                                icon: const Icon(Icons.edit_calendar, size: 16),
-                                label: const Text(
-                                  'Tiến Hành Kiểm Kê Hiện Trạng Ngay',
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF006E2A),
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.of(ctx).pop();
+                                    _showAssetAuditModal(asset);
+                                  },
+                                  icon: const Icon(
+                                    Icons.edit_calendar,
+                                    size: 16,
                                   ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
+                                  label: const Text(
+                                    'Tiến Hành Kiểm Kê Hiện Trạng Ngay',
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF006E2A),
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         );
@@ -3434,13 +3455,16 @@ class _ClanAssetInventoryScreenState
               if (events.isLoading) return const LinearProgressIndicator();
               if (events.errorMessage != null) {
                 return TextButton(
-                  onPressed: () => ref.read(eventListProvider.notifier).loadEvents(),
+                  onPressed: () =>
+                      ref.read(eventListProvider.notifier).loadEvents(),
                   child: const Text('Không thể tải sự kiện. Thử lại'),
                 );
               }
               if (events.events.isEmpty) return const Text('Chưa có sự kiện.');
               final eventId = selectedEventId ?? events.events.first.eventId;
-              final pending = ref.watch(eventPendingInKindCheckProvider(eventId));
+              final pending = ref.watch(
+                eventPendingInKindCheckProvider(eventId),
+              );
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -3450,20 +3474,30 @@ class _ClanAssetInventoryScreenState
                     decoration: const InputDecoration(labelText: 'Sự kiện'),
                     items: [
                       for (final event in events.events)
-                        DropdownMenuItem(value: event.eventId, child: Text(event.eventName)),
+                        DropdownMenuItem(
+                          value: event.eventId,
+                          child: Text(event.eventName),
+                        ),
                     ],
-                    onChanged: (value) => setDialogState(() => selectedEventId = value),
+                    onChanged: (value) =>
+                        setDialogState(() => selectedEventId = value),
                   ),
                   const SizedBox(height: 16),
                   pending.when(
                     loading: () => const LinearProgressIndicator(),
                     error: (_, _) => TextButton(
-                      onPressed: () => ref.invalidate(eventPendingInKindCheckProvider(eventId)),
-                      child: const Text('Không thể tải tình trạng hiện vật. Thử lại'),
+                      onPressed: () => ref.invalidate(
+                        eventPendingInKindCheckProvider(eventId),
+                      ),
+                      child: const Text(
+                        'Không thể tải tình trạng hiện vật. Thử lại',
+                      ),
                     ),
-                    data: (check) => Text(check.hasPendingItems
-                        ? 'Còn ${check.pendingCount} hiện vật chưa chốt hướng xử lý.'
-                        : 'Không còn hiện vật chờ xử lý.'),
+                    data: (check) => Text(
+                      check.hasPendingItems
+                          ? 'Còn ${check.pendingCount} hiện vật chưa chốt hướng xử lý.'
+                          : 'Không còn hiện vật chờ xử lý.',
+                    ),
                   ),
                 ],
               );

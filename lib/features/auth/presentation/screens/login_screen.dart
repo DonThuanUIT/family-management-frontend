@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -54,20 +54,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      await ref.read(authStateProvider.notifier).login(
+      await ref
+          .read(authStateProvider.notifier)
+          .login(
             _identifierController.text.trim(),
             _passwordController.text.trim(),
             enableBiometrics: _enableBiometrics,
           );
       if (!mounted) return;
-      final biometricsEnabled = !_enableBiometrics ||
+      final biometricsEnabled =
+          !_enableBiometrics ||
           await ref.read(biometricSessionStorageProvider).isEnabled();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(biometricsEnabled
-                ? 'Đăng nhập thành công vào dòng họ!'
-                : 'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.'),
+            content: Text(
+              biometricsEnabled
+                  ? 'Đăng nhập thành công vào dòng họ!'
+                  : 'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.',
+            ),
             backgroundColor: const Color(0xFF0F766E),
             duration: const Duration(seconds: 2),
           ),
@@ -114,8 +119,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         actions: [
           TextButton.icon(
             onPressed: () => context.push('/welcome'),
-            icon: const Icon(Icons.app_registration,
-                size: 18, color: Color(0xFF7A1518)),
+            icon: const Icon(
+              Icons.app_registration,
+              size: 18,
+              color: Color(0xFF7A1518),
+            ),
             label: const Text(
               'Đăng Ký',
               style: TextStyle(
@@ -136,9 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               vertical: 16,
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isDesktop ? 1040 : 480,
-              ),
+              constraints: BoxConstraints(maxWidth: isDesktop ? 1040 : 480),
               child: isDesktop
                   ? _buildDesktopLayout(context, authState)
                   : _buildMobileLayout(context, authState),
@@ -168,10 +174,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Cột trái: Giới thiệu triết lý gia tộc & lời răn Trưởng tộc
-          const Expanded(
-            flex: 5,
-            child: AuthEditorialPanel(),
-          ),
+          const Expanded(flex: 5, child: AuthEditorialPanel()),
           // Cột phải: Form tương tác 2 tab (Mã Mời vs Đăng Nhập)
           Expanded(
             flex: 6,
@@ -220,10 +223,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 6),
         const Text(
           'Nhập mã mời để vào vị trí phả hệ hoặc đăng nhập tài khoản',
-          style: TextStyle(
-            fontSize: 13.5,
-            color: Color(0xFF6B584E),
-          ),
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF6B584E)),
         ),
         const SizedBox(height: 20),
 
@@ -358,9 +358,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
         // Nội dung từng Tab
         if (_selectedTab == 0)
-          PositionLinkQuickClaimCard(
-            initialCode: widget.initialInviteCode,
-          )
+          PositionLinkQuickClaimCard(initialCode: widget.initialInviteCode)
         else
           _buildLoginForm(context, authState),
 
@@ -390,10 +388,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 4),
           const Text(
             'Truy cập phả hệ & sổ vàng dòng họ của bạn',
-            style: TextStyle(
-              fontSize: 12.5,
-              color: Color(0xFF6B584E),
-            ),
+            style: TextStyle(fontSize: 12.5, color: Color(0xFF6B584E)),
           ),
           const SizedBox(height: 16),
 
@@ -419,8 +414,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             decoration: InputDecoration(
               isDense: true,
               hintText: 'VD: 0901234567 hoặc email@domain.com',
-              prefixIcon: const Icon(Icons.phone_android_outlined,
-                  size: 18, color: Color(0xFF7A1518)),
+              prefixIcon: const Icon(
+                Icons.phone_android_outlined,
+                size: 18,
+                color: Color(0xFF7A1518),
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -450,8 +448,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             decoration: InputDecoration(
               isDense: true,
               hintText: 'Nhập mật khẩu tài khoản',
-              prefixIcon: const Icon(Icons.lock_outline,
-                  size: 18, color: Color(0xFF7A1518)),
+              prefixIcon: const Icon(
+                Icons.lock_outline,
+                size: 18,
+                color: Color(0xFF7A1518),
+              ),
               suffixIcon: IconButton(
                 icon: Icon(
                   _obscurePassword
@@ -501,10 +502,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(width: 4),
                   const Text(
                     'Ghi nhớ',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: Color(0xFF2B1810),
-                    ),
+                    style: TextStyle(fontSize: 12.5, color: Color(0xFF2B1810)),
                   ),
                 ],
               ),
@@ -546,10 +544,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   )
                 : const Text(
                     'Đăng Nhập Vào Dòng Họ',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
           ),
           const SizedBox(height: 12),
@@ -568,10 +563,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     value: _enableBiometrics,
                     onChanged: authState.isLoading
                         ? null
-                        : (value) => setState(() => _enableBiometrics = value ?? false),
+                        : (value) => setState(
+                            () => _enableBiometrics = value ?? false,
+                          ),
                     semanticLabel: 'Bật sinh trắc học trên thiết bị này',
                   ),
-                  const Flexible(child: Text('Bật sinh trắc học trên thiết bị này')),
+                  const Flexible(
+                    child: Text('Bật sinh trắc học trên thiết bị này'),
+                  ),
                 ],
               ),
         ],
@@ -618,8 +617,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // Lựa chọn 1: Đăng ký Khởi lập Dòng họ mới (Dành cho Trưởng Tộc)
         OutlinedButton.icon(
           onPressed: () => context.push('/register-creator'),
-          icon: const Icon(Icons.account_tree_outlined,
-              color: Color(0xFF7A1518), size: 18),
+          icon: const Icon(
+            Icons.account_tree_outlined,
+            color: Color(0xFF7A1518),
+            size: 18,
+          ),
           label: const FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -645,8 +647,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // Lựa chọn 2: Tham gia bằng Mã Thư Mời (Thành Viên / Con Cháu)
         OutlinedButton.icon(
           onPressed: () => context.push('/invite-code'),
-          icon: const Icon(Icons.mail_outline,
-              color: Color(0xFF6B584E), size: 18),
+          icon: const Icon(
+            Icons.mail_outline,
+            color: Color(0xFF6B584E),
+            size: 18,
+          ),
           label: const FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -673,8 +678,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Center(
           child: TextButton.icon(
             onPressed: () => context.go('/welcome'),
-            icon: const Icon(Icons.info_outline,
-                size: 15, color: Color(0xFF8C7A70)),
+            icon: const Icon(
+              Icons.info_outline,
+              size: 15,
+              color: Color(0xFF8C7A70),
+            ),
             label: const Text(
               'Xem trang giới thiệu & hướng dẫn đăng ký',
               style: TextStyle(
@@ -700,13 +708,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         color: isPending
             ? const Color(0xFFFFF8E7)
             : isDeactivated
-                ? const Color(0xFFFFF1F1)
-                : const Color(0xFFFDE8E8),
+            ? const Color(0xFFFFF1F1)
+            : const Color(0xFFFDE8E8),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isPending
-              ? const Color(0xFFE2AA36)
-              : const Color(0xFFF8B4B4),
+          color: isPending ? const Color(0xFFE2AA36) : const Color(0xFFF8B4B4),
         ),
       ),
       child: Column(
@@ -715,9 +721,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Row(
             children: [
               Icon(
-                isPending
-                    ? Icons.hourglass_top_rounded
-                    : Icons.error_outline,
+                isPending ? Icons.hourglass_top_rounded : Icons.error_outline,
                 color: isPending
                     ? const Color(0xFF8B6B23)
                     : const Color(0xFF9B1C1C),
@@ -729,8 +733,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   isPending
                       ? 'Tài khoản đang chờ duyệt'
                       : isDeactivated
-                          ? 'Tài khoản chưa được kích hoạt'
-                          : 'Đăng nhập không thành công',
+                      ? 'Tài khoản chưa được kích hoạt'
+                      : 'Đăng nhập không thành công',
                   style: TextStyle(
                     color: isPending
                         ? const Color(0xFF8B6B23)
@@ -747,8 +751,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             isPending
                 ? 'Hồ sơ đề xuất gia nhập dòng họ của bạn đang được Trưởng tộc / Trưởng chi xem xét đối soát.'
                 : isDeactivated
-                    ? 'Tài khoản đã bị từ chối hoặc tạm khóa. Vui lòng liên hệ Ban quản trị dòng họ để được hỗ trợ.'
-                    : rawError,
+                ? 'Tài khoản đã bị từ chối hoặc tạm khóa. Vui lòng liên hệ Ban quản trị dòng họ để được hỗ trợ.'
+                : rawError,
             style: TextStyle(
               color: isPending
                   ? const Color(0xFF6B584E)

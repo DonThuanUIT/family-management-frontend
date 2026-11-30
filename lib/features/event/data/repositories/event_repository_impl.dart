@@ -24,8 +24,10 @@ class EventRepositoryImpl implements EventRepository {
       _remoteDataSource.createEvent(request);
 
   @override
-  Future<EventModel> updateEvent(String eventId, UpdateEventRequestDto request) =>
-      _remoteDataSource.updateEvent(eventId, request);
+  Future<EventModel> updateEvent(
+    String eventId,
+    UpdateEventRequestDto request,
+  ) => _remoteDataSource.updateEvent(eventId, request);
 
   @override
   Future<EventModel> updateEventStatus(String eventId, String newStatus) =>
@@ -35,8 +37,7 @@ class EventRepositoryImpl implements EventRepository {
   Future<List<EventPersonnelModel>> assignPersonnel(
     String eventId,
     AssignPersonnelRequestDto request,
-  ) =>
-      _remoteDataSource.assignPersonnel(eventId, request);
+  ) => _remoteDataSource.assignPersonnel(eventId, request);
 
   @override
   Future<List<EventNotificationModel>> getEventNotifications(String eventId) =>
@@ -50,15 +51,13 @@ class EventRepositoryImpl implements EventRepository {
   Future<RegistrationModel> registerAttendees(
     String eventId,
     RegisterAttendeesRequestDto request,
-  ) =>
-      _remoteDataSource.registerAttendees(eventId, request);
+  ) => _remoteDataSource.registerAttendees(eventId, request);
 
   @override
   Future<RegistrationModel> updateRegistration(
     String registrationId,
     UpdateRegistrationRequestDto request,
-  ) =>
-      _remoteDataSource.updateRegistration(registrationId, request);
+  ) => _remoteDataSource.updateRegistration(registrationId, request);
 
   @override
   Future<RegistrationModel> cancelRegistration(String registrationId) =>
@@ -68,20 +67,21 @@ class EventRepositoryImpl implements EventRepository {
   Future<EventLogisticsSummaryModel> getEventRegistrationSummary(
     String eventId, {
     String? branchId,
-  }) =>
-      _remoteDataSource.getEventRegistrationSummary(eventId, branchId: branchId);
+  }) => _remoteDataSource.getEventRegistrationSummary(
+    eventId,
+    branchId: branchId,
+  );
 
   @override
   Future<Uint8List> exportEventRegistrationSummary(
     String eventId, {
     String? branchId,
     String format = 'xlsx',
-  }) =>
-      _remoteDataSource.exportEventRegistrationSummary(
-        eventId,
-        branchId: branchId,
-        format: format,
-      );
+  }) => _remoteDataSource.exportEventRegistrationSummary(
+    eventId,
+    branchId: branchId,
+    format: format,
+  );
 
   @override
   Future<EventBudgetSummaryModel> getEventBudgetSummary(String eventId) =>

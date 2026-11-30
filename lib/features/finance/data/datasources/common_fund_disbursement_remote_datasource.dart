@@ -56,7 +56,8 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi tạo đề xuất chi Quỹ chung không hợp lệ.',
+        fallbackMessage:
+            'Dữ liệu phản hồi tạo đề xuất chi Quỹ chung không hợp lệ.',
       );
       return CommonFundDisbursementModel.fromJson(data);
     } on DioException catch (e) {
@@ -129,7 +130,8 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi ký duyệt chi Quỹ chung không hợp lệ.',
+        fallbackMessage:
+            'Dữ liệu phản hồi ký duyệt chi Quỹ chung không hợp lệ.',
       );
       return ReviewCommonFundDisbursementResponseModel.fromJson(data);
     } on DioException catch (e) {
@@ -185,7 +187,8 @@ class CommonFundDisbursementRemoteDataSourceImpl
     if (statusCode == 403) {
       return ForbiddenFailure(
         message:
-            serverMessage ?? 'Bạn không có quyền thực hiện thao tác chi Quỹ chung này.',
+            serverMessage ??
+            'Bạn không có quyền thực hiện thao tác chi Quỹ chung này.',
       );
     }
     if (statusCode == 400 || statusCode == 404 || statusCode == 409) {
@@ -195,7 +198,8 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
     }
     return ServerFailure(
-      message: serverMessage ??
+      message:
+          serverMessage ??
           'Lỗi máy chủ khi xử lý chi Quỹ chung (${statusCode ?? 'N/A'}).',
       statusCode: statusCode,
     );
@@ -204,6 +208,6 @@ class CommonFundDisbursementRemoteDataSourceImpl
 
 final commonFundDisbursementRemoteDataSourceProvider =
     Provider<CommonFundDisbursementRemoteDataSource>((ref) {
-  final dio = ref.watch(dioClientProvider);
-  return CommonFundDisbursementRemoteDataSourceImpl(dio);
-});
+      final dio = ref.watch(dioClientProvider);
+      return CommonFundDisbursementRemoteDataSourceImpl(dio);
+    });

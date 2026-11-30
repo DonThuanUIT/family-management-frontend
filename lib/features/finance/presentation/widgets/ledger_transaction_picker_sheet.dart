@@ -13,10 +13,7 @@ import '../providers/ledger_adjustment_providers.dart';
 class LedgerTransactionPickerSheet extends ConsumerStatefulWidget {
   final String? selectedTransactionId;
 
-  const LedgerTransactionPickerSheet({
-    super.key,
-    this.selectedTransactionId,
-  });
+  const LedgerTransactionPickerSheet({super.key, this.selectedTransactionId});
 
   static Future<LedgerHistoryItemModel?> show(
     BuildContext context, {
@@ -89,9 +86,7 @@ class _LedgerTransactionPickerSheetState
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 14),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFE6DFD8)),
-                ),
+                border: Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
               ),
               child: Row(
                 children: [
@@ -155,8 +150,7 @@ class _LedgerTransactionPickerSheetState
                     controller: _searchController,
                     onChanged: _onSearchChanged,
                     decoration: InputDecoration(
-                      hintText:
-                          'Tìm theo mã giao dịch (LDG...), nội dung, sự kiện...',
+                      hintText: 'Tìm theo mã giao dịch (LDG...), nội dung, sự kiện...',
                       hintStyle: const TextStyle(
                         fontSize: 14,
                         color: Color(0xFF8B716E),
@@ -237,12 +231,12 @@ class _LedgerTransactionPickerSheetState
                       ),
                     )
                   : state.errorMessage != null
-                      ? _buildErrorState(state.errorMessage!)
-                      : state.items.isEmpty
-                          ? _buildEmptyState()
-                          : isWide
-                              ? _buildDesktopTable(state.items)
-                              : _buildMobileList(state.items),
+                  ? _buildErrorState(state.errorMessage!)
+                  : state.items.isEmpty
+                  ? _buildEmptyState()
+                  : isWide
+                  ? _buildDesktopTable(state.items)
+                  : _buildMobileList(state.items),
             ),
           ],
         ),
@@ -288,8 +282,10 @@ class _LedgerTransactionPickerSheetState
             children: [
               // Header row
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: const BoxDecoration(
                   color: Color(0xFFFAF9F6),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
@@ -492,8 +488,8 @@ class _LedgerTransactionPickerSheetState
         final amountColor = item.amount > 0
             ? AppTheme.immutableLedgerTeal
             : (item.amount < 0
-                ? const Color(0xFFBA1A1A)
-                : const Color(0xFF58413F));
+                  ? const Color(0xFFBA1A1A)
+                  : const Color(0xFF58413F));
 
         return Opacity(
           opacity: isLocked ? 0.78 : 1,
@@ -646,9 +642,7 @@ class _LedgerTransactionPickerSheetState
         backgroundColor: AppTheme.primaryCrimson,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       child: const Text(
         'Chọn giao dịch',
@@ -697,7 +691,11 @@ class _LedgerTransactionPickerSheetState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.receipt_long_outlined, size: 42, color: Color(0xFF8B716E)),
+            Icon(
+              Icons.receipt_long_outlined,
+              size: 42,
+              color: Color(0xFF8B716E),
+            ),
             SizedBox(height: 10),
             Text(
               'Không tìm thấy giao dịch Sổ cái phù hợp',

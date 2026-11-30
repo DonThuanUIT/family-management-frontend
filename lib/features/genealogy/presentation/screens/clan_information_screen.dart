@@ -1654,7 +1654,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           showWarningMessageBox(
                             context: ctx,
                             title: 'Thiếu sự kiện',
-                            message: 'Vui lòng chọn sự kiện trước khi tạo định mức.',
+                            message:
+                                'Vui lòng chọn sự kiện trước khi tạo định mức.',
                           );
                           return;
                         }

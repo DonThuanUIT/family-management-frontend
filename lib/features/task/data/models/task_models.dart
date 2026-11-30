@@ -174,7 +174,7 @@ class TaskModel {
       advanceBudget: budgetInt,
       deadline: json['deadline'] != null
           ? DateTime.tryParse(json['deadline'].toString())?.toLocal() ??
-              DateTime.now()
+                DateTime.now()
           : DateTime.now(),
       status: TaskStatusEnum.fromCode(json['status'] as String?),
       assignedBranchId: json['assignedBranchId'] as String?,
@@ -186,19 +186,19 @@ class TaskModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'taskId': taskId,
-        'eventId': eventId,
-        'taskName': taskName,
-        'details': details,
-        'advanceBudget': advanceBudget,
-        'deadline': deadline.toUtc().toIso8601String(),
-        'status': status.code,
-        'assignedBranchId': assignedBranchId,
-        'assignedBranchName': assignedBranchName,
-        'assignedMemberId': assignedMemberId,
-        'assignedMemberName': assignedMemberName,
-        'createdBy': createdBy,
-      };
+    'taskId': taskId,
+    'eventId': eventId,
+    'taskName': taskName,
+    'details': details,
+    'advanceBudget': advanceBudget,
+    'deadline': deadline.toUtc().toIso8601String(),
+    'status': status.code,
+    'assignedBranchId': assignedBranchId,
+    'assignedBranchName': assignedBranchName,
+    'assignedMemberId': assignedMemberId,
+    'assignedMemberName': assignedMemberName,
+    'createdBy': createdBy,
+  };
 
   TaskModel copyWith({
     String? taskId,
@@ -273,10 +273,7 @@ class AssignTaskRequestDto {
   final String? assignedBranchId;
   final String? assignedMemberId;
 
-  const AssignTaskRequestDto({
-    this.assignedBranchId,
-    this.assignedMemberId,
-  });
+  const AssignTaskRequestDto({this.assignedBranchId, this.assignedMemberId});
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -289,4 +286,3 @@ class AssignTaskRequestDto {
     return map;
   }
 }
-

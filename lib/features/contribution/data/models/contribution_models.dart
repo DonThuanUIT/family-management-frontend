@@ -1,4 +1,4 @@
-﻿// ignore_for_file: constant_identifier_names
+// ignore_for_file: constant_identifier_names
 
 export 'branch_recursive_contribution_models.dart';
 
@@ -12,7 +12,9 @@ enum PaymentMethod {
   static PaymentMethod fromString(String? val) {
     if (val == null) return PaymentMethod.Cash;
     final lower = val.toLowerCase();
-    if (lower.contains('bank') || lower.contains('transfer') || lower.contains('qr')) {
+    if (lower.contains('bank') ||
+        lower.contains('transfer') ||
+        lower.contains('qr')) {
       return PaymentMethod.BankTransfer;
     }
     return PaymentMethod.Cash;
@@ -47,7 +49,11 @@ enum InKindProcessingStatus {
   final String displayName;
   final int colorValue;
   final int bgColorValue;
-  const InKindProcessingStatus(this.displayName, this.colorValue, this.bgColorValue);
+  const InKindProcessingStatus(
+    this.displayName,
+    this.colorValue,
+    this.bgColorValue,
+  );
 
   static InKindProcessingStatus fromString(String? val) {
     if (val == null) return InKindProcessingStatus.Pending;
@@ -80,7 +86,8 @@ class MemberAllocationDto {
       memberId: (json['memberId'] ?? '') as String,
       memberName: (json['memberName'] ?? '') as String,
       generation: (json['generation'] ?? 'Thành viên') as String,
-      amount: ((json['recordedAmount'] ?? json['amount'] ?? 0) as num).toDouble(),
+      amount: ((json['recordedAmount'] ?? json['amount'] ?? 0) as num)
+          .toDouble(),
       percentage: ((json['percentage'] ?? 100.0) as num).toDouble(),
     );
   }
@@ -127,7 +134,11 @@ class ElectronicReceiptDto {
   factory ElectronicReceiptDto.fromJson(Map<String, dynamic> json) {
     final rawAlloc = json['allocations'] as List<dynamic>?;
     final allocList = rawAlloc != null
-        ? rawAlloc.map((e) => MemberAllocationDto.fromJson(e as Map<String, dynamic>)).toList()
+        ? rawAlloc
+              .map(
+                (e) => MemberAllocationDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList()
         : <MemberAllocationDto>[];
 
     DateTime? date;
@@ -145,7 +156,9 @@ class ElectronicReceiptDto {
       receiverAccountId: (json['receiverAccountId'] ?? '') as String,
       amount: ((json['amount'] ?? 0) as num).toDouble(),
       amountInWords: json['amountInWords'] as String?,
-      paymentMethod: PaymentMethod.fromString(json['paymentMethod']?.toString()),
+      paymentMethod: PaymentMethod.fromString(
+        json['paymentMethod']?.toString(),
+      ),
       contributionDate: date,
       allocations: allocList,
     );
@@ -211,7 +224,11 @@ class InKindElectronicReceiptDto {
   factory InKindElectronicReceiptDto.fromJson(Map<String, dynamic> json) {
     final rawAlloc = json['allocations'] as List<dynamic>?;
     final allocList = rawAlloc != null
-        ? rawAlloc.map((e) => MemberAllocationDto.fromJson(e as Map<String, dynamic>)).toList()
+        ? rawAlloc
+              .map(
+                (e) => MemberAllocationDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList()
         : <MemberAllocationDto>[];
 
     DateTime? date;
@@ -230,10 +247,16 @@ class InKindElectronicReceiptDto {
       itemName: (json['itemName'] ?? '') as String,
       quantity: ((json['quantity'] ?? 1) as num).toDouble(),
       unit: (json['unit'] ?? 'món') as String,
-      conversionMethod: ConversionMethod.fromString(json['conversionMethod']?.toString()),
-      convertedMonetaryValue: ((json['convertedMonetaryValue'] ?? 0) as num).toDouble(),
-      convertedMonetaryValueInWords: json['convertedMonetaryValueInWords'] as String?,
-      processingStatus: InKindProcessingStatus.fromString(json['processingStatus']?.toString()),
+      conversionMethod: ConversionMethod.fromString(
+        json['conversionMethod']?.toString(),
+      ),
+      convertedMonetaryValue: ((json['convertedMonetaryValue'] ?? 0) as num)
+          .toDouble(),
+      convertedMonetaryValueInWords:
+          json['convertedMonetaryValueInWords'] as String?,
+      processingStatus: InKindProcessingStatus.fromString(
+        json['processingStatus']?.toString(),
+      ),
       storageLocation: json['storageLocation'] as String?,
       contributionDate: date,
       allocations: allocList,
@@ -323,7 +346,8 @@ class ClanAssetDto {
       quantity: ((json['quantity'] ?? 1) as num).toInt(),
       unit: (json['unit'] ?? 'món') as String,
       assessedValue: ((json['assessedValue'] ?? 0) as num).toDouble(),
-      storageLocation: (json['storageLocation'] ?? 'Nhà thờ từ đường tổ') as String,
+      storageLocation:
+          (json['storageLocation'] ?? 'Nhà thờ từ đường tổ') as String,
       originContributionId: json['originContributionId'] as String?,
       originDonorName: json['originDonorName'] as String?,
       createdAt: date,
@@ -367,7 +391,9 @@ class MemberContributionHistoryResponseDto {
     required this.items,
   });
 
-  factory MemberContributionHistoryResponseDto.fromJson(Map<String, dynamic> json) {
+  factory MemberContributionHistoryResponseDto.fromJson(
+    Map<String, dynamic> json,
+  ) {
     final rawItems = json['items'] as List<dynamic>? ?? [];
     return MemberContributionHistoryResponseDto(
       memberId: (json['memberId'] ?? '') as String,
@@ -375,9 +401,16 @@ class MemberContributionHistoryResponseDto {
       branchId: json['branchId'] as String?,
       branchName: json['branchName'] as String?,
       clanId: json['clanId'] as String?,
-      totalPersonalContributed: ((json['totalPersonalContributed'] ?? 0) as num).toDouble(),
+      totalPersonalContributed: ((json['totalPersonalContributed'] ?? 0) as num)
+          .toDouble(),
       totalAllocated: ((json['totalAllocated'] ?? 0) as num).toDouble(),
-      items: rawItems.map((e) => MemberContributionHistoryItemDto.fromJson(e as Map<String, dynamic>)).toList(),
+      items: rawItems
+          .map(
+            (e) => MemberContributionHistoryItemDto.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
     );
   }
 }
@@ -431,7 +464,9 @@ class MemberContributionHistoryItemDto {
       payerMemberId: (json['payerMemberId'] ?? '') as String,
       payerMemberName: json['payerMemberName'] as String?,
       contributionType: (json['contributionType'] ?? 'Cash') as String,
-      paymentMethod: PaymentMethod.fromString(json['paymentMethod']?.toString()),
+      paymentMethod: PaymentMethod.fromString(
+        json['paymentMethod']?.toString(),
+      ),
       itemName: json['itemName'] as String?,
       quantity: ((json['quantity'] ?? 1) as num).toDouble(),
       unit: json['unit'] as String?,
@@ -631,7 +666,9 @@ class GenerateVietQrRequestDto {
       else
         'memberId': null,
       'amount': amount,
-      'allocations': allocations.map((allocation) => allocation.toJson()).toList(),
+      'allocations': allocations
+          .map((allocation) => allocation.toJson())
+          .toList(),
       if (note != null && note!.trim().isNotEmpty)
         'note': note!.trim()
       else
@@ -707,7 +744,9 @@ class EventPendingInKindCheckResponseDto {
     required this.warningMessage,
   });
 
-  factory EventPendingInKindCheckResponseDto.fromJson(Map<String, dynamic> json) {
+  factory EventPendingInKindCheckResponseDto.fromJson(
+    Map<String, dynamic> json,
+  ) {
     return EventPendingInKindCheckResponseDto(
       eventId: (json['eventId'] ?? '') as String,
       eventName: json['eventName'] as String?,
@@ -892,5 +931,3 @@ class CreateEventItemBenchmarkRequestDto {
     if (note != null && note!.isNotEmpty) 'note': note,
   };
 }
-
-

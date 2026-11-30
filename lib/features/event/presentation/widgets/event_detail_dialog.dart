@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -76,14 +76,17 @@ class EventDetailDialog extends ConsumerWidget {
               const Divider(height: 24),
 
               // Thông tin lịch trình
-              _infoRow('Lịch Dương:',
-                  '${event.formattedSolarTime} - ${event.formattedSolarDate}'),
+              _infoRow(
+                'Lịch Dương:',
+                '${event.formattedSolarTime} - ${event.formattedSolarDate}',
+              ),
               _infoRow('Lịch Âm:', event.eventDateLunar ?? 'Chưa ghi nhận'),
               _infoRow('Địa điểm:', event.location),
-              _infoRow('Dự toán ngân sách:',
-                  '${event.estimatedBudget.toStringAsFixed(0)} VND (${event.formattedBudgetMillion})'),
-              if (event.description != null &&
-                  event.description!.isNotEmpty)
+              _infoRow(
+                'Dự toán ngân sách:',
+                '${event.estimatedBudget.toStringAsFixed(0)} VND (${event.formattedBudgetMillion})',
+              ),
+              if (event.description != null && event.description!.isNotEmpty)
                 _infoRow('Ghi chú / Kế hoạch:', event.description!),
 
               const Divider(height: 24),
@@ -115,8 +118,10 @@ class EventDetailDialog extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Icons.person_add_alt_1, size: 14),
-                      label: const Text('Phân công',
-                          style: TextStyle(fontSize: 11.5)),
+                      label: const Text(
+                        'Phân công',
+                        style: TextStyle(fontSize: 11.5),
+                      ),
                     ),
                   ],
                 ],
@@ -140,7 +145,9 @@ class EventDetailDialog extends ConsumerWidget {
                   (p) => Container(
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF9F7F4),
                       borderRadius: BorderRadius.circular(10),
@@ -174,7 +181,9 @@ class EventDetailDialog extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFF9ED),
                             borderRadius: BorderRadius.circular(6),
@@ -226,7 +235,10 @@ class EventDetailDialog extends ConsumerWidget {
                   Navigator.pop(context);
                   context.push('/events/${event.eventId}/budget');
                 },
-                icon: const Icon(Icons.account_balance_wallet_outlined, size: 16),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 16,
+                ),
                 label: const Text('Bảng Điều Khiển Ngân Sách'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF8B1E1E),
@@ -271,17 +283,23 @@ class EventDetailDialog extends ConsumerWidget {
                               EventNotificationsDialog(eventId: event.eventId),
                         );
                       },
-                      icon: const Icon(Icons.notifications_active_outlined,
-                          size: 16),
-                      label: const Text('Thông Báo',
-                          style: TextStyle(fontSize: 11)),
+                      icon: const Icon(
+                        Icons.notifications_active_outlined,
+                        size: 16,
+                      ),
+                      label: const Text(
+                        'Thông Báo',
+                        style: TextStyle(fontSize: 11),
+                      ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
                   ),
                   if (!event.isClosed &&
-                      ref.watch(dualRbacSessionProvider).canOperateEvent(
+                      ref
+                          .watch(dualRbacSessionProvider)
+                          .canOperateEvent(
                             personnel: event.personnel,
                             eventId: event.eventId,
                           )) ...[
@@ -297,8 +315,10 @@ class EventDetailDialog extends ConsumerWidget {
                           );
                         },
                         icon: const Icon(Icons.edit_calendar, size: 16),
-                        label: const Text('Đổi Lịch Trình',
-                            style: TextStyle(fontSize: 11)),
+                        label: const Text(
+                          'Đổi Lịch Trình',
+                          style: TextStyle(fontSize: 11),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF7A1518),
                           foregroundColor: Colors.white,

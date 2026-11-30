@@ -26,90 +26,90 @@ class AuditLogTab extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-        // Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Expanded(
-              child: Row(
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.history, size: 16, color: Color(0xFF735C00)),
-                  SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'SỔ BỘ KIỂM TOÁN TÁC NGHIỆP',
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                        color: Color(0xFF735C00),
-                      ),
+                  const Expanded(
+                    child: Row(
+                      children: [
+                        Icon(Icons.history, size: 16, color: Color(0xFF735C00)),
+                        SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'SỔ BỘ KIỂM TOÁN TÁC NGHIỆP',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                              color: Color(0xFF735C00),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF1B873F),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Text(
+                        'Thời gian thực',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF58413F),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF1B873F),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Text(
-                  'Thời gian thực',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-        if (roleState.isLoading)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: CircularProgressIndicator(color: Color(0xFF6A020A)),
-            ),
-          )
-        else if (logs.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(32),
-            alignment: Alignment.center,
-            child: const Text(
-              'Chưa có lượt tác nghiệp nào được ghi nhận vào Sổ Bộ.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF8B716E)),
-            ),
-          )
-        else
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEFEEEB)),
-            ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: logs.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, index) {
-                final log = logs[index];
-                return _buildTimelineItem(log);
-              },
-            ),
-          ),
+              if (roleState.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(color: Color(0xFF6A020A)),
+                  ),
+                )
+              else if (logs.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(32),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Chưa có lượt tác nghiệp nào được ghi nhận vào Sổ Bộ.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF8B716E)),
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFEFEEEB)),
+                  ),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: logs.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      final log = logs[index];
+                      return _buildTimelineItem(log);
+                    },
+                  ),
+                ),
             ],
           ),
         ),
@@ -119,7 +119,9 @@ class AuditLogTab extends ConsumerWidget {
 
   Widget _buildTimelineItem(AuditLogModel log) {
     final isAssign = log.isAssign;
-    final dotColor = isAssign ? const Color(0xFF1B873F) : const Color(0xFFBA1A1A);
+    final dotColor = isAssign
+        ? const Color(0xFF1B873F)
+        : const Color(0xFFBA1A1A);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +211,9 @@ class AuditLogTab extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       TextSpan(
-                        text: isAssign ? ' đã chỉ định ' : ' đã thu hồi vai trò ',
+                        text: isAssign
+                            ? ' đã chỉ định '
+                            : ' đã thu hồi vai trò ',
                       ),
                       TextSpan(
                         text: log.roleDisplayName.isNotEmpty
@@ -225,7 +229,8 @@ class AuditLogTab extends ConsumerWidget {
                         text: log.targetFullName,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      if (log.scopeName != null && log.scopeName!.isNotEmpty) ...[
+                      if (log.scopeName != null &&
+                          log.scopeName!.isNotEmpty) ...[
                         const TextSpan(text: ' tại '),
                         TextSpan(
                           text: log.scopeName!,

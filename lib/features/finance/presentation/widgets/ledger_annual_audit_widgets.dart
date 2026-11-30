@@ -34,8 +34,9 @@ class VietnameseThousandDotFormatter extends TextInputFormatter {
     if (digits.isEmpty) {
       return const TextEditingValue(text: '');
     }
-    final clamped =
-        digits.length > maxDigits ? digits.substring(0, maxDigits) : digits;
+    final clamped = digits.length > maxDigits
+        ? digits.substring(0, maxDigits)
+        : digits;
     final parsed = int.tryParse(clamped);
     if (parsed == null) {
       return oldValue;
@@ -126,8 +127,9 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
           : 'Đang vướng $pendingAdjustmentCount Bù trừ + $pendingDisbursementCount Chi quỹ Pending',
       bg: pendingTotal == 0 ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
       fg: pendingTotal == 0 ? const Color(0xFF0F766E) : const Color(0xFFB45309),
-      border:
-          pendingTotal == 0 ? const Color(0xFF99F6E4) : const Color(0xFFFDE68A),
+      border: pendingTotal == 0
+          ? const Color(0xFF99F6E4)
+          : const Color(0xFFFDE68A),
     );
 
     final yearPill = _StatusPill(
@@ -394,9 +396,7 @@ class _AnnualAuditQuickCalculatorAccordionState
   bool _expanded = false;
   late final TextEditingController _bankController;
   final Map<int, TextEditingController> _denomControllers = {};
-  final Map<int, int> _counts = {
-    for (final d in _denominations) d: 0,
-  };
+  final Map<int, int> _counts = {for (final d in _denominations) d: 0};
   int _bankBalance = 0;
 
   @override
@@ -500,8 +500,9 @@ class _AnnualAuditQuickCalculatorAccordionState
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(999),
-                                border:
-                                    Border.all(color: const Color(0xFFE6DFD8)),
+                                border: Border.all(
+                                  color: const Color(0xFFE6DFD8),
+                                ),
                               ),
                               child: const Text(
                                 'Tùy chọn',
@@ -674,7 +675,8 @@ class _AnnualAuditQuickCalculatorAccordionState
                                     height: 30,
                                     child: TextField(
                                       key: Key(
-                                          'annual_audit_denom_input_$denom'),
+                                        'annual_audit_denom_input_$denom',
+                                      ),
                                       controller: _denomControllers[denom],
                                       textAlign: TextAlign.center,
                                       keyboardType: TextInputType.number,
@@ -699,19 +701,21 @@ class _AnnualAuditQuickCalculatorAccordionState
                                         fillColor: Colors.white,
                                         contentPadding:
                                             const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: 4,
-                                        ),
+                                              vertical: 6,
+                                              horizontal: 4,
+                                            ),
                                         border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                           borderSide: const BorderSide(
                                             color: Color(0xFFDFD8D0),
                                           ),
                                         ),
                                         enabledBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                           borderSide: const BorderSide(
                                             color: Color(0xFFDFD8D0),
                                           ),
@@ -825,11 +829,7 @@ class _StepperMiniBtn extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _StepperMiniBtn({
-    super.key,
-    required this.label,
-    required this.onTap,
-  });
+  const _StepperMiniBtn({super.key, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -899,8 +899,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
 
     if (isSurplus || isShortage) {
       ctaLabel = 'Ghi nhận lệch & Tạo Đề xuất bù trừ (US-15)';
-      ctaColor =
-          isSurplus ? const Color(0xFFB45309) : const Color(0xFFBA1A1A);
+      ctaColor = isSurplus ? const Color(0xFFB45309) : const Color(0xFFBA1A1A);
       ctaIcon = Icons.balance_outlined;
       outcomeHint =
           'Hệ quả: Sổ năm $selectedYear chưa khóa; tự động sinh đề xuất bù trừ ${formatSignedLedgerVnd(diff)} chờ Trưởng tộc phê duyệt (US-59).';
@@ -912,7 +911,8 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
           'Hệ quả: Ghi nối bút toán OpeningBalanceCarryForward (${AppFormatters.formatVnd(systemBalance)}) làm số dư đầu kỳ năm ${selectedYear + 1}.';
     }
 
-    final canSubmit = !isPreFlightBlocked &&
+    final canSubmit =
+        !isPreFlightBlocked &&
         actualBalance != null &&
         !isSubmitting &&
         !isUploadingEvidence;
@@ -951,7 +951,10 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                     SizedBox(height: 2),
                     Text(
                       'So sánh trực tiếp với running_balance mới nhất',
-                      style: TextStyle(fontSize: 11.5, color: Color(0xFF78655C)),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF78655C),
+                      ),
                     ),
                   ],
                 ),
@@ -1243,8 +1246,9 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
 
     final fg = isSurplus ? const Color(0xFFB45309) : const Color(0xFFBA1A1A);
     final bg = isSurplus ? const Color(0xFFFFFBEB) : const Color(0xFFFEF2F2);
-    final border =
-        isSurplus ? const Color(0xFFFDE68A) : const Color(0xFFFECACA);
+    final border = isSurplus
+        ? const Color(0xFFFDE68A)
+        : const Color(0xFFFECACA);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -1630,11 +1634,15 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                         final cards = [
                           _MetricTile(
                             label: 'Số dư Sổ cái',
-                            value: AppFormatters.formatVnd(record.systemBalance),
+                            value: AppFormatters.formatVnd(
+                              record.systemBalance,
+                            ),
                           ),
                           _MetricTile(
                             label: 'Số tiền thực đếm',
-                            value: AppFormatters.formatVnd(record.actualBalance),
+                            value: AppFormatters.formatVnd(
+                              record.actualBalance,
+                            ),
                           ),
                           const _MetricTile(
                             label: 'Độ lệch đối soát',
@@ -1778,8 +1786,8 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                         child: TextButton.icon(
                           onPressed: onDownloadEvidence != null
                               ? () => onDownloadEvidence!(
-                                    record.evidenceAttachmentUrl!,
-                                  )
+                                  record.evidenceAttachmentUrl!,
+                                )
                               : null,
                           icon: const Icon(Icons.attach_file, size: 16),
                           label: Text(
@@ -1960,11 +1968,15 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                         final cards = [
                           _MetricTile(
                             label: 'Số dư Sổ cái',
-                            value: AppFormatters.formatVnd(record.systemBalance),
+                            value: AppFormatters.formatVnd(
+                              record.systemBalance,
+                            ),
                           ),
                           _MetricTile(
                             label: 'Số tiền thực đếm',
-                            value: AppFormatters.formatVnd(record.actualBalance),
+                            value: AppFormatters.formatVnd(
+                              record.actualBalance,
+                            ),
                           ),
                           _MetricTile(
                             label: 'Mã đề xuất bù trừ (Pending)',
@@ -2016,7 +2028,8 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                               color: Color(0xFF2B1810),
                             ),
                           ),
-                          if (record.autoGeneratedAdjustmentRequest != null) ...[
+                          if (record.autoGeneratedAdjustmentRequest !=
+                              null) ...[
                             const SizedBox(height: 4),
                             Text(
                               'Lý do tự động: ${record.autoGeneratedAdjustmentRequest!.adjustmentReason}',
@@ -2054,8 +2067,9 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                               onPressed: onViewHistory,
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFF54433E),
-                                side:
-                                    const BorderSide(color: Color(0xFFDFD8D0)),
+                                side: const BorderSide(
+                                  color: Color(0xFFDFD8D0),
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -2072,8 +2086,10 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              icon: const Icon(Icons.fact_check_outlined,
-                                  size: 16),
+                              icon: const Icon(
+                                Icons.fact_check_outlined,
+                                size: 16,
+                              ),
                               label: const Text(
                                 'Mở màn Phê duyệt Bù trừ (US-59)',
                               ),
@@ -2174,8 +2190,10 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0EDEB),
                   borderRadius: BorderRadius.circular(999),
@@ -2378,10 +2396,7 @@ class AnnualAuditHistoryList extends StatelessWidget {
                         child: Text('Tất cả năm'),
                       ),
                       for (final y in availableYears)
-                        DropdownMenuItem<int?>(
-                          value: y,
-                          child: Text('Năm $y'),
-                        ),
+                        DropdownMenuItem<int?>(value: y, child: Text('Năm $y')),
                     ],
                     onChanged: onFilterYearChanged,
                   ),
@@ -2424,8 +2439,11 @@ class AnnualAuditHistoryList extends StatelessWidget {
             ),
             child: const Column(
               children: [
-                Icon(Icons.inventory_2_outlined,
-                    size: 32, color: Color(0xFF78655C)),
+                Icon(
+                  Icons.inventory_2_outlined,
+                  size: 32,
+                  color: Color(0xFF78655C),
+                ),
                 SizedBox(height: 8),
                 Text(
                   'Chưa có biên bản kiểm kê nào khớp bộ lọc',
@@ -2440,10 +2458,7 @@ class AnnualAuditHistoryList extends StatelessWidget {
           )
         else
           for (final item in audits) ...[
-            _HistoryAuditCard(
-              item: item,
-              onTap: () => onSelectAudit(item),
-            ),
+            _HistoryAuditCard(item: item, onTap: () => onSelectAudit(item)),
             const SizedBox(height: 10),
           ],
       ],
@@ -2492,10 +2507,7 @@ class _HistoryAuditCard extends StatelessWidget {
   final LedgerAnnualAuditModel item;
   final VoidCallback onTap;
 
-  const _HistoryAuditCard({
-    required this.item,
-    required this.onTap,
-  });
+  const _HistoryAuditCard({required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -2506,9 +2518,7 @@ class _HistoryAuditCard extends StatelessWidget {
         : formatSignedLedgerVnd(item.discrepancyAmount);
     final diffColor = isMatched
         ? const Color(0xFF0F766E)
-        : (item.isSurplus
-            ? const Color(0xFFB45309)
-            : const Color(0xFFBA1A1A));
+        : (item.isSurplus ? const Color(0xFFB45309) : const Color(0xFFBA1A1A));
 
     return Material(
       color: Colors.white,
@@ -2555,7 +2565,9 @@ class _HistoryAuditCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: status.badgeBackgroundColor,
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: status.badgeBorderColor),
+                              border: Border.all(
+                                color: status.badgeBorderColor,
+                              ),
                             ),
                             child: Text(
                               status.displayName,
@@ -2591,7 +2603,10 @@ class _HistoryAuditCard extends StatelessWidget {
                     children: [
                       const Text(
                         'Độ lệch',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF78655C)),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF78655C),
+                        ),
                       ),
                       AnnualAuditMoneyText(
                         diffText,
@@ -2921,7 +2936,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onDownloadEvidence != null
                         ? () =>
-                            onDownloadEvidence!(record.evidenceAttachmentUrl!)
+                              onDownloadEvidence!(record.evidenceAttachmentUrl!)
                         : null,
                     icon: const Icon(Icons.attach_file, size: 16),
                     label: Text(

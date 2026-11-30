@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,12 +46,14 @@ class ClaimPositionState {
       inviteCode: inviteCode ?? this.inviteCode,
       preview: clearPreview ? null : (preview ?? this.preview),
       isLoadingPreview: isLoadingPreview ?? this.isLoadingPreview,
-      previewError:
-          clearPreviewError ? null : (previewError ?? this.previewError),
+      previewError: clearPreviewError
+          ? null
+          : (previewError ?? this.previewError),
       isClaiming: isClaiming ?? this.isClaiming,
       claimError: clearClaimError ? null : (claimError ?? this.claimError),
-      claimSuccess:
-          clearClaimSuccess ? null : (claimSuccess ?? this.claimSuccess),
+      claimSuccess: clearClaimSuccess
+          ? null
+          : (claimSuccess ?? this.claimSuccess),
     );
   }
 }
@@ -180,5 +183,5 @@ class ClaimPositionNotifier extends Notifier<ClaimPositionState> {
 
 final claimPositionProvider =
     NotifierProvider<ClaimPositionNotifier, ClaimPositionState>(
-  ClaimPositionNotifier.new,
-);
+      ClaimPositionNotifier.new,
+    );

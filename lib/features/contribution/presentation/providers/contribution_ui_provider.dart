@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/security/rbac_models.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
 import '../../../event/presentation/providers/event_providers.dart';
@@ -7,24 +8,29 @@ import '../../data/repositories/contribution_repository_impl.dart';
 import '../../domain/repositories/contribution_repository.dart';
 import 'branch_recursive_contribution_providers.dart';
 
-final canManageContributionEventProvider =
-    Provider.autoDispose.family<bool, String>((ref, eventId) {
-  final session = ref.watch(dualRbacSessionProvider);
-  final events = ref.watch(eventListProvider).events;
-  final summary = events.where((event) => event.eventId == eventId).firstOrNull;
-  if (summary?.isClosed == true) return false;
-  if (summary != null && (session.isAdmin || session.isClanHead)) return true;
-  if (session.memberId.isEmpty) return false;
-  final event = ref.watch(eventDetailsProvider(eventId)).value;
-  if (event == null || event.isClosed) return false;
-  return session.isAdmin ||
-      session.isClanHead ||
-      event.personnel.any((person) =>
-          person.memberId == session.memberId &&
-          !person.isReadOnly &&
-          (person.roleEnum == EventContextualRole.eventTreasurer ||
-              person.roleEnum == EventContextualRole.headOfOrganizer));
-});
+final canManageContributionEventProvider = Provider.autoDispose
+    .family<bool, String>((ref, eventId) {
+      final session = ref.watch(dualRbacSessionProvider);
+      final events = ref.watch(eventListProvider).events;
+      final summary = events
+          .where((event) => event.eventId == eventId)
+          .firstOrNull;
+      if (summary?.isClosed == true) return false;
+      if (summary != null && (session.isAdmin || session.isClanHead))
+        return true;
+      if (session.memberId.isEmpty) return false;
+      final event = ref.watch(eventDetailsProvider(eventId)).value;
+      if (event == null || event.isClosed) return false;
+      return session.isAdmin ||
+          session.isClanHead ||
+          event.personnel.any(
+            (person) =>
+                person.memberId == session.memberId &&
+                !person.isReadOnly &&
+                (person.roleEnum == EventContextualRole.eventTreasurer ||
+                    person.roleEnum == EventContextualRole.headOfOrganizer),
+          );
+    });
 
 /// Trạng thái dữ liệu giao diện Tiếp nhận đóng góp và Quản lý tài sản.
 class ContributionUiState {
@@ -71,7 +77,9 @@ class ContributionUiState {
       cashReceipts.fold(0.0, (sum, item) => sum + item.amount);
 
   double get totalInKindConvertedAmount => inKindReceipts.fold(
-      0.0, (sum, item) => sum + item.convertedMonetaryValue);
+    0.0,
+    (sum, item) => sum + item.convertedMonetaryValue,
+  );
 
   int get pendingInKindCount => inKindReceipts
       .where((item) => item.processingStatus == InKindProcessingStatus.Pending)
@@ -86,9 +94,11 @@ class ContributionUiState {
       .length;
 
   int get processedInKindCount => inKindReceipts
-      .where((item) =>
-          item.processingStatus == InKindProcessingStatus.Consumed ||
-          item.processingStatus == InKindProcessingStatus.Returned)
+      .where(
+        (item) =>
+            item.processingStatus == InKindProcessingStatus.Consumed ||
+            item.processingStatus == InKindProcessingStatus.Returned,
+      )
       .length;
 
   double get totalAssetValue =>
@@ -124,14 +134,22 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
     String? errorMessage;
     try {
       final eventIds = eventId == null
-          ? (await ref.read(eventRepositoryProvider).getEvents()).map((event) => event.eventId)
+          ? (await ref.read(eventRepositoryProvider).getEvents()).map(
+              (event) => event.eventId,
+            )
           : [eventId];
-      await Future.wait(eventIds.map((id) async {
-        await Future.wait([
-          _repository.getCashContributionsByEvent(eventId: id).then(cashList.addAll),
-          _repository.getInKindContributionsByEvent(eventId: id).then(inKindList.addAll),
-        ]);
-      }));
+      await Future.wait(
+        eventIds.map((id) async {
+          await Future.wait([
+            _repository
+                .getCashContributionsByEvent(eventId: id)
+                .then(cashList.addAll),
+            _repository
+                .getInKindContributionsByEvent(eventId: id)
+                .then(inKindList.addAll),
+          ]);
+        }),
+      );
     } catch (_) {
       errorMessage = 'Không thể tải đầy đủ dữ liệu đóng góp.';
     }
@@ -269,14 +287,13 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
       originDonorName: originDonorName,
       createdAt: DateTime.now(),
     );
-    state = state.copyWith(
-      clanAssets: [asset, ...state.clanAssets],
-    );
+    state = state.copyWith(clanAssets: [asset, ...state.clanAssets]);
   }
 
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
   }
+
   Future<void> auditClanAsset({
     required String assetId,
     required int actualQuantity,
@@ -314,7 +331,9 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
     await fetchFromBackend();
   }
 
-  Future<ClanBankingInfoDto> updateClanBankingInfo(UpdateClanBankingRequestDto request) async {
+  Future<ClanBankingInfoDto> updateClanBankingInfo(
+    UpdateClanBankingRequestDto request,
+  ) async {
     final updated = await _repository.updateClanBankingInfo(request);
     ref.invalidate(clanBankingInfoProvider);
     return updated;
@@ -348,32 +367,48 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
 
 final contributionUiProvider =
     NotifierProvider<ContributionUiNotifier, ContributionUiState>(
-  ContributionUiNotifier.new,
-);
+      ContributionUiNotifier.new,
+    );
 
 /// Provider Lịch sử đóng góp cá nhân và nhánh gia đình (US-49, Task #175)
-final myContributionHistoryProvider = FutureProvider.family<MemberContributionHistoryResponseDto, bool>((ref, includeFamily) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.getMyContributionHistory(includeFamily: includeFamily);
-});
+final myContributionHistoryProvider =
+    FutureProvider.family<MemberContributionHistoryResponseDto, bool>((
+      ref,
+      includeFamily,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getMyContributionHistory(includeFamily: includeFamily);
+    });
 
 /// Provider Danh sách giao dịch chuyển khoản chưa đối soát cho Thủ quỹ (US-50, Task #178)
-final unreconciledContributionsProvider = FutureProvider.family<List<UnreconciledContributionDto>, String?>((ref, eventId) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.getUnreconciledContributions(eventId: eventId);
-});
+final unreconciledContributionsProvider =
+    FutureProvider.family<List<UnreconciledContributionDto>, String?>((
+      ref,
+      eventId,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getUnreconciledContributions(eventId: eventId);
+    });
 
 /// Provider Lịch sử kiểm kê tài sản dòng họ (US-52, Task #184)
-final clanAssetAuditsProvider = FutureProvider.family<List<ClanAssetAuditResponseDto>, String>((ref, assetId) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.getClanAssetAudits(assetId);
-});
+final clanAssetAuditsProvider =
+    FutureProvider.family<List<ClanAssetAuditResponseDto>, String>((
+      ref,
+      assetId,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getClanAssetAudits(assetId);
+    });
 
 /// Provider Kiểm tra chốt hiện vật sự kiện trước khi đóng (US-51, Task #181)
-final eventPendingInKindCheckProvider = FutureProvider.family<EventPendingInKindCheckResponseDto, String>((ref, eventId) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.checkPendingInKindContributions(eventId);
-});
+final eventPendingInKindCheckProvider =
+    FutureProvider.family<EventPendingInKindCheckResponseDto, String>((
+      ref,
+      eventId,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.checkPendingInKindContributions(eventId);
+    });
 
 /// Provider Thông tin tài khoản ngân hàng dòng họ (Multi-tenant Clan Banking Info, US-53)
 final clanBankingInfoProvider = FutureProvider<ClanBankingInfoDto>((ref) async {
@@ -382,19 +417,29 @@ final clanBankingInfoProvider = FutureProvider<ClanBankingInfoDto>((ref) async {
 });
 
 /// Provider Tổng đóng góp đệ quy của chi nhánh (US-11 & US-49)
-final branchRecursiveContributionSummaryProvider = FutureProvider.family<BranchRecursiveContributionDto, String>((ref, branchId) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.getBranchRecursiveContributionSummary(branchId);
-});
+final branchRecursiveContributionSummaryProvider =
+    FutureProvider.family<BranchRecursiveContributionDto, String>((
+      ref,
+      branchId,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getBranchRecursiveContributionSummary(branchId);
+    });
 
 /// Provider Danh sách định mức hiện vật cúng tiến của toàn Dòng Họ (US-10)
-final clanBenchmarksProvider = FutureProvider<List<EventItemBenchmarkDto>>((ref) async {
+final clanBenchmarksProvider = FutureProvider<List<EventItemBenchmarkDto>>((
+  ref,
+) async {
   final repo = ref.watch(contributionRepositoryProvider);
   return repo.getAllClanBenchmarks();
 });
 
 /// Provider Danh sách định mức hiện vật theo Sự kiện (US-10)
-final eventBenchmarksProvider = FutureProvider.family<List<EventItemBenchmarkDto>, String>((ref, eventId) async {
-  final repo = ref.watch(contributionRepositoryProvider);
-  return repo.getEventItemBenchmarks(eventId);
-});
+final eventBenchmarksProvider =
+    FutureProvider.family<List<EventItemBenchmarkDto>, String>((
+      ref,
+      eventId,
+    ) async {
+      final repo = ref.watch(contributionRepositoryProvider);
+      return repo.getEventItemBenchmarks(eventId);
+    });

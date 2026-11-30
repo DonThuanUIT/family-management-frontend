@@ -198,8 +198,9 @@ class LinkedLedgerTransactionModel {
   factory LinkedLedgerTransactionModel.fromJson(Map<String, dynamic> json) {
     return LinkedLedgerTransactionModel(
       transactionId: json['transactionId'] as String? ?? '',
-      transactionType:
-          LedgerTransactionTypeEnum.fromCode(json['transactionType'] as String?),
+      transactionType: LedgerTransactionTypeEnum.fromCode(
+        json['transactionType'] as String?,
+      ),
       amount: _parseAmount(json['amount']),
       runningBalance: _parseAmount(json['runningBalance']),
       description: json['description'] as String? ?? '',
@@ -279,11 +280,13 @@ class LedgerHistoryItemModel {
   /// Ràng buộc US-15: Khóa không cho tạo đề xuất thứ 2 nếu giao dịch gốc đang có đề xuất Pending.
   bool get isLockedByPendingAdjustment => pendingAdjustmentRequestCount > 0;
 
-  String get formattedSolarDate => AppFormatters.formatDate(createdAt.toLocal());
+  String get formattedSolarDate =>
+      AppFormatters.formatDate(createdAt.toLocal());
 
   String get formattedLunarDate {
-    final lunar =
-        VietnameseLunarCalendar.convertSolarToLunar(createdAt.toLocal());
+    final lunar = VietnameseLunarCalendar.convertSolarToLunar(
+      createdAt.toLocal(),
+    );
     return '${lunar.toShortAnniversaryString()} ÂL';
   }
 
@@ -301,8 +304,9 @@ class LedgerHistoryItemModel {
       disbursementRequestId: json['disbursementRequestId'] as String?,
       disbursementTitle: json['disbursementTitle'] as String?,
       originalTransactionId: json['originalTransactionId'] as String?,
-      transactionType:
-          LedgerTransactionTypeEnum.fromCode(json['transactionType'] as String?),
+      transactionType: LedgerTransactionTypeEnum.fromCode(
+        json['transactionType'] as String?,
+      ),
       amount: amountVal,
       runningBalance: _parseAmount(json['runningBalance']),
       description: json['description'] as String? ?? '',
@@ -319,8 +323,9 @@ class LedgerHistoryItemModel {
       netAdjustedAmount: json['netAdjustedAmount'] != null
           ? _parseAmount(json['netAdjustedAmount'])
           : amountVal,
-      pendingAdjustmentRequestCount:
-          _parseInt(json['pendingAdjustmentRequestCount']),
+      pendingAdjustmentRequestCount: _parseInt(
+        json['pendingAdjustmentRequestCount'],
+      ),
       originalTransaction: json['originalTransaction'] is Map<String, dynamic>
           ? LinkedLedgerTransactionModel.fromJson(
               json['originalTransaction'] as Map<String, dynamic>,
@@ -328,9 +333,9 @@ class LedgerHistoryItemModel {
           : null,
       adjustmentTransactions: adjListRaw is List
           ? adjListRaw
-              .whereType<Map<String, dynamic>>()
-              .map(LinkedLedgerTransactionModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(LinkedLedgerTransactionModel.fromJson)
+                .toList()
           : const [],
     );
   }
@@ -365,12 +370,13 @@ class LedgerFlowSummaryModel {
     return LedgerFlowSummaryModel(
       currentFundBalance: _parseAmount(json['currentFundBalance']),
       latestTransactionId: json['latestTransactionId'] as String?,
-      latestTransactionAt:
-          _parseNullableDateTime(json['latestTransactionAt']),
-      openingBalanceBeforePeriod:
-          _parseAmount(json['openingBalanceBeforePeriod']),
-      closingBalanceAtPeriodEnd:
-          _parseAmount(json['closingBalanceAtPeriodEnd']),
+      latestTransactionAt: _parseNullableDateTime(json['latestTransactionAt']),
+      openingBalanceBeforePeriod: _parseAmount(
+        json['openingBalanceBeforePeriod'],
+      ),
+      closingBalanceAtPeriodEnd: _parseAmount(
+        json['closingBalanceAtPeriodEnd'],
+      ),
       filteredTransactionCount: _parseInt(json['filteredTransactionCount']),
       filteredTotalInflow: _parseAmount(json['filteredTotalInflow']),
       filteredTotalOutflow: _parseAmount(json['filteredTotalOutflow']),
@@ -406,9 +412,9 @@ class LedgerHistoryPageModel {
       clanId: json['clanId'] as String? ?? '',
       items: rawItems is List
           ? rawItems
-              .whereType<Map<String, dynamic>>()
-              .map(LedgerHistoryItemModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(LedgerHistoryItemModel.fromJson)
+                .toList()
           : const [],
       page: _parseInt(json['page']),
       size: _parseInt(json['size'], 20),
@@ -503,7 +509,9 @@ class LedgerAdjustmentRequestModel {
       originalTransactionType: LedgerTransactionTypeEnum.fromCode(
         json['originalTransactionType'] as String?,
       ),
-      originalTransactionAmount: _parseAmount(json['originalTransactionAmount']),
+      originalTransactionAmount: _parseAmount(
+        json['originalTransactionAmount'],
+      ),
       proposedAdjustmentAmount: _parseAmount(json['proposedAdjustmentAmount']),
       adjustmentReason: json['adjustmentReason'] as String? ?? '',
       evidenceAttachmentUrl: json['evidenceAttachmentUrl'] as String?,
@@ -563,9 +571,8 @@ class SelectedEvidenceFile {
     required this.bytes,
   });
 
-  String get extension => name.contains('.')
-      ? name.split('.').last.toLowerCase()
-      : '';
+  String get extension =>
+      name.contains('.') ? name.split('.').last.toLowerCase() : '';
 
   bool get isPdf => extension == 'pdf';
 
@@ -655,8 +662,9 @@ class ImmutableLedgerEntryModel {
       adjustmentRequestId: json['adjustmentRequestId'] as String?,
       disbursementRequestId: json['disbursementRequestId'] as String?,
       originalTransactionId: json['originalTransactionId'] as String?,
-      transactionType:
-          LedgerTransactionTypeEnum.fromCode(json['transactionType'] as String?),
+      transactionType: LedgerTransactionTypeEnum.fromCode(
+        json['transactionType'] as String?,
+      ),
       amount: _parseAmount(json['amount']),
       runningBalance: _parseAmount(json['runningBalance']),
       description: json['description'] as String? ?? '',

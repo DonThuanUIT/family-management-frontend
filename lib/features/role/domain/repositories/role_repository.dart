@@ -9,7 +9,11 @@ abstract class RoleRepository {
     String? scopeId,
   });
 
-  Future<RoleAssignmentResponseDto> assignRole(RoleAssignmentRequestDto request);
+  Future<RoleAssignmentResponseDto> assignRole(
+    RoleAssignmentRequestDto request,
+  );
 
-  Future<RoleAssignmentResponseDto> revokeRole(RoleRevocationRequestDto request);
+  Future<RoleAssignmentResponseDto> revokeRole(
+    RoleRevocationRequestDto request,
+  );
 }

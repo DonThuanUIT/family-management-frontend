@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_response.dart';
@@ -55,10 +55,7 @@ class AuthRemoteDataSource {
 
   Future<AuthTokenResponseDto> login(LoginRequestDto request) async {
     try {
-      final response = await _dio.post(
-        'auth/login',
-        data: request.toJson(),
-      );
+      final response = await _dio.post('auth/login', data: request.toJson());
 
       final apiResponse = ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
@@ -68,9 +65,11 @@ class AuthRemoteDataSource {
       if (apiResponse.data != null) {
         return apiResponse.data!;
       }
-      throw Exception(apiResponse.message.isNotEmpty
-          ? apiResponse.message
-          : 'Đăng nhập không thành công');
+      throw Exception(
+        apiResponse.message.isNotEmpty
+            ? apiResponse.message
+            : 'Đăng nhập không thành công',
+      );
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);
       throw Exception(message);
@@ -99,9 +98,7 @@ class AuthRemoteDataSource {
 
   Future<InviteCodePreviewDto> previewInvite(String inviteCode) async {
     try {
-      final response = await _dio.get(
-        'invitations/${inviteCode.trim()}',
-      );
+      final response = await _dio.get('invitations/${inviteCode.trim()}');
 
       final apiResponse = ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
@@ -111,37 +108,44 @@ class AuthRemoteDataSource {
       if (apiResponse.data != null) {
         return apiResponse.data!;
       }
-      throw Exception(apiResponse.message.isNotEmpty
-          ? apiResponse.message
-          : 'Không tìm thấy thông tin mã mời');
+      throw Exception(
+        apiResponse.message.isNotEmpty
+            ? apiResponse.message
+            : 'Không tìm thấy thông tin mã mời',
+      );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
     }
   }
 
-  Future<OnboardingBranchTreeNodeDto> getOnboardingBranchTree(String inviteCode) async {
+  Future<OnboardingBranchTreeNodeDto> getOnboardingBranchTree(
+    String inviteCode,
+  ) async {
     try {
-      final response = await _dio.get(
-        'invitations/${inviteCode.trim()}/tree',
-      );
+      final response = await _dio.get('invitations/${inviteCode.trim()}/tree');
 
       final apiResponse = ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
-        (json) => OnboardingBranchTreeNodeDto.fromJson(json as Map<String, dynamic>),
+        (json) =>
+            OnboardingBranchTreeNodeDto.fromJson(json as Map<String, dynamic>),
       );
 
       if (apiResponse.data != null) {
         return apiResponse.data!;
       }
-      throw Exception(apiResponse.message.isNotEmpty
-          ? apiResponse.message
-          : 'Không tìm thấy thông tin cây gia phả thu gọn');
+      throw Exception(
+        apiResponse.message.isNotEmpty
+            ? apiResponse.message
+            : 'Không tìm thấy thông tin cây gia phả thu gọn',
+      );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
     }
   }
 
-  Future<JoinRequestResponseDto> registerMember(RegisterMemberRequestDto request) async {
+  Future<JoinRequestResponseDto> registerMember(
+    RegisterMemberRequestDto request,
+  ) async {
     try {
       final response = await _dio.post(
         'invitations/${request.inviteCode.trim()}/join',
@@ -156,9 +160,11 @@ class AuthRemoteDataSource {
       if (apiResponse.data != null) {
         return apiResponse.data!;
       }
-      throw Exception(apiResponse.message.isNotEmpty
-          ? apiResponse.message
-          : 'Gửi đề xuất gia nhập dòng họ không thành công');
+      throw Exception(
+        apiResponse.message.isNotEmpty
+            ? apiResponse.message
+            : 'Gửi đề xuất gia nhập dòng họ không thành công',
+      );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
     }
@@ -180,7 +186,9 @@ class AuthRemoteDataSource {
         return map['error'].toString();
       }
     }
-    if (e.type == DioExceptionType.connectionError || e.type == DioExceptionType.connectionTimeout || e.response == null) {
+    if (e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.connectionTimeout ||
+        e.response == null) {
       return 'Không thể kết nối đến máy chủ Backend (cổng 8080). Vui lòng đảm bảo Backend đang chạy.';
     }
     return e.message ?? 'Đã có lỗi xảy ra trong quá trình kết nối';

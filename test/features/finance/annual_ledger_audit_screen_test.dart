@@ -105,8 +105,9 @@ class _FakeAuditLedgerRepo implements LedgerRepository {
       totalElements: ledgerItems.length,
       totalPages: 1,
       summary: LedgerFlowSummaryModel(
-        currentFundBalance:
-            ledgerItems.isNotEmpty ? ledgerItems.first.runningBalance : 0,
+        currentFundBalance: ledgerItems.isNotEmpty
+            ? ledgerItems.first.runningBalance
+            : 0,
         filteredTransactionCount: ledgerItems.length,
         filteredTotalInflow: 164800000,
         filteredTotalOutflow: 65000000,
@@ -141,8 +142,9 @@ class _FakeAuditLedgerRepo implements LedgerRepository {
   ) async {
     performCallCount++;
     lastRequest = request;
-    final systemBal =
-        ledgerItems.isNotEmpty ? ledgerItems.first.runningBalance : 0.0;
+    final systemBal = ledgerItems.isNotEmpty
+        ? ledgerItems.first.runningBalance
+        : 0.0;
     final diff = request.actualBalance - systemBal;
     final year = request.auditYear ?? DateTime.now().year;
     final matched = diff.abs() < 0.005;
@@ -159,7 +161,8 @@ class _FakeAuditLedgerRepo implements LedgerRepository {
       auditStatus: matched
           ? LedgerAnnualAuditStatusEnum.matched
           : LedgerAnnualAuditStatusEnum.discrepancyDetected,
-      referenceTransactionId: request.referenceTransactionId ??
+      referenceTransactionId:
+          request.referenceTransactionId ??
           (ledgerItems.isNotEmpty ? ledgerItems.first.transactionId : null),
       adjustmentRequestId: matched ? null : 'LAR2026AUD00099',
       closingTransactionId: matched ? 'LDG2026OPEN00099' : null,
@@ -187,7 +190,8 @@ class _FakeAuditLedgerRepo implements LedgerRepository {
           ? null
           : LedgerAdjustmentRequestModel(
               requestId: 'LAR2026AUD00099',
-              originalTransactionId: request.referenceTransactionId ??
+              originalTransactionId:
+                  request.referenceTransactionId ??
                   (ledgerItems.isNotEmpty
                       ? ledgerItems.first.transactionId
                       : ''),
@@ -329,12 +333,15 @@ void main() {
     return ProviderScope(
       overrides: [
         ledgerRepositoryProvider.overrideWithValue(ledgerRepo),
-        commonFundDisbursementRepositoryProvider
-            .overrideWithValue(disbRepo ?? _FakeAuditDisbursementRepo()),
-        dualRbacSessionProvider
-            .overrideWith(() => _FixedAuditRbacNotifier(session)),
-        notificationListProvider
-            .overrideWith(() => _IdleNotificationListNotifier()),
+        commonFundDisbursementRepositoryProvider.overrideWithValue(
+          disbRepo ?? _FakeAuditDisbursementRepo(),
+        ),
+        dualRbacSessionProvider.overrideWith(
+          () => _FixedAuditRbacNotifier(session),
+        ),
+        notificationListProvider.overrideWith(
+          () => _IdleNotificationListNotifier(),
+        ),
         memberFileActionsProvider.overrideWithValue(_FakeFileActions()),
       ],
       child: MaterialApp(
@@ -413,12 +420,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Xác nhận chốt Sổ quỹ năm 2026'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('annual_audit_confirm_submit_btn')));
+      await tester.tap(
+        find.byKey(const Key('annual_audit_confirm_submit_btn')),
+      );
       await tester.pumpAndSettle();
 
       expect(repo.performCallCount, 1);
       expect(repo.lastRequest?.actualBalance, 99800000.0);
-      expect(find.text('Biên Bản Kiểm Kê Năm 2026 Đã Niêm Phong'), findsOneWidget);
+      expect(
+        find.text('Biên Bản Kiểm Kê Năm 2026 Đã Niêm Phong'),
+        findsOneWidget,
+      );
       expect(find.text('LDG2026OPEN00099'), findsOneWidget);
     },
   );
@@ -460,7 +472,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('annual_audit_submit_btn')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('annual_audit_confirm_submit_btn')));
+      await tester.tap(
+        find.byKey(const Key('annual_audit_confirm_submit_btn')),
+      );
       await tester.pumpAndSettle();
 
       expect(repo.performCallCount, 1);
@@ -505,7 +519,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt (Pending)'),
+        find.text(
+          'Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt (Pending)',
+        ),
         findsOneWidget,
       );
 

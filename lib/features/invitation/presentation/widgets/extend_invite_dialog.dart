@@ -10,11 +10,7 @@ class ExtendInviteDialog extends ConsumerStatefulWidget {
   final PositionLinkItemModel item;
   final VoidCallback? onExtended;
 
-  const ExtendInviteDialog({
-    super.key,
-    required this.item,
-    this.onExtended,
-  });
+  const ExtendInviteDialog({super.key, required this.item, this.onExtended});
 
   static Future<void> show(
     BuildContext context, {
@@ -24,10 +20,7 @@ class ExtendInviteDialog extends ConsumerStatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => ExtendInviteDialog(
-        item: item,
-        onExtended: onExtended,
-      ),
+      builder: (_) => ExtendInviteDialog(item: item, onExtended: onExtended),
     );
   }
 
@@ -46,9 +39,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
   void initState() {
     super.initState();
     // Khởi tạo maxUses mục tiêu
-    _targetMaxUses = widget.item.maxUses < 10
-        ? 10
-        : widget.item.maxUses + 5;
+    _targetMaxUses = widget.item.maxUses < 10 ? 10 : widget.item.maxUses + 5;
   }
 
   DateTime get _calculatedNewExpiry {
@@ -135,7 +126,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     color: const Color(0xFF54433E),
                   ),
                 ],
@@ -157,7 +150,10 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                       children: [
                         const Text(
                           'Mã mời:',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -181,7 +177,10 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                       children: [
                         const Text(
                           'Đối tượng / Nhánh:',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -204,7 +203,10 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                       children: [
                         const Text(
                           'Lượt đã dùng hiện tại:',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -230,7 +232,10 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                       children: [
                         const Text(
                           'Hạn dùng hiện tại:',
-                          style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF54433E),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
@@ -285,7 +290,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                       fontFamily: 'monospace',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : const Color(0xFF54433E),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFF54433E),
                     ),
                     backgroundColor: Colors.white,
                     side: BorderSide(
@@ -301,14 +308,21 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
               ),
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0EDEB),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today, size: 14, color: Color(0xFF8F482F)),
+                    const Icon(
+                      Icons.calendar_today,
+                      size: 14,
+                      color: Color(0xFF8F482F),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Hạn mới sau gia hạn: ${dateFormat.format(_calculatedNewExpiry)}',
@@ -337,7 +351,11 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: _targetMaxUses > (widget.item.usedCount > 1 ? widget.item.usedCount : 1)
+                    onPressed:
+                        _targetMaxUses >
+                            (widget.item.usedCount > 1
+                                ? widget.item.usedCount
+                                : 1)
                         ? () => setState(() => _targetMaxUses--)
                         : null,
                     icon: const Icon(Icons.remove_circle_outline),
@@ -386,11 +404,18 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFFDAC1BA)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const Text(
                       'Hủy Bỏ',
@@ -415,13 +440,21 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                         : const Icon(Icons.check, size: 16),
                     label: Text(
                       _isLoading ? 'Đang gia hạn...' : 'Xác Nhận Gia Hạn',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF006E2A),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],

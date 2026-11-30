@@ -186,13 +186,14 @@ class _ProposeCommonFundDisbursementScreenState
       beneficiaryDisplay: displayBeneficiary,
       purpose: _purposeController.text.trim(),
       projectedBalance: balance.availableBalance - _amount,
-      selectedFile:
-          _evidenceMode == EvidenceInputMode.file ? _selectedFile : null,
+      selectedFile: _evidenceMode == EvidenceInputMode.file
+          ? _selectedFile
+          : null,
       externalAttachmentUrl:
           _evidenceMode == EvidenceInputMode.url &&
-                  _evidenceUrl.trim().isNotEmpty
-              ? _evidenceUrl.trim()
-              : null,
+              _evidenceUrl.trim().isNotEmpty
+          ? _evidenceUrl.trim()
+          : null,
     );
 
     if (created == null || !mounted) return;
@@ -201,8 +202,9 @@ class _ProposeCommonFundDisbursementScreenState
   }
 
   Future<void> _showSuccessDialog(CommonFundDisbursementModel created) async {
-    final canReview =
-        ref.read(dualRbacSessionProvider).canReviewCommonFundDisbursement;
+    final canReview = ref
+        .read(dualRbacSessionProvider)
+        .canReviewCommonFundDisbursement;
 
     await showDialog<void>(
       context: context,
@@ -485,7 +487,10 @@ class _ProposeCommonFundDisbursementScreenState
                 children: [
                   const Text(
                     'Lịch sử',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   if (overviewState.pendingCount > 0) ...[
                     const SizedBox(width: 6),
@@ -704,7 +709,10 @@ class _ProposeCommonFundDisbursementScreenState
                     ),
                     Text(
                       'Chọn đúng 1 trong 5 danh mục chuẩn Quỹ chung dòng họ',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -821,7 +829,8 @@ class _ProposeCommonFundDisbursementScreenState
             maxLength: 255,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Ví dụ: Trùng tu mái ngói Tiền Đường & thay xà gồ gỗ lim',
+              hintText:
+                  'Ví dụ: Trùng tu mái ngói Tiền Đường & thay xà gồ gỗ lim',
               hintStyle: const TextStyle(
                 fontSize: 13.5,
                 color: Color(0xFF8B716E),
@@ -882,7 +891,10 @@ class _ProposeCommonFundDisbursementScreenState
                     ),
                     Text(
                       'Đọc số tiền bằng chữ tiếng Việt và chọn người nhận',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -1030,7 +1042,10 @@ class _ProposeCommonFundDisbursementScreenState
                     const Expanded(
                       child: Text(
                         'Tỷ trọng trên Quỹ khả dụng hiện tại',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF58413F),
+                        ),
                       ),
                     ),
                     Text(
@@ -1119,8 +1134,7 @@ class _ProposeCommonFundDisbursementScreenState
               maxLength: 255,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText:
-                    'Ví dụ: CTCP Tu bổ Di tích & Mỹ nghệ Cố Đô hoặc Ông Nguyễn Văn C',
+                hintText: 'Ví dụ: CTCP Tu bổ Di tích & Mỹ nghệ Cố Đô hoặc Ông Nguyễn Văn C',
                 hintStyle: const TextStyle(
                   fontSize: 13.5,
                   color: Color(0xFF8B716E),
@@ -1220,7 +1234,10 @@ class _ProposeCommonFundDisbursementScreenState
                     ),
                     Text(
                       'Giải trình rõ căn cứ chi và đính kèm 01 tài liệu chính',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF58413F),
+                      ),
                     ),
                   ],
                 ),
@@ -1275,8 +1292,7 @@ class _ProposeCommonFundDisbursementScreenState
             maxLength: 2000,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText:
-                  'Ghi rõ hiện trạng, căn cứ dự toán và phạm vi sử dụng khoản chi (tối thiểu 5 ký tự)...',
+              hintText: 'Ghi rõ hiện trạng, căn cứ dự toán và phạm vi sử dụng khoản chi (tối thiểu 5 ký tự)...',
               hintStyle: const TextStyle(
                 fontSize: 13.5,
                 color: Color(0xFF8B716E),
@@ -1371,8 +1387,9 @@ class _ProposeCommonFundDisbursementScreenState
           const SizedBox(height: 12),
           ElevatedButton.icon(
             key: const Key('submit_disbursement_desktop_button'),
-            onPressed:
-                canSubmit ? () => _onSubmitPressed(balance, members) : null,
+            onPressed: canSubmit
+                ? () => _onSubmitPressed(balance, members)
+                : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(48, 52),
               backgroundColor: AppTheme.primaryCrimson,
@@ -1446,8 +1463,9 @@ class _ProposeCommonFundDisbursementScreenState
             const SizedBox(height: 8),
             ElevatedButton.icon(
               key: const Key('submit_disbursement_mobile_button'),
-              onPressed:
-                  canSubmit ? () => _onSubmitPressed(balance, members) : null,
+              onPressed: canSubmit
+                  ? () => _onSubmitPressed(balance, members)
+                  : null,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(48, 48),
                 backgroundColor: AppTheme.primaryCrimson,
@@ -1575,8 +1593,9 @@ class _SegmentModeButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color:
-                  selected ? AppTheme.primaryCrimson : const Color(0xFF58413F),
+              color: selected
+                  ? AppTheme.primaryCrimson
+                  : const Color(0xFF58413F),
             ),
           ),
         ),
