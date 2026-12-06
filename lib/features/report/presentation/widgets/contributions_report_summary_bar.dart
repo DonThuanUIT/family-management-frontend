@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/utils/formatters.dart';
+import '../../data/models/contributions_list_report_models.dart';
+
+/// 3 thẻ KPI tổng hợp trên TOÀN BỘ tập dữ liệu đóng góp đã lọc (US-68).
+class ContributionsReportSummaryBar extends StatelessWidget {
+  final ContributionsReportSummaryModel summary;
+
+  const ContributionsReportSummaryBar({super.key, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cashCard = _SummaryKpiCard(
+          icon: Icons.payments_outlined,
+          title: 'Tổng Thu Tiền Mặt',
+          amountText: AppFormatters.formatVnd(summary.cashTotal.round()),
+          countText: '${summary.cashCount} phiếu tiền mặt / CK',
+          accentColor: const Color(0xFF2E8B43),
+          bgColor: const Color(0xFFF3FAF5),
+          borderColor: const Color(0xFFC9EAD0),
+        );
+
+        final inKindCard = _SummaryKpiCard(
+          icon: Icons.inventory_2_outlined,
+          title: 'Tổng Quy Đổi Hiện Vật',
+          amountText: AppFormatters.formatVnd(summary.inKindTotal.round()),
+          countText: '${summary.inKindCount} lượt dâng cúng hiện vật',
+          accentColor: const Color(0xFFB36E1B),
+          bgColor: const Color(0xFFFFFAF0),
+          borderColor: const Color(0xFFF2D7A0),
+        );
+
+        final grandTotalCard = _SummaryKpiCard(
+          icon: Icons.workspace_premium_outlined,
+          title: 'Tổng Cộng Công Đức',
+          amountText: AppFormatters.formatVnd(summary.grandTotal.round()),
+          countText: '${summary.contributionCount} phiếu trong danh sách',
+          accentColor: const Color(0xFF7A1518),
+          bgColor: const Color(0xFFFDF4F4),
+          borderColor: const Color(0xFFEBC5C5),
+        );
+
+        if (constraints.maxWidth >= 720) {
+          return Row(
+            children: [
+              Expanded(child: cashCard),
+              const SizedBox(width: 12),
+              Expanded(child: inKindCard),
+              const SizedBox(width: 12),
+              Expanded(child: grandTotalCard),
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            grandTotalCard,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(child: cashCard),
+                const SizedBox(width: 10),
+                Expanded(child: inKindCard),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SummaryKpiCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String amountText;
+  final String countText;
+  final Color accentColor;
+  final Color bgColor;
+  final Color borderColor;
+
+  const _SummaryKpiCard({
+    required this.icon,
+    required this.title,
+    required this.amountText,
+    required this.countText,
+    required this.accentColor,
+    required this.bgColor,
+    required this.borderColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(6),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha(220),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 16, color: accentColor),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Be Vietnam Pro',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF4A3B32),
+                    height: 1.25,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            amountText,
+            style: TextStyle(
+              fontFamily: 'JetBrains Mono',
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: accentColor,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            countText,
+            style: const TextStyle(
+              fontFamily: 'Be Vietnam Pro',
+              fontSize: 11,
+              color: Color(0xFF6B584E),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}

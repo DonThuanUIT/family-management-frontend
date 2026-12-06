@@ -447,6 +447,34 @@ class _ReceiveContributionScreenState
                     ),
                   ),
                 ),
+              if (session.canViewContributionsListReport)
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed(
+                    'contributions-list-report',
+                    queryParameters: {
+                      if (_selectedEventId != null &&
+                          _selectedEventId!.isNotEmpty)
+                        'eventId': _selectedEventId!,
+                    },
+                  ),
+                  icon: const Icon(Icons.auto_stories_outlined, size: 18),
+                  label: const Text('Bảng Kê Công Đức'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF8B1E1E),
+                    side: const BorderSide(
+                      color: Color(0xFFD4A017),
+                      width: 1.3,
+                    ),
+                    backgroundColor: const Color(0xFFFFFBF0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
               OutlinedButton.icon(
                 onPressed: () => context.push('/contributions/my-history'),
                 icon: const Icon(Icons.history_edu, size: 18),
