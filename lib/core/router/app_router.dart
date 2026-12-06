@@ -42,6 +42,7 @@ import '../../features/invitation/presentation/screens/clan_invites_screen.dart'
 import '../../features/invitation/presentation/screens/join_requests_management_screen.dart';
 import '../../features/member_media/presentation/screens/member_detail_screen.dart';
 import '../../features/notification/presentation/screens/notification_center_screen.dart';
+import '../../features/report/presentation/screens/contributions_list_report_screen.dart';
 import '../../features/role/presentation/screens/role_management_screen.dart';
 import '../../features/task/presentation/screens/event_task_list_screen.dart';
 
@@ -288,7 +289,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return EventLockScreen(eventId: eventId);
             },
           ),
+          // 10.7. Báo cáo Danh sách Đóng góp Sự kiện / Bảng kê công đức (US-68)
+          GoRoute(
+            path: ':eventId/contributions-report',
+            name: 'event-contributions-report',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              final branchId = state.uri.queryParameters['branchId'];
+              return ContributionsListReportScreen(
+                initialEventId: eventId,
+                initialBranchId: branchId,
+              );
+            },
+          ),
         ],
+      ),
+
+      // Báo cáo Danh sách Đóng góp Sự kiện / Bảng Kê Công Đức tổng hợp (US-68)
+      GoRoute(
+        path: '/reports/contributions-list',
+        name: 'contributions-list-report',
+        builder: (context, state) {
+          final eventId = state.uri.queryParameters['eventId'];
+          final branchId = state.uri.queryParameters['branchId'];
+          return ContributionsListReportScreen(
+            initialEventId: eventId,
+            initialBranchId: branchId,
+          );
+        },
       ),
 
       // Route theo dõi tạm ứng quá hạn tổng hợp toàn dòng họ (US-48)

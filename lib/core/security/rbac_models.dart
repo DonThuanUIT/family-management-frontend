@@ -447,6 +447,15 @@ class DualRbacSession {
     return isAdmin || isClanHead;
   }
 
+  /// [US-68] Kiểm tra quyền xem & kết xuất Báo cáo Danh sách Đóng góp
+  /// (`GET /api/v1/reports/contributions-list`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'BRANCH_HEAD', 'ADMIN')")`.
+  bool get canViewContributionsListReport =>
+      isAdmin || isClanHead || isBranchHead;
+
+  /// Trưởng chi (không phải Trưởng tộc / Admin) bị giới hạn trong phạm vi chi mình quản lý.
+  bool get isBranchScopedForReports => isBranchHead && !isClanHead && !isAdmin;
+
   DualRbacSession copyWith({
     String? accountId,
     String? memberId,

@@ -251,6 +251,31 @@ class EventDetailDialog extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
 
+              // Nút mở Báo cáo Danh sách Đóng góp / Bảng kê công đức (Trưởng tộc / Trưởng chi / Admin)
+              if (ref
+                  .watch(dualRbacSessionProvider)
+                  .canViewContributionsListReport) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    context.push(
+                      '/events/${event.eventId}/contributions-report',
+                    );
+                  },
+                  icon: const Icon(Icons.auto_stories_outlined, size: 16),
+                  label: const Text('Bảng Kê Công Đức Sự Kiện'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF9C5E12),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+
               // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
               ElevatedButton.icon(
                 onPressed: () {
