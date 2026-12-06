@@ -42,6 +42,7 @@ import '../../features/invitation/presentation/screens/clan_invites_screen.dart'
 import '../../features/invitation/presentation/screens/join_requests_management_screen.dart';
 import '../../features/member_media/presentation/screens/member_detail_screen.dart';
 import '../../features/notification/presentation/screens/notification_center_screen.dart';
+import '../../features/report/presentation/screens/annual_fund_flow_report_screen.dart';
 import '../../features/report/presentation/screens/branch_contributions_report_screen.dart';
 import '../../features/report/presentation/screens/contributions_list_report_screen.dart';
 import '../../features/report/presentation/screens/event_transparency_report_screen.dart';
@@ -395,6 +396,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return FinancialVouchersReportScreen(
             initialEventId: eventId,
             initialVoucherType: voucherType,
+          );
+        },
+      ),
+
+      // Báo cáo Sức khỏe Tài chính Dòng họ nhiều năm (US-71)
+      GoRoute(
+        path: '/reports/annual-fund-flow',
+        name: 'annual-fund-flow-report',
+        builder: (context, state) {
+          final fromYear = int.tryParse(
+            state.uri.queryParameters['fromYear'] ?? '',
+          );
+          final toYear = int.tryParse(
+            state.uri.queryParameters['toYear'] ?? '',
+          );
+          return AnnualFundFlowReportScreen(
+            initialFromYear: fromYear,
+            initialToYear: toYear,
           );
         },
       ),

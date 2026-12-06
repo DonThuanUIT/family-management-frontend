@@ -391,6 +391,40 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                         _buildDesktopLedgerCard(state)
                       else
                         _buildMobileLedgerSection(state),
+                      if (session.canViewAnnualFundFlowReport) ...[
+                        const SizedBox(height: 14),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            onPressed: () =>
+                                context.push('/reports/annual-fund-flow'),
+                            icon: const Icon(
+                              Icons.monitor_heart_outlined,
+                              size: 16,
+                            ),
+                            label: const Text('Báo Cáo Sức Khỏe Tài Chính'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF7A1518),
+                              backgroundColor: const Color(0xFFFFFBF0),
+                              side: const BorderSide(
+                                color: Color(0xFFD4A017),
+                                width: 1.2,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 24),
                     ],
                   ),

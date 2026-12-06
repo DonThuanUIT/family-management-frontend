@@ -467,6 +467,11 @@ class DualRbacSession {
   bool get canViewFinancialVouchersReport =>
       isAdmin || isClanHead || isBranchHead;
 
+  /// [US-71] Kiểm tra quyền xem & xuất Báo cáo Sức khỏe Tài chính Dòng họ
+  /// (`GET /api/v1/reports/annual-fund-flow`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")`.
+  bool get canViewAnnualFundFlowReport => isAdmin || isClanHead;
+
   DualRbacSession copyWith({
     String? accountId,
     String? memberId,
