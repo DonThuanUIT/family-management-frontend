@@ -45,6 +45,7 @@ import '../../features/notification/presentation/screens/notification_center_scr
 import '../../features/report/presentation/screens/branch_contributions_report_screen.dart';
 import '../../features/report/presentation/screens/contributions_list_report_screen.dart';
 import '../../features/report/presentation/screens/event_transparency_report_screen.dart';
+import '../../features/report/presentation/screens/financial_vouchers_report_screen.dart';
 import '../../features/role/presentation/screens/role_management_screen.dart';
 import '../../features/task/presentation/screens/event_task_list_screen.dart';
 
@@ -338,6 +339,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
+          // 10.10. Báo cáo Chứng từ Tài chính Sự kiện (US-70)
+          GoRoute(
+            path: ':eventId/financial-vouchers',
+            name: 'event-financial-vouchers-report',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              final voucherType = state.uri.queryParameters['voucherType'];
+              return FinancialVouchersReportScreen(
+                initialEventId: eventId,
+                initialVoucherType: voucherType,
+              );
+            },
+          ),
         ],
       ),
 
@@ -367,6 +381,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             initialEventId: eventId,
             initialYear: year,
             initialBranchId: branchId,
+          );
+        },
+      ),
+
+      // Báo cáo Chứng từ Tài chính Sự kiện tổng hợp (US-70)
+      GoRoute(
+        path: '/reports/financial-vouchers',
+        name: 'financial-vouchers-report',
+        builder: (context, state) {
+          final eventId = state.uri.queryParameters['eventId'];
+          final voucherType = state.uri.queryParameters['voucherType'];
+          return FinancialVouchersReportScreen(
+            initialEventId: eventId,
+            initialVoucherType: voucherType,
           );
         },
       ),

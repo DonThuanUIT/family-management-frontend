@@ -295,6 +295,29 @@ class EventDetailDialog extends ConsumerWidget {
                 const SizedBox(height: 8),
               ],
 
+              // Nút mở Báo cáo Chứng từ Tài chính Sự kiện (US-70)
+              if (ref
+                  .watch(dualRbacSessionProvider)
+                  .canViewFinancialVouchersReport) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    context.push('/events/${event.eventId}/financial-vouchers');
+                  },
+                  icon: const Icon(Icons.receipt_long_outlined, size: 16),
+                  label: const Text('Chứng Từ Tài Chính Sự Kiện'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF7A1518),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+
               // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
               ElevatedButton.icon(
                 onPressed: () {
