@@ -456,6 +456,11 @@ class DualRbacSession {
   /// Trưởng chi (không phải Trưởng tộc / Admin) bị giới hạn trong phạm vi chi mình quản lý.
   bool get isBranchScopedForReports => isBranchHead && !isClanHead && !isAdmin;
 
+  /// [US-69] Kiểm tra quyền xem & xuất Báo cáo Đóng góp theo Nhánh Gia đình
+  /// (`GET /api/v1/reports/branch-contributions`).
+  bool get canViewBranchContributionsReport =>
+      isAdmin || isClanHead || isBranchHead;
+
   DualRbacSession copyWith({
     String? accountId,
     String? memberId,
