@@ -619,6 +619,33 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             ],
                           ),
                         ),
+                        if (session.canManageDatabaseBackups)
+                          PopupMenuItem(
+                            value: '/admin/backups',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.backup_outlined,
+                                  size: 18,
+                                  color: currentRoute == '/admin/backups'
+                                      ? const Color(0xFF8B1E1E)
+                                      : const Color(0xFF54433E),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Sao Lưu & Phục Hồi CSDL',
+                                  style: TextStyle(
+                                    fontWeight: currentRoute == '/admin/backups'
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    color: currentRoute == '/admin/backups'
+                                        ? const Color(0xFF8B1E1E)
+                                        : const Color(0xFF2B1810),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         PopupMenuItem(
                           value: '/profile',
                           child: Row(

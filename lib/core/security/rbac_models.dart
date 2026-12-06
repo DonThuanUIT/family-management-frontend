@@ -440,6 +440,10 @@ class DualRbacSession {
     return false;
   }
 
+  /// [US-74] Kiểm tra quyền quản trị Sao lưu & Phục hồi CSDL (`ROLE_ADMIN`).
+  /// Khớp `@PreAuthorize("hasRole('ADMIN')")` trên `/api/v1/admin/backups`.
+  bool get canManageDatabaseBackups => isAdmin;
+
   /// [US-48] Kiểm tra quyền kích hoạt quét quá hạn thủ công (`POST /api/v1/advances/scan-overdue`).
   /// Ràng buộc: Chỉ dành riêng cho Quản trị viên hệ thống (`ROLE_ADMIN`) hoặc Trưởng tộc (`ROLE_CLAN_HEAD`).
   bool canTriggerManualOverdueScan({bool isClosed = false}) {

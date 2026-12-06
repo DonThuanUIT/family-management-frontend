@@ -16,6 +16,7 @@ import '../../features/auth/presentation/screens/register_member_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/audit/presentation/screens/system_audit_log_screen.dart';
+import '../../features/backup/presentation/screens/backup_admin_screen.dart';
 import '../../features/contribution/presentation/screens/clan_asset_inventory_screen.dart';
 import '../../features/contribution/presentation/screens/receive_contribution_screen.dart';
 import '../../features/contribution/presentation/screens/my_contribution_history_screen.dart';
@@ -582,6 +583,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/audit-logs',
         name: 'audit-logs',
         builder: (context, state) => const SystemAuditLogScreen(),
+      ),
+
+      // 15b. Quản Trị Sao Lưu & Phục Hồi CSDL Cho Admin (US-74)
+      GoRoute(
+        path: '/admin/backups',
+        name: 'admin-backups',
+        builder: (context, state) => const BackupAdminScreen(),
       ),
 
       // 16. Cài đặt Quyền riêng tư Cá nhân (US-25)

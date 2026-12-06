@@ -1,0 +1,491 @@
+import 'dart:typed_data';
+
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/security/rbac_models.dart';
+import '../../../../core/widgets/error_message_box.dart';
+import '../../data/models/backup_admin_models.dart';
+import '../../data/repositories/backup_admin_repository_impl.dart';
+import '../providers/backup_admin_providers.dart';
+import '../widgets/backup_history_section.dart';
+import '../widgets/backup_overview_header_card.dart';
+import '../widgets/recovery_history_section.dart';
+import '../widgets/recovery_rehearsal_dialogs.dart';
+
+typedef SaveBackupArchiveCallback = Future<void> Function(
+  Uint8List bytes,
+  String baseName,
+  String ext,
+  MimeType mimeType,
+);
+
+/// Màn hình Quản Trị Sao Lưu & Phục Hồi CSDL dành riêng cho Admin (US-74).
+class BackupAdminScreen extends ConsumerStatefulWidget {
+  final SaveBackupArchiveCallback? onSaveBackupFile;
+
+  const BackupAdminScreen({super.key, this.onSaveBackupFile});
+
+  @override
+  ConsumerState<BackupAdminScreen> createState() => _BackupAdminScreenState();
+}
+
+class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
+  static const Color _primaryColor = Color(0xFF7A1518);
+  static const Color _bgColor = Color(0xFFFAF9F5);
+  static const Color _subtextColor = Color(0xFF6B584E);
+
+  int _page = 0;
+  static const int _pageSize = 20;
+  String? _activeAction;
+
+  bool get _isBusy => _activeAction != null;
+
+  void _refreshAll() {
+    ref.invalidate(backupOverviewProvider);
+    ref.invalidate(
+      backupHistoryPageProvider(BackupPageQuery(page: _page, size: _pageSize)),
+    );
+    ref.invalidate(recentRecoveriesProvider);
+  }
+
+  Future<void> _handleCreateManualBackup() async {
+    if (_isBusy) return;
+    setState(() => _activeAction = 'create');
+    BackupRunModel? created;
+    Object? failure;
+    try {
+      final repo = ref.read(backupAdminRepositoryProvider);
+      created = await repo.createManualBackup();
+      _refreshAll();
+    } catch (err) {
+      failure = err;
+    } finally {
+      if (mounted) setState(() => _activeAction = null);
+    }
+
+    if (!mounted) return;
+    if (failure != null) {
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không Thể Tạo Sao Lưu',
+        error: failure,
+      );
+      return;
+    }
+    if (created != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Đã tạo bản sao lưu ${created.backupId} (${created.formattedFileSize})',
+          ),
+          backgroundColor: const Color(0xFF2E8B43),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleDownloadBackup(BackupRunModel run) async {
+    if (_isBusy) return;
+    setState(() => _activeAction = 'download:${run.backupId}');
+    BackupDownloadResult? result;
+    Object? failure;
+    try {
+      final repo = ref.read(backupAdminRepositoryProvider);
+      result = await repo.downloadBackup(run.backupId);
+      final fullName = result.fileName;
+      final dotIdx = fullName.lastIndexOf('.');
+      final baseName = dotIdx > 0 ? fullName.substring(0, dotIdx) : fullName;
+      final ext = dotIdx > 0 && dotIdx + 1 < fullName.length
+          ? fullName.substring(dotIdx + 1)
+          : 'ffbk';
+
+      if (widget.onSaveBackupFile != null) {
+        await widget.onSaveBackupFile!(
+          result.bytes,
+          baseName,
+          ext,
+          MimeType.other,
+        );
+      } else if (kIsWeb) {
+        await FileSaver.instance.saveFile(
+          name: baseName,
+          bytes: result.bytes,
+          fileExtension: ext,
+          mimeType: MimeType.other,
+        );
+      } else {
+        await FileSaver.instance.saveAs(
+          name: baseName,
+          bytes: result.bytes,
+          fileExtension: ext,
+          mimeType: MimeType.other,
+        );
+      }
+    } catch (err) {
+      failure = err;
+    } finally {
+      if (mounted) setState(() => _activeAction = null);
+    }
+
+    if (!mounted) return;
+    if (failure != null) {
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không Thể Tải Tệp Sao Lưu',
+        error: failure,
+      );
+      return;
+    }
+    if (result != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã tải tệp mã hóa ${result.fileName}'),
+          backgroundColor: const Color(0xFF2E8B43),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleRestore({BackupRunModel? target}) async {
+    if (_isBusy) return;
+    final confirmed = await showSafeRestoreConfirmDialog(
+      context,
+      backupId: target?.backupId,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(
+      () => _activeAction = target == null
+          ? 'restoreLatest'
+          : 'restore:${target.backupId}',
+    );
+    RecoveryRunModel? result;
+    Object? failure;
+    try {
+      final repo = ref.read(backupAdminRepositoryProvider);
+      result = target == null
+          ? await repo.restoreLatestBackup()
+          : await repo.restoreBackup(target.backupId);
+      _refreshAll();
+    } catch (err) {
+      failure = err;
+    } finally {
+      if (mounted) setState(() => _activeAction = null);
+    }
+
+    if (!mounted) return;
+    if (failure != null) {
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không Thể Chạy Phục Hồi An Toàn',
+        error: failure,
+      );
+      return;
+    }
+    if (result != null) {
+      await showRecoveryResultDialog(context, result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(dualRbacSessionProvider);
+
+    if (!session.canManageDatabaseBackups) {
+      return Scaffold(
+        backgroundColor: _bgColor,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/contributions');
+              }
+            },
+          ),
+          title: const Text(
+            'Quản Trị Sao Lưu & Phục Hồi',
+            style: TextStyle(
+              fontFamily: 'Be Vietnam Pro',
+              fontSize: 15.5,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1F1610),
+            ),
+          ),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFE6D7BC)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.admin_panel_settings_outlined,
+                      size: 46,
+                      color: _primaryColor,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Phạm Vi Dành Riêng Cho Quản Trị Viên Hệ Thống',
+                      style: TextStyle(
+                        fontFamily: 'Merriweather',
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1F1610),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác diễn tập phục hồi chỉ dành cho tài khoản Quản trị viên.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Be Vietnam Pro',
+                        fontSize: 13,
+                        color: _subtextColor,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/home');
+                        }
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                      ),
+                      icon: const Icon(Icons.home_outlined, size: 18),
+                      label: const Text('Quay Về Trang Chủ'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final query = BackupPageQuery(page: _page, size: _pageSize);
+    final overviewAsync = ref.watch(backupOverviewProvider);
+    final pageAsync = ref.watch(backupHistoryPageProvider(query));
+    final recoveriesAsync = ref.watch(recentRecoveriesProvider);
+
+    return Scaffold(
+      backgroundColor: _bgColor,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0.5,
+        surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          tooltip: 'Quay lại',
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 18,
+            color: Color(0xFF1F1610),
+          ),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Quản Trị Sao Lưu & Phục Hồi',
+              style: TextStyle(
+                fontFamily: 'Be Vietnam Pro',
+                fontSize: 15.5,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1F1610),
+              ),
+            ),
+            Text(
+              'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+              style: TextStyle(
+                fontFamily: 'Be Vietnam Pro',
+                fontSize: 11.5,
+                color: _subtextColor,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Làm mới',
+            icon: const Icon(Icons.refresh_rounded, size: 20),
+            onPressed: _isBusy ? null : _refreshAll,
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: RefreshIndicator(
+        color: _primaryColor,
+        onRefresh: () async {
+          _refreshAll();
+          await ref.read(backupOverviewProvider.future);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1220),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  overviewAsync.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: _primaryColor,
+                        ),
+                      ),
+                    ),
+                    error: (err, _) => _ErrorPanel(
+                      title: 'Không thể tải tình trạng sao lưu',
+                      error: err,
+                      onRetry: _refreshAll,
+                    ),
+                    data: (overview) => BackupOverviewHeaderCard(
+                      overview: overview,
+                      isBusy: _isBusy,
+                      activeAction: _activeAction,
+                      onCreateManualBackup: _handleCreateManualBackup,
+                      onRestoreLatest: () => _handleRestore(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  pageAsync.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: _primaryColor,
+                        ),
+                      ),
+                    ),
+                    error: (err, _) => _ErrorPanel(
+                      title: 'Không thể tải lịch sử sao lưu',
+                      error: err,
+                      onRetry: _refreshAll,
+                    ),
+                    data: (pageData) => BackupHistorySection(
+                      pageData: pageData,
+                      isBusy: _isBusy,
+                      activeBackupActionId: _activeAction,
+                      onDownloadBackup: _handleDownloadBackup,
+                      onRestoreBackup: (run) => _handleRestore(target: run),
+                      onPageChanged: (next) => setState(() => _page = next),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  recoveriesAsync.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (recoveries) =>
+                        RecoveryHistorySection(recoveries: recoveries),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorPanel extends StatelessWidget {
+  final String title;
+  final Object error;
+  final VoidCallback onRetry;
+
+  const _ErrorPanel({
+    required this.title,
+    required this.error,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFFCA5A5)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 38,
+            color: Color(0xFFBA1A1A),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: 'Merriweather',
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1F1610),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            formatErrorMessage(error),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Be Vietnam Pro',
+              fontSize: 12.5,
+              color: Color(0xFF6B584E),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onRetry,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF7A1518),
+            ),
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: const Text('Thử lại'),
+          ),
+        ],
+      ),
+    );
+  }
+}
