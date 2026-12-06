@@ -296,16 +296,19 @@ class EventCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     IconButton(
-                      tooltip: 'Bảng điều khiển ngân sách',
-                      onPressed: () =>
-                          context.push('/events/${event.eventId}/budget'),
-                      icon: const Icon(
-                        Icons.account_balance_wallet_outlined,
-                        size: 18,
+                      tooltip: 'Báo cáo thu chi minh bạch',
+                      onPressed: () => context.push(
+                        '/events/${event.eventId}/transparency-report',
                       ),
-                      color: const Color(0xFF8B1E1E),
+                      icon: const Icon(Icons.summarize_outlined, size: 17),
+                      color: const Color(0xFF2E8B43),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 34,
+                        height: 34,
+                      ),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white,
                         side: const BorderSide(color: Color(0xFFD4C8BE)),
@@ -314,13 +317,41 @@ class EventCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: 'Bảng điều khiển ngân sách',
+                      onPressed: () =>
+                          context.push('/events/${event.eventId}/budget'),
+                      icon: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 17,
+                      ),
+                      color: const Color(0xFF8B1E1E),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 34,
+                        height: 34,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFD4C8BE)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
                     IconButton(
                       tooltip: 'Công việc chuẩn bị',
                       onPressed: () =>
                           context.push('/events/${event.eventId}/tasks'),
-                      icon: const Icon(Icons.assignment_outlined, size: 18),
+                      icon: const Icon(Icons.assignment_outlined, size: 17),
                       color: const Color(0xFF5C4A42),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 34,
+                        height: 34,
+                      ),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white,
                         side: const BorderSide(color: Color(0xFFD4C8BE)),
@@ -330,12 +361,17 @@ class EventCard extends StatelessWidget {
                       ),
                     ),
                     if (canAssignPersonnel) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       IconButton(
                         tooltip: 'Chỉ định nhân sự BTC',
                         onPressed: onAssignPersonnel,
-                        icon: const Icon(Icons.group_outlined, size: 18),
+                        icon: const Icon(Icons.group_outlined, size: 17),
                         color: const Color(0xFF5C4A42),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 34,
+                          height: 34,
+                        ),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white,
                           side: const BorderSide(color: Color(0xFFD4C8BE)),
