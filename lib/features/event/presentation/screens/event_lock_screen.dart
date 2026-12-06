@@ -1021,20 +1021,14 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 ],
               ),
               IconButton(
-                tooltip: 'In / Tải Báo Cáo Quyết Toán',
+                tooltip: 'Mở & In Báo Cáo Thu Chi Minh Bạch',
                 icon: const Icon(
                   Icons.print_outlined,
                   size: 18,
                   color: primaryColor,
                 ),
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Đang chuẩn bị bản in báo cáo quyết toán sự kiện...',
-                      ),
-                    ),
-                  );
+                  context.push('/events/${widget.eventId}/transparency-report');
                 },
               ),
             ],

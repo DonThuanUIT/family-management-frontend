@@ -93,27 +93,31 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             },
           ),
           IconButton(
+            tooltip: 'Báo Cáo Thu Chi Minh Bạch',
+            icon: const Icon(
+              Icons.summarize_outlined,
+              size: 20,
+              color: Color(0xFF2E8B43),
+            ),
+            onPressed: () {
+              context.push('/events/$eventId/transparency-report');
+            },
+          ),
+          IconButton(
             tooltip: 'Làm mới số liệu',
             icon: const Icon(Icons.refresh, size: 20, color: subtextColor),
             onPressed: () =>
                 ref.invalidate(eventBudgetSummaryProvider(eventId)),
           ),
           IconButton(
-            tooltip: 'Xuất Báo Cáo Ngân Sách (PDF/Excel)',
+            tooltip: 'Xuất Báo Cáo Thu Chi (PDF/Excel)',
             icon: const Icon(
               Icons.file_download_outlined,
               size: 20,
               color: primaryColor,
             ),
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Đang khởi tạo trích xuất báo cáo đối soát ngân sách sự kiện...',
-                  ),
-                  duration: Duration(seconds: 2),
-                ),
-              );
+              context.push('/events/$eventId/transparency-report');
             },
           ),
           const SizedBox(width: 4),
@@ -201,12 +205,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
 
           final exportButton = OutlinedButton.icon(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đang chuẩn bị file xuất báo cáo chi tiết...'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
+              context.push('/events/$eventId/transparency-report');
             },
             icon: const Icon(
               Icons.download_rounded,
