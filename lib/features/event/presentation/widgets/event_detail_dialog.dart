@@ -251,6 +251,25 @@ class EventDetailDialog extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
 
+              // Nút mở Báo Cáo Thu Chi Minh Bạch Sau Sự Kiện (Read-Only)
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  context.push('/events/${event.eventId}/transparency-report');
+                },
+                icon: const Icon(Icons.summarize_outlined, size: 16),
+                label: const Text('Báo Cáo Thu Chi Minh Bạch'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF9A3412),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+
               // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
               ElevatedButton.icon(
                 onPressed: () {
