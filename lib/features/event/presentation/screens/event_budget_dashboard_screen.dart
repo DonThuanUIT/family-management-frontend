@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../providers/event_providers.dart';
 import '../widgets/event_budget_hero_card.dart';
 import '../widgets/task_budget_breakdown_section.dart';
@@ -103,6 +104,18 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               context.push('/events/$eventId/transparency-report');
             },
           ),
+          if (ref.watch(dualRbacSessionProvider).canViewFinancialVouchersReport)
+            IconButton(
+              tooltip: 'Bảng Kê Chứng Từ Tài Chính',
+              icon: const Icon(
+                Icons.receipt_long_outlined,
+                size: 20,
+                color: Color(0xFF9C5E12),
+              ),
+              onPressed: () {
+                context.push('/events/$eventId/financial-vouchers');
+              },
+            ),
           IconButton(
             tooltip: 'Làm mới số liệu',
             icon: const Icon(Icons.refresh, size: 20, color: subtextColor),
