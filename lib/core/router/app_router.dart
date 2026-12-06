@@ -42,6 +42,7 @@ import '../../features/invitation/presentation/screens/clan_invites_screen.dart'
 import '../../features/invitation/presentation/screens/join_requests_management_screen.dart';
 import '../../features/member_media/presentation/screens/member_detail_screen.dart';
 import '../../features/notification/presentation/screens/notification_center_screen.dart';
+import '../../features/report/presentation/screens/branch_contributions_report_screen.dart';
 import '../../features/report/presentation/screens/contributions_list_report_screen.dart';
 import '../../features/report/presentation/screens/event_transparency_report_screen.dart';
 import '../../features/role/presentation/screens/role_management_screen.dart';
@@ -320,6 +321,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               );
             },
           ),
+          // 10.9. Báo cáo Đóng góp theo Nhánh Gia đình (US-69)
+          GoRoute(
+            path: ':eventId/branch-contributions',
+            name: 'event-branch-contributions-report',
+            builder: (context, state) {
+              final eventId = state.pathParameters['eventId'] ?? '';
+              final year = int.tryParse(
+                state.uri.queryParameters['year'] ?? '',
+              );
+              final branchId = state.uri.queryParameters['branchId'];
+              return BranchContributionsReportScreen(
+                initialEventId: eventId,
+                initialYear: year,
+                initialBranchId: branchId,
+              );
+            },
+          ),
         ],
       ),
 
@@ -332,6 +350,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final branchId = state.uri.queryParameters['branchId'];
           return ContributionsListReportScreen(
             initialEventId: eventId,
+            initialBranchId: branchId,
+          );
+        },
+      ),
+
+      // Báo cáo Đóng góp theo Nhánh Gia đình tổng hợp (US-69)
+      GoRoute(
+        path: '/reports/branch-contributions',
+        name: 'branch-contributions-report',
+        builder: (context, state) {
+          final eventId = state.uri.queryParameters['eventId'];
+          final year = int.tryParse(state.uri.queryParameters['year'] ?? '');
+          final branchId = state.uri.queryParameters['branchId'];
+          return BranchContributionsReportScreen(
+            initialEventId: eventId,
+            initialYear: year,
             initialBranchId: branchId,
           );
         },

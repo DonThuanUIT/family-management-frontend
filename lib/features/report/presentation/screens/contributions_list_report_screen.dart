@@ -546,6 +546,8 @@ class _ContributionsListReportScreenState
                     filters: query.filters,
                     eventTitle: activeEventTitle,
                     hasData: reportAsync.hasValue,
+                    canCompareBranches:
+                        session.canViewBranchContributionsReport,
                   ),
                   const SizedBox(height: 14),
 
@@ -657,6 +659,7 @@ class _ContributionsListReportScreenState
     required ContributionsReportFiltersModel filters,
     required String eventTitle,
     required bool hasData,
+    required bool canCompareBranches,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -671,20 +674,60 @@ class _ContributionsListReportScreenState
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          FilledButton.icon(
-            onPressed: (!hasData || _isBusy)
-                ? null
-                : () => setState(() => _presentationMode = true),
-            icon: const Icon(Icons.slideshow_rounded, size: 18),
-            label: const Text('Trình Chiếu Từ Đường'),
-            style: FilledButton.styleFrom(
-              backgroundColor: _primaryColor,
-              foregroundColor: const Color(0xFFF5D061),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.icon(
+                onPressed: (!hasData || _isBusy)
+                    ? null
+                    : () => setState(() => _presentationMode = true),
+                icon: const Icon(Icons.slideshow_rounded, size: 18),
+                label: const Text('Trình Chiếu Từ Đường'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _primaryColor,
+                  foregroundColor: const Color(0xFFF5D061),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
               ),
-            ),
+              if (canCompareBranches)
+                OutlinedButton.icon(
+                  onPressed: _isBusy
+                      ? null
+                      : () => context.pushNamed(
+                          'branch-contributions-report',
+                          queryParameters: {
+                            if (filters.eventId != null &&
+                                filters.eventId!.isNotEmpty)
+                              'eventId': filters.eventId!,
+                          },
+                        ),
+                  icon: const Icon(Icons.account_tree_outlined, size: 17),
+                  label: const Text('So Sánh Theo Nhánh'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _primaryColor,
+                    side: const BorderSide(
+                      color: Color(0xFFD4A017),
+                      width: 1.2,
+                    ),
+                    backgroundColor: const Color(0xFFFFFBF0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+            ],
           ),
           Wrap(
             spacing: 8,
