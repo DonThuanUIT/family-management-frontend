@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
@@ -18,16 +21,10 @@ class TransparencySealCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -38,17 +35,17 @@ class TransparencySealCard extends StatelessWidget {
               Icon(
                 Icons.verified_user_outlined,
                 size: 18,
-                color: Color(0xFF8B1E1E),
+                color: AppColors.primary,
               ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Xác Thực & Minh Bạch Số Liệu',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
               ),

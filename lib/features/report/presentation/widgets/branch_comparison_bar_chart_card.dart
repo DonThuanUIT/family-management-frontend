@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
@@ -70,11 +72,9 @@ class _BranchComparisonBarChartCardState
 
     final isDirectSplit =
         _metricMode == BranchChartMetricMode.directVsDescendants;
-    final primaryColor = isDirectSplit
-        ? const Color(0xFF8B1E1E)
-        : const Color(0xFF2E8B43);
+    final primaryColor = isDirectSplit ? AppColors.primary : AppColors.emerald;
     final secondaryColor = isDirectSplit
-        ? const Color(0xFFD4A017)
+        ? AppColors.gold
         : const Color(0xFFD97706);
     final primaryLabel = isDirectSplit ? 'Đóng góp trực tiếp' : 'Tiền mặt';
     final secondaryLabel = isDirectSplit
@@ -111,13 +111,13 @@ class _BranchComparisonBarChartCardState
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDF2F2),
+                      color: AppColors.dangerSoft,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
                       Icons.bar_chart_rounded,
                       size: 19,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -128,18 +128,18 @@ class _BranchComparisonBarChartCardState
                         Text(
                           'Biểu Đồ So Sánh Đóng Góp Giữa Các Chi',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 14.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+                            color: AppColors.ink,
                           ),
                         ),
                         Text(
                           'Chạm vào từng cột để xem phân rã trực tiếp, nhánh con và tỷ trọng',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
-                            color: Color(0xFF6B584E),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ],
@@ -156,19 +156,19 @@ class _BranchComparisonBarChartCardState
                       label: Text(
                         mode.label,
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
                           fontWeight: _metricMode == mode
                               ? FontWeight.bold
                               : FontWeight.w500,
                           color: _metricMode == mode
                               ? Colors.white
-                              : const Color(0xFF4A3B32),
+                              : AppColors.inkSecondary,
                         ),
                       ),
                       selected: _metricMode == mode,
-                      selectedColor: const Color(0xFF7A1518),
-                      backgroundColor: const Color(0xFFFAF8F5),
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.canvas,
                       onSelected: (_) => setState(() => _metricMode = mode),
                     ),
                   if (hasMultiLevel)
@@ -177,22 +177,22 @@ class _BranchComparisonBarChartCardState
                         label: Text(
                           scope.label,
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
                             fontWeight: _scopeMode == scope
                                 ? FontWeight.bold
                                 : FontWeight.w500,
                             color: _scopeMode == scope
-                                ? const Color(0xFF5D0E12)
-                                : const Color(0xFF5C4A42),
+                                ? AppColors.primaryDeep
+                                : AppColors.inkSecondary,
                           ),
                         ),
                         selected: _scopeMode == scope,
                         selectedColor: const Color(0xFFFFF0C2),
-                        backgroundColor: const Color(0xFFFAF8F5),
+                        backgroundColor: AppColors.canvas,
                         side: BorderSide(
                           color: _scopeMode == scope
-                              ? const Color(0xFFD4A017)
+                              ? AppColors.gold
                               : const Color(0xFFE0D7CE),
                         ),
                         onSelected: (_) => setState(() => _scopeMode = scope),
@@ -218,7 +218,7 @@ class _BranchComparisonBarChartCardState
             Container(
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF8F5),
+                color: AppColors.canvas,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFEDE6DE)),
               ),
@@ -233,10 +233,10 @@ class _BranchComparisonBarChartCardState
                   Text(
                     'Chưa có chi nhánh nào để hiển thị biểu đồ',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                 ],
@@ -318,35 +318,35 @@ class _BranchComparisonBarChartCardState
                   Text(
                     '#${selectedBranch.rank} • ${selectedBranch.branchName}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                   Text(
                     'Trực tiếp: ${selectedBranch.formattedDirectTotal}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   Text(
                     'Nhánh con: ${selectedBranch.formattedDescendantsTotal}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
-                      color: Color(0xFF8A520B),
+                      color: AppColors.goldText,
                     ),
                   ),
                   Text(
                     'Tiền mặt: ${AppFormatters.formatVnd(selectedBranch.recursiveCashAmount.round())} • '
                     'Hiện vật: ${AppFormatters.formatVnd(selectedBranch.recursiveInKindAmount.round())}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
-                      color: Color(0xFF2E8B43),
+                      color: AppColors.emerald,
                     ),
                   ),
                 ],
@@ -382,10 +382,10 @@ class _LegendDot extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF4A3B32),
+            color: AppColors.inkSecondary,
           ),
         ),
       ],
@@ -438,10 +438,10 @@ class _ChartColumnItem extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFF8E8) : Colors.transparent,
+          color: isSelected ? AppColors.goldSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFFD4A017) : Colors.transparent,
+            color: isSelected ? AppColors.gold : Colors.transparent,
           ),
         ),
         child: Column(
@@ -458,12 +458,12 @@ class _ChartColumnItem extends StatelessWidget {
               child: Text(
                 '#${branch.rank}',
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   color: branch.rank == 1
-                      ? const Color(0xFF9C5E12)
-                      : const Color(0xFF5C4A42),
+                      ? AppColors.amber
+                      : AppColors.inkSecondary,
                 ),
               ),
             ),
@@ -471,10 +471,10 @@ class _ChartColumnItem extends StatelessWidget {
             Text(
               compactLabel,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+                color: AppColors.ink,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -509,16 +509,16 @@ class _ChartColumnItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Container(height: 2, color: const Color(0xFFE5DDD5)),
+            Container(height: 2, color: AppColors.border),
             const SizedBox(height: 6),
             Text(
               branch.branchName,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF2B1810),
+                color: AppColors.ink,
                 height: 1.25,
               ),
               maxLines: 2,
@@ -528,9 +528,9 @@ class _ChartColumnItem extends StatelessWidget {
             Text(
               branch.formattedSharePercent,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 10,
-                color: Color(0xFF7A6A60),
+                color: AppColors.inkMuted,
               ),
             ),
           ],

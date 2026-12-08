@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
@@ -18,8 +20,8 @@ class BranchContributionsSummaryCards extends StatelessWidget {
       subtitle:
           'TM: ${AppFormatters.formatVnd(summary.clanCashAmount.round())} • '
           'HV: ${AppFormatters.formatVnd(summary.clanInKindAmount.round())}',
-      accentColor: const Color(0xFF7A1518),
-      bgColor: const Color(0xFFFDF4F4),
+      accentColor: AppColors.primary,
+      bgColor: AppColors.primarySoft,
       borderColor: const Color(0xFFEBC5C5),
     );
 
@@ -30,8 +32,8 @@ class BranchContributionsSummaryCards extends StatelessWidget {
       subtitle: summary.topBranchId != null
           ? 'Đóng góp: ${AppFormatters.formatVnd(summary.topBranchAmount.round())}'
           : 'Chưa phát sinh đóng góp',
-      accentColor: const Color(0xFFB36E1B),
-      bgColor: const Color(0xFFFFFAF0),
+      accentColor: AppColors.amber,
+      bgColor: AppColors.goldSoft,
       borderColor: const Color(0xFFF2D7A0),
       isTextPrimaryValue: true,
     );
@@ -43,8 +45,8 @@ class BranchContributionsSummaryCards extends StatelessWidget {
       valueText:
           '${summary.contributingBranchCount} / ${summary.branchCount} chi',
       subtitle: 'Tỷ lệ hưởng ứng $participationPct% trong phạm vi',
-      accentColor: const Color(0xFF2E8B43),
-      bgColor: const Color(0xFFF3FAF5),
+      accentColor: AppColors.emerald,
+      bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),
     );
 
@@ -53,7 +55,7 @@ class BranchContributionsSummaryCards extends StatelessWidget {
       title: 'Bình Quân Mỗi Chi',
       valueText: AppFormatters.formatVnd(summary.averagePerBranch.round()),
       subtitle: 'Trung bình trên ${summary.branchCount} cành nhánh',
-      accentColor: const Color(0xFF0F766E),
+      accentColor: AppColors.tealLedger,
       bgColor: const Color(0xFFF1FBF9),
       borderColor: const Color(0xFFBFE8DF),
     );
@@ -75,20 +77,26 @@ class BranchContributionsSummaryCards extends StatelessWidget {
         }
         return Column(
           children: [
-            Row(
-              children: [
-                Expanded(child: totalCard),
-                const SizedBox(width: 10),
-                Expanded(child: topBranchCard),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: totalCard),
+                  const SizedBox(width: 10),
+                  Expanded(child: topBranchCard),
+                ],
+              ),
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: participationCard),
-                const SizedBox(width: 10),
-                Expanded(child: avgCard),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: participationCard),
+                  const SizedBox(width: 10),
+                  Expanded(child: avgCard),
+                ],
+              ),
             ),
           ],
         );
@@ -152,10 +160,10 @@ class _KpiCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                     height: 1.25,
                   ),
                   maxLines: 2,
@@ -165,26 +173,40 @@ class _KpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            valueText,
-            style: TextStyle(
-              fontFamily: isTextPrimaryValue
-                  ? 'Merriweather'
-                  : 'JetBrains Mono',
-              fontSize: isTextPrimaryValue ? 15 : 16.5,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
+          if (isTextPrimaryValue)
+            Text(
+              valueText,
+              style: TextStyle(
+                fontFamily: AppTypography.serif,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: accentColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            )
+          else
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                valueText,
+                style: TextStyle(
+                  fontFamily: AppTypography.monoFamily,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                  color: accentColor,
+                ),
+                maxLines: 1,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
           const SizedBox(height: 4),
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
               height: 1.3,
             ),
             maxLines: 2,

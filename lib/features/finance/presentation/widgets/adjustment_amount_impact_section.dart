@@ -414,16 +414,18 @@ class LedgerImpactPreviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Expanded(
-                child: Text(
-                  'Mô Phỏng Tác Động Sổ Cái',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1C1A),
-                  ),
+              const Text(
+                'Mô Phỏng Tác Động Sổ Cái',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1C1A),
                 ),
               ),
               Container(
@@ -485,13 +487,17 @@ class LedgerImpactPreviewCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  AppFormatters.formatVnd(projectedFundBalance),
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: projColor,
+                Flexible(
+                  child: Text(
+                    AppFormatters.formatVnd(projectedFundBalance),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: projColor,
+                    ),
                   ),
                 ),
               ],

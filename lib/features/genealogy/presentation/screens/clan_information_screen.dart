@@ -1,10 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../contribution/data/models/contribution_models.dart';
 import '../../../contribution/presentation/providers/contribution_ui_provider.dart';
@@ -74,101 +80,113 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             ) ==
             true;
 
-    final isWide = MediaQuery.of(context).size.width >= 900;
+    final isInsideShell = HeritageShellScope.isInside(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCF9F6),
-      appBar: const HeritageNavBar(currentRoute: '/clan-info'),
-      bottomNavigationBar: const HeritageBottomNavBar(
-        currentRoute: '/clan-info',
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/clan-info'),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: isWide ? 40 : 16,
-          vertical: 24,
-        ),
-        child: Center(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header Banner
-                _buildHeaderBanner(context, isClanHead, isWide),
-                const SizedBox(height: 20),
-
-                // Tab Selector
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE6DFD8)),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    labelColor: const Color(0xFF8B1E1E),
-                    unselectedLabelColor: const Color(0xFF6B584E),
-                    indicatorColor: const Color(0xFF8B1E1E),
-                    indicatorWeight: 3,
-                    labelStyle: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.normal,
-                      fontSize: 14,
-                    ),
-                    tabs: const [
-                      Tab(
-                        icon: Icon(Icons.account_balance, size: 20),
-                        text: 'Tài Khoản Ngân Hàng & VietQR',
-                      ),
-                      Tab(
-                        icon: Icon(Icons.price_check, size: 20),
-                        text: 'Định Giá Benchmark Hiện Vật',
-                      ),
-                      Tab(
-                        icon: Icon(Icons.assured_workload, size: 20),
-                        text: 'Hồ Sơ & Lược Sử Dòng Họ',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Tab Content
-                AnimatedBuilder(
-                  animation: _tabController,
-                  builder: (context, _) {
-                    final index = _tabController.index;
-                    if (index == 0) {
-                      return _buildBankingTab(
-                        context,
-                        bankingAsync,
-                        isClanHead,
-                        isWide,
-                      );
-                    } else if (index == 1) {
-                      return _buildBenchmarksTab(
-                        context,
-                        eventsState,
-                        canManageBenchmarks,
-                        isWide,
-                      );
-                    } else {
-                      return _buildClanProfileTab(
-                        context,
-                        bankingAsync,
-                        isClanHead,
-                        isWide,
-                      );
-                    }
-                  },
-                ),
-              ],
+      bottomNavigationBar: isInsideShell
+          ? null
+          : const HeritageBottomNavBar(currentRoute: '/clan-info'),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 780;
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isWide ? 32 : 16,
+              vertical: 24,
             ),
-          ),
-        ),
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header Banner
+                    _buildHeaderBanner(context, isClanHead, isWide),
+                    const SizedBox(height: 20),
+
+                    // Tab Selector
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: TabBar(
+                        controller: _tabController,
+                        isScrollable: !isWide,
+                        tabAlignment: isWide
+                            ? TabAlignment.fill
+                            : TabAlignment.start,
+                        labelColor: AppColors.primary,
+                        unselectedLabelColor: AppColors.inkSecondary,
+                        indicatorColor: AppColors.primary,
+                        indicatorWeight: 3,
+                        labelStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                          fontSize: 14,
+                        ),
+                        tabs: const [
+                          Tab(
+                            icon: Icon(Icons.account_balance, size: 20),
+                            text: 'Tài Khoản Ngân Hàng & VietQR',
+                          ),
+                          Tab(
+                            icon: Icon(Icons.price_check, size: 20),
+                            text: 'Định Giá Benchmark Hiện Vật',
+                          ),
+                          Tab(
+                            icon: Icon(Icons.assured_workload, size: 20),
+                            text: 'Hồ Sơ & Lược Sử Dòng Họ',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Tab Content
+                    AnimatedBuilder(
+                      animation: _tabController,
+                      builder: (context, _) {
+                        final index = _tabController.index;
+                        if (index == 0) {
+                          return _buildBankingTab(
+                            context,
+                            bankingAsync,
+                            isClanHead,
+                            isWide,
+                          );
+                        } else if (index == 1) {
+                          return _buildBenchmarksTab(
+                            context,
+                            eventsState,
+                            canManageBenchmarks,
+                            isWide,
+                          );
+                        } else {
+                          return _buildClanProfileTab(
+                            context,
+                            bankingAsync,
+                            isClanHead,
+                            isWide,
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -179,122 +197,147 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     bool isClanHead,
     bool isWide,
   ) {
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isClanHead
+            ? AppColors.emerald.withAlpha(45)
+            : Colors.white.withAlpha(20),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isClanHead ? AppColors.emeraldSoft : Colors.white38,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isClanHead ? Icons.verified_user : Icons.visibility_outlined,
+            size: 13,
+            color: isClanHead ? AppColors.emeraldSoft : Colors.white70,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            isClanHead
+                ? 'Quyền Quản Trị: Trưởng Tộc'
+                : 'Chế Độ Xem: Thành Viên',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: isClanHead ? AppColors.emeraldSoft : Colors.white70,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final emblem = Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: AppColors.gold.withAlpha(40),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold, width: 1.5),
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.assured_workload,
+          color: AppColors.goldBright,
+          size: 28,
+        ),
+      ),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(isWide ? 22 : 18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF2C1E1A), Color(0xFF4A342E)],
+          colors: [AppColors.sidebarBg, AppColors.sidebarSurface],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppShadows.elevatedShadow,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD4A017).withAlpha(40),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFD4A017), width: 1.5),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.assured_workload,
-                color: Color(0xFFD4A017),
-                size: 28,
-              ),
-            ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
+      child: isWide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                emblem,
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        alignment: WrapAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Thông Tin & Cấu Hình Dòng Họ',
+                            style: TextStyle(
+                              fontFamily: AppTypography.serif,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.sidebarText,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          badge,
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật cúng tiến của toàn Dòng họ.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.sidebarMuted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    emblem,
+                    const SizedBox(width: 14),
                     const Expanded(
                       child: Text(
                         'Thông Tin & Cấu Hình Dòng Họ',
                         style: TextStyle(
-                          fontFamily: 'Merriweather',
-                          fontSize: 20,
+                          fontFamily: AppTypography.serif,
+                          fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: -0.3,
+                          color: AppColors.sidebarText,
+                          letterSpacing: -0.2,
                         ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isClanHead
-                            ? const Color(0xFF006E2A).withAlpha(40)
-                            : Colors.white.withAlpha(20),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isClanHead
-                              ? const Color(0xFF4ADE80)
-                              : Colors.white38,
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isClanHead
-                                ? Icons.verified_user
-                                : Icons.visibility_outlined,
-                            size: 13,
-                            color: isClanHead
-                                ? const Color(0xFF4ADE80)
-                                : Colors.white70,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            isClanHead
-                                ? 'Quyền Quản Trị: Trưởng Tộc'
-                                : 'Chế Độ Xem: Thành Viên',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: isClanHead
-                                  ? const Color(0xFF4ADE80)
-                                  : Colors.white70,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
+                badge,
+                const SizedBox(height: 10),
                 const Text(
                   'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật cúng tiến của toàn Dòng họ.',
                   style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFFDAC1BA),
+                    fontSize: 12.5,
+                    color: AppColors.sidebarMuted,
                     height: 1.4,
                   ),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -317,7 +360,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           padding: const EdgeInsets.all(32),
           child: Text(
             'Lỗi tải thông tin tài khoản ngân hàng: $e',
-            style: const TextStyle(color: Colors.red),
+            style: const TextStyle(color: AppColors.danger),
           ),
         ),
       ),
@@ -327,37 +370,51 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             ? 'https://img.vietqr.io/image/${banking.bankBin}-${banking.bankAccountNumber}-${banking.qrTemplate}.png?amount=0&addInfo=${Uri.encodeComponent("DONG HO NGUYEN DUNG LE")}&accountName=${Uri.encodeComponent(banking.bankAccountName)}'
             : null;
 
+        final editBtn = isClanHead
+            ? ElevatedButton.icon(
+                onPressed: () => _showEditClanBankingDialog(context, banking),
+                icon: const Icon(Icons.edit_note, size: 18),
+                label: const Text('Cập Nhật Tài Khoản'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              )
+            : null;
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(isWide ? 24 : 18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE6DFD8)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x06000000),
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.cardShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF8B1E1E).withAlpha(15),
+                          color: AppColors.primarySoft,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.account_balance,
-                          color: Color(0xFF8B1E1E),
+                          color: AppColors.primary,
                           size: 22,
                         ),
                       ),
@@ -369,42 +426,33 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                             Text(
                               'Tài Khoản Ngân Hàng Thụ Hưởng Chính Thức Của Dòng Họ',
                               style: TextStyle(
-                                fontFamily: 'Merriweather',
+                                fontFamily: AppTypography.serif,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
+                            SizedBox(height: 2),
                             Text(
                               'Được dùng làm tài khoản thụ hưởng khi con cháu quét mã VietQR dâng lễ hoặc đóng góp trực tuyến.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF7D6E66),
+                                color: AppColors.inkMuted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      if (isClanHead)
-                        ElevatedButton.icon(
-                          onPressed: () =>
-                              _showEditClanBankingDialog(context, banking),
-                          icon: const Icon(Icons.edit_note, size: 18),
-                          label: const Text('Cập Nhật Tài Khoản'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B1E1E),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
+                      if (isWide && editBtn != null) ...[
+                        const SizedBox(width: 12),
+                        editBtn,
+                      ],
                     ],
                   ),
+                  if (!isWide && editBtn != null) ...[
+                    const SizedBox(height: 12),
+                    Align(alignment: Alignment.centerRight, child: editBtn),
+                  ],
                   const Divider(height: 32),
                   if (isWide)
                     Row(
@@ -425,16 +473,16 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF9F7F5),
+                        color: AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE6DFD8)),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: const Row(
                         children: [
                           Icon(
                             Icons.shield_outlined,
                             size: 18,
-                            color: Color(0xFF006E2A),
+                            color: AppColors.emerald,
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -442,7 +490,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                               'Tài khoản ngân hàng thụ hưởng này được xác thực và bảo mật 100%. Mọi biến động số dư từ chuyển khoản quét VietQR đều tự động đồng bộ vào Sổ Cái Gia Tộc.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF54433E),
+                                color: AppColors.inkSecondary,
                               ),
                             ),
                           ),
@@ -481,7 +529,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Đã sao chép số tài khoản vào bộ nhớ tạm!'),
-                backgroundColor: Color(0xFF006E2A),
+                backgroundColor: AppColors.emerald,
               ),
             );
           },
@@ -512,31 +560,25 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       width: 240,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD4A017), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.gold, width: 1.5),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.qr_code_2, color: Color(0xFF8B1E1E), size: 18),
+            children: [
+              Icon(Icons.qr_code_2, color: AppColors.primary, size: 18),
               SizedBox(width: 6),
               Text(
                 'Mã VietQR Dòng Họ',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
             ],
@@ -553,12 +595,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 errorBuilder: (context, error, stackTrace) => Container(
                   width: 200,
                   height: 200,
-                  color: Colors.white,
+                  color: AppColors.surface,
                   child: const Center(
                     child: Icon(
                       Icons.qr_code_scanner,
                       size: 64,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -568,11 +610,11 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             Container(
               width: 200,
               height: 200,
-              color: Colors.white,
+              color: AppColors.surface,
               child: const Center(
                 child: Text(
                   'Chưa có mã QR',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: AppColors.inkMuted),
                 ),
               ),
             ),
@@ -582,7 +624,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 10.5,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkSecondary,
               height: 1.3,
             ),
           ),
@@ -603,34 +645,86 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
         ? ref.watch(eventBenchmarksProvider(_selectedEventId!))
         : ref.watch(clanBenchmarksProvider);
 
+    final addBenchmarkBtn = canManageBenchmarks
+        ? ElevatedButton.icon(
+            onPressed: () => _showAddBenchmarkDialog(context),
+            icon: const Icon(Icons.add_circle_outline, size: 18),
+            label: const Text('Thêm Định Mức Mới'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.emerald,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          )
+        : null;
+
+    final dropdownWidget = eventsState.isLoading
+        ? const SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : DropdownButtonHideUnderline(
+            child: DropdownButton<String?>(
+              value: _selectedEventId,
+              isDense: true,
+              isExpanded: true,
+              items: [
+                const DropdownMenuItem(
+                  value: null,
+                  child: Text(
+                    'Tất cả định mức của Dòng họ',
+                    style: TextStyle(fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                ...eventsState.events.map((e) {
+                  return DropdownMenuItem<String?>(
+                    value: e.eventId,
+                    child: Text(
+                      e.eventName,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }),
+              ],
+              onChanged: (val) {
+                setState(() => _selectedEventId = val);
+              },
+            ),
+          );
+
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isWide ? 24 : 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4A017).withAlpha(30),
+                  color: AppColors.goldSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.price_check,
-                  color: Color(0xFF8A5300),
+                  color: AppColors.goldText,
                   size: 22,
                 ),
               ),
@@ -642,108 +736,86 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     Text(
                       'Bảng Định Mức Giá Tham Chiếu Quy Đổi Hiện Vật (US-10)',
                       style: TextStyle(
-                        fontFamily: 'Merriweather',
+                        fontFamily: AppTypography.serif,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
+                    SizedBox(height: 2),
                     Text(
                       'Định mức do Ban Tổ Chức & Hội Đồng Gia Tộc ban hành để quy đổi hiện vật cúng tiến thành giá trị tương đương.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF7D6E66)),
+                      style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
                 ),
               ),
-              if (canManageBenchmarks)
-                ElevatedButton.icon(
-                  onPressed: () => _showAddBenchmarkDialog(context),
-                  icon: const Icon(Icons.add_circle_outline, size: 18),
-                  label: const Text('Thêm Định Mức Mới'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF006E2A),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
+              if (isWide && addBenchmarkBtn != null) ...[
+                const SizedBox(width: 12),
+                addBenchmarkBtn,
+              ],
             ],
           ),
+          if (!isWide && addBenchmarkBtn != null) ...[
+            const SizedBox(height: 12),
+            Align(alignment: Alignment.centerRight, child: addBenchmarkBtn),
+          ],
           const SizedBox(height: 16),
 
           // Event Filter Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFBF9F6),
+              color: AppColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFECE6DF)),
+              border: Border.all(color: AppColors.border),
             ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.celebration_outlined,
-                  size: 18,
-                  color: Color(0xFF8B1E1E),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Sự kiện áp dụng:',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: eventsState.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : DropdownButtonHideUnderline(
-                          child: DropdownButton<String?>(
-                            value: _selectedEventId,
-                            isDense: true,
-                            isExpanded: true,
-                            items: [
-                              const DropdownMenuItem(
-                                value: null,
-                                child: Text(
-                                  'Tất cả định mức của Dòng họ',
-                                  style: TextStyle(fontSize: 13),
-                                ),
-                              ),
-                              ...eventsState.events.map((e) {
-                                return DropdownMenuItem<String?>(
-                                  value: e.eventId,
-                                  child: Text(
-                                    e.eventName,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF2B1810),
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                );
-                              }),
-                            ],
-                            onChanged: (val) {
-                              setState(() => _selectedEventId = val);
-                            },
-                          ),
+            child: isWide
+                ? Row(
+                    children: [
+                      const Icon(
+                        Icons.celebration_outlined,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'Sự kiện áp dụng:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                          color: AppColors.inkSecondary,
                         ),
-                ),
-              ],
-            ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: dropdownWidget),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.celebration_outlined,
+                            size: 17,
+                            color: AppColors.primary,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Sự kiện áp dụng:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12.5,
+                              color: AppColors.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      dropdownWidget,
+                    ],
+                  ),
           ),
           const SizedBox(height: 20),
 
@@ -760,7 +832,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   'Lỗi tải danh mục định mức benchmark: $e',
-                  style: const TextStyle(color: Colors.red),
+                  style: const TextStyle(color: AppColors.danger),
                 ),
               ),
             ),
@@ -770,24 +842,25 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   width: double.infinity,
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF9F6),
+                    color: AppColors.canvas,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE8DFD8)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     children: [
                       const Icon(
                         Icons.inventory_2_outlined,
                         size: 44,
-                        color: Color(0xFFBCAAA4),
+                        color: AppColors.inkMuted,
                       ),
                       const SizedBox(height: 12),
                       const Text(
                         'Chưa có định mức hiện vật nào được ban hành cho sự kiện này.',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -796,7 +869,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF8C7E77),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                       if (canManageBenchmarks) ...[
@@ -806,7 +879,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           icon: const Icon(Icons.add, size: 16),
                           label: const Text('Ban Hành Định Mức Đầu Tiên'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF006E2A),
+                            backgroundColor: AppColors.emerald,
                             foregroundColor: Colors.white,
                           ),
                         ),
@@ -816,195 +889,340 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 );
               }
 
-              return Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF3ECE5),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(8),
-                      ),
-                    ),
-                    child: const Row(
-                      children: [
-                        Expanded(
-                          flex: 4,
-                          child: Text(
-                            'TÊN HIỆN VẬT CÚNG TIẾN',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
-                            ),
+              return LayoutBuilder(
+                builder: (context, tableConstraints) {
+                  if (tableConstraints.maxWidth < 720) {
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: benchmarks.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (ctx, idx) {
+                        final item = benchmarks[idx];
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceSubtle,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.border),
                           ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            'ĐƠN VỊ TÍNH',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            'ĐƠN GIÁ ĐỊNH MỨC',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 4,
-                          child: Text(
-                            'QUY CHUẨN & GHI CHÚ',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 48), // Action space
-                      ],
-                    ),
-                  ),
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: benchmarks.length,
-                    separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: Color(0xFFECE6DF)),
-                    itemBuilder: (ctx, idx) {
-                      final item = benchmarks[idx];
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: idx % 2 == 0
-                              ? Colors.white
-                              : const Color(0xFFFCFBF9),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 4,
-                              child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF8B1E1E)
-                                          .withAlpha(12),
+                                      color: AppColors.primarySoft,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: const Icon(
                                       Icons.egg_alt_outlined,
                                       size: 16,
-                                      color: Color(0xFF8B1E1E),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.itemName,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surface,
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.border,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Đơn vị: ${item.unit}',
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.inkSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (canManageBenchmarks)
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        size: 18,
+                                        color: AppColors.danger,
+                                      ),
+                                      tooltip: 'Xóa định mức này',
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => _confirmDeleteBenchmark(
+                                        context,
+                                        item,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Đơn giá định mức:',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.inkMuted,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
                                     child: Text(
-                                      item.itemName,
-                                      style: const TextStyle(
+                                      currencyFormatter.format(item.unitPrice),
+                                      style: AppTypography.mono(
+                                        fontSize: 14.5,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 13.5,
-                                        color: Color(0xFF2B1810),
+                                        color: AppColors.emerald,
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Container(
-                                alignment: Alignment.centerLeft,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFEDE9E5),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    item.unit,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF54433E),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                currencyFormatter.format(item.unitPrice),
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF006E2A),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 4,
-                              child: Text(
+                              const SizedBox(height: 6),
+                              Text(
                                 item.note?.isNotEmpty == true
                                     ? item.note!
                                     : 'Định mức tiêu chuẩn lễ giỗ',
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF6B584E),
+                                  color: AppColors.inkSecondary,
                                 ),
                               ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }
+
+                  final tableWidth = math.max(760.0, tableConstraints.maxWidth);
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: tableWidth,
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
                             ),
-                            SizedBox(
-                              width: 48,
-                              child: canManageBenchmarks
-                                  ? IconButton(
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        size: 18,
-                                        color: Color(0xFFBA1A1A),
-                                      ),
-                                      tooltip: 'Xóa định mức này',
-                                      onPressed: () => _confirmDeleteBenchmark(
-                                        context,
-                                        item,
-                                      ),
-                                    )
-                                  : null,
+                            decoration: const BoxDecoration(
+                              color: AppColors.surfaceSubtle,
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(8),
+                              ),
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 4,
+                                  child: Text(
+                                    'TÊN HIỆN VẬT CÚNG TIẾN',
+                                    style: AppTypography.mono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    'ĐƠN VỊ TÍNH',
+                                    style: AppTypography.mono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    'ĐƠN GIÁ ĐỊNH MỨC',
+                                    style: AppTypography.mono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 4,
+                                  child: Text(
+                                    'QUY CHUẨN & GHI CHÚ',
+                                    style: AppTypography.mono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 48),
+                              ],
+                            ),
+                          ),
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: benchmarks.length,
+                            separatorBuilder: (context, index) => const Divider(
+                              height: 1,
+                              color: AppColors.border,
+                            ),
+                            itemBuilder: (ctx, idx) {
+                              final item = benchmarks[idx];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: idx % 2 == 0
+                                      ? AppColors.surface
+                                      : AppColors.canvas,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 4,
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primarySoft,
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: const Icon(
+                                              Icons.egg_alt_outlined,
+                                              size: 16,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              item.itemName,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13.5,
+                                                color: AppColors.ink,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Container(
+                                        alignment: Alignment.centerLeft,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2.5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surfaceSubtle,
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            item.unit,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.inkSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 3,
+                                      child: Text(
+                                        currencyFormatter.format(
+                                          item.unitPrice,
+                                        ),
+                                        style: AppTypography.mono(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.emerald,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 4,
+                                      child: Text(
+                                        item.note?.isNotEmpty == true
+                                            ? item.note!
+                                            : 'Định mức tiêu chuẩn lễ giỗ',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.inkSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 48,
+                                      child: canManageBenchmarks
+                                          ? IconButton(
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                size: 18,
+                                                color: AppColors.danger,
+                                              ),
+                                              tooltip: 'Xóa định mức này',
+                                              onPressed: () =>
+                                                  _confirmDeleteBenchmark(
+                                                    context,
+                                                    item,
+                                                  ),
+                                            )
+                                          : null,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -1029,27 +1247,41 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       ),
       error: (e, _) => Center(child: Text('Lỗi tải hồ sơ dòng họ: $e')),
       data: (clan) {
+        final editProfileBtn = isClanHead
+            ? ElevatedButton.icon(
+                onPressed: () => _showEditClanBankingDialog(context, clan),
+                icon: const Icon(Icons.edit, size: 16),
+                label: const Text('Chỉnh Sửa Hồ Sơ'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+              )
+            : null;
+
         return Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isWide ? 24 : 18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DFD8)),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppShadows.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8B1E1E).withAlpha(15),
+                      color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.history_edu,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                       size: 22,
                     ),
                   ),
@@ -1061,35 +1293,33 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         Text(
                           'Hồ Sơ Danh Tính & Lược Sử Dòng Họ',
                           style: TextStyle(
-                            fontFamily: 'Merriweather',
+                            fontFamily: AppTypography.serif,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            color: AppColors.ink,
                           ),
                         ),
+                        SizedBox(height: 2),
                         Text(
                           'Thông tin khởi tổ, từ đường tổ, niên hiệu thành lập và tộc ước truyền đời.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF7D6E66),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  if (isClanHead)
-                    ElevatedButton.icon(
-                      onPressed: () =>
-                          _showEditClanBankingDialog(context, clan),
-                      icon: const Icon(Icons.edit, size: 16),
-                      label: const Text('Chỉnh Sửa Hồ Sơ'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B1E1E),
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
+                  if (isWide && editProfileBtn != null) ...[
+                    const SizedBox(width: 12),
+                    editProfileBtn,
+                  ],
                 ],
               ),
+              if (!isWide && editProfileBtn != null) ...[
+                const SizedBox(height: 12),
+                Align(alignment: Alignment.centerRight, child: editProfileBtn),
+              ],
               const Divider(height: 32),
               _buildInfoTile(
                 icon: Icons.shield,
@@ -1144,13 +1374,13 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFECE6DF)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: const Color(0xFF8B1E1E)),
+          Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -1161,18 +1391,23 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF8C7E77),
+                    color: AppColors.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontFamily: isMonospace ? 'monospace' : null,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF2B1810),
-                  ),
+                  style: isMonospace
+                      ? AppTypography.mono(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.ink,
+                        )
+                      : const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.ink,
+                        ),
                 ),
               ],
             ),
@@ -1180,7 +1415,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           if (copyable) ...[
             const SizedBox(width: 8),
             IconButton(
-              icon: const Icon(Icons.copy, size: 16, color: Color(0xFF8B1E1E)),
+              icon: const Icon(Icons.copy, size: 16, color: AppColors.primary),
               onPressed: onCopy,
               tooltip: 'Sao chép',
             ),
@@ -1226,12 +1461,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B1E1E).withAlpha(15),
+                  color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.settings_suggest,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                   size: 22,
                 ),
               ),
@@ -1240,28 +1475,31 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 child: Text(
                   'Cập Nhật Thông Tin & Tài Khoản Dòng Họ',
                   style: TextStyle(
-                    fontFamily: 'Merriweather',
+                    fontFamily: AppTypography.serif,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
                   ),
                 ),
               ),
             ],
           ),
           content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540, maxHeight: 600),
+            constraints: BoxConstraints(
+              maxWidth: 540,
+              maxHeight: math.min(600.0, MediaQuery.sizeOf(ctx).height * 0.72),
+            ),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     '1. THÔNG TIN TÀI KHOẢN NGÂN HÀNG THỤ HƯỞNG:',
-                    style: TextStyle(
-                      fontFamily: 'monospace',
+                    style: AppTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1307,13 +1545,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     '2. THÔNG TIN HỒ SƠ & LƯỢC SỬ DÒNG HỌ:',
-                    style: TextStyle(
-                      fontFamily: 'monospace',
+                    style: AppTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1445,7 +1682,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                               content: Text(
                                 'Cập nhật thông tin dòng họ & tài khoản ngân hàng thành công!',
                               ),
-                              backgroundColor: Color(0xFF006E2A),
+                              backgroundColor: AppColors.emerald,
                             ),
                           );
                         }
@@ -1463,7 +1700,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       }
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B1E1E),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
               child: isSubmitting
@@ -1505,12 +1742,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF006E2A).withAlpha(15),
+                  color: AppColors.emeraldSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.add_task,
-                  color: Color(0xFF006E2A),
+                  color: AppColors.emerald,
                   size: 22,
                 ),
               ),
@@ -1519,9 +1756,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 child: Text(
                   'Ban Hành Định Mức Hiện Vật Cúng Tiến',
                   style: TextStyle(
-                    fontFamily: 'Merriweather',
+                    fontFamily: AppTypography.serif,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -1536,7 +1774,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 children: [
                   const Text(
                     'Định mức này sẽ được hệ thống áp dụng tự động khi tiếp nhận hiện vật cúng tiến theo chuẩn BTC (US-10).',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF6B584E)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   TextField(
@@ -1552,40 +1793,51 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: unitCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Đơn vị tính *',
-                            hintText: 'Ví dụ: con, mâm, bộ, bức...',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
+                  Builder(
+                    builder: (context) {
+                      final isCompact = MediaQuery.sizeOf(ctx).width < 480;
+                      final unitField = TextField(
+                        controller: unitCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Đơn vị tính *',
+                          hintText: 'Ví dụ: con, mâm, bộ, bức...',
+                          border: OutlineInputBorder(),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: priceCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Đơn giá định mức (VNĐ) *',
-                            hintText: 'Ví dụ: 4000000',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
+                      );
+                      final priceField = TextField(
+                        controller: priceCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Đơn giá định mức (VNĐ) *',
+                          hintText: 'Ví dụ: 4000000',
+                          border: OutlineInputBorder(),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
                           ),
                         ),
-                      ),
-                    ],
+                      );
+                      if (isCompact) {
+                        return Column(
+                          children: [
+                            unitField,
+                            const SizedBox(height: 12),
+                            priceField,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: unitField),
+                          const SizedBox(width: 12),
+                          Expanded(flex: 2, child: priceField),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -1644,22 +1896,22 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         return;
                       }
 
+                      final eventIdToUse = _selectedEventId;
+                      if (eventIdToUse == null || eventIdToUse.isEmpty) {
+                        showWarningMessageBox(
+                          context: ctx,
+                          title: 'Thiếu sự kiện',
+                          message:
+                              'Vui lòng chọn sự kiện trước khi tạo định mức.',
+                        );
+                        return;
+                      }
+
                       setDialogState(() {
                         isSubmitting = true;
                       });
 
                       try {
-                        final eventIdToUse = _selectedEventId;
-                        if (eventIdToUse == null || eventIdToUse.isEmpty) {
-                          showWarningMessageBox(
-                            context: ctx,
-                            title: 'Thiếu sự kiện',
-                            message:
-                                'Vui lòng chọn sự kiện trước khi tạo định mức.',
-                          );
-                          return;
-                        }
-
                         await ref
                             .read(contributionUiProvider.notifier)
                             .createEventItemBenchmark(
@@ -1679,7 +1931,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                               content: Text(
                                 'Đã ban hành định mức cho "$name" thành công!',
                               ),
-                              backgroundColor: const Color(0xFF006E2A),
+                              backgroundColor: AppColors.emerald,
                             ),
                           );
                         }
@@ -1697,7 +1949,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       }
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF006E2A),
+                backgroundColor: AppColors.emerald,
                 foregroundColor: Colors.white,
               ),
               child: isSubmitting
@@ -1750,7 +2002,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Đã xóa định mức "${item.itemName}"!'),
-                      backgroundColor: const Color(0xFF8B1E1E),
+                      backgroundColor: AppColors.primary,
                     ),
                   );
                 }
@@ -1759,14 +2011,14 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Lỗi xóa định mức: $e'),
-                      backgroundColor: Colors.red,
+                      backgroundColor: AppColors.danger,
                     ),
                   );
                 }
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
             child: const Text('Xóa Định Mức'),

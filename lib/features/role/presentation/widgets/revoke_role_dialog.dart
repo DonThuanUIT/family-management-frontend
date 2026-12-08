@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/role_models.dart';
@@ -87,9 +90,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                 : ref.read(roleManagementProvider).errorMessage ??
                       'Không thể thu hồi vai trò',
           ),
-          backgroundColor: success
-              ? const Color(0xFF1B873F)
-              : const Color(0xFFBA1A1A),
+          backgroundColor: success ? AppColors.emerald : AppColors.danger,
         ),
       );
     }
@@ -98,147 +99,113 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       backgroundColor: Colors.white,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Icon Gavel Warning
-            Center(
-              child: Container(
-                width: 48,
-                height: 48,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Icon Gavel Warning
+              Center(
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.gavel,
+                    color: AppColors.danger,
+                    size: 26,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              const Text(
+                'Thu Hồi Vai Trò',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.inkSecondary,
+                    height: 1.4,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Xác nhận thu hồi vai trò '),
+                    TextSpan(
+                      text: widget.roleDisplayName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const TextSpan(text: ' của '),
+                    TextSpan(
+                      text: widget.memberName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const TextSpan(text: ' tại '),
+                    TextSpan(
+                      text: widget.scopeName,
+                      style: const TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.goldText,
+                      ),
+                    ),
+                    const TextSpan(text: '?'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Reason selector
+              Container(
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFDAD6),
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
                 ),
-                child: const Icon(
-                  Icons.gavel,
-                  color: Color(0xFFBA1A1A),
-                  size: 26,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            const Text(
-              'Thu Hồi Vai Trò',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: Color(0xFF58413F),
-                  height: 1.4,
-                ),
-                children: [
-                  const TextSpan(text: 'Xác nhận thu hồi vai trò '),
-                  TextSpan(
-                    text: widget.roleDisplayName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF6A020A),
-                    ),
-                  ),
-                  const TextSpan(text: ' của '),
-                  TextSpan(
-                    text: widget.memberName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A1C1A),
-                    ),
-                  ),
-                  const TextSpan(text: ' tại '),
-                  TextSpan(
-                    text: widget.scopeName,
-                    style: const TextStyle(
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF735C00),
-                    ),
-                  ),
-                  const TextSpan(text: '?'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Reason selector
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4F3F1),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE9E8E5)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Lý do thu hồi vào Sổ Bộ (Bắt buộc):',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF58413F),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedReason,
-                    isExpanded: true,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF1A1C1A),
-                    ),
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFDFBFBC)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Lý do thu hồi vào Sổ Bộ (Bắt buộc):',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.inkSecondary,
                       ),
                     ),
-                    items: _reasons
-                        .map(
-                          (r) => DropdownMenuItem(
-                            value: r,
-                            child: Text(r, overflow: TextOverflow.ellipsis),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() => _selectedReason = val);
-                      }
-                    },
-                  ),
-                  if (_selectedReason == 'Lý do khác') ...[
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _customReasonController,
-                      style: const TextStyle(fontSize: 12),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedReason,
+                      isExpanded: true,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.ink,
+                      ),
                       decoration: InputDecoration(
-                        hintText: 'Nhập chi tiết lý do...',
-                        hintStyle: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF8B716E),
-                        ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 8,
@@ -247,74 +214,123 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderStrong,
+                          ),
+                        ),
+                      ),
+                      items: _reasons
+                          .map(
+                            (r) => DropdownMenuItem(
+                              value: r,
+                              child: Text(r, overflow: TextOverflow.ellipsis),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => _selectedReason = val);
+                        }
+                      },
+                    ),
+                    if (_selectedReason == 'Lý do khác') ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _customReasonController,
+                        style: const TextStyle(fontSize: 12),
+                        decoration: InputDecoration(
+                          hintText: 'Nhập chi tiết lý do...',
+                          hintStyle: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkMuted,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Action Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        side: const BorderSide(color: AppColors.borderStrong),
+                      ),
+                      child: const Text(
+                        'Hủy Bỏ',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _isSubmitting ? null : _handleRevoke,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 12,
+                        ),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Thu Hồi Ngay',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
-
-            // Action Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _isSubmitting
-                        ? null
-                        : () => Navigator.of(context).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      side: const BorderSide(color: Color(0xFFDFBFBC)),
-                    ),
-                    child: const Text(
-                      'Hủy Bỏ',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF58413F),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _handleRevoke,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFBA1A1A),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Thu Hồi Ngay',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

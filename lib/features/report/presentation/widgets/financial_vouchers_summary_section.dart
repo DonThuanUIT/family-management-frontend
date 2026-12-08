@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/event_transparency_report_models.dart';
 import '../../data/models/financial_vouchers_report_models.dart';
 
@@ -21,20 +24,20 @@ class FinancialVouchersSummarySection extends StatelessWidget {
   ) {
     return switch (status) {
       TransparencyBalanceStatus.surplus => (
-        const Color(0xFF1F6E33),
-        const Color(0xFFF3FAF5),
+        AppColors.emerald,
+        AppColors.emeraldSoft,
         const Color(0xFFC9EAD0),
         Icons.trending_up_rounded,
       ),
       TransparencyBalanceStatus.deficit => (
-        const Color(0xFFBA1A1A),
-        const Color(0xFFFDF2F2),
+        AppColors.danger,
+        AppColors.dangerSoft,
         const Color(0xFFFCA5A5),
         Icons.trending_down_rounded,
       ),
       TransparencyBalanceStatus.balanced => (
-        const Color(0xFF9C5E12),
-        const Color(0xFFFFFAF0),
+        AppColors.amber,
+        AppColors.goldSoft,
         const Color(0xFFF2D7A0),
         Icons.balance_rounded,
       ),
@@ -51,30 +54,30 @@ class FinancialVouchersSummarySection extends StatelessWidget {
   _typeCardStyle(FinancialVoucherTypeFilter type) {
     return switch (type) {
       FinancialVoucherTypeFilter.advance => (
-        const Color(0xFFB36E1B),
-        const Color(0xFFFFFAF0),
+        AppColors.amber,
+        AppColors.goldSoft,
         const Color(0xFFF0D49B),
         Icons.request_quote_outlined,
         'Phiếu tạm ứng',
       ),
       FinancialVoucherTypeFilter.contribution => (
-        const Color(0xFF1F6E33),
-        const Color(0xFFF3FAF5),
+        AppColors.emerald,
+        AppColors.emeraldSoft,
         const Color(0xFFC5E8CD),
         Icons.volunteer_activism_outlined,
         'Phiếu thu công đức',
       ),
       FinancialVoucherTypeFilter.settlement => (
-        const Color(0xFF7A1518),
-        const Color(0xFFFDF4F4),
+        AppColors.primary,
+        AppColors.primarySoft,
         const Color(0xFFEBC5C5),
         Icons.receipt_long_outlined,
         'Phiếu chi quyết toán',
       ),
       FinancialVoucherTypeFilter.all => (
-        const Color(0xFF5C4A42),
-        const Color(0xFFFAF8F5),
-        const Color(0xFFE5DDD5),
+        AppColors.inkSecondary,
+        AppColors.canvas,
+        AppColors.border,
         Icons.description_outlined,
         'Chứng từ',
       ),
@@ -92,8 +95,8 @@ class FinancialVouchersSummarySection extends StatelessWidget {
       valueText: summary.formattedTotalIncome,
       subtitle:
           'TM: ${summary.formattedCashIncome} • HV: ${summary.formattedInKindIncome}',
-      accentColor: const Color(0xFF1F6E33),
-      bgColor: const Color(0xFFF3FAF5),
+      accentColor: AppColors.emerald,
+      bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),
     );
 
@@ -104,8 +107,8 @@ class FinancialVouchersSummarySection extends StatelessWidget {
       subtitle: summary.pendingExpense > 0
           ? 'Chờ đối soát: ${summary.formattedPendingExpense}'
           : 'Không có khoản chờ đối soát',
-      accentColor: const Color(0xFF7A1518),
-      bgColor: const Color(0xFFFDF4F4),
+      accentColor: AppColors.primary,
+      bgColor: AppColors.primarySoft,
       borderColor: const Color(0xFFEBC5C5),
     );
 
@@ -125,7 +128,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
       title: 'Tổng Số Chứng Từ',
       valueText: '${summary.voucherCount} phiếu',
       subtitle: '$settledCount/${summary.voucherCount} chứng từ đã tất toán',
-      accentColor: const Color(0xFF0F766E),
+      accentColor: AppColors.tealLedger,
       bgColor: const Color(0xFFF1FBF9),
       borderColor: const Color(0xFFBFE8DF),
     );
@@ -150,20 +153,26 @@ class FinancialVouchersSummarySection extends StatelessWidget {
             }
             return Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(child: incomeCard),
-                    const SizedBox(width: 10),
-                    Expanded(child: expenseCard),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: incomeCard),
+                      const SizedBox(width: 10),
+                      Expanded(child: expenseCard),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(child: balanceCard),
-                    const SizedBox(width: 10),
-                    Expanded(child: countCard),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: balanceCard),
+                      const SizedBox(width: 10),
+                      Expanded(child: countCard),
+                    ],
+                  ),
                 ),
               ],
             );
@@ -193,17 +202,17 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                         Icon(
                           Icons.category_outlined,
                           size: 18,
-                          color: Color(0xFF7A1518),
+                          color: AppColors.primary,
                         ),
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             'Bảng Kê Theo Loại Chứng Từ',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F1610),
+                              color: AppColors.ink,
                             ),
                           ),
                         ),
@@ -212,9 +221,9 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                     Text(
                       'Chạm thẻ để lọc nhanh bên dưới • Cân đối giữ nguyên',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -269,7 +278,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: isSelected ? style.$2 : const Color(0xFFFAF9F6),
+          color: isSelected ? style.$2 : AppColors.canvas,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? style.$1 : style.$3,
@@ -298,10 +307,10 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                         child: Text(
                           style.$5,
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            color: AppColors.ink,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -321,7 +330,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                         child: Text(
                           '${item.count} phiếu',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             color: style.$1,
@@ -334,7 +343,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                   Text(
                     item.formattedTotalAmount,
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: style.$1,
@@ -344,9 +353,9 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                   Text(
                     '${item.settledCount}/${item.count} đã tất toán',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      color: Color(0xFF6B584E),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                 ],
@@ -407,10 +416,10 @@ class _BalanceKpiCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -424,13 +433,18 @@ class _BalanceKpiCard extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                valueText,
-                style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: accentColor,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  valueText,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: AppTypography.monoFamily,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
+                  ),
                 ),
               ),
               if (badgeText != null)
@@ -447,7 +461,7 @@ class _BalanceKpiCard extends StatelessWidget {
                   child: Text(
                     badgeText!,
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: accentColor,
@@ -460,9 +474,9 @@ class _BalanceKpiCard extends StatelessWidget {
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

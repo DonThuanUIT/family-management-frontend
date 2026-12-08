@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/common_fund_disbursement_models.dart';
@@ -227,7 +230,7 @@ class _ProposeCommonFundDisbursementScreenState
                 ),
                 child: const Icon(
                   Icons.check_rounded,
-                  color: AppTheme.immutableLedgerTeal,
+                  color: AppColors.tealLedger,
                   size: 32,
                 ),
               ),
@@ -284,7 +287,7 @@ class _ProposeCommonFundDisbursementScreenState
                               fontFamily: 'monospace',
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryCrimson,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -329,8 +332,8 @@ class _ProposeCommonFundDisbursementScreenState
                     },
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(48, 48),
-                      foregroundColor: AppTheme.primaryCrimson,
-                      side: const BorderSide(color: AppTheme.primaryCrimson),
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -351,7 +354,7 @@ class _ProposeCommonFundDisbursementScreenState
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppTheme.primaryCrimson,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -372,7 +375,7 @@ class _ProposeCommonFundDisbursementScreenState
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppTheme.primaryCrimson,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -414,190 +417,277 @@ class _ProposeCommonFundDisbursementScreenState
     final membersAsync = ref.watch(genealogyMemberListProvider);
     final members = membersAsync.asData?.value ?? const <BranchMemberItem>[];
 
-    final isDesktop = MediaQuery.sizeOf(context).width >= 960;
+    final isInsideShell = HeritageShellScope.isInside(context);
     final balance = overviewState.balance;
     final blockingReason = _computeBlockingReason(session, balance, members);
     final canSubmit = blockingReason == null;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1A1C1A),
+    final historyButton = OutlinedButton.icon(
+      key: const Key('open_disbursement_history_button'),
+      onPressed: () => DisbursementHistorySheet.show(context),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 42),
+        foregroundColor: AppColors.ink,
+        backgroundColor: AppColors.canvas,
+        side: const BorderSide(color: AppColors.border),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      icon: const Icon(
+        Icons.history_rounded,
+        size: 18,
+        color: AppColors.primary,
+      ),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Lịch sử',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
           ),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Đề Xuất Chi Quỹ Chung',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
+          if (overviewState.pendingCount > 0) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: AppColors.amberSoft,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.gold.withAlpha(110)),
               ),
-            ),
-            Text(
-              'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF58413F),
-                fontWeight: FontWeight.normal,
+              child: Text(
+                '${overviewState.pendingCount}',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.goldText,
+                ),
               ),
             ),
           ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: OutlinedButton.icon(
-              key: const Key('open_disbursement_history_button'),
-              onPressed: () => DisbursementHistorySheet.show(context),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 42),
-                foregroundColor: const Color(0xFF1A1C1A),
-                backgroundColor: const Color(0xFFFAF9F6),
-                side: const BorderSide(color: Color(0xFFE6DFD8)),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(
-                Icons.history_rounded,
-                size: 18,
-                color: AppTheme.primaryCrimson,
-              ),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Lịch sử',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (overviewState.pendingCount > 0) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFBEB),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFFDE68A)),
-                      ),
-                      child: Text(
-                        '${overviewState.pendingCount}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.secondaryGold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
         ],
       ),
+    );
+
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0,
+              scrolledUnderElevation: 1,
+              shape: const Border(bottom: BorderSide(color: AppColors.border)),
+              leading: IconButton(
+                tooltip: 'Quay lại',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              title: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Đề Xuất Chi Quỹ Chung',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.serif,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  Text(
+                    'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkSecondary,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: historyButton,
+                ),
+              ],
+            ),
       body: overviewState.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
+              child: CircularProgressIndicator(color: AppColors.primary),
             )
-          : SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                isDesktop ? 24 : 16,
-                20,
-                isDesktop ? 24 : 16,
-                isDesktop ? 40 : 28,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!session.canProposeCommonFundDisbursement) ...[
-                        _buildRbacWarningBanner(),
-                        const SizedBox(height: 16),
-                      ],
-                      if (overviewState.errorMessage != null) ...[
-                        _buildBalanceErrorBanner(overviewState.errorMessage!),
-                        const SizedBox(height: 16),
-                      ],
-                      if (isDesktop)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 7,
-                              child: _buildFormColumn(
-                                balance: balance,
-                                members: members,
-                                includeInlineBalance: false,
-                              ),
-                            ),
-                            const SizedBox(width: 24),
-                            Expanded(
-                              flex: 5,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  DisbursementBalanceImpactCard(
-                                    balance: balance,
-                                    proposedAmount: _amount,
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final isDesktop = constraints.maxWidth >= 880;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          isDesktop ? 24 : 16,
+                          20,
+                          isDesktop ? 24 : 16,
+                          isDesktop ? 40 : 28,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1200),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (isInsideShell) ...[
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                      ),
+                                      boxShadow: AppShadows.cardShadow,
+                                    ),
+                                    child: Wrap(
+                                      spacing: 12,
+                                      runSpacing: 8,
+                                      alignment: WrapAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              tooltip: 'Quay lại',
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              icon: const Icon(
+                                                Icons.arrow_back_ios_new,
+                                                size: 18,
+                                                color: AppColors.ink,
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.of(context)
+                                                      .maybePop(),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Flexible(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    'Đề Xuất Chi Quỹ Chung',
+                                                    style: TextStyle(
+                                                      fontFamily:
+                                                          AppTypography.serif,
+                                                      fontSize: 17,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: AppColors.ink,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppColors
+                                                          .inkSecondary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        historyButton,
+                                      ],
+                                    ),
                                   ),
                                   const SizedBox(height: 16),
-                                  _buildGovernanceRuleCard(),
+                                ],
+                                if (!session
+                                    .canProposeCommonFundDisbursement) ...[
+                                  _buildRbacWarningBanner(),
                                   const SizedBox(height: 16),
-                                  _buildDesktopSubmitCard(
-                                    canSubmit: canSubmit,
-                                    blockingReason: blockingReason,
+                                ],
+                                if (overviewState.errorMessage != null) ...[
+                                  _buildBalanceErrorBanner(
+                                    overviewState.errorMessage!,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                                if (isDesktop)
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 7,
+                                        child: _buildFormColumn(
+                                          balance: balance,
+                                          members: members,
+                                          includeInlineBalance: false,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 24),
+                                      Expanded(
+                                        flex: 5,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            DisbursementBalanceImpactCard(
+                                              balance: balance,
+                                              proposedAmount: _amount,
+                                            ),
+                                            const SizedBox(height: 16),
+                                            _buildGovernanceRuleCard(),
+                                            const SizedBox(height: 16),
+                                            _buildDesktopSubmitCard(
+                                              canSubmit: canSubmit,
+                                              blockingReason: blockingReason,
+                                              balance: balance,
+                                              members: members,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  _buildFormColumn(
                                     balance: balance,
                                     members: members,
+                                    includeInlineBalance: true,
                                   ),
-                                ],
-                              ),
+                              ],
                             ),
-                          ],
-                        )
-                      else
-                        _buildFormColumn(
-                          balance: balance,
-                          members: members,
-                          includeInlineBalance: true,
+                          ),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-      bottomNavigationBar: (isDesktop || overviewState.isLoading)
-          ? null
-          : _buildMobileStickyFooter(
-              canSubmit: canSubmit,
-              balance: balance,
-              members: members,
+                      ),
+                    ),
+                    if (!isDesktop)
+                      _buildMobileStickyFooter(
+                        canSubmit: canSubmit,
+                        balance: balance,
+                        members: members,
+                        useBottomSafeArea: !isInsideShell,
+                      ),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -614,7 +704,7 @@ class _ProposeCommonFundDisbursementScreenState
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, color: AppTheme.secondaryGold, size: 22),
+          Icon(Icons.shield_outlined, color: AppColors.gold, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -748,7 +838,7 @@ class _ProposeCommonFundDisbursementScreenState
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: selected
-                                ? AppTheme.primaryCrimson
+                                ? AppColors.primary
                                 : const Color(0xFFE6DFD8),
                             width: selected ? 1.8 : 1,
                           ),
@@ -759,7 +849,7 @@ class _ProposeCommonFundDisbursementScreenState
                               cat.iconData,
                               size: 20,
                               color: selected
-                                  ? AppTheme.primaryCrimson
+                                  ? AppColors.primary
                                   : const Color(0xFF58413F),
                             ),
                             const SizedBox(width: 10),
@@ -774,7 +864,7 @@ class _ProposeCommonFundDisbursementScreenState
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.bold,
                                       color: selected
-                                          ? AppTheme.primaryCrimson
+                                          ? AppColors.primary
                                           : const Color(0xFF1A1C1A),
                                     ),
                                   ),
@@ -977,7 +1067,7 @@ class _ProposeCommonFundDisbursementScreenState
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(
-                  color: AppTheme.primaryCrimson,
+                  color: AppColors.primary,
                   width: 2,
                 ),
               ),
@@ -1056,7 +1146,7 @@ class _ProposeCommonFundDisbursementScreenState
                         fontWeight: FontWeight.bold,
                         color: isOver
                             ? const Color(0xFFBA1A1A)
-                            : AppTheme.primaryCrimson,
+                            : AppColors.primary,
                       ),
                     ),
                   ],
@@ -1068,9 +1158,7 @@ class _ProposeCommonFundDisbursementScreenState
                     value: ratioPercent / 100.0,
                     minHeight: 7,
                     backgroundColor: const Color(0xFFE6DFD8),
-                    color: isOver
-                        ? const Color(0xFFBA1A1A)
-                        : AppTheme.primaryCrimson,
+                    color: isOver ? const Color(0xFFBA1A1A) : AppColors.primary,
                   ),
                 ),
               ],
@@ -1276,7 +1364,7 @@ class _ProposeCommonFundDisbursementScreenState
               style: const TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.primaryCrimson,
+                color: AppColors.primary,
               ),
             ),
             backgroundColor: const Color(0xFFFDF2F2),
@@ -1381,7 +1469,7 @@ class _ProposeCommonFundDisbursementScreenState
               fontWeight: FontWeight.w600,
               color: blockingReason != null
                   ? const Color(0xFFBA1A1A)
-                  : AppTheme.immutableLedgerTeal,
+                  : AppColors.tealLedger,
             ),
           ),
           const SizedBox(height: 12),
@@ -1392,7 +1480,7 @@ class _ProposeCommonFundDisbursementScreenState
                 : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(48, 52),
-              backgroundColor: AppTheme.primaryCrimson,
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: const Color(0xFFE3E2E0),
               disabledForegroundColor: const Color(0xFF8B716E),
@@ -1416,6 +1504,7 @@ class _ProposeCommonFundDisbursementScreenState
     required bool canSubmit,
     required CommonFundBalanceModel balance,
     required List<BranchMemberItem> members,
+    bool useBottomSafeArea = true,
   }) {
     final projected = balance.availableBalance - _amount;
     final isOver = projected < 0;
@@ -1423,18 +1512,13 @@ class _ProposeCommonFundDisbursementScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 10,
-            offset: Offset(0, -3),
-          ),
-        ],
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: SafeArea(
         top: false,
+        bottom: useBottomSafeArea,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1444,18 +1528,23 @@ class _ProposeCommonFundDisbursementScreenState
                 const Expanded(
                   child: Text(
                     'Sau chi dự kiến:',
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
                 ),
-                Text(
-                  AppFormatters.formatVnd(projected),
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: isOver
-                        ? const Color(0xFFBA1A1A)
-                        : AppTheme.immutableLedgerTeal,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    AppFormatters.formatVnd(projected),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.mono(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: isOver ? AppColors.danger : AppColors.tealLedger,
+                    ),
                   ),
                 ),
               ],
@@ -1468,10 +1557,10 @@ class _ProposeCommonFundDisbursementScreenState
                   : null,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                backgroundColor: AppTheme.primaryCrimson,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(0xFFE3E2E0),
-                disabledForegroundColor: const Color(0xFF8B716E),
+                disabledBackgroundColor: AppColors.surfaceHover,
+                disabledForegroundColor: AppColors.inkMuted,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1502,7 +1591,7 @@ class _StepBadge extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: const BoxDecoration(
-        color: AppTheme.primaryCrimson,
+        color: AppColors.primary,
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -1593,9 +1682,7 @@ class _SegmentModeButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected
-                  ? AppTheme.primaryCrimson
-                  : const Color(0xFF58413F),
+              color: selected ? AppColors.primary : const Color(0xFF58413F),
             ),
           ),
         ),

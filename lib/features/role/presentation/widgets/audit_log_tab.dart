@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_modal.dart';
@@ -33,7 +36,11 @@ class AuditLogTab extends ConsumerWidget {
                   const Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.history, size: 16, color: Color(0xFF735C00)),
+                        Icon(
+                          Icons.history,
+                          size: 16,
+                          color: AppColors.goldText,
+                        ),
                         SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -43,7 +50,7 @@ class AuditLogTab extends ConsumerWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
-                              color: Color(0xFF735C00),
+                              color: AppColors.goldText,
                             ),
                           ),
                         ),
@@ -57,7 +64,7 @@ class AuditLogTab extends ConsumerWidget {
                         width: 6,
                         height: 6,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF1B873F),
+                          color: AppColors.emerald,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -66,7 +73,7 @@ class AuditLogTab extends ConsumerWidget {
                         'Thời gian thực',
                         style: TextStyle(
                           fontSize: 10,
-                          color: Color(0xFF58413F),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ],
@@ -79,7 +86,7 @@ class AuditLogTab extends ConsumerWidget {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(color: Color(0xFF6A020A)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                 )
               else if (logs.isEmpty)
@@ -88,7 +95,7 @@ class AuditLogTab extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: const Text(
                     'Chưa có lượt tác nghiệp nào được ghi nhận vào Sổ Bộ.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF8B716E)),
+                    style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                   ),
                 )
               else
@@ -97,7 +104,7 @@ class AuditLogTab extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEFEEEB)),
+                    border: Border.all(color: AppColors.surfaceSubtle),
                   ),
                   child: ListView.separated(
                     shrinkWrap: true,
@@ -119,9 +126,7 @@ class AuditLogTab extends ConsumerWidget {
 
   Widget _buildTimelineItem(AuditLogModel log) {
     final isAssign = log.isAssign;
-    final dotColor = isAssign
-        ? const Color(0xFF1B873F)
-        : const Color(0xFFBA1A1A);
+    final dotColor = isAssign ? AppColors.emerald : AppColors.danger;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +157,7 @@ class AuditLogTab extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F3F1),
+              color: AppColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -191,7 +196,7 @@ class AuditLogTab extends ConsumerWidget {
                       log.formattedCreatedAt,
                       style: const TextStyle(
                         fontSize: 9.5,
-                        color: Color(0xFF8B716E),
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -202,7 +207,7 @@ class AuditLogTab extends ConsumerWidget {
                   text: TextSpan(
                     style: const TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF1A1C1A),
+                      color: AppColors.ink,
                       height: 1.35,
                     ),
                     children: [
@@ -221,7 +226,7 @@ class AuditLogTab extends ConsumerWidget {
                             : log.roleCode,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF6A020A),
+                          color: AppColors.primary,
                         ),
                       ),
                       const TextSpan(text: ' của '),
@@ -236,7 +241,7 @@ class AuditLogTab extends ConsumerWidget {
                           text: log.scopeName!,
                           style: const TextStyle(
                             fontStyle: FontStyle.italic,
-                            color: Color(0xFF735C00),
+                            color: AppColors.goldText,
                           ),
                         ),
                       ],
@@ -256,14 +261,14 @@ class AuditLogTab extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE9E8E5)),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Text(
                       '“Lý do: ${log.description!}”',
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontStyle: FontStyle.italic,
-                        color: Color(0xFF58413F),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ),

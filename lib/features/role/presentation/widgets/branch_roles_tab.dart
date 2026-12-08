@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_modal.dart';
@@ -60,14 +63,14 @@ class BranchRolesTab extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFEFEEEB)),
+                  border: Border.all(color: AppColors.surfaceSubtle),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.info_outline,
-                      color: Color(0xFF6A020A),
+                      color: AppColors.primary,
                       size: 18,
                     ),
                     SizedBox(width: 10),
@@ -80,7 +83,7 @@ class BranchRolesTab extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1A1C1A),
+                              color: AppColors.ink,
                             ),
                           ),
                           SizedBox(height: 2),
@@ -88,7 +91,7 @@ class BranchRolesTab extends ConsumerWidget {
                             'Trưởng Chi (ROLE_BRANCH_HEAD) đại diện cho nhánh phụ trách phả hệ và thu chi nội bộ chi. Bắt buộc thành viên phải có tài khoản đã kích hoạt (Active).',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF58413F),
+                              color: AppColors.inkSecondary,
                               height: 1.4,
                             ),
                           ),
@@ -104,7 +107,7 @@ class BranchRolesTab extends ConsumerWidget {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: CircularProgressIndicator(color: Color(0xFF6A020A)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                 )
               else if (branches.isEmpty)
@@ -113,7 +116,7 @@ class BranchRolesTab extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: const Text(
                     'Chưa có dữ liệu chi nhánh dòng họ.',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF8B716E)),
+                    style: TextStyle(fontSize: 13, color: AppColors.inkMuted),
                   ),
                 )
               else if (!isDesktop)
@@ -181,7 +184,7 @@ class BranchRolesTab extends ConsumerWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: hasRep ? const Color(0xFFEFEEEB) : const Color(0xFFDFBFBC),
+          color: hasRep ? AppColors.surfaceSubtle : AppColors.borderStrong,
           style: hasRep ? BorderStyle.solid : BorderStyle.solid,
         ),
         boxShadow: const [
@@ -206,7 +209,7 @@ class BranchRolesTab extends ConsumerWidget {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFED65B).withAlpha(50),
+                        color: AppColors.goldBright.withAlpha(50),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       alignment: Alignment.center,
@@ -215,7 +218,7 @@ class BranchRolesTab extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF735C00),
+                          color: AppColors.goldText,
                         ),
                       ),
                     ),
@@ -228,7 +231,7 @@ class BranchRolesTab extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1C1A),
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -242,9 +245,7 @@ class BranchRolesTab extends ConsumerWidget {
                   vertical: 2.5,
                 ),
                 decoration: BoxDecoration(
-                  color: hasRep
-                      ? const Color(0xFFDCF5E3)
-                      : const Color(0xFFFFDAD6),
+                  color: hasRep ? AppColors.emeraldSoft : AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -252,121 +253,156 @@ class BranchRolesTab extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: hasRep
-                        ? const Color(0xFF1B873F)
-                        : const Color(0xFFBA1A1A),
+                    color: hasRep ? AppColors.emerald : AppColors.danger,
                   ),
                 ),
               ),
             ],
           ),
-          const Divider(height: 18, color: Color(0xFFF4F3F1)),
+          const Divider(height: 18, color: AppColors.surfaceSubtle),
 
           // Body: Representative Details or Empty prompt
           if (hasRep)
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: const Color(0xFFFFDAD6),
-                  foregroundColor: const Color(0xFF6A020A),
-                  child: Text(
-                    branch.representativeFullName!.isNotEmpty
-                        ? branch.representativeFullName![0].toUpperCase()
-                        : '?',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        branch.representativeFullName!,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final repRow = Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.primarySoft,
+                      foregroundColor: AppColors.primary,
+                      child: Text(
+                        branch.representativeFullName!.isNotEmpty
+                            ? branch.representativeFullName![0].toUpperCase()
+                            : '?',
                         style: const TextStyle(
-                          fontSize: 12.5,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1C1A),
+                          fontSize: 13,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Row(
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (branch.generationLevel != null)
-                            Flexible(
-                              child: Text(
-                                'Đời ${branch.generationLevel}  •  ',
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  color: Color(0xFF58413F),
-                                ),
-                              ),
+                          Text(
+                            branch.representativeFullName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
                             ),
-                          const Icon(
-                            Icons.check_circle,
-                            size: 11,
-                            color: Color(0xFF1B873F),
                           ),
-                          const SizedBox(width: 2),
-                          const Flexible(
-                            child: Text(
-                              'TK Active',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1B873F),
+                          const SizedBox(height: 2),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (branch.generationLevel != null)
+                                Text(
+                                  'Đời ${branch.generationLevel} •',
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle,
+                                    size: 11,
+                                    color: AppColors.emerald,
+                                  ),
+                                  SizedBox(width: 2),
+                                  Text(
+                                    'TK Active',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.emerald,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            ],
                           ),
                         ],
                       ),
+                    ),
+                  ],
+                );
+
+                final actionButtons = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _openAssign(context, branch.branchId),
+                      icon: const Icon(Icons.sync_alt, size: 14),
+                      label: const Text('Đổi'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(54, 34),
+                        textStyle: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: 'Thu hồi vai trò Trưởng Chi',
+                      onPressed: () => _openRevoke(context, branch),
+                      icon: const Icon(Icons.remove_moderator, size: 18),
+                      color: AppColors.danger,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.primarySoft,
+                        padding: const EdgeInsets.all(6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+
+                if (constraints.maxWidth < 380) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      repRow,
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: actionButtons,
+                      ),
                     ],
-                  ),
-                ),
-                // Change Button
-                OutlinedButton.icon(
-                  onPressed: () => _openAssign(context, branch.branchId),
-                  icon: const Icon(Icons.sync_alt, size: 14),
-                  label: const Text('Đổi'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    minimumSize: const Size(54, 32),
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    side: const BorderSide(color: Color(0xFFE9E8E5)),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                // Revoke Button
-                IconButton(
-                  tooltip: 'Thu hồi vai trò Trưởng Chi',
-                  onPressed: () => _openRevoke(context, branch),
-                  icon: const Icon(Icons.remove_moderator, size: 18),
-                  color: const Color(0xFFBA1A1A),
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFDAD6),
-                    padding: const EdgeInsets.all(6),
-                    minimumSize: const Size(32, 32),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: repRow),
+                    const SizedBox(width: 8),
+                    actionButtons,
+                  ],
+                );
+              },
             )
           else
             Row(
@@ -378,7 +414,7 @@ class BranchRolesTab extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontStyle: FontStyle.italic,
-                      color: Color(0xFF8B716E),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                 ),
@@ -388,7 +424,7 @@ class BranchRolesTab extends ConsumerWidget {
                   icon: const Icon(Icons.add, size: 14),
                   label: const Text('Bổ Nhiệm'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A020A),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,

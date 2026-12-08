@@ -6,6 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -43,7 +49,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           .read(immutableLedgerProvider.notifier)
           .loadInitial(initialTransactionId: widget.initialTransactionId);
       if (!mounted) return;
-      final isDesktop = MediaQuery.of(context).size.width >= 860;
+      final isDesktop = MediaQuery.of(context).size.width >= 900;
       if (!isDesktop &&
           widget.initialTransactionId != null &&
           widget.initialTransactionId!.trim().isNotEmpty) {
@@ -105,7 +111,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Đã sao chép SHA-256: ${shortLedgerHashCompact(hash)}'),
-        backgroundColor: const Color(0xFF2B1810),
+        backgroundColor: AppColors.ink,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -125,7 +131,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
             state.auditErrorMessage ??
                 'Không thể kiểm toán chuỗi SHA-256 lúc này.',
           ),
-          backgroundColor: const Color(0xFFBA1A1A),
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -139,9 +145,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               ? 'Kiểm toán thành công: ${report.verifiedEntries}/${report.totalEntries} khối khớp chuỗi SHA-256.'
               : 'Cảnh báo: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256!',
         ),
-        backgroundColor: report.valid
-            ? const Color(0xFF0F766E)
-            : const Color(0xFFBA1A1A),
+        backgroundColor: report.valid ? AppColors.tealLedger : AppColors.danger,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -189,7 +193,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text('Đã nhảy tới bút toán $targetTxId'),
-            backgroundColor: const Color(0xFF2B1810),
+            backgroundColor: AppColors.ink,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
           ),
@@ -206,7 +210,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           content: Text(
             'Bút toán $targetTxId nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
           ),
-          backgroundColor: const Color(0xFF2B1810),
+          backgroundColor: AppColors.ink,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
@@ -291,18 +295,22 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(immutableLedgerProvider);
     final session = ref.watch(dualRbacSessionProvider);
-    final isDesktop = MediaQuery.of(context).size.width >= 860;
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
     final canProposeBanner = session.canAccessLedgerAdjustmentProposal;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: isDesktop
-          ? const HeritageNavBar(currentRoute: '/contributions')
-          : _buildMobileAppBar(state),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/finance/ledger'),
+      ),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/finance/ledger',
+      ),
       body: Stack(
         children: [
           RefreshIndicator(
-            color: const Color(0xFF8B1E1E),
+            color: AppColors.primary,
             onRefresh: () =>
                 ref.read(immutableLedgerProvider.notifier).refresh(),
             child: SingleChildScrollView(
@@ -332,34 +340,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                         ),
                         const SizedBox(height: 16),
                       ] else ...[
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
-                            onPressed: () =>
-                                context.push('/finance/ledger/annual-audit'),
-                            icon: const Icon(
-                              Icons.assignment_turned_in_outlined,
-                              size: 16,
-                            ),
-                            label: const Text('Kiểm kê hằng năm'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0F766E),
-                              backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFF0F766E)),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              textStyle: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
+                        _buildMobileHeaderCard(state, canProposeBanner),
                         const SizedBox(height: 10),
                       ],
                       if (state.integrityReport != null &&
@@ -404,10 +385,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             ),
                             label: const Text('Báo Cáo Sức Khỏe Tài Chính'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF7A1518),
-                              backgroundColor: const Color(0xFFFFFBF0),
+                              foregroundColor: AppColors.primary,
+                              backgroundColor: AppColors.goldSoft,
                               side: const BorderSide(
-                                color: Color(0xFFD4A017),
+                                color: AppColors.gold,
                                 width: 1.2,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -415,9 +396,12 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                                 vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
                               ),
                               textStyle: const TextStyle(
+                                fontFamily: AppTypography.sans,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -440,7 +424,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 onTap: () =>
                     ref.read(immutableLedgerProvider.notifier).clearSelection(),
                 child: Container(
-                  color: const Color(0x592B1810),
+                  color: AppColors.ink.withValues(alpha: 0.35),
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
                     onTap: () {},
@@ -449,18 +433,12 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                       constraints: BoxConstraints(
                         maxWidth: MediaQuery.of(context).size.width * 0.92,
                       ),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        border: Border(
-                          left: BorderSide(color: Color(0xFFE6DFD8)),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        border: const Border(
+                          left: BorderSide(color: AppColors.border),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x2E2B1810),
-                            blurRadius: 28,
-                            offset: Offset(-8, 0),
-                          ),
-                        ],
+                        boxShadow: AppShadows.elevatedShadow,
                       ),
                       child: ImmutableLedgerDetailPanel(
                         item: state.selectedDetail,
@@ -500,86 +478,129 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     );
   }
 
-  PreferredSizeWidget _buildMobileAppBar(ImmutableLedgerState state) {
+  Widget _buildMobileHeaderCard(
+    ImmutableLedgerState state,
+    bool canProposeBanner,
+  ) {
     final isBroken =
         state.integrityReport != null && !state.integrityReport!.valid;
-    return AppBar(
-      backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF2B1810),
-      elevation: 0,
-      surfaceTintColor: Colors.white,
-      shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return HeritageCard(
+      padding: const EdgeInsets.all(14),
+      topAccentColor: isBroken ? AppColors.danger : AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Sổ Cái Quỹ Chung',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                'Sổ Cái Quỹ Chung',
+                style: TextStyle(
+                  fontFamily: AppTypography.serif,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.ink,
+                ),
+              ),
+              HeritageStatusBadge(
+                label: isBroken ? 'Cảnh báo SHA-256' : 'Bất biến • SHA-256',
+                tone: isBroken
+                    ? HeritageBadgeTone.danger
+                    : HeritageBadgeTone.emerald,
+                icon: isBroken
+                    ? Icons.warning_amber_rounded
+                    : Icons.verified_user_outlined,
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-            decoration: BoxDecoration(
-              color: isBroken
-                  ? const Color(0xFFFEF2F2)
-                  : const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: isBroken
-                    ? const Color(0xFFFECACA)
-                    : const Color(0xFF99F6E4),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ElevatedButton.icon(
+                onPressed: state.isAuditing ? null : _handleRunAudit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                icon: state.isAuditing
+                    ? const SizedBox(
+                        width: 13,
+                        height: 13,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.8,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.fact_check_outlined, size: 15),
+                label: Text(state.isAuditing ? 'Đang kiểm...' : 'Kiểm toán'),
               ),
-            ),
-            child: Text(
-              isBroken ? 'Cảnh báo SHA-256' : 'Bất biến • SHA-256',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: isBroken
-                    ? const Color(0xFFBA1A1A)
-                    : const Color(0xFF0F766E),
+              OutlinedButton.icon(
+                onPressed: () => context.push('/finance/ledger/annual-audit'),
+                icon: const Icon(Icons.assignment_turned_in_outlined, size: 15),
+                label: const Text('Kiểm kê hằng năm'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.tealLedger,
+                  backgroundColor: AppColors.surface,
+                  side: const BorderSide(color: AppColors.tealLedger),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
+              if (canProposeBanner)
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push('/finance/ledger/propose-adjustment'),
+                  icon: const Icon(Icons.balance_outlined, size: 15),
+                  label: const Text('Đề xuất bù trừ'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: AppColors.goldSoft,
+                    side: const BorderSide(color: AppColors.gold),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    textStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: TextButton.icon(
-            onPressed: state.isAuditing ? null : _handleRunAudit,
-            style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFF8B1E1E),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
-              ),
-              textStyle: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            icon: state.isAuditing
-                ? const SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 1.8,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.fact_check_outlined, size: 14),
-            label: Text(state.isAuditing ? 'Đang kiểm...' : 'Kiểm toán'),
-          ),
-        ),
-      ],
     );
   }
 
@@ -591,20 +612,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     final isBroken =
         state.integrityReport != null && !state.integrityReport!.valid;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A2B1810),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return HeritageCard(
+      padding: EdgeInsets.zero,
+      borderRadius: AppRadius.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -626,9 +636,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                         const Text(
                           'Lịch sử dòng tiền niêm phong',
                           style: TextStyle(
+                            fontFamily: AppTypography.serif,
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -638,16 +649,15 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0EDEB),
-                            borderRadius: BorderRadius.circular(999),
+                            color: AppColors.surfaceSubtle,
+                            borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
                             '${state.totalElements} bút toán',
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
+                            style: AppTypography.mono(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF54433E),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ),
@@ -675,7 +685,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 48),
               child: Center(
-                child: CircularProgressIndicator(color: Color(0xFF8B1E1E)),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             )
           else if (state.errorMessage != null)
@@ -703,8 +713,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: const BoxDecoration(
-              color: Color(0xFFFAF9F6),
-              border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
+              color: AppColors.canvas,
+              border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: Wrap(
               spacing: 12,
@@ -712,21 +722,22 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Row(
+                const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Icon(
                       Icons.verified_user_outlined,
                       size: 14,
-                      color: Color(0xFF0F766E),
+                      color: AppColors.tealLedger,
                     ),
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 12,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
@@ -736,13 +747,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                   isBroken
                       ? 'Cảnh báo • ${state.integrityReport!.brokenLinks.length} sai lệch SHA-256'
                       : 'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
+                  style: AppTypography.mono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: isBroken
-                        ? const Color(0xFFBA1A1A)
-                        : const Color(0xFF78655C),
+                    color: isBroken ? AppColors.danger : AppColors.inkMuted,
                   ),
                 ),
               ],
@@ -785,7 +793,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Center(
-              child: CircularProgressIndicator(color: Color(0xFF8B1E1E)),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           )
         else if (state.errorMessage != null)
@@ -829,12 +837,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         vertical: compact ? 2 : 3,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(11),
         border: Border.all(
-          color: state.hasDateFilter
-              ? const Color(0xFF8B1E1E)
-              : const Color(0xFFE6DFD8),
+          color: state.hasDateFilter ? AppColors.primary : AppColors.border,
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -845,12 +851,13 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           icon: const Icon(
             Icons.calendar_today_outlined,
             size: 14,
-            color: Color(0xFF54433E),
+            color: AppColors.inkSecondary,
           ),
           style: const TextStyle(
+            fontFamily: AppTypography.sans,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF2B1810),
+            color: AppColors.ink,
           ),
           items: ImmutableLedgerPeriod.values
               .map(
@@ -883,16 +890,20 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       onPressed: () =>
           ref.read(immutableLedgerProvider.notifier).toggleSortDirection(),
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF54433E),
-        backgroundColor: const Color(0xFFFAF9F6),
-        side: const BorderSide(color: Color(0xFFE6DFD8)),
+        foregroundColor: AppColors.inkSecondary,
+        backgroundColor: AppColors.canvas,
+        side: const BorderSide(color: AppColors.border),
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 10 : 12,
           vertical: compact ? 9 : 11,
         ),
         minimumSize: const Size(0, 38),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       child: Text(isDesc ? 'Mới nhất ↓' : 'Cũ nhất ↑'),
     );
@@ -906,17 +917,25 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         _searchDebounce?.cancel();
         ref.read(immutableLedgerProvider.notifier).setKeyword(val);
       },
-      style: const TextStyle(fontSize: 13, color: Color(0xFF2B1810)),
+      style: const TextStyle(
+        fontFamily: AppTypography.sans,
+        fontSize: 13,
+        color: AppColors.ink,
+      ),
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFFAF9F6),
+        fillColor: AppColors.canvas,
         hintText: 'Tìm mã GD, nội dung, SHA-256...',
-        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF78655C)),
+        hintStyle: const TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 12.5,
+          color: AppColors.inkMuted,
+        ),
         prefixIcon: const Icon(
           Icons.search,
           size: 18,
-          color: Color(0xFF78655C),
+          color: AppColors.inkMuted,
         ),
         suffixIcon: _searchController.text.isNotEmpty
             ? IconButton(
@@ -935,11 +954,11 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: Color(0xFFE6DFD8)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: Color(0xFF8B1E1E)),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -962,15 +981,16 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       showCheckmark: false,
       onSelected: (_) =>
           ref.read(immutableLedgerProvider.notifier).setFilter(filter),
-      selectedColor: const Color(0xFF8B1E1E),
-      backgroundColor: Colors.white,
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
       side: BorderSide(
-        color: isSelected ? const Color(0xFF8B1E1E) : const Color(0xFFE6DFD8),
+        color: isSelected ? AppColors.primary : AppColors.border,
       ),
       labelStyle: TextStyle(
+        fontFamily: AppTypography.sans,
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: isSelected ? Colors.white : const Color(0xFF54433E),
+        color: isSelected ? Colors.white : AppColors.inkSecondary,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -979,44 +999,51 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
 
   Widget _buildPaginationBar(ImmutableLedgerState state) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFF0EDEB))),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Trang ${state.page + 1} / ${state.totalPages}',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF54433E),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            Text(
+              'Trang ${state.page + 1} / ${state.totalPages}',
+              style: AppTypography.mono(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.inkSecondary,
+              ),
             ),
-          ),
-          Row(
-            children: [
-              OutlinedButton(
-                onPressed: state.page > 0
-                    ? () => ref
-                          .read(immutableLedgerProvider.notifier)
-                          .goToPage(state.page - 1)
-                    : null,
-                child: const Text('Trước'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: state.page + 1 < state.totalPages
-                    ? () => ref
-                          .read(immutableLedgerProvider.notifier)
-                          .goToPage(state.page + 1)
-                    : null,
-                child: const Text('Sau'),
-              ),
-            ],
-          ),
-        ],
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: state.page > 0
+                      ? () => ref
+                            .read(immutableLedgerProvider.notifier)
+                            .goToPage(state.page - 1)
+                      : null,
+                  child: const Text('Trước'),
+                ),
+                OutlinedButton(
+                  onPressed: state.page + 1 < state.totalPages
+                      ? () => ref
+                            .read(immutableLedgerProvider.notifier)
+                            .goToPage(state.page + 1)
+                      : null,
+                  child: const Text('Sau'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1026,19 +1053,23 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          const Icon(Icons.error_outline, size: 36, color: Color(0xFFBA1A1A)),
+          const Icon(Icons.error_outline, size: 36, color: AppColors.danger),
           const SizedBox(height: 8),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF54433E)),
+            style: const TextStyle(
+              fontFamily: AppTypography.sans,
+              fontSize: 13,
+              color: AppColors.inkSecondary,
+            ),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: () =>
                 ref.read(immutableLedgerProvider.notifier).refresh(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF8B1E1E),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
             child: const Text('Thử lại'),
@@ -1060,7 +1091,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           const Icon(
             Icons.verified_user_outlined,
             size: 36,
-            color: Color(0xFF0F766E),
+            color: AppColors.tealLedger,
           ),
           const SizedBox(height: 10),
           Text(
@@ -1069,9 +1100,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 : 'Sổ cái Quỹ chung chưa có giao dịch nào',
             textAlign: TextAlign.center,
             style: const TextStyle(
+              fontFamily: AppTypography.sans,
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
           if (hasFilter) ...[
@@ -1084,8 +1116,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 setState(() {});
               },
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF8B1E1E),
-                side: const BorderSide(color: Color(0xFFE6DFD8)),
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.border),
               ),
               child: const Text('Xóa bộ lọc'),
             ),

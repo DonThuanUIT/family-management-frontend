@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/annual_fund_flow_report_models.dart';
 
 /// Biểu đồ đường biến động số dư Quỹ chung theo thời gian (US-71).
@@ -103,13 +106,13 @@ class _AnnualFundBalanceLineChartCardState
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDF2F2),
+                      color: AppColors.dangerSoft,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
                       Icons.show_chart_rounded,
                       size: 19,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -120,18 +123,18 @@ class _AnnualFundBalanceLineChartCardState
                         Text(
                           'Biểu Đồ Đường Biến Động Số Dư Quỹ Chung',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 14.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+                            color: AppColors.ink,
                           ),
                         ),
                         Text(
                           'Chạm các điểm mốc hoặc chọn kỳ tháng bên dưới để xem chi tiết thu — chi',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
-                            color: Color(0xFF6B584E),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ],
@@ -156,7 +159,7 @@ class _AnnualFundBalanceLineChartCardState
                       width: 12,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -164,10 +167,10 @@ class _AnnualFundBalanceLineChartCardState
                     const Text(
                       'Số dư cuối tháng (Sổ cái)',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF5D0E12),
+                        color: AppColors.primaryDeep,
                       ),
                     ),
                   ],
@@ -181,7 +184,7 @@ class _AnnualFundBalanceLineChartCardState
             Container(
               padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF8F5),
+                color: AppColors.canvas,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFEDE6DE)),
               ),
@@ -196,10 +199,10 @@ class _AnnualFundBalanceLineChartCardState
                   Text(
                     'Chưa có biến động tháng nào trong khoảng năm đã chọn',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -242,22 +245,22 @@ class _AnnualFundBalanceLineChartCardState
                       label: Text(
                         points[i].shortPeriodLabel,
                         style: TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: _selectedIndex == i
                               ? FontWeight.bold
                               : FontWeight.w500,
                           color: _selectedIndex == i
                               ? Colors.white
-                              : const Color(0xFF4A3B32),
+                              : AppColors.inkSecondary,
                         ),
                       ),
                       selected: _selectedIndex == i,
-                      selectedColor: const Color(0xFF7A1518),
-                      backgroundColor: const Color(0xFFFAF8F5),
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.canvas,
                       side: BorderSide(
                         color: _selectedIndex == i
-                            ? const Color(0xFF7A1518)
+                            ? AppColors.primary
                             : const Color(0xFFE0D7CE),
                       ),
                       visualDensity: VisualDensity.compact,
@@ -290,37 +293,37 @@ class _AnnualFundBalanceLineChartCardState
                   Text(
                     '${selectedPoint.displayMonthYear} (${selectedPoint.period})',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                   Text(
                     'Số dư cuối tháng: ${selectedPoint.formattedClosingBalance}',
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F1610),
+                      color: AppColors.ink,
                     ),
                   ),
                   Text(
                     'Thu tháng: +${selectedPoint.formattedIncome}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F6E33),
+                      color: AppColors.emerald,
                     ),
                   ),
                   Text(
                     'Chi tháng: -${selectedPoint.formattedExpense}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF9C5E12),
+                      color: AppColors.amber,
                     ),
                   ),
                 ],
@@ -348,7 +351,7 @@ class _FundBalanceLinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
 
-    const leftPad = 56.0;
+    const leftPad = 62.0;
     const rightPad = 18.0;
     const topPad = 16.0;
     const bottomPad = 28.0;
@@ -397,14 +400,19 @@ class _FundBalanceLinePainter extends CustomPainter {
         text: TextSpan(
           text: compactFormatter(value),
           style: const TextStyle(
-            fontFamily: 'JetBrains Mono',
+            fontFamily: AppTypography.monoFamily,
             fontSize: 10,
-            color: Color(0xFF7A6A60),
+            color: AppColors.inkMuted,
           ),
         ),
+        maxLines: 1,
+        ellipsis: '',
         textDirection: TextDirection.ltr,
-      )..layout(maxWidth: leftPad - 6);
-      tp.paint(canvas, Offset(leftPad - tp.width - 8, y - tp.height / 2));
+      )..layout(maxWidth: leftPad - 8);
+      tp.paint(
+        canvas,
+        Offset(math.max(0, leftPad - tp.width - 8), y - tp.height / 2),
+      );
     }
 
     final coords = [
@@ -435,10 +443,7 @@ class _FundBalanceLinePainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          const Color(0xFF7A1518).withAlpha(48),
-          const Color(0xFFD4A017).withAlpha(10),
-        ],
+        colors: [AppColors.primary.withAlpha(48), AppColors.gold.withAlpha(10)],
       ).createShader(Rect.fromLTRB(chartLeft, chartTop, chartRight, zeroY));
     canvas.drawPath(areaPath, areaPaint);
 
@@ -449,7 +454,7 @@ class _FundBalanceLinePainter extends CustomPainter {
         linePath.lineTo(coords[i].dx, coords[i].dy);
       }
       final linePaint = Paint()
-        ..color = const Color(0xFF7A1518)
+        ..color = AppColors.primary
         ..strokeWidth = 2.6
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -463,7 +468,7 @@ class _FundBalanceLinePainter extends CustomPainter {
         selectedIndex! < coords.length) {
       final sel = coords[selectedIndex!];
       final guidePaint = Paint()
-        ..color = const Color(0xFFD4A017)
+        ..color = AppColors.gold
         ..strokeWidth = 1.5;
       canvas.drawLine(
         Offset(sel.dx, chartTop),
@@ -476,26 +481,36 @@ class _FundBalanceLinePainter extends CustomPainter {
     final maxLabels = math.max(2, (plotWidth / 58).floor());
     final labelStep = math.max(1, (points.length / maxLabels).ceil());
 
+    final selDx =
+        (selectedIndex != null &&
+            selectedIndex! >= 0 &&
+            selectedIndex! < coords.length)
+        ? coords[selectedIndex!].dx
+        : null;
+
     for (var i = 0; i < coords.length; i++) {
       final c = coords[i];
       final isSel = selectedIndex == i;
 
-      final outerPaint = Paint()
-        ..color = isSel ? const Color(0xFFD4A017) : Colors.white;
-      final innerPaint = Paint()..color = const Color(0xFF7A1518);
+      final outerPaint = Paint()..color = isSel ? AppColors.gold : Colors.white;
+      final innerPaint = Paint()..color = AppColors.primary;
 
       canvas.drawCircle(c, isSel ? 6.5 : 4.8, outerPaint);
       canvas.drawCircle(c, isSel ? 4.2 : 3.2, innerPaint);
 
-      if (i == 0 || i == coords.length - 1 || i % labelStep == 0 || isSel) {
+      final isRegularTick =
+          i == 0 || i == coords.length - 1 || i % labelStep == 0;
+      final collidesWithSelected =
+          !isSel && selDx != null && (c.dx - selDx).abs() < 34.0;
+      if (isSel || (isRegularTick && !collidesWithSelected)) {
         final xp = TextPainter(
           text: TextSpan(
             text: points[i].shortPeriodLabel,
             style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 10,
               fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-              color: isSel ? const Color(0xFF7A1518) : const Color(0xFF6B584E),
+              color: isSel ? AppColors.primary : AppColors.inkMuted,
             ),
           ),
           textDirection: TextDirection.ltr,

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_review_providers.dart';
 import '../widgets/adjustment_review_detail_panel.dart';
@@ -77,7 +80,7 @@ class _ReviewLedgerAdjustmentScreenState
                 ? 'Đã phê duyệt ${req.requestId} và ghi bút toán $newTxId vào Sổ cái!'
                 : 'Đã phê duyệt đề xuất ${req.requestId} thành công!',
           ),
-          backgroundColor: AppTheme.immutableLedgerTeal,
+          backgroundColor: AppColors.tealLedger,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -104,11 +107,67 @@ class _ReviewLedgerAdjustmentScreenState
           content: Text(
             'Đã từ chối đề xuất ${req.requestId} và ghi nhận lý do phản hồi.',
           ),
-          backgroundColor: const Color(0xFF1A1C1A),
+          backgroundColor: AppColors.sidebarBg,
           behavior: SnackBarBehavior.floating,
         ),
       );
     }
+  }
+
+  Widget _buildBalancePill(double currentFundBalance) {
+    return Container(
+      key: const Key('header_fund_balance_pill'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.emeraldSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.tealLedger.withAlpha(80)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Số dư Quỹ: ',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.tealLedger,
+            ),
+          ),
+          Text(
+            AppFormatters.formatVnd(currentFundBalance),
+            style: AppTypography.mono(
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.tealLedger,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRefreshButton(LedgerReviewQueueState state) {
+    return IconButton(
+      key: const Key('refresh_review_queue_button'),
+      tooltip: 'Làm mới danh sách',
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.canvas,
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: state.isLoading
+          ? null
+          : () => ref
+                .read(ledgerReviewQueueProvider.notifier)
+                .loadQueue(showLoading: true),
+      icon: const Icon(
+        Icons.refresh_rounded,
+        size: 20,
+        color: AppColors.inkSecondary,
+      ),
+    );
   }
 
   @override
@@ -117,9 +176,10 @@ class _ReviewLedgerAdjustmentScreenState
     final state = ref.watch(ledgerReviewQueueProvider);
     final canApprove = session.canApproveLedgerAdjustment;
 
+    final isInsideShell = HeritageShellScope.isInside(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final isDesktop = screenWidth >= 1024;
-    final showHeaderBalancePill = screenWidth >= 720;
+    final isStandaloneDesktop = screenWidth >= 900;
+    final showStandaloneBalancePill = screenWidth >= 720;
 
     final selected = state.selectedRequest;
     final isPendingSelected =
@@ -134,130 +194,170 @@ class _ReviewLedgerAdjustmentScreenState
         : 'Chọn đề xuất cần thẩm định';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
-        leading: IconButton(
-          key: const Key('review_back_button'),
-          tooltip: 'Quay lại',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1A1C1A),
-          ),
-          onPressed: () {
-            if (!isDesktop && _mobileShowingDetail) {
-              setState(() => _mobileShowingDetail = false);
-            } else {
-              Navigator.of(context).maybePop();
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Duyệt Bù Trừ Sổ Cái',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
-              ),
-            ),
-            Text(
-              isDesktop
-                  ? 'Trưởng tộc thẩm định & niêm phong Sổ cái'
-                  : mobileSubtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF58413F),
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          if (showHeaderBalancePill)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Center(
-                child: Container(
-                  key: const Key('header_fund_balance_pill'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF99F6E4)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Số dư Quỹ: ',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.immutableLedgerTeal,
-                        ),
-                      ),
-                      Text(
-                        AppFormatters.formatVnd(state.currentFundBalance),
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.immutableLedgerTeal,
-                        ),
-                      ),
-                    ],
-                  ),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0,
+              scrolledUnderElevation: 1,
+              shape: const Border(bottom: BorderSide(color: AppColors.border)),
+              leading: IconButton(
+                key: const Key('review_back_button'),
+                tooltip: 'Quay lại',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
                 ),
+                onPressed: () {
+                  if (!isStandaloneDesktop && _mobileShowingDetail) {
+                    setState(() => _mobileShowingDetail = false);
+                  } else {
+                    Navigator.of(context).maybePop();
+                  }
+                },
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: IconButton(
-              key: const Key('refresh_review_queue_button'),
-              tooltip: 'Làm mới danh sách',
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFFFAF9F6),
-                side: const BorderSide(color: Color(0xFFE6DFD8)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Duyệt Bù Trừ Sổ Cái',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.serif,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  Text(
+                    isStandaloneDesktop
+                        ? 'Trưởng tộc thẩm định & niêm phong Sổ cái'
+                        : mobileSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkSecondary,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                if (showStandaloneBalancePill)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Center(
+                      child: _buildBalancePill(state.currentFundBalance),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: _buildRefreshButton(state),
                 ),
-              ),
-              onPressed: state.isLoading
-                  ? null
-                  : () => ref
-                        .read(ledgerReviewQueueProvider.notifier)
-                        .loadQueue(showLoading: true),
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: 20,
-                color: Color(0xFF58413F),
-              ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final desktopLayout = constraints.maxWidth >= 1024;
+          final desktopLayout = constraints.maxWidth >= 900;
+          final showInlineBalancePill = constraints.maxWidth >= 560;
+
+          final inlineShellBar = isInsideShell
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppShadows.cardShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        key: const Key('review_back_button'),
+                        tooltip: 'Quay lại',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 18,
+                          color: AppColors.ink,
+                        ),
+                        onPressed: () {
+                          if (!desktopLayout && _mobileShowingDetail) {
+                            setState(() => _mobileShowingDetail = false);
+                          } else {
+                            Navigator.of(context).maybePop();
+                          }
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Duyệt Bù Trừ Sổ Cái',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: AppTypography.serif,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            Text(
+                              desktopLayout
+                                  ? 'Trưởng tộc thẩm định & niêm phong Sổ cái'
+                                  : mobileSubtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (showInlineBalancePill) ...[
+                        const SizedBox(width: 8),
+                        _buildBalancePill(state.currentFundBalance),
+                      ],
+                      const SizedBox(width: 8),
+                      _buildRefreshButton(state),
+                    ],
+                  ),
+                )
+              : null;
+
           if (state.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (inlineShellBar != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1280),
+                        child: inlineShellBar,
+                      ),
+                    ),
+                  ),
+                const Expanded(
+                  child: Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                ),
+              ],
             );
           }
 
@@ -274,6 +374,10 @@ class _ReviewLedgerAdjustmentScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (inlineShellBar != null) ...[
+                        inlineShellBar,
+                        const SizedBox(height: 14),
+                      ],
                       if (!canApprove) ...[
                         _buildRbacGuardBanner(),
                         const SizedBox(height: 14),
@@ -283,7 +387,7 @@ class _ReviewLedgerAdjustmentScreenState
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             SizedBox(
-                              width: constraints.maxWidth >= 1200 ? 372 : 340,
+                              width: constraints.maxWidth >= 1160 ? 372 : 330,
                               child: _buildQueuePanel(
                                 state: state,
                                 isDesktop: true,
@@ -338,51 +442,62 @@ class _ReviewLedgerAdjustmentScreenState
             );
           }
 
-          // MOBILE LAYOUT: List <-> Detail
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!canApprove) ...[
-                  _buildRbacGuardBanner(),
-                  const SizedBox(height: 12),
-                ],
-                Expanded(
-                  child: !_mobileShowingDetail
-                      ? _buildQueuePanel(state: state, isDesktop: false)
-                      : (selected == null
-                            ? _buildEmptyDetailCard()
-                            : SingleChildScrollView(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: AdjustmentReviewDetailPanel(
-                                  request: selected,
-                                  originalTransaction:
-                                      state.selectedOriginalTransaction,
-                                  isLoadingOriginal: state.isLoadingDetail,
-                                  sealedEntry: state.selectedSealedEntry,
-                                  currentFundBalance: state.currentFundBalance,
-                                ),
-                              )),
+          // MOBILE / COMPACT LAYOUT: List <-> Detail + sticky decision bar driven by SAME desktopLayout bool
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (inlineShellBar != null) ...[
+                        inlineShellBar,
+                        const SizedBox(height: 12),
+                      ],
+                      if (!canApprove) ...[
+                        _buildRbacGuardBanner(),
+                        const SizedBox(height: 12),
+                      ],
+                      Expanded(
+                        child: !_mobileShowingDetail
+                            ? _buildQueuePanel(state: state, isDesktop: false)
+                            : (selected == null
+                                  ? _buildEmptyDetailCard()
+                                  : SingleChildScrollView(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: AdjustmentReviewDetailPanel(
+                                        request: selected,
+                                        originalTransaction:
+                                            state.selectedOriginalTransaction,
+                                        isLoadingOriginal:
+                                            state.isLoadingDetail,
+                                        sealedEntry: state.selectedSealedEntry,
+                                        currentFundBalance:
+                                            state.currentFundBalance,
+                                      ),
+                                    )),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+              if (_mobileShowingDetail && isPendingSelected && !state.isLoading)
+                _buildMobileStickyDecisionBar(
+                  selected: selected,
+                  currentFundBalance: state.currentFundBalance,
+                  canApprove: canApprove,
+                  isOverdraft: isOverdraftSelected,
+                  isSubmitting: state.isSubmittingReview,
+                  useBottomSafeArea: !isInsideShell,
+                ),
+            ],
           );
         },
       ),
-      bottomNavigationBar:
-          (!isDesktop &&
-              _mobileShowingDetail &&
-              isPendingSelected &&
-              !state.isLoading)
-          ? _buildMobileStickyDecisionBar(
-              selected: selected,
-              currentFundBalance: state.currentFundBalance,
-              canApprove: canApprove,
-              isOverdraft: isOverdraftSelected,
-              isSubmitting: state.isSubmittingReview,
-            )
-          : null,
     );
   }
 
@@ -391,21 +506,21 @@ class _ReviewLedgerAdjustmentScreenState
       key: const Key('review_rbac_warning_banner'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppColors.amberSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(color: AppColors.gold.withAlpha(110)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, color: AppTheme.secondaryGold, size: 22),
+          Icon(Icons.shield_outlined, color: AppColors.goldText, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất bù trừ Sổ cái.',
               style: TextStyle(
                 fontSize: 13.5,
-                color: Color(0xFF58413F),
+                color: AppColors.inkSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -462,7 +577,7 @@ class _ReviewLedgerAdjustmentScreenState
                       .loadQueue(showLoading: true),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    backgroundColor: AppTheme.primaryCrimson,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -533,7 +648,7 @@ class _ReviewLedgerAdjustmentScreenState
                             fontFamily: 'monospace',
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.immutableLedgerTeal,
+                            color: AppColors.tealLedger,
                           ),
                         ),
                       ),
@@ -602,11 +717,11 @@ class _ReviewLedgerAdjustmentScreenState
                       ),
                       selected: selected,
                       showCheckmark: false,
-                      selectedColor: AppTheme.primaryCrimson,
+                      selectedColor: AppColors.primary,
                       backgroundColor: const Color(0xFFFAF9F6),
                       side: BorderSide(
                         color: selected
-                            ? AppTheme.primaryCrimson
+                            ? AppColors.primary
                             : const Color(0xFFE6DFD8),
                       ),
                       onSelected: (_) => notifier.setStatusFilter(filter),
@@ -769,7 +884,7 @@ class _ReviewLedgerAdjustmentScreenState
                     : null,
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppTheme.primaryCrimson,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: const Color(0xFFE3E2E0),
                   disabledForegroundColor: const Color(0xFF8B716E),
@@ -801,23 +916,19 @@ class _ReviewLedgerAdjustmentScreenState
     required bool canApprove,
     required bool isOverdraft,
     required bool isSubmitting,
+    bool useBottomSafeArea = true,
   }) {
     return Container(
       key: const Key('mobile_decision_action_bar'),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 10,
-            offset: Offset(0, -3),
-          ),
-        ],
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: SafeArea(
         top: false,
+        bottom: useBottomSafeArea,
         child: Row(
           children: [
             OutlinedButton(
@@ -827,11 +938,9 @@ class _ReviewLedgerAdjustmentScreenState
                   : null,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: const Color(0xFFBA1A1A),
+                foregroundColor: AppColors.danger,
                 side: BorderSide(
-                  color: canApprove
-                      ? const Color(0xFFBA1A1A)
-                      : const Color(0xFFDFD8D0),
+                  color: canApprove ? AppColors.danger : AppColors.borderStrong,
                   width: 1.8,
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -853,10 +962,10 @@ class _ReviewLedgerAdjustmentScreenState
                     : null,
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppTheme.primaryCrimson,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFE3E2E0),
-                  disabledForegroundColor: const Color(0xFF8B716E),
+                  disabledBackgroundColor: AppColors.surfaceHover,
+                  disabledForegroundColor: AppColors.inkMuted,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(
@@ -894,8 +1003,8 @@ class _QueueItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amtColor = item.proposedAdjustmentAmount >= 0
-        ? AppTheme.immutableLedgerTeal
-        : const Color(0xFFBA1A1A);
+        ? AppColors.tealLedger
+        : AppColors.danger;
     final shortStatus = switch (item.approvalStatus) {
       LedgerAdjustmentStatusEnum.pending => 'Chờ duyệt',
       LedgerAdjustmentStatusEnum.approved => 'Đã duyệt',
@@ -909,12 +1018,10 @@ class _QueueItemCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFDF2F2) : const Color(0xFFFAF9F6),
+          color: isSelected ? AppColors.primarySoft : AppColors.canvas,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected
-                ? AppTheme.primaryCrimson
-                : const Color(0xFFE6DFD8),
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 1.6 : 1,
           ),
         ),

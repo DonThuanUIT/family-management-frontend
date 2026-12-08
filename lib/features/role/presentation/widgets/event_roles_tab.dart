@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_modal.dart';
@@ -60,7 +63,7 @@ class EventRolesTab extends ConsumerWidget {
           padding: EdgeInsets.all(32),
           child: Text(
             'Chưa có sự kiện nào trong hệ thống.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF8B716E)),
+            style: TextStyle(fontSize: 13, color: AppColors.inkMuted),
           ),
         ),
       );
@@ -102,7 +105,7 @@ class EventRolesTab extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFEFEEEB)),
+                  border: Border.all(color: AppColors.surfaceSubtle),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +116,7 @@ class EventRolesTab extends ConsumerWidget {
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
-                        color: Color(0xFF735C00),
+                        color: AppColors.goldText,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -123,7 +126,7 @@ class EventRolesTab extends ConsumerWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1C1A),
+                        color: AppColors.ink,
                       ),
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
@@ -131,12 +134,10 @@ class EventRolesTab extends ConsumerWidget {
                           vertical: 8,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF4F3F1),
+                        fillColor: AppColors.surfaceSubtle,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFE9E8E5),
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                       ),
                       items: events
@@ -168,7 +169,7 @@ class EventRolesTab extends ConsumerWidget {
                 context: context,
                 title: 'Trưởng Ban Tổ Chức (Head)',
                 icon: Icons.gavel,
-                iconColor: const Color(0xFF6A020A),
+                iconColor: AppColors.primary,
                 actionWidget: headOfOrg == null
                     ? TextButton.icon(
                         onPressed: () => _openAssign(
@@ -179,7 +180,7 @@ class EventRolesTab extends ConsumerWidget {
                         icon: const Icon(Icons.add, size: 14),
                         label: const Text('Bổ Nhiệm'),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF6A020A),
+                          foregroundColor: AppColors.primary,
                           textStyle: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -192,7 +193,7 @@ class EventRolesTab extends ConsumerWidget {
                         context,
                         headOfOrg,
                         'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
-                        const Color(0xFF6A020A),
+                        AppColors.primary,
                         () => _openRevoke(context, headOfOrg, currentEvent),
                       )
                     : const Padding(
@@ -202,7 +203,7 @@ class EventRolesTab extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
-                            color: Color(0xFF8B716E),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ),
@@ -214,7 +215,7 @@ class EventRolesTab extends ConsumerWidget {
                 context: context,
                 title: 'Thủ Quỹ Sự Kiện (Treasurer)',
                 icon: Icons.account_balance_wallet_outlined,
-                iconColor: const Color(0xFF735C00),
+                iconColor: AppColors.goldText,
                 actionWidget: TextButton.icon(
                   onPressed: () => _openAssign(
                     context,
@@ -224,7 +225,7 @@ class EventRolesTab extends ConsumerWidget {
                   icon: const Icon(Icons.add, size: 14),
                   label: const Text('Thêm Thủ Quỹ'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF6A020A),
+                    foregroundColor: AppColors.primary,
                     textStyle: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -236,7 +237,7 @@ class EventRolesTab extends ConsumerWidget {
                         context,
                         treasurer,
                         'Thu cúng tiến, ghi sổ công đức, giải ngân mâm cỗ',
-                        const Color(0xFF735C00),
+                        AppColors.goldText,
                         () => _openRevoke(context, treasurer, currentEvent),
                       )
                     : const Padding(
@@ -246,7 +247,7 @@ class EventRolesTab extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
-                            color: Color(0xFF8B716E),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ),
@@ -258,7 +259,7 @@ class EventRolesTab extends ConsumerWidget {
                 context: context,
                 title: 'Thành Viên Ban Tổ Chức',
                 icon: Icons.group_outlined,
-                iconColor: const Color(0xFF6A020A),
+                iconColor: AppColors.primary,
                 actionWidget: TextButton.icon(
                   onPressed: () => _openAssign(
                     context,
@@ -268,7 +269,7 @@ class EventRolesTab extends ConsumerWidget {
                   icon: const Icon(Icons.add, size: 14),
                   label: const Text('Thêm Thành Viên'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF6A020A),
+                    foregroundColor: AppColors.primary,
                     textStyle: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -283,7 +284,7 @@ class EventRolesTab extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
-                            color: Color(0xFF8B716E),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       )
@@ -298,7 +299,7 @@ class EventRolesTab extends ConsumerWidget {
                             context,
                             member,
                             'Phụ trách điều phối & hậu cần sự kiện',
-                            const Color(0xFF58413F),
+                            AppColors.inkSecondary,
                             () => _openRevoke(context, member, currentEvent),
                           );
                         },
@@ -324,34 +325,34 @@ class EventRolesTab extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEFEEEB)),
+        border: Border.all(color: AppColors.surfaceSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(icon, size: 18, color: iconColor),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        title,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1C1A),
-                        ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: iconColor),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
               ?actionWidget,
             ],
           ),
@@ -373,7 +374,7 @@ class EventRolesTab extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F3F1),
+        color: AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -397,14 +398,14 @@ class EventRolesTab extends ConsumerWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1C1A),
+                    color: AppColors.ink,
                   ),
                 ),
                 Text(
                   dutyDescription,
                   style: const TextStyle(
                     fontSize: 10.5,
-                    color: Color(0xFF58413F),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
@@ -414,9 +415,9 @@ class EventRolesTab extends ConsumerWidget {
             tooltip: 'Thu hồi quyền hạn',
             onPressed: onRevoke,
             icon: const Icon(Icons.remove_moderator, size: 16),
-            color: const Color(0xFFBA1A1A),
+            color: AppColors.danger,
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFFFFDAD6),
+              backgroundColor: AppColors.primarySoft,
               padding: const EdgeInsets.all(6),
               minimumSize: const Size(28, 28),
               shape: RoundedRectangleBorder(

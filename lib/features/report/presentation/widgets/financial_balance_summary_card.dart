@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
@@ -10,25 +13,19 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
 
   const FinancialBalanceSummaryCard({super.key, required this.report});
 
-  static const Color _inkColor = Color(0xFF1F1610);
-  static const Color _subtextColor = Color(0xFF6B584E);
-  static const Color _emeraldColor = Color(0xFF2E8B43);
-  static const Color _crimsonColor = Color(0xFFBA1A1A);
+  static const Color _inkColor = AppColors.ink;
+  static const Color _subtextColor = AppColors.inkSecondary;
+  static const Color _emeraldColor = AppColors.emerald;
+  static const Color _crimsonColor = AppColors.danger;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(8),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -222,22 +219,24 @@ class _MetricBox extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            amountText,
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              amountText,
+              style: AppTypography.mono(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: accentColor,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
               color: Color(0xFF6B584E),
             ),
@@ -376,18 +375,20 @@ class _SurplusDeficitBanner extends StatelessWidget {
                       color: Color(0xFF5C4A42),
                     ),
                   ),
-                  Text(
-                    '${report.formatSignedCurrency(report.totalSurplusOrDeficit)} '
-                    '(${report.totalBalanceStatus.displayName})',
-                    style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color:
-                          report.totalBalanceStatus ==
-                              TransparencyBalanceStatus.deficit
-                          ? const Color(0xFFBA1A1A)
-                          : const Color(0xFF1F6E33),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${report.formatSignedCurrency(report.totalSurplusOrDeficit)} '
+                      '(${report.totalBalanceStatus.displayName})',
+                      style: AppTypography.mono(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            report.totalBalanceStatus ==
+                                TransparencyBalanceStatus.deficit
+                            ? AppColors.danger
+                            : AppColors.emerald,
+                      ),
                     ),
                   ),
                 ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -21,27 +23,27 @@ class LedgerTypeBadgePalette {
     switch (type) {
       case LedgerTransactionTypeEnum.surplusTransfer:
         return const LedgerTypeBadgePalette(
-          background: Color(0xFFEDF7EE),
-          foreground: Color(0xFF2E8B43),
+          background: AppColors.emeraldSoft,
+          foreground: AppColors.emerald,
           border: Color(0xFFB7DFC0),
         );
       case LedgerTransactionTypeEnum.commonFundDisbursement:
         return const LedgerTypeBadgePalette(
-          background: Color(0xFFFEF2F2),
-          foreground: Color(0xFFBA1A1A),
+          background: AppColors.dangerSoft,
+          foreground: AppColors.danger,
           border: Color(0xFFFECACA),
         );
       case LedgerTransactionTypeEnum.adjustmentTransaction:
         return const LedgerTypeBadgePalette(
-          background: Color(0xFFFFFBEB),
-          foreground: Color(0xFFB8860B),
+          background: AppColors.amberSoft,
+          foreground: AppColors.goldText,
           border: Color(0xFFFDE68A),
         );
       case LedgerTransactionTypeEnum.openingBalanceCarryForward:
         return const LedgerTypeBadgePalette(
-          background: Color(0xFFF0EDEB),
-          foreground: Color(0xFF54433E),
-          border: Color(0xFFDFD8D0),
+          background: AppColors.surfaceSubtle,
+          foreground: AppColors.inkSecondary,
+          border: AppColors.borderStrong,
         );
     }
   }
@@ -77,7 +79,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+        color: isBroken ? AppColors.dangerSoft : AppColors.emeraldSoft,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isBroken ? const Color(0xFFFECACA) : const Color(0xFF99F6E4),
@@ -91,7 +93,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                 ? Icons.warning_amber_rounded
                 : Icons.verified_user_outlined,
             size: 13,
-            color: isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
+            color: isBroken ? AppColors.danger : AppColors.tealLedger,
           ),
           const SizedBox(width: 5),
           Flexible(
@@ -104,9 +106,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: isBroken
-                    ? const Color(0xFFBA1A1A)
-                    : const Color(0xFF0F766E),
+                color: isBroken ? AppColors.danger : AppColors.tealLedger,
               ),
             ),
           ),
@@ -120,9 +120,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
             icon: const Icon(Icons.add_circle_outline, size: 16),
             label: const Text('Đề xuất bù trừ'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF8B1E1E),
+              foregroundColor: AppColors.primary,
               backgroundColor: Colors.white,
-              side: const BorderSide(color: Color(0xFF8B1E1E)),
+              side: const BorderSide(color: AppColors.primary),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
@@ -149,9 +149,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
           : const Icon(Icons.fact_check_outlined, size: 17),
       label: Text(isAuditing ? 'Đang kiểm toán...' : 'Kiểm toán chuỗi'),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF8B1E1E),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0xFF8B1E1E).withAlpha(150),
+        disabledBackgroundColor: AppColors.primary.withAlpha(150),
         disabledForegroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
@@ -166,9 +166,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
             icon: const Icon(Icons.assignment_turned_in_outlined, size: 16),
             label: const Text('Kiểm kê hằng năm'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0F766E),
+              foregroundColor: AppColors.tealLedger,
               backgroundColor: Colors.white,
-              side: const BorderSide(color: Color(0xFF0F766E)),
+              side: const BorderSide(color: AppColors.tealLedger),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
@@ -192,15 +192,12 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFFFDF8), Color(0xFFF7EFE1)],
+          colors: [AppColors.surface, AppColors.goldSoft],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: const Color(0xFFD4A017).withAlpha(166),
-          width: 1.5,
-        ),
+        border: Border.all(color: AppColors.gold.withAlpha(166), width: 1.5),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0C8B1E1E),
@@ -217,12 +214,12 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF8B1E1E), Color(0xFF6B1414)],
+                colors: [AppColors.primary, AppColors.primaryDeep],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFD4A017), width: 1.4),
+              border: Border.all(color: AppColors.gold, width: 1.4),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x2E8B1E1E),
@@ -233,7 +230,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
             ),
             child: const Icon(
               Icons.shield_outlined,
-              color: Color(0xFFD4A017),
+              color: AppColors.gold,
               size: 23,
             ),
           );
@@ -251,7 +248,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -263,7 +260,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                 'Bảng lịch sử dòng tiền, số dư lũy kế tức thời & nhảy nhanh liên kết bù trừ • Đã loại bỏ hoàn toàn Sửa/Xóa.',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF54433E),
+                  color: AppColors.inkSecondary,
                   height: 1.4,
                 ),
               ),
@@ -321,9 +318,9 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF8),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD4A017).withAlpha(128)),
+        border: Border.all(color: AppColors.gold.withAlpha(128)),
       ),
       child: Wrap(
         spacing: 10,
@@ -336,7 +333,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
           ),
           Wrap(
@@ -348,7 +345,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                 TextSpan(
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                   children: [
                     const TextSpan(text: 'Đầu kỳ: '),
@@ -357,9 +354,9 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                         summary.openingBalanceBeforePeriod,
                       ),
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                   ],
@@ -367,24 +364,24 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
               ),
               const Text(
                 '→',
-                style: TextStyle(fontSize: 12, color: Color(0xFF78655C)),
+                style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
               ),
               Text.rich(
                 TextSpan(
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                   children: [
                     const TextSpan(text: 'Biến động ròng: '),
                     TextSpan(
                       text: formatSignedLedgerVnd(summary.filteredNetAmount),
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontWeight: FontWeight.bold,
                         color: isNetPositive
-                            ? const Color(0xFF2E8B43)
-                            : const Color(0xFFBA1A1A),
+                            ? AppColors.emerald
+                            : AppColors.danger,
                       ),
                     ),
                   ],
@@ -392,13 +389,13 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
               ),
               const Text(
                 '→',
-                style: TextStyle(fontSize: 12, color: Color(0xFF78655C)),
+                style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
               ),
               Text.rich(
                 TextSpan(
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                   children: [
                     const TextSpan(text: 'Cuối kỳ: '),
@@ -407,9 +404,9 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                         summary.closingBalanceAtPeriodEnd,
                       ),
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                   ],
@@ -466,7 +463,7 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
       );
 
       return Material(
-        color: const Color(0xFFFFFBEB),
+        color: AppColors.amberSoft,
         borderRadius: BorderRadius.circular(7),
         child: InkWell(
           borderRadius: BorderRadius.circular(7),
@@ -482,10 +479,10 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFFB8860B),
+                color: AppColors.goldText,
               ),
             ),
           ),
@@ -511,7 +508,7 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
           : '⇄ Xem bù trừ ($countLabel) $arrow';
 
       return Material(
-        color: const Color(0xFFFEF2F2),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(7),
         child: InkWell(
           borderRadius: BorderRadius.circular(7),
@@ -527,10 +524,10 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF8B1E1E),
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -563,7 +560,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFECACA)),
       ),
@@ -578,13 +575,16 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFBA1A1A),
+                  color: AppColors.danger,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 'Giao dịch ${firstBroken.transactionId} (khối #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF54433E)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.inkSecondary,
+                ),
               ),
             ],
           );
@@ -592,7 +592,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
           final inspectBtn = ElevatedButton(
             onPressed: () => onInspectBroken(firstBroken.transactionId),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -617,7 +617,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
                     const Icon(
                       Icons.warning_amber_rounded,
                       size: 18,
-                      color: Color(0xFFBA1A1A),
+                      color: AppColors.danger,
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: textContent),
@@ -634,7 +634,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
               const Icon(
                 Icons.warning_amber_rounded,
                 size: 20,
-                color: Color(0xFFBA1A1A),
+                color: AppColors.danger,
               ),
               const SizedBox(width: 10),
               Expanded(child: textContent),
@@ -673,7 +673,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE6DFD8)),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -687,24 +687,28 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                 const Text(
                   'Số dư Quỹ hiện tại',
                   style: TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
-                Text(
-                  AppFormatters.formatVnd(summary.currentFundBalance),
-                  maxLines: 1,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    AppFormatters.formatVnd(summary.currentFundBalance),
+                    maxLines: 1,
+                    style: AppTypography.mono(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
               ],
             ),
-            const Divider(height: 18, color: Color(0xFFF0EDEB)),
+            const Divider(height: 18, color: AppColors.border),
             Row(
               children: [
                 Expanded(
@@ -714,8 +718,9 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       const Text(
                         'Thu kỳ lọc',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -725,11 +730,10 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                         child: Text(
                           '+${AppFormatters.formatVnd(summary.filteredTotalInflow)}',
                           maxLines: 1,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
+                          style: AppTypography.mono(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2E8B43),
+                            color: AppColors.emerald,
                           ),
                         ),
                       ),
@@ -744,8 +748,9 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       const Text(
                         'Chi kỳ lọc',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -755,11 +760,10 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                         child: Text(
                           '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}',
                           maxLines: 1,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
+                          style: AppTypography.mono(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFBA1A1A),
+                            color: AppColors.danger,
                           ),
                         ),
                       ),
@@ -780,7 +784,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
           _DesktopKpiCard(
             label: 'SỐ DƯ QUỸ HIỆN TẠI',
             value: AppFormatters.formatVnd(summary.currentFundBalance),
-            valueColor: const Color(0xFF2B1810),
+            valueColor: AppColors.ink,
             subtitle: latestDateText,
             trailingBadge: totalElements > 0
                 ? Container(
@@ -789,7 +793,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
+                      color: AppColors.emeraldSoft,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: const Color(0xFF99F6E4)),
                     ),
@@ -798,7 +802,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F766E),
+                        color: AppColors.tealLedger,
                       ),
                     ),
                   )
@@ -807,17 +811,17 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
           _DesktopKpiCard(
             label: 'TỔNG THU KỲ LỌC',
             value: '+${AppFormatters.formatVnd(summary.filteredTotalInflow)}',
-            valueColor: const Color(0xFF2E8B43),
+            valueColor: AppColors.emerald,
             subtitle: 'Từ thặng dư & bút toán bù trừ dương',
-            dotColor: const Color(0xFF2E8B43),
+            dotColor: AppColors.emerald,
           ),
           _DesktopKpiCard(
             label: 'TỔNG CHI KỲ LỌC',
             value:
                 '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}',
-            valueColor: const Color(0xFFBA1A1A),
+            valueColor: AppColors.danger,
             subtitle: 'Khoản chi việc lớn & bù trừ âm',
-            dotColor: const Color(0xFFBA1A1A),
+            dotColor: AppColors.danger,
           ),
         ];
 
@@ -872,7 +876,7 @@ class _DesktopKpiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A2B1810),
@@ -896,7 +900,7 @@ class _DesktopKpiCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
@@ -920,7 +924,7 @@ class _DesktopKpiCard extends StatelessWidget {
               value,
               maxLines: 1,
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 21,
                 fontWeight: FontWeight.bold,
                 color: valueColor,
@@ -932,7 +936,7 @@ class _DesktopKpiCard extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF78655C)),
+            style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
           ),
         ],
       ),
@@ -990,10 +994,10 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                     vertical: 11,
                   ),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF0EDEB),
+                    color: AppColors.surfaceSubtle,
                     border: Border(
-                      top: BorderSide(color: Color(0xFFE6DFD8)),
-                      bottom: BorderSide(color: Color(0xFFE6DFD8)),
+                      top: BorderSide(color: AppColors.border),
+                      bottom: BorderSide(color: AppColors.border),
                     ),
                   ),
                   child: Row(
@@ -1003,11 +1007,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                         child: Text(
                           'KHỐI & THỜI GIAN',
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -1015,11 +1019,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                         child: Text(
                           'NỘI DUNG & LIÊN KẾT',
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -1029,11 +1033,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                           'BIẾN ĐỘNG',
                           textAlign: TextAlign.right,
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -1043,11 +1047,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                           'SỐ DƯ LŨY KẾ',
                           textAlign: TextAlign.right,
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -1058,11 +1062,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                           child: Text(
                             'NIÊM PHONG SHA-256',
                             style: TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
-                              color: Color(0xFF54433E),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ),
@@ -1135,383 +1139,380 @@ class _DesktopLedgerRow extends StatelessWidget {
     final chainColor = isBroken
         ? const Color(0xFFFECACA)
         : const Color(0xFF99F6E4);
-    final dotFill = isBroken
-        ? const Color(0xFFBA1A1A)
-        : const Color(0xFF0F766E);
-    final dotBg = isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5);
+    final dotFill = isBroken ? AppColors.danger : AppColors.tealLedger;
+    final dotBg = isBroken ? AppColors.dangerSoft : AppColors.emeraldSoft;
     final hasNetAdjustment =
         (item.hasAdjustments || item.adjustmentCount > 0) &&
         item.netAdjustedAmount != item.amount;
 
     final rowBg = isHighlighted
-        ? const Color(0xFFFFFBEB)
+        ? AppColors.amberSoft
         : (isSelected ? const Color(0x0A8B1E1E) : Colors.white);
 
     return Material(
       color: rowBg,
       child: InkWell(
         onTap: onTap,
-        hoverColor: const Color(0xFFFAF7F2),
+        hoverColor: AppColors.surfaceSubtle,
         child: Container(
           decoration: BoxDecoration(
             border: Border(
               left: isHighlighted
-                  ? const BorderSide(color: Color(0xFFD4A017), width: 3.5)
+                  ? const BorderSide(color: AppColors.gold, width: 3.5)
                   : BorderSide.none,
               bottom: isLast
                   ? BorderSide.none
-                  : const BorderSide(color: Color(0xFFF0EDEB)),
+                  : const BorderSide(color: AppColors.surfaceSubtle),
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Khối & Thời gian (DL + ÂL + Seamless hash-chain timeline)
-                SizedBox(
-                  width: 185,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: 18,
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Center(
-                                child: Container(
-                                  width: 2,
-                                  color: isFirst
-                                      ? Colors.transparent
-                                      : chainColor,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: dotFill,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: dotBg, width: 2.5),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: chainColor,
-                                    spreadRadius: 1.2,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: Center(
-                                child: Container(
-                                  width: 2,
-                                  color: isLast
-                                      ? Colors.transparent
-                                      : chainColor,
-                                ),
-                              ),
-                            ),
-                          ],
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 18,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: Container(
+                          width: 2,
+                          color: isFirst ? Colors.transparent : chainColor,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: dotFill,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: dotBg, width: 2.5),
+                        boxShadow: [
+                          BoxShadow(color: chainColor, spreadRadius: 1.2),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Container(
+                          width: 2,
+                          color: isLast ? Colors.transparent : chainColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // 1. Khối & Thời gian (DL + ÂL + chừa 26px cho timeline nền)
+                  SizedBox(
+                    width: 185,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(26, 12, 0, 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  if (blockNumber != null) ...[
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5.5,
-                                        vertical: 1.5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFAF9F6),
-                                        borderRadius: BorderRadius.circular(5),
-                                        border: Border.all(
-                                          color: const Color(0xFFE6DFD8),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        '#$blockNumber',
-                                        style: const TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF2B1810),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      item.formattedSolarDate,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF54433E),
-                                      ),
+                              if (blockNumber != null) ...[
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5.5,
+                                    vertical: 1.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.canvas,
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Text(
+                                    '#$blockNumber',
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.monoFamily,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
                                     ),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                item.formattedLunarDate,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  color: Color(0xFF78655C),
                                 ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item.transactionId,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF8B1E1E),
+                                const SizedBox(width: 6),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  item.formattedSolarDate,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.inkSecondary,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 2. Nội dung & Tag Nhảy Nhanh
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: badgePalette.background,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: badgePalette.border),
-                              ),
-                              child: Text(
-                                item.transactionType.displayName,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: badgePalette.foreground,
-                                ),
-                              ),
-                            ),
-                            ImmutableLedgerQuickJumpTag(
-                              item: item,
-                              blockNumbersByTxId: blockNumbersByTxId,
-                              currentBlockNumber: blockNumber,
-                              sortDirection: sortDirection,
-                              onQuickJump: onQuickJump,
-                            ),
-                          ],
-                        ),
-                        if (hasNetAdjustment) ...[
-                          const SizedBox(height: 5),
-                          Text.rich(
-                            TextSpan(
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF78655C),
-                              ),
-                              children: [
-                                const TextSpan(text: 'Ròng sau bù trừ: '),
-                                TextSpan(
-                                  text: formatSignedLedgerVnd(
-                                    item.netAdjustedAmount,
-                                  ),
-                                  style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.formattedLunarDate,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              color: AppColors.inkMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            item.transactionId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.monoFamily,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                ),
-
-                // 3. Biến động (Không bao giờ rớt chữ ₫)
-                SizedBox(
-                  width: 145,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 12,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          formatSignedLedgerVnd(item.amount),
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: isPositive
-                                ? const Color(0xFF2E8B43)
-                                : const Color(0xFFBA1A1A),
-                          ),
-                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // 4. Số dư lũy kế tức thời (Cột riêng nổi bật)
-                SizedBox(
-                  width: 155,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 12,
+                  // 2. Nội dung & Tag Nhảy Nhanh
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: badgePalette.background,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: badgePalette.border,
+                                  ),
+                                ),
+                                child: Text(
+                                  item.transactionType.displayName,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: badgePalette.foreground,
+                                  ),
+                                ),
+                              ),
+                              ImmutableLedgerQuickJumpTag(
+                                item: item,
+                                blockNumbersByTxId: blockNumbersByTxId,
+                                currentBlockNumber: blockNumber,
+                                sortDirection: sortDirection,
+                                onQuickJump: onQuickJump,
+                              ),
+                            ],
+                          ),
+                          if (hasNetAdjustment) ...[
+                            const SizedBox(height: 5),
+                            Text.rich(
+                              TextSpan(
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.inkMuted,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'Ròng sau bù trừ: '),
+                                  TextSpan(
+                                    text: formatSignedLedgerVnd(
+                                      item.netAdjustedAmount,
+                                    ),
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.monoFamily,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
+                  ),
+
+                  // 3. Biến động (Không bao giờ rớt chữ ₫)
+                  SizedBox(
+                    width: 145,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 12,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
                           child: Text(
-                            AppFormatters.formatVnd(item.runningBalance),
+                            formatSignedLedgerVnd(item.amount),
                             maxLines: 1,
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 13.5,
+                            style: TextStyle(
+                              fontFamily: AppTypography.monoFamily,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF2B1810),
+                              color: isPositive
+                                  ? AppColors.emerald
+                                  : AppColors.danger,
                             ),
                           ),
                         ),
-                        if (blockNumber != null) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            'Tại khối #$blockNumber',
-                            style: const TextStyle(
-                              fontSize: 10.5,
-                              color: Color(0xFF78655C),
-                            ),
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
 
-                // 5. Niêm phong SHA-256 (ZERO Sửa / Xóa)
-                SizedBox(
-                  width: 215,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            _ImmutableSealPill(isBroken: isBroken),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                shortLedgerHashCompact(item.recordHash),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11.5,
-                                  color: Color(0xFF2B1810),
-                                ),
+                  // 4. Số dư lũy kế tức thời (Cột riêng nổi bật)
+                  SizedBox(
+                    width: 155,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 12,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              AppFormatters.formatVnd(item.runningBalance),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontFamily: AppTypography.monoFamily,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.ink,
                               ),
                             ),
-                            IconButton(
-                              onPressed: onCopyHash,
-                              tooltip: 'Sao chép mã băm SHA-256 đầy đủ',
-                              padding: const EdgeInsets.all(4),
-                              constraints: const BoxConstraints(
-                                minWidth: 26,
-                                minHeight: 26,
-                              ),
-                              icon: const Icon(
-                                Icons.copy_rounded,
-                                size: 13.5,
-                                color: Color(0xFF54433E),
+                          ),
+                          if (blockNumber != null) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              'Tại khối #$blockNumber',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: AppColors.inkMuted,
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '← ${shortLedgerHashCompact(item.previousHash)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 11,
-                            fontWeight: isBroken
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isBroken
-                                ? const Color(0xFFBA1A1A)
-                                : const Color(0xFF78655C),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+
+                  // 5. Niêm phong SHA-256 (ZERO Sửa / Xóa)
+                  SizedBox(
+                    width: 215,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              _ImmutableSealPill(isBroken: isBroken),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  shortLedgerHashCompact(item.recordHash),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.monoFamily,
+                                    fontSize: 11.5,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: onCopyHash,
+                                tooltip: 'Sao chép mã băm SHA-256 đầy đủ',
+                                padding: const EdgeInsets.all(4),
+                                constraints: const BoxConstraints(
+                                  minWidth: 26,
+                                  minHeight: 26,
+                                ),
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                icon: const Icon(
+                                  Icons.copy_rounded,
+                                  size: 13.5,
+                                  color: AppColors.inkSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '← ${shortLedgerHashCompact(item.previousHash)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.monoFamily,
+                              fontSize: 11,
+                              fontWeight: isBroken
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: isBroken
+                                  ? AppColors.danger
+                                  : AppColors.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -1554,16 +1555,14 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      color: isHighlighted ? const Color(0xFFFFFBEB) : Colors.white,
+      color: isHighlighted ? AppColors.amberSoft : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           width: isHighlighted ? 1.8 : 1.0,
           color: isBroken
               ? const Color(0xFFFECACA)
-              : (isHighlighted
-                    ? const Color(0xFFD4A017)
-                    : const Color(0xFFE6DFD8)),
+              : (isHighlighted ? AppColors.gold : AppColors.border),
         ),
       ),
       child: InkWell(
@@ -1591,19 +1590,17 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFAF9F6),
+                              color: AppColors.canvas,
                               borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: const Color(0xFFE6DFD8),
-                              ),
+                              border: Border.all(color: AppColors.border),
                             ),
                             child: Text(
                               '#$blockNumber',
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
                           ),
@@ -1640,14 +1637,14 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       Text(
                         '(${item.formattedLunarDate})',
                         style: const TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF78655C),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     ],
@@ -1664,17 +1661,17 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 item.transactionId,
                 style: const TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 9),
@@ -1686,9 +1683,9 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAF9F6),
+                  color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: const Color(0xFFF0EDEB)),
+                  border: Border.all(color: AppColors.surfaceSubtle),
                 ),
                 child: Row(
                   children: [
@@ -1700,7 +1697,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                             'Biến động',
                             style: TextStyle(
                               fontSize: 10.5,
-                              color: Color(0xFF78655C),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1711,12 +1708,12 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                               formatSignedLedgerVnd(item.amount),
                               maxLines: 1,
                               style: TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                                 color: isPositive
-                                    ? const Color(0xFF2E8B43)
-                                    : const Color(0xFFBA1A1A),
+                                    ? AppColors.emerald
+                                    : AppColors.danger,
                               ),
                             ),
                           ),
@@ -1726,7 +1723,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 30,
-                      color: const Color(0xFFE6DFD8),
+                      color: AppColors.border,
                       margin: const EdgeInsets.symmetric(horizontal: 10),
                     ),
                     Expanded(
@@ -1737,7 +1734,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                             'Số dư lũy kế',
                             style: TextStyle(
                               fontSize: 10.5,
-                              color: Color(0xFF78655C),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1748,10 +1745,10 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                               AppFormatters.formatVnd(item.runningBalance),
                               maxLines: 1,
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
                           ),
@@ -1785,7 +1782,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                         TextSpan(
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF78655C),
+                            color: AppColors.inkMuted,
                           ),
                           children: [
                             const TextSpan(text: 'Ròng: '),
@@ -1794,9 +1791,9 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                                 item.netAdjustedAmount,
                               ),
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
                           ],
@@ -1808,7 +1805,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
 
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Divider(height: 1, color: Color(0xFFF0EDEB)),
+                child: Divider(height: 1, color: AppColors.surfaceSubtle),
               ),
 
               // Bottom SHA-256 Strip (Zero Edit / Delete)
@@ -1822,9 +1819,9 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
-                        color: Color(0xFF54433E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ),
@@ -1836,10 +1833,14 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                       minWidth: 26,
                       minHeight: 26,
                     ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                     icon: const Icon(
                       Icons.copy_rounded,
                       size: 13,
-                      color: Color(0xFF54433E),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1848,7 +1849,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -1875,7 +1876,7 @@ class _ImmutableSealPill extends StatelessWidget {
         vertical: compact ? 2 : 3,
       ),
       decoration: BoxDecoration(
-        color: isBroken ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+        color: isBroken ? AppColors.dangerSoft : AppColors.emeraldSoft,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isBroken ? const Color(0xFFFECACA) : const Color(0xFF99F6E4),
@@ -1889,7 +1890,7 @@ class _ImmutableSealPill extends StatelessWidget {
                 ? Icons.warning_amber_rounded
                 : Icons.verified_user_outlined,
             size: compact ? 10.5 : 11.5,
-            color: isBroken ? const Color(0xFFBA1A1A) : const Color(0xFF0F766E),
+            color: isBroken ? AppColors.danger : AppColors.tealLedger,
           ),
           const SizedBox(width: 4),
           Text(
@@ -1897,9 +1898,7 @@ class _ImmutableSealPill extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 10.5 : 11,
               fontWeight: FontWeight.bold,
-              color: isBroken
-                  ? const Color(0xFFBA1A1A)
-                  : const Color(0xFF0F766E),
+              color: isBroken ? AppColors.danger : AppColors.tealLedger,
             ),
           ),
         ],

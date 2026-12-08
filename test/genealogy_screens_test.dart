@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
 import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
@@ -12,6 +14,7 @@ import 'package:familyfund_app/features/genealogy/presentation/providers/genealo
 import 'package:familyfund_app/features/genealogy/presentation/screens/edit_root_branch_screen.dart';
 import 'package:familyfund_app/features/genealogy/presentation/screens/privacy_settings_screen.dart';
 import 'package:familyfund_app/features/home/presentation/screens/home_screen.dart';
+import 'package:familyfund_app/features/home/presentation/widgets/genealogy_tree_skeleton.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -233,9 +236,14 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
             branchTreeProvider.overrideWith(
               (ref) => Future.value(kTestBranchTree),
             ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(const [])),
             branchMembersProvider('BR_CHI_2')
                 .overrideWith((ref) => Future.value(kTestChi2Members)),
           ],
@@ -312,9 +320,14 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
             branchTreeProvider.overrideWith(
               (ref) => Future.value(kTestBranchTree),
             ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(const [])),
             branchMembersProvider('BR_CHI_2')
                 .overrideWith((ref) => Future.value(kTestChi2Members)),
             authStateProvider.overrideWith(
@@ -429,6 +442,90 @@ void main() {
         find.text('Đã lưu cấu hình quyền riêng tư thành công.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'HomeScreen displays GenealogyTreeSkeleton while branchTreeProvider or branchMembersProvider is loading, then transitions to real tree',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final treeCompleter = Completer<BranchTreeNodeDto>();
+      final rootMembersCompleter = Completer<List<BranchMemberItem>>();
+      final chi2MembersCompleter = Completer<List<BranchMemberItem>>();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/home'),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
+            branchTreeProvider.overrideWith((ref) => treeCompleter.future),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => rootMembersCompleter.future),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => chi2MembersCompleter.future),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(
+        find.byKey(const ValueKey('genealogy-tree-skeleton')),
+        findsOneWidget,
+      );
+      expect(find.text('Chi Gốc (Đại Tôn)'), findsNothing);
+
+      treeCompleter.complete(kTestBranchTree);
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(
+        find.byKey(const ValueKey('genealogy-tree-skeleton')),
+        findsOneWidget,
+      );
+      expect(find.text('Chi Gốc (Đại Tôn)'), findsNothing);
+
+      rootMembersCompleter.complete(const []);
+      chi2MembersCompleter.complete(kTestChi2Members);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('genealogy-tree-skeleton')),
+        findsNothing,
+      );
+      expect(find.text('Chi Gốc (Đại Tôn)'), findsWidgets);
+      expect(find.text('Nguyễn Thị Mai Anh'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'GenealogyTreeSkeleton renders cleanly on 390x844 mobile viewport without overflow',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: GenealogyTreeSkeleton(isWide: false)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(
+        find.byKey(const ValueKey('genealogy-tree-skeleton')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Đang tải cấu trúc cây phả hệ dòng họ...'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 }

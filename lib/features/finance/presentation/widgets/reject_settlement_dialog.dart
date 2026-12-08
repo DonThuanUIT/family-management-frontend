@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
@@ -51,7 +53,7 @@ class _RejectSettlementDialogState
   late final TextEditingController _reasonController;
   bool _isSubmitting = false;
 
-  static const Color dangerColor = Color(0xFFBA1A1A); // Đỏ cờ báo chặn
+  static const Color dangerColor = AppColors.danger; // Đỏ cờ báo chặn
 
   @override
   void initState() {
@@ -119,9 +121,12 @@ class _RejectSettlementDialogState
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: BoxConstraints(
+          maxWidth: 520,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,7 +165,7 @@ class _RejectSettlementDialogState
                         Text(
                           'Từ Chối Chứng Từ Quyết Toán',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
                             color: dangerColor,
@@ -192,156 +197,169 @@ class _RejectSettlementDialogState
             ),
 
             // Nội dung Form
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Banner thông báo hậu quả (Bật cờ chặn khóa sổ)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF1F0),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFFFA39E)),
-                      ),
-                      child: const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.report_problem_rounded,
-                            color: dangerColor,
-                            size: 20,
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'CẢNH BÁO CHẶN KHÓA SỔ SỰ KIỆN',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: dangerColor,
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Khi từ chối, khoản chi sẽ chuyển trạng thái "NeedsExplanation". Theo điều phối của dòng họ (US-55, US-57), sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF1F1610),
-                                    height: 1.35,
-                                  ),
-                                ),
-                              ],
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Banner thông báo hậu quả (Bật cờ chặn khóa sổ)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF1F0),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFFFA39E)),
+                        ),
+                        child: const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.report_problem_rounded,
+                              color: dangerColor,
+                              size: 20,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'CẢNH BÁO CHẶN KHÓA SỔ SỰ KIỆN',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: dangerColor,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Khi từ chối, khoản chi sẽ chuyển trạng thái "NeedsExplanation". Theo điều phối của dòng họ (US-55, US-57), sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF1F1610),
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Tóm tắt khoản chi
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Mã phiếu tạm ứng:',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6B5E55),
-                          ),
-                        ),
-                        Text(
-                          widget.advanceVoucherId,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (widget.recipientName != null) ...[
-                      const SizedBox(height: 6),
+                      // Tóm tắt khoản chi
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'Người nhận tạm ứng:',
+                            'Mã phiếu tạm ứng:',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF6B5E55),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
-                          Text(
-                            widget.recipientName!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1F1610),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              widget.advanceVoucherId,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: AppTypography.mono(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.ink,
+                              ),
                             ),
                           ),
                         ],
                       ),
+                      if (widget.recipientName != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Người nhận tạm ứng:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                widget.recipientName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      const SizedBox(height: 16),
+
+                      // Input lý do từ chối
+                      const Text(
+                        'Lý do từ chối chứng từ *',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1F1610),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _reasonController,
+                        maxLines: 4,
+                        maxLength: 1000,
+                        decoration: InputDecoration(
+                          hintText: 'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
+                          hintStyle: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9E8F84),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.all(12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD6C7BC),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: dangerColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Vui lòng nhập lý do từ chối chứng từ';
+                          }
+                          if (value.trim().length < 5) {
+                            return 'Lý do từ chối phải có ít nhất 5 ký tự';
+                          }
+                          return null;
+                        },
+                      ),
                     ],
-
-                    const SizedBox(height: 16),
-
-                    // Input lý do từ chối
-                    const Text(
-                      'Lý do từ chối chứng từ *',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _reasonController,
-                      maxLines: 4,
-                      maxLength: 1000,
-                      decoration: InputDecoration(
-                        hintText: 'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
-                        hintStyle: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF9E8F84),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.all(12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD6C7BC),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: dangerColor,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Vui lòng nhập lý do từ chối chứng từ';
-                        }
-                        if (value.trim().length < 5) {
-                          return 'Lý do từ chối phải có ít nhất 5 ký tự';
-                        }
-                        return null;
-                      },
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -354,10 +372,12 @@ class _RejectSettlementDialogState
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
-                border: Border(top: BorderSide(color: Color(0xFFEADBCE))),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
                 children: [
                   OutlinedButton(
                     onPressed: _isSubmitting

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
 /// Thẻ tổng quan trạng thái mã hóa AES-256-GCM, lịch chạy tự động, 4 KPI và nút thao tác chính (US-74).
@@ -33,9 +36,9 @@ class BackupOverviewHeaderCard extends StatelessWidget {
       subtitle: latest != null
           ? 'Gần nhất: ${latest.formattedStartedAt}'
           : 'Chưa có bản sao lưu hoàn tất',
-      accentColor: const Color(0xFF1F6E33),
-      bgColor: const Color(0xFFF3FAF5),
-      borderColor: const Color(0xFFC9EAD0),
+      accentColor: AppColors.emerald,
+      bgColor: AppColors.emeraldSoft,
+      borderColor: AppColors.emerald.withAlpha(70),
     );
 
     final scheduleCard = _BackupKpiCard(
@@ -45,9 +48,9 @@ class BackupOverviewHeaderCard extends StatelessWidget {
       subtitle: overview.schedulerEnabled
           ? 'Kế tiếp: ${overview.formattedNextScheduledAt}'
           : 'Chỉ kích hoạt sao lưu thủ công',
-      accentColor: const Color(0xFF7A1518),
-      bgColor: const Color(0xFFFDF4F4),
-      borderColor: const Color(0xFFEBC5C5),
+      accentColor: AppColors.primary,
+      bgColor: AppColors.primarySoft,
+      borderColor: AppColors.primary.withAlpha(60),
     );
 
     final retentionCard = _BackupKpiCard(
@@ -57,9 +60,9 @@ class BackupOverviewHeaderCard extends StatelessWidget {
       subtitle: latest != null
           ? 'Kích thước gần nhất: ${latest.formattedFileSize}'
           : 'Tự dọn tệp hết hạn quá thời gian lưu',
-      accentColor: const Color(0xFFB36E1B),
-      bgColor: const Color(0xFFFFFAF0),
-      borderColor: const Color(0xFFF2D7A0),
+      accentColor: AppColors.goldText,
+      bgColor: AppColors.goldSoft,
+      borderColor: AppColors.gold.withAlpha(90),
     );
 
     final integrityCard = _BackupKpiCard(
@@ -72,28 +75,22 @@ class BackupOverviewHeaderCard extends StatelessWidget {
           ? '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} bút toán Sổ cái'
           : 'Chưa có dữ liệu đối chiếu chuỗi hash',
       accentColor: latest?.chainValid == false
-          ? const Color(0xFFBA1A1A)
-          : const Color(0xFF0F766E),
+          ? AppColors.danger
+          : AppColors.tealLedger,
       bgColor: latest?.chainValid == false
-          ? const Color(0xFFFDF2F2)
-          : const Color(0xFFF1FBF9),
+          ? AppColors.dangerSoft
+          : AppColors.tealLedger.withAlpha(18),
       borderColor: latest?.chainValid == false
-          ? const Color(0xFFFCA5A5)
-          : const Color(0xFFBFE8DF),
+          ? AppColors.danger.withAlpha(80)
+          : AppColors.tealLedger.withAlpha(70),
     );
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE6D7BC), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border, width: 1.2),
+        boxShadow: AppShadows.cardShadow,
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -104,13 +101,13 @@ class BackupOverviewHeaderCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: encryptionOk
-                  ? const Color(0xFFF0FDF4)
-                  : const Color(0xFFFDF2F2),
+                  ? AppColors.emeraldSoft
+                  : AppColors.dangerSoft,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: encryptionOk
-                    ? const Color(0xFF86EFAC)
-                    : const Color(0xFFFCA5A5),
+                    ? AppColors.emerald.withAlpha(90)
+                    : AppColors.danger.withAlpha(90),
               ),
             ),
             child: Wrap(
@@ -125,12 +122,12 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: encryptionOk
-                              ? const Color(0xFFBBF7D0)
-                              : const Color(0xFFFECACA),
+                              ? AppColors.emerald.withAlpha(75)
+                              : AppColors.danger.withAlpha(75),
                         ),
                       ),
                       child: Icon(
@@ -139,8 +136,8 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                             : Icons.no_encryption_gmailerrorred_outlined,
                         size: 20,
                         color: encryptionOk
-                            ? const Color(0xFF15803D)
-                            : const Color(0xFFBA1A1A),
+                            ? AppColors.emerald
+                            : AppColors.danger,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -153,12 +150,12 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                                 ? 'Mã hóa AES-256-GCM đang hoạt động'
                                 : 'Chưa cấu hình khóa mã hóa sao lưu',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
                               color: encryptionOk
-                                  ? const Color(0xFF14532D)
-                                  : const Color(0xFF7F1D1D),
+                                  ? AppColors.emerald
+                                  : AppColors.danger,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -167,11 +164,11 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                                 ? 'Bản sao lưu được nén, ký kiểm tra SHA-256 và diễn tập phục hồi trên schema cô lập, không ghi đè dữ liệu Sổ cái.'
                                 : 'Hệ thống từ chối tạo bản sao lưu không mã hóa khi thiếu biến cấu hình APP_BACKUP_PASSPHRASE.',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
                               color: encryptionOk
-                                  ? const Color(0xFF166534)
-                                  : const Color(0xFF991B1B),
+                                  ? AppColors.inkSecondary
+                                  : AppColors.danger,
                             ),
                           ),
                         ],
@@ -201,7 +198,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                             : 'Tạo Sao Lưu Thủ Công',
                       ),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF7A1518),
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -224,10 +221,10 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                             : 'Phục Hồi An Toàn Gần Nhất',
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0F766E),
-                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.tealLedger,
+                        backgroundColor: AppColors.surface,
                         side: const BorderSide(
-                          color: Color(0xFF0F766E),
+                          color: AppColors.tealLedger,
                           width: 1.2,
                         ),
                         padding: const EdgeInsets.symmetric(
@@ -321,7 +318,7 @@ class _BackupKpiCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, size: 17, color: accentColor),
@@ -331,10 +328,10 @@ class _BackupKpiCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.ink,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -345,8 +342,7 @@ class _BackupKpiCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             valueText,
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+            style: AppTypography.mono(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: accentColor,
@@ -358,9 +354,9 @@ class _BackupKpiCard extends StatelessWidget {
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkSecondary,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

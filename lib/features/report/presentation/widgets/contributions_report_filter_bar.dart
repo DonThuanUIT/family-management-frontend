@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../genealogy/data/models/branch_models.dart';
@@ -75,36 +77,56 @@ class ContributionsReportFilterBar extends StatelessWidget {
     final eventItems = <DropdownMenuItem<String?>>[
       const DropdownMenuItem<String?>(
         value: null,
-        child: Text('Tất cả sự kiện dòng họ'),
+        child: Text(
+          'Tất cả sự kiện dòng họ',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       for (final e in events)
         DropdownMenuItem<String?>(
           value: e.eventId,
-          child: Text(e.eventName, overflow: TextOverflow.ellipsis),
+          child: Text(
+            e.eventName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       if (filters.eventId != null &&
           !events.any((e) => e.eventId == filters.eventId))
         DropdownMenuItem<String?>(
           value: filters.eventId,
-          child: Text('Sự kiện (${filters.eventId})'),
+          child: Text(
+            'Sự kiện (${filters.eventId})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
     ];
 
     final branchItems = <DropdownMenuItem<String?>>[
       const DropdownMenuItem<String?>(
         value: null,
-        child: Text('Tất cả chi / nhánh'),
+        child: Text(
+          'Tất cả chi / nhánh',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       for (final b in branches)
         DropdownMenuItem<String?>(
           value: b.branchId,
-          child: Text(b.label, overflow: TextOverflow.ellipsis),
+          child: Text(b.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       if (filters.branchId != null &&
           !branches.any((b) => b.branchId == filters.branchId))
         DropdownMenuItem<String?>(
           value: filters.branchId,
-          child: Text('Chi (${filters.branchId})'),
+          child: Text(
+            'Chi (${filters.branchId})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
     ];
 
@@ -112,7 +134,7 @@ class ContributionsReportFilterBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(6),
@@ -130,17 +152,17 @@ class ContributionsReportFilterBar extends StatelessWidget {
               const Icon(
                 Icons.filter_alt_outlined,
                 size: 18,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'Bộ Lọc Bảng Kê Công Đức',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -150,7 +172,7 @@ class ContributionsReportFilterBar extends StatelessWidget {
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
                   label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF7A1518),
+                    foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 32),
                   ),
@@ -216,10 +238,10 @@ class ContributionsReportFilterBar extends StatelessWidget {
                   const Text(
                     'Hình thức:',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF5C4A42),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   for (final option in ContributionReportTypeFilter.values)
@@ -227,23 +249,23 @@ class ContributionsReportFilterBar extends StatelessWidget {
                       label: Text(
                         option.label,
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 12,
                           fontWeight: activeType == option
                               ? FontWeight.bold
                               : FontWeight.w500,
                           color: activeType == option
                               ? Colors.white
-                              : const Color(0xFF4A3B32),
+                              : AppColors.inkSecondary,
                         ),
                       ),
                       selected: activeType == option,
-                      selectedColor: const Color(0xFF7A1518),
-                      backgroundColor: const Color(0xFFFAF8F5),
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.canvas,
                       side: BorderSide(
                         color: activeType == option
-                            ? const Color(0xFF7A1518)
-                            : const Color(0xFFD9CFC5),
+                            ? AppColors.primary
+                            : AppColors.borderStrong,
                       ),
                       onSelected: (_) => onTypeChanged(option),
                     ),
@@ -294,20 +316,20 @@ class _LabeledDropdownField<T> extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 12,
-          color: Color(0xFF6B584E),
+          color: AppColors.inkMuted,
         ),
         filled: true,
-        fillColor: const Color(0xFFFAF8F5),
+        fillColor: AppColors.canvas,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -317,9 +339,9 @@ class _LabeledDropdownField<T> extends StatelessWidget {
           items: items,
           onChanged: onChanged,
           style: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 12.5,
-            color: Color(0xFF1F1610),
+            color: AppColors.ink,
           ),
         ),
       ),
@@ -337,7 +359,7 @@ class _LockedBranchBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E8),
+        color: AppColors.goldSoft,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFEAD49A)),
       ),
@@ -346,7 +368,7 @@ class _LockedBranchBadge extends StatelessWidget {
           const Icon(
             Icons.account_tree_outlined,
             size: 16,
-            color: Color(0xFF8A520B),
+            color: AppColors.goldText,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -356,19 +378,19 @@ class _LockedBranchBadge extends StatelessWidget {
                 const Text(
                   'Phạm vi Trưởng chi',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10.5,
-                    color: Color(0xFF8A520B),
+                    color: AppColors.goldText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   branchLabel,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -376,7 +398,7 @@ class _LockedBranchBadge extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.lock_outline, size: 15, color: Color(0xFF8A520B)),
+          const Icon(Icons.lock_outline, size: 15, color: AppColors.goldText),
         ],
       ),
     );
@@ -406,22 +428,18 @@ class _DateFilterButton extends StatelessWidget {
       label: Text(
         text,
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
       ),
       style: OutlinedButton.styleFrom(
         foregroundColor: date != null
-            ? const Color(0xFF7A1518)
-            : const Color(0xFF5C4A42),
-        backgroundColor: date != null
-            ? const Color(0xFFFDF2F2)
-            : const Color(0xFFFAF8F5),
+            ? AppColors.primary
+            : AppColors.inkSecondary,
+        backgroundColor: date != null ? AppColors.dangerSoft : AppColors.canvas,
         side: BorderSide(
-          color: date != null
-              ? const Color(0xFF7A1518)
-              : const Color(0xFFD9CFC5),
+          color: date != null ? AppColors.primary : AppColors.borderStrong,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

@@ -1,4 +1,6 @@
 import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
+import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/home/presentation/screens/home_screen.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +34,26 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [initialLocationProvider.overrideWithValue('/home')],
+          overrides: [
+            initialLocationProvider.overrideWithValue('/home'),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(
+                const BranchTreeNodeDto(
+                  branchId: 'BR_ROOT',
+                  clanId: 'CLAN_NGUYEN',
+                  branchName: 'Chi Gốc (Đại Tôn)',
+                  clanName: 'Dòng Họ Nguyễn Việt Nam',
+                  generationLevel: 1,
+                  representativeId: 'MEM_TRUONG_TOC',
+                  representativeName: 'Nguyễn Trọng Hoàng',
+                  memberCount: 1,
+                  children: [],
+                ),
+              ),
+            ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(const [])),
+          ],
           child: const FamilyFundApp(),
         ),
       );

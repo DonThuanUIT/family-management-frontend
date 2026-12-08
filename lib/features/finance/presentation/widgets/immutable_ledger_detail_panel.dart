@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -45,7 +48,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: CircularProgressIndicator(color: Color(0xFF8B1E1E)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -60,13 +63,16 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               const Icon(
                 Icons.error_outline,
                 size: 36,
-                color: Color(0xFFBA1A1A),
+                color: AppColors.danger,
               ),
               const SizedBox(height: 10),
               Text(
                 errorMessage ?? 'Không tải được chi tiết bút toán.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF54433E)),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.inkSecondary,
+                ),
               ),
               const SizedBox(height: 14),
               OutlinedButton(onPressed: onClose, child: const Text('Đóng')),
@@ -86,8 +92,8 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(20, 16, 12, 14),
           decoration: const BoxDecoration(
-            color: Color(0xFFFFFDF8),
-            border: Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
+            color: AppColors.surface,
+            border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,17 +116,15 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: const Color(0xFFE6DFD8),
-                              ),
+                              border: Border.all(color: AppColors.border),
                             ),
                             child: Text(
                               'Khối #$blockNumber',
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
                           ),
@@ -149,10 +153,10 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                     Text(
                       current.transactionId,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF8B1E1E),
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -161,7 +165,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               IconButton(
                 onPressed: onClose,
                 tooltip: 'Đóng chi tiết',
-                icon: const Icon(Icons.close, color: Color(0xFF54433E)),
+                icon: const Icon(Icons.close, color: AppColors.inkSecondary),
               ),
             ],
           ),
@@ -170,8 +174,8 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
         if (isLoading)
           const LinearProgressIndicator(
             minHeight: 2,
-            color: Color(0xFF8B1E1E),
-            backgroundColor: Color(0xFFF0EDEB),
+            color: AppColors.primary,
+            backgroundColor: AppColors.surfaceSubtle,
           ),
 
         // Scrollable body
@@ -186,7 +190,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -199,26 +203,26 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                     Text(
                       formatSignedLedgerVnd(current.amount),
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: isPositive
-                            ? const Color(0xFF2E8B43)
-                            : const Color(0xFFBA1A1A),
+                            ? AppColors.emerald
+                            : AppColors.danger,
                       ),
                     ),
                     Text(
                       'Số dư lũy kế: ${AppFormatters.formatVnd(current.runningBalance)}',
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF54433E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
                 ),
-                const Divider(height: 24, color: Color(0xFFF0EDEB)),
+                const Divider(height: 24, color: AppColors.surfaceSubtle),
 
                 // Chứng thực chuỗi SHA-256
                 _Sha256ProofCard(
@@ -268,24 +272,32 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
             isBottomSheet ? MediaQuery.of(context).padding.bottom + 14 : 14,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFFFAF9F6),
-            border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
+            color: AppColors.canvas,
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành bút toán bù trừ mới.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF54433E),
-                    height: 1.4,
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: const Text(
+                    'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành bút toán bù trừ mới.',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11.5,
+                      color: AppColors.inkSecondary,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              _buildPolicyFooterAction(current),
-            ],
+                _buildPolicyFooterAction(current),
+              ],
+            ),
           ),
         ),
       ],
@@ -299,13 +311,14 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
       return OutlinedButton(
         onPressed: () => onProposeAdjustment(current.transactionId),
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF8B1E1E),
-          side: const BorderSide(color: Color(0xFF8B1E1E)),
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           textStyle: const TextStyle(
+            fontFamily: AppTypography.sans,
             fontSize: 12.5,
             fontWeight: FontWeight.bold,
           ),
@@ -318,16 +331,17 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFBEB),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0xFFFDE68A)),
+          color: AppColors.amberSoft,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          border: Border.all(color: AppColors.gold),
         ),
         child: const Text(
           'Đang chờ duyệt bù trừ',
           style: TextStyle(
+            fontFamily: AppTypography.sans,
             fontSize: 11,
             fontWeight: FontWeight.bold,
-            color: Color(0xFFB8860B),
+            color: AppColors.goldText,
           ),
         ),
       );
@@ -336,25 +350,26 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFECFDF5),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFF99F6E4)),
+        color: AppColors.emeraldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        border: Border.all(color: AppColors.tealLedger.withValues(alpha: 0.3)),
       ),
-      child: Row(
+      child: const Row(
         mainAxisSize: MainAxisSize.min,
-        children: const [
+        children: [
           Icon(
             Icons.verified_user_outlined,
             size: 12,
-            color: Color(0xFF0F766E),
+            color: AppColors.tealLedger,
           ),
           SizedBox(width: 5),
           Text(
             'Chỉ đọc',
             style: TextStyle(
+              fontFamily: AppTypography.sans,
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0F766E),
+              color: AppColors.tealLedger,
             ),
           ),
         ],
@@ -380,9 +395,7 @@ class _Sha256ProofCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final toneColor = isBroken
-        ? const Color(0xFFBA1A1A)
-        : const Color(0xFF0F766E);
+    final toneColor = isBroken ? AppColors.danger : AppColors.tealLedger;
     final bgColor = isBroken
         ? const Color(0x99FEF2F2)
         : const Color(0x99ECFDF5);
@@ -443,7 +456,7 @@ class _Sha256ProofCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               brokenReason!,
-              style: const TextStyle(fontSize: 11.5, color: Color(0xFFBA1A1A)),
+              style: const TextStyle(fontSize: 11.5, color: AppColors.danger),
             ),
           ],
           const SizedBox(height: 10),
@@ -451,7 +464,7 @@ class _Sha256ProofCard extends StatelessWidget {
           _HashBox(
             label: 'MÃ BĂM KHỐI TRƯỚC (previousHash)',
             hashValue: previousHash.isEmpty ? 'GENESIS' : previousHash,
-            borderColor: const Color(0xFFE6DFD8),
+            borderColor: AppColors.border,
             onCopy: () =>
                 onCopyHash(previousHash.isEmpty ? 'GENESIS' : previousHash),
           ),
@@ -518,7 +531,7 @@ class _HashBox extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
@@ -531,7 +544,7 @@ class _HashBox extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF0F766E),
+                      color: AppColors.tealLedger,
                     ),
                   ),
                 ),
@@ -542,9 +555,9 @@ class _HashBox extends StatelessWidget {
           SelectableText(
             hashValue,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11.5,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -581,9 +594,9 @@ class _AccountingInfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -621,7 +634,7 @@ class _AccountingInfoCard extends StatelessWidget {
           ),
           if (item.adjustmentReason != null &&
               item.adjustmentReason!.trim().isNotEmpty) ...[
-            const Divider(height: 20, color: Color(0xFFE6DFD8)),
+            const Divider(height: 20, color: AppColors.border),
             _InfoCell(
               label: 'Lý do giải trình bù trừ',
               value: item.adjustmentReason!,
@@ -646,7 +659,7 @@ class _InfoCell extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF78655C)),
+          style: const TextStyle(fontSize: 11, color: AppColors.inkMuted),
         ),
         const SizedBox(height: 2),
         Text(
@@ -654,7 +667,7 @@ class _InfoCell extends StatelessWidget {
           style: const TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF2B1810),
+            color: AppColors.ink,
           ),
         ),
       ],
@@ -686,7 +699,7 @@ class _OriginalTransactionLinkCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppColors.amberSoft,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
@@ -699,7 +712,7 @@ class _OriginalTransactionLinkCard extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
-              color: Color(0xFFB8860B),
+              color: AppColors.goldText,
             ),
           ),
           const SizedBox(height: 8),
@@ -728,17 +741,17 @@ class _OriginalTransactionLinkCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF2B1810),
+                              color: AppColors.ink,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             targetId,
                             style: const TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF8B1E1E),
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
@@ -750,7 +763,7 @@ class _OriginalTransactionLinkCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFB8860B),
+                        color: AppColors.goldText,
                       ),
                     ),
                   ],
@@ -780,9 +793,9 @@ class _AdjustmentLinksCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -793,7 +806,7 @@ class _AdjustmentLinksCard extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
-              color: Color(0xFF54433E),
+              color: AppColors.inkSecondary,
             ),
           ),
           const SizedBox(height: 8),
@@ -819,7 +832,7 @@ class _AdjustmentLinksCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: const Color(0xFFE6DFD8)),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -834,19 +847,19 @@ class _AdjustmentLinksCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${formatSignedLedgerVnd(adj.amount)} • ${adj.transactionId}',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: adj.amount >= 0
-                            ? const Color(0xFF2E8B43)
-                            : const Color(0xFFBA1A1A),
+                            ? AppColors.emerald
+                            : AppColors.danger,
                       ),
                     ),
                   ],
@@ -858,7 +871,7 @@ class _AdjustmentLinksCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
               ),
             ],

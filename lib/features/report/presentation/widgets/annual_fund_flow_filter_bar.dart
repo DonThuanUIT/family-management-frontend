@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/annual_fund_flow_report_models.dart';
 
 /// Thanh bộ lọc khoảng năm tài chính cho Báo cáo Sức khỏe Tài chính Dòng họ (US-71).
@@ -43,7 +46,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(6),
@@ -61,17 +64,17 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
               const Icon(
                 Icons.date_range_rounded,
                 size: 18,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'Khoảng Năm Tài Chính Sổ Cái',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -81,7 +84,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
                   label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF7A1518),
+                    foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 32),
                   ),
@@ -129,10 +132,10 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
               const Text(
                 'Chọn nhanh:',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF5C4A42),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               _PresetChip(
@@ -168,7 +171,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: const Color(0xFFFDF2F2),
+                color: AppColors.dangerSoft,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFFCA5A5)),
               ),
@@ -177,17 +180,17 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                   Icon(
                     Icons.error_outline_rounded,
                     size: 16,
-                    color: Color(0xFFBA1A1A),
+                    color: AppColors.danger,
                   ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Năm bắt đầu phải nhỏ hơn hoặc bằng năm kết thúc (trong khoảng 1900–2100).',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFBA1A1A),
+                        color: AppColors.danger,
                       ),
                     ),
                   ),
@@ -222,20 +225,20 @@ class _YearDropdown extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 12,
-          color: Color(0xFF6B584E),
+          color: AppColors.inkMuted,
         ),
         filled: true,
-        fillColor: const Color(0xFFFAF8F5),
+        fillColor: AppColors.canvas,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -249,9 +252,9 @@ class _YearDropdown extends StatelessWidget {
           ],
           onChanged: onChanged,
           style: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 12.5,
-            color: Color(0xFF1F1610),
+            color: AppColors.ink,
           ),
         ),
       ),
@@ -276,17 +279,17 @@ class _PresetChip extends StatelessWidget {
       label: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 12,
           fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-          color: selected ? Colors.white : const Color(0xFF4A3B32),
+          color: selected ? Colors.white : AppColors.inkSecondary,
         ),
       ),
       selected: selected,
-      selectedColor: const Color(0xFF7A1518),
-      backgroundColor: const Color(0xFFFAF8F5),
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.canvas,
       side: BorderSide(
-        color: selected ? const Color(0xFF7A1518) : const Color(0xFFE0D7CE),
+        color: selected ? AppColors.primary : const Color(0xFFE0D7CE),
       ),
       onSelected: (_) => onSelected(),
     );

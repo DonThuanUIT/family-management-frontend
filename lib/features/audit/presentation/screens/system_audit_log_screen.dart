@@ -1,11 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/audit_log_models.dart';
 import '../providers/audit_providers.dart';
 import '../widgets/diff_viewer_dialog.dart';
-import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 
 /// Màn hình Nhật Ký Thao Tác Hệ Thống (System Audit Log & Diff Viewer)
 /// Thiết kế chuẩn mực theo DESIGN.md (Warm Editorial Heritage):
@@ -35,132 +42,133 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     final auditLogsAsync = ref.watch(auditLogsProvider);
     final stats = ref.watch(auditStatsProvider);
 
-    final isDesktop = MediaQuery.of(context).size.width >= 960;
-
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6), // Warm Ivory Canvas
-      appBar: const HeritageNavBar(currentRoute: '/audit-logs'),
-      bottomNavigationBar: isDesktop
-          ? null
-          : const HeritageBottomNavBar(currentRoute: '/audit-logs'),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 32 : 16,
-          vertical: isDesktop ? 24 : 16,
-        ),
-        child: Center(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 1400),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Breadcrumb
-                _buildBreadcrumb(context),
-                const SizedBox(height: 16),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/audit-logs'),
+      ),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/audit-logs',
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 900;
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 32 : 16,
+              vertical: isDesktop ? 24 : 16,
+            ),
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 1400),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. Breadcrumb
+                    _buildBreadcrumb(context),
+                    const SizedBox(height: 16),
 
-                // 2. Tiêu đề trang & Các nút tác vụ nhanh
-                _buildPageHeader(context, isDesktop),
-                const SizedBox(height: 20),
+                    // 2. Tiêu đề trang & Các nút tác vụ nhanh
+                    _buildPageHeader(context, isDesktop),
+                    const SizedBox(height: 20),
 
-                // 4. Thống kê nhanh 4 chỉ số (Stat Cards)
-                _buildStatCards(stats, isDesktop),
-                const SizedBox(height: 24),
+                    // 4. Thống kê nhanh 4 chỉ số (Stat Cards)
+                    _buildStatCards(stats, isDesktop),
+                    const SizedBox(height: 24),
 
-                // 5. Bộ lọc & Tìm kiếm nhật ký (Filter Panel)
-                _buildFilterPanel(context, filter),
-                const SizedBox(height: 24),
+                    // 5. Bộ lọc & Tìm kiếm nhật ký (Filter Panel)
+                    _buildFilterPanel(context, filter),
+                    const SizedBox(height: 24),
 
-                // 6. Danh sách nhật ký (Bảng Desktop hoặc Card Stack Mobile)
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE5E5E5)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0D2A2A2A),
-                        blurRadius: 3,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Header của Card danh sách
-                      _buildListHeader(auditLogsAsync, isDesktop),
-                      const Divider(height: 1, color: Color(0xFFE5E5E5)),
+                    // 6. Danh sách nhật ký (Bảng Desktop hoặc Card Stack Mobile)
+                    HeritageCard(
+                      padding: EdgeInsets.zero,
+                      borderRadius: AppRadius.lg,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Header của Card danh sách
+                          _buildListHeader(auditLogsAsync, isDesktop),
+                          const Divider(height: 1, color: AppColors.border),
 
-                      // Danh sách dữ liệu
-                      auditLogsAsync.when(
-                        loading: () => const Padding(
-                          padding: EdgeInsets.all(48.0),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: Color(0xFF8B1E1E),
-                            ),
-                          ),
-                        ),
-                        error: (err, stack) => Padding(
-                          padding: const EdgeInsets.all(40.0),
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.error_outline,
-                                color: Color(0xFFD32F2F),
-                                size: 40,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'Lỗi kết nối máy chủ API: $err',
-                                style: const TextStyle(
-                                  color: Color(0xFF58413F),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: () =>
-                                    ref.invalidate(auditLogsProvider),
-                                child: const Text('Thử lại'),
-                              ),
-                            ],
-                          ),
-                        ),
-                        data: (pageData) {
-                          if (pageData.items.isEmpty) {
-                            return const Padding(
+                          // Danh sách dữ liệu
+                          auditLogsAsync.when(
+                            loading: () => const Padding(
                               padding: EdgeInsets.all(48.0),
                               child: Center(
-                                child: Text(
-                                  'Không tìm thấy bản ghi nhật ký phù hợp với bộ lọc.',
-                                  style: TextStyle(
-                                    color: Color(0xFF58413F),
-                                    fontSize: 14,
-                                  ),
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
                                 ),
                               ),
-                            );
-                          }
+                            ),
+                            error: (err, stack) => Padding(
+                              padding: const EdgeInsets.all(40.0),
+                              child: Column(
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline,
+                                    color: AppColors.danger,
+                                    size: 40,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    'Lỗi kết nối máy chủ API: $err',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
+                                      color: AppColors.inkSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  OutlinedButton(
+                                    onPressed: () =>
+                                        ref.invalidate(auditLogsProvider),
+                                    child: const Text('Thử lại'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            data: (pageData) {
+                              if (pageData.items.isEmpty) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(48.0),
+                                  child: Center(
+                                    child: Text(
+                                      'Không tìm thấy bản ghi nhật ký phù hợp với bộ lọc.',
+                                      style: TextStyle(
+                                        fontFamily: AppTypography.sans,
+                                        color: AppColors.inkSecondary,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
 
-                          if (isDesktop) {
-                            return _buildDesktopAuditTable(pageData.items);
-                          } else {
-                            return _buildMobileAuditCardStack(pageData.items);
-                          }
-                        },
+                              if (isDesktop) {
+                                return _buildDesktopAuditTable(pageData.items);
+                              } else {
+                                return _buildMobileAuditCardStack(
+                                  pageData.items,
+                                );
+                              }
+                            },
+                          ),
+
+                          const Divider(height: 1, color: AppColors.border),
+                          // Phân trang
+                          _buildPaginationBar(auditLogsAsync),
+                        ],
                       ),
-
-                      const Divider(height: 1, color: Color(0xFFE5E5E5)),
-                      // Phân trang
-                      _buildPaginationBar(auditLogsAsync),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 40),
+                  ],
                 ),
-                const SizedBox(height: 40),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -173,30 +181,30 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
         children: const [
           Text(
             'Trang chủ',
-            style: TextStyle(color: Color(0xFF58413F), fontSize: 13.5),
+            style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 6),
             child: Text(
               '/',
-              style: TextStyle(color: Color(0xFF58413F), fontSize: 12),
+              style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
             ),
           ),
           Text(
             'Quản trị hệ thống',
-            style: TextStyle(color: Color(0xFF58413F), fontSize: 13.5),
+            style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 6),
             child: Text(
               '/',
-              style: TextStyle(color: Color(0xFF58413F), fontSize: 12),
+              style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
             ),
           ),
           Text(
             'Nhật ký thao tác (Audit Log)',
             style: TextStyle(
-              color: Color(0xFF1A1C1A),
+              color: AppColors.ink,
               fontWeight: FontWeight.bold,
               fontSize: 13.5,
             ),
@@ -208,79 +216,95 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
 
   // 2. Tiêu đề trang & Nút hành động
   Widget _buildPageHeader(BuildContext context, bool isDesktop) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final actions = Wrap(
+      spacing: 10,
+      runSpacing: 8,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: const [
-                  Icon(Icons.history_edu, color: Color(0xFF8B1E1E), size: 30),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Nhật Ký Thao Tác Quan Trọng',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                        color: Color(0xFF1A1C1A),
-                      ),
-                    ),
-                  ),
-                ],
+        if (isDesktop)
+          OutlinedButton.icon(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Đang xuất báo cáo kiểm toán PDF...'),
+                ),
+              );
+            },
+            icon: const Icon(Icons.download, size: 18),
+            label: const Text('Xuất Báo Cáo'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Ghi nhận minh bạch mọi hành động phân quyền, duyệt gia nhập, sửa cây gia phả và điều chỉnh sự kiện',
-                style: TextStyle(fontSize: 14.5, color: Color(0xFF58413F)),
-              ),
-            ],
+              minimumSize: const Size(140, 44),
+            ),
+          ),
+        ElevatedButton.icon(
+          onPressed: () => ref.invalidate(auditLogsProvider),
+          icon: const Icon(Icons.refresh, size: 18),
+          label: const Text('Làm Mới Dữ Liệu'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            minimumSize: Size(isDesktop ? 150 : 0, isDesktop ? 44 : 40),
           ),
         ),
-        if (isDesktop)
-          Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đang xuất báo cáo kiểm toán PDF...'),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.download, size: 18),
-                label: const Text('Xuất Báo Cáo'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E), width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  minimumSize: const Size(140, 48),
-                ),
-              ),
-              const SizedBox(width: 12),
-              ElevatedButton.icon(
-                onPressed: () => ref.invalidate(auditLogsProvider),
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Làm Mới Dữ Liệu'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
-                  foregroundColor: Colors.white,
-                  elevation: 1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  minimumSize: const Size(150, 48),
-                ),
-              ),
-            ],
-          ),
       ],
+    );
+
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.history_edu, color: AppColors.primary, size: 30),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Nhật Ký Thao Tác Quan Trọng',
+                style: TextStyle(
+                  fontFamily: AppTypography.serif,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.4,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Ghi nhận minh bạch mọi hành động phân quyền, duyệt gia nhập, sửa cây gia phả và điều chỉnh sự kiện',
+          style: TextStyle(
+            fontFamily: AppTypography.sans,
+            fontSize: 14,
+            color: AppColors.inkSecondary,
+          ),
+        ),
+      ],
+    );
+
+    if (isDesktop) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(child: titleBlock),
+          const SizedBox(width: 16),
+          actions,
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [titleBlock, const SizedBox(height: 12), actions],
     );
   }
 
@@ -291,69 +315,73 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
         'Tổng Thao Tác',
         '${stats.totalCount}',
         Icons.assignment_outlined,
-        const Color(0xFF0F766E),
+        AppColors.tealLedger,
       ),
       _statCard(
         'Phân Quyền / Thu Hồi',
         '${stats.assignCount}',
         Icons.key_outlined,
-        const Color(0xFF1B873F),
+        AppColors.emerald,
       ),
       _statCard(
         'Duyệt Gia Nhập',
         '${stats.joinCount}',
         Icons.person_add_alt_1_outlined,
-        const Color(0xFF7C3AED),
+        AppColors.primary,
       ),
       _statCard(
         'Biến Động Cây Gia Phả',
         '${stats.genealogyCount}',
         Icons.park_outlined,
-        const Color(0xFFE67E22),
+        AppColors.amber,
       ),
     ];
 
     if (isDesktop) {
-      return Row(
-        children: cards
-            .map(
-              (c) => Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: c,
-                ),
-              ),
-            )
-            .toList(),
-      );
-    } else {
-      return GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 1.5,
-        children: cards,
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < cards.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(child: cards[i]),
+            ],
+          ],
+        ),
       );
     }
+
+    return Column(
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: 10),
+              Expanded(child: cards[1]),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[2]),
+              const SizedBox(width: 10),
+              Expanded(child: cards[3]),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _statCard(String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E5E5)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A2A2A2A),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+    return HeritageCard(
+      padding: const EdgeInsets.all(14),
+      topAccentColor: color,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -365,33 +393,40 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 Text(
                   title.toUpperCase(),
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontFamily: AppTypography.sans,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                    color: Color(0xFF58413F),
+                    letterSpacing: 0.4,
+                    color: AppColors.inkSecondary,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1C1A),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: AppTypography.mono(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: color.withAlpha(25),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: 22),
           ),
         ],
       ),
@@ -405,7 +440,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A2A2A2A),
@@ -425,7 +460,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                   children: const [
                     Icon(
                       Icons.filter_alt_outlined,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                       size: 20,
                     ),
                     SizedBox(width: 8),
@@ -436,7 +471,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: Color(0xFF1A1C1A),
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -451,7 +486,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 child: const Text(
                   'Đặt lại bộ lọc',
                   style: TextStyle(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -471,12 +506,12 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
             decoration: InputDecoration(
               hintText: 'Tìm theo mã đối tượng...',
               hintStyle: const TextStyle(
-                color: Color(0xFF58413F),
+                color: AppColors.inkSecondary,
                 fontSize: 14,
               ),
               prefixIcon: const Icon(
                 Icons.search,
-                color: Color(0xFF8B1E1E),
+                color: AppColors.primary,
                 size: 22,
               ),
               suffixIcon: _searchController.text.isNotEmpty
@@ -491,23 +526,23 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     )
                   : null,
               filled: true,
-              fillColor: const Color(0xFFFAF9F6),
+              fillColor: AppColors.canvas,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
+                borderSide: const BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
+                borderSide: const BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: const BorderSide(
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                   width: 1.5,
                 ),
               ),
@@ -524,6 +559,8 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
+                    showCheckmark: false,
+                    checkmarkColor: Colors.white,
                     label: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -532,7 +569,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                           size: 16,
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF58413F),
+                              : AppColors.inkSecondary,
                         ),
                         const SizedBox(width: 6),
                         Text(cat.label),
@@ -544,21 +581,17 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                           .read(auditFilterProvider.notifier)
                           .setFilter(filter.copyWith(category: cat, page: 0));
                     },
-                    selectedColor: const Color(0xFF8B1E1E),
-                    backgroundColor: const Color(0xFFFAF9F6),
+                    selectedColor: AppColors.primary,
+                    backgroundColor: AppColors.canvas,
                     labelStyle: TextStyle(
                       fontSize: 13,
                       fontWeight: isSelected
                           ? FontWeight.bold
                           : FontWeight.normal,
-                      color: isSelected
-                          ? Colors.white
-                          : const Color(0xFF58413F),
+                      color: isSelected ? Colors.white : AppColors.inkSecondary,
                     ),
                     side: BorderSide(
-                      color: isSelected
-                          ? const Color(0xFF8B1E1E)
-                          : const Color(0xFFE5E5E5),
+                      color: isSelected ? AppColors.primary : AppColors.border,
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -596,13 +629,13 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13.5,
-                color: Color(0xFF1A1C1A),
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 4),
             Row(
               children: const [
-                Icon(Icons.shield_outlined, color: Color(0xFF1B873F), size: 15),
+                Icon(Icons.shield_outlined, color: AppColors.emerald, size: 15),
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -611,7 +644,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1B873F),
+                      color: AppColors.emerald,
                     ),
                   ),
                 ),
@@ -634,7 +667,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
-                color: Color(0xFF1A1C1A),
+                color: AppColors.ink,
               ),
             ),
           ),
@@ -642,14 +675,14 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: const [
-              Icon(Icons.shield_outlined, color: Color(0xFF1B873F), size: 16),
+              Icon(Icons.shield_outlined, color: AppColors.emerald, size: 16),
               SizedBox(width: 6),
               Text(
                 'Dữ liệu bất biến chống sửa đổi (Append-only)',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1B873F),
+                  color: AppColors.emerald,
                 ),
               ),
             ],
@@ -661,285 +694,310 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
 
   // 6A. Bảng Desktop (Data Table)
   Widget _buildDesktopAuditTable(List<AuditLogItemModel> items) {
-    return Column(
-      children: [
-        // Table Header
-        Container(
-          color: const Color(0xFFF4F3F1),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: const Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tableContent = SizedBox(
+          width: math.max(920, constraints.maxWidth),
+          child: Column(
             children: [
-              SizedBox(
-                width: 150,
-                child: Text(
-                  'THỜI ĐIỂM',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 200,
-                child: Text(
-                  'NGƯỜI THỰC HIỆN',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 140,
-                child: Text(
-                  'HÀNH ĐỘNG',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 150,
-                child: Text(
-                  'ĐỐI TƯỢNG',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  'NỘI DUNG TÓM TẮT',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 110,
-                child: Text(
-                  'SO SÁNH',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF58413F),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Divider(height: 1, color: Color(0xFFE5E5E5)),
-
-        // Table Rows
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          separatorBuilder: (_, _) =>
-              const Divider(height: 1, color: Color(0xFFE5E5E5)),
-          itemBuilder: (context, index) {
-            final item = items[index];
-            return InkWell(
-              onTap: () =>
-                  showDiffViewer(context: context, auditId: item.auditId),
-              hoverColor: const Color(0xFF8B1E1E).withAlpha(8),
-              child: Padding(
+              // Table Header
+              Container(
+                color: AppColors.surfaceSubtle,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
-                  vertical: 14,
+                  vertical: 12,
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    // Thời điểm
                     SizedBox(
                       width: 150,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _getRelativeTime(item.createdAt),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.5,
-                              color: Color(0xFF1A1C1A),
-                            ),
-                          ),
-                          Text(
-                            _dateFormat.format(item.createdAt),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF58413F),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'THỜI ĐIỂM',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
+                        ),
                       ),
                     ),
-
-                    // Người thực hiện
                     SizedBox(
                       width: 200,
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: const Color(0xFF8B1E1E),
-                            child: Text(
-                              _getInitials(item.actorFullName ?? 'Hệ thống'),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.actorFullName ??
-                                      item.actorAccountId ??
-                                      'Hệ thống',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13.5,
-                                    color: Color(0xFF1A1C1A),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  item.actorAccountId ?? 'Tộc biểu',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF58413F),
-                                    fontFamily: 'monospace',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'NGƯỜI THỰC HIỆN',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
+                        ),
                       ),
                     ),
-
-                    // Hành động Badge
                     SizedBox(
                       width: 140,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: item.actionColor.withAlpha(20),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: item.actionColor.withAlpha(60),
-                            ),
-                          ),
-                          child: Text(
-                            item.actionDisplayName,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: item.actionColor,
-                            ),
-                          ),
+                      child: Text(
+                        'HÀNH ĐỘNG',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
-
-                    // Đối tượng Chip
                     SizedBox(
                       width: 150,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF4F3F1),
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0xFFE5E5E5)),
-                          ),
-                          child: Text(
-                            '${item.entityTypeDisplayName} • ${item.entityId ?? "-"}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1A1C1A),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                      child: Text(
+                        'ĐỐI TƯỢNG',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
-
-                    // Nội dung tóm tắt
                     Expanded(
                       child: Text(
-                        item.description ?? '',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF1A1C1A),
+                        'NỘI DUNG TÓM TẮT',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-
-                    // Nút Xem Diff
                     SizedBox(
                       width: 110,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: OutlinedButton.icon(
-                          onPressed: () => showDiffViewer(
-                            context: context,
-                            auditId: item.auditId,
-                          ),
-                          icon: const Icon(Icons.compare_arrows, size: 14),
-                          label: const Text('Xem Diff'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF8B1E1E),
-                            side: const BorderSide(color: Color(0xFF8B1E1E)),
-                            minimumSize: const Size(96, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                      child: Text(
+                        'SO SÁNH',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            );
-          },
-        ),
-      ],
+              const Divider(height: 1, color: AppColors.border),
+
+              // Table Rows
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: items.length,
+                separatorBuilder: (_, _) =>
+                    const Divider(height: 1, color: AppColors.border),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  return InkWell(
+                    onTap: () =>
+                        showDiffViewer(context: context, auditId: item.auditId),
+                    hoverColor: AppColors.primary.withAlpha(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          // Thời điểm
+                          SizedBox(
+                            width: 150,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _getRelativeTime(item.createdAt),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                Text(
+                                  _dateFormat.format(item.createdAt),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Người thực hiện
+                          SizedBox(
+                            width: 200,
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: AppColors.primary,
+                                  child: Text(
+                                    _getInitials(
+                                      item.actorFullName ?? 'Hệ thống',
+                                    ),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.actorFullName ??
+                                            item.actorAccountId ??
+                                            'Hệ thống',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13.5,
+                                          color: AppColors.ink,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        item.actorAccountId ?? 'Tộc biểu',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.inkSecondary,
+                                          fontFamily: AppTypography.monoFamily,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Hành động Badge
+                          SizedBox(
+                            width: 140,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: item.actionColor.withAlpha(20),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: item.actionColor.withAlpha(60),
+                                  ),
+                                ),
+                                child: Text(
+                                  item.actionDisplayName,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: item.actionColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Đối tượng Chip
+                          SizedBox(
+                            width: 150,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: Text(
+                                  '${item.entityTypeDisplayName} • ${item.entityId ?? "-"}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.ink,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Nội dung tóm tắt
+                          Expanded(
+                            child: Text(
+                              item.description ?? '',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                color: AppColors.ink,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+
+                          // Nút Xem Diff
+                          SizedBox(
+                            width: 110,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                onPressed: () => showDiffViewer(
+                                  context: context,
+                                  auditId: item.auditId,
+                                ),
+                                icon: const Icon(
+                                  Icons.compare_arrows,
+                                  size: 14,
+                                ),
+                                label: const Text('Xem Diff'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.primary,
+                                  side: const BorderSide(
+                                    color: AppColors.primary,
+                                  ),
+                                  minimumSize: const Size(96, 36),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  textStyle: const TextStyle(
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: tableContent,
+        );
+      },
     );
   }
 
@@ -958,7 +1016,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E5E5)),
+            border: Border.all(color: AppColors.border),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x082A2A2A),
@@ -979,7 +1037,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                       children: [
                         CircleAvatar(
                           radius: 18,
-                          backgroundColor: const Color(0xFF8B1E1E),
+                          backgroundColor: AppColors.primary,
                           child: Text(
                             _getInitials(item.actorFullName ?? 'Hệ thống'),
                             style: const TextStyle(
@@ -1003,17 +1061,16 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
-                                  color: Color(0xFF1A1C1A),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               Text(
                                 item.actorAccountId ?? 'Tộc biểu',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: AppTypography.mono(
                                   fontSize: 11,
-                                  color: Color(0xFF58413F),
-                                  fontFamily: 'monospace',
+                                  color: AppColors.inkSecondary,
                                 ),
                               ),
                             ],
@@ -1023,22 +1080,30 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: item.actionColor.withAlpha(20),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: item.actionColor.withAlpha(60)),
-                    ),
-                    child: Text(
-                      item.actionDisplayName,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: item.actionColor,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 145),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: item.actionColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: item.actionColor.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Text(
+                        item.actionDisplayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: item.actionColor,
+                        ),
                       ),
                     ),
                   ),
@@ -1050,8 +1115,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               Text(
                 item.description ?? '',
                 style: const TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: 14,
-                  color: Color(0xFF1A1C1A),
+                  color: AppColors.ink,
                   height: 1.4,
                 ),
               ),
@@ -1062,33 +1128,41 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(
+                    flex: 3,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F3F1),
+                        color: AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFE5E5E5)),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Text(
                         '${item.entityTypeDisplayName} • ${item.entityId ?? "-"}',
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1C1A),
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    _getRelativeTime(item.createdAt),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: Color(0xFF58413F),
+                  Flexible(
+                    child: Text(
+                      _getRelativeTime(item.createdAt),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 12,
+                        color: AppColors.inkSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -1102,13 +1176,14 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 icon: const Icon(Icons.compare_arrows, size: 18),
                 label: const Text('Xem So Sánh Chi Tiết (Diff)'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E), width: 1.5),
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1127,61 +1202,71 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     final totalPages = asyncValue.value?.totalPages ?? 1;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Trang ${page + 1} / $totalPages',
-            style: const TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
-          ),
-          Row(
-            children: [
-              IconButton(
-                onPressed: page > 0
-                    ? () {
-                        final filter = ref.read(auditFilterProvider);
-                        ref
-                            .read(auditFilterProvider.notifier)
-                            .setFilter(filter.copyWith(page: page - 1));
-                      }
-                    : null,
-                icon: const Icon(Icons.chevron_left),
-                splashRadius: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            Text(
+              'Trang ${page + 1} / $totalPages',
+              style: AppTypography.mono(
+                fontSize: 13,
+                color: AppColors.inkSecondary,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: page > 0
+                      ? () {
+                          final filter = ref.read(auditFilterProvider);
+                          ref
+                              .read(auditFilterProvider.notifier)
+                              .setFilter(filter.copyWith(page: page - 1));
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_left),
+                  splashRadius: 18,
                 ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B1E1E),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '${page + 1}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${page + 1}',
+                    style: AppTypography.mono(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                onPressed: page < totalPages - 1
-                    ? () {
-                        final filter = ref.read(auditFilterProvider);
-                        ref
-                            .read(auditFilterProvider.notifier)
-                            .setFilter(filter.copyWith(page: page + 1));
-                      }
-                    : null,
-                icon: const Icon(Icons.chevron_right),
-                splashRadius: 18,
-              ),
-            ],
-          ),
-        ],
+                IconButton(
+                  onPressed: page < totalPages - 1
+                      ? () {
+                          final filter = ref.read(auditFilterProvider);
+                          ref
+                              .read(auditFilterProvider.notifier)
+                              .setFilter(filter.copyWith(page: page + 1));
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_right),
+                  splashRadius: 18,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -8,9 +8,17 @@ import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_page_header.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/contributions_list_report_models.dart';
 import '../../data/repositories/contributions_report_repository_impl.dart';
 import '../providers/contributions_report_providers.dart';
@@ -54,9 +62,41 @@ class ContributionsListReportScreen extends ConsumerStatefulWidget {
 
 class _ContributionsListReportScreenState
     extends ConsumerState<ContributionsListReportScreen> {
-  static const Color _primaryColor = Color(0xFF7A1518);
-  static const Color _bgColor = Color(0xFFFAF9F5);
-  static const Color _subtextColor = Color(0xFF6B584E);
+  static const Color _primaryColor = AppColors.primary;
+  static const Color _bgColor = AppColors.canvas;
+  static const Color _subtextColor = AppColors.inkSecondary;
+
+  PreferredSizeWidget _buildStandaloneAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.surface,
+      elevation: 0.5,
+      surfaceTintColor: Colors.transparent,
+      leading: IconButton(
+        tooltip: 'Quay lại',
+        icon: const Icon(
+          Icons.arrow_back_ios_new,
+          size: 18,
+          color: AppColors.ink,
+        ),
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/contributions');
+          }
+        },
+      ),
+      title: const Text(
+        'Báo Cáo Tài Chính',
+        style: TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
+    );
+  }
 
   late ContributionsReportFiltersModel _filters;
   int _page = 0;
@@ -252,83 +292,81 @@ class _ContributionsListReportScreenState
     if (!session.canViewContributionsListReport) {
       return Scaffold(
         backgroundColor: _bgColor,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0.5,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/contributions');
-              }
-            },
-          ),
-          title: const Text(
-            'Bảng Kê Công Đức & Đóng Góp',
-            style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1F1610),
-            ),
-          ),
+        appBar: HeritageShellScope.appBarOrNull(
+          context,
+          _buildStandaloneAppBar(context),
+        ),
+        bottomNavigationBar: const HeritageBottomNavBar(
+          currentRoute: '/reports/contributions-list',
         ),
         body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE6D7BC)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.lock_person_outlined,
-                      size: 46,
-                      color: _primaryColor,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Phạm Vi Dành Cho Quản Lý Quỹ Họ',
-                      style: TextStyle(
-                        fontFamily: 'Merriweather',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const HeritagePageHeader(
+                    title: 'Bảng Kê Công Đức & Đóng Góp',
+                    badges: [
+                      HeritageStatusBadge(
+                        label: 'Phân quyền báo cáo',
+                        tone: HeritageBadgeTone.amber,
+                        icon: Icons.lock_person_outlined,
                       ),
-                      textAlign: TextAlign.center,
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  HeritageCard(
+                    padding: const EdgeInsets.all(22),
+                    borderRadius: AppRadius.lg,
+                    topAccentColor: _primaryColor,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.lock_person_outlined,
+                          size: 46,
+                          color: _primaryColor,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Phạm Vi Dành Cho Quản Lý Quỹ Họ',
+                          style: TextStyle(
+                            fontFamily: AppTypography.serif,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.ink,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Bảng kê tổng hợp công đức theo chi và toàn dòng họ được phân quyền cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem chi tiết các khoản đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontSize: 13,
+                            color: _subtextColor,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () =>
+                              context.push('/contributions/my-history'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _primaryColor,
+                          ),
+                          icon: const Icon(Icons.history_edu, size: 18),
+                          label: const Text('Xem Đóng Góp Của Tôi'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Bảng kê tổng hợp công đức theo chi và toàn dòng họ được phân quyền cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem chi tiết các khoản đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
-                        fontSize: 13,
-                        color: _subtextColor,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () =>
-                          context.push('/contributions/my-history'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _primaryColor,
-                      ),
-                      icon: const Icon(Icons.history_edu, size: 18),
-                      label: const Text('Xem Đóng Góp Của Tôi'),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -368,11 +406,11 @@ class _ContributionsListReportScreenState
 
     if (_presentationMode) {
       return Scaffold(
-        backgroundColor: const Color(0xFF5D0E12),
+        backgroundColor: AppColors.primaryDeep,
         body: SafeArea(
           child: reportAsync.when(
             loading: () => const Center(
-              child: CircularProgressIndicator(color: Color(0xFFF5D061)),
+              child: CircularProgressIndicator(color: AppColors.goldBright),
             ),
             error: (err, _) => Center(
               child: Padding(
@@ -410,83 +448,12 @@ class _ContributionsListReportScreenState
 
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/contributions');
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Bảng Kê Công Đức & Đóng Góp',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            Text(
-              activeEventTitle,
-              style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11.5,
-                color: _subtextColor,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới',
-            icon: const Icon(Icons.refresh_rounded, size: 20),
-            onPressed: _isBusy
-                ? null
-                : () => ref.invalidate(contributionsListReportProvider(query)),
-          ),
-          if (reportAsync.hasValue) ...[
-            IconButton(
-              tooltip: 'Trình Chiếu Từ Đường',
-              icon: const Icon(
-                Icons.slideshow_outlined,
-                size: 21,
-                color: Color(0xFFB36E1B),
-              ),
-              onPressed: _isBusy
-                  ? null
-                  : () => setState(() => _presentationMode = true),
-            ),
-            IconButton(
-              tooltip: 'In Bảng Tin',
-              icon: const Icon(
-                Icons.print_outlined,
-                size: 20,
-                color: _primaryColor,
-              ),
-              onPressed: _isBusy
-                  ? null
-                  : () => _printReport(query.filters, activeEventTitle),
-            ),
-          ],
-          const SizedBox(width: 4),
-        ],
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        _buildStandaloneAppBar(context),
+      ),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/reports/contributions-list',
       ),
       body: RefreshIndicator(
         color: _primaryColor,
@@ -503,6 +470,56 @@ class _ContributionsListReportScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  HeritagePageHeader(
+                    title: 'Bảng Kê Công Đức & Đóng Góp',
+                    subtitle: activeEventTitle,
+                    badges: const [
+                      HeritageStatusBadge(
+                        label: 'Minh bạch công đức',
+                        tone: HeritageBadgeTone.gold,
+                        icon: Icons.volunteer_activism_outlined,
+                      ),
+                    ],
+                    actions: [
+                      IconButton(
+                        tooltip: 'Làm mới',
+                        icon: const Icon(Icons.refresh_rounded, size: 20),
+                        onPressed: _isBusy
+                            ? null
+                            : () => ref.invalidate(
+                                contributionsListReportProvider(query),
+                              ),
+                      ),
+                      if (reportAsync.hasValue) ...[
+                        IconButton(
+                          tooltip: 'Trình Chiếu Từ Đường',
+                          icon: const Icon(
+                            Icons.slideshow_outlined,
+                            size: 21,
+                            color: AppColors.amber,
+                          ),
+                          onPressed: _isBusy
+                              ? null
+                              : () => setState(() => _presentationMode = true),
+                        ),
+                        IconButton(
+                          tooltip: 'In Bảng Tin',
+                          icon: const Icon(
+                            Icons.print_outlined,
+                            size: 20,
+                            color: _primaryColor,
+                          ),
+                          onPressed: _isBusy
+                              ? null
+                              : () => _printReport(
+                                  query.filters,
+                                  activeEventTitle,
+                                ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   // 1. Thanh Bộ Lọc
                   ContributionsReportFilterBar(
                     filters: query.filters,
@@ -567,7 +584,7 @@ class _ContributionsListReportScreenState
                             Text(
                               'Đang kết xuất danh sách công đức...',
                               style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 13,
                                 color: _subtextColor,
                               ),
@@ -578,29 +595,26 @@ class _ContributionsListReportScreenState
                     ),
                     error: (err, _) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: Container(
+                      child: HeritageCard(
                         padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFFCA5A5)),
-                        ),
+                        borderRadius: AppRadius.lg,
+                        borderColor: AppColors.danger.withValues(alpha: 0.35),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.error_outline_rounded,
                               size: 42,
-                              color: Color(0xFFBA1A1A),
+                              color: AppColors.danger,
                             ),
                             const SizedBox(height: 10),
                             const Text(
                               'Không thể tải danh sách đóng góp',
                               style: TextStyle(
-                                fontFamily: 'Merriweather',
+                                fontFamily: AppTypography.serif,
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F1610),
+                                color: AppColors.ink,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -608,7 +622,7 @@ class _ContributionsListReportScreenState
                               formatErrorMessage(err),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 13,
                                 color: _subtextColor,
                               ),
@@ -661,13 +675,9 @@ class _ContributionsListReportScreenState
     required bool hasData,
     required bool canCompareBranches,
   }) {
-    return Container(
+    return HeritageCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-      ),
+      borderRadius: AppRadius.md,
       child: Wrap(
         spacing: 10,
         runSpacing: 8,
@@ -687,13 +697,13 @@ class _ContributionsListReportScreenState
                 label: const Text('Trình Chiếu Từ Đường'),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primaryColor,
-                  foregroundColor: const Color(0xFFF5D061),
+                  foregroundColor: AppColors.goldBright,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 10,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
@@ -713,17 +723,14 @@ class _ContributionsListReportScreenState
                   label: const Text('So Sánh Theo Nhánh'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _primaryColor,
-                    side: const BorderSide(
-                      color: Color(0xFFD4A017),
-                      width: 1.2,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBF0),
+                    side: const BorderSide(color: AppColors.gold, width: 1.2),
+                    backgroundColor: AppColors.goldSoft,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
                 ),
@@ -749,8 +756,10 @@ class _ContributionsListReportScreenState
                     : const Icon(Icons.table_chart_outlined, size: 17),
                 label: const Text('Xuất Excel'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F6E33),
-                  side: const BorderSide(color: Color(0xFFA7D7B2)),
+                  foregroundColor: AppColors.emerald,
+                  side: BorderSide(
+                    color: AppColors.emerald.withValues(alpha: 0.45),
+                  ),
                 ),
               ),
               OutlinedButton.icon(
@@ -770,7 +779,7 @@ class _ContributionsListReportScreenState
                 label: const Text('Xuất PDF'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primaryColor,
-                  side: const BorderSide(color: Color(0xFFDFB8B8)),
+                  side: BorderSide(color: _primaryColor.withValues(alpha: 0.4)),
                 ),
               ),
               OutlinedButton.icon(
@@ -789,8 +798,8 @@ class _ContributionsListReportScreenState
                     : const Icon(Icons.description_outlined, size: 17),
                 label: const Text('Xuất CSV'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF4A3B32),
-                  side: const BorderSide(color: Color(0xFFD9CFC5)),
+                  foregroundColor: AppColors.inkSecondary,
+                  side: const BorderSide(color: AppColors.borderStrong),
                 ),
               ),
               OutlinedButton.icon(

@@ -7,9 +7,13 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/files/member_file_actions.dart';
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../../event/presentation/providers/event_providers.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../../data/datasources/settlement_remote_datasource.dart';
 import '../../data/models/settlement_models.dart';
@@ -38,11 +42,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
-  static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
-  static const Color backgroundColor = Color(0xFFFAF9F6); // Trắng ngà
-  static const Color dangerColor = Color(0xFFBA1A1A); // Đỏ cờ chặn
-  static const Color amberColor = Color(0xFFB45309);
-  static const Color emeraldColor = Color(0xFF047857);
+  static const Color primaryColor = AppColors.primary; // Đỏ huyết dụ
+  static const Color backgroundColor = AppColors.canvas; // Trắng ngà
+  static const Color dangerColor = AppColors.danger; // Đỏ cờ chặn
+  static const Color amberColor = AppColors.amber;
+  static const Color emeraldColor = AppColors.tealLedger;
 
   String _loadErrorMessage(Object error) {
     if (error is DioException) {
@@ -343,169 +347,268 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
   @override
   Widget build(BuildContext context) {
     final auditListAsync = ref.watch(eventSettlementsProvider(widget.eventId));
+    final isInsideShell = HeritageShellScope.isInside(context);
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1A1C1A),
-          ),
-          onPressed: () => context.pop(),
+    final tabBar = TabBar(
+      controller: _tabController,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelColor: primaryColor,
+      unselectedLabelColor: AppColors.inkSecondary,
+      indicatorColor: primaryColor,
+      indicatorWeight: 3,
+      labelStyle: const TextStyle(
+        fontFamily: AppTypography.sans,
+        fontSize: 12.5,
+        fontWeight: FontWeight.bold,
+      ),
+      tabs: [
+        const Tab(text: 'Tất cả'),
+        _buildTabWithCount(
+          'Chờ đối soát',
+          auditListAsync.value?.where((i) => i.isPendingReview).length,
+          amberColor,
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        _buildTabWithCount(
+          'Cần giải trình',
+          auditListAsync.value?.where((i) => i.isNeedsExplanation).length,
+          dangerColor,
+        ),
+        _buildTabWithCount(
+          'Chờ hoàn/bù',
+          auditListAsync.value?.where((i) => i.isAwaitingBalance).length,
+          emeraldColor,
+        ),
+        const Tab(text: 'Đã tất toán'),
+      ],
+    );
+
+    final auditContent = auditListAsync.when(
+      skipLoadingOnRefresh: false,
+      loading: () => const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Đối Soát & Quyết Toán Chi Tiêu',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
-              ),
-            ),
+            CircularProgressIndicator(strokeWidth: 2.5, color: primaryColor),
+            SizedBox(height: 12),
             Text(
-              widget.eventName != null
-                  ? widget.eventName!
-                  : 'Sự kiện ID: ${widget.eventId}',
-              style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11,
-                color: Color(0xFF6B5E55),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              'Đang tải danh sách hồ sơ quyết toán từ máy chủ...',
+              style: TextStyle(fontSize: 12, color: AppColors.inkSecondary),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới dữ liệu',
-            icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF6B5E55)),
-            onPressed: () =>
-                ref.invalidate(eventSettlementsProvider(widget.eventId)),
-          ),
-          IconButton(
-            tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
-            icon: const Icon(
-              Icons.lock_clock_outlined,
-              size: 20,
-              color: primaryColor,
-            ),
-            onPressed: () {
-              context.push('/events/${widget.eventId}/lock');
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          labelColor: primaryColor,
-          unselectedLabelColor: const Color(0xFF6B5E55),
-          indicatorColor: primaryColor,
-          indicatorWeight: 3,
-          labelStyle: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
-            fontSize: 12.5,
-            fontWeight: FontWeight.bold,
-          ),
-          tabs: [
-            const Tab(text: 'Tất cả'),
-            _buildTabWithCount(
-              'Chờ đối soát',
-              auditListAsync.value?.where((i) => i.isPendingReview).length,
-              amberColor,
-            ),
-            _buildTabWithCount(
-              'Cần giải trình',
-              auditListAsync.value?.where((i) => i.isNeedsExplanation).length,
-              dangerColor,
-            ),
-            _buildTabWithCount(
-              'Chờ hoàn/bù',
-              auditListAsync.value?.where((i) => i.isAwaitingBalance).length,
-              emeraldColor,
-            ),
-            const Tab(text: 'Đã tất toán'),
           ],
         ),
       ),
-      body: auditListAsync.when(
-        skipLoadingOnRefresh: false,
-        loading: () => const Center(
+      error: (err, st) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(strokeWidth: 2.5, color: primaryColor),
-              SizedBox(height: 12),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: dangerColor,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Không thể tải dữ liệu quyết toán từ máy chủ',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
               Text(
-                'Đang tải danh sách hồ sơ quyết toán từ máy chủ...',
-                style: TextStyle(fontSize: 12, color: Color(0xFF6B5E55)),
+                _loadErrorMessage(err),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.inkSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () =>
+                    ref.invalidate(eventSettlementsProvider(widget.eventId)),
+                icon: const Icon(Icons.refresh, size: 16),
+                label: const Text('Thử lại'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  foregroundColor: Colors.white,
+                ),
               ),
             ],
           ),
         ),
-        error: (err, st) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline_rounded,
-                  size: 48,
-                  color: dangerColor,
+      ),
+      data: (items) {
+        return TabBarView(
+          controller: _tabController,
+          children: [
+            _buildAuditList(items),
+            _buildAuditList(items.where((i) => i.isPendingReview).toList()),
+            _buildAuditList(items.where((i) => i.isNeedsExplanation).toList()),
+            _buildAuditList(items.where((i) => i.isAwaitingBalance).toList()),
+            _buildAuditList(items.where((i) => i.isSettled).toList()),
+          ],
+        );
+      },
+    );
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0.5,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
                 ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Không thể tải dữ liệu quyết toán từ máy chủ',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _loadErrorMessage(err),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF6B5E55),
+                onPressed: () => context.pop(),
+              ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Đối Soát & Quyết Toán Chi Tiêu',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
+                  Text(
+                    widget.eventName != null
+                        ? widget.eventName!
+                        : 'Sự kiện ID: ${widget.eventId}',
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11,
+                      color: AppColors.inkSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Làm mới dữ liệu',
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: 20,
+                    color: AppColors.inkSecondary,
+                  ),
                   onPressed: () =>
                       ref.invalidate(eventSettlementsProvider(widget.eventId)),
-                  icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Thử lại'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
+                ),
+                IconButton(
+                  tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                  icon: const Icon(
+                    Icons.lock_clock_outlined,
+                    size: 20,
+                    color: primaryColor,
+                  ),
+                  onPressed: () {
+                    context.push('/events/${widget.eventId}/lock');
+                  },
+                ),
+                const SizedBox(width: 4),
+              ],
+              bottom: tabBar,
+            ),
+      body: isInsideShell
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(bottom: BorderSide(color: AppColors.border)),
+                    boxShadow: AppShadows.cardShadow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              tooltip: 'Quay lại',
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 18,
+                                color: AppColors.ink,
+                              ),
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Đối Soát & Quyết Toán Chi Tiêu',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: AppTypography.serif,
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    widget.eventName ??
+                                        'Sự kiện ID: ${widget.eventId}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
+                                      fontSize: 11.5,
+                                      color: AppColors.inkSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Làm mới dữ liệu',
+                              icon: const Icon(
+                                Icons.refresh,
+                                size: 20,
+                                color: AppColors.inkSecondary,
+                              ),
+                              onPressed: () => ref.invalidate(
+                                eventSettlementsProvider(widget.eventId),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                              icon: const Icon(
+                                Icons.lock_clock_outlined,
+                                size: 20,
+                                color: primaryColor,
+                              ),
+                              onPressed: () {
+                                context.push('/events/${widget.eventId}/lock');
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      tabBar,
+                    ],
                   ),
                 ),
+                Expanded(child: auditContent),
               ],
-            ),
-          ),
-        ),
-        data: (items) {
-          return TabBarView(
-            controller: _tabController,
-            children: [
-              _buildAuditList(items),
-              _buildAuditList(items.where((i) => i.isPendingReview).toList()),
-              _buildAuditList(
-                items.where((i) => i.isNeedsExplanation).toList(),
-              ),
-              _buildAuditList(items.where((i) => i.isAwaitingBalance).toList()),
-              _buildAuditList(items.where((i) => i.isSettled).toList()),
-            ],
-          );
-        },
-      ),
+            )
+          : auditContent,
     );
   }
 
@@ -667,34 +770,44 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Header Card: Mã phiếu & Status badges
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.receipt_outlined,
                           size: 16,
-                          color: Color(0xFF8A7A70),
+                          color: AppColors.inkMuted,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          adv.advanceVoucherId,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+                        Flexible(
+                          child: Text(
+                            adv.advanceVoucherId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.mono(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
                           ),
                         ),
                         if (stm != null) ...[
                           const SizedBox(width: 6),
-                          Text(
-                            '(${stm.settlementVoucherId})',
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              color: Color(0xFF8A7A70),
+                          Flexible(
+                            child: Text(
+                              '(${stm.settlementVoucherId})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.mono(
+                                fontSize: 11,
+                                color: AppColors.inkMuted,
+                              ),
                             ),
                           ),
                         ],
@@ -712,7 +825,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -721,14 +834,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     const Icon(
                       Icons.person_outline,
                       size: 14,
-                      color: Color(0xFF8A7A70),
+                      color: AppColors.inkMuted,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'Người nhận: ${adv.recipientMemberName ?? adv.recipientMemberId}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6B5E55),
+                    Expanded(
+                      child: Text(
+                        'Người nhận: ${adv.recipientMemberName ?? adv.recipientMemberId}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.inkSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -740,9 +857,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F8F6),
+                    color: AppColors.canvas,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE8E4DF)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
@@ -754,26 +871,26 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                               'Tạm ứng ban đầu',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF8A7A70),
+                                color: AppColors.inkMuted,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              adv.formattedAdvanceAmount,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F1610),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                adv.formattedAdvanceAmount,
+                                style: AppTypography.mono(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.ink,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Container(
-                        height: 28,
-                        width: 1,
-                        color: const Color(0xFFE8E4DF),
-                      ),
+                      Container(height: 28, width: 1, color: AppColors.border),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(left: 12),
@@ -784,33 +901,33 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                 'Thực chi thực tế',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF8A7A70),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                item.actualExpenseAmount > 0
-                                    ? AppFormatters.formatVnd(
-                                        item.actualExpenseAmount.round(),
-                                      )
-                                    : 'Chưa nộp',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: item.actualExpenseAmount > 0
-                                      ? primaryColor
-                                      : const Color(0xFF8A7A70),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  item.actualExpenseAmount > 0
+                                      ? AppFormatters.formatVnd(
+                                          item.actualExpenseAmount.round(),
+                                        )
+                                      : 'Chưa nộp',
+                                  style: AppTypography.mono(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: item.actualExpenseAmount > 0
+                                        ? primaryColor
+                                        : AppColors.inkMuted,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      Container(
-                        height: 28,
-                        width: 1,
-                        color: const Color(0xFFE8E4DF),
-                      ),
+                      Container(height: 28, width: 1, color: AppColors.border),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(left: 12),
@@ -832,24 +949,28 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                       ? amberColor
                                       : (item.isRefund
                                             ? emeraldColor
-                                            : const Color(0xFF8A7A70)),
+                                            : AppColors.inkMuted),
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                item.actualExpenseAmount > 0
-                                    ? AppFormatters.formatVnd(
-                                        item.differenceAmount.abs().round(),
-                                      )
-                                    : '0 đ',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: item.isDeficit
-                                      ? amberColor
-                                      : (item.isRefund
-                                            ? emeraldColor
-                                            : const Color(0xFF8A7A70)),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  item.actualExpenseAmount > 0
+                                      ? AppFormatters.formatVnd(
+                                          item.differenceAmount.abs().round(),
+                                        )
+                                      : '0 đ',
+                                  style: AppTypography.mono(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: item.isDeficit
+                                        ? amberColor
+                                        : (item.isRefund
+                                              ? emeraldColor
+                                              : AppColors.inkMuted),
+                                  ),
                                 ),
                               ),
                             ],
@@ -1000,8 +1121,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 const SizedBox(height: 14),
 
                 // 7. Action Bar theo nghiệp vụ
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
                   children: [
                     // Nút nộp hồ sơ quyết toán (dành cho người nhận hoặc cập nhật)
                     if (canSubmit && !isSettled && !item.isAwaitingBalance)
@@ -1041,8 +1164,6 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         ),
                       ),
 
-                    const SizedBox(width: 8),
-
                     if (canReview && isPendingReview) ...[
                       // Nút Từ chối chứng từ (Task #196)
                       OutlinedButton.icon(
@@ -1077,7 +1198,6 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
 
                       // Nút Duyệt quyết toán (Task #193)
                       ElevatedButton.icon(

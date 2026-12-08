@@ -8,7 +8,15 @@ import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_page_header.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/annual_fund_flow_report_models.dart';
 import '../../data/repositories/annual_fund_flow_report_repository_impl.dart';
 import '../providers/annual_fund_flow_report_providers.dart';
@@ -56,9 +64,41 @@ class AnnualFundFlowReportScreen extends ConsumerStatefulWidget {
 
 class _AnnualFundFlowReportScreenState
     extends ConsumerState<AnnualFundFlowReportScreen> {
-  static const Color _primaryColor = Color(0xFF7A1518);
-  static const Color _bgColor = Color(0xFFFAF9F5);
-  static const Color _subtextColor = Color(0xFF6B584E);
+  static const Color _primaryColor = AppColors.primary;
+  static const Color _bgColor = AppColors.canvas;
+  static const Color _subtextColor = AppColors.inkSecondary;
+
+  PreferredSizeWidget _buildStandaloneAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.surface,
+      elevation: 0.5,
+      surfaceTintColor: Colors.transparent,
+      leading: IconButton(
+        tooltip: 'Quay lại',
+        icon: const Icon(
+          Icons.arrow_back_ios_new,
+          size: 18,
+          color: AppColors.ink,
+        ),
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/contributions');
+          }
+        },
+      ),
+      title: const Text(
+        'Báo Cáo Tài Chính',
+        style: TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ),
+      ),
+    );
+  }
 
   late AnnualFundFlowFiltersModel _filters;
   String? _activeAction;
@@ -192,92 +232,93 @@ class _AnnualFundFlowReportScreenState
     if (!session.canViewAnnualFundFlowReport) {
       return Scaffold(
         backgroundColor: _bgColor,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0.5,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/contributions');
-              }
-            },
-          ),
-          title: const Text(
-            'Sức Khỏe Tài Chính Dòng Họ',
-            style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1F1610),
-            ),
-          ),
+        appBar: HeritageShellScope.appBarOrNull(
+          context,
+          _buildStandaloneAppBar(context),
+        ),
+        bottomNavigationBar: const HeritageBottomNavBar(
+          currentRoute: '/reports/annual-fund-flow',
         ),
         body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE6D7BC)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.lock_person_outlined,
-                      size: 46,
-                      color: _primaryColor,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Phạm Vi Dành Cho Trưởng Tộc & Quản Trị Quỹ Chung',
-                      style: TextStyle(
-                        fontFamily: 'Merriweather',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const HeritagePageHeader(
+                    title: 'Sức Khỏe Tài Chính Dòng Họ',
+                    badges: [
+                      HeritageStatusBadge(
+                        label: 'Phân quyền báo cáo',
+                        tone: HeritageBadgeTone.amber,
+                        icon: Icons.lock_person_outlined,
                       ),
-                      textAlign: TextAlign.center,
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  HeritageCard(
+                    padding: const EdgeInsets.all(22),
+                    borderRadius: AppRadius.lg,
+                    topAccentColor: _primaryColor,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.lock_person_outlined,
+                          size: 46,
+                          color: _primaryColor,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Phạm Vi Dành Cho Trưởng Tộc & Quản Trị Quỹ Chung',
+                          style: TextStyle(
+                            fontFamily: AppTypography.serif,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.ink,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Báo cáo sức khỏe tài chính nhiều năm của Quỹ chung toàn dòng họ chỉ dành cho Trưởng tộc và Quản trị viên hệ thống.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontSize: 13,
+                            color: _subtextColor,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () {
+                            if (session.canViewBranchContributionsReport) {
+                              context.push('/reports/branch-contributions');
+                            } else {
+                              context.go('/contributions');
+                            }
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _primaryColor,
+                          ),
+                          icon: const Icon(
+                            Icons.account_tree_outlined,
+                            size: 18,
+                          ),
+                          label: Text(
+                            session.canViewBranchContributionsReport
+                                ? 'Xem Báo Cáo Theo Nhánh'
+                                : 'Quay Về Đóng Góp',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Báo cáo sức khỏe tài chính nhiều năm của Quỹ chung toàn dòng họ chỉ dành cho Trưởng tộc và Quản trị viên hệ thống.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
-                        fontSize: 13,
-                        color: _subtextColor,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () {
-                        if (session.canViewBranchContributionsReport) {
-                          context.push('/reports/branch-contributions');
-                        } else {
-                          context.go('/contributions');
-                        }
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _primaryColor,
-                      ),
-                      icon: const Icon(Icons.account_tree_outlined, size: 18),
-                      label: Text(
-                        session.canViewBranchContributionsReport
-                            ? 'Xem Báo Cáo Theo Nhánh'
-                            : 'Quay Về Đóng Góp',
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -293,73 +334,12 @@ class _AnnualFundFlowReportScreenState
 
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/contributions');
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Sức Khỏe Tài Chính Dòng Họ',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            Text(
-              scopeTitle,
-              style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11.5,
-                color: _subtextColor,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-        actions: [
-          if (isValidRange)
-            IconButton(
-              tooltip: 'Làm mới',
-              icon: const Icon(Icons.refresh_rounded, size: 20),
-              onPressed: _isBusy
-                  ? null
-                  : () =>
-                        ref.invalidate(annualFundFlowReportProvider(_filters)),
-            ),
-          if (reportAsync?.hasValue == true)
-            IconButton(
-              tooltip: 'In Báo Cáo PDF',
-              icon: const Icon(
-                Icons.print_outlined,
-                size: 20,
-                color: _primaryColor,
-              ),
-              onPressed: _isBusy
-                  ? null
-                  : () => _printReport(_filters, scopeTitle),
-            ),
-          const SizedBox(width: 4),
-        ],
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        _buildStandaloneAppBar(context),
+      ),
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/reports/annual-fund-flow',
       ),
       body: RefreshIndicator(
         color: _primaryColor,
@@ -377,6 +357,42 @@ class _AnnualFundFlowReportScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  HeritagePageHeader(
+                    title: 'Sức Khỏe Tài Chính Dòng Họ',
+                    subtitle: scopeTitle,
+                    badges: const [
+                      HeritageStatusBadge(
+                        label: 'Quỹ chung nhiều năm',
+                        tone: HeritageBadgeTone.gold,
+                        icon: Icons.monitor_heart_outlined,
+                      ),
+                    ],
+                    actions: [
+                      if (isValidRange)
+                        IconButton(
+                          tooltip: 'Làm mới',
+                          icon: const Icon(Icons.refresh_rounded, size: 20),
+                          onPressed: _isBusy
+                              ? null
+                              : () => ref.invalidate(
+                                  annualFundFlowReportProvider(_filters),
+                                ),
+                        ),
+                      if (reportAsync?.hasValue == true)
+                        IconButton(
+                          tooltip: 'In Báo Cáo PDF',
+                          icon: const Icon(
+                            Icons.print_outlined,
+                            size: 20,
+                            color: _primaryColor,
+                          ),
+                          onPressed: _isBusy
+                              ? null
+                              : () => _printReport(_filters, scopeTitle),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   AnnualFundFlowFilterBar(
                     filters: _filters,
                     onFromYearChanged: (val) => setState(() {
@@ -405,28 +421,25 @@ class _AnnualFundFlowReportScreenState
                   const SizedBox(height: 14),
 
                   if (!isValidRange || reportAsync == null)
-                    Container(
+                    HeritageCard(
                       padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFFCA5A5)),
-                      ),
+                      borderRadius: AppRadius.lg,
+                      borderColor: AppColors.danger.withValues(alpha: 0.35),
                       child: Column(
                         children: [
                           const Icon(
                             Icons.date_range_outlined,
                             size: 38,
-                            color: Color(0xFFBA1A1A),
+                            color: AppColors.danger,
                           ),
                           const SizedBox(height: 8),
                           const Text(
                             'Khoảng năm lọc chưa hợp lệ',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F1610),
+                              color: AppColors.ink,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -457,7 +470,7 @@ class _AnnualFundFlowReportScreenState
                               Text(
                                 'Đang tổng hợp dòng tiền Sổ cái qua các năm...',
                                 style: TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 13,
                                   color: _subtextColor,
                                 ),
@@ -468,29 +481,26 @@ class _AnnualFundFlowReportScreenState
                       ),
                       error: (err, _) => Padding(
                         padding: const EdgeInsets.symmetric(vertical: 28),
-                        child: Container(
+                        child: HeritageCard(
                           padding: const EdgeInsets.all(22),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0xFFFCA5A5)),
-                          ),
+                          borderRadius: AppRadius.lg,
+                          borderColor: AppColors.danger.withValues(alpha: 0.35),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
                                 Icons.error_outline_rounded,
                                 size: 42,
-                                color: Color(0xFFBA1A1A),
+                                color: AppColors.danger,
                               ),
                               const SizedBox(height: 10),
                               const Text(
                                 'Không thể tải báo cáo sức khỏe tài chính',
                                 style: TextStyle(
-                                  fontFamily: 'Merriweather',
+                                  fontFamily: AppTypography.serif,
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1F1610),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -498,7 +508,7 @@ class _AnnualFundFlowReportScreenState
                                 formatErrorMessage(err),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 13,
                                   color: _subtextColor,
                                 ),
@@ -554,13 +564,9 @@ class _AnnualFundFlowReportScreenState
   }) {
     final canExport = hasData && !_isBusy && filters.isValidRange;
 
-    return Container(
+    return HeritageCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-      ),
+      borderRadius: AppRadius.md,
       child: Wrap(
         spacing: 10,
         runSpacing: 8,
@@ -585,10 +591,10 @@ class _AnnualFundFlowReportScreenState
                     child: Text(
                       'Kết xuất & Đối chiếu Sổ cái',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF4A3B32),
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -601,9 +607,12 @@ class _AnnualFundFlowReportScreenState
                 icon: const Icon(Icons.verified_user_outlined, size: 17),
                 label: const Text('Sổ Cái Quỹ Chung'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F766E),
-                  side: const BorderSide(color: Color(0xFF0F766E), width: 1.2),
-                  backgroundColor: const Color(0xFFECFDF5),
+                  foregroundColor: AppColors.tealLedger,
+                  side: const BorderSide(
+                    color: AppColors.tealLedger,
+                    width: 1.2,
+                  ),
+                  backgroundColor: AppColors.emeraldSoft,
                 ),
               ),
             ],
@@ -628,8 +637,10 @@ class _AnnualFundFlowReportScreenState
                     : const Icon(Icons.table_chart_outlined, size: 17),
                 label: const Text('Xuất Excel'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F6E33),
-                  side: const BorderSide(color: Color(0xFFA7D7B2)),
+                  foregroundColor: AppColors.emerald,
+                  side: BorderSide(
+                    color: AppColors.emerald.withValues(alpha: 0.45),
+                  ),
                 ),
               ),
               FilledButton.icon(
@@ -671,8 +682,8 @@ class _AnnualFundFlowReportScreenState
                     : const Icon(Icons.description_outlined, size: 17),
                 label: const Text('Xuất CSV'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF4A3B32),
-                  side: const BorderSide(color: Color(0xFFD9CFC5)),
+                  foregroundColor: AppColors.inkSecondary,
+                  side: const BorderSide(color: AppColors.borderStrong),
                 ),
               ),
               OutlinedButton.icon(

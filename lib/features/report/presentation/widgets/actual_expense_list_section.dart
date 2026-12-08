@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 import 'invoice_preview_dialog.dart';
@@ -457,279 +459,293 @@ class _DesktopExpenseTable extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5DDD5)),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Table(
-        columnWidths: const {
-          0: FlexColumnWidth(2.6),
-          1: FlexColumnWidth(1.5),
-          2: FlexColumnWidth(1.2),
-          3: FlexColumnWidth(1.2),
-          4: FlexColumnWidth(1.2),
-          5: FlexColumnWidth(1.3),
-          6: FlexColumnWidth(1.0),
-          7: FlexColumnWidth(1.0),
-        },
-        border: const TableBorder(
-          horizontalInside: BorderSide(color: Color(0xFFF0EBE6)),
-        ),
-        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-        children: [
-          TableRow(
-            decoration: const BoxDecoration(color: Color(0xFFF7F3EE)),
-            children: [
-              _headerCell('Hạng mục & Ghi chú'),
-              _headerCell('Người phụ trách'),
-              _headerCell('Mã chứng từ'),
-              _headerCell('Tạm ứng', alignRight: true),
-              _headerCell('Thực chi', alignRight: true),
-              _headerCell('Chênh lệch', alignRight: true),
-              _headerCell('Tất toán'),
-              _headerCell('Hóa đơn'),
-            ],
-          ),
-          for (final item in items)
-            TableRow(
-              decoration: const BoxDecoration(color: Colors.white),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 11,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tableWidth = constraints.maxWidth > 860
+              ? constraints.maxWidth
+              : 860.0;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: tableWidth,
+              child: Table(
+                columnWidths: const {
+                  0: FlexColumnWidth(2.6),
+                  1: FlexColumnWidth(1.5),
+                  2: FlexColumnWidth(1.2),
+                  3: FlexColumnWidth(1.2),
+                  4: FlexColumnWidth(1.2),
+                  5: FlexColumnWidth(1.3),
+                  6: FlexColumnWidth(1.0),
+                  7: FlexColumnWidth(1.0),
+                },
+                border: const TableBorder(
+                  horizontalInside: BorderSide(color: Color(0xFFF0EBE6)),
+                ),
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
+                  TableRow(
+                    decoration: const BoxDecoration(color: Color(0xFFF7F3EE)),
                     children: [
-                      Text(
-                        item.taskName,
-                        style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F1610),
-                        ),
-                      ),
-                      if (item.expenseNotes != null &&
-                          item.expenseNotes!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          item.expenseNotes!.trim(),
-                          style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
-                            fontSize: 11,
-                            color: Color(0xFF6B584E),
+                      _headerCell('Hạng mục & Ghi chú'),
+                      _headerCell('Người phụ trách'),
+                      _headerCell('Mã chứng từ'),
+                      _headerCell('Tạm ứng', alignRight: true),
+                      _headerCell('Thực chi', alignRight: true),
+                      _headerCell('Chênh lệch', alignRight: true),
+                      _headerCell('Tất toán'),
+                      _headerCell('Hóa đơn'),
+                    ],
+                  ),
+                  for (final item in items)
+                    TableRow(
+                      decoration: const BoxDecoration(color: Colors.white),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 11,
                           ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.taskName,
+                                style: const TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1F1610),
+                                ),
+                              ),
+                              if (item.expenseNotes != null &&
+                                  item.expenseNotes!.trim().isNotEmpty) ...[
+                                const SizedBox(height: 3),
+                                Text(
+                                  item.expenseNotes!.trim(),
+                                  style: const TextStyle(
+                                    fontFamily: 'Be Vietnam Pro',
+                                    fontSize: 11,
+                                    color: Color(0xFF6B584E),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.recipientMemberName,
+                                style: const TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 12,
+                                  color: Color(0xFF2B1810),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDCFCE7),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  item.statusDisplayName,
+                                  style: const TextStyle(
+                                    fontFamily: 'Be Vietnam Pro',
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF15803D),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.settlementVoucherId,
+                                style: const TextStyle(
+                                  fontFamily: 'JetBrains Mono',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF2B1810),
+                                ),
+                              ),
+                              if (item.advanceVoucherId.isNotEmpty)
+                                Text(
+                                  item.advanceVoucherId,
+                                  style: const TextStyle(
+                                    fontFamily: 'JetBrains Mono',
+                                    fontSize: 10,
+                                    color: Color(0xFF8A7A70),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        _moneyCell(
+                          item.formattedAdvanceAmount,
+                          color: const Color(0xFF4A3B32),
+                        ),
+                        _moneyCell(
+                          item.formattedActualExpenseAmount,
+                          color: const Color(0xFF8B1E1E),
+                          bold: true,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                item.formattedDifferenceWithSign,
+                                style: TextStyle(
+                                  fontFamily: 'JetBrains Mono',
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: item.isAdditionalPayment
+                                      ? const Color(0xFFB45309)
+                                      : (item.isRefund
+                                            ? const Color(0xFF15803D)
+                                            : const Color(0xFF5C4A42)),
+                                ),
+                              ),
+                              Text(
+                                item.differenceLabel,
+                                style: const TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 10,
+                                  color: Color(0xFF7A6A60),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          child: Text(
+                            item.settledAt != null
+                                ? AppFormatters.formatDate(item.settledAt!)
+                                : '—',
+                            style: const TextStyle(
+                              fontFamily: 'Be Vietnam Pro',
+                              fontSize: 11.5,
+                              color: Color(0xFF5C4A42),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                          child: item.hasInvoiceAttachment
+                              ? TextButton.icon(
+                                  onPressed: () => InvoicePreviewDialog.show(
+                                    context,
+                                    settlementVoucherId:
+                                        item.settlementVoucherId,
+                                    taskName: item.taskName,
+                                    attachmentUrls: item.invoiceAttachmentUrls,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.photo_library_outlined,
+                                    size: 14,
+                                  ),
+                                  label: Text(
+                                    'Xem (${item.invoiceAttachmentUrls.length})',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: const Color(0xFF8B1E1E),
+                                  ),
+                                )
+                              : const Text(
+                                  'Không đính kèm',
+                                  style: TextStyle(
+                                    fontFamily: 'Be Vietnam Pro',
+                                    fontSize: 11,
+                                    color: Color(0xFF9A8B82),
+                                  ),
+                                ),
                         ),
                       ],
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 11,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                  TableRow(
+                    decoration: const BoxDecoration(color: Color(0xFFFAF4EC)),
                     children: [
-                      Text(
-                        item.recipientMemberName,
-                        style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
-                          fontSize: 12,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Container(
+                      Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(999),
+                          horizontal: 12,
+                          vertical: 12,
                         ),
                         child: Text(
-                          item.statusDisplayName,
+                          isFiltered
+                              ? 'TỔNG CỘNG (THEO LỌC)'
+                              : 'TỔNG CỘNG (${items.length} KHOẢN CHI)',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
-                            fontSize: 10,
+                            fontFamily: AppTypography.sans,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF15803D),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
+                      const SizedBox.shrink(),
+                      const SizedBox.shrink(),
+                      _moneyCell(
+                        AppFormatters.formatVnd(totalAdvance.round()),
+                        color: AppColors.ink,
+                        bold: true,
+                      ),
+                      _moneyCell(
+                        AppFormatters.formatVnd(totalActual.round()),
+                        color: AppColors.primary,
+                        bold: true,
+                      ),
+                      _moneyCell(
+                        totalDiff == 0
+                            ? '0 ₫'
+                            : '${totalDiff > 0 ? '+' : '-'}${AppFormatters.formatVnd(totalDiff.abs().round())}',
+                        color: AppColors.inkSecondary,
+                        bold: true,
+                      ),
+                      const SizedBox.shrink(),
+                      const SizedBox.shrink(),
                     ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 11,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.settlementVoucherId,
-                        style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2B1810),
-                        ),
-                      ),
-                      if (item.advanceVoucherId.isNotEmpty)
-                        Text(
-                          item.advanceVoucherId,
-                          style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 10,
-                            color: Color(0xFF8A7A70),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                _moneyCell(
-                  item.formattedAdvanceAmount,
-                  color: const Color(0xFF4A3B32),
-                ),
-                _moneyCell(
-                  item.formattedActualExpenseAmount,
-                  color: const Color(0xFF8B1E1E),
-                  bold: true,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 11,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        item.formattedDifferenceWithSign,
-                        style: TextStyle(
-                          fontFamily: 'JetBrains Mono',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: item.isAdditionalPayment
-                              ? const Color(0xFFB45309)
-                              : (item.isRefund
-                                    ? const Color(0xFF15803D)
-                                    : const Color(0xFF5C4A42)),
-                        ),
-                      ),
-                      Text(
-                        item.differenceLabel,
-                        style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
-                          fontSize: 10,
-                          color: Color(0xFF7A6A60),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 11,
-                  ),
-                  child: Text(
-                    item.settledAt != null
-                        ? AppFormatters.formatDate(item.settledAt!)
-                        : '—',
-                    style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
-                      fontSize: 11.5,
-                      color: Color(0xFF5C4A42),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 8,
-                  ),
-                  child: item.hasInvoiceAttachment
-                      ? TextButton.icon(
-                          onPressed: () => InvoicePreviewDialog.show(
-                            context,
-                            settlementVoucherId: item.settlementVoucherId,
-                            taskName: item.taskName,
-                            attachmentUrls: item.invoiceAttachmentUrls,
-                          ),
-                          icon: const Icon(
-                            Icons.photo_library_outlined,
-                            size: 14,
-                          ),
-                          label: Text(
-                            'Xem (${item.invoiceAttachmentUrls.length})',
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF8B1E1E),
-                          ),
-                        )
-                      : const Text(
-                          'Không đính kèm',
-                          style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
-                            fontSize: 11,
-                            color: Color(0xFF9A8B82),
-                          ),
-                        ),
-                ),
-              ],
+                ],
+              ),
             ),
-          TableRow(
-            decoration: const BoxDecoration(color: Color(0xFFFAF4EC)),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                child: Text(
-                  isFiltered
-                      ? 'TỔNG CỘNG (THEO LỌC)'
-                      : 'TỔNG CỘNG (${items.length} KHOẢN CHI)',
-                  style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1518),
-                  ),
-                ),
-              ),
-              const SizedBox.shrink(),
-              const SizedBox.shrink(),
-              _moneyCell(
-                AppFormatters.formatVnd(totalAdvance.round()),
-                color: const Color(0xFF2B1810),
-                bold: true,
-              ),
-              _moneyCell(
-                AppFormatters.formatVnd(totalActual.round()),
-                color: const Color(0xFF8B1E1E),
-                bold: true,
-              ),
-              _moneyCell(
-                totalDiff == 0
-                    ? '0 ₫'
-                    : '${totalDiff > 0 ? '+' : '-'}${AppFormatters.formatVnd(totalDiff.abs().round())}',
-                color: const Color(0xFF4A3B32),
-                bold: true,
-              ),
-              const SizedBox.shrink(),
-              const SizedBox.shrink(),
-            ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

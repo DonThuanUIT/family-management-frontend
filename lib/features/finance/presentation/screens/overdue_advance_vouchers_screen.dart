@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../providers/overdue_advance_providers.dart';
 import '../widgets/overdue_advance_card.dart';
 
@@ -78,172 +81,282 @@ class _OverdueAdvanceVouchersScreenState
     );
 
     final state = ref.watch(overdueAdvanceListProvider(widget.eventId));
-    final isDesktop = MediaQuery.of(context).size.width >= 900;
+    final isInsideShell = HeritageShellScope.isInside(context);
+
+    final scanAction = canScan
+        ? IconButton(
+            key: const Key('manual_scan_button'),
+            tooltip: 'Quét phiếu quá hạn thủ công',
+            onPressed: state.isScanning ? null : _manualScan,
+            icon: state.isScanning
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.radar_outlined, color: AppColors.primary),
+          )
+        : null;
+    final refreshAction = IconButton(
+      tooltip: 'Làm mới',
+      onPressed: () {
+        ref
+            .read(overdueAdvanceListProvider(widget.eventId).notifier)
+            .loadOverdueVouchers(showLoading: true);
+      },
+      icon: const Icon(Icons.refresh, color: AppColors.inkSecondary),
+    );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Theo Dõi Tạm Ứng Quá Hạn',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0.5,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
-            ),
-            Text(
-              widget.eventName != null && widget.eventName!.isNotEmpty
-                  ? widget.eventName!
-                  : 'Đôn đốc thu hồi chứng từ & hoàn ứng',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
-            ),
-          ],
-        ),
-        actions: [
-          if (canScan)
-            IconButton(
-              key: const Key('manual_scan_button'),
-              tooltip: 'Quét phiếu quá hạn thủ công',
-              onPressed: state.isScanning ? null : _manualScan,
-              icon: state.isScanning
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(
-                      Icons.radar_outlined,
-                      color: AppTheme.primaryCrimson,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Theo Dõi Tạm Ứng Quá Hạn',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
                     ),
-            ),
-          IconButton(
-            tooltip: 'Làm mới',
-            onPressed: () {
-              ref
-                  .read(overdueAdvanceListProvider(widget.eventId).notifier)
-                  .loadOverdueVouchers(showLoading: true);
-            },
-            icon: const Icon(Icons.refresh, color: Color(0xFF6B5E55)),
-          ),
-          const SizedBox(width: 6),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: isDesktop ? 960 : double.infinity,
-          ),
-          child: Column(
-            children: [
-              // 1. KPI Overview Box
-              _buildKpiSection(state),
-
-              // 2. Search & Filter Bar
-              _buildFilterSection(state),
-
-              // 3. Danh sách phiếu
-              Expanded(
-                child: state.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : state.filteredVouchers.isEmpty
-                    ? _buildEmptyState(state)
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                        itemCount: state.filteredVouchers.length,
-                        itemBuilder: (context, index) {
-                          final voucher = state.filteredVouchers[index];
-                          return OverdueAdvanceCard(
-                            voucher: voucher,
-                            isClosed: widget.isClosed,
-                            eventId: widget.eventId,
-                            onReminderSent: () {
-                              ref
-                                  .read(
-                                    overdueAdvanceListProvider(widget.eventId)
-                                        .notifier,
-                                  )
-                                  .loadOverdueVouchers(showLoading: false);
-                            },
-                          );
-                        },
-                      ),
+                  ),
+                  Text(
+                    widget.eventName != null && widget.eventName!.isNotEmpty
+                        ? widget.eventName!
+                        : 'Đôn đốc thu hồi chứng từ & hoàn ứng',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+              actions: [?scanAction, refreshAction, const SizedBox(width: 6)],
+            ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 900;
+          final compactKpi = constraints.maxWidth < 680;
+          return Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 960 : double.infinity,
+              ),
+              child: Column(
+                children: [
+                  if (isInsideShell)
+                    Container(
+                      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppShadows.cardShadow,
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Quay lại',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 18,
+                              color: AppColors.ink,
+                            ),
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Theo Dõi Tạm Ứng Quá Hạn',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.serif,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                Text(
+                                  widget.eventName != null &&
+                                          widget.eventName!.isNotEmpty
+                                      ? widget.eventName!
+                                      : 'Đôn đốc thu hồi chứng từ & hoàn ứng',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ?scanAction,
+                          refreshAction,
+                        ],
+                      ),
+                    ),
+
+                  // 1. KPI Overview Box
+                  _buildKpiSection(state, compact: compactKpi),
+
+                  // 2. Search & Filter Bar
+                  _buildFilterSection(state),
+
+                  // 3. Danh sách phiếu
+                  Expanded(
+                    child: state.isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : state.filteredVouchers.isEmpty
+                        ? _buildEmptyState(state)
+                        : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                            itemCount: state.filteredVouchers.length,
+                            itemBuilder: (context, index) {
+                              final voucher = state.filteredVouchers[index];
+                              return OverdueAdvanceCard(
+                                voucher: voucher,
+                                isClosed: widget.isClosed,
+                                eventId: widget.eventId,
+                                onReminderSent: () {
+                                  ref
+                                      .read(
+                                        overdueAdvanceListProvider(
+                                          widget.eventId,
+                                        ).notifier,
+                                      )
+                                      .loadOverdueVouchers(showLoading: false);
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildKpiSection(OverdueAdvanceListState state) {
+  Widget _buildKpiSection(
+    OverdueAdvanceListState state, {
+    required bool compact,
+  }) {
+    final kpi1 = _buildKpiItem(
+      label: 'Tổng tiền quá hạn',
+      value: AppFormatters.formatVnd(state.totalOverdueAmount),
+      valueColor: AppColors.danger,
+      isMonospace: true,
+    );
+    final kpi2 = _buildKpiItem(
+      label: 'Số phiếu trễ',
+      value: '${state.totalOverdueCount} phiếu',
+      valueColor: AppColors.danger,
+    );
+    final kpi3 = _buildKpiItem(
+      label: 'Trễ dài nhất',
+      value: state.maxOverdueDays > 0
+          ? '${state.maxOverdueDays} ngày'
+          : '0 ngày',
+      valueColor: AppColors.primaryDeep,
+    );
+    final kpi4 = _buildKpiItem(
+      label: 'Người nhận chưa nộp',
+      value: '${state.debtorCount} người',
+      valueColor: AppColors.ink,
+    );
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F0),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFFCA5A5), width: 1),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          // KPI 1: Tổng tiền nợ quá hạn
-          _buildKpiItem(
-            label: 'Tổng tiền quá hạn',
-            value: AppFormatters.formatVnd(state.totalOverdueAmount),
-            valueColor: const Color(0xFFBA1A1A),
-            isMonospace: true,
-          ),
-          Container(
-            height: 36,
-            width: 1,
-            color: const Color(0xFFFCA5A5).withAlpha(120),
-          ),
-          // KPI 2: Số phiếu quá hạn
-          _buildKpiItem(
-            label: 'Số phiếu trễ',
-            value: '${state.totalOverdueCount} phiếu',
-            valueColor: const Color(0xFFBA1A1A),
-          ),
-          Container(
-            height: 36,
-            width: 1,
-            color: const Color(0xFFFCA5A5).withAlpha(120),
-          ),
-          // KPI 3: Trễ nhiều nhất
-          _buildKpiItem(
-            label: 'Trễ dài nhất',
-            value: state.maxOverdueDays > 0
-                ? '${state.maxOverdueDays} ngày'
-                : '0 ngày',
-            valueColor: const Color(0xFF93000A),
-          ),
-          Container(
-            height: 36,
-            width: 1,
-            color: const Color(0xFFFCA5A5).withAlpha(120),
-          ),
-          // KPI 4: Số người chưa nộp
-          _buildKpiItem(
-            label: 'Người nhận chưa nộp',
-            value: '${state.debtorCount} người',
-            valueColor: const Color(0xFF1F1610),
-          ),
-        ],
-      ),
+      child: compact
+          ? Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: kpi1),
+                    Container(
+                      height: 32,
+                      width: 1,
+                      color: const Color(0xFFFCA5A5).withAlpha(120),
+                    ),
+                    Expanded(child: kpi2),
+                  ],
+                ),
+                Divider(
+                  height: 16,
+                  color: const Color(0xFFFCA5A5).withAlpha(120),
+                ),
+                Row(
+                  children: [
+                    Expanded(child: kpi3),
+                    Container(
+                      height: 32,
+                      width: 1,
+                      color: const Color(0xFFFCA5A5).withAlpha(120),
+                    ),
+                    Expanded(child: kpi4),
+                  ],
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: kpi1),
+                Container(
+                  height: 36,
+                  width: 1,
+                  color: const Color(0xFFFCA5A5).withAlpha(120),
+                ),
+                Expanded(child: kpi2),
+                Container(
+                  height: 36,
+                  width: 1,
+                  color: const Color(0xFFFCA5A5).withAlpha(120),
+                ),
+                Expanded(child: kpi3),
+                Container(
+                  height: 36,
+                  width: 1,
+                  color: const Color(0xFFFCA5A5).withAlpha(120),
+                ),
+                Expanded(child: kpi4),
+              ],
+            ),
     );
   }
 
@@ -257,16 +370,27 @@ class _OverdueAdvanceVouchersScreenState
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B5E55)),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 10.5, color: AppColors.inkSecondary),
         ),
         const SizedBox(height: 3),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            fontFamily: isMonospace ? 'monospace' : null,
-            color: valueColor,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: isMonospace
+                ? AppTypography.mono(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: valueColor,
+                  )
+                : TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: valueColor,
+                  ),
           ),
         ),
       ],
@@ -342,12 +466,10 @@ class _OverdueAdvanceVouchersScreenState
                           )
                           .setDaysFilter(filter);
                     },
-                    selectedColor: AppTheme.primaryCrimson,
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: AppColors.surface,
                     side: BorderSide(
-                      color: isSelected
-                          ? AppTheme.primaryCrimson
-                          : const Color(0xFFE8E4DF),
+                      color: isSelected ? AppColors.primary : AppColors.border,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -368,7 +490,7 @@ class _OverdueAdvanceVouchersScreenState
         state.daysFilter != OverdueDaysFilter.all;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../task/data/models/task_models.dart';
@@ -180,17 +180,24 @@ class _CreateAdvanceVoucherSheetState
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width >= 720;
-    final keyboardPadding = MediaQuery.of(context).viewInsets.bottom;
+    final size = MediaQuery.sizeOf(context);
+    final isDesktop = size.width >= 720;
+    final keyboardPadding = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + keyboardPadding),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        24 + keyboardPadding + safeBottom,
+      ),
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
+        maxHeight: size.height * 0.9,
         maxWidth: isDesktop ? 600 : double.infinity,
       ),
       child: Form(
@@ -277,7 +284,7 @@ class _CreateAdvanceVoucherSheetState
                     const Icon(
                       Icons.assignment_outlined,
                       size: 16,
-                      color: AppTheme.primaryCrimson,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -443,14 +450,18 @@ class _CreateAdvanceVoucherSheetState
                                 const Icon(
                                   Icons.calendar_today_outlined,
                                   size: 16,
-                                  color: Color(0xFF6B5E55),
+                                  color: AppColors.inkSecondary,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  AppFormatters.formatDate(_receivedDate),
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                                Flexible(
+                                  child: Text(
+                                    AppFormatters.formatDate(_receivedDate),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -494,14 +505,20 @@ class _CreateAdvanceVoucherSheetState
                                 const Icon(
                                   Icons.event_available_outlined,
                                   size: 16,
-                                  color: Color(0xFF6B5E55),
+                                  color: AppColors.inkSecondary,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  AppFormatters.formatDate(_settlementDeadline),
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                                Flexible(
+                                  child: Text(
+                                    AppFormatters.formatDate(
+                                      _settlementDeadline,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -566,8 +583,9 @@ class _CreateAdvanceVoucherSheetState
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryCrimson,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    minimumSize: const Size(48, 46),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

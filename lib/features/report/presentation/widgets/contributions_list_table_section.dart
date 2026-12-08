@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 
@@ -23,25 +25,17 @@ class ContributionsListTableSection extends StatelessWidget {
     final lower = (rawStatus ?? '').trim().toLowerCase();
     return switch (lower) {
       'addedtocommonassets' => (
-        const Color(0xFFDCFCE7),
-        const Color(0xFF15803D),
-        const Color(0xFF86EFAC),
+        AppColors.emeraldSoft,
+        AppColors.emerald,
+        AppColors.emerald,
       ),
-      'consumed' => (
-        const Color(0xFFE0F2FE),
-        const Color(0xFF0369A1),
-        const Color(0xFF7DD3FC),
-      ),
+      'consumed' => (AppColors.goldSoft, AppColors.goldText, AppColors.gold),
       'returned' => (
-        const Color(0xFFFFE4E6),
-        const Color(0xFFBE123C),
-        const Color(0xFFFDA4AF),
+        AppColors.primarySoft,
+        AppColors.primary,
+        AppColors.primary,
       ),
-      _ => (
-        const Color(0xFFFEF3C7),
-        const Color(0xFFB45309),
-        const Color(0xFFFCD34D),
-      ),
+      _ => (AppColors.amberSoft, AppColors.amber, AppColors.gold),
     };
   }
 
@@ -87,13 +81,13 @@ class ContributionsListTableSection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.auto_stories_outlined,
                         size: 18,
-                        color: Color(0xFFF5D061),
+                        color: AppColors.goldBright,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -104,18 +98,18 @@ class ContributionsListTableSection extends StatelessWidget {
                           Text(
                             'Bảng Kê Công Đức Trang Trọng',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           Text(
                             'Ghi danh minh bạch từng khoản tiền mặt và hiện vật dâng cúng',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -127,9 +121,9 @@ class ContributionsListTableSection extends StatelessWidget {
                   Text(
                     'Tổng hợp: ${AppFormatters.formatDateTime(report.generatedAt!)}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      color: Color(0xFF7A6A60),
+                      color: AppColors.inkMuted,
                     ),
                   ),
               ],
@@ -173,7 +167,7 @@ class ContributionsListTableSection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
-                color: Color(0xFFFAF8F5),
+                color: AppColors.canvas,
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(17),
                 ),
@@ -189,10 +183,10 @@ class ContributionsListTableSection extends StatelessWidget {
                     'Trang ${pageMeta.displayPage}/${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} '
                     '• Tổng ${pageMeta.totalElements} phiếu đóng góp',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   Wrap(
@@ -206,9 +200,9 @@ class ContributionsListTableSection extends StatelessWidget {
                           const Text(
                             'Số dòng:',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -244,7 +238,7 @@ class ContributionsListTableSection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
                         label: const Text('Trước'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -259,7 +253,7 @@ class ContributionsListTableSection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_right_rounded, size: 18),
                         label: const Text('Sau'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -338,10 +332,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
                 child: Text(
                   'TỔNG HỢP (${summary.contributionCount} PHIẾU)',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -354,10 +348,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
                 child: Text(
                   AppFormatters.formatVnd(summary.cashTotal.round()),
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E8B43),
+                    color: AppColors.emerald,
                   ),
                 ),
               ),
@@ -369,10 +363,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
                 child: Text(
                   'Quy đổi: ${AppFormatters.formatVnd(summary.inKindTotal.round())}',
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFB36E1B),
+                    color: AppColors.amber,
                   ),
                 ),
               ),
@@ -386,10 +380,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
                   AppFormatters.formatVnd(summary.grandTotal.round()),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -416,10 +410,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
             '$index',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
             ),
           ),
         ),
@@ -431,19 +425,19 @@ class _DesktopCeremonialTable extends StatelessWidget {
               Text(
                 row.memberFullName,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 row.branchName,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
@@ -457,9 +451,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
               Text(
                 row.eventName,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -469,9 +463,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
                 Text(
                   AppFormatters.formatDateTime(row.contributionDate!),
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10.5,
-                    color: Color(0xFF8A7A70),
+                    color: AppColors.inkMuted,
                   ),
                 ),
               ],
@@ -489,19 +483,19 @@ class _DesktopCeremonialTable extends StatelessWidget {
                         (row.cashAmount ?? row.totalMonetaryValue).round(),
                       ),
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E8B43),
+                        color: AppColors.emerald,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       row.paymentMethodDisplayName,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 10.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -517,10 +511,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
                     Text(
                       '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})',
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -542,7 +536,7 @@ class _DesktopCeremonialTable extends StatelessWidget {
                           child: Text(
                             row.inKindStatusDisplayName,
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: statusStyle.$2,
@@ -553,9 +547,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
                           Text(
                             row.conversionMethodDisplayName,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10.5,
-                              color: Color(0xFF7A6A60),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                       ],
@@ -569,9 +563,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
           child: Text(
             row.receiptNumber ?? '—',
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11,
-              color: Color(0xFF4A3B32),
+              color: AppColors.inkSecondary,
             ),
           ),
         ),
@@ -581,10 +575,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
             row.formattedTotalMonetaryValue,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -605,10 +599,10 @@ class _DesktopCeremonialTable extends StatelessWidget {
             ? TextAlign.center
             : (alignRight ? TextAlign.right : TextAlign.left),
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF4A3B32),
+          color: AppColors.inkSecondary,
         ),
       ),
     );
@@ -657,12 +651,10 @@ class _MobileContributionCard extends StatelessWidget {
                 child: Text(
                   initial,
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: row.isCash
-                        ? const Color(0xFF2E8B43)
-                        : const Color(0xFF9C5E12),
+                    color: row.isCash ? AppColors.emerald : AppColors.amber,
                   ),
                 ),
               ),
@@ -674,32 +666,42 @@ class _MobileContributionCard extends StatelessWidget {
                     Text(
                       '#$index • ${row.memberFullName}',
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       row.branchName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                row.formattedTotalMonetaryValue,
-                style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF7A1518),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 130),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    row.formattedTotalMonetaryValue,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.monoFamily,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -728,19 +730,19 @@ class _MobileContributionCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: row.isCash
-                            ? const Color(0xFFDCFCE7)
+                            ? AppColors.emeraldSoft
                             : const Color(0xFFFEF0D1),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         row.contributionTypeDisplayName,
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: row.isCash
-                              ? const Color(0xFF15803D)
-                              : const Color(0xFF9C5E12),
+                              ? AppColors.emerald
+                              : AppColors.amber,
                         ),
                       ),
                     ),
@@ -758,7 +760,7 @@ class _MobileContributionCard extends StatelessWidget {
                         child: Text(
                           row.inKindStatusDisplayName,
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: statusStyle.$2,
@@ -770,9 +772,9 @@ class _MobileContributionCard extends StatelessWidget {
                       Text(
                         row.receiptNumber!,
                         style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 10.5,
-                          color: Color(0xFF5C4A42),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                   ],
@@ -783,9 +785,9 @@ class _MobileContributionCard extends StatelessWidget {
                       ? '${row.paymentMethodDisplayName} • ${AppFormatters.formatVnd((row.cashAmount ?? row.totalMonetaryValue).round())}'
                       : '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit}) • Quy đổi ${AppFormatters.formatVnd((row.convertedMonetaryValue ?? row.totalMonetaryValue).round())}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
               ],
@@ -800,18 +802,18 @@ class _MobileContributionCard extends StatelessWidget {
               Text(
                 row.eventName,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkMuted,
                 ),
               ),
               if (row.contributionDate != null)
                 Text(
                   AppFormatters.formatDateTime(row.contributionDate!),
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11,
-                    color: Color(0xFF8A7A70),
+                    color: AppColors.inkMuted,
                   ),
                 ),
             ],
@@ -839,10 +841,10 @@ class _EmptyReportState extends StatelessWidget {
         Text(
           'Chưa có khoản đóng góp nào phù hợp bộ lọc',
           style: TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF2B1810),
+            color: AppColors.ink,
           ),
           textAlign: TextAlign.center,
         ),
@@ -850,9 +852,9 @@ class _EmptyReportState extends StatelessWidget {
         Text(
           'Hãy thử mở rộng khoảng ngày hoặc bỏ bớt điều kiện lọc để xem toàn bộ công đức.',
           style: TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 12,
-            color: Color(0xFF7A6A60),
+            color: AppColors.inkMuted,
           ),
           textAlign: TextAlign.center,
         ),

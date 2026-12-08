@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/annual_fund_flow_report_models.dart';
 
 /// Bảng cân đối tài chính nhiều năm của Quỹ chung Dòng họ (US-71).
@@ -47,13 +50,13 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.account_balance_rounded,
                         size: 18,
-                        color: Color(0xFFF5D061),
+                        color: AppColors.goldBright,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -64,18 +67,18 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                           Text(
                             'Bảng Cân Đối Tài Chính Nhiều Năm',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           Text(
                             'Số dư đầu kỳ, thặng dư sự kiện kết chuyển, chi việc lớn và số dư cuối kỳ từng năm',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -96,10 +99,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   child: Text(
                     '${years.length} năm tài chính',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -122,10 +125,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   Text(
                     'Chưa phát sinh bút toán trên Sổ cái trong khoảng năm này',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -205,29 +208,29 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 child: Text(
                   'TỔNG HỢP (${s.yearCount} NĂM)',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
               _footerMoneyCell(s.formattedOpeningBalance),
               _footerMoneyCell(
                 s.formattedEventSurplusTotal,
-                color: const Color(0xFF1F6E33),
+                color: AppColors.emerald,
               ),
               _footerMoneyCell(
                 s.formattedTotalIncome,
-                color: const Color(0xFF1F6E33),
+                color: AppColors.emerald,
               ),
               _footerMoneyCell(
                 s.formattedCommonFundExpense,
-                color: const Color(0xFF9C5E12),
+                color: AppColors.amber,
               ),
               _footerMoneyCell(
                 s.formattedClosingBalance,
-                color: const Color(0xFF7A1518),
+                color: AppColors.primary,
                 fontSize: 13,
               ),
               Padding(
@@ -271,10 +274,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   Text(
                     'Năm ${row.year}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F1610),
+                      color: AppColors.ink,
                     ),
                   ),
                   if (row.sealed)
@@ -284,17 +287,17 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
+                        color: AppColors.goldSoft,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFF7DD3FC)),
+                        border: Border.all(color: AppColors.gold),
                       ),
                       child: const Text(
                         'Đã chốt sổ',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0369A1),
+                          color: AppColors.goldText,
                         ),
                       ),
                     ),
@@ -304,9 +307,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
               Text(
                 '${row.entryCount} bút toán • ${row.eventCount} sự kiện',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 10.5,
-                  color: Color(0xFF7A6A60),
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
@@ -318,9 +321,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
             row.formattedOpeningBalance,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 12,
-              color: Color(0xFF4A3B32),
+              color: AppColors.inkSecondary,
             ),
           ),
         ),
@@ -333,21 +336,21 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 row.formattedEventSurplusTotal,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: row.eventSurplusTotal >= 0
-                      ? const Color(0xFF1F6E33)
-                      : const Color(0xFFBA1A1A),
+                      ? AppColors.emerald
+                      : AppColors.danger,
                 ),
               ),
               if (row.adjustmentTotal != 0)
                 Text(
                   'Đ/C: ${row.formattedAdjustmentTotal}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10,
-                    color: Color(0xFF6B584E),
+                    color: AppColors.inkMuted,
                   ),
                 ),
             ],
@@ -359,10 +362,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
             row.formattedTotalIncome,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F6E33),
+              color: AppColors.emerald,
             ),
           ),
         ),
@@ -375,19 +378,19 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 row.formattedCommonFundExpense,
                 textAlign: TextAlign.right,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF9C5E12),
+                  color: AppColors.amber,
                 ),
               ),
               if ((row.totalExpense - row.commonFundExpense).abs() >= 1)
                 Text(
                   'Tổng chi: ${row.formattedTotalExpense}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10,
-                    color: Color(0xFF7A6A60),
+                    color: AppColors.inkMuted,
                   ),
                 ),
             ],
@@ -399,10 +402,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
             row.formattedClosingBalance,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -448,10 +451,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   Text(
                     'Năm ${row.year}',
                     style: const TextStyle(
-                      fontFamily: 'Merriweather',
+                      fontFamily: AppTypography.serif,
                       fontSize: 14.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF5D0E12),
+                      color: AppColors.primaryDeep,
                     ),
                   ),
                   if (row.sealed)
@@ -461,17 +464,17 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
+                        color: AppColors.goldSoft,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFF7DD3FC)),
+                        border: Border.all(color: AppColors.gold),
                       ),
                       child: const Text(
                         'Đã chốt sổ',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0369A1),
+                          color: AppColors.goldText,
                         ),
                       ),
                     ),
@@ -501,9 +504,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
           Text(
             '${row.entryCount} bút toán sổ cái • ${row.eventCount} sự kiện kết chuyển',
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
             ),
           ),
         ],
@@ -524,10 +527,10 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
             ? TextAlign.center
             : (alignRight ? TextAlign.right : TextAlign.left),
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF5D0E12),
+          color: AppColors.primaryDeep,
         ),
       ),
     );
@@ -535,7 +538,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
 
   Widget _footerMoneyCell(
     String value, {
-    Color color = const Color(0xFF2B1810),
+    Color color = AppColors.ink,
     double fontSize = 12,
   }) {
     return Padding(
@@ -544,7 +547,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
         value,
         textAlign: TextAlign.right,
         style: TextStyle(
-          fontFamily: 'JetBrains Mono',
+          fontFamily: AppTypography.monoFamily,
           fontSize: fontSize,
           fontWeight: FontWeight.w800,
           color: color,
@@ -574,18 +577,18 @@ class _MobileRowItem extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 12,
-              color: Color(0xFF5C4A42),
+              color: AppColors.inkSecondary,
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: bold ? 14 : 12,
               fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: bold ? const Color(0xFF7A1518) : const Color(0xFF1F1610),
+              color: bold ? AppColors.primary : AppColors.ink,
             ),
           ),
         ],
@@ -602,9 +605,9 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isOk ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2);
-    final fg = isOk ? const Color(0xFF15803D) : const Color(0xFFBA1A1A);
-    final border = isOk ? const Color(0xFF86EFAC) : const Color(0xFFFCA5A5);
+    final bg = isOk ? AppColors.emeraldSoft : AppColors.dangerSoft;
+    final fg = isOk ? AppColors.emerald : AppColors.danger;
+    final border = isOk ? AppColors.emerald : const Color(0xFFFCA5A5);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -628,7 +631,7 @@ class _StatusBadge extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: fg,

@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/files/member_file_actions.dart';
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/datasources/ledger_remote_datasource.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -184,9 +188,7 @@ class _AnnualLedgerAuditScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError
-            ? const Color(0xFFBA1A1A)
-            : const Color(0xFF2B1810),
+        backgroundColor: isError ? AppColors.danger : AppColors.sidebarBg,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -196,59 +198,70 @@ class _AnnualLedgerAuditScreenState
   Widget build(BuildContext context) {
     final state = ref.watch(ledgerAnnualAuditProvider);
     final session = ref.watch(dualRbacSessionProvider);
-    final isDesktop = MediaQuery.of(context).size.width >= 860;
+    final isInsideShell = HeritageShellScope.isInside(context);
+    final isWideStandalone = MediaQuery.sizeOf(context).width >= 860;
     final canPerformAudit = session.canPerformAnnualLedgerAudit;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: isDesktop
-          ? const HeritageNavBar(currentRoute: '/contributions')
-          : _buildMobileAppBar(state),
-      body: RefreshIndicator(
-        color: const Color(0xFF8B1E1E),
-        onRefresh: () => ref
-            .read(ledgerAnnualAuditProvider.notifier)
-            .refresh(canPerformAudit: canPerformAudit),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildPageHeader(state, isDesktop),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 24 : 12,
-                  vertical: isDesktop ? 20 : 12,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: _buildBody(state, canPerformAudit, isDesktop),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : (isWideStandalone
+                ? const HeritageNavBar(
+                    currentRoute: '/finance/ledger/annual-audit',
+                  )
+                : _buildMobileAppBar(state)),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 840;
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => ref
+                .read(ledgerAnnualAuditProvider.notifier)
+                .refresh(canPerformAudit: canPerformAudit),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildPageHeader(state, isDesktop, isInsideShell),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 24 : 12,
+                      vertical: isDesktop ? 20 : 12,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1200),
+                        child: _buildBody(state, canPerformAudit, isDesktop),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
   PreferredSizeWidget _buildMobileAppBar(LedgerAnnualAuditState state) {
     return AppBar(
-      backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF2B1810),
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.ink,
       elevation: 0,
-      surfaceTintColor: Colors.white,
-      shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
+      surfaceTintColor: AppColors.surface,
+      shape: const Border(bottom: BorderSide(color: AppColors.border)),
       title: const Text(
         'Biên Bản Kiểm Kê Quỹ',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
+          fontFamily: AppTypography.serif,
           fontSize: 15.5,
           fontWeight: FontWeight.w800,
-          color: Color(0xFF2B1810),
+          color: AppColors.ink,
         ),
       ),
       actions: [
@@ -260,11 +273,15 @@ class _AnnualLedgerAuditScreenState
     );
   }
 
-  Widget _buildPageHeader(LedgerAnnualAuditState state, bool isDesktop) {
+  Widget _buildPageHeader(
+    LedgerAnnualAuditState state,
+    bool isDesktop,
+    bool isInsideShell,
+  ) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: isDesktop ? 24 : 12,
@@ -276,7 +293,7 @@ class _AnnualLedgerAuditScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (isDesktop) ...[
+              if (isDesktop || isInsideShell) ...[
                 Wrap(
                   spacing: 12,
                   runSpacing: 10,
@@ -286,8 +303,10 @@ class _AnnualLedgerAuditScreenState
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             InkWell(
                               onTap: () => context.push('/finance/ledger'),
@@ -296,15 +315,15 @@ class _AnnualLedgerAuditScreenState
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF78655C),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                             ),
                             const Text(
-                              '  /  ',
+                              '/',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF78655C),
+                                color: AppColors.inkMuted,
                               ),
                             ),
                             const Text(
@@ -312,18 +331,19 @@ class _AnnualLedgerAuditScreenState
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF8B1E1E),
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 3),
-                        const Text(
+                        Text(
                           'Biên Bản Kiểm Kê Quỹ Hằng Năm',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontFamily: AppTypography.serif,
+                            fontSize: isDesktop ? 20 : 17.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF2B1810),
+                            color: AppColors.ink,
                           ),
                         ),
                       ],
@@ -331,16 +351,18 @@ class _AnnualLedgerAuditScreenState
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Kỳ kiểm kê:',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF54433E),
+                        if (isDesktop) ...[
+                          const Text(
+                            'Kỳ kiểm kê:',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.inkSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildYearSelector(state, compact: false),
+                          const SizedBox(width: 8),
+                        ],
+                        _buildYearSelector(state, compact: !isDesktop),
                       ],
                     ),
                   ],
@@ -394,9 +416,9 @@ class _AnnualLedgerAuditScreenState
     return Container(
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFDFD8D0)),
+        border: Border.all(color: AppColors.borderStrong),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
@@ -406,7 +428,7 @@ class _AnnualLedgerAuditScreenState
           style: TextStyle(
             fontSize: compact ? 12 : 13,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF8B1E1E),
+            color: AppColors.primary,
           ),
           items: [
             for (final y in state.availableYears)
@@ -642,9 +664,10 @@ class _AnnualLedgerAuditScreenState
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DFD8)),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppShadows.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -659,7 +682,7 @@ class _AnnualLedgerAuditScreenState
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                   ),
                   Text(
@@ -667,7 +690,7 @@ class _AnnualLedgerAuditScreenState
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF78655C),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                 ],
@@ -679,27 +702,26 @@ class _AnnualLedgerAuditScreenState
                 keyboardType: TextInputType.number,
                 inputFormatters: const [VietnameseThousandDotFormatter()],
                 onChanged: _onActualInputChanged,
-                style: const TextStyle(
+                style: AppTypography.mono(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF2B1810),
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: AppColors.ink,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Nhập tổng số tiền thực kiểm...',
                   hintStyle: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF9C8B82),
+                    color: AppColors.inkMuted,
                   ),
                   suffixText: '₫',
                   suffixStyle: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFFAF9F6),
+                  fillColor: AppColors.canvas,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 14,
@@ -707,21 +729,21 @@ class _AnnualLedgerAuditScreenState
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFFDFD8D0),
+                      color: AppColors.borderStrong,
                       width: 1.5,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFFDFD8D0),
+                      color: AppColors.borderStrong,
                       width: 1.5,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                       width: 1.8,
                     ),
                   ),
@@ -738,7 +760,7 @@ class _AnnualLedgerAuditScreenState
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF78655C),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                   ActionChip(
@@ -749,10 +771,10 @@ class _AnnualLedgerAuditScreenState
                     labelStyle: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
-                    backgroundColor: const Color(0xFFF5EBE6),
-                    side: const BorderSide(color: Color(0xFFEBD5CC)),
+                    backgroundColor: AppColors.primarySoft,
+                    side: BorderSide(color: AppColors.primary.withAlpha(55)),
                     onPressed: () => _setActualAmount(state.systemBalance),
                   ),
                   if (_actualBalance != null)
@@ -761,10 +783,10 @@ class _AnnualLedgerAuditScreenState
                       labelStyle: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF54433E),
+                        color: AppColors.inkSecondary,
                       ),
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFDFD8D0)),
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.borderStrong),
                       onPressed: () => _setActualAmount(null),
                     ),
                 ],
@@ -790,9 +812,9 @@ class _AnnualLedgerAuditScreenState
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFDE68A)),
+              border: Border.all(color: AppColors.gold.withAlpha(140)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -802,13 +824,13 @@ class _AnnualLedgerAuditScreenState
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFB45309),
+                    color: AppColors.amber,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Khi có độ lệch, hệ thống mặc định gắn đề xuất bù trừ vào bút toán mới nhất hoặc bút toán bạn chỉ định:',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF78655C)),
+                  style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String?>(
@@ -817,24 +839,28 @@ class _AnnualLedgerAuditScreenState
                   isExpanded: true,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFFFAF9F6),
+                    fillColor: AppColors.canvas,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFDFD8D0)),
+                      borderSide: const BorderSide(
+                        color: AppColors.borderStrong,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFDFD8D0)),
+                      borderSide: const BorderSide(
+                        color: AppColors.borderStrong,
+                      ),
                     ),
                   ),
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                   items: [
                     DropdownMenuItem<String?>(
@@ -866,9 +892,10 @@ class _AnnualLedgerAuditScreenState
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DFD8)),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppShadows.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -878,7 +905,7 @@ class _AnnualLedgerAuditScreenState
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -887,18 +914,18 @@ class _AnnualLedgerAuditScreenState
                 controller: _notesController,
                 maxLines: 3,
                 maxLength: 2000,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF2B1810)),
+                style: const TextStyle(fontSize: 13, color: AppColors.ink),
                 decoration: InputDecoration(
                   hintText: 'Ghi rõ nơi kiểm đếm (két sắt từ đường / sao kê ngân hàng) hoặc nguyên nhân chênh lệch nếu có...',
                   filled: true,
-                  fillColor: const Color(0xFFFAF9F6),
+                  fillColor: AppColors.canvas,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFDFD8D0)),
+                    borderSide: const BorderSide(color: AppColors.borderStrong),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFDFD8D0)),
+                    borderSide: const BorderSide(color: AppColors.borderStrong),
                   ),
                 ),
               ),
@@ -935,7 +962,7 @@ class _TabChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFF8B1E1E) : Colors.white,
+      color: selected ? AppColors.primary : AppColors.surface,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -945,9 +972,7 @@ class _TabChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected
-                  ? const Color(0xFF8B1E1E)
-                  : const Color(0xFFE6DFD8),
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Row(
@@ -956,7 +981,7 @@ class _TabChip extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? Colors.white : const Color(0xFF54433E),
+                color: selected ? Colors.white : AppColors.inkSecondary,
               ),
               const SizedBox(width: 6),
               Text(
@@ -964,7 +989,7 @@ class _TabChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : const Color(0xFF54433E),
+                  color: selected ? Colors.white : AppColors.inkSecondary,
                 ),
               ),
             ],

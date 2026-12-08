@@ -1,45 +1,189 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+import 'app_spacing.dart';
+import 'app_typography.dart';
+
 /// Thiết kế giao diện Material 3 thích ứng cho cả Mobile App và Web App,
-/// kết hợp bản sắc truyền thống Gia phả (Đỏ son / Vàng đồng ấm) và sự minh bạch Tài chính.
+/// kết hợp bản sắc Sơn Mài & Hoàng Kim (Đỏ huyết dụ / Vàng hoàng kim / Giấy ngà).
 class AppTheme {
   AppTheme._();
 
-  static const Color primaryCrimson = Color(0xFF8B1E1E);
-  static const Color secondaryGold = Color(0xFFB8860B);
-  static const Color immutableLedgerTeal = Color(0xFF0F766E);
-  static const Color warningExplanationAmber = Color(0xFFD97706);
+  static const Color primaryCrimson = AppColors.primary;
+  static const Color secondaryGold = AppColors.gold;
+  static const Color immutableLedgerTeal = AppColors.tealLedger;
+  static const Color warningExplanationAmber = AppColors.amber;
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryCrimson,
-      primary: primaryCrimson,
-      secondary: secondaryGold,
-      tertiary: immutableLedgerTeal,
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
+      onPrimary: Colors.white,
+      secondary: AppColors.gold,
+      onSecondary: AppColors.ink,
+      tertiary: AppColors.emerald,
+      error: AppColors.danger,
+      surface: AppColors.surface,
+      onSurface: AppColors.ink,
+      outline: AppColors.borderStrong,
+      outlineVariant: AppColors.border,
       brightness: Brightness.light,
     );
 
+    final textTheme = AppTypography.buildTextTheme();
+
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.sans,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFF9F8F6),
+      textTheme: textTheme,
+      scaffoldBackgroundColor: AppColors.canvas,
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+        space: 1,
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.ink,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+        titleTextStyle: textTheme.titleLarge,
+        iconTheme: const IconThemeData(color: AppColors.inkSecondary),
       ),
       cardTheme: CardThemeData(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: colorScheme.outlineVariant.withAlpha(120)),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: AppColors.border, width: 1),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          minimumSize: const Size(AppSpacing.kMinTouchTarget, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(AppSpacing.kMinTouchTarget, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.surface,
+          minimumSize: const Size(AppSpacing.kMinTouchTarget, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          minimumSize: const Size(AppSpacing.kMinTouchTarget, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          textStyle: textTheme.labelLarge,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.inkSecondary,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.danger),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surfaceSubtle,
+        selectedColor: AppColors.primarySoft,
+        labelStyle: textTheme.labelMedium,
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.inkSecondary,
+        indicatorColor: AppColors.primary,
+        labelStyle: textTheme.labelLarge,
+        unselectedLabelStyle: textTheme.bodyMedium,
+        dividerColor: AppColors.border,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.sidebarBg,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.sidebarText,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: const BorderSide(color: AppColors.gold, width: 0.8),
+        ),
+      ),
+      dataTableTheme: DataTableThemeData(
+        headingRowColor: WidgetStateProperty.all(AppColors.surfaceSubtle),
+        headingTextStyle: textTheme.labelSmall?.copyWith(
+          color: AppColors.inkMuted,
+          fontWeight: FontWeight.w700,
+        ),
+        dataTextStyle: textTheme.bodySmall?.copyWith(color: AppColors.ink),
+        dividerThickness: 1,
       ),
     );
   }
