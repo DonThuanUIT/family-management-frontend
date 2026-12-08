@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+
+import '../../../../core/error/failures.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/event_repository.dart';
@@ -51,17 +55,44 @@ class EventRepositoryImpl implements EventRepository {
   Future<RegistrationModel> registerAttendees(
     String eventId,
     RegisterAttendeesRequestDto request,
-  ) => _remoteDataSource.registerAttendees(eventId, request);
+  ) => _registrationAction(
+    () => _remoteDataSource.registerAttendees(eventId, request),
+  );
 
   @override
   Future<RegistrationModel> updateRegistration(
     String registrationId,
     UpdateRegistrationRequestDto request,
-  ) => _remoteDataSource.updateRegistration(registrationId, request);
+  ) => _registrationAction(
+    () => _remoteDataSource.updateRegistration(registrationId, request),
+  );
 
   @override
   Future<RegistrationModel> cancelRegistration(String registrationId) =>
-      _remoteDataSource.cancelRegistration(registrationId);
+      _registrationAction(
+        () => _remoteDataSource.cancelRegistration(registrationId),
+      );
+
+  Future<RegistrationModel> _registrationAction(
+    Future<RegistrationModel> Function() action,
+  ) async {
+    try {
+      return await action();
+    } on DioException catch (error) {
+      if (error.response == null) throw const NetworkFailure();
+      final body = error.response?.data;
+      final message = body is Map && body['message'] is String
+          ? body['message'] as String
+          : 'Không thể cập nhật đăng ký. Vui lòng thử lại.';
+      final status = error.response?.statusCode;
+      if (status == 401) throw UnauthorizedFailure(message: message);
+      if (status == 403) throw ForbiddenFailure(message: message);
+      if (status == 400 || status == 409) {
+        throw BusinessInvariantFailure(message: message, statusCode: status);
+      }
+      throw ServerFailure(message: message, statusCode: status);
+    }
+  }
 
   @override
   Future<EventLogisticsSummaryModel> getEventRegistrationSummary(

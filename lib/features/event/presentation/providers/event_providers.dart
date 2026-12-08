@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_models.dart';
 import '../../data/repositories/event_repository_impl.dart';
@@ -211,10 +213,11 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
           .read(eventRepositoryProvider)
           .registerAttendees(eventId, request);
       state = const AsyncValue.data(null);
-      ref.invalidate(myRegistrationProvider(eventId));
+      _refreshRegistrationData(eventId);
       return null;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      _refreshRegistrationData(eventId);
       return _cleanError(e);
     }
   }
@@ -230,10 +233,11 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
           .read(eventRepositoryProvider)
           .updateRegistration(registrationId, request);
       state = const AsyncValue.data(null);
-      ref.invalidate(myRegistrationProvider(eventId));
+      _refreshRegistrationData(eventId);
       return null;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      _refreshRegistrationData(eventId);
       return _cleanError(e);
     }
   }
@@ -248,15 +252,24 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
           .read(eventRepositoryProvider)
           .cancelRegistration(registrationId);
       state = const AsyncValue.data(null);
-      ref.invalidate(myRegistrationProvider(eventId));
+      _refreshRegistrationData(eventId);
       return null;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      _refreshRegistrationData(eventId);
       return _cleanError(e);
     }
   }
 
+  void _refreshRegistrationData(String eventId) {
+    ref.invalidate(myRegistrationProvider(eventId));
+    ref.invalidate(eventDetailsProvider(eventId));
+    ref.invalidate(eventLogisticsSummaryProvider);
+    ref.read(eventListProvider.notifier).loadEvents();
+  }
+
   static String _cleanError(Object error) {
+    if (error is Failure) return error.message;
     final raw = error.toString();
     return raw.startsWith('Exception: ') ? raw.substring(11) : raw;
   }
