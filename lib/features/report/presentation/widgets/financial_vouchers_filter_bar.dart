@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/financial_vouchers_report_models.dart';
 
@@ -62,7 +65,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(6),
@@ -80,17 +83,17 @@ class FinancialVouchersFilterBar extends StatelessWidget {
               const Icon(
                 Icons.filter_list_rounded,
                 size: 18,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'Bộ Lọc Chứng Từ Sự Kiện',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -100,7 +103,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
                   label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF7A1518),
+                    foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 32),
                   ),
@@ -114,23 +117,23 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: 'Kỳ lễ / Sự kiện',
                   labelStyle: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    color: Color(0xFF6B584E),
+                    color: AppColors.inkMuted,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFFAF8F5),
+                  fillColor: AppColors.canvas,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 4,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+                    borderSide: const BorderSide(color: AppColors.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+                    borderSide: const BorderSide(color: AppColors.border),
                   ),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -144,9 +147,9 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                     items: eventItems,
                     onChanged: onEventChanged,
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
-                      color: Color(0xFF1F1610),
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -156,21 +159,21 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                 controller: searchController,
                 onChanged: onSearchChanged,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12.5,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Tìm mã phiếu, người liên quan, hạng mục...',
                   hintStyle: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    color: Color(0xFF8A7A70),
+                    color: AppColors.inkMuted,
                   ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     size: 18,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                   suffixIcon: searchController.text.isNotEmpty
                       ? IconButton(
@@ -183,23 +186,23 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                         )
                       : null,
                   filled: true,
-                  fillColor: const Color(0xFFFAF8F5),
+                  fillColor: AppColors.canvas,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+                    borderSide: const BorderSide(color: AppColors.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+                    borderSide: const BorderSide(color: AppColors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                       width: 1.4,
                     ),
                   ),
@@ -229,10 +232,10 @@ class FinancialVouchersFilterBar extends StatelessWidget {
               const Text(
                 'Loại chứng từ:',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF5C4A42),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               for (final type in FinancialVoucherTypeFilter.values)
@@ -240,22 +243,22 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                   label: Text(
                     type.fullLabel,
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: selectedType == type
                           ? FontWeight.bold
                           : FontWeight.w500,
                       color: selectedType == type
                           ? Colors.white
-                          : const Color(0xFF4A3B32),
+                          : AppColors.inkSecondary,
                     ),
                   ),
                   selected: selectedType == type,
-                  selectedColor: const Color(0xFF7A1518),
-                  backgroundColor: const Color(0xFFFAF8F5),
+                  selectedColor: AppColors.primary,
+                  backgroundColor: AppColors.canvas,
                   side: BorderSide(
                     color: selectedType == type
-                        ? const Color(0xFF7A1518)
+                        ? AppColors.primary
                         : const Color(0xFFE0D7CE),
                   ),
                   onSelected: (_) => onTypeChanged(type),

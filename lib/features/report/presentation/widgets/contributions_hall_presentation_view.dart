@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 
@@ -62,9 +64,11 @@ class _ContributionsHallPresentationViewState
     final pageMeta = report.page;
     final startIndex = pageMeta.page * pageMeta.size;
 
+    final isNarrow = MediaQuery.sizeOf(context).width < 600;
+
     return Container(
-      color: const Color(0xFF5D0E12),
-      padding: const EdgeInsets.all(16),
+      color: AppColors.primaryDeep,
+      padding: EdgeInsets.all(isNarrow ? 10 : 16),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -72,7 +76,7 @@ class _ContributionsHallPresentationViewState
             decoration: BoxDecoration(
               color: const Color(0xFFFFFDF7),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFD4AF37), width: 3),
+              border: Border.all(color: AppColors.gold, width: 3),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withAlpha(80),
@@ -81,7 +85,7 @@ class _ContributionsHallPresentationViewState
                 ),
               ],
             ),
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isNarrow ? 12 : 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -93,13 +97,10 @@ class _ContributionsHallPresentationViewState
                   ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF7A1518), Color(0xFF9A2326)],
+                      colors: [AppColors.primary, Color(0xFF9A2326)],
                     ),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: const Color(0xFFD4AF37),
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: AppColors.gold, width: 1.5),
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -112,11 +113,11 @@ class _ContributionsHallPresentationViewState
                           const Text(
                             'BẢNG VÀNG CÔNG ĐỨC',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.1,
-                              color: Color(0xFFF5D061),
+                              color: AppColors.goldBright,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -124,7 +125,7 @@ class _ContributionsHallPresentationViewState
                           Text(
                             widget.eventTitle,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -142,7 +143,7 @@ class _ContributionsHallPresentationViewState
                         decoration: BoxDecoration(
                           color: Colors.black.withAlpha(45),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFF5D061)),
+                          border: Border.all(color: AppColors.goldBright),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -150,29 +151,33 @@ class _ContributionsHallPresentationViewState
                             const Text(
                               'TỔNG CÔNG ĐỨC',
                               style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.8,
-                                color: Color(0xFFF5D061),
+                                color: AppColors.goldBright,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              AppFormatters.formatVnd(
-                                report.summary.grandTotal.round(),
-                              ),
-                              style: const TextStyle(
-                                fontFamily: 'JetBrains Mono',
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                AppFormatters.formatVnd(
+                                  report.summary.grandTotal.round(),
+                                ),
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.monoFamily,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                             Text(
                               '${report.summary.contributionCount} lượt đóng góp',
                               style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 11,
                                 color: Colors.white.withAlpha(220),
                               ),
@@ -209,9 +214,9 @@ class _ContributionsHallPresentationViewState
                           child: Text(
                             'Chưa có dữ liệu công đức để trình chiếu.',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 16,
-                              color: Color(0xFF5C4A42),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         )
@@ -270,10 +275,10 @@ class _ContributionsHallPresentationViewState
                           Text(
                             'Trang ${pageMeta.displayPage}/${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages}',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           IconButton(
@@ -301,7 +306,7 @@ class _ContributionsHallPresentationViewState
                                 style: const TextStyle(fontSize: 11.5),
                               ),
                               selected: _autoAdvance,
-                              selectedColor: const Color(0xFFF5D061),
+                              selectedColor: AppColors.goldBright,
                               onSelected: (_) => _toggleAutoAdvance(),
                             ),
                         ],
@@ -315,8 +320,8 @@ class _ContributionsHallPresentationViewState
                             icon: const Icon(Icons.print_outlined, size: 17),
                             label: const Text('In Bảng Tin'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF7A1518),
-                              side: const BorderSide(color: Color(0xFF7A1518)),
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.primary),
                             ),
                           ),
                           FilledButton.icon(
@@ -324,7 +329,7 @@ class _ContributionsHallPresentationViewState
                             icon: const Icon(Icons.fullscreen_exit, size: 17),
                             label: const Text('Thoát Trình Chiếu'),
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF7A1518),
+                              backgroundColor: AppColors.primary,
                             ),
                           ),
                         ],
@@ -385,10 +390,10 @@ class _ContributionsHallPresentationViewState
                     '${startIdx + i + 1}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -400,10 +405,10 @@ class _ContributionsHallPresentationViewState
                   child: Text(
                     rows[i].memberFullName,
                     style: const TextStyle(
-                      fontFamily: 'Merriweather',
+                      fontFamily: AppTypography.serif,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -415,9 +420,9 @@ class _ContributionsHallPresentationViewState
                   child: Text(
                     rows[i].branchName,
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13.5,
-                      color: Color(0xFF5C4A42),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                 ),
@@ -431,9 +436,9 @@ class _ContributionsHallPresentationViewState
                         ? 'Công đức tiền mặt (${rows[i].paymentMethodDisplayName})'
                         : '${rows[i].itemName ?? 'Hiện vật'} (${rows[i].formattedQuantityUnit})',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13.5,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
@@ -446,10 +451,10 @@ class _ContributionsHallPresentationViewState
                     rows[i].formattedTotalMonetaryValue,
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -478,19 +483,19 @@ class _ContributionsHallPresentationViewState
                 Text(
                   '$index. ${row.memberFullName}',
                   style: const TextStyle(
-                    fontFamily: 'Merriweather',
+                    fontFamily: AppTypography.serif,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${row.branchName} • ${row.isCash ? row.paymentMethodDisplayName : '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})'}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    color: Color(0xFF5C4A42),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
@@ -500,10 +505,10 @@ class _ContributionsHallPresentationViewState
           Text(
             row.formattedTotalMonetaryValue,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
           ),
         ],
@@ -524,10 +529,10 @@ class _ContributionsHallPresentationViewState
             ? TextAlign.center
             : (alignRight ? TextAlign.right : TextAlign.left),
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 12.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF5D0E12),
+          color: AppColors.primaryDeep,
         ),
       ),
     );

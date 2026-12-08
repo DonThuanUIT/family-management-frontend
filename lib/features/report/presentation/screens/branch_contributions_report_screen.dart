@@ -8,9 +8,17 @@ import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_page_header.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 import '../../data/repositories/branch_contributions_report_repository_impl.dart';
 import '../providers/branch_contributions_report_providers.dart';
@@ -61,9 +69,31 @@ class BranchContributionsReportScreen extends ConsumerStatefulWidget {
 
 class _BranchContributionsReportScreenState
     extends ConsumerState<BranchContributionsReportScreen> {
-  static const Color _primaryColor = Color(0xFF7A1518);
-  static const Color _bgColor = Color(0xFFFAF9F5);
-  static const Color _subtextColor = Color(0xFF6B584E);
+  static const Color _primaryColor = AppColors.primary;
+  static const Color _bgColor = AppColors.canvas;
+  static const Color _subtextColor = AppColors.inkSecondary;
+
+  Widget? _buildStandaloneBackButton(
+    BuildContext context, {
+    String fallbackRoute = '/contributions',
+  }) {
+    if (HeritageShellScope.isInside(context)) return null;
+    return IconButton(
+      tooltip: 'Quay lại',
+      icon: const Icon(
+        Icons.arrow_back_ios_new,
+        size: 18,
+        color: AppColors.ink,
+      ),
+      onPressed: () {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(fallbackRoute);
+        }
+      },
+    );
+  }
 
   late BranchContributionsFiltersModel _filters;
   String? _activeAction;
@@ -217,82 +247,82 @@ class _BranchContributionsReportScreenState
     final session = ref.watch(dualRbacSessionProvider);
 
     if (!session.canViewBranchContributionsReport) {
+      final backBtn = _buildStandaloneBackButton(context);
       return Scaffold(
         backgroundColor: _bgColor,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0.5,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/contributions');
-              }
-            },
-          ),
-          title: const Text(
-            'Báo Cáo Đóng Góp Theo Nhánh',
-            style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1F1610),
-            ),
-          ),
+        bottomNavigationBar: const HeritageBottomNavBar(
+          currentRoute: '/reports/branch-contributions',
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
+        body: SafeArea(
+          top: !HeritageShellScope.isInside(context),
+          bottom: false,
+          child: Center(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE6D7BC)),
-                ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.lock_person_outlined,
-                      size: 46,
-                      color: _primaryColor,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Phạm Vi Dành Cho Trưởng Tộc & Trưởng Chi',
-                      style: TextStyle(
-                        fontFamily: 'Merriweather',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Báo cáo so sánh mức đóng góp giữa các cành nhánh chỉ dành cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem lịch sử đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
-                        fontSize: 13,
-                        color: _subtextColor,
-                        height: 1.45,
-                      ),
+                    HeritagePageHeader(
+                      title: 'Báo Cáo Đóng Góp Theo Nhánh',
+                      badges: const [
+                        HeritageStatusBadge(
+                          label: 'Phân quyền báo cáo',
+                          tone: HeritageBadgeTone.amber,
+                          icon: Icons.lock_person_outlined,
+                        ),
+                      ],
+                      actions: [?backBtn],
                     ),
                     const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () =>
-                          context.push('/contributions/my-history'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _primaryColor,
+                    HeritageCard(
+                      padding: const EdgeInsets.all(22),
+                      borderRadius: AppRadius.lg,
+                      topAccentColor: _primaryColor,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.lock_person_outlined,
+                            size: 46,
+                            color: _primaryColor,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Phạm Vi Dành Cho Trưởng Tộc & Trưởng Chi',
+                            style: TextStyle(
+                              fontFamily: AppTypography.serif,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Báo cáo so sánh mức đóng góp giữa các cành nhánh chỉ dành cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem lịch sử đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 13,
+                              color: _subtextColor,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () =>
+                                context.push('/contributions/my-history'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _primaryColor,
+                            ),
+                            icon: const Icon(Icons.history_edu, size: 18),
+                            label: const Text('Xem Đóng Góp Của Tôi'),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.history_edu, size: 18),
-                      label: const Text('Xem Đóng Góp Của Tôi'),
                     ),
                   ],
                 ),
@@ -337,241 +367,223 @@ class _BranchContributionsReportScreenState
       return parts.join(' • ');
     })();
 
+    final backBtn = _buildStandaloneBackButton(context);
+
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/contributions');
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Báo Cáo Đóng Góp Theo Nhánh',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            Text(
-              scopeSubtitle,
-              style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11.5,
-                color: _subtextColor,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới',
-            icon: const Icon(Icons.refresh_rounded, size: 20),
-            onPressed: _isBusy
-                ? null
-                : () => ref.invalidate(
-                    branchContributionsReportProvider(effectiveFilters),
-                  ),
-          ),
-          if (reportAsync.hasValue)
-            IconButton(
-              tooltip: 'In Báo Cáo PDF',
-              icon: const Icon(
-                Icons.print_outlined,
-                size: 20,
-                color: _primaryColor,
-              ),
-              onPressed: _isBusy
-                  ? null
-                  : () => _printReport(effectiveFilters, scopeSubtitle),
-            ),
-          const SizedBox(width: 4),
-        ],
+      bottomNavigationBar: const HeritageBottomNavBar(
+        currentRoute: '/reports/branch-contributions',
       ),
-      body: RefreshIndicator(
-        color: _primaryColor,
-        onRefresh: () async {
-          ref.invalidate(branchContributionsReportProvider(effectiveFilters));
-          await ref.read(
-            branchContributionsReportProvider(effectiveFilters).future,
-          );
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1220),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  BranchContributionsFilterBar(
-                    filters: effectiveFilters,
-                    events: events,
-                    branches: branchOptions,
-                    isBranchScoped: session.isBranchScopedForReports,
-                    managedBranchName: session.branchName,
-                    onEventChanged: (val) => setState(() {
-                      _filters = val == null
-                          ? _filters.copyWith(
-                              clearEventId: true,
-                              clearEventName: true,
-                            )
-                          : _filters.copyWith(eventId: val);
-                    }),
-                    onYearChanged: (val) => setState(() {
-                      _filters = val == null
-                          ? _filters.copyWith(clearYear: true)
-                          : _filters.copyWith(year: val);
-                    }),
-                    onBranchChanged: (val) => setState(() {
-                      _filters = val == null
-                          ? _filters.copyWith(clearBranchId: true)
-                          : _filters.copyWith(branchId: val);
-                    }),
-                    onClearFilters: () => setState(() {
-                      _filters = const BranchContributionsFiltersModel();
-                    }),
-                  ),
-                  const SizedBox(height: 14),
-
-                  _buildExportToolbar(
-                    filters: effectiveFilters,
-                    scopeTitle: scopeSubtitle,
-                    hasData: reportAsync.hasValue,
-                  ),
-                  const SizedBox(height: 14),
-
-                  if (!session.isBranchScopedForReports &&
-                      effectiveFilters.branchId != null) ...[
-                    _buildSubtreeBreadcrumb(
-                      effectiveFilters.branchId!,
-                      branchOptions,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  reportAsync.when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircularProgressIndicator(
-                              strokeWidth: 2.5,
+      body: SafeArea(
+        top: !HeritageShellScope.isInside(context),
+        bottom: false,
+        child: RefreshIndicator(
+          color: _primaryColor,
+          onRefresh: () async {
+            ref.invalidate(branchContributionsReportProvider(effectiveFilters));
+            await ref.read(
+              branchContributionsReportProvider(effectiveFilters).future,
+            );
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1220),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HeritagePageHeader(
+                      title: 'Báo Cáo Đóng Góp Theo Nhánh',
+                      subtitle: scopeSubtitle,
+                      actions: [
+                        ?backBtn,
+                        const HeritageStatusBadge(
+                          label: 'Đối soát đệ quy nhánh',
+                          tone: HeritageBadgeTone.gold,
+                          icon: Icons.account_tree_outlined,
+                        ),
+                        IconButton(
+                          tooltip: 'Làm mới',
+                          icon: const Icon(Icons.refresh_rounded, size: 20),
+                          onPressed: _isBusy
+                              ? null
+                              : () => ref.invalidate(
+                                  branchContributionsReportProvider(
+                                    effectiveFilters,
+                                  ),
+                                ),
+                        ),
+                        if (reportAsync.hasValue)
+                          IconButton(
+                            tooltip: 'In Báo Cáo PDF',
+                            icon: const Icon(
+                              Icons.print_outlined,
+                              size: 20,
                               color: _primaryColor,
                             ),
-                            SizedBox(height: 12),
-                            Text(
-                              'Đang tổng hợp đóng góp đệ quy theo nhánh...',
-                              style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
-                                fontSize: 13,
-                                color: _subtextColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    error: (err, _) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFFCA5A5)),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.error_outline_rounded,
-                              size: 42,
-                              color: Color(0xFFBA1A1A),
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'Không thể tải báo cáo theo nhánh',
-                              style: TextStyle(
-                                fontFamily: 'Merriweather',
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F1610),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              formatErrorMessage(err),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
-                                fontSize: 13,
-                                color: _subtextColor,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            FilledButton.icon(
-                              onPressed: () => ref.invalidate(
-                                branchContributionsReportProvider(
-                                  effectiveFilters,
-                                ),
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: _primaryColor,
-                              ),
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text('Thử lại'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    data: (report) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        BranchContributionsSummaryCards(
-                          summary: report.summary,
-                        ),
-                        const SizedBox(height: 16),
-                        BranchComparisonBarChartCard(report: report),
-                        const SizedBox(height: 16),
-                        BranchHierarchyContributionTable(
-                          report: report,
-                          allowSubtreeDrillDown:
-                              !session.isBranchScopedForReports,
-                          onDrillDownBranch: (branchId) {
-                            setState(() {
-                              _filters = _filters.copyWith(branchId: branchId);
-                            });
-                          },
-                        ),
+                            onPressed: _isBusy
+                                ? null
+                                : () => _printReport(
+                                    effectiveFilters,
+                                    scopeSubtitle,
+                                  ),
+                          ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                    const SizedBox(height: 8),
+                    BranchContributionsFilterBar(
+                      filters: effectiveFilters,
+                      events: events,
+                      branches: branchOptions,
+                      isBranchScoped: session.isBranchScopedForReports,
+                      managedBranchName: session.branchName,
+                      onEventChanged: (val) => setState(() {
+                        _filters = val == null
+                            ? _filters.copyWith(
+                                clearEventId: true,
+                                clearEventName: true,
+                              )
+                            : _filters.copyWith(eventId: val);
+                      }),
+                      onYearChanged: (val) => setState(() {
+                        _filters = val == null
+                            ? _filters.copyWith(clearYear: true)
+                            : _filters.copyWith(year: val);
+                      }),
+                      onBranchChanged: (val) => setState(() {
+                        _filters = val == null
+                            ? _filters.copyWith(clearBranchId: true)
+                            : _filters.copyWith(branchId: val);
+                      }),
+                      onClearFilters: () => setState(() {
+                        _filters = const BranchContributionsFiltersModel();
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+
+                    _buildExportToolbar(
+                      filters: effectiveFilters,
+                      scopeTitle: scopeSubtitle,
+                      hasData: reportAsync.hasValue,
+                    ),
+                    const SizedBox(height: 10),
+
+                    if (!session.isBranchScopedForReports &&
+                        effectiveFilters.branchId != null) ...[
+                      _buildSubtreeBreadcrumb(
+                        effectiveFilters.branchId!,
+                        branchOptions,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    reportAsync.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: _primaryColor,
+                              ),
+                              SizedBox(height: 12),
+                              Text(
+                                'Đang tổng hợp đóng góp đệ quy theo nhánh...',
+                                style: TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 13,
+                                  color: _subtextColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      error: (err, _) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
+                        child: HeritageCard(
+                          padding: const EdgeInsets.all(22),
+                          borderRadius: AppRadius.lg,
+                          borderColor: AppColors.danger.withValues(alpha: 0.35),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                size: 42,
+                                color: AppColors.danger,
+                              ),
+                              const SizedBox(height: 10),
+                              const Text(
+                                'Không thể tải báo cáo theo nhánh',
+                                style: TextStyle(
+                                  fontFamily: AppTypography.serif,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                formatErrorMessage(err),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 13,
+                                  color: _subtextColor,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              FilledButton.icon(
+                                onPressed: () => ref.invalidate(
+                                  branchContributionsReportProvider(
+                                    effectiveFilters,
+                                  ),
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: _primaryColor,
+                                ),
+                                icon: const Icon(
+                                  Icons.refresh_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Thử lại'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      data: (report) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          BranchContributionsSummaryCards(
+                            summary: report.summary,
+                          ),
+                          const SizedBox(height: 10),
+                          BranchComparisonBarChartCard(report: report),
+                          const SizedBox(height: 12),
+                          BranchHierarchyContributionTable(
+                            report: report,
+                            allowSubtreeDrillDown:
+                                !session.isBranchScopedForReports,
+                            onDrillDownBranch: (branchId) {
+                              setState(() {
+                                _filters = _filters.copyWith(
+                                  branchId: branchId,
+                                );
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
           ),
@@ -588,54 +600,57 @@ class _BranchContributionsReportScreenState
         .where((o) => o.branchId == branchId)
         .map((o) => o.label.replaceFirst(RegExp(r'^\s*↳\s*'), ''))
         .firstOrNull;
-    return Container(
+    return HeritageCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E8),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEAD49A)),
-      ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 6,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.account_tree_outlined,
-                size: 16,
-                color: Color(0xFF8A520B),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Đang xem phạm vi cây nhánh: ${label ?? branchId}',
-                style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF5D0E12),
+      backgroundColor: AppColors.goldSoft,
+      borderColor: AppColors.gold.withValues(alpha: 0.45),
+      borderRadius: AppRadius.md,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 6,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.account_tree_outlined,
+                  size: 16,
+                  color: AppColors.goldText,
                 ),
-              ),
-            ],
-          ),
-          TextButton.icon(
-            onPressed: () {
-              setState(() {
-                _filters = _filters.copyWith(clearBranchId: true);
-              });
-            },
-            icon: const Icon(Icons.undo_rounded, size: 16),
-            label: const Text('Xem toàn dòng họ'),
-            style: TextButton.styleFrom(
-              foregroundColor: _primaryColor,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              minimumSize: const Size(0, 30),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Đang xem phạm vi cây nhánh: ${label ?? branchId}',
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryDeep,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _filters = _filters.copyWith(clearBranchId: true);
+                });
+              },
+              icon: const Icon(Icons.undo_rounded, size: 16),
+              label: const Text('Xem toàn dòng họ'),
+              style: TextButton.styleFrom(
+                foregroundColor: _primaryColor,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 30),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -645,13 +660,9 @@ class _BranchContributionsReportScreenState
     required String scopeTitle,
     required bool hasData,
   }) {
-    return Container(
+    return HeritageCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-      ),
+      borderRadius: AppRadius.md,
       child: Wrap(
         spacing: 10,
         runSpacing: 8,
@@ -671,10 +682,10 @@ class _BranchContributionsReportScreenState
                 child: Text(
                   'Kết xuất báo cáo đối chiếu & xếp hạng chi họ',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -700,8 +711,10 @@ class _BranchContributionsReportScreenState
                     : const Icon(Icons.table_chart_outlined, size: 17),
                 label: const Text('Xuất Excel'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F6E33),
-                  side: const BorderSide(color: Color(0xFFA7D7B2)),
+                  foregroundColor: AppColors.emerald,
+                  side: BorderSide(
+                    color: AppColors.emerald.withValues(alpha: 0.45),
+                  ),
                 ),
               ),
               FilledButton.icon(
@@ -743,8 +756,8 @@ class _BranchContributionsReportScreenState
                     : const Icon(Icons.description_outlined, size: 17),
                 label: const Text('Xuất CSV'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF4A3B32),
-                  side: const BorderSide(color: Color(0xFFD9CFC5)),
+                  foregroundColor: AppColors.inkSecondary,
+                  side: const BorderSide(color: AppColors.borderStrong),
                 ),
               ),
               OutlinedButton.icon(

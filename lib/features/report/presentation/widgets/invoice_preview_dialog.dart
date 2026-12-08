@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/files/member_file_actions.dart';
 import '../../../finance/data/datasources/settlement_remote_datasource.dart';
 import '../../../finance/presentation/providers/settlement_providers.dart';
@@ -59,7 +61,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Đã lưu hóa đơn ($fileName)'),
-          backgroundColor: const Color(0xFF2E8B43),
+          backgroundColor: AppColors.emerald,
         ),
       );
     } catch (_) {
@@ -67,7 +69,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Không thể tải tệp chứng từ từ máy chủ.'),
-          backgroundColor: Color(0xFFBA1A1A),
+          backgroundColor: AppColors.danger,
         ),
       );
     }
@@ -98,7 +100,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
                     child: const Icon(
                       Icons.receipt_long_outlined,
                       size: 20,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -109,18 +111,18 @@ class InvoicePreviewDialog extends ConsumerWidget {
                         const Text(
                           'Chứng Từ & Hóa Đơn Chi Tiêu',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+                            color: AppColors.ink,
                           ),
                         ),
                         Text(
                           taskName,
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
-                            color: Color(0xFF6B584E),
+                            color: AppColors.inkMuted,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -136,7 +138,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE8DFD8)),
+            const Divider(height: 1, color: AppColors.border),
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -169,79 +171,102 @@ class InvoicePreviewDialog extends ConsumerWidget {
         url.toLowerCase().endsWith('.pdf');
 
     if (isPdf) {
+      final infoRow = Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.picture_as_pdf_rounded,
+            color: AppColors.danger,
+            size: 28,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  storedName ?? 'Hóa đơn PDF #${index + 1}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  url,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.monoFamily,
+                    fontSize: 10.5,
+                    color: AppColors.inkMuted,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+
+      final actionButton = storedName != null
+          ? FilledButton.icon(
+              onPressed: () => _downloadPdf(context, ref, storedName),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              icon: const Icon(Icons.download_rounded, size: 16),
+              label: const Text('Tải PDF'),
+            )
+          : OutlinedButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: url));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Đã sao chép đường dẫn chứng từ'),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              label: const Text('Sao chép'),
+            );
+
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFFAF8F5),
+          color: AppColors.canvas,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5DDD5)),
+          border: Border.all(color: AppColors.border),
         ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.picture_as_pdf_rounded,
-              color: Color(0xFFBA1A1A),
-              size: 28,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 420) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    storedName ?? 'Hóa đơn PDF #${index + 1}',
-                    style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F1610),
-                    ),
-                  ),
-                  Text(
-                    url,
-                    style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: 10.5,
-                      color: Color(0xFF6B584E),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  infoRow,
+                  const SizedBox(height: 10),
+                  Align(alignment: Alignment.centerRight, child: actionButton),
                 ],
-              ),
-            ),
-            if (storedName != null)
-              FilledButton.icon(
-                onPressed: () => _downloadPdf(context, ref, storedName),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
-                ),
-                icon: const Icon(Icons.download_rounded, size: 16),
-                label: const Text('Tải PDF'),
-              )
-            else
-              OutlinedButton.icon(
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: url));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đã sao chép đường dẫn chứng từ'),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('Sao chép'),
-              ),
-          ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: infoRow),
+                const SizedBox(width: 10),
+                actionButton,
+              ],
+            );
+          },
         ),
       );
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF8F5),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5DDD5)),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -271,7 +296,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
                               padding: EdgeInsets.all(24),
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFF8B1E1E),
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -291,16 +316,16 @@ class InvoicePreviewDialog extends ConsumerWidget {
                 const Icon(
                   Icons.link_rounded,
                   size: 14,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkMuted,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     storedName ?? url,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 10.5,
-                      color: Color(0xFF6B584E),
+                      color: AppColors.inkMuted,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -336,16 +361,16 @@ class InvoicePreviewDialog extends ConsumerWidget {
             const Icon(
               Icons.receipt_outlined,
               size: 40,
-              color: Color(0xFF8B1E1E),
+              color: AppColors.primary,
             ),
             const SizedBox(height: 8),
             const Text(
               'Không thể hiển thị trực tiếp ảnh hóa đơn',
               style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF2B1810),
+                color: AppColors.ink,
               ),
               textAlign: TextAlign.center,
             ),
@@ -353,9 +378,9 @@ class InvoicePreviewDialog extends ConsumerWidget {
             Text(
               url,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 10.5,
-                color: Color(0xFF6B584E),
+                color: AppColors.inkMuted,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

@@ -7,7 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/event_transparency_report_models.dart';
 import '../../data/repositories/event_transparency_repository_impl.dart';
 import '../providers/event_transparency_providers.dart';
@@ -49,9 +53,9 @@ class EventTransparencyReportScreen extends ConsumerStatefulWidget {
 
 class _EventTransparencyReportScreenState
     extends ConsumerState<EventTransparencyReportScreen> {
-  static const Color _primaryColor = Color(0xFF7A1518);
-  static const Color _bgColor = Color(0xFFFAF9F5);
-  static const Color _subtextColor = Color(0xFF6B584E);
+  static const Color _primaryColor = AppColors.primary;
+  static const Color _bgColor = AppColors.canvas;
+  static const Color _subtextColor = AppColors.inkSecondary;
 
   String? _activeAction;
 
@@ -164,206 +168,293 @@ class _EventTransparencyReportScreenState
       data: (r) => r.eventName,
       orElse: () => 'Sự kiện dòng họ',
     );
+    final isInsideShell = HeritageShellScope.isInside(context);
+
+    final actionButtons = <Widget>[
+      IconButton(
+        tooltip: 'Làm mới số liệu',
+        visualDensity: VisualDensity.compact,
+        icon: const Icon(Icons.refresh_rounded, size: 20, color: _subtextColor),
+        onPressed: _isBusy
+            ? null
+            : () => ref.invalidate(
+                eventTransparencyReportProvider(widget.eventId),
+              ),
+      ),
+      if (reportAsync.hasValue) ...[
+        IconButton(
+          tooltip: 'In bản báo cáo',
+          visualDensity: VisualDensity.compact,
+          icon: _activeAction == 'print'
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: _primaryColor,
+                  ),
+                )
+              : const Icon(
+                  Icons.print_outlined,
+                  size: 20,
+                  color: _primaryColor,
+                ),
+          onPressed: _isBusy ? null : () => _printReport(currentEventName),
+        ),
+        PopupMenuButton<TransparencyExportFormat>(
+          tooltip: 'Tải bản báo cáo',
+          enabled: !_isBusy,
+          icon: const Icon(
+            Icons.download_rounded,
+            size: 20,
+            color: _primaryColor,
+          ),
+          onSelected: _downloadReport,
+          itemBuilder: (context) => [
+            for (final fmt in TransparencyExportFormat.values)
+              PopupMenuItem(
+                value: fmt,
+                child: Row(
+                  children: [
+                    Icon(
+                      fmt == TransparencyExportFormat.pdf
+                          ? Icons.picture_as_pdf_outlined
+                          : (fmt == TransparencyExportFormat.xlsx
+                                ? Icons.table_chart_outlined
+                                : Icons.description_outlined),
+                      size: 18,
+                      color: _primaryColor,
+                    ),
+                    const SizedBox(width: 10),
+                    Text('Tải ${fmt.label}'),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    ];
+
+    final subtitleText = reportAsync.when(
+      data: (report) => report.eventName,
+      loading: () => 'Đang tổng hợp số liệu...',
+      error: (_, _) => 'Chế độ chỉ đọc',
+    );
+
+    final inlineShellHeader = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Quay lại',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 18,
+              color: AppColors.ink,
+            ),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/events');
+              }
+            },
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Báo Cáo Thu Chi Minh Bạch',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.serif,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  subtitleText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 11.5,
+                    color: reportAsync.hasError
+                        ? AppColors.danger
+                        : _subtextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...actionButtons,
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/events');
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Báo Cáo Thu Chi Minh Bạch',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            reportAsync.when(
-              data: (report) => Text(
-                report.eventName,
-                style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
-                  fontSize: 11.5,
-                  color: _subtextColor,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0.5,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                tooltip: 'Quay lại',
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/events');
+                  }
+                },
               ),
-              loading: () => const Text(
-                'Đang tổng hợp số liệu...',
-                style: TextStyle(fontSize: 11.5, color: _subtextColor),
-              ),
-              error: (_, _) => const Text(
-                'Chế độ chỉ đọc',
-                style: TextStyle(fontSize: 11.5, color: Color(0xFFBA1A1A)),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới số liệu',
-            icon: const Icon(
-              Icons.refresh_rounded,
-              size: 20,
-              color: _subtextColor,
-            ),
-            onPressed: _isBusy
-                ? null
-                : () => ref.invalidate(
-                    eventTransparencyReportProvider(widget.eventId),
-                  ),
-          ),
-          if (reportAsync.hasValue) ...[
-            IconButton(
-              tooltip: 'In bản báo cáo',
-              icon: _activeAction == 'print'
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _primaryColor,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.print_outlined,
-                      size: 20,
-                      color: _primaryColor,
-                    ),
-              onPressed: _isBusy ? null : () => _printReport(currentEventName),
-            ),
-            PopupMenuButton<TransparencyExportFormat>(
-              tooltip: 'Tải bản báo cáo',
-              enabled: !_isBusy,
-              icon: const Icon(
-                Icons.download_rounded,
-                size: 20,
-                color: _primaryColor,
-              ),
-              onSelected: _downloadReport,
-              itemBuilder: (context) => [
-                for (final fmt in TransparencyExportFormat.values)
-                  PopupMenuItem(
-                    value: fmt,
-                    child: Row(
-                      children: [
-                        Icon(
-                          fmt == TransparencyExportFormat.pdf
-                              ? Icons.picture_as_pdf_outlined
-                              : (fmt == TransparencyExportFormat.xlsx
-                                    ? Icons.table_chart_outlined
-                                    : Icons.description_outlined),
-                          size: 18,
-                          color: _primaryColor,
-                        ),
-                        const SizedBox(width: 10),
-                        Text('Tải ${fmt.label}'),
-                      ],
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Báo Cáo Thu Chi Minh Bạch',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
                     ),
                   ),
-              ],
+                  Text(
+                    subtitleText,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11.5,
+                      color: reportAsync.hasError
+                          ? AppColors.danger
+                          : _subtextColor,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+              actions: [...actionButtons, const SizedBox(width: 4)],
             ),
-          ],
-          const SizedBox(width: 4),
-        ],
-      ),
       body: reportAsync.when(
-        loading: () => const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(strokeWidth: 2.5, color: _primaryColor),
-              SizedBox(height: 12),
-              Text(
-                'Đang tải báo cáo thu chi minh bạch...',
-                style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
-                  fontSize: 13,
-                  color: _subtextColor,
-                ),
+        loading: () => Column(
+          children: [
+            if (isInsideShell)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: inlineShellHeader,
               ),
-            ],
-          ),
-        ),
-        error: (err, _) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFFCA5A5)),
-                ),
+            const Expanded(
+              child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.error_outline_rounded,
-                      size: 44,
-                      color: Color(0xFFBA1A1A),
+                    CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: _primaryColor,
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Không thể tải báo cáo minh bạch',
-                      style: TextStyle(
-                        fontFamily: 'Merriweather',
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 12),
                     Text(
-                      formatErrorMessage(err),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                      'Đang tải báo cáo thu chi minh bạch...',
+                      style: TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 13,
                         color: _subtextColor,
-                        height: 1.45,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () => ref.invalidate(
-                        eventTransparencyReportProvider(widget.eventId),
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _primaryColor,
-                      ),
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Thử lại'),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
+          ],
+        ),
+        error: (err, _) => Column(
+          children: [
+            if (isInsideShell)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: inlineShellHeader,
+              ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFFCA5A5)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 44,
+                            color: AppColors.danger,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Không thể tải báo cáo minh bạch',
+                            style: TextStyle(
+                              fontFamily: AppTypography.serif,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            formatErrorMessage(err),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 13,
+                              color: _subtextColor,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => ref.invalidate(
+                              eventTransparencyReportProvider(widget.eventId),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _primaryColor,
+                            ),
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         data: (report) => RefreshIndicator(
           color: _primaryColor,
@@ -397,6 +488,10 @@ class _EventTransparencyReportScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (isInsideShell) ...[
+                            inlineShellHeader,
+                            const SizedBox(height: 16),
+                          ],
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -447,6 +542,10 @@ class _EventTransparencyReportScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (isInsideShell) ...[
+                      inlineShellHeader,
+                      const SizedBox(height: 14),
+                    ],
                     TransparencyHeroBanner(report: report),
                     const SizedBox(height: 14),
                     FinancialBalanceSummaryCard(report: report),
@@ -487,7 +586,7 @@ class _ReportExportActionCard extends StatelessWidget {
     required this.onPrint,
   });
 
-  static const Color _primaryColor = Color(0xFF7A1518);
+  static const Color _primaryColor = AppColors.primary;
 
   bool get _isBusy => activeAction != null;
 
