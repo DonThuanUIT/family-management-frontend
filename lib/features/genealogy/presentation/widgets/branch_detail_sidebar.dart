@@ -1,3 +1,7 @@
+import '../../../../core/widgets/adaptive_modal.dart';
+import '../providers/genealogy_providers.dart';
+import 'edit_member_demographics_dialog.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +28,7 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
   final VoidCallback? onAddMember;
   final VoidCallback? onTransfer;
   final bool isMobileSheet;
+  final Future<void> Function()? onMemberUpdated;
 
   const BranchDetailSidebar({
     super.key,
@@ -33,6 +38,7 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
     this.onAddMember,
     this.onTransfer,
     this.isMobileSheet = false,
+    this.onMemberUpdated,
   });
 
   @override
@@ -1481,6 +1487,71 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             },
                           ),
                           // Nút cập nhật tình trạng sinh/tử cho quản lý
+                          if (session.canEditMemberDemographics(
+                            branchId: widget.branch.id,
+                            representativeId: widget.branch.representativeId,
+                          ))
+                            IconButton(
+                              tooltip: 'Chỉnh sửa nhân khẩu',
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              onPressed: () async {
+                                ref.invalidate(
+                                  branchMembersProvider(widget.branch.id),
+                                );
+                                final saved =
+                                    await showAdaptiveSheetOrDialog<bool>(
+                                      context: context,
+                                      dismissible: false,
+                                      builder: (_) =>
+                                          EditMemberDemographicsDialog(
+                                            memberId: member.memberId,
+                                            branchId: widget.branch.id,
+                                            branchName: widget.branch.name,
+                                            onUpdated: widget.onMemberUpdated,
+                                          ),
+                                    );
+                                if (context.mounted && saved == true) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Đã lưu nhân khẩu'),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          if (session.canEditMemberDemographics(
+                            branchId: widget.branch.id,
+                            representativeId: widget.branch.representativeId,
+                          ))
+                            IconButton(
+                              tooltip: 'Chỉnh sửa liên lạc',
+                              icon: const Icon(
+                                Icons.contact_phone_outlined,
+                                size: 18,
+                              ),
+                              onPressed: () async {
+                                final saved =
+                                    await showAdaptiveSheetOrDialog<bool>(
+                                      context: context,
+                                      dismissible: false,
+                                      builder: (_) =>
+                                          EditMemberDemographicsDialog(
+                                            contactOnly: true,
+                                            memberId: member.memberId,
+                                            branchId: widget.branch.id,
+                                            branchName: widget.branch.name,
+                                            onUpdated: widget.onMemberUpdated,
+                                          ),
+                                    );
+                                if (context.mounted && saved == true) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Đã lưu liên lạc'),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           if (canManage) ...[
                             const SizedBox(width: 4),
                             IconButton(

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/profile_provider.dart';
+import '../../data/models/profile_models.dart';
 
 /// Màn hình Hồ sơ cá nhân của thành viên (US-22).
 /// Cho phép:
@@ -38,7 +39,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
 
-  String? _populatedAccountId;
+  UserProfileDto? _contactSource;
 
   @override
   void initState() {
@@ -65,12 +66,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   }
 
   void _populateContactFields(ProfileState state) {
-    final profile = state.profile;
-    if (profile != null && _populatedAccountId != profile.accountId) {
-      _phoneController.text = profile.phoneNumber;
-      _emailController.text = profile.email ?? '';
-      _addressController.text = profile.address ?? '';
-      _populatedAccountId = profile.accountId;
+    if (state.profile != null &&
+        !identical(state.profile, _contactSource) &&
+        !state.isUpdatingContact) {
+      _phoneController.text = state.profile!.phoneNumber;
+      _emailController.text = state.profile!.email ?? '';
+      _addressController.text = state.profile!.address ?? '';
+      _contactSource = state.profile;
     }
   }
 
@@ -177,7 +179,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           : RefreshIndicator(
               color: AppColors.primary,
               onRefresh: () async {
-                _populatedAccountId = null;
+                _contactSource = null;
                 await notifier.loadProfile();
               },
               child: SingleChildScrollView(

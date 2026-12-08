@@ -1,3 +1,5 @@
+import '../models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -9,6 +11,16 @@ import '../models/member_import_models.dart';
 import '../models/privacy_setting_models.dart';
 
 abstract class GenealogyRemoteDataSource {
+  Future<void> updateContact(String memberId, MemberContactRequest request);
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  );
+
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  );
   Future<BranchDetailDto> getRootBranch();
   Future<BranchDetailDto> updateRootBranch(UpdateRootBranchRequestDto request);
   Future<BranchTreeNodeDto> getBranchTree();
@@ -49,6 +61,74 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
   final Dio _dio;
 
   GenealogyRemoteDataSourceImpl(this._dio);
+
+  @override
+  Future<void> updateContact(
+    String memberId,
+    MemberContactRequest request,
+  ) async {
+    try {
+      await _dio.put(
+        'members/${Uri.encodeComponent(memberId)}/contact',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      throw _memberWriteError(error);
+    }
+  }
+
+  @override
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  ) async {
+    try {
+      await _dio.post(
+        'branches/${Uri.encodeComponent(branchId)}/members',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      throw _memberWriteError(error);
+    }
+  }
+
+  DemographicsException _memberWriteError(DioException error) {
+    final body = error.response?.data;
+    final message = body is Map ? body['message'] : null;
+    return DemographicsException(
+      message is String
+          ? message
+          : 'Không thể lưu hồ sơ. Vui lòng kiểm tra kết nối và thử lại.',
+      const {},
+    );
+  }
+
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    try {
+      await _dio.put(
+        'members/${Uri.encodeComponent(memberId)}/demographics',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      final message = body is Map ? body['message'] : null;
+      final errors = body is Map ? body['errors'] : null;
+      throw DemographicsException(
+        message is String
+            ? message
+            : 'Không thể lưu nhân khẩu. Vui lòng thử lại.',
+        errors is Map
+            ? errors.map(
+                (key, value) => MapEntry(key.toString(), value.toString()),
+              )
+            : const {},
+      );
+    }
+  }
 
   @override
   Future<BranchDetailDto> getRootBranch() async {
