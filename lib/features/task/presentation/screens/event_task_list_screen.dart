@@ -464,6 +464,16 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
 
                 // 4. Thanh lọc & Tìm kiếm
                 _buildFilterToolbar(taskState, isDesktop),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterChip(
+                    label: const Text('Việc của tôi'),
+                    selected: taskState.onlyMine,
+                    onSelected: (v) => ref
+                        .read(taskListProvider(widget.eventId).notifier)
+                        .setOnlyMine(v),
+                  ),
+                ),
 
                 const SizedBox(height: 14),
 

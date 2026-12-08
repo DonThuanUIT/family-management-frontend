@@ -13,6 +13,42 @@ class TaskRepositoryImpl implements TaskRepository {
   const TaskRepositoryImpl(this._remoteDataSource);
 
   @override
+  Future<TaskModel> respondTask(
+    String eventId,
+    String taskId, {
+    String? rejectionReason,
+  }) async {
+    try {
+      return await _remoteDataSource.respondTask(
+        eventId,
+        taskId,
+        rejectionReason: rejectionReason,
+      );
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<TaskModel> updateProgress(
+    String eventId,
+    String taskId,
+    int percent,
+    String? note,
+  ) async {
+    try {
+      return await _remoteDataSource.updateProgress(
+        eventId,
+        taskId,
+        percent,
+        note,
+      );
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
   Future<TaskModel> completeTask(String eventId, String taskId) async {
     try {
       return await _remoteDataSource.completeTask(eventId, taskId);

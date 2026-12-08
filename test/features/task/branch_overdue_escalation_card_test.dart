@@ -13,6 +13,20 @@ import 'package:familyfund_app/features/task/presentation/screens/event_task_lis
 import 'package:familyfund_app/features/task/presentation/widgets/branch_overdue_escalation_card.dart';
 
 class FakeTaskRepo implements TaskRepository {
+  @override
+  Future<TaskModel> respondTask(
+    String eventId,
+    String taskId, {
+    String? rejectionReason,
+  }) async => throw UnimplementedError('Not used by this fixture');
+  @override
+  Future<TaskModel> updateProgress(
+    String eventId,
+    String taskId,
+    int percent,
+    String? note,
+  ) async => throw UnimplementedError('Not used by this fixture');
+
   final List<TaskModel> tasks;
 
   FakeTaskRepo(this.tasks);
