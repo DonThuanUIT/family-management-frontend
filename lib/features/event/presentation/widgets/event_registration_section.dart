@@ -9,20 +9,45 @@ import '../providers/event_providers.dart';
 /// Khu vực hiển thị, chỉnh sửa và hủy đăng ký tham dự của hộ gia đình (US-41).
 /// Tự động khóa nút 'Chỉnh sửa đăng ký' & 'Hủy đăng ký' và hiển thị hướng dẫn
 /// liên hệ trực tiếp Ban tổ chức khi sự kiện đã chuyển sang trạng thái chốt danh sách.
-class EventRegistrationSection extends ConsumerWidget {
+class EventRegistrationSection extends ConsumerStatefulWidget {
   final EventModel event;
 
   const EventRegistrationSection({super.key, required this.event});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EventRegistrationSection> createState() =>
+      _EventRegistrationSectionState();
+}
+
+class _EventRegistrationSectionState
+    extends ConsumerState<EventRegistrationSection> {
+  Timer? _deadlineTimer;
+  EventModel get event => widget.event;
+
+  @override
+  void dispose() {
+    _deadlineTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentEventAsync = ref.watch(eventDetailsProvider(event.eventId));
+    final currentEvent = currentEventAsync.asData?.value ?? event;
+    _deadlineTimer?.cancel();
+    final deadline = currentEvent.registrationDeadline;
+    if (deadline != null && deadline.isAfter(DateTime.now())) {
+      _deadlineTimer = Timer(deadline.difference(DateTime.now()), () {
+        if (mounted) setState(() {});
+      });
+    }
     final registrationAsync = ref.watch(myRegistrationProvider(event.eventId));
     final actionState = ref.watch(registrationActionProvider);
     final isSubmitting = actionState.isLoading;
-    final isRegistrationOpen = event.status == 'RegistrationOpen';
-    final isRegistrationClosed = event.status == 'RegistrationClosed';
-    final isDeadlinePassed = event.isRegistrationDeadlinePassed;
-    final isCapacityFull = event.isCapacityFull;
+    final isRegistrationOpen = currentEvent.status == 'RegistrationOpen';
+    final isRegistrationClosed = currentEvent.status == 'RegistrationClosed';
+    final isDeadlinePassed = currentEvent.isRegistrationDeadlinePassed;
+    final isCapacityFull = currentEvent.isCapacityFull;
     final canRegisterNew =
         isRegistrationOpen && !isDeadlinePassed && !isCapacityFull;
     final canModifyExisting = isRegistrationOpen && !isDeadlinePassed;
@@ -59,10 +84,18 @@ class EventRegistrationSection extends ConsumerWidget {
                 ),
             ],
           ),
-          if (event.registrationDeadline != null ||
-              event.maxCapacity != null) ...[
+          if (currentEvent.registrationDeadline != null ||
+              currentEvent.maxCapacity != null) ...[
             const SizedBox(height: 8),
-            _RegistrationDeadlineCapacityBanner(event: event),
+            _RegistrationDeadlineCapacityBanner(event: currentEvent),
+          ],
+          if (currentEventAsync.hasError) ...[
+            const Text('Chưa tải được hạn đăng ký và số chỗ mới nhất.'),
+            TextButton(
+              onPressed: () =>
+                  ref.invalidate(eventDetailsProvider(event.eventId)),
+              child: const Text('Tải lại thông tin sự kiện'),
+            ),
           ],
           const SizedBox(height: 8),
           registrationAsync.when(
@@ -96,7 +129,7 @@ class EventRegistrationSection extends ConsumerWidget {
                         )
                       else if (isCapacityFull)
                         _buildWarningBanner(
-                          'Sự kiện đã hết chỗ trống (đạt sức chứa tối đa ${event.maxCapacity} người).',
+                          'Sự kiện đã hết chỗ trống (đạt sức chứa tối đa ${currentEvent.maxCapacity} người).',
                         ),
                       if (isDeadlinePassed || isCapacityFull)
                         const SizedBox(height: 8),

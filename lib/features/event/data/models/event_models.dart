@@ -232,7 +232,7 @@ class EventModel {
 
   bool get isRegistrationDeadlinePassed =>
       registrationDeadline != null &&
-      DateTime.now().isAfter(registrationDeadline!);
+      !DateTime.now().isBefore(registrationDeadline!);
 
   int? get effectiveRemainingSlots {
     if (remainingSlots != null) return remainingSlots;
