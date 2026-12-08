@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,6 +24,11 @@ typedef SaveExportedFileCallback = Future<void> Function(
   MimeType mimeType,
 );
 
+typedef PrintLogisticsPdfCallback = Future<bool> Function(
+  Uint8List bytes,
+  String name,
+);
+
 /// Dashboard Hậu Cần Sự Kiện cho Ban Tổ Chức (US-42):
 /// - Thẻ số liệu tổng hợp tức thời: hộ gia đình, cá nhân, cỗ mặn, cỗ chay, chỗ ngồi xe đưa đón
 /// - Bộ lọc theo chi/nhánh gia đình
@@ -31,12 +37,14 @@ class EventLogisticsDashboardScreen extends ConsumerStatefulWidget {
   final String eventId;
   final bool reportMode;
   final SaveExportedFileCallback? onSaveFile;
+  final PrintLogisticsPdfCallback? onPrintPdf;
 
   const EventLogisticsDashboardScreen({
     super.key,
     required this.eventId,
     this.reportMode = false,
     this.onSaveFile,
+    this.onPrintPdf,
   });
 
   @override
@@ -49,50 +57,65 @@ class _EventLogisticsDashboardScreenState
   String? _selectedBranchId;
   bool _isExporting = false;
 
-  Future<void> _exportFile(String format) async {
+  Future<void> _exportFile(String format, {bool print = false}) async {
     if (_isExporting) return;
     setState(() => _isExporting = true);
+    final selectedBranch = _selectedBranchId;
     try {
       final repo = ref.read(eventRepositoryProvider);
       final bytes = await repo.exportEventRegistrationSummary(
         widget.eventId,
-        branchId: _selectedBranchId,
+        branchId: selectedBranch,
         format: format,
       );
 
       final isCsv = format.toLowerCase() == 'csv';
-      final ext = isCsv ? 'csv' : 'xlsx';
-      final mimeType = isCsv ? MimeType.csv : MimeType.microsoftExcel;
-      final branchSuffix =
-          (_selectedBranchId != null && _selectedBranchId!.isNotEmpty)
-          ? '_${_selectedBranchId!}'
+      final ext = format.toLowerCase();
+      final mimeType = ext == 'pdf'
+          ? MimeType.pdf
+          : isCsv
+          ? MimeType.csv
+          : MimeType.microsoftExcel;
+      final branchSuffix = (selectedBranch != null && selectedBranch.isNotEmpty)
+          ? '_$selectedBranch'
           : '';
       final fileName =
           'danh_sach_diem_danh_chia_co_${widget.eventId}$branchSuffix';
 
-      if (widget.onSaveFile != null) {
+      bool completed = true;
+      if (print) {
+        completed = widget.onPrintPdf != null
+            ? await widget.onPrintPdf!(bytes, fileName)
+            : await Printing.layoutPdf(
+                onLayout: (_) async => bytes,
+                name: fileName,
+              );
+      } else if (widget.onSaveFile != null) {
         await widget.onSaveFile!(bytes, fileName, ext, mimeType);
-      } else if (kIsWeb) {
-        await FileSaver.instance.saveFile(
-          name: fileName,
-          bytes: bytes,
-          fileExtension: ext,
-          mimeType: mimeType,
-        );
       } else {
-        await FileSaver.instance.saveAs(
-          name: fileName,
-          bytes: bytes,
-          fileExtension: ext,
-          mimeType: mimeType,
-        );
+        final path = kIsWeb
+            ? await FileSaver.instance.saveFile(
+                name: fileName,
+                bytes: bytes,
+                fileExtension: ext,
+                mimeType: mimeType,
+              )
+            : await FileSaver.instance.saveAs(
+                name: fileName,
+                bytes: bytes,
+                fileExtension: ext,
+                mimeType: mimeType,
+              );
+        completed = path != null && path.isNotEmpty;
       }
 
-      if (mounted) {
+      if (mounted && completed) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
+              print
+                  ? 'Đã gửi báo cáo để in.'
+                  : 'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -429,9 +452,11 @@ class _EventLogisticsDashboardScreenState
                       ),
                     ),
                   ],
-                  onChanged: (value) {
-                    setState(() => _selectedBranchId = value);
-                  },
+                  onChanged: _isExporting
+                      ? null
+                      : (value) {
+                          setState(() => _selectedBranchId = value);
+                        },
                 ),
               ),
               Wrap(
@@ -464,6 +489,22 @@ class _EventLogisticsDashboardScreenState
                       ),
                     ),
                   ),
+                  if (widget.reportMode) ...[
+                    OutlinedButton.icon(
+                      key: const Key('export_logistics_pdf_button'),
+                      onPressed: _isExporting ? null : () => _exportFile('pdf'),
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('PDF'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('print_logistics_pdf_button'),
+                      onPressed: _isExporting
+                          ? null
+                          : () => _exportFile('pdf', print: true),
+                      icon: const Icon(Icons.print_outlined),
+                      label: const Text('In báo cáo'),
+                    ),
+                  ],
                   OutlinedButton.icon(
                     key: const Key('export_logistics_csv_button'),
                     onPressed: _isExporting ? null : () => _exportFile('csv'),

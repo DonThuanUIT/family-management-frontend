@@ -1,5 +1,4 @@
-import '../../features/report/presentation/screens/operational_report_screens.dart';
-import '../../features/report/presentation/screens/attendance_report_screen.dart';
+import '../../features/report/presentation/routes/report_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +46,6 @@ import '../../features/invitation/presentation/screens/clan_invites_screen.dart'
 import '../../features/invitation/presentation/screens/join_requests_management_screen.dart';
 import '../../features/member_media/presentation/screens/member_detail_screen.dart';
 import '../../features/notification/presentation/screens/notification_center_screen.dart';
-import '../../features/report/presentation/screens/annual_fund_flow_report_screen.dart';
 import '../../features/report/presentation/screens/branch_contributions_report_screen.dart';
 import '../../features/report/presentation/screens/contributions_list_report_screen.dart';
 import '../../features/report/presentation/screens/event_transparency_report_screen.dart';
@@ -369,92 +367,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
-          GoRoute(
-            path: '/reports/genealogy',
-            builder: (context, state) =>
-                const OperationalReportScreen(kind: 'genealogy'),
-          ),
-          GoRoute(
-            path: '/reports/members',
-            builder: (context, state) =>
-                const OperationalReportScreen(kind: 'members'),
-          ),
-          GoRoute(
-            path: '/reports/task-progress',
-            builder: (context, state) =>
-                const OperationalReportScreen(kind: 'task-progress'),
-          ),
-          GoRoute(
-            path: '/reports/attendance',
-            name: 'attendance-report',
-            builder: (context, state) => AttendanceReportScreen(
-              initialEventId: state.uri.queryParameters['eventId'],
-            ),
-          ),
-
-          // Báo cáo Danh sách Đóng góp Sự kiện / Bảng Kê Công Đức tổng hợp (US-68)
-          GoRoute(
-            path: '/reports/contributions-list',
-            name: 'contributions-list-report',
-            builder: (context, state) {
-              final eventId = state.uri.queryParameters['eventId'];
-              final branchId = state.uri.queryParameters['branchId'];
-              return ContributionsListReportScreen(
-                initialEventId: eventId,
-                initialBranchId: branchId,
-              );
-            },
-          ),
-
-          // Báo cáo Đóng góp theo Nhánh Gia đình tổng hợp (US-69)
-          GoRoute(
-            path: '/reports/branch-contributions',
-            name: 'branch-contributions-report',
-            builder: (context, state) {
-              final eventId = state.uri.queryParameters['eventId'];
-              final year = int.tryParse(
-                state.uri.queryParameters['year'] ?? '',
-              );
-              final branchId = state.uri.queryParameters['branchId'];
-              return BranchContributionsReportScreen(
-                initialEventId: eventId,
-                initialYear: year,
-                initialBranchId: branchId,
-              );
-            },
-          ),
-
-          // Báo cáo Chứng từ Tài chính Sự kiện tổng hợp (US-70)
-          GoRoute(
-            path: '/reports/financial-vouchers',
-            name: 'financial-vouchers-report',
-            builder: (context, state) {
-              final eventId = state.uri.queryParameters['eventId'];
-              final voucherType = state.uri.queryParameters['voucherType'];
-              return FinancialVouchersReportScreen(
-                initialEventId: eventId,
-                initialVoucherType: voucherType,
-              );
-            },
-          ),
-
-          // Báo cáo Sức khỏe Tài chính Dòng họ nhiều năm (US-71)
-          GoRoute(
-            path: '/reports/annual-fund-flow',
-            name: 'annual-fund-flow-report',
-            builder: (context, state) {
-              final fromYear = int.tryParse(
-                state.uri.queryParameters['fromYear'] ?? '',
-              );
-              final toYear = int.tryParse(
-                state.uri.queryParameters['toYear'] ?? '',
-              );
-              return AnnualFundFlowReportScreen(
-                initialFromYear: fromYear,
-                initialToYear: toYear,
-              );
-            },
-          ),
+          ...buildReportRoutes(),
 
           // Route theo dõi tạm ứng quá hạn tổng hợp toàn dòng họ (US-48)
           GoRoute(
