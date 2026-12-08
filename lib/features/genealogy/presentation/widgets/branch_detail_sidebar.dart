@@ -1567,13 +1567,43 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 minHeight: 28,
                               ),
                               onPressed: () async {
-                                await showDialog(
-                                  context: context,
-                                  builder: (ctx) => UpdateLifeStatusDialog(
-                                    member: member,
-                                    branchId: widget.branch.id,
-                                  ),
-                                );
+                                final messenger = ScaffoldMessenger.of(context);
+                                try {
+                                  final current = await ref.refresh(
+                                    branchMembersProvider(widget.branch.id)
+                                        .future,
+                                  );
+                                  if (!context.mounted) return;
+                                  final matches = current.where(
+                                    (m) => m.memberId == member.memberId,
+                                  );
+                                  if (matches.isEmpty) {
+                                    throw Exception(
+                                      'Không tìm thấy hồ sơ hiện tại. Vui lòng làm mới danh sách.',
+                                    );
+                                  }
+                                  final saved = await showDialog<bool>(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (ctx) => UpdateLifeStatusDialog(
+                                      member: matches.first,
+                                      branchId: widget.branch.id,
+                                    ),
+                                  );
+                                  if (saved == true) {
+                                    await widget.onMemberUpdated?.call();
+                                  }
+                                } catch (_) {
+                                  if (context.mounted) {
+                                    messenger.showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
                               },
                             ),
                           ],

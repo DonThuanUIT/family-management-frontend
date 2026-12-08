@@ -1,3 +1,5 @@
+import '../../../../core/error/failures.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +83,22 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
   @override
   MemberImportState build() => const MemberImportState();
 
+  bool get isBusy =>
+      state.isDownloadingTemplate ||
+      state.isUploadingPreview ||
+      state.isConfirming;
+
+  void reportFileError() {
+    state = state.copyWith(
+      clearPreview: true,
+      clearConfirmResult: true,
+      errorMessage:
+          'Không đọc hoặc lưu được file. Vui lòng chọn lại hoặc thử lại.',
+    );
+  }
+
   Future<Uint8List?> downloadTemplateBytes() async {
+    if (isBusy) return null;
     state = state.copyWith(isDownloadingTemplate: true, clearError: true);
     try {
       final bytes = await _repository.downloadImportTemplate();
@@ -101,6 +118,12 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
     required String fileName,
     required int sizeBytes,
   }) async {
+    if (isBusy) return;
+    state = state.copyWith(
+      clearPreview: true,
+      clearConfirmResult: true,
+      clearError: true,
+    );
     if (sizeBytes <= 0) {
       state = state.copyWith(errorMessage: 'File được chọn không có dữ liệu.');
       return;
@@ -138,7 +161,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
 
   Future<bool> confirmValidRows() async {
     final preview = state.preview;
-    if (preview == null) return false;
+    if (isBusy || preview == null || state.confirmResult != null) return false;
 
     final validRows = preview.rows
         .where((row) => row.valid)
@@ -160,6 +183,8 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       state = state.copyWith(isConfirming: false, confirmResult: result);
 
       if (result.insertedCount > 0) {
+        ref.invalidate(branchMembersProvider);
+        ref.invalidate(memberSearchResultsProvider);
         ref.invalidate(branchTreeProvider);
         ref.invalidate(clanMembersProvider);
         ref.invalidate(genealogyMemberListProvider);
@@ -180,6 +205,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
   }
 
   static String _cleanError(Object error) {
+    if (error is Failure) return error.message;
     final raw = error.toString();
     return raw.startsWith('Exception: ') ? raw.substring(11) : raw;
   }

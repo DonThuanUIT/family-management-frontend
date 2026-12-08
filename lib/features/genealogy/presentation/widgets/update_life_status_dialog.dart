@@ -108,7 +108,7 @@ class _UpdateLifeStatusDialogState
       );
     }
 
-    return Dialog(
+    final dialog = Dialog(
       backgroundColor: const Color(0xFFFFFDF8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -563,8 +563,11 @@ class _UpdateLifeStatusDialogState
 
                               if (context.mounted) {
                                 if (success) {
+                                  final messenger = ScaffoldMessenger.of(
+                                    context,
+                                  );
                                   Navigator.of(context).pop(true);
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  messenger.showSnackBar(
                                     const SnackBar(
                                       content: Row(
                                         children: [
@@ -651,6 +654,10 @@ class _UpdateLifeStatusDialogState
           ),
         ),
       ),
+    );
+    return PopScope(
+      canPop: !isLoading,
+      child: AbsorbPointer(absorbing: isLoading, child: dialog),
     );
   }
 }

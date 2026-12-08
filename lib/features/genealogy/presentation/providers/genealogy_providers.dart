@@ -1,3 +1,5 @@
+import '../../../auth/presentation/providers/profile_provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/storage/secure_token_storage.dart';
@@ -222,6 +224,7 @@ class LifeStatusActionNotifier extends Notifier<AsyncValue<void>> {
     required UpdateLifeStatusRequestDto request,
     String? branchId,
   }) async {
+    if (state.isLoading) return false;
     state = const AsyncValue.loading();
     try {
       final repo = ref.read(genealogyRepositoryProvider);
@@ -235,6 +238,8 @@ class LifeStatusActionNotifier extends Notifier<AsyncValue<void>> {
       ref.invalidate(branchTreeProvider);
       ref.invalidate(clanMembersProvider);
       ref.invalidate(genealogyMemberListProvider);
+      ref.invalidate(memberSearchResultsProvider);
+      ref.invalidate(profileProvider);
 
       return true;
     } catch (e, st) {
