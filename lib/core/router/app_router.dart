@@ -1,3 +1,5 @@
+import '../../features/report/presentation/screens/attendance_report_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -364,6 +366,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 },
               ),
             ],
+          ),
+
+          GoRoute(
+            path: '/reports/attendance',
+            name: 'attendance-report',
+            builder: (context, state) => AttendanceReportScreen(
+              initialEventId: state.uri.queryParameters['eventId'],
+            ),
           ),
 
           // Báo cáo Danh sách Đóng góp Sự kiện / Bảng Kê Công Đức tổng hợp (US-68)

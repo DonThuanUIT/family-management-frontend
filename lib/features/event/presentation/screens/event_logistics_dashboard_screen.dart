@@ -29,11 +29,13 @@ typedef SaveExportedFileCallback = Future<void> Function(
 /// - Bảng chi tiết từng hộ & nút Xuất danh sách điểm danh / chia cỗ (.xlsx / .csv)
 class EventLogisticsDashboardScreen extends ConsumerStatefulWidget {
   final String eventId;
+  final bool reportMode;
   final SaveExportedFileCallback? onSaveFile;
 
   const EventLogisticsDashboardScreen({
     super.key,
     required this.eventId,
+    this.reportMode = false,
     this.onSaveFile,
   });
 
@@ -118,7 +120,7 @@ class _EventLogisticsDashboardScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      appBar: isInsideShell
+      appBar: isInsideShell || widget.reportMode
           ? null
           : AppBar(
               backgroundColor: AppColors.primary,
@@ -194,7 +196,7 @@ class _EventLogisticsDashboardScreenState
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  if (isInsideShell) ...[
+                  if (isInsideShell && !widget.reportMode) ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -226,6 +228,17 @@ class _EventLogisticsDashboardScreenState
                     ),
                     const SizedBox(height: 8),
                   ],
+                  if (widget.reportMode)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => ref.invalidate(
+                          eventLogisticsSummaryProvider(query),
+                        ),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Làm mới báo cáo'),
+                      ),
+                    ),
                   _buildHeaderCard(summary),
                   const SizedBox(height: 16),
                   _buildFilterAndExportBar(summary),
@@ -233,6 +246,8 @@ class _EventLogisticsDashboardScreenState
                   _buildKpiGrid(summary),
                   const SizedBox(height: 20),
                   _buildHouseholdListSection(summary),
+                  const SizedBox(height: 16),
+                  _buildRegisteredPeople(summary),
                 ],
               ),
             ),
@@ -316,12 +331,14 @@ class _EventLogisticsDashboardScreenState
                       color: AppColors.goldBright,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
-                      style: AppTypography.mono(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    Flexible(
+                      child: Text(
+                        'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
+                        style: AppTypography.mono(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -536,6 +553,57 @@ class _EventLogisticsDashboardScreenState
     );
   }
 
+  Widget _buildRegisteredPeople(EventLogisticsSummaryModel summary) {
+    return HeritageCard(
+      padding: const EdgeInsets.all(20),
+      child: Material(
+        color: AppColors.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Danh sách người đăng ký tham gia',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Danh sách theo từng hộ đăng ký, không phải số người thực tế đã điểm danh. Một hộ tương ứng một đăng ký đại diện.',
+            ),
+            if (summary.registrations.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text('Chưa có người đăng ký.'),
+              ),
+            for (final item in summary.registrations)
+              ExpansionTile(
+                key: ValueKey('attendees_${item.registrationId}'),
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  '${item.representativeName} — ${item.totalAttendees} người',
+                ),
+                subtitle: Text(item.branchName ?? 'Chưa có nhánh'),
+                children: [
+                  for (final member in item.attendingMembers)
+                    ListTile(
+                      title: Text(member.fullName),
+                      subtitle: Text(member.memberId),
+                      dense: true,
+                    ),
+                  if (item.unnamedAttendees > 0)
+                    ListTile(
+                      title: Text(
+                        '${item.unnamedAttendees} người chưa khai tên',
+                      ),
+                      dense: true,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHouseholdListSection(EventLogisticsSummaryModel summary) {
     final dateFmt = DateFormat('dd/MM/yyyy HH:mm');
     return HeritageCard(
@@ -552,13 +620,15 @@ class _EventLogisticsDashboardScreenState
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
-                style: const TextStyle(
-                  fontFamily: AppTypography.serif,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.ink,
+              Expanded(
+                child: Text(
+                  'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
+                  style: const TextStyle(
+                    fontFamily: AppTypography.serif,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
                 ),
               ),
             ],
