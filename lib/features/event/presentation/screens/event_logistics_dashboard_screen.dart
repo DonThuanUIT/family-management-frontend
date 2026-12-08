@@ -4,8 +4,14 @@ import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/event_models.dart';
 import '../../data/repositories/event_repository_impl.dart';
 import '../providers/event_providers.dart';
@@ -86,7 +92,7 @@ class _EventLogisticsDashboardScreenState
             content: Text(
               'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
             ),
-            backgroundColor: Colors.green.shade700,
+            backgroundColor: AppColors.emerald,
           ),
         );
       }
@@ -94,7 +100,7 @@ class _EventLogisticsDashboardScreenState
       if (mounted) {
         final msg = e.toString().replaceFirst('Exception: ', '');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700),
+          SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -108,72 +114,128 @@ class _EventLogisticsDashboardScreenState
   Widget build(BuildContext context) {
     final query = (eventId: widget.eventId, branchId: _selectedBranchId);
     final summaryAsync = ref.watch(eventLogisticsSummaryProvider(query));
+    final isInsideShell = HeritageShellScope.isInside(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF7F2),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF7A1518),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Dashboard Hậu Cần Sự Kiện (BTC)',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới số liệu tức thời',
-            onPressed: () =>
-                ref.invalidate(eventLogisticsSummaryProvider(query)),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              title: const Text(
+                'Dashboard Hậu Cần Sự Kiện (BTC)',
+                style: TextStyle(
+                  fontFamily: AppTypography.serif,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Làm mới số liệu tức thời',
+                  onPressed: () =>
+                      ref.invalidate(eventLogisticsSummaryProvider(query)),
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
       body: summaryAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: Color(0xFF7A1518)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
         error: (err, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Color(0xFFC62828),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  err.toString().replaceFirst('Exception: ', ''),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF5D4037)),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () =>
-                      ref.invalidate(eventLogisticsSummaryProvider(query)),
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Thử lại'),
-                ),
-              ],
+            child: HeritageCard(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: AppColors.danger,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    err.toString().replaceFirst('Exception: ', ''),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () =>
+                        ref.invalidate(eventLogisticsSummaryProvider(query)),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Thử lại'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
         data: (summary) => RefreshIndicator(
-          color: const Color(0xFF7A1518),
+          color: AppColors.primary,
           onRefresh: () async =>
               ref.invalidate(eventLogisticsSummaryProvider(query)),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _buildHeaderCard(summary),
-              const SizedBox(height: 16),
-              _buildFilterAndExportBar(summary),
-              const SizedBox(height: 16),
-              _buildKpiGrid(summary),
-              const SizedBox(height: 20),
-              _buildHouseholdListSection(summary),
-            ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSpacing.pageMaxWidth,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (isInsideShell) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go('/events');
+                            }
+                          },
+                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          label: const Text('Quay lại Danh sách Sự kiện'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.inkSecondary,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Làm mới số liệu tức thời',
+                          onPressed: () => ref.invalidate(
+                            eventLogisticsSummaryProvider(query),
+                          ),
+                          icon: const Icon(
+                            Icons.refresh_rounded,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  _buildHeaderCard(summary),
+                  const SizedBox(height: 16),
+                  _buildFilterAndExportBar(summary),
+                  const SizedBox(height: 16),
+                  _buildKpiGrid(summary),
+                  const SizedBox(height: 20),
+                  _buildHouseholdListSection(summary),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -181,15 +243,17 @@ class _EventLogisticsDashboardScreenState
   }
 
   Widget _buildHeaderCard(EventLogisticsSummaryModel summary) {
+    final estimatedTables = summary.totalAttendees > 0
+        ? (summary.totalAttendees / 6).ceil()
+        : 0;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7A1518), Color(0xFF9C2024)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.goldBright.withAlpha(75)),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +262,7 @@ class _EventLogisticsDashboardScreenState
             children: [
               const Icon(
                 Icons.analytics_outlined,
-                color: Color(0xFFFFD54F),
+                color: AppColors.goldBright,
                 size: 22,
               ),
               const SizedBox(width: 8),
@@ -208,8 +272,9 @@ class _EventLogisticsDashboardScreenState
                       ? summary.eventName
                       : 'Sự kiện ${summary.eventId}',
                   style: const TextStyle(
+                    fontFamily: AppTypography.serif,
                     color: Colors.white,
-                    fontSize: 17,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -221,7 +286,67 @@ class _EventLogisticsDashboardScreenState
             summary.branchName != null && summary.branchName!.isNotEmpty
                 ? 'Phạm vi đang lọc: ${summary.branchName}'
                 : 'Phạm vi đang lọc: Toàn bộ chi/nhánh dòng họ',
-            style: const TextStyle(color: Color(0xFFFFECB3), fontSize: 12.5),
+            style: const TextStyle(
+              fontFamily: AppTypography.sans,
+              color: AppColors.goldSoft,
+              fontSize: 12.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withAlpha(50),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  border: Border.all(color: AppColors.goldBright.withAlpha(80)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.table_restaurant_outlined,
+                      size: 14,
+                      color: AppColors.goldBright,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
+                      style: AppTypography.mono(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withAlpha(50),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  border: Border.all(color: AppColors.goldBright.withAlpha(80)),
+                ),
+                child: Text(
+                  'Mặn: ${summary.totalSavoryMeals} • Chay: ${summary.totalVegetarianMeals}',
+                  style: AppTypography.mono(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.goldBright,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -229,105 +354,122 @@ class _EventLogisticsDashboardScreenState
   }
 
   Widget _buildFilterAndExportBar(EventLogisticsSummaryModel summary) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      alignment: WrapAlignment.spaceBetween,
-      children: [
-        SizedBox(
-          width: 280,
-          child: DropdownButtonFormField<String?>(
-            key: const Key('logistics_branch_filter'),
-            initialValue: _selectedBranchId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: 'Lọc theo chi / nhánh gia đình',
-              prefixIcon: const Icon(Icons.account_tree_outlined, size: 18),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE0CFC2)),
-              ),
-            ),
-            items: [
-              const DropdownMenuItem<String?>(
-                value: null,
-                child: Text(
-                  'Tất cả chi nhánh',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              ...summary.availableBranches.map(
-                (branch) => DropdownMenuItem<String?>(
-                  value: branch.branchId,
-                  child: Text(
-                    branch.branchName,
-                    overflow: TextOverflow.ellipsis,
+    return HeritageCard(
+      padding: const EdgeInsets.all(14),
+      borderRadius: AppRadius.lg,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 520;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                width: isNarrow ? constraints.maxWidth : 280,
+                child: DropdownButtonFormField<String?>(
+                  key: const Key('logistics_branch_filter'),
+                  initialValue: _selectedBranchId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Lọc theo chi / nhánh gia đình',
+                    prefixIcon: const Icon(
+                      Icons.account_tree_outlined,
+                      size: 18,
+                      color: AppColors.inkMuted,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.surfaceSubtle,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
                   ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(
+                        'Tất cả chi nhánh',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ...summary.availableBranches.map(
+                      (branch) => DropdownMenuItem<String?>(
+                        value: branch.branchId,
+                        child: Text(
+                          branch.branchName,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _selectedBranchId = value);
+                  },
                 ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ElevatedButton.icon(
+                    key: const Key('export_logistics_excel_button'),
+                    onPressed: _isExporting ? null : () => _exportFile('xlsx'),
+                    icon: _isExporting
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.download_rounded, size: 18),
+                    label: const Text('Xuất danh sách điểm danh/chia cỗ'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.emerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('export_logistics_csv_button'),
+                    onPressed: _isExporting ? null : () => _exportFile('csv'),
+                    icon: const Icon(Icons.table_view_outlined, size: 17),
+                    label: const Text('CSV'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 13,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
-            onChanged: (value) {
-              setState(() => _selectedBranchId = value);
-            },
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ElevatedButton.icon(
-              key: const Key('export_logistics_excel_button'),
-              onPressed: _isExporting ? null : () => _exportFile('xlsx'),
-              icon: _isExporting
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.download_rounded, size: 18),
-              label: const Text('Xuất danh sách điểm danh/chia cỗ'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1B5E20),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 13,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            OutlinedButton.icon(
-              key: const Key('export_logistics_csv_button'),
-              onPressed: _isExporting ? null : () => _exportFile('csv'),
-              icon: const Icon(Icons.table_view_outlined, size: 17),
-              label: const Text('CSV'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF7A1518),
-                side: const BorderSide(color: Color(0xFF7A1518)),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 13,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 
@@ -338,35 +480,35 @@ class _EventLogisticsDashboardScreenState
         label: 'Số hộ gia đình',
         value: summary.totalRegistrations.toString(),
         icon: Icons.family_restroom_rounded,
-        color: const Color(0xFF7A1518),
+        color: AppColors.primary,
       ),
       _KpiItem(
         key: const Key('kpi_total_attendees'),
         label: 'Tổng số cá nhân',
         value: summary.totalAttendees.toString(),
         icon: Icons.groups_rounded,
-        color: const Color(0xFF1565C0),
+        color: AppColors.tealLedger,
       ),
       _KpiItem(
         key: const Key('kpi_total_savory_meals'),
         label: 'Tổng suất cỗ mặn',
         value: summary.totalSavoryMeals.toString(),
         icon: Icons.restaurant_rounded,
-        color: const Color(0xFFD84315),
+        color: AppColors.amber,
       ),
       _KpiItem(
         key: const Key('kpi_total_vegetarian_meals'),
         label: 'Tổng suất cỗ chay',
         value: summary.totalVegetarianMeals.toString(),
         icon: Icons.eco_rounded,
-        color: const Color(0xFF2E7D32),
+        color: AppColors.emerald,
       ),
       _KpiItem(
         key: const Key('kpi_total_shuttle_seats'),
         label: 'Chỗ ngồi xe đưa đón',
         value: summary.totalShuttleSeats.toString(),
         icon: Icons.directions_bus_rounded,
-        color: const Color(0xFF6A1B9A),
+        color: AppColors.goldText,
       ),
     ];
 
@@ -396,13 +538,9 @@ class _EventLogisticsDashboardScreenState
 
   Widget _buildHouseholdListSection(EventLogisticsSummaryModel summary) {
     final dateFmt = DateFormat('dd/MM/yyyy HH:mm');
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEBD9C8)),
-      ),
-      padding: const EdgeInsets.all(16),
+    return HeritageCard(
+      padding: const EdgeInsets.all(20),
+      borderRadius: AppRadius.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -410,16 +548,17 @@ class _EventLogisticsDashboardScreenState
             children: [
               const Icon(
                 Icons.list_alt_rounded,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontFamily: AppTypography.serif,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
             ],
@@ -431,7 +570,10 @@ class _EventLogisticsDashboardScreenState
               child: Center(
                 child: Text(
                   'Chưa có hộ gia đình nào đăng ký trong phạm vi chi/nhánh này.',
-                  style: TextStyle(color: Color(0xFF8A7A70)),
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
               ),
             )
@@ -440,7 +582,13 @@ class _EventLogisticsDashboardScreenState
               scrollDirection: Axis.horizontal,
               child: DataTable(
                 headingRowColor: WidgetStateProperty.all(
-                  const Color(0xFFFFF8EE),
+                  AppColors.surfaceSubtle,
+                ),
+                headingTextStyle: const TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.inkSecondary,
                 ),
                 columns: const [
                   DataColumn(label: Text('Đại diện hộ')),
@@ -459,14 +607,38 @@ class _EventLogisticsDashboardScreenState
                       DataCell(
                         Text(
                           item.representativeName,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
                       DataCell(Text(item.branchName ?? '-')),
-                      DataCell(Text('${item.totalAttendees}')),
-                      DataCell(Text('${item.savoryMeals}')),
-                      DataCell(Text('${item.vegetarianMeals}')),
-                      DataCell(Text('${item.shuttleSeats}')),
+                      DataCell(
+                        Text(
+                          '${item.totalAttendees}',
+                          style: AppTypography.mono(fontSize: 13),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '${item.savoryMeals}',
+                          style: AppTypography.mono(fontSize: 13),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '${item.vegetarianMeals}',
+                          style: AppTypography.mono(fontSize: 13),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '${item.shuttleSeats}',
+                          style: AppTypography.mono(fontSize: 13),
+                        ),
+                      ),
                       DataCell(
                         Text(
                           (item.dietaryRequirements?.isNotEmpty ?? false)
@@ -486,6 +658,11 @@ class _EventLogisticsDashboardScreenState
                           item.registrationDate != null
                               ? dateFmt.format(item.registrationDate!.toLocal())
                               : '-',
+                          style: AppTypography.mono(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -524,57 +701,60 @@ class _KpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: item.key,
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: item.color.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: item.color, width: 3)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: item.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(item.icon, size: 18, color: item.color),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  item.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5D4037),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: item.color.withAlpha(24),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(item.icon, size: 18, color: item.color),
                   ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                item.value,
+                style: AppTypography.mono(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  color: item.color,
                 ),
               ),
             ],
           ),
-          Text(
-            item.value,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: item.color,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

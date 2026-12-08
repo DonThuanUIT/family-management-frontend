@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
 import '../../data/models/event_models.dart';
 import 'assign_personnel_dialog.dart';
@@ -17,11 +20,25 @@ class EventDetailDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final secondaryActionStyle = OutlinedButton.styleFrom(
+      backgroundColor: AppColors.surfaceSubtle,
+      foregroundColor: AppColors.ink,
+      side: const BorderSide(color: AppColors.borderStrong),
+      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+    );
+
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: Container(
         padding: const EdgeInsets.all(20),
-        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
+        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 620),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -34,12 +51,12 @@ class EventDetailDialog extends ConsumerWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFBEBEB),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: const Icon(
                       Icons.celebration,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                       size: 22,
                     ),
                   ),
@@ -51,17 +68,19 @@ class EventDetailDialog extends ConsumerWidget {
                         Text(
                           event.eventName,
                           style: const TextStyle(
+                            fontFamily: AppTypography.serif,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Mã sự kiện: ${event.eventId} • Trạng thái: ${event.lifecycleStatus.displayName}',
                           style: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
-                            color: Color(0xFF8A7A70),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ],
@@ -69,11 +88,15 @@ class EventDetailDialog extends ConsumerWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
                 ],
               ),
-              const Divider(height: 24),
+              const Divider(height: 24, color: AppColors.border),
 
               // Thông tin lịch trình
               _infoRow(
@@ -85,11 +108,12 @@ class EventDetailDialog extends ConsumerWidget {
               _infoRow(
                 'Dự toán ngân sách:',
                 '${event.estimatedBudget.toStringAsFixed(0)} VND (${event.formattedBudgetMillion})',
+                useMono: true,
               ),
               if (event.description != null && event.description!.isNotEmpty)
                 _infoRow('Ghi chú / Kế hoạch:', event.description!),
 
-              const Divider(height: 24),
+              const Divider(height: 24, color: AppColors.border),
 
               // Ban Tổ Chức & Thủ Quỹ
               Row(
@@ -99,9 +123,10 @@ class EventDetailDialog extends ConsumerWidget {
                     child: Text(
                       'Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)',
                       style: TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF7A1518),
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -132,12 +157,17 @@ class EventDetailDialog extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F7F4),
+                    color: AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: const Text(
                     'Chưa có nhân sự nào được chỉ định cho sự kiện này.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF8A7A70)),
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
                 )
               else
@@ -149,9 +179,9 @@ class EventDetailDialog extends ConsumerWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF9F7F4),
+                      color: AppColors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFEFE9E2)),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -163,16 +193,18 @@ class EventDetailDialog extends ConsumerWidget {
                               Text(
                                 p.memberName ?? p.memberId,
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2B1810),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               Text(
                                 'Mã thành viên: ${p.memberId}',
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 10.5,
-                                  color: Color(0xFF8A7A70),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                             ],
@@ -185,16 +217,19 @@ class EventDetailDialog extends ConsumerWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF9ED),
+                            color: AppColors.goldSoft,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFF5DCB7)),
+                            border: Border.all(
+                              color: AppColors.gold.withAlpha(90),
+                            ),
                           ),
                           child: Text(
                             p.roleDisplayName,
                             style: const TextStyle(
+                              fontFamily: AppTypography.sans,
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF7A1518),
+                              color: AppColors.goldText,
                             ),
                           ),
                         ),
@@ -213,60 +248,80 @@ class EventDetailDialog extends ConsumerWidget {
               // Nút xem danh sách công việc chuẩn bị (US-07)
               ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
-                  context.push('/events/${event.eventId}/tasks');
+                  final router = GoRouter.of(context);
+                  Navigator.of(context, rootNavigator: true).pop();
+                  router.push('/events/${event.eventId}/tasks');
                 },
                 icon: const Icon(Icons.assignment_outlined, size: 16),
                 label: const Text('Xem & Phân Công Công Việc'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF7A1518),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
+              ElevatedButton.icon(
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context, rootNavigator: true).pop();
+                  router.push('/events/${event.eventId}/logistics');
+                },
+                icon: const Icon(Icons.analytics_outlined, size: 16),
+                label: const Text('Dashboard Hậu Cần & Chia Cỗ'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
 
               // Nút mở Bảng Điều Khiển Ngân Sách Sự Kiện
-              ElevatedButton.icon(
+              OutlinedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
-                  context.push('/events/${event.eventId}/budget');
+                  final router = GoRouter.of(context);
+                  Navigator.of(context, rootNavigator: true).pop();
+                  router.push('/events/${event.eventId}/budget');
                 },
                 icon: const Icon(
                   Icons.account_balance_wallet_outlined,
                   size: 16,
+                  color: AppColors.primary,
                 ),
-                label: const Text('Bảng Điều Khiển Ngân Sách'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                label: const Text(
+                  'Bảng Điều Khiển Ngân Sách',
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
+                style: secondaryActionStyle,
               ),
               const SizedBox(height: 8),
 
               // Nút mở Báo Cáo Thu Chi Minh Bạch Sau Sự Kiện (Read-Only)
-              ElevatedButton.icon(
+              OutlinedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
-                  context.push('/events/${event.eventId}/transparency-report');
+                  final router = GoRouter.of(context);
+                  Navigator.of(context, rootNavigator: true).pop();
+                  router.push('/events/${event.eventId}/transparency-report');
                 },
-                icon: const Icon(Icons.summarize_outlined, size: 16),
-                label: const Text('Báo Cáo Thu Chi Minh Bạch'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF9A3412),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                icon: const Icon(
+                  Icons.summarize_outlined,
+                  size: 16,
+                  color: AppColors.tealLedger,
                 ),
+                label: const Text(
+                  'Báo Cáo Thu Chi Minh Bạch',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                style: secondaryActionStyle,
               ),
               const SizedBox(height: 8),
 
@@ -274,23 +329,24 @@ class EventDetailDialog extends ConsumerWidget {
               if (ref
                   .watch(dualRbacSessionProvider)
                   .canViewContributionsListReport) ...[
-                ElevatedButton.icon(
+                OutlinedButton.icon(
                   onPressed: () {
-                    Navigator.pop(context);
-                    context.push(
+                    final router = GoRouter.of(context);
+                    Navigator.of(context, rootNavigator: true).pop();
+                    router.push(
                       '/events/${event.eventId}/contributions-report',
                     );
                   },
-                  icon: const Icon(Icons.auto_stories_outlined, size: 16),
-                  label: const Text('Bảng Kê Công Đức Sự Kiện'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9C5E12),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                  icon: const Icon(
+                    Icons.auto_stories_outlined,
+                    size: 16,
+                    color: AppColors.goldText,
                   ),
+                  label: const Text(
+                    'Bảng Kê Công Đức Sự Kiện',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  style: secondaryActionStyle,
                 ),
                 const SizedBox(height: 8),
               ],
@@ -299,43 +355,27 @@ class EventDetailDialog extends ConsumerWidget {
               if (ref
                   .watch(dualRbacSessionProvider)
                   .canViewFinancialVouchersReport) ...[
-                ElevatedButton.icon(
+                OutlinedButton.icon(
                   onPressed: () {
-                    Navigator.pop(context);
-                    context.push('/events/${event.eventId}/financial-vouchers');
+                    final router = GoRouter.of(context);
+                    Navigator.of(context, rootNavigator: true).pop();
+                    router.push('/events/${event.eventId}/financial-vouchers');
                   },
-                  icon: const Icon(Icons.receipt_long_outlined, size: 16),
-                  label: const Text('Chứng Từ Tài Chính Sự Kiện'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7A1518),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                  icon: const Icon(
+                    Icons.receipt_long_outlined,
+                    size: 16,
+                    color: AppColors.inkSecondary,
                   ),
+                  label: const Text(
+                    'Chứng Từ Tài Chính Sự Kiện',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  style: secondaryActionStyle,
                 ),
                 const SizedBox(height: 8),
               ],
 
-              // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  context.push('/events/${event.eventId}/logistics');
-                },
-                icon: const Icon(Icons.analytics_outlined, size: 16),
-                label: const Text('Dashboard Hậu Cần & Chia Cỗ'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B5E20),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 2),
 
               // Action Buttons
               Row(
@@ -356,9 +396,11 @@ class EventDetailDialog extends ConsumerWidget {
                       ),
                       label: const Text(
                         'Thông Báo',
-                        style: TextStyle(fontSize: 11),
+                        style: TextStyle(fontSize: 11.5),
                       ),
                       style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.inkSecondary,
+                        side: const BorderSide(color: AppColors.borderStrong),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
@@ -384,10 +426,10 @@ class EventDetailDialog extends ConsumerWidget {
                         icon: const Icon(Icons.edit_calendar, size: 16),
                         label: const Text(
                           'Đổi Lịch Trình',
-                          style: TextStyle(fontSize: 11),
+                          style: TextStyle(fontSize: 11.5),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7A1518),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
@@ -403,19 +445,20 @@ class EventDetailDialog extends ConsumerWidget {
     );
   }
 
-  Widget _infoRow(String label, String value) {
+  Widget _infoRow(String label, String value, {bool useMono = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 100,
+            width: 104,
             child: Text(
               label,
               style: const TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 12,
-                color: Color(0xFF7A6A60),
+                color: AppColors.inkMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -424,11 +467,18 @@ class EventDetailDialog extends ConsumerWidget {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF2B1810),
-              ),
+              style: useMono
+                  ? AppTypography.mono(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    )
+                  : const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
             ),
           ),
         ],

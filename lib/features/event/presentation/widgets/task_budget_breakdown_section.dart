@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_budget_models.dart';
 import '../providers/event_providers.dart';
 
@@ -26,11 +28,11 @@ class _TaskBudgetBreakdownSectionState
     extends ConsumerState<TaskBudgetBreakdownSection> {
   final Set<String> _expandedTaskIds = {};
 
-  static const Color primaryColor = Color(0xFF8B1E1E);
-  static const Color goldColor = Color(0xFFD4AF37);
-  static const Color criticalRed = Color(0xFFBA1A1A);
-  static const Color safeGreen = Color(0xFF1B873F);
-  static const Color subtextColor = Color(0xFF58413F);
+  static const Color primaryColor = AppColors.primary;
+  static const Color goldColor = AppColors.gold;
+  static const Color criticalRed = AppColors.danger;
+  static const Color safeGreen = AppColors.emerald;
+  static const Color subtextColor = AppColors.inkSecondary;
 
   void _toggleExpand(String taskId) {
     setState(() {
@@ -350,29 +352,36 @@ class _TaskBudgetBreakdownSectionState
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          _formatCompact(task.totalCommitted),
-                          style: TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color: isOver
-                                ? criticalRed
-                                : const Color(0xFF1A1C1A),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 132),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              _formatCompact(task.totalCommitted),
+                              style: AppTypography.mono(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                                color: isOver ? criticalRed : AppColors.ink,
+                              ),
+                            ),
                           ),
-                        ),
-                        Text(
-                          'Định mức: ${_formatCompact(task.advanceBudget)}',
-                          style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 10,
-                            color: Color(0xFF8A7A70),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              'Định mức: ${_formatCompact(task.advanceBudget)}',
+                              style: AppTypography.mono(
+                                fontSize: 10,
+                                color: AppColors.inkMuted,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Icon(

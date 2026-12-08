@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 
@@ -30,24 +33,25 @@ class EventRegistrationSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6F0),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
+        color: AppColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.how_to_reg, size: 17, color: Color(0xFF7A1518)),
+              const Icon(Icons.how_to_reg, size: 17, color: AppColors.primary),
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
                   'Đăng Ký Tham Dự Của Hộ Gia Đình',
                   style: TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -55,7 +59,10 @@ class EventRegistrationSection extends ConsumerWidget {
                 const SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
+                  ),
                 ),
             ],
           ),
@@ -68,11 +75,16 @@ class EventRegistrationSection extends ConsumerWidget {
           registrationAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              child: Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
             error: (e, _) => Text(
               'Không thể tải trạng thái đăng ký: $e',
-              style: TextStyle(fontSize: 12, color: Colors.red.shade700),
+              style: const TextStyle(fontSize: 12, color: AppColors.danger),
             ),
             data: (registration) {
               if (registration == null || registration.isCancelled) {
@@ -84,8 +96,9 @@ class EventRegistrationSection extends ConsumerWidget {
                           ? 'Lượt đăng ký trước đó của hộ gia đình đã được hủy.'
                           : 'Hộ gia đình bạn chưa có lượt đăng ký tham dự sự kiện này.',
                       style: const TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 12,
-                        color: Color(0xFF54433E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -113,7 +126,7 @@ class EventRegistrationSection extends ConsumerWidget {
                               : 'Đăng Ký Tham Dự',
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7A1518),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 9),
                         ),
@@ -131,9 +144,10 @@ class EventRegistrationSection extends ConsumerWidget {
                     'Số người tham dự: ${registration.totalAttendees} '
                     '(Chay: ${registration.vegetarianMeals}, Mặn: ${registration.savoryMeals})',
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                   ),
                   if (registration.transportationNotes != null &&
@@ -142,8 +156,9 @@ class EventRegistrationSection extends ConsumerWidget {
                     Text(
                       'Phương tiện: ${registration.transportationNotes}',
                       style: const TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 12,
-                        color: Color(0xFF54433E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -171,11 +186,11 @@ class EventRegistrationSection extends ConsumerWidget {
                             style: TextStyle(fontSize: 12),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF7A1518),
+                            foregroundColor: AppColors.primary,
                             side: BorderSide(
                               color: canModifyExisting
-                                  ? const Color(0xFF7A1518)
-                                  : Colors.grey.shade400,
+                                  ? AppColors.primary
+                                  : AppColors.borderStrong,
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 9),
                           ),
@@ -193,11 +208,11 @@ class EventRegistrationSection extends ConsumerWidget {
                             style: TextStyle(fontSize: 12),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.red.shade700,
+                            foregroundColor: AppColors.danger,
                             side: BorderSide(
                               color: canModifyExisting
-                                  ? Colors.red.shade400
-                                  : Colors.grey.shade400,
+                                  ? AppColors.danger
+                                  : AppColors.borderStrong,
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 9),
                           ),
@@ -218,21 +233,26 @@ class EventRegistrationSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red.shade300),
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.danger.withAlpha(110)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.event_busy_outlined, size: 16, color: Colors.red.shade800),
+          const Icon(
+            Icons.event_busy_outlined,
+            size: 16,
+            color: AppColors.danger,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: TextStyle(
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 11.5,
-                color: Colors.red.shade900,
+                color: AppColors.danger,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -246,23 +266,24 @@ class EventRegistrationSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.amber.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.amber.shade400),
+        color: AppColors.amberSoft,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.amber.withAlpha(110)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_clock, size: 16, color: Colors.amber.shade900),
+          const Icon(Icons.lock_clock, size: 16, color: AppColors.amber),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               isRegistrationClosed
                   ? 'Danh sách tham dự đã được Ban tổ chức chốt. Vui lòng liên hệ trực tiếp Ban tổ chức (BTC) nếu cần thay đổi hoặc hủy đăng ký.'
                   : 'Sự kiện hiện không ở trạng thái mở đăng ký. Vui lòng liên hệ trực tiếp Ban tổ chức (BTC) để được hỗ trợ.',
-              style: TextStyle(
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 11.5,
-                color: Colors.amber.shade900,
+                color: AppColors.amber,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -362,7 +383,7 @@ class EventRegistrationSection extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade700,
+              backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
             child: const Text('Xác nhận hủy'),
@@ -394,7 +415,7 @@ class EventRegistrationSection extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(error ?? successMessage),
-        backgroundColor: error != null ? Colors.red.shade700 : Colors.green,
+        backgroundColor: error != null ? AppColors.danger : AppColors.emerald,
       ),
     );
   }
@@ -592,7 +613,7 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
         ElevatedButton(
           onPressed: _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF7A1518),
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
           ),
           child: Text(widget.confirmLabel),
@@ -682,13 +703,13 @@ class _RegistrationDeadlineCapacityBannerState
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: (isExpired || isFull)
-            ? Colors.red.shade50
-            : const Color(0xFFFFF8EE),
-        borderRadius: BorderRadius.circular(9),
+            ? AppColors.dangerSoft
+            : AppColors.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
           color: (isExpired || isFull)
-              ? Colors.red.shade200
-              : const Color(0xFFF3D5A5),
+              ? AppColors.danger.withAlpha(110)
+              : AppColors.gold.withAlpha(110),
         ),
       ),
       child: Column(
@@ -701,9 +722,7 @@ class _RegistrationDeadlineCapacityBannerState
                 Icon(
                   Icons.timer_outlined,
                   size: 15,
-                  color: isExpired
-                      ? Colors.red.shade700
-                      : const Color(0xFF7A1518),
+                  color: isExpired ? AppColors.danger : AppColors.primary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -711,12 +730,12 @@ class _RegistrationDeadlineCapacityBannerState
                     isExpired
                         ? 'Đã hết hạn đăng ký'
                         : 'Còn lại: ${_formatCountdown(_remainingTime)}',
-                    style: TextStyle(
+                    style: AppTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isExpired
-                          ? Colors.red.shade800
-                          : const Color(0xFF5D4037),
+                          ? AppColors.danger
+                          : AppColors.inkSecondary,
                     ),
                   ),
                 ),
@@ -730,7 +749,7 @@ class _RegistrationDeadlineCapacityBannerState
                 Icon(
                   Icons.event_seat_outlined,
                   size: 15,
-                  color: isFull ? Colors.red.shade700 : const Color(0xFF1B5E20),
+                  color: isFull ? AppColors.danger : AppColors.emerald,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -738,12 +757,10 @@ class _RegistrationDeadlineCapacityBannerState
                     isFull
                         ? 'Đã hết chỗ (0 / $maxCap chỗ)'
                         : 'Số chỗ còn lại: $remainingSlots / $maxCap chỗ',
-                    style: TextStyle(
+                    style: AppTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isFull
-                          ? Colors.red.shade800
-                          : const Color(0xFF1B5E20),
+                      color: isFull ? AppColors.danger : AppColors.emerald,
                     ),
                   ),
                 ),

@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../finance/data/models/ledger_adjustment_models.dart';
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_lock_precheck_models.dart';
@@ -21,11 +25,11 @@ class EventLockScreen extends ConsumerStatefulWidget {
 }
 
 class _EventLockScreenState extends ConsumerState<EventLockScreen> {
-  static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
-  static const Color backgroundColor = Color(0xFFFAF9F6); // Trắng ngà
-  static const Color dangerColor = Color(0xFFBA1A1A); // Đỏ chặn
-  static const Color emeraldColor = Color(0xFF047857); // Xanh lục đạt
-  static const Color amberColor = Color(0xFFB45309);
+  static const Color primaryColor = AppColors.primary; // Đỏ huyết dụ
+  static const Color backgroundColor = AppColors.canvas; // Trắng ngà
+  static const Color dangerColor = AppColors.danger; // Đỏ chặn
+  static const Color emeraldColor = AppColors.tealLedger; // Xanh lục đạt
+  static const Color amberColor = AppColors.amber;
 
   bool _isClosing = false;
   bool _justClosed = false;
@@ -152,120 +156,207 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
   Widget build(BuildContext context) {
     final precheckAsync = ref.watch(eventLockPrecheckProvider(widget.eventId));
     final budgetAsync = ref.watch(eventBudgetSummaryProvider(widget.eventId));
+    final isInsideShell = HeritageShellScope.isInside(context);
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1A1C1A),
-          ),
-          onPressed: () => context.pop(),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Thẩm Định & Khóa Sổ Sự Kiện',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
-              ),
-            ),
-            precheckAsync.when(
-              data: (p) => Text(
-                p.eventName,
-                style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
-                  fontSize: 11,
-                  color: Color(0xFF6B5E55),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              loading: () => const Text(
-                'Đang quét điều kiện...',
-                style: TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
-              ),
-              error: (_, _) => Text(
-                'Sự kiện ID: ${widget.eventId}',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
-              ),
-            ),
-          ],
-        ),
-        actions: [
+    final subtitleText = precheckAsync.when(
+      data: (p) => p.eventName,
+      loading: () => 'Đang quét điều kiện...',
+      error: (_, _) => 'Sự kiện ID: ${widget.eventId}',
+    );
+
+    final refreshBtn = IconButton(
+      tooltip: 'Quét lại điều kiện',
+      icon: const Icon(Icons.refresh, size: 20, color: AppColors.inkSecondary),
+      onPressed: () {
+        ref.invalidate(eventLockPrecheckProvider(widget.eventId));
+        ref.invalidate(eventBudgetSummaryProvider(widget.eventId));
+      },
+    );
+
+    final inlineShellHeader = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
+      ),
+      child: Row(
+        children: [
           IconButton(
-            tooltip: 'Quét lại điều kiện',
-            icon: const Icon(Icons.refresh, size: 20, color: Color(0xFF6B5E55)),
-            onPressed: () {
-              ref.invalidate(eventLockPrecheckProvider(widget.eventId));
-              ref.invalidate(eventBudgetSummaryProvider(widget.eventId));
-            },
+            tooltip: 'Quay lại',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              size: 18,
+              color: AppColors.ink,
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 4),
-        ],
-      ),
-      body: precheckAsync.when(
-        loading: () => const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(strokeWidth: 2.5, color: primaryColor),
-              SizedBox(height: 12),
-              Text(
-                'Hệ thống đang quét toàn diện điều kiện khóa sổ sự kiện (US-57)...',
-                style: TextStyle(fontSize: 12.5, color: Color(0xFF6B5E55)),
-              ),
-            ],
-          ),
-        ),
-        error: (err, st) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+          Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.error_outline_rounded,
-                  size: 48,
-                  color: dangerColor,
-                ),
-                const SizedBox(height: 12),
                 const Text(
-                  'Không thể kiểm tra điều kiện khóa sổ sự kiện',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  formatErrorMessage(err),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF6B5E55),
+                  'Thẩm Định & Khóa Sổ Sự Kiện',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.serif,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
                   ),
                 ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    ref.invalidate(eventLockPrecheckProvider(widget.eventId));
-                  },
-                  icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Thử lại'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
+                Text(
+                  subtitleText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 11.5,
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
             ),
           ),
+          refreshBtn,
+        ],
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0.5,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
+                ),
+                onPressed: () => context.pop(),
+              ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Thẩm Định & Khóa Sổ Sự Kiện',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  Text(
+                    subtitleText,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11,
+                      color: AppColors.inkSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+              actions: [refreshBtn, const SizedBox(width: 4)],
+            ),
+      body: precheckAsync.when(
+        loading: () => Column(
+          children: [
+            if (isInsideShell)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: inlineShellHeader,
+              ),
+            const Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: primaryColor,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'Hệ thống đang quét toàn diện điều kiện khóa sổ sự kiện (US-57)...',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        error: (err, st) => Column(
+          children: [
+            if (isInsideShell)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: inlineShellHeader,
+              ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: dangerColor,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Không thể kiểm tra điều kiện khóa sổ sự kiện',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        formatErrorMessage(err),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.inkSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          ref.invalidate(
+                            eventLockPrecheckProvider(widget.eventId),
+                          );
+                        },
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Thử lại'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryColor,
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         data: (precheck) {
           final isAlreadyClosed =
@@ -281,6 +372,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (isInsideShell) ...[
+                      inlineShellHeader,
+                      const SizedBox(height: 16),
+                    ],
                     // 1. Thẻ Trạng Thái Khóa Sổ / Banner Thành Công Thặng Dư (Task #208 - US-58)
                     if (isAlreadyClosed)
                       ref
@@ -1003,22 +1098,31 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.analytics_outlined, color: primaryColor, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Báo Cáo Quyết Toán Minh Bạch',
-                    style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F1610),
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.analytics_outlined,
+                      color: primaryColor,
+                      size: 20,
                     ),
-                  ),
-                ],
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Báo Cáo Quyết Toán Minh Bạch',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               IconButton(
                 tooltip: 'Mở & In Báo Cáo Thu Chi Minh Bạch',
@@ -1102,18 +1206,21 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     Expanded(
                       child: Text(
                         t.taskName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF4B5563),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       'Thực chi: ${t.formattedActual}',
-                      style: const TextStyle(
+                      style: AppTypography.mono(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                   ],
@@ -1130,24 +1237,30 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F8F6),
+        color: AppColors.canvas,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE8E4DF)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF8A7A70)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: AppColors.inkMuted),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: color,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: AppTypography.mono(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ),
         ],

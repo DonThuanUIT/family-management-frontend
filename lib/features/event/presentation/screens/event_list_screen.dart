@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/event_models.dart';
@@ -112,7 +117,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       builder: (ctx) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.swap_horiz, color: Color(0xFF7A1518)),
+            Icon(Icons.swap_horiz, color: AppColors.primary),
             SizedBox(width: 8),
             Text('Chuyển Vòng Đời Sự Kiện', style: TextStyle(fontSize: 16)),
           ],
@@ -129,7 +134,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF7A1518),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
             onPressed: () async {
@@ -146,8 +151,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           : 'Lỗi khi chuyển trạng thái!',
                     ),
                     backgroundColor: success
-                        ? const Color(0xFF1B5E20)
-                        : Colors.red,
+                        ? AppColors.emerald
+                        : AppColors.danger,
                   ),
                 );
               }
@@ -168,15 +173,18 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final clanName = ref.watch(branchTreeProvider).value?.clanName ?? 'Dòng họ';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F7F4),
-      appBar: const HeritageNavBar(currentRoute: '/events'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/events'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(currentRoute: '/events'),
       body: RefreshIndicator(
-        color: const Color(0xFF7A1518),
+        color: AppColors.primary,
         onRefresh: () => ref.read(eventListProvider.notifier).loadEvents(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: isDesktop ? 40 : 90),
+          padding: EdgeInsets.only(bottom: isDesktop ? 40 : 110),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1280),
@@ -237,7 +245,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: _openCreateEventSheet,
-              backgroundColor: const Color(0xFF7A1518),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 4,
               icon: const Icon(Icons.add, size: 20),
@@ -264,21 +272,18 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: const Color(0xFFD4A017).withAlpha(45),
+                color: AppColors.gold.withAlpha(45),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFE2AA36).withAlpha(140),
+                  color: AppColors.goldBright.withAlpha(150),
                   width: 1.2,
                 ),
               ),
               child: const Center(
-                child: Text(
-                  'Vũ',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFFFE082),
-                  ),
+                child: Icon(
+                  Icons.account_balance_outlined,
+                  size: 19,
+                  color: AppColors.goldBright,
                 ),
               ),
             ),
@@ -296,17 +301,19 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                       Text(
                         'TỘC SỰ & TẾ LỄ',
                         style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+                          fontFamily: AppTypography.sans,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
-                          color: Color(0xFFFFECB3),
+                          color: AppColors.goldSoft,
                         ),
                       ),
                       Text(
-                        '• Giáp Thìn 2024',
+                        '• Niên Khóa 2026',
                         style: TextStyle(
-                          fontSize: 10,
-                          color: Color(0xFFFFD54F),
+                          fontFamily: AppTypography.sans,
+                          fontSize: 10.5,
+                          color: AppColors.goldBright,
                         ),
                       ),
                     ],
@@ -314,7 +321,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                   Text(
                     clanName,
                     style: TextStyle(
-                      fontSize: isDesktop ? 18 : 15,
+                      fontFamily: AppTypography.serif,
+                      fontSize: isDesktop ? 19 : 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -338,7 +346,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFFFD54F),
+                        color: AppColors.goldBright,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -359,10 +367,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         Container(
           padding: EdgeInsets.all(isDesktop ? 18 : 14),
           decoration: BoxDecoration(
-            color: Colors.black.withAlpha(50),
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.black.withAlpha(48),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
-              color: const Color(0xFFFFD54F).withAlpha(65),
+              color: AppColors.goldBright.withAlpha(75),
               width: 1,
             ),
           ),
@@ -374,38 +382,43 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
                             children: [
                               const Icon(
                                 Icons.auto_stories,
                                 size: 15,
-                                color: Color(0xFFFFD54F),
+                                color: AppColors.goldBright,
                               ),
-                              const SizedBox(width: 6),
                               const Text(
                                 'Kế Hoạch Tế Sự Niên Khóa',
                                 style: TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFFFFECB3),
+                                  color: AppColors.goldSoft,
                                 ),
                               ),
-                              const SizedBox(width: 10),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFD54F).withAlpha(40),
-                                  borderRadius: BorderRadius.circular(20),
+                                  color: AppColors.goldBright.withAlpha(40),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.full,
+                                  ),
                                 ),
                                 child: Text(
                                   '${eventState.events.length} Điển Lễ Niên Vụ',
                                   style: const TextStyle(
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFFE082),
+                                    color: AppColors.goldBright,
                                   ),
                                 ),
                               ),
@@ -415,10 +428,11 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           const Text(
                             '“Uống nước nhớ nguồn, giữ trọn cương thường. Tế tự trang nghiêm, muôn đời phúc ấm.”',
                             style: TextStyle(
+                              fontFamily: AppTypography.serif,
                               fontSize: 13,
                               fontStyle: FontStyle.italic,
                               color: Colors.white,
-                              height: 1.4,
+                              height: 1.45,
                             ),
                           ),
                         ],
@@ -448,7 +462,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               Icon(
                                 Icons.auto_stories,
                                 size: 14,
-                                color: Color(0xFFFFD54F),
+                                color: AppColors.goldBright,
                               ),
                               SizedBox(width: 6),
                               Expanded(
@@ -457,9 +471,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFFFFECB3),
+                                    color: AppColors.goldSoft,
                                   ),
                                 ),
                               ),
@@ -473,15 +488,16 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFD54F).withAlpha(40),
-                            borderRadius: BorderRadius.circular(20),
+                            color: AppColors.goldBright.withAlpha(40),
+                            borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
                             '${eventState.events.length} Điển Lễ Niên Vụ',
                             style: const TextStyle(
+                              fontFamily: AppTypography.sans,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFFFE082),
+                              color: AppColors.goldBright,
                             ),
                           ),
                         ),
@@ -491,10 +507,11 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                     const Text(
                       '“Uống nước nhớ nguồn, giữ trọn cương thường. Tế tự trang nghiêm, muôn đời phúc ấm.”',
                       style: TextStyle(
+                        fontFamily: AppTypography.serif,
                         fontSize: 11.5,
                         fontStyle: FontStyle.italic,
                         color: Colors.white,
-                        height: 1.35,
+                        height: 1.4,
                       ),
                     ),
                     const Divider(height: 18, color: Colors.white24),
@@ -510,19 +527,13 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         margin: const EdgeInsets.fromLTRB(24, 20, 24, 0),
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF6A020A), Color(0xFF8B1E1E)],
+          gradient: AppColors.heroGradient,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          border: Border.all(
+            color: AppColors.goldBright.withAlpha(70),
+            width: 1,
           ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6A020A).withAlpha(35),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          boxShadow: AppShadows.elevatedShadow,
         ),
         child: headerContent,
       );
@@ -533,7 +544,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF7A1719), Color(0xFF8B1E1E), Color(0xFFF9F7F4)],
+          colors: [AppColors.primaryDeep, AppColors.primary, AppColors.canvas],
           stops: [0.0, 0.72, 1.0],
         ),
       ),
@@ -553,17 +564,18 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               Text(
                 'Đang Mở',
                 style: TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: labelSize,
-                  color: const Color(0xFFFFECB3),
+                  color: AppColors.goldSoft,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 '0${eventState.openEventsCount} sự kiện',
-                style: TextStyle(
+                style: AppTypography.mono(
                   fontSize: valueSize,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFFFFD54F),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.goldBright,
                 ),
               ),
             ],
@@ -576,16 +588,17 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               Text(
                 'Dự Toán',
                 style: TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: labelSize,
-                  color: const Color(0xFFFFECB3),
+                  color: AppColors.goldSoft,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 '${eventState.totalBudgetMillions.toStringAsFixed(0)} Tr',
-                style: TextStyle(
+                style: AppTypography.mono(
                   fontSize: valueSize,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),
@@ -599,17 +612,18 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               Text(
                 'Tỷ Lệ Tự Tựu',
                 style: TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: labelSize,
-                  color: const Color(0xFFFFECB3),
+                  color: AppColors.goldSoft,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 '${eventState.averageAttendanceRate}%',
-                style: TextStyle(
+                style: AppTypography.mono(
                   fontSize: valueSize,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFFA5D6A7),
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFA5F3C0),
                 ),
               ),
             ],
@@ -628,23 +642,31 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       controller: _searchController,
       onChanged: (val) =>
           ref.read(eventListProvider.notifier).setSearchQuery(val),
-      style: const TextStyle(fontSize: 12.5),
+      style: const TextStyle(
+        fontFamily: AppTypography.sans,
+        fontSize: 12.5,
+        color: AppColors.ink,
+      ),
       decoration: InputDecoration(
         hintText: 'Tìm sự kiện, địa điểm, ngày âm...',
-        prefixIcon: const Icon(Icons.search, size: 18),
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 18,
+          color: AppColors.inkMuted,
+        ),
         contentPadding: const EdgeInsets.symmetric(
           vertical: 10,
           horizontal: 12,
         ),
         filled: true,
-        fillColor: const Color(0xFFF9F7F4),
+        fillColor: AppColors.surfaceSubtle,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFE5DDD5)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
       ),
     );
@@ -654,14 +676,20 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       icon: const Icon(Icons.add, size: 16),
       label: const Text('Tạo Lễ Mới'),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF7A1518),
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 18 : 12,
+          horizontal: isDesktop ? 18 : 10,
           vertical: isDesktop ? 14 : 10,
         ),
-        textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 12.5,
+          fontWeight: FontWeight.bold,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
       ),
     );
 
@@ -688,20 +716,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       ),
     );
 
-    return Container(
+    return HeritageCard(
       padding: EdgeInsets.all(isDesktop ? 14 : 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8DFD8)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(8),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      borderRadius: AppRadius.lg,
       child: isDesktop
           ? Row(
               children: [
@@ -739,7 +756,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(40),
-          child: CircularProgressIndicator(color: Color(0xFF7A1518)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -757,23 +774,24 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
 
     final events = eventState.filteredEvents;
     if (events.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(32),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE8DFD8)),
-        ),
-        child: const Column(
-          children: [
-            Icon(Icons.event_busy, size: 40, color: Color(0xFFB0A298)),
-            SizedBox(height: 8),
-            Text(
-              'Không tìm thấy sự kiện nào phù hợp.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF7A6A60)),
-            ),
-          ],
+      return const HeritageCard(
+        padding: EdgeInsets.all(32),
+        borderRadius: AppRadius.lg,
+        child: Center(
+          child: Column(
+            children: [
+              Icon(Icons.event_busy, size: 40, color: AppColors.inkMuted),
+              SizedBox(height: 8),
+              Text(
+                'Không tìm thấy sự kiện nào phù hợp.',
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 13,
+                  color: AppColors.inkSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -835,10 +853,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
 
   Widget _buildCharterCard(BuildContext context) {
     return Material(
-      color: const Color(0xFFFFF9ED),
+      color: AppColors.goldSoft,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFF5DCB7)),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(color: AppColors.gold.withAlpha(100)),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -849,20 +867,25 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           leading: const Icon(
             Icons.gavel_outlined,
-            color: Color(0xFF7A1518),
+            color: AppColors.primary,
             size: 20,
           ),
           title: const Text(
             'Tộc Ước Điều 7: Về Tế Lễ Tông Môn',
             style: TextStyle(
-              fontSize: 12.5,
+              fontFamily: AppTypography.serif,
+              fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
           subtitle: const Text(
             'Quy chế phân công chấp sự & phụng tự',
-            style: TextStyle(fontSize: 10.5, color: Color(0xFF8A7A70)),
+            style: TextStyle(
+              fontFamily: AppTypography.sans,
+              fontSize: 11,
+              color: AppColors.inkSecondary,
+            ),
           ),
           children: const [
             Padding(
@@ -873,9 +896,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                 'có trách nhiệm phân công chấp sự minh bạch, dự toán công khai, kính cẩn chu toàn.”\n\n'
                 '— Chấp bút: Hội Đồng Trị Sự & Tộc Biểu',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontFamily: AppTypography.sans,
+                  fontSize: 12,
                   fontStyle: FontStyle.italic,
-                  color: Color(0xFF5C4A42),
+                  color: AppColors.inkSecondary,
                   height: 1.45,
                 ),
               ),
@@ -890,19 +914,23 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final isSelected = currentFilter == filterKey;
     return InkWell(
       onTap: () => ref.read(eventListProvider.notifier).setFilter(filterKey),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF7A1518) : const Color(0xFFF5F0EB),
-          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? AppColors.primary : AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
+            fontFamily: AppTypography.sans,
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF5C4A42),
+            color: isSelected ? Colors.white : AppColors.inkSecondary,
           ),
         ),
       ),
