@@ -81,7 +81,32 @@ class TaskModel {
   final String? assignedMemberName;
   final String createdBy;
 
+  final String? assignmentResponse;
+  final String? rejectionReason;
+  final String? responseMemberId;
+  final int progressPercent;
+  final String? progressNote;
+  final DateTime? acceptedAt;
+  final DateTime? respondedAt;
+  final DateTime? progressUpdatedAt;
+  final DateTime? completedAt;
+  final bool canRespond;
+  final bool canUpdateProgress;
+  final bool assignedToMe;
+
   const TaskModel({
+    this.assignmentResponse,
+    this.rejectionReason,
+    this.responseMemberId,
+    this.progressPercent = 0,
+    this.progressNote,
+    this.acceptedAt,
+    this.respondedAt,
+    this.progressUpdatedAt,
+    this.completedAt,
+    this.canRespond = false,
+    this.canUpdateProgress = false,
+    this.assignedToMe = false,
     required this.taskId,
     required this.eventId,
     required this.taskName,
@@ -167,6 +192,23 @@ class TaskModel {
     }
 
     return TaskModel(
+      assignmentResponse: json['assignmentResponse'] as String?,
+      rejectionReason: json['rejectionReason'] as String?,
+      responseMemberId: json['responseMemberId'] as String?,
+      progressPercent: (json['progressPercent'] as num?)?.toInt() ?? 0,
+      progressNote: json['progressNote'] as String?,
+      acceptedAt: DateTime.tryParse(json['acceptedAt']?.toString() ?? '')
+          ?.toLocal(),
+      respondedAt: DateTime.tryParse(json['respondedAt']?.toString() ?? '')
+          ?.toLocal(),
+      progressUpdatedAt: DateTime.tryParse(
+        json['progressUpdatedAt']?.toString() ?? '',
+      )?.toLocal(),
+      completedAt: DateTime.tryParse(json['completedAt']?.toString() ?? '')
+          ?.toLocal(),
+      canRespond: json['canRespond'] == true,
+      canUpdateProgress: json['canUpdateProgress'] == true,
+      assignedToMe: json['assignedToMe'] == true,
       taskId: json['taskId'] as String? ?? '',
       eventId: json['eventId'] as String? ?? '',
       taskName: json['taskName'] as String? ?? '',
@@ -186,6 +228,18 @@ class TaskModel {
   }
 
   Map<String, dynamic> toJson() => {
+    'assignmentResponse': assignmentResponse,
+    'rejectionReason': rejectionReason,
+    'responseMemberId': responseMemberId,
+    'progressPercent': progressPercent,
+    'progressNote': progressNote,
+    'acceptedAt': acceptedAt?.toUtc().toIso8601String(),
+    'respondedAt': respondedAt?.toUtc().toIso8601String(),
+    'progressUpdatedAt': progressUpdatedAt?.toUtc().toIso8601String(),
+    'completedAt': completedAt?.toUtc().toIso8601String(),
+    'canRespond': canRespond,
+    'canUpdateProgress': canUpdateProgress,
+    'assignedToMe': assignedToMe,
     'taskId': taskId,
     'eventId': eventId,
     'taskName': taskName,
@@ -215,6 +269,18 @@ class TaskModel {
     String? createdBy,
   }) {
     return TaskModel(
+      assignmentResponse: assignmentResponse,
+      rejectionReason: rejectionReason,
+      responseMemberId: responseMemberId,
+      progressPercent: progressPercent,
+      progressNote: progressNote,
+      acceptedAt: acceptedAt,
+      respondedAt: respondedAt,
+      progressUpdatedAt: progressUpdatedAt,
+      completedAt: completedAt,
+      canRespond: canRespond,
+      canUpdateProgress: canUpdateProgress,
+      assignedToMe: assignedToMe,
       taskId: taskId ?? this.taskId,
       eventId: eventId ?? this.eventId,
       taskName: taskName ?? this.taskName,
