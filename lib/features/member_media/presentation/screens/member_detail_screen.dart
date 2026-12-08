@@ -1,3 +1,5 @@
+import '../../../genealogy/presentation/widgets/member_life_status_section.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -185,6 +187,8 @@ class MemberDetailScreen extends ConsumerWidget {
           branchLabel: member.branchName,
         ),
         const SizedBox(height: 16),
+        MemberLifeStatusSection(memberId: memberId),
+        const SizedBox(height: 8),
         if (member.canEdit) ...[
           OutlinedButton.icon(
             onPressed: state.busy || state.loading

@@ -28,47 +28,64 @@ class MemberImportScreen extends ConsumerWidget {
 
     const mimeType =
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    if (!kIsWeb) {
-      await FileSaver.instance.saveAs(
-        name: 'mau-nhap-thanh-vien',
-        bytes: bytes,
-        fileExtension: 'xlsx',
-        mimeType: MimeType.custom,
-        customMimeType: mimeType,
-      );
-    } else {
-      await FileSaver.instance.saveFile(
-        name: 'mau-nhap-thanh-vien',
-        bytes: bytes,
-        fileExtension: 'xlsx',
-        mimeType: MimeType.custom,
-        customMimeType: mimeType,
-      );
-    }
+    try {
+      if (!kIsWeb) {
+        await FileSaver.instance.saveAs(
+          name: 'mau-nhap-thanh-vien',
+          bytes: bytes,
+          fileExtension: 'xlsx',
+          mimeType: MimeType.custom,
+          customMimeType: mimeType,
+        );
+      } else {
+        await FileSaver.instance.saveFile(
+          name: 'mau-nhap-thanh-vien',
+          bytes: bytes,
+          fileExtension: 'xlsx',
+          mimeType: MimeType.custom,
+          customMimeType: mimeType,
+        );
+      }
 
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã tải file mẫu Excel (mau-nhap-thanh-vien.xlsx)'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Đã tải file mẫu Excel (mau-nhap-thanh-vien.xlsx)'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ref.read(memberImportProvider.notifier).reportFileError();
+      }
     }
   }
 
   Future<void> _handlePickAndPreviewFile(WidgetRef ref) async {
-    final picked = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['xlsx', 'csv'],
-    );
-    if (picked == null) return;
+    try {
+      final picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['xlsx', 'csv'],
+      );
+      if (picked == null) return;
 
-    final bytes = await picked.readAsBytes();
-    final size = await picked.length() ?? bytes.length;
+      final bytes = await picked.readAsBytes();
+      final size = await picked.length() ?? bytes.length;
 
-    await ref
-        .read(memberImportProvider.notifier)
-        .uploadAndPreview(bytes: bytes, fileName: picked.name, sizeBytes: size);
+      if (!ref.context.mounted) return;
+      await ref
+          .read(memberImportProvider.notifier)
+          .uploadAndPreview(
+            bytes: bytes,
+            fileName: picked.name,
+            sizeBytes: size,
+          );
+    } catch (_) {
+      if (ref.context.mounted) {
+        ref.read(memberImportProvider.notifier).reportFileError();
+      }
+    }
   }
 
   @override
@@ -76,6 +93,9 @@ class MemberImportScreen extends ConsumerWidget {
     final state = ref.watch(memberImportProvider);
     final preview = state.preview;
     final confirmResult = state.confirmResult;
+    final resultMessage = confirmResult == null
+        ? ''
+        : '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập thành công ${confirmResult.insertedCount} thành viên vào cơ sở dữ liệu'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}';
 
     return Scaffold(
       backgroundColor: _bgColor,
@@ -123,7 +143,10 @@ class MemberImportScreen extends ConsumerWidget {
                       ],
                     ),
                     OutlinedButton.icon(
-                      onPressed: state.isDownloadingTemplate
+                      onPressed:
+                          state.isDownloadingTemplate ||
+                              state.isUploadingPreview ||
+                              state.isConfirming
                           ? null
                           : () => _handleDownloadTemplate(context, ref),
                       icon: state.isDownloadingTemplate
@@ -177,34 +200,39 @@ class MemberImportScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                state.selectedFileName ??
-                                    'Chưa chọn file (.xlsx hoặc .csv)',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15,
-                                  color: Color(0xFF1C1C1A),
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  state.selectedFileName ??
+                                      'Chưa chọn file (.xlsx hoặc .csv)',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
+                                    color: Color(0xFF1C1C1A),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                state.selectedFileSizeBytes != null
-                                    ? 'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng'
-                                    : 'Hỗ trợ định dạng .xlsx và .csv (UTF-8), tối đa 5 MB / 1.000 dòng',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF54433E),
+                                const SizedBox(height: 2),
+                                Text(
+                                  state.selectedFileSizeBytes != null
+                                      ? 'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng'
+                                      : 'Hỗ trợ định dạng .xlsx và .csv (UTF-8), tối đa 5 MB / 1.000 dòng',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF54433E),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
                       ElevatedButton.icon(
-                        onPressed: state.isUploadingPreview
+                        onPressed:
+                            state.isUploadingPreview ||
+                                state.isConfirming ||
+                                state.isDownloadingTemplate
                             ? null
                             : () => _handlePickAndPreviewFile(ref),
                         icon: state.isUploadingPreview
@@ -264,20 +292,34 @@ class MemberImportScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
+                      color: confirmResult.insertedCount > 0
+                          ? Colors.green.shade50
+                          : Colors.amber.shade50,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.green.shade300),
+                      border: Border.all(
+                        color: confirmResult.insertedCount > 0
+                            ? Colors.green.shade300
+                            : Colors.amber.shade300,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.check_circle, color: Colors.green.shade700),
+                        Icon(
+                          confirmResult.insertedCount > 0
+                              ? Icons.check_circle
+                              : Icons.info_outline,
+                          color: confirmResult.insertedCount > 0
+                              ? Colors.green.shade700
+                              : Colors.amber.shade800,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Đã nhập thành công ${confirmResult.insertedCount} thành viên vào cơ sở dữ liệu'
-                            '${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}',
+                            resultMessage,
                             style: TextStyle(
-                              color: Colors.green.shade900,
+                              color: confirmResult.insertedCount > 0
+                                  ? Colors.green.shade900
+                                  : Colors.amber.shade900,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -286,6 +328,15 @@ class MemberImportScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+
+                if (confirmResult != null)
+                  for (final row in confirmResult.skippedRows)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Dòng ${row.rowNumber}: ${row.errors.join('; ')}',
+                      ),
+                    ),
 
                 if (preview != null) ...[
                   const SizedBox(height: 20),
@@ -361,13 +412,15 @@ class MemberImportScreen extends ConsumerWidget {
                   const SizedBox(height: 18),
 
                   // Nút xác nhận nhập các dòng hợp lệ
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
                     children: [
                       ElevatedButton.icon(
                         onPressed:
                             (preview.validCount == 0 ||
                                 state.isConfirming ||
+                                state.isUploadingPreview ||
+                                state.isDownloadingTemplate ||
                                 confirmResult != null)
                             ? null
                             : () => ref
