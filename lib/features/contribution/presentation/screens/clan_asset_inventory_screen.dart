@@ -6,13 +6,17 @@ import 'package:intl/intl.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/security/rbac_models.dart';
-import '../../../event/presentation/providers/event_providers.dart';
-import '../../data/models/contribution_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../event/presentation/providers/event_providers.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
+import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
-
-import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
 
 /// Task #74: Màn hình Quản lý Kho Bảo Vật – Di Sản Dòng Họ và Vòng Đời Hiện Vật Sự Kiện.
 /// Chuẩn hóa theo phong cách Warm Editorial Heritage & UI/UX Pro Max:
@@ -207,69 +211,71 @@ class _ClanAssetInventoryScreenState
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: const HeritageNavBar(currentRoute: '/clan-assets'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/clan-assets'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/clan-assets',
       ),
-      body: Column(
-        children: [
-          // Header summary statistics & Search
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
+                Container(
+                  color: AppColors.surface,
+                  padding: EdgeInsets.fromLTRB(
+                    isWide ? 20 : 16,
+                    14,
+                    isWide ? 20 : 16,
+                    12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF8B1E1E), Color(0xFF6B1414)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
+                              gradient: AppColors.heroGradient,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               border: Border.all(
-                                color: const Color(0xFFD4A017),
+                                color: AppColors.goldBright,
                                 width: 1.2,
                               ),
                             ),
                             child: const Icon(
                               Icons.temple_buddhist,
-                              color: Color(0xFFD4A017),
+                              color: AppColors.goldBright,
                               size: 19,
                             ),
                           ),
                           const SizedBox(width: 10),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                const Text(
                                   'Kho Bảo Vật & Di Sản Dòng Họ',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
+                                    fontFamily: AppTypography.serif,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 18,
-                                    color: Color(0xFF2B1810),
+                                    color: AppColors.ink,
                                     letterSpacing: -0.2,
                                   ),
                                 ),
                                 Text(
                                   'TỪ ĐƯỜNG TỔ • ĐỊNH DANH MÃ QR',
-                                  style: TextStyle(
-                                    fontFamily: 'monospace',
+                                  style: AppTypography.mono(
                                     fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.6,
-                                    color: Color(0xFF54433E),
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.inkSecondary,
                                   ),
                                 ),
                               ],
@@ -277,247 +283,246 @@ class _ClanAssetInventoryScreenState
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _buildOverviewStats(uiState, isWide),
-                const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                      _buildOverviewStats(uiState, isWide),
+                      const SizedBox(height: 12),
 
-                // Search field
-                TextField(
-                  controller: _searchController,
-                  onChanged: (val) => ref
-                      .read(contributionUiProvider.notifier)
-                      .setSearchQuery(val),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF2B1810),
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm kiếm bảo vật, đồ thờ theo tên hoặc vị trí lưu kho...',
-                    hintStyle: const TextStyle(color: Color(0xFF78655C)),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: Color(0xFF8B1E1E),
-                    ),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(
-                              Icons.clear,
-                              color: Color(0xFF4A3B32),
+                      TextField(
+                        controller: _searchController,
+                        onChanged: (val) => ref
+                            .read(contributionUiProvider.notifier)
+                            .setSearchQuery(val),
+                        style: const TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 13.5,
+                          color: AppColors.ink,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Tìm kiếm bảo vật, đồ thờ theo tên hoặc vị trí lưu kho...',
+                          hintStyle: const TextStyle(color: AppColors.inkMuted),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.primary,
+                          ),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(
+                                    Icons.clear,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    ref
+                                        .read(contributionUiProvider.notifier)
+                                        .setSearchQuery('');
+                                  },
+                                )
+                              : null,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
                             ),
-                            onPressed: () {
-                              _searchController.clear();
-                              ref
-                                  .read(contributionUiProvider.notifier)
-                                  .setSearchQuery('');
-                            },
-                          )
-                        : null,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFE6DFD8)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFE6DFD8)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF8B1E1E),
-                        width: 1.5,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: AppColors.surfaceSubtle,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                        ),
                       ),
-                    ),
-                    filled: true,
-                    fillColor: const Color(0xFFFAF9F6),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
+                      const SizedBox(height: 8),
 
-                // Quick Category Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: _categories.entries.map((entry) {
-                      final isSelected = _selectedCategory == entry.key;
-                      final count = _getCategoryCount(entry.key, uiState);
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          label: Text('${entry.value} ($count)'),
-                          selected: isSelected,
-                          onSelected: (selected) {
-                            setState(() {
-                              _selectedCategory = entry.key;
-                            });
-                          },
-                          backgroundColor: const Color(0xFFFAF9F6),
-                          selectedColor: const Color(0xFF8B1E1E),
-                          labelStyle: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF4A3B32),
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: BorderSide(
-                              color: isSelected
-                                  ? const Color(0xFF8B1E1E)
-                                  : const Color(0xFFE6DFD8),
-                            ),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          showCheckmark: false,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                // Thanh hiển thị bộ lọc đang kích hoạt kèm nút xóa nhanh 1-chạm
-                if (_selectedCategory != 'all' ||
-                    uiState.searchQuery.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFBF4E8),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFFE2AA36).withAlpha(120),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.filter_alt,
-                          size: 15,
-                          color: Color(0xFF8B1E1E),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Đang lọc theo: ${_categories[_selectedCategory]}${uiState.searchQuery.isNotEmpty ? ' • Từ khóa: "${uiState.searchQuery}"' : ''}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF8B1E1E),
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () {
-                            _searchController.clear();
-                            ref
-                                .read(contributionUiProvider.notifier)
-                                .setSearchQuery('');
-                            setState(() {
-                              _selectedCategory = 'all';
-                            });
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.close,
-                                  size: 14,
-                                  color: Color(0xFF8B1E1E),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: _categories.entries.map((entry) {
+                            final isSelected = _selectedCategory == entry.key;
+                            final count = _getCategoryCount(entry.key, uiState);
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text('${entry.value} ($count)'),
+                                selected: isSelected,
+                                onSelected: (_) {
+                                  setState(() => _selectedCategory = entry.key);
+                                },
+                                backgroundColor: AppColors.canvas,
+                                selectedColor: AppColors.primary,
+                                labelStyle: TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 12.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.inkSecondary,
                                 ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Bỏ lọc',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF8B1E1E),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.full,
+                                  ),
+                                  side: BorderSide(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
                                   ),
                                 ),
-                              ],
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                showCheckmark: false,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      if (_selectedCategory != 'all' ||
+                          uiState.searchQuery.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.goldSoft,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            border: Border.all(
+                              color: AppColors.gold.withValues(alpha: 0.45),
                             ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.filter_alt,
+                                size: 15,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Đang lọc theo: ${_categories[_selectedCategory]}${uiState.searchQuery.isNotEmpty ? ' • Từ khóa: "${uiState.searchQuery}"' : ''}',
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  _searchController.clear();
+                                  ref
+                                      .read(contributionUiProvider.notifier)
+                                      .setSearchQuery('');
+                                  setState(() => _selectedCategory = 'all');
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.close,
+                                        size: 14,
+                                        color: AppColors.primary,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Bỏ lọc',
+                                        style: TextStyle(
+                                          fontFamily: AppTypography.sans,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
+                ),
 
-          // Tabs
-          Container(
-            color: const Color(0xFFF5F0E8),
-            child: TabBar(
-              controller: _tabController,
-              labelColor: const Color(0xFF8B1E1E),
-              unselectedLabelColor: const Color(0xFF54433E),
-              indicatorColor: const Color(0xFF8B1E1E),
-              indicatorWeight: 3,
-              labelStyle: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13.5,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-              tabs: [
-                Tab(
-                  icon: const Icon(Icons.inventory, size: 20),
-                  text: 'Sổ Kho Bảo Vật Từ Đường (${filteredAssets.length})',
-                ),
-                Tab(
-                  icon: const Icon(Icons.pending_actions, size: 20),
-                  text:
-                      'Hiện Vật Chờ Xử Lý Vòng Đời (${filteredPending.length})',
-                ),
-                Tab(
-                  icon: const Icon(Icons.history_edu, size: 20),
-                  text:
-                      'Nhật Ký Đã Tiêu Hao & Hoàn Trả (${processedBase.length})',
-                ),
-              ],
-            ),
-          ),
-
-          // Tab content
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildAssetList(filteredAssets, isWide),
-                _buildPendingList(filteredPending),
-                _buildProcessedList(
-                  filteredProcessed,
-                  processedBase,
-                  uiState,
-                  isWide,
+                Container(
+                  color: AppColors.surfaceSubtle,
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: !isWide,
+                    tabAlignment: !isWide
+                        ? TabAlignment.start
+                        : TabAlignment.fill,
+                    labelColor: AppColors.primary,
+                    unselectedLabelColor: AppColors.inkSecondary,
+                    indicatorColor: AppColors.primary,
+                    indicatorWeight: 3,
+                    labelStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12.5,
+                    ),
+                    tabs: [
+                      Tab(
+                        icon: const Icon(Icons.inventory, size: 18),
+                        text:
+                            'Sổ Kho Bảo Vật Từ Đường (${filteredAssets.length})',
+                      ),
+                      Tab(
+                        icon: const Icon(Icons.pending_actions, size: 18),
+                        text:
+                            'Hiện Vật Chờ Xử Lý Vòng Đời (${filteredPending.length})',
+                      ),
+                      Tab(
+                        icon: const Icon(Icons.history_edu, size: 18),
+                        text:
+                            'Nhật Ký Đã Tiêu Hao & Hoàn Trả (${processedBase.length})',
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _buildAssetList(filteredAssets, isWide),
+            _buildPendingList(filteredPending),
+            _buildProcessedList(
+              filteredProcessed,
+              processedBase,
+              uiState,
+              isWide,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -528,142 +533,117 @@ class _ClanAssetInventoryScreenState
         'TỔNG SỐ BẢO VẬT',
         '${state.totalAssetItemCount} hiện vật',
         Icons.account_balance,
-        const Color(0xFF8B1E1E),
-        'Lưu giữ tại nhà thờ tổ',
+        AppColors.primary,
       ),
       _statMini(
         'TỔNG GIÁ TRỊ QUY ĐỔI ƯỚC TÍNH',
         currencyFormatter.format(state.totalAssetValue),
         Icons.monetization_on,
-        const Color(0xFF2E8B43),
-        'Đã hội đồng thẩm định',
+        AppColors.emerald,
       ),
       _statMini(
         'HIỆN VẬT LỄ CHỜ NHẬP KHO',
         '${state.pendingInKindCount} món',
         Icons.hourglass_bottom,
-        const Color(0xFFB45309),
-        'Chờ phân loại sau đại lễ',
+        AppColors.amber,
       ),
       _statMini(
         'ĐÃ TIÊU HAO & HOÀN TRẢ',
         '${state.processedInKindCount} món',
         Icons.fact_check,
-        const Color(0xFF475569),
-        'Lưu vĩnh viễn trên sổ cái',
+        AppColors.inkSecondary,
       ),
     ];
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    if (screenWidth > 1150) {
-      return Row(
-        children: widgets
-            .map(
-              (w) => Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: w,
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 900) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < widgets.length; i++) ...[
+                  Expanded(child: widgets[i]),
+                  if (i < widgets.length - 1) const SizedBox(width: 10),
+                ],
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: widgets[0]),
+                  const SizedBox(width: 8),
+                  Expanded(child: widgets[1]),
+                ],
               ),
-            )
-            .toList(),
-      );
-    } else if (screenWidth > 680) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6, bottom: 8),
-                  child: widgets[0],
-                ),
+            ),
+            const SizedBox(height: 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: widgets[2]),
+                  const SizedBox(width: 8),
+                  Expanded(child: widgets[3]),
+                ],
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 6, bottom: 8),
-                  child: widgets[1],
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: widgets[2],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: widgets[3],
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-    } else {
-      return Column(
-        children: widgets
-            .map(
-              (w) =>
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: w),
-            )
-            .toList(),
-      );
-    }
+            ),
+          ],
+        );
+      },
+    );
   }
 
-  Widget _statMini(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-    String sub,
-  ) {
+  Widget _statMini(String label, String value, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        color: AppColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: BorderRadius.circular(8),
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: Icon(icon, color: color, size: 18),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   label.toUpperCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF4A3B32), // Tương phản cao >= 4.5:1
+                    fontFamily: AppTypography.sans,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                    color: AppColors.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.mono(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                     color: color,
-                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -678,7 +658,7 @@ class _ClanAssetInventoryScreenState
   Widget _buildAssetList(List<ClanAssetDto> assets, bool isWide) {
     if (assets.isEmpty) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -686,29 +666,34 @@ class _ClanAssetInventoryScreenState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F0E8),
+                  color: AppColors.surfaceSubtle,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE6DFD8)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: const Icon(
                   Icons.inventory_2_outlined,
                   size: 44,
-                  color: Color(0xFF78655C),
+                  color: AppColors.inkMuted,
                 ),
               ),
               const SizedBox(height: 16),
               const Text(
                 'Không tìm thấy bảo vật phù hợp',
                 style: TextStyle(
+                  fontFamily: AppTypography.serif,
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B1810),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Hãy thử tìm kiếm với từ khóa khác hoặc đặt lại bộ lọc danh mục.',
-                style: TextStyle(color: Color(0xFF4A3B32), fontSize: 13),
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  color: AppColors.inkSecondary,
+                  fontSize: 13,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -716,15 +701,13 @@ class _ClanAssetInventoryScreenState
                 onPressed: () {
                   _searchController.clear();
                   ref.read(contributionUiProvider.notifier).setSearchQuery('');
-                  setState(() {
-                    _selectedCategory = 'all';
-                  });
+                  setState(() => _selectedCategory = 'all');
                 },
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Đặt Lại Bộ Lọc'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E)),
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
                   minimumSize: const Size(0, 40),
                 ),
               ),
@@ -735,13 +718,10 @@ class _ClanAssetInventoryScreenState
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: assets.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final asset = assets[index];
-        return _buildAssetCard(asset);
-      },
+      itemBuilder: (context, index) => _buildAssetCard(assets[index]),
     );
   }
 
@@ -759,20 +739,8 @@ class _ClanAssetInventoryScreenState
             ? '${originReceipt.payerMemberName ?? originReceipt.payerMemberId} (Cúng tiến ${originReceipt.eventName})'
             : null);
 
-    return Container(
+    return HeritageCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -785,7 +753,6 @@ class _ClanAssetInventoryScreenState
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    // Mã định danh tem kèm nút sao chép nhanh
                     InkWell(
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: asset.assetId));
@@ -795,21 +762,21 @@ class _ClanAssetInventoryScreenState
                               'Đã sao chép mã bảo vật: ${asset.assetId}',
                             ),
                             duration: const Duration(seconds: 2),
-                            backgroundColor: const Color(0xFF8B1E1E),
+                            backgroundColor: AppColors.primary,
                           ),
                         );
                       },
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF8B1E1E).withAlpha(15),
-                          borderRadius: BorderRadius.circular(6),
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           border: Border.all(
-                            color: const Color(0xFF8B1E1E).withAlpha(40),
+                            color: AppColors.primary.withValues(alpha: 0.25),
                           ),
                         ),
                         child: Row(
@@ -817,18 +784,17 @@ class _ClanAssetInventoryScreenState
                           children: [
                             Text(
                               asset.assetId,
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
+                              style: AppTypography.mono(
                                 fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF8B1E1E),
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
                               ),
                             ),
                             const SizedBox(width: 4),
                             const Icon(
                               Icons.copy,
                               size: 12,
-                              color: Color(0xFF8B1E1E),
+                              color: AppColors.primary,
                             ),
                           ],
                         ),
@@ -840,27 +806,28 @@ class _ClanAssetInventoryScreenState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD4A017).withAlpha(30),
-                        borderRadius: BorderRadius.circular(6),
+                        color: AppColors.goldSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
-                          color: const Color(0xFFD4A017).withAlpha(120),
+                          color: AppColors.gold.withValues(alpha: 0.55),
                         ),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
+                        children: [
                           Icon(
                             Icons.verified,
                             size: 12,
-                            color: Color(0xFF8A5300),
+                            color: AppColors.goldText,
                           ),
                           SizedBox(width: 4),
                           Text(
                             'Bảo Vật Từ Đường',
                             style: TextStyle(
+                              fontFamily: AppTypography.sans,
                               fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8A5300),
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.goldText,
                             ),
                           ),
                         ],
@@ -872,11 +839,10 @@ class _ClanAssetInventoryScreenState
               const SizedBox(width: 8),
               Text(
                 currencyFormatter.format(asset.assessedValue),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
+                style: AppTypography.mono(
                   fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E8B43),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.emerald,
                 ),
               ),
             ],
@@ -885,39 +851,43 @@ class _ClanAssetInventoryScreenState
           Text(
             asset.assetName,
             style: const TextStyle(
+              fontFamily: AppTypography.sans,
               fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.place, size: 16, color: Color(0xFF8B1E1E)),
+              const Icon(Icons.place, size: 16, color: AppColors.primary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   asset.storageLocation,
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF4A3B32), // Độ tương phản cao >= 4.5:1
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAF9F6),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE6DFD8)),
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
                   'Số lượng: ${asset.quantity} ${asset.unit}',
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
               ),
@@ -930,23 +900,24 @@ class _ClanAssetInventoryScreenState
                 const Icon(
                   Icons.volunteer_activism,
                   size: 14,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Cúng tiến: $donorDisplay',
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                 ),
               ],
             ),
           ],
-          const Divider(height: 22, color: Color(0xFFF0EDEB)),
+          const Divider(height: 22, color: AppColors.border),
           Wrap(
             alignment: WrapAlignment.end,
             spacing: 8,
@@ -958,15 +929,15 @@ class _ClanAssetInventoryScreenState
                   icon: const Icon(Icons.edit_calendar, size: 16),
                   label: const Text('Kiểm Kê Hiện Trạng'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF006E2A),
-                    side: const BorderSide(color: Color(0xFF006E2A)),
+                    foregroundColor: AppColors.emerald,
+                    side: const BorderSide(color: AppColors.emerald),
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
                 ),
@@ -975,15 +946,15 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.history, size: 16),
                 label: const Text('Lịch Sử'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF54433E),
-                  side: const BorderSide(color: Color(0xFFDAC1BA)),
+                  foregroundColor: AppColors.inkSecondary,
+                  side: const BorderSide(color: AppColors.borderStrong),
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
@@ -992,15 +963,15 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.qr_code_2, size: 16),
                 label: const Text('In Tem QR'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E)),
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
@@ -1009,8 +980,8 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.receipt_long, size: 16),
                 label: const Text('Xem Phiếu'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF5F0E8),
-                  foregroundColor: const Color(0xFF8B1E1E),
+                  backgroundColor: AppColors.surfaceSubtle,
+                  foregroundColor: AppColors.primary,
                   elevation: 0,
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(
@@ -1018,8 +989,8 @@ class _ClanAssetInventoryScreenState
                     vertical: 6,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(color: Color(0xFFE6DFD8)),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    side: const BorderSide(color: AppColors.border),
                   ),
                 ),
               ),
@@ -1082,7 +1053,7 @@ class _ClanAssetInventoryScreenState
           ref.read(contributionUiProvider).searchQuery.isNotEmpty;
       if (isFiltered) {
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1090,30 +1061,33 @@ class _ClanAssetInventoryScreenState
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F0E8),
+                    color: AppColors.surfaceSubtle,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE6DFD8)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: const Icon(
                     Icons.filter_list_off,
                     size: 44,
-                    color: Color(0xFF78655C),
+                    color: AppColors.inkMuted,
                   ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
                   'Không tìm thấy hiện vật chờ xử lý phù hợp bộ lọc',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
+                    fontFamily: AppTypography.serif,
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Không có hiện vật nào thuộc phân loại "${_categories[_selectedCategory]}" đang chờ phân loại.',
                   style: const TextStyle(
-                    color: Color(0xFF4A3B32),
+                    fontFamily: AppTypography.sans,
+                    color: AppColors.inkSecondary,
                     fontSize: 13,
                   ),
                   textAlign: TextAlign.center,
@@ -1130,8 +1104,8 @@ class _ClanAssetInventoryScreenState
                   icon: const Icon(Icons.refresh, size: 16),
                   label: const Text('Đặt Lại Bộ Lọc'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(color: Color(0xFF8B1E1E)),
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
                     minimumSize: const Size(0, 40),
                   ),
                 ),
@@ -1142,36 +1116,43 @@ class _ClanAssetInventoryScreenState
       }
 
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2E8B43).withAlpha(20),
+                decoration: const BoxDecoration(
+                  color: AppColors.emeraldSoft,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle_outline,
                   size: 48,
-                  color: Color(0xFF2E8B43),
+                  color: AppColors.emerald,
                 ),
               ),
               const SizedBox(height: 14),
               const Text(
                 'Tất cả hiện vật sự kiện đã được phân loại vòng đời!',
+                textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: AppTypography.serif,
                   fontSize: 15.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E8B43),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.emerald,
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Không còn món đồ lễ nào ở trạng thái chờ phân loại.',
-                style: TextStyle(color: Color(0xFF4A3B32), fontSize: 13),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  color: AppColors.inkSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -1182,17 +1163,22 @@ class _ClanAssetInventoryScreenState
     return Column(
       children: [
         Container(
-          color: const Color(0xFFF9F7F5),
+          width: double.infinity,
+          color: AppColors.surface,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 'Danh sách hiện vật chờ chốt: ${pendingItems.length} món',
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
+                  fontFamily: AppTypography.sans,
+                  fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               ElevatedButton.icon(
@@ -1200,109 +1186,109 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.verified_outlined, size: 16),
                 label: const Text('Kiểm Tra Chốt Sự Kiện'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 8,
                   ),
                   textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
         ),
+        const Divider(height: 1, color: AppColors.border),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: pendingItems.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final item = pendingItems[index];
-              return Container(
+              return HeritageCard(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE6DFD8)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x06000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD97706).withAlpha(20),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFD97706)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Icon(
-                                Icons.schedule,
-                                size: 13,
-                                color: Color(0xFFB45309),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.amberSoft,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              border: Border.all(
+                                color: AppColors.amber.withValues(alpha: 0.45),
                               ),
-                              SizedBox(width: 4),
-                              Text(
-                                'ĐANG DÂNG LỄ (PENDING)',
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFFB45309),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.schedule,
+                                  size: 13,
+                                  color: AppColors.amber,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4),
+                                Text(
+                                  'ĐANG DÂNG LỄ (PENDING)',
+                                  style: AppTypography.mono(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.amber,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          currencyFormatter.format(item.convertedMonetaryValue),
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFB45309),
+                          Text(
+                            currencyFormatter.format(
+                              item.convertedMonetaryValue,
+                            ),
+                            style: AppTypography.mono(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.amber,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Text(
                       '${item.itemName} (${item.quantity} ${item.unit})',
                       style: const TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 15.5,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Người cúng tiến: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
                       style: const TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF4A3B32), // Tương phản cao
+                        color: AppColors.inkSecondary,
                       ),
                     ),
-                    const Divider(height: 20, color: Color(0xFFF0EDEB)),
+                    const Divider(height: 20, color: AppColors.border),
                     if (ref.watch(
                       canManageContributionEventProvider(item.eventId),
                     ))
@@ -1323,15 +1309,19 @@ class _ClanAssetInventoryScreenState
                             icon: const Icon(Icons.restaurant, size: 16),
                             label: const Text('Đã Tiêu Hao Cỗ'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF475569),
-                              side: const BorderSide(color: Color(0xFF94A3B8)),
+                              foregroundColor: AppColors.inkSecondary,
+                              side: const BorderSide(
+                                color: AppColors.borderStrong,
+                              ),
                               minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                               ),
                             ),
                           ),
@@ -1348,15 +1338,19 @@ class _ClanAssetInventoryScreenState
                             icon: const Icon(Icons.assignment_return, size: 16),
                             label: const Text('Đã Hoàn Trả Gia Chủ'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0284C7),
-                              side: const BorderSide(color: Color(0xFF38BDF8)),
+                              foregroundColor: AppColors.tealLedger,
+                              side: const BorderSide(
+                                color: AppColors.tealLedger,
+                              ),
                               minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                               ),
                             ),
                           ),
@@ -1365,7 +1359,7 @@ class _ClanAssetInventoryScreenState
                             icon: const Icon(Icons.account_balance, size: 16),
                             label: const Text('Nhập Kho Từ Đường'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF8B1E1E),
+                              backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(
@@ -1374,7 +1368,9 @@ class _ClanAssetInventoryScreenState
                               ),
                               elevation: 1,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                               ),
                             ),
                           ),
@@ -1399,9 +1395,8 @@ class _ClanAssetInventoryScreenState
   ) {
     return Column(
       children: [
-        // Heritage Audit Notice & Sub-filter Chips
         Container(
-          color: Colors.white,
+          color: AppColors.surface,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1412,34 +1407,35 @@ class _ClanAssetInventoryScreenState
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFBF8F2),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.goldSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   border: Border.all(
-                    color: const Color(0xFFD4A017).withAlpha(120),
+                    color: AppColors.gold.withValues(alpha: 0.5),
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_user,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                       size: 20,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text.rich(
                         TextSpan(
-                          style: const TextStyle(
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 12.5,
-                            color: Color(0xFF4A3B32),
+                            color: AppColors.inkSecondary,
                             height: 1.35,
                           ),
-                          children: const [
+                          children: [
                             TextSpan(
                               text: 'Lưu Trữ Lịch Sử Vĩnh Viễn: ',
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF8B1E1E),
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
                               ),
                             ),
                             TextSpan(
@@ -1473,7 +1469,7 @@ class _ClanAssetInventoryScreenState
                                 InKindProcessingStatus.Consumed,
                           )
                           .length,
-                      color: const Color(0xFF475569),
+                      color: AppColors.inkSecondary,
                     ),
                     const SizedBox(width: 8),
                     _buildProcessedFilterChip(
@@ -1486,7 +1482,7 @@ class _ClanAssetInventoryScreenState
                                 InKindProcessingStatus.Returned,
                           )
                           .length,
-                      color: const Color(0xFF0284C7),
+                      color: AppColors.tealLedger,
                     ),
                   ],
                 ),
@@ -1494,13 +1490,12 @@ class _ClanAssetInventoryScreenState
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xFFE6DFD8)),
+        const Divider(height: 1, color: AppColors.border),
 
-        // Body list
         Expanded(
           child: processedItems.isEmpty
               ? Center(
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(32),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1508,23 +1503,25 @@ class _ClanAssetInventoryScreenState
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFAF9F6),
+                            color: AppColors.surfaceSubtle,
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFE6DFD8)),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: const Icon(
                             Icons.filter_alt_off,
                             size: 44,
-                            color: Color(0xFF78655C),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                         const SizedBox(height: 14),
                         const Text(
                           'Không tìm thấy hiện vật phù hợp bộ lọc',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
+                            fontFamily: AppTypography.serif,
                             fontSize: 15.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -1534,7 +1531,8 @@ class _ClanAssetInventoryScreenState
                               : 'Chưa có hiện vật nào ở nhóm xử lý đã chọn.',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFF54433E),
+                            fontFamily: AppTypography.sans,
+                            color: AppColors.inkSecondary,
                             fontSize: 13,
                           ),
                         ),
@@ -1556,8 +1554,8 @@ class _ClanAssetInventoryScreenState
                             icon: const Icon(Icons.refresh, size: 16),
                             label: const Text('Xem Tất Cả Lịch Sử'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF8B1E1E),
-                              side: const BorderSide(color: Color(0xFF8B1E1E)),
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.primary),
                               minimumSize: const Size(0, 40),
                             ),
                           ),
@@ -1567,13 +1565,11 @@ class _ClanAssetInventoryScreenState
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   itemCount: processedItems.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = processedItems[index];
-                    return _buildProcessedItemCard(item);
-                  },
+                  itemBuilder: (context, index) =>
+                      _buildProcessedItemCard(processedItems[index]),
                 ),
         ),
       ],
@@ -1584,27 +1580,26 @@ class _ClanAssetInventoryScreenState
     String label,
     String key,
     int count, {
-    Color color = const Color(0xFF8B1E1E),
+    Color color = AppColors.primary,
   }) {
     final isSelected = _selectedProcessedFilter == key;
     return FilterChip(
       label: Text('$label ($count)'),
       selected: isSelected,
       onSelected: (_) {
-        setState(() {
-          _selectedProcessedFilter = key;
-        });
+        setState(() => _selectedProcessedFilter = key);
       },
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: AppColors.canvas,
       selectedColor: color,
       labelStyle: TextStyle(
+        fontFamily: AppTypography.sans,
         fontSize: 12.5,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-        color: isSelected ? Colors.white : const Color(0xFF4A3B32),
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+        color: isSelected ? Colors.white : AppColors.inkSecondary,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: isSelected ? color : const Color(0xFFE6DFD8)),
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        side: BorderSide(color: isSelected ? color : AppColors.border),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       showCheckmark: false,
@@ -1621,26 +1616,26 @@ class _ClanAssetInventoryScreenState
       case InKindProcessingStatus.Consumed:
         statusIcon = Icons.restaurant;
         statusTitle = 'ĐÃ TIÊU HAO CHO CỖ BÀN';
-        statusColor = const Color(0xFF475569);
-        statusBg = const Color(0xFFF1F5F9);
+        statusColor = AppColors.inkSecondary;
+        statusBg = AppColors.surfaceSubtle;
         break;
       case InKindProcessingStatus.Returned:
         statusIcon = Icons.assignment_return;
         statusTitle = 'ĐÃ HOÀN TRẢ GIA CHỦ';
-        statusColor = const Color(0xFF0284C7);
-        statusBg = const Color(0xFFE0F2FE);
+        statusColor = AppColors.tealLedger;
+        statusBg = AppColors.emeraldSoft;
         break;
       case InKindProcessingStatus.AddedToCommonAssets:
         statusIcon = Icons.account_balance;
         statusTitle = 'ĐÃ NHẬP KHO BẢO VẬT TỪ ĐƯỜNG';
-        statusColor = const Color(0xFF8B1E1E);
-        statusBg = const Color(0xFFFEF2F2);
+        statusColor = AppColors.primary;
+        statusBg = AppColors.primarySoft;
         break;
       case InKindProcessingStatus.Pending:
         statusIcon = Icons.schedule;
         statusTitle = 'CHỜ XỬ LÝ';
-        statusColor = const Color(0xFFB45309);
-        statusBg = const Color(0xFFFEF3C7);
+        statusColor = AppColors.amber;
+        statusBg = AppColors.amberSoft;
         break;
     }
 
@@ -1648,163 +1643,177 @@ class _ClanAssetInventoryScreenState
         ? DateFormat('dd/MM/yyyy HH:mm').format(item.contributionDate!)
         : '02/11/2026';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 2),
+    final statusAndReceiptBadges = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: statusBg,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: statusColor.withValues(alpha: 0.35)),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusBg,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: statusColor.withAlpha(90)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, size: 13, color: statusColor),
-                    const SizedBox(width: 5),
-                    Text(
-                      statusTitle,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: item.receiptNumber));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Đã sao chép mã phiếu: ${item.receiptNumber}',
-                      ),
-                      duration: const Duration(seconds: 2),
-                      backgroundColor: const Color(0xFF8B1E1E),
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
+              Icon(statusIcon, size: 13, color: statusColor),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  statusTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: statusColor,
                   ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFAF9F6),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0xFFE6DFD8)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item.receiptNumber,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF54433E),
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      const Icon(
-                        Icons.copy,
-                        size: 10,
-                        color: Color(0xFF54433E),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                currencyFormatter.format(item.convertedMonetaryValue),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E8B43),
                 ),
               ),
             ],
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            Clipboard.setData(ClipboardData(text: item.receiptNumber));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Đã sao chép mã phiếu: ${item.receiptNumber}'),
+                duration: const Duration(seconds: 2),
+                backgroundColor: AppColors.primary,
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.receiptNumber,
+                  style: AppTypography.mono(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                const Icon(Icons.copy, size: 10, color: AppColors.inkSecondary),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final amountText = Text(
+      currencyFormatter.format(item.convertedMonetaryValue),
+      style: AppTypography.mono(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: AppColors.emerald,
+      ),
+    );
+
+    return HeritageCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, cardBox) {
+              if (cardBox.maxWidth >= 460) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: statusAndReceiptBadges),
+                    const SizedBox(width: 8),
+                    amountText,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  statusAndReceiptBadges,
+                  const SizedBox(height: 6),
+                  Align(alignment: Alignment.centerRight, child: amountText),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           Text(
             '${item.itemName} (${item.quantity} ${item.unit})',
             style: const TextStyle(
+              fontFamily: AppTypography.sans,
               fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 5),
           Row(
             children: [
-              const Icon(Icons.person, size: 15, color: Color(0xFF8B1E1E)),
+              const Icon(Icons.person, size: 15, color: AppColors.primary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   'Cúng tiến: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
-              const Icon(Icons.access_time, size: 13, color: Color(0xFF78655C)),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.access_time,
+                size: 13,
+                color: AppColors.inkMuted,
+              ),
               const SizedBox(width: 4),
               Text(
                 dateStr,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
+                style: AppTypography.mono(
                   fontSize: 11,
-                  color: Color(0xFF78655C),
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
           ),
           if (item.processingStatus == InKindProcessingStatus.Consumed) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: AppColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: AppColors.border),
               ),
-              child: Row(
-                children: const [
-                  Icon(Icons.info_outline, size: 14, color: Color(0xFF64748B)),
+              child: const Row(
+                children: [
+                  Icon(Icons.info_outline, size: 14, color: AppColors.inkMuted),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Hiện vật đã được dùng cho lễ cúng tế & cỗ bàn thụ lộc. Công đức gia chủ được lưu trữ vĩnh viễn trên Sổ cái.',
                       style: TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
-                        color: Color(0xFF475569),
+                        color: AppColors.inkSecondary,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -1813,7 +1822,7 @@ class _ClanAssetInventoryScreenState
               ),
             ),
           ],
-          const Divider(height: 20, color: Color(0xFFF0EDEB)),
+          const Divider(height: 20, color: AppColors.border),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -1828,7 +1837,7 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.receipt_long, size: 16),
                 label: const Text('Xem Phiếu Thu Điện Tử'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(
@@ -1837,11 +1846,12 @@ class _ClanAssetInventoryScreenState
                   ),
                   elevation: 0,
                   textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
@@ -1868,19 +1878,23 @@ class _ClanAssetInventoryScreenState
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
-          title: Row(
-            children: const [
-              Icon(Icons.temple_buddhist, color: Color(0xFF8B1E1E), size: 24),
+          title: const Row(
+            children: [
+              Icon(Icons.temple_buddhist, color: AppColors.primary, size: 24),
               SizedBox(width: 8),
-              Text(
-                'Nhập Kho Bảo Vật Từ Đường',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF8B1E1E),
+              Expanded(
+                child: Text(
+                  'Nhập Kho Bảo Vật Từ Đường',
+                  style: TextStyle(
+                    fontFamily: AppTypography.serif,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
             ],
@@ -1893,9 +1907,9 @@ class _ClanAssetInventoryScreenState
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF9F6),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE6DFD8)),
+                    color: AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1903,17 +1917,19 @@ class _ClanAssetInventoryScreenState
                       Text(
                         item.itemName,
                         style: const TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTypography.sans,
+                          fontWeight: FontWeight.w700,
                           fontSize: 14.5,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         'Số lượng: ${item.quantity} ${item.unit} • Thẩm định: ${currencyFormatter.format(item.convertedMonetaryValue)}',
                         style: const TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 12.5,
-                          color: Color(0xFF4A3B32),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       if (item.payerMemberName != null) ...[
@@ -1921,8 +1937,9 @@ class _ClanAssetInventoryScreenState
                         Text(
                           'Cúng tiến: ${item.payerMemberName}',
                           style: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 12,
-                            color: Color(0xFF4A3B32),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ],
@@ -1933,9 +1950,10 @@ class _ClanAssetInventoryScreenState
                 const Text(
                   'Chọn nhanh vị trí lưu kho:',
                   style: TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1948,27 +1966,24 @@ class _ClanAssetInventoryScreenState
                       label: Text(
                         loc,
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
                           color: isCurrent
-                              ? const Color(0xFF8B1E1E)
-                              : const Color(0xFF4A3B32),
+                              ? AppColors.primary
+                              : AppColors.inkSecondary,
                           fontWeight: isCurrent
-                              ? FontWeight.bold
+                              ? FontWeight.w700
                               : FontWeight.normal,
                         ),
                       ),
                       backgroundColor: isCurrent
-                          ? const Color(0xFF8B1E1E).withAlpha(20)
-                          : const Color(0xFFFAF9F6),
+                          ? AppColors.primarySoft
+                          : AppColors.surfaceSubtle,
                       side: BorderSide(
-                        color: isCurrent
-                            ? const Color(0xFF8B1E1E)
-                            : const Color(0xFFE6DFD8),
+                        color: isCurrent ? AppColors.primary : AppColors.border,
                       ),
                       onPressed: () {
-                        setDialogState(() {
-                          locationCtrl.text = loc;
-                        });
+                        setDialogState(() => locationCtrl.text = loc);
                       },
                     );
                   }).toList(),
@@ -1977,12 +1992,13 @@ class _ClanAssetInventoryScreenState
                 TextField(
                   controller: locationCtrl,
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 13.5,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                   decoration: const InputDecoration(
                     labelText: 'Vị trí lưu kho chi tiết *',
-                    labelStyle: TextStyle(color: Color(0xFF54433E)),
+                    labelStyle: TextStyle(color: AppColors.inkSecondary),
                     border: OutlineInputBorder(),
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 14,
@@ -2014,7 +2030,7 @@ class _ClanAssetInventoryScreenState
               icon: const Icon(Icons.check, size: 16),
               label: const Text('Xác Nhận Nhập Kho'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B1E1E),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 minimumSize: const Size(0, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -2040,16 +2056,16 @@ class _ClanAssetInventoryScreenState
               : asset.assetId;
 
           return AlertDialog(
-            backgroundColor: const Color(0xFFFFFDF9),
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFFD4A017), width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              side: const BorderSide(color: AppColors.gold, width: 2),
             ),
             title: Row(
               children: [
                 const Icon(
                   Icons.qr_code_scanner,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
@@ -2059,10 +2075,11 @@ class _ClanAssetInventoryScreenState
                         ? 'TEM QR ĐỊNH DANH TỪNG VẬT PHẨM'
                         : 'TEM QR ĐỊNH DANH BẢO VẬT',
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B1E1E),
-                      letterSpacing: 0.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                      letterSpacing: 0.4,
                     ),
                   ),
                 ),
@@ -2073,23 +2090,24 @@ class _ClanAssetInventoryScreenState
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFF59E0B)),
+                      color: AppColors.goldSoft,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                      border: Border.all(color: AppColors.gold),
                     ),
                     child: Text(
                       'Bộ $totalItems vật phẩm',
                       style: const TextStyle(
+                        fontFamily: AppTypography.sans,
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFB45309),
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.amber,
                       ),
                     ),
                   ),
               ],
             ),
-            content: SizedBox(
-              width: 440,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -2100,9 +2118,11 @@ class _ClanAssetInventoryScreenState
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
+                          color: AppColors.goldSoft,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: AppColors.gold.withValues(alpha: 0.5),
+                          ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2110,16 +2130,17 @@ class _ClanAssetInventoryScreenState
                             const Icon(
                               Icons.info_outline,
                               size: 16,
-                              color: Color(0xFF1D4ED8),
+                              color: AppColors.goldText,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Hiện vật này gồm $totalItems món vật lý riêng biệt. Mỗi món bắt buộc dán 1 tem decal QR độc lập (#1 đến #$totalItems) để thủ từ quét kiểm kê tại chỗ.',
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
-                                  color: Color(0xFF1E40AF),
-                                  height: 1.3,
+                                  color: AppColors.ink,
+                                  height: 1.35,
                                 ),
                               ),
                             ),
@@ -2129,9 +2150,10 @@ class _ClanAssetInventoryScreenState
                       const Text(
                         'CHỌN VẬT PHẨM XEM TRƯỚC TEM:',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF6B7280),
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.inkMuted,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -2148,7 +2170,7 @@ class _ClanAssetInventoryScreenState
                                 selectedItemIndex = itemNum;
                               });
                             },
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
@@ -2156,13 +2178,15 @@ class _ClanAssetInventoryScreenState
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF8B1E1E)
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(6),
+                                    ? AppColors.primary
+                                    : AppColors.surface,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFFD1D5DB),
+                                      ? AppColors.primary
+                                      : AppColors.borderStrong,
                                   width: isSelected ? 1.5 : 1,
                                 ),
                               ),
@@ -2174,19 +2198,20 @@ class _ClanAssetInventoryScreenState
                                     size: 13,
                                     color: isSelected
                                         ? Colors.white
-                                        : const Color(0xFF4B5563),
+                                        : AppColors.inkSecondary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     'Vật phẩm #$itemNum',
                                     style: TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 12,
                                       fontWeight: isSelected
-                                          ? FontWeight.bold
+                                          ? FontWeight.w700
                                           : FontWeight.w500,
                                       color: isSelected
                                           ? Colors.white
-                                          : const Color(0xFF374151),
+                                          : AppColors.ink,
                                     ),
                                   ),
                                 ],
@@ -2200,19 +2225,10 @@ class _ClanAssetInventoryScreenState
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFFD4A017),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(color: AppColors.gold, width: 1.5),
+                        boxShadow: AppShadows.cardShadow,
                       ),
                       child: Column(
                         children: [
@@ -2220,36 +2236,42 @@ class _ClanAssetInventoryScreenState
                             padding: const EdgeInsets.only(bottom: 8),
                             decoration: const BoxDecoration(
                               border: Border(
-                                bottom: BorderSide(color: Color(0xFFF3E8DF)),
+                                bottom: BorderSide(color: AppColors.border),
                               ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'DÒNG HỌ NGUYỄN (ĐẠI TÔN)',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF8B1E1E),
-                                    letterSpacing: 0.5,
+                                const Expanded(
+                                  child: Text(
+                                    'DÒNG HỌ NGUYỄN (ĐẠI TÔN)',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: AppTypography.sans,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                      letterSpacing: 0.4,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 6,
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F0E8),
+                                    color: AppColors.surfaceSubtle,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: const Text(
                                     'TEM DECAL BẠC 50x30',
                                     style: TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF78350F),
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.goldText,
                                     ),
                                   ),
                                 ),
@@ -2260,7 +2282,7 @@ class _ClanAssetInventoryScreenState
                           const Icon(
                             Icons.qr_code_2,
                             size: 130,
-                            color: Color(0xFF8B1E1E),
+                            color: AppColors.primary,
                           ),
                           const SizedBox(height: 6),
                           InkWell(
@@ -2274,11 +2296,11 @@ class _ClanAssetInventoryScreenState
                                     'Đã sao chép mã tem: $itemTagCode',
                                   ),
                                   duration: const Duration(seconds: 2),
-                                  backgroundColor: const Color(0xFF8B1E1E),
+                                  backgroundColor: AppColors.primary,
                                 ),
                               );
                             },
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -2287,20 +2309,22 @@ class _ClanAssetInventoryScreenState
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
-                                    itemTagCode,
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: Color(0xFF8B1E1E),
+                                  Flexible(
+                                    child: Text(
+                                      itemTagCode,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.mono(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                        color: AppColors.primary,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 6),
                                   const Icon(
                                     Icons.copy,
                                     size: 14,
-                                    color: Color(0xFF8B1E1E),
+                                    color: AppColors.primary,
                                   ),
                                 ],
                               ),
@@ -2310,9 +2334,10 @@ class _ClanAssetInventoryScreenState
                           Text(
                             asset.assetName,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
+                              fontFamily: AppTypography.sans,
+                              fontWeight: FontWeight.w700,
                               fontSize: 13.5,
-                              color: Color(0xFF2B1810),
+                              color: AppColors.ink,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -2324,15 +2349,18 @@ class _ClanAssetInventoryScreenState
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFDF2F2),
-                                borderRadius: BorderRadius.circular(6),
+                                color: AppColors.primarySoft,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                               ),
                               child: Text(
                                 'Vật phẩm #$selectedItemIndex / $totalItems trong bộ',
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF991B1B),
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -2341,8 +2369,9 @@ class _ClanAssetInventoryScreenState
                           Text(
                             'Vị trí: ${asset.storageLocation}',
                             style: const TextStyle(
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF4A3B32),
+                              color: AppColors.inkSecondary,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -2352,7 +2381,11 @@ class _ClanAssetInventoryScreenState
                     const SizedBox(height: 12),
                     const Text(
                       'Tem mã QR decal bạc chống ẩm mốc (khổ tiêu chuẩn 50x30mm), dán trực tiếp tại đế hoặc khung hiện vật phục vụ công tác kiểm kê định kỳ.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF334155)),
+                      style: TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 11,
+                        color: AppColors.inkSecondary,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -2377,22 +2410,22 @@ class _ClanAssetInventoryScreenState
                         content: Text(
                           'Đang gửi lệnh in lẻ tem #$selectedItemIndex cho "${asset.assetName}"...',
                         ),
-                        backgroundColor: const Color(0xFF8B1E1E),
+                        backgroundColor: AppColors.primary,
                       ),
                     );
                   },
                   icon: const Icon(Icons.print_outlined, size: 16),
                   label: Text('In Lẻ Tem #$selectedItemIndex'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(color: Color(0xFF8B1E1E)),
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                 ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -2412,7 +2445,7 @@ class _ClanAssetInventoryScreenState
                             ? 'Đang gửi lệnh in trọn bộ $totalItems tem QR (mỗi tem dán 1 hiện vật) cho "${asset.assetName}"...'
                             : 'Đang gửi lệnh in tem QR cho "${asset.assetName}"...',
                       ),
-                      backgroundColor: const Color(0xFF8B1E1E),
+                      backgroundColor: AppColors.primary,
                     ),
                   );
                 },
@@ -2489,21 +2522,21 @@ class _ClanAssetInventoryScreenState
               repairCount + damagedCount + lostCount + liquidatedCount;
 
           return AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             title: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF006E2A).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                  decoration: const BoxDecoration(
+                    color: AppColors.emeraldSoft,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
                   ),
                   child: const Icon(
                     Icons.inventory,
-                    color: Color(0xFF006E2A),
+                    color: AppColors.emerald,
                     size: 22,
                   ),
                 ),
@@ -2515,19 +2548,20 @@ class _ClanAssetInventoryScreenState
                       const Text(
                         'Kiểm Kê Tài Sản Định Kỳ',
                         style: TextStyle(
-                          fontFamily: 'Merriweather',
+                          fontFamily: AppTypography.serif,
                           fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1C1C1A),
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         isMultiple
                             ? 'Phân bổ chi tiết hiện trạng cho từng vật phẩm trong bộ'
                             : 'Dành cho Trưởng tộc & Thủ quỹ cập nhật hiện trạng',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade700,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ],
@@ -2545,9 +2579,9 @@ class _ClanAssetInventoryScreenState
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF9F6),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE6DFD8)),
+                        color: AppColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2555,25 +2589,31 @@ class _ClanAssetInventoryScreenState
                           Text(
                             asset.assetName,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
+                              fontFamily: AppTypography.sans,
+                              fontWeight: FontWeight.w700,
                               fontSize: 14,
+                              color: AppColors.ink,
                             ),
                           ),
                           Text(
                             'Mã: ${asset.assetId} • Định mức ghi nhận ban đầu: ${asset.quantity} ${asset.unit}',
+                            style: const TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 12.5,
+                              color: AppColors.inkSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 16),
                     if (isMultiple) ...[
-                      // BẢNG PHÂN BỔ HIỆN TRẠNG CHO TÀI SẢN NHIỀU MÓN
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                          color: AppColors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2581,14 +2621,18 @@ class _ClanAssetInventoryScreenState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'PHÂN LOẠI HIỆN TRẠNG TỪNG MÓN:',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF334155),
+                                const Expanded(
+                                  child: Text(
+                                    'PHÂN LOẠI HIỆN TRẠNG TỪNG MÓN:',
+                                    style: TextStyle(
+                                      fontFamily: AppTypography.sans,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.ink,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -2596,27 +2640,30 @@ class _ClanAssetInventoryScreenState
                                   ),
                                   decoration: BoxDecoration(
                                     color: totalAllocated == asset.quantity
-                                        ? const Color(0xFFDCFCE7)
-                                        : const Color(0xFFFEE2E2),
-                                    borderRadius: BorderRadius.circular(12),
+                                        ? AppColors.emeraldSoft
+                                        : AppColors.dangerSoft,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.full,
+                                    ),
                                   ),
                                   child: Text(
                                     'Khớp: $totalAllocated / ${asset.quantity} ${asset.unit}',
                                     style: TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 11,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                       color: totalAllocated == asset.quantity
-                                          ? const Color(0xFF166534)
-                                          : const Color(0xFF991B1B),
+                                          ? AppColors.emerald
+                                          : AppColors.danger,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                            const Divider(height: 16),
+                            const Divider(height: 16, color: AppColors.border),
                             _buildConditionCounterRow(
                               label: 'Tốt - Nguyên vẹn',
-                              color: const Color(0xFF16A34A),
+                              color: AppColors.emerald,
                               count: goodCount,
                               unit: asset.unit,
                               onMinus: goodCount > 0
@@ -2629,7 +2676,7 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
                               label: 'Cần bảo dưỡng / lau men',
-                              color: const Color(0xFFD97706),
+                              color: AppColors.amber,
                               count: repairCount,
                               unit: asset.unit,
                               onMinus: repairCount > 0
@@ -2642,7 +2689,7 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
                               label: 'Hư hỏng nhẹ / mẻ nứt',
-                              color: const Color(0xFFEA580C),
+                              color: AppColors.goldText,
                               count: damagedCount,
                               unit: asset.unit,
                               onMinus: damagedCount > 0
@@ -2655,7 +2702,7 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
                               label: 'Thất lạc / Không thấy',
-                              color: const Color(0xFFDC2626),
+                              color: AppColors.danger,
                               count: lostCount,
                               unit: asset.unit,
                               onMinus: lostCount > 0
@@ -2668,7 +2715,7 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
                               label: 'Đề xuất thanh lý',
-                              color: const Color(0xFF475569),
+                              color: AppColors.inkSecondary,
                               count: liquidatedCount,
                               unit: asset.unit,
                               onMinus: liquidatedCount > 0
@@ -2693,32 +2740,32 @@ class _ClanAssetInventoryScreenState
                                 liquidatedCount == 0) {
                               issueTitle =
                                   'CHỈ ĐỊNH VẬT PHẨM CẦN BẢO DƯỠNG / LAU MEN (ĐÃ CHỌN ${selectedAffectedItems.length}/$repairCount MÓN):';
-                              issueColor = const Color(0xFFD97706);
+                              issueColor = AppColors.amber;
                             } else if (damagedCount > 0 &&
                                 repairCount == 0 &&
                                 lostCount == 0 &&
                                 liquidatedCount == 0) {
                               issueTitle =
                                   'CHỈ ĐỊNH VẬT PHẨM HƯ HỎNG NHẸ / MẺ NỨT (ĐÃ CHỌN ${selectedAffectedItems.length}/$damagedCount MÓN):';
-                              issueColor = const Color(0xFFEA580C);
+                              issueColor = AppColors.goldText;
                             } else if (lostCount > 0 &&
                                 repairCount == 0 &&
                                 damagedCount == 0 &&
                                 liquidatedCount == 0) {
                               issueTitle =
                                   'CHỈ ĐỊNH VẬT PHẨM THẤT LẠC / KHÔNG THẤY (ĐÃ CHỌN ${selectedAffectedItems.length}/$lostCount MÓN):';
-                              issueColor = const Color(0xFFDC2626);
+                              issueColor = AppColors.danger;
                             } else if (liquidatedCount > 0 &&
                                 repairCount == 0 &&
                                 damagedCount == 0 &&
                                 lostCount == 0) {
                               issueTitle =
                                   'CHỈ ĐỊNH VẬT PHẨM ĐỀ XUẤT THANH LÝ (ĐÃ CHỌN ${selectedAffectedItems.length}/$liquidatedCount MÓN):';
-                              issueColor = const Color(0xFF475569);
+                              issueColor = AppColors.inkSecondary;
                             } else {
                               issueTitle =
                                   'CHỈ ĐỊNH VẬT PHẨM BỊ ẢNH HƯỞNG (ĐÃ CHỌN ${selectedAffectedItems.length}/$totalIssues MÓN):';
-                              issueColor = const Color(0xFF64748B);
+                              issueColor = AppColors.inkSecondary;
                             }
 
                             return Column(
@@ -2732,8 +2779,9 @@ class _ClanAssetInventoryScreenState
                                       child: Text(
                                         issueTitle,
                                         style: TextStyle(
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 11,
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w700,
                                           color: issueColor,
                                         ),
                                       ),
@@ -2753,7 +2801,7 @@ class _ClanAssetInventoryScreenState
                                           'Bỏ chọn tất cả',
                                           style: TextStyle(
                                             fontSize: 10.5,
-                                            color: Color(0xFFDC2626),
+                                            color: AppColors.danger,
                                           ),
                                         ),
                                       ),
@@ -2763,8 +2811,9 @@ class _ClanAssetInventoryScreenState
                                 Text(
                                   '💡 Đang có $totalIssues vật phẩm không ở tình trạng "Tốt". Chọn đúng $totalIssues tem tương ứng (các tem còn lại là Tốt - Nguyên vẹn).',
                                   style: const TextStyle(
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
-                                    color: Color(0xFF64748B),
+                                    color: AppColors.inkMuted,
                                     fontStyle: FontStyle.italic,
                                   ),
                                 ),
@@ -2784,16 +2833,17 @@ class _ClanAssetInventoryScreenState
                             return FilterChip(
                               label: Text('Vật phẩm #$itemNo (tem #0$itemNo)'),
                               selected: isSelected,
-                              selectedColor: const Color(0xFFFDE8E8),
-                              checkmarkColor: const Color(0xFF991B1B),
+                              selectedColor: AppColors.primarySoft,
+                              checkmarkColor: AppColors.primary,
                               labelStyle: TextStyle(
+                                fontFamily: AppTypography.sans,
                                 fontSize: 11.5,
                                 fontWeight: isSelected
-                                    ? FontWeight.bold
+                                    ? FontWeight.w700
                                     : FontWeight.normal,
                                 color: isSelected
-                                    ? const Color(0xFF991B1B)
-                                    : const Color(0xFF334155),
+                                    ? AppColors.primary
+                                    : AppColors.ink,
                               ),
                               onSelected: (selected) {
                                 if (selected) {
@@ -2828,34 +2878,40 @@ class _ClanAssetInventoryScreenState
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
+                          color: AppColors.emeraldSoft,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: AppColors.emerald.withValues(alpha: 0.35),
+                          ),
                         ),
                         child: Row(
                           children: [
                             const Icon(
                               Icons.check_circle_outline,
                               size: 16,
-                              color: Color(0xFF16A34A),
+                              color: AppColors.emerald,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Số lượng còn thực tế trong kho: $currentActualStock ${asset.unit}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF166534),
+                            Expanded(
+                              child: Text(
+                                'Số lượng còn thực tế trong kho: $currentActualStock ${asset.unit}',
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.emerald,
+                                ),
                               ),
                             ),
                             if (lostCount + liquidatedCount > 0) ...[
-                              const Spacer(),
+                              const SizedBox(width: 8),
                               Text(
                                 '(Hao hụt: ${lostCount + liquidatedCount})',
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFFDC2626),
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.danger,
                                 ),
                               ),
                             ],
@@ -2867,7 +2923,7 @@ class _ClanAssetInventoryScreenState
                       const Text(
                         'Số lượng thực tế kiểm đếm *',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -2879,7 +2935,7 @@ class _ClanAssetInventoryScreenState
                         decoration: InputDecoration(
                           suffixText: asset.unit,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -2891,16 +2947,17 @@ class _ClanAssetInventoryScreenState
                       const Text(
                         'Tình trạng hiện vật *',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: condition,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -2951,7 +3008,7 @@ class _ClanAssetInventoryScreenState
                     const Text(
                       'Vị trí lưu trữ hiện tại',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
@@ -2960,7 +3017,7 @@ class _ClanAssetInventoryScreenState
                       controller: locCtrl,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -2972,7 +3029,7 @@ class _ClanAssetInventoryScreenState
                     const Text(
                       'Ghi chú đợt kiểm kê',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
@@ -2987,7 +3044,7 @@ class _ClanAssetInventoryScreenState
                                   : 'VD: Nhập chi tiết các vật phẩm cần phục chế, kiểm tra...')
                             : 'VD: Kiểm kê định kỳ rằm tháng Giêng, đồ đồng sáng bóng...',
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         contentPadding: const EdgeInsets.all(10),
                       ),
@@ -3116,7 +3173,7 @@ class _ClanAssetInventoryScreenState
                                 content: Text(
                                   'Đã cập nhật kết quả kiểm kê cho "${asset.assetName}" thành công!',
                                 ),
-                                backgroundColor: const Color(0xFF006E2A),
+                                backgroundColor: AppColors.emerald,
                               ),
                             );
                           }
@@ -3145,7 +3202,7 @@ class _ClanAssetInventoryScreenState
                     : const Icon(Icons.check, size: 16),
                 label: const Text('Lưu Kết Quả Kiểm Kê'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF006E2A),
+                  backgroundColor: AppColors.emerald,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -3180,39 +3237,36 @@ class _ClanAssetInventoryScreenState
           child: Text(
             label,
             style: const TextStyle(
+              fontFamily: AppTypography.sans,
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF1E293B),
+              color: AppColors.ink,
             ),
           ),
         ),
         IconButton(
           onPressed: onMinus,
           icon: const Icon(Icons.remove_circle_outline, size: 18),
-          color: onMinus != null
-              ? const Color(0xFF64748B)
-              : const Color(0xFFCBD5E1),
+          color: onMinus != null ? AppColors.inkSecondary : AppColors.border,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         ),
-        SizedBox(
-          width: 36,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 42),
           child: Text(
             '$count $unit',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: AppTypography.mono(
               fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
           ),
         ),
         IconButton(
           onPressed: onPlus,
           icon: const Icon(Icons.add_circle_outline, size: 18),
-          color: onPlus != null
-              ? const Color(0xFF006E2A)
-              : const Color(0xFFCBD5E1),
+          color: onPlus != null ? AppColors.emerald : AppColors.border,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
         ),
@@ -3226,16 +3280,29 @@ class _ClanAssetInventoryScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF6B584E)),
+          Flexible(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
+                fontSize: 12,
+                color: AppColors.inkSecondary,
+              ),
+            ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2B1810),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 6,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ],
@@ -3251,19 +3318,22 @@ class _ClanAssetInventoryScreenState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
         title: Row(
           children: [
-            const Icon(Icons.history, color: Color(0xFF8B1E1E), size: 22),
+            const Icon(Icons.history, color: AppColors.primary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Lịch Sử Kiểm Kê: ${asset.assetName}',
                 style: const TextStyle(
-                  fontFamily: 'Merriweather',
+                  fontFamily: AppTypography.serif,
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
                 ),
               ),
             ),
@@ -3273,7 +3343,7 @@ class _ClanAssetInventoryScreenState
           constraints: const BoxConstraints(maxWidth: 520, maxHeight: 520),
           child: SingleChildScrollView(
             child: SizedBox(
-              width: 520,
+              width: double.maxFinite,
               child: Consumer(
                 builder: (context, ref, _) {
                   final auditsAsync = ref.watch(
@@ -3283,30 +3353,32 @@ class _ClanAssetInventoryScreenState
                     loading: () => const Center(
                       child: Padding(
                         padding: EdgeInsets.all(24),
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                     error: (e, _) => Center(
                       child: Text(
                         'Lỗi tải lịch sử kiểm kê: $e',
-                        style: const TextStyle(color: Colors.red),
+                        style: const TextStyle(color: AppColors.danger),
                       ),
                     ),
                     data: (audits) {
                       if (audits.isEmpty) {
                         return Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(12),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFDFBF7),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFE8DFD8),
+                                  color: AppColors.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
                                   ),
+                                  border: Border.all(color: AppColors.border),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3315,22 +3387,27 @@ class _ClanAssetInventoryScreenState
                                       children: [
                                         Icon(
                                           Icons.inventory_2_outlined,
-                                          color: Color(0xFF8B1E1E),
+                                          color: AppColors.primary,
                                           size: 18,
                                         ),
                                         SizedBox(width: 8),
-                                        Text(
-                                          'Hồ sơ khởi tạo bảo vật ban đầu',
-                                          style: TextStyle(
-                                            fontFamily: 'Plus Jakarta Sans',
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFF2B1810),
+                                        Expanded(
+                                          child: Text(
+                                            'Hồ sơ khởi tạo bảo vật ban đầu',
+                                            style: TextStyle(
+                                              fontFamily: AppTypography.sans,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.ink,
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const Divider(height: 16),
+                                    const Divider(
+                                      height: 16,
+                                      color: AppColors.border,
+                                    ),
                                     _buildAssetAuditHistoryRow(
                                       'Số lượng bàn giao ban đầu:',
                                       '${asset.quantity} ${asset.unit}',
@@ -3356,8 +3433,9 @@ class _ClanAssetInventoryScreenState
                                 'Bảo vật chưa có đợt kiểm kê hiện trạng định kỳ nào phát sinh.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12,
-                                  color: Color(0xFF755B53),
+                                  color: AppColors.inkSecondary,
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -3375,10 +3453,12 @@ class _ClanAssetInventoryScreenState
                                     'Tiến Hành Kiểm Kê Hiện Trạng Ngay',
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF006E2A),
+                                    backgroundColor: AppColors.emerald,
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
@@ -3392,8 +3472,10 @@ class _ClanAssetInventoryScreenState
                       }
                       return ListView.separated(
                         shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
                         itemCount: audits.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, _) =>
+                            const Divider(height: 1, color: AppColors.border),
                         itemBuilder: (_, i) {
                           final a = audits[i];
                           final dateStr = a.auditDate != null
@@ -3402,19 +3484,19 @@ class _ClanAssetInventoryScreenState
                               : 'Gần đây';
                           return ListTile(
                             dense: true,
-                            leading: CircleAvatar(
-                              backgroundColor: const Color(0xFF006E2A)
-                                  .withValues(alpha: 0.1),
-                              child: const Icon(
+                            leading: const CircleAvatar(
+                              backgroundColor: AppColors.emeraldSoft,
+                              child: Icon(
                                 Icons.verified,
-                                color: Color(0xFF006E2A),
+                                color: AppColors.emerald,
                                 size: 18,
                               ),
                             ),
                             title: Text(
                               'SL thực tế: ${a.actualQuantity} • Tình trạng: ${a.conditionStatus}',
                               style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                                fontFamily: AppTypography.sans,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             subtitle: Text(

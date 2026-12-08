@@ -1,23 +1,27 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../event/presentation/providers/event_providers.dart';
+import '../../../genealogy/data/models/branch_models.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
+import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
-import '../widgets/electronic_receipt_dialog.dart';
 import '../services/contribution_pdf_service.dart';
-
-import 'package:collection/collection.dart';
-import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
-import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
-import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
-import 'package:familyfund_app/features/event/presentation/providers/event_providers.dart';
+import '../widgets/electronic_receipt_dialog.dart';
 
 /// Task #71: Giao diện Bàn Tiếp Nhận Đóng Góp của Thủ Quỹ (TiepNhanDongGopUI).
 /// Chuẩn hóa theo tiêu chuẩn Warm Editorial Heritage & UI/UX Pro Max:
@@ -72,13 +76,21 @@ class _ReceiveContributionScreenState
     final isDesktop = MediaQuery.of(context).size.width >= 960;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6), // Warm Canvas
-      appBar: const HeritageNavBar(currentRoute: '/contributions'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/contributions'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/contributions',
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 80),
+        padding: EdgeInsets.fromLTRB(
+          isDesktop ? AppSpacing.lg : AppSpacing.md,
+          20,
+          isDesktop ? AppSpacing.lg : AppSpacing.md,
+          isDesktop ? 48 : 110,
+        ),
         child: Center(
           child: Container(
             constraints: const BoxConstraints(maxWidth: 1240),
@@ -90,11 +102,11 @@ class _ReceiveContributionScreenState
                   context,
                   canManageContributions: canManageContributions,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
                 // 4 Thẻ chỉ số tổng kết tài chính sự kiện
                 _buildStatCards(uiState, isDesktop),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Bảng Sổ Cái Giao Dịch kèm Bộ lọc & Tìm kiếm thời gian thực
                 _buildTransactionSection(
@@ -114,13 +126,13 @@ class _ReceiveContributionScreenState
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _showAddContributionModal(context),
-              backgroundColor: const Color(0xFF8B1E1E),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 4,
               icon: const Icon(Icons.add_circle_outline, size: 22),
               label: const Text(
                 'Lập Phiếu Mới',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
             ),
     );
@@ -195,34 +207,49 @@ class _ReceiveContributionScreenState
     final canApproveLedger = session.canApproveLedgerAdjustment;
     final canProposeDisbursement = session.canProposeCommonFundDisbursement;
     final canReviewDisbursement = session.canReviewCommonFundDisbursement;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFFDF8), Color(0xFFF7EFE1)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD4A017), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C8B1E1E),
-            blurRadius: 14,
-            offset: Offset(0, 4),
+
+    Widget buildShortcutPill({
+      required VoidCallback onPressed,
+      required IconData icon,
+      required String label,
+      Color iconColor = AppColors.primary,
+    }) {
+      return OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 16, color: iconColor),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          backgroundColor: AppColors.surface,
+          side: const BorderSide(color: AppColors.border),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          minimumSize: const Size(0, 38),
+          textStyle: const TextStyle(
+            fontFamily: AppTypography.sans,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
           ),
-        ],
-      ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+        ),
+      );
+    }
+
+    return HeritageCard(
+      padding: const EdgeInsets.all(20),
+      backgroundColor: AppColors.surface,
+      borderColor: AppColors.gold,
+      topAccentColor: AppColors.gold,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isNarrow = constraints.maxWidth < 1180;
           final infoColumn = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
-                runSpacing: 4,
+                runSpacing: 6,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -230,32 +257,28 @@ class _ReceiveContributionScreenState
                       vertical: 3.5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8B1E1E).withAlpha(15),
-                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                       border: Border.all(
-                        color: const Color(0xFF8B1E1E),
-                        width: 1,
+                        color: AppColors.primary.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF8B1E1E),
-                            shape: BoxShape.circle,
-                          ),
+                        CircleAvatar(
+                          radius: 3.5,
+                          backgroundColor: AppColors.primary,
                         ),
-                        const SizedBox(width: 5),
-                        const Text(
+                        SizedBox(width: 5),
+                        Text(
                           'KỲ LỄ ĐANG DIỄN RA',
                           style: TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
-                            color: Color(0xFF8B1E1E),
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -264,9 +287,10 @@ class _ReceiveContributionScreenState
                   const Text(
                     'Hạch toán tự động qua VietQR & Sổ cái',
                     style: TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF54433E),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                 ],
@@ -275,9 +299,10 @@ class _ReceiveContributionScreenState
               const Text(
                 'Bàn Tiếp Nhận Đóng Góp & Sổ Cái',
                 style: TextStyle(
+                  fontFamily: AppTypography.serif,
                   fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF7A1518),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -293,12 +318,9 @@ class _ReceiveContributionScreenState
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFFD4A017),
-                        width: 1.2,
-                      ),
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(color: AppColors.gold, width: 1.2),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String?>(
@@ -307,9 +329,10 @@ class _ReceiveContributionScreenState
                         hint: const Text(
                           'Tất cả sự kiện / kỳ lễ giỗ',
                           style: TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1518),
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
                           ),
                         ),
                         items: [
@@ -318,8 +341,9 @@ class _ReceiveContributionScreenState
                             child: Text(
                               'Toàn bộ sự kiện (Không lọc theo sự kiện)',
                               style: TextStyle(
+                                fontFamily: AppTypography.sans,
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -333,13 +357,15 @@ class _ReceiveContributionScreenState
                                       ev.eventName,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: AppTypography.sans,
                                         fontSize: 13.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xFF2B1810),
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.ink,
                                       ),
                                     ),
                                   ),
-                                  if (ev.status == 'ONGOING')
+                                  if (ev.status == 'ONGOING' ||
+                                      ev.status == 'Ongoing')
                                     Container(
                                       margin: const EdgeInsets.only(left: 6),
                                       padding: const EdgeInsets.symmetric(
@@ -347,16 +373,16 @@ class _ReceiveContributionScreenState
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF006E2A)
-                                            .withValues(alpha: 0.1),
+                                        color: AppColors.emeraldSoft,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: const Text(
                                         'Đang diễn ra',
                                         style: TextStyle(
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF006E2A),
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.emerald,
                                         ),
                                       ),
                                     ),
@@ -366,9 +392,7 @@ class _ReceiveContributionScreenState
                           ),
                         ],
                         onChanged: (val) {
-                          setState(() {
-                            _selectedEventId = val;
-                          });
+                          setState(() => _selectedEventId = val);
                         },
                       ),
                     ),
@@ -379,15 +403,16 @@ class _ReceiveContributionScreenState
               const Text(
                 'Bàn tiếp nhận Thủ quỹ: Đối soát tức thì, tự động xuất biên lai điện tử và niêm phong sổ cái.',
                 style: TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: 13,
-                  color: Color(0xFF54433E),
+                  color: AppColors.inkSecondary,
                   height: 1.4,
                 ),
               ),
             ],
           );
 
-          final actionButtons = Wrap(
+          final primaryActions = Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
@@ -397,14 +422,14 @@ class _ReceiveContributionScreenState
                   icon: const Icon(Icons.post_add, size: 18),
                   label: const Text('Tiếp Nhận Tại Bàn'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B1E1E),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
                 ),
@@ -413,14 +438,15 @@ class _ReceiveContributionScreenState
                 icon: const Icon(Icons.qr_code_2, size: 18),
                 label: const Text('Đóng Góp VietQR'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF3F51B5),
-                  side: const BorderSide(color: Color(0xFF3F51B5)),
+                  foregroundColor: AppColors.goldText,
+                  backgroundColor: AppColors.goldSoft,
+                  side: const BorderSide(color: AppColors.gold, width: 1.3),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
@@ -436,304 +462,189 @@ class _ReceiveContributionScreenState
                   icon: const Icon(Icons.rule, size: 18),
                   label: const Text('Đối Soát Chuyển Khoản'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF006E2A),
-                    side: const BorderSide(color: Color(0xFF006E2A)),
+                    foregroundColor: AppColors.emerald,
+                    backgroundColor: AppColors.emeraldSoft,
+                    side: const BorderSide(color: AppColors.emerald),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
                 ),
-              if (session.canViewContributionsListReport)
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(
-                    'contributions-list-report',
-                    queryParameters: {
-                      if (_selectedEventId != null &&
-                          _selectedEventId!.isNotEmpty)
-                        'eventId': _selectedEventId!,
-                    },
-                  ),
-                  icon: const Icon(Icons.auto_stories_outlined, size: 18),
-                  label: const Text('Bảng Kê Công Đức'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFD4A017),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBF0),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              if (session.canViewBranchContributionsReport)
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(
-                    'branch-contributions-report',
-                    queryParameters: {
-                      if (_selectedEventId != null &&
-                          _selectedEventId!.isNotEmpty)
-                        'eventId': _selectedEventId!,
-                    },
-                  ),
-                  icon: const Icon(Icons.account_tree_outlined, size: 18),
-                  label: const Text('Báo Cáo Theo Nhánh'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFD4A017),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBF0),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              if (session.canViewFinancialVouchersReport)
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(
-                    'financial-vouchers-report',
-                    queryParameters: {
-                      if (_selectedEventId != null &&
-                          _selectedEventId!.isNotEmpty)
-                        'eventId': _selectedEventId!,
-                    },
-                  ),
-                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                  label: const Text('Chứng Từ Tài Chính'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFD4A017),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBF0),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              if (session.canViewAnnualFundFlowReport)
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed('annual-fund-flow-report'),
-                  icon: const Icon(Icons.monitor_heart_outlined, size: 18),
-                  label: const Text('Sức Khỏe Tài Chính'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFD4A017),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBF0),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/contributions/my-history'),
-                icon: const Icon(Icons.history_edu, size: 18),
-                label: const Text('Đóng Góp Của Tôi'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E)),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
               OutlinedButton.icon(
                 onPressed: () => context.push('/finance/ledger'),
                 icon: const Icon(Icons.verified_user_outlined, size: 18),
                 label: const Text('Sổ Cái Quỹ Chung (SHA-256)'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F766E),
-                  side: const BorderSide(color: Color(0xFF0F766E), width: 1.3),
-                  backgroundColor: const Color(0xFFECFDF5),
+                  foregroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primarySoft,
+                  side: const BorderSide(color: AppColors.primary),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/finance/ledger/annual-audit'),
-                icon: const Icon(Icons.assignment_turned_in_outlined, size: 18),
-                label: const Text('Kiểm Kê Quỹ Hằng Năm'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  side: const BorderSide(color: Color(0xFF8B1E1E), width: 1.3),
-                  backgroundColor: const Color(0xFFFDF2F2),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
+              buildShortcutPill(
+                onPressed: () => context.push('/contributions/my-history'),
+                icon: Icons.history_edu,
+                label: 'Đóng Góp Của Tôi',
               ),
-              OutlinedButton.icon(
-                onPressed: () =>
-                    context.push('/finance/ledger/propose-adjustment'),
-                icon: const Icon(Icons.balance_outlined, size: 18),
-                label: const Text('Đề Xuất Bù Trừ Sổ Cái'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F766E),
-                  side: const BorderSide(color: Color(0xFF0F766E)),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              if (canApproveLedger)
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      context.push('/finance/ledger/review-adjustments'),
-                  icon: const Icon(Icons.verified_user_outlined, size: 18),
-                  label: const Text('Duyệt Bù Trừ Sổ Cái'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFB8860B),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBEB),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              if (canProposeDisbursement)
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      context.push('/finance/disbursements/propose'),
-                  icon: const Icon(Icons.request_quote_outlined, size: 18),
-                  label: const Text('Đề Xuất Chi Quỹ Chung'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(color: Color(0xFF8B1E1E)),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              if (canReviewDisbursement)
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      context.push('/finance/disbursements/review'),
-                  icon: const Icon(Icons.lock_outline_rounded, size: 18),
-                  label: const Text('Ký Duyệt Chi Quỹ Chung'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(
-                      color: Color(0xFFB8860B),
-                      width: 1.3,
-                    ),
-                    backgroundColor: const Color(0xFFFFFBEB),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
             ],
+          );
+
+          final shortcutsStrip = Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'BÁO CÁO MINH BẠCH & PHÊ DUYỆT QUỸ',
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (session.canViewContributionsListReport)
+                      buildShortcutPill(
+                        onPressed: () => context.pushNamed(
+                          'contributions-list-report',
+                          queryParameters: {
+                            if (_selectedEventId != null &&
+                                _selectedEventId!.isNotEmpty)
+                              'eventId': _selectedEventId!,
+                          },
+                        ),
+                        icon: Icons.auto_stories_outlined,
+                        label: 'Bảng Kê Công Đức',
+                        iconColor: AppColors.goldText,
+                      ),
+                    if (session.canViewBranchContributionsReport)
+                      buildShortcutPill(
+                        onPressed: () => context.pushNamed(
+                          'branch-contributions-report',
+                          queryParameters: {
+                            if (_selectedEventId != null &&
+                                _selectedEventId!.isNotEmpty)
+                              'eventId': _selectedEventId!,
+                          },
+                        ),
+                        icon: Icons.account_tree_outlined,
+                        label: 'Báo Cáo Theo Nhánh',
+                        iconColor: AppColors.goldText,
+                      ),
+                    if (session.canViewFinancialVouchersReport)
+                      buildShortcutPill(
+                        onPressed: () => context.pushNamed(
+                          'financial-vouchers-report',
+                          queryParameters: {
+                            if (_selectedEventId != null &&
+                                _selectedEventId!.isNotEmpty)
+                              'eventId': _selectedEventId!,
+                          },
+                        ),
+                        icon: Icons.receipt_long_outlined,
+                        label: 'Chứng Từ Tài Chính',
+                        iconColor: AppColors.goldText,
+                      ),
+                    if (session.canViewAnnualFundFlowReport)
+                      buildShortcutPill(
+                        onPressed: () =>
+                            context.pushNamed('annual-fund-flow-report'),
+                        icon: Icons.monitor_heart_outlined,
+                        label: 'Sức Khỏe Tài Chính',
+                        iconColor: AppColors.goldText,
+                      ),
+                    buildShortcutPill(
+                      onPressed: () =>
+                          context.push('/finance/ledger/annual-audit'),
+                      icon: Icons.assignment_turned_in_outlined,
+                      label: 'Kiểm Kê Quỹ Hằng Năm',
+                    ),
+                    buildShortcutPill(
+                      onPressed: () =>
+                          context.push('/finance/ledger/propose-adjustment'),
+                      icon: Icons.balance_outlined,
+                      label: 'Đề Xuất Bù Trừ Sổ Cái',
+                    ),
+                    if (canApproveLedger)
+                      buildShortcutPill(
+                        onPressed: () =>
+                            context.push('/finance/ledger/review-adjustments'),
+                        icon: Icons.verified_user_outlined,
+                        label: 'Duyệt Bù Trừ Sổ Cái',
+                        iconColor: AppColors.goldText,
+                      ),
+                    if (canProposeDisbursement)
+                      buildShortcutPill(
+                        onPressed: () =>
+                            context.push('/finance/disbursements/propose'),
+                        icon: Icons.request_quote_outlined,
+                        label: 'Đề Xuất Chi Quỹ Chung',
+                      ),
+                    if (canReviewDisbursement)
+                      buildShortcutPill(
+                        onPressed: () =>
+                            context.push('/finance/disbursements/review'),
+                        icon: Icons.lock_outline_rounded,
+                        label: 'Ký Duyệt Chi Quỹ Chung',
+                        iconColor: AppColors.goldText,
+                      ),
+                  ],
+                ),
+              ],
+            ),
           );
 
           final headerIcon = Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF8B1E1E), Color(0xFF6B1414)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x208B1E1E),
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ],
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.goldBright, width: 1.2),
+              boxShadow: AppShadows.cardShadow,
             ),
             child: const Icon(
               Icons.celebration,
-              color: Color(0xFFD4A017),
-              size: 30,
+              color: AppColors.goldBright,
+              size: 28,
             ),
           );
 
-          if (isNarrow) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    headerIcon,
-                    const SizedBox(width: 14),
-                    Expanded(child: infoColumn),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                actionButtons,
-              ],
-            );
-          }
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              headerIcon,
-              const SizedBox(width: 18),
-              Expanded(child: infoColumn),
-              const SizedBox(width: 18),
-              Flexible(child: actionButtons),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  headerIcon,
+                  SizedBox(width: constraints.maxWidth >= 700 ? 16 : 12),
+                  Expanded(child: infoColumn),
+                ],
+              ),
+              const SizedBox(height: 16),
+              primaryActions,
+              const SizedBox(height: 12),
+              shortcutsStrip,
             ],
           );
         },
@@ -748,9 +659,10 @@ class _ReceiveContributionScreenState
         value: currencyFormatter.format(uiState.totalCashAmount),
         subtitle: '${uiState.cashReceipts.length} lượt đóng góp đã tất toán',
         icon: Icons.payments,
-        color: const Color(0xFF2E8B43),
+        color: AppColors.emerald,
         footerBadge: '+18.4% so với kỳ trước',
         footerIcon: Icons.trending_up,
+        isCompact: !isDesktop,
       ),
       _statCard(
         title: 'CHUYỂN KHOẢN',
@@ -758,56 +670,77 @@ class _ReceiveContributionScreenState
         subtitle:
             '${uiState.cashReceipts.where((r) => r.paymentMethod == PaymentMethod.BankTransfer).length} giao dịch chuyển khoản',
         icon: Icons.qr_code_2,
-        color: const Color(0xFF3F51B5),
+        color: AppColors.primary,
         footerBadge: 'Đồng bộ sao kê tức thì',
         footerIcon: Icons.verified,
+        isCompact: !isDesktop,
       ),
       _statCard(
         title: 'HIỆN VẬT CÚNG TIẾN (QUY ĐỔI)',
         value: currencyFormatter.format(uiState.totalInKindConvertedAmount),
         subtitle: '${uiState.inKindReceipts.length} hiện vật đã tiếp nhận',
         icon: Icons.inventory_2,
-        color: const Color(0xFFB36E1B),
+        color: AppColors.amber,
         footerBadge: '${uiState.clanAssets.length} món trong kho từ đường',
         footerIcon: Icons.account_balance,
+        isCompact: !isDesktop,
       ),
       _statCard(
         title: 'HIỆN VẬT CHỜ XỬ LÝ VÒNG ĐỜI',
         value: '${uiState.pendingInKindCount} hiện vật',
         subtitle: 'Cần phân loại: Tiêu hao cỗ / Nhập kho',
         icon: Icons.pending_actions,
-        color: const Color(0xFFC64545),
+        color: uiState.pendingInKindCount > 0
+            ? AppColors.danger
+            : AppColors.emerald,
         footerBadge: uiState.pendingInKindCount > 0
             ? 'Cần xử lý sau đại lễ'
             : 'Đã phân loại xong',
         footerIcon: Icons.schedule,
         isAlert: uiState.pendingInKindCount > 0,
+        isCompact: !isDesktop,
       ),
     ];
 
     if (isDesktop) {
-      return Row(
-        children: cards
-            .map(
-              (c) => Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: c,
-                ),
-              ),
-            )
-            .toList(),
-      );
-    } else {
-      return Column(
-        children: cards
-            .map(
-              (c) =>
-                  Padding(padding: const EdgeInsets.only(bottom: 12), child: c),
-            )
-            .toList(),
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < cards.length; i++) ...[
+              Expanded(child: cards[i]),
+              if (i < cards.length - 1) const SizedBox(width: 12),
+            ],
+          ],
+        ),
       );
     }
+
+    return Column(
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: 10),
+              Expanded(child: cards[1]),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[2]),
+              const SizedBox(width: 10),
+              Expanded(child: cards[3]),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _statCard({
@@ -819,80 +752,78 @@ class _ReceiveContributionScreenState
     required String footerBadge,
     required IconData footerIcon,
     bool isAlert = false,
+    bool isCompact = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isAlert
-              ? const Color(0xFFC64545).withAlpha(120)
-              : const Color(0xFFE6DFD8),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+    return HeritageCard(
+      padding: EdgeInsets.all(isCompact ? 13 : 16),
+      topAccentColor: color,
+      borderColor: isAlert ? AppColors.danger.withValues(alpha: 0.45) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  title.toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                    color: Color(0xFF54433E),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title.toUpperCase(),
+                      style: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                        color: AppColors.inkMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(icon, color: color, size: 16),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.mono(
+                  fontSize: isCompact ? 15.5 : 18.5,
+                  fontWeight: FontWeight.w700,
+                  color: color,
                 ),
               ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(20),
-                  borderRadius: BorderRadius.circular(8),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 11.5,
+                  color: AppColors.inkSecondary,
                 ),
-                child: Icon(icon, color: color, size: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFF54433E)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
             decoration: BoxDecoration(
-              color: color.withAlpha(15),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: color.withAlpha(40)),
+              color: color.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -905,6 +836,7 @@ class _ReceiveContributionScreenState
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: color,
@@ -936,275 +868,296 @@ class _ReceiveContributionScreenState
     final inKindCount = uiState.inKindReceipts.length;
     final pendingCount = uiState.pendingInKindCount;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header Sổ Cái
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(
+    return HeritageCard(
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wideHeader = box.maxWidth >= 700;
+          final wideTable = box.maxWidth >= 900;
+
+          const titleBlock = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Sổ Cái Đối Soát Đóng Góp Sự Kiện',
+                style: TextStyle(
+                  fontFamily: AppTypography.serif,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              SizedBox(height: 3),
+              Text(
+                'Danh sách ghi nhận các khoản cúng tiến bằng tiền mặt, chuyển khoản và hiện vật.',
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 13,
+                  color: AppColors.inkSecondary,
+                ),
+              ),
+            ],
+          );
+
+          final buttonsWrap = Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    final cashToExport = filteredCash.isNotEmpty
+                        ? filteredCash
+                        : uiState.cashReceipts;
+                    final inKindToExport = filteredInKind.isNotEmpty
+                        ? filteredInKind
+                        : uiState.inKindReceipts;
+                    await ContributionPdfService.exportLedgerPdf(
+                      eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
+                      cashReceipts: cashToExport,
+                      inKindReceipts: inKindToExport,
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Không thể mở tệp PDF: $e'),
+                          backgroundColor: AppColors.danger,
+                        ),
+                      );
+                    }
+                  }
+                },
+                icon: const Icon(Icons.download, size: 16),
+                label: const Text('Xuất Sổ Cái PDF'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.emerald,
+                  side: const BorderSide(color: AppColors.emerald),
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                ),
+              ),
+              if (canManageContributions)
+                ElevatedButton.icon(
+                  onPressed: () => _showAddContributionModal(context),
+                  icon: const Icon(Icons.add_circle_outline, size: 18),
+                  label: const Text('Lập Phiếu Đóng Góp Mới'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    elevation: 1,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                  ),
+                ),
+            ],
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.all(wideHeader ? 20 : 16),
+                child: wideHeader
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Expanded(child: titleBlock),
+                          const SizedBox(width: 12),
+                          buttonsWrap,
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          titleBlock,
+                          const SizedBox(height: 12),
+                          buttonsWrap,
+                        ],
+                      ),
+              ),
+              const Divider(height: 1, color: AppColors.border),
+
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: wideHeader ? 20 : 16,
+                  vertical: 14,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (val) => setState(() => _keyword = val.trim()),
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 13.5,
+                    color: AppColors.ink,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Tìm theo tên con cháu, mã phiếu thu (PT-...) hoặc tên hiện vật...',
+                    hintStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 13,
+                      color: AppColors.inkMuted,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    suffixIcon: _keyword.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(
+                              Icons.clear,
+                              size: 18,
+                              color: AppColors.inkSecondary,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _keyword = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.surfaceSubtle,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(
+                  horizontal: wideHeader ? 20 : 16,
+                  vertical: 2,
+                ),
+                child: Row(
+                  children: [
+                    _buildFilterChip(
+                      'Tất cả',
+                      'all',
+                      uiState.cashReceipts.length +
+                          uiState.inKindReceipts.length,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip('Tiền mặt', 'cash', cashCount),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      'Chuyển khoản',
+                      'bank_transfer',
+                      vietqrCount,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      'Hiện vật dâng lễ',
+                      'in_kind',
+                      inKindCount,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      'Chờ xử lý cỗ/kho',
+                      'pending',
+                      pendingCount,
+                      isWarning: pendingCount > 0,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      'Đã tiêu hao cỗ',
+                      'consumed',
+                      uiState.consumedInKindCount,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      'Đã hoàn trả',
+                      'returned',
+                      uiState.returnedInKindCount,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: AppColors.border),
+
+              if (totalTransactions == 0)
+                Padding(
+                  padding: const EdgeInsets.all(36),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Sổ Cái Đối Soát Đóng Góp Sự Kiện',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
-                          letterSpacing: -0.2,
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceSubtle,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Icon(
+                          Icons.search_off,
+                          size: 38,
+                          color: AppColors.inkMuted,
                         ),
                       ),
-                      SizedBox(height: 3),
+                      const SizedBox(height: 14),
                       Text(
-                        'Danh sách ghi nhận các khoản cúng tiến bằng tiền mặt, chuyển khoản và hiện vật.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF54433E),
+                        _keyword.isNotEmpty
+                            ? 'Không tìm thấy khoản đóng góp nào khớp với "$_keyword"'
+                            : 'Không có giao dịch nào trong phân loại này',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      if (_keyword.isNotEmpty || _selectedFilter != 'all')
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _keyword = '';
+                              _selectedFilter = 'all';
+                            });
+                          },
+                          icon: const Icon(Icons.refresh, size: 16),
+                          label: const Text('Xóa bộ lọc để xem tất cả'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                          ),
+                        ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        try {
-                          final cashToExport = filteredCash.isNotEmpty
-                              ? filteredCash
-                              : uiState.cashReceipts;
-                          final inKindToExport = filteredInKind.isNotEmpty
-                              ? filteredInKind
-                              : uiState.inKindReceipts;
-                          await ContributionPdfService.exportLedgerPdf(
-                            eventName:
-                                'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
-                            cashReceipts: cashToExport,
-                            inKindReceipts: inKindToExport,
-                          );
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Không thể mở tệp PDF: $e'),
-                                backgroundColor: const Color(0xFFBA1A1A),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.download, size: 16),
-                      label: const Text('Xuất Sổ Cái PDF'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF2E8B43),
-                        side: const BorderSide(color: Color(0xFF2E8B43)),
-                        minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                    if (canManageContributions)
-                      ElevatedButton.icon(
-                        onPressed: () => _showAddContributionModal(context),
-                        icon: const Icon(Icons.add_circle_outline, size: 18),
-                        label: const Text('Lập Phiếu Đóng Góp Mới'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8B1E1E),
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 42),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          elevation: 1,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE6DFD8)),
 
-          // Thanh Tìm Kiếm Thời Gian Thực (UI/UX Pro Max)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _keyword = val.trim()),
-              style: const TextStyle(fontSize: 13.5, color: Color(0xFF2B1810)),
-              decoration: InputDecoration(
-                hintText: 'Tìm theo tên con cháu, mã phiếu thu (PT-...) hoặc tên hiện vật...',
-                hintStyle: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF78655C),
-                ),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: Color(0xFF8B1E1E),
-                  size: 20,
-                ),
-                suffixIcon: _keyword.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(
-                          Icons.clear,
-                          size: 18,
-                          color: Color(0xFF54433E),
-                        ),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _keyword = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: const Color(0xFFFAF9F6),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFE6DFD8)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFE6DFD8)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Bộ Lọc Phân Đoạn Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-            child: Row(
-              children: [
-                _buildFilterChip(
-                  'Tất cả',
-                  'all',
-                  uiState.cashReceipts.length + uiState.inKindReceipts.length,
-                ),
-                const SizedBox(width: 8),
-                _buildFilterChip('Tiền mặt', 'cash', cashCount),
-                const SizedBox(width: 8),
-                _buildFilterChip('Chuyển khoản', 'bank_transfer', vietqrCount),
-                const SizedBox(width: 8),
-                _buildFilterChip('Hiện vật dâng lễ', 'in_kind', inKindCount),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  'Chờ xử lý cỗ/kho',
-                  'pending',
-                  pendingCount,
-                  isWarning: pendingCount > 0,
-                ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  'Đã tiêu hao cỗ',
-                  'consumed',
-                  uiState.consumedInKindCount,
-                ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  'Đã hoàn trả',
-                  'returned',
-                  uiState.returnedInKindCount,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFE6DFD8)),
-
-          // Empty state khi không khớp kết quả tìm kiếm
-          if (totalTransactions == 0)
-            Padding(
-              padding: const EdgeInsets.all(40),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAF9F6),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFE6DFD8)),
-                    ),
-                    child: const Icon(
-                      Icons.search_off,
-                      size: 40,
-                      color: Color(0xFF78655C),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    _keyword.isNotEmpty
-                        ? 'Không tìm thấy khoản đóng góp nào khớp với "$_keyword"'
-                        : 'Không có giao dịch nào trong phân loại này',
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (_keyword.isNotEmpty || _selectedFilter != 'all')
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {
-                          _keyword = '';
-                          _selectedFilter = 'all';
-                        });
-                      },
-                      icon: const Icon(Icons.refresh, size: 16),
-                      label: const Text('Xóa bộ lọc để xem tất cả'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF8B1E1E),
-                        side: const BorderSide(color: Color(0xFF8B1E1E)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-          // Render Desktop Table hoặc Mobile Cards
-          if (totalTransactions > 0)
-            if (isDesktop)
-              _buildDesktopLedgerTable(filteredCash, filteredInKind)
-            else
-              _buildMobileLedgerCards(filteredCash, filteredInKind),
-        ],
+              if (totalTransactions > 0)
+                if (wideTable)
+                  _buildDesktopLedgerTable(filteredCash, filteredInKind)
+                else
+                  _buildMobileLedgerCards(filteredCash, filteredInKind),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1220,92 +1173,64 @@ class _ReceiveContributionScreenState
       label: Text('$label ($count)'),
       selected: isSelected,
       onSelected: (_) => setState(() => _selectedFilter = key),
-      selectedColor: isWarning
-          ? const Color(0xFFC64545).withAlpha(30)
-          : const Color(0xFF8B1E1E),
-      backgroundColor: const Color(0xFFFAF9F6),
+      checkmarkColor: isWarning ? AppColors.danger : Colors.white,
+      selectedColor: isWarning ? AppColors.dangerSoft : AppColors.primary,
+      backgroundColor: AppColors.canvas,
       labelStyle: TextStyle(
+        fontFamily: AppTypography.sans,
         fontSize: 12.5,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         color: isSelected
-            ? (isWarning ? const Color(0xFFC64545) : Colors.white)
-            : const Color(0xFF54433E),
+            ? (isWarning ? AppColors.danger : Colors.white)
+            : AppColors.inkSecondary,
       ),
       side: BorderSide(
         color: isSelected
-            ? (isWarning ? const Color(0xFFC64545) : const Color(0xFF8B1E1E))
-            : const Color(0xFFE6DFD8),
+            ? (isWarning ? AppColors.danger : AppColors.primary)
+            : AppColors.border,
         width: 1.0,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
     );
   }
 
-  // Bảng Sổ Cái Chuẩn Desktop (Warm Editorial Data Table)
+  // Bảng Sổ Cái Chuẩn Desktop (Sơn Mài & Hoàng Kim)
   Widget _buildDesktopLedgerTable(
     List<ElectronicReceiptDto> cashList,
     List<InKindElectronicReceiptDto> inKindList,
   ) {
+    const headerStyle = TextStyle(
+      fontFamily: AppTypography.sans,
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.5,
+      color: AppColors.inkMuted,
+    );
     return Column(
       children: [
-        // Table Header
         Container(
-          color: const Color(0xFFF0EDEB),
+          color: AppColors.surfaceSubtle,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Row(
-            children: const [
+          child: const Row(
+            children: [
               SizedBox(
                 width: 150,
-                child: Text(
-                  'MÃ GD / NGÀY',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
+                child: Text('MÃ GD / NGÀY', style: headerStyle),
               ),
               Expanded(
                 flex: 4,
-                child: Text(
-                  'NGƯỜI NỘP / NỘI DUNG',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
+                child: Text('NGƯỜI NỘP / NỘI DUNG', style: headerStyle),
               ),
-              Expanded(
-                flex: 3,
-                child: Text(
-                  'HÌNH THỨC',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
-              ),
+              Expanded(flex: 3, child: Text('HÌNH THỨC', style: headerStyle)),
               SizedBox(
                 width: 160,
                 child: Text(
                   'SỐ TIỀN / QUY ĐỔI',
                   textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
+                  style: headerStyle,
                 ),
               ),
               SizedBox(
@@ -1313,13 +1238,7 @@ class _ReceiveContributionScreenState
                 child: Text(
                   'TRẠNG THÁI',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
+                  style: headerStyle,
                 ),
               ),
               SizedBox(
@@ -1327,23 +1246,13 @@ class _ReceiveContributionScreenState
                 child: Text(
                   'TÁC VỤ',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.6,
-                    color: Color(0xFF54433E),
-                  ),
+                  style: headerStyle,
                 ),
               ),
             ],
           ),
         ),
-
-        // Hàng tiền mặt & chuyển khoản
         ...cashList.map((r) => _buildDesktopCashRow(r)),
-
-        // Hàng hiện vật
         ...inKindList.map((r) => _buildDesktopInKindRow(r)),
       ],
     );
@@ -1358,12 +1267,11 @@ class _ReceiveContributionScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFF0EDEB))),
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
-          // Mã GD & Ngày
           SizedBox(
             width: 150,
             child: Column(
@@ -1371,39 +1279,37 @@ class _ReceiveContributionScreenState
               children: [
                 Text(
                   r.receiptNumber,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.mono(
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                   ),
                 ),
                 Text(
                   dateStr,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
+                  style: AppTypography.mono(
                     fontSize: 11,
-                    color: Color(0xFF78655C),
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.inkMuted,
                   ),
                 ),
               ],
             ),
           ),
-
-          // Người nộp & Avatar
           Expanded(
             flex: 4,
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 14,
-                  backgroundColor: const Color(0xFF8B1E1E).withAlpha(20),
+                  backgroundColor: AppColors.primarySoft,
                   child: Text(
                     initials,
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B1E1E),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -1415,17 +1321,18 @@ class _ReceiveContributionScreenState
                       Text(
                         r.payerMemberName ?? r.payerMemberId,
                         style: const TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTypography.sans,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13.5,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         'ID: ${r.payerMemberId}',
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
+                        style: AppTypography.mono(
                           fontSize: 11,
-                          color: Color(0xFF54433E),
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ],
@@ -1434,8 +1341,6 @@ class _ReceiveContributionScreenState
               ],
             ),
           ),
-
-          // Hình thức
           Expanded(
             flex: 3,
             child: Align(
@@ -1447,13 +1352,12 @@ class _ReceiveContributionScreenState
                 ),
                 decoration: BoxDecoration(
                   color: isVietQr
-                      ? const Color(0xFFF0F2FE)
-                      : const Color(0xFFEDF7EE),
-                  borderRadius: BorderRadius.circular(20),
+                      ? AppColors.primarySoft
+                      : AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: isVietQr
-                        ? const Color(0xFF3F51B5).withAlpha(50)
-                        : const Color(0xFF2E8B43).withAlpha(50),
+                    color: (isVietQr ? AppColors.primary : AppColors.emerald)
+                        .withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -1462,9 +1366,7 @@ class _ReceiveContributionScreenState
                     Icon(
                       isVietQr ? Icons.qr_code_2 : Icons.payments,
                       size: 13,
-                      color: isVietQr
-                          ? const Color(0xFF3F51B5)
-                          : const Color(0xFF2E8B43),
+                      color: isVietQr ? AppColors.primary : AppColors.emerald,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -1473,12 +1375,12 @@ class _ReceiveContributionScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
                           color: isVietQr
-                              ? const Color(0xFF3F51B5)
-                              : const Color(0xFF2E8B43),
+                              ? AppColors.primary
+                              : AppColors.emerald,
                         ),
                       ),
                     ),
@@ -1487,8 +1389,6 @@ class _ReceiveContributionScreenState
               ),
             ),
           ),
-
-          // Số tiền
           SizedBox(
             width: 160,
             child: Align(
@@ -1499,26 +1399,23 @@ class _ReceiveContributionScreenState
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E8B43).withAlpha(15),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: const Color(0xFF2E8B43).withAlpha(40),
+                    color: AppColors.emerald.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
                   '+ ${currencyFormatter.format(r.amount)}',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.mono(
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: Color(0xFF2E8B43),
+                    color: AppColors.emerald,
                   ),
                 ),
               ),
             ),
           ),
-
-          // Trạng thái
           SizedBox(
             width: 180,
             child: Center(
@@ -1528,19 +1425,19 @@ class _ReceiveContributionScreenState
                   vertical: 3.5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E8B43).withAlpha(20),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: const Color(0xFF2E8B43).withAlpha(50),
+                    color: AppColors.emerald.withValues(alpha: 0.3),
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Icon(
                       Icons.check_circle,
                       size: 12,
-                      color: Color(0xFF2E8B43),
+                      color: AppColors.emerald,
                     ),
                     SizedBox(width: 4),
                     Flexible(
@@ -1549,10 +1446,10 @@ class _ReceiveContributionScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E8B43),
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.emerald,
                         ),
                       ),
                     ),
@@ -1561,8 +1458,6 @@ class _ReceiveContributionScreenState
               ),
             ),
           ),
-
-          // Tác vụ
           SizedBox(
             width: 120,
             child: Center(
@@ -1579,16 +1474,17 @@ class _ReceiveContributionScreenState
                   icon: const Icon(Icons.receipt_long, size: 14),
                   label: const Text('Xem Phiếu'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B1E1E),
-                    side: const BorderSide(color: Color(0xFFD4A0A0)),
-                    backgroundColor: const Color(0xFFFAF9F6),
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.borderStrong),
+                    backgroundColor: AppColors.canvas,
                     padding: EdgeInsets.zero,
                     textStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
                 ),
@@ -1610,12 +1506,11 @@ class _ReceiveContributionScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFF0EDEB))),
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
-          // Mã GD & Ngày
           SizedBox(
             width: 150,
             child: Column(
@@ -1623,39 +1518,37 @@ class _ReceiveContributionScreenState
               children: [
                 Text(
                   r.receiptNumber,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.mono(
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                   ),
                 ),
                 Text(
                   dateStr,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
+                  style: AppTypography.mono(
                     fontSize: 11,
-                    color: Color(0xFF78655C),
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.inkMuted,
                   ),
                 ),
               ],
             ),
           ),
-
-          // Người nộp & Hiện vật
           Expanded(
             flex: 4,
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 14,
-                  backgroundColor: const Color(0xFFB36E1B).withAlpha(20),
+                  backgroundColor: AppColors.amberSoft,
                   child: Text(
                     initials,
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFB36E1B),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.amber,
                     ),
                   ),
                 ),
@@ -1667,16 +1560,18 @@ class _ReceiveContributionScreenState
                       Text(
                         '${r.itemName} (${r.quantity} ${r.unit})',
                         style: const TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTypography.sans,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13.5,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         'Cúng tiến: ${r.payerMemberName ?? r.payerMemberId} • ${r.conversionMethod.displayName}',
                         style: const TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ],
@@ -1685,8 +1580,6 @@ class _ReceiveContributionScreenState
               ],
             ),
           ),
-
-          // Hình thức
           Expanded(
             flex: 3,
             child: Align(
@@ -1697,16 +1590,16 @@ class _ReceiveContributionScreenState
                   vertical: 3.5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E1),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.amberSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: const Color(0xFFB36E1B).withAlpha(50),
+                    color: AppColors.amber.withValues(alpha: 0.35),
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.inventory_2, size: 13, color: Color(0xFFB36E1B)),
+                  children: [
+                    Icon(Icons.inventory_2, size: 13, color: AppColors.amber),
                     SizedBox(width: 4),
                     Flexible(
                       child: Text(
@@ -1714,10 +1607,10 @@ class _ReceiveContributionScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFB36E1B),
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.amber,
                         ),
                       ),
                     ),
@@ -1726,8 +1619,6 @@ class _ReceiveContributionScreenState
               ),
             ),
           ),
-
-          // Số tiền quy đổi
           SizedBox(
             width: 160,
             child: Align(
@@ -1738,26 +1629,23 @@ class _ReceiveContributionScreenState
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB36E1B).withAlpha(15),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.amberSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: const Color(0xFFB36E1B).withAlpha(40),
+                    color: AppColors.amber.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Text(
                   '~ ${currencyFormatter.format(r.convertedMonetaryValue)}',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.mono(
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: Color(0xFFB36E1B),
+                    color: AppColors.amber,
                   ),
                 ),
               ),
             ),
           ),
-
-          // Trạng thái
           SizedBox(
             width: 180,
             child: Center(
@@ -1768,9 +1656,10 @@ class _ReceiveContributionScreenState
                 ),
                 decoration: BoxDecoration(
                   color: Color(r.processingStatus.bgColorValue),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: Color(r.processingStatus.colorValue).withAlpha(60),
+                    color: Color(r.processingStatus.colorValue)
+                        .withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
@@ -1788,9 +1677,9 @@ class _ReceiveContributionScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: Color(r.processingStatus.colorValue),
                         ),
                       ),
@@ -1800,8 +1689,6 @@ class _ReceiveContributionScreenState
               ),
             ),
           ),
-
-          // Tác vụ
           SizedBox(
             width: 120,
             child: Center(
@@ -1816,16 +1703,17 @@ class _ReceiveContributionScreenState
                         icon: const Icon(Icons.tune, size: 14),
                         label: const Text('Phân Loại'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8B1E1E),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: EdgeInsets.zero,
                           textStyle: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                         ),
                       )
@@ -1840,16 +1728,17 @@ class _ReceiveContributionScreenState
                         icon: const Icon(Icons.receipt_long, size: 14),
                         label: const Text('Xem Phiếu'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF8B1E1E),
-                          side: const BorderSide(color: Color(0xFFD4A0A0)),
-                          backgroundColor: const Color(0xFFFAF9F6),
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.borderStrong),
+                          backgroundColor: AppColors.canvas,
                           padding: EdgeInsets.zero,
                           textStyle: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                         ),
                       ),
@@ -1861,7 +1750,7 @@ class _ReceiveContributionScreenState
     );
   }
 
-  // Danh sách dạng Cards cho thiết bị nhỏ / Mobile
+  // Danh sách dạng Cards cho thiết bị nhỏ / Mobile (không tràn viền)
   Widget _buildMobileLedgerCards(
     List<ElectronicReceiptDto> cashList,
     List<InKindElectronicReceiptDto> inKindList,
@@ -1870,27 +1759,32 @@ class _ReceiveContributionScreenState
       children: [
         if (cashList.isNotEmpty) ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            color: const Color(0xFFFAF9F6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: AppColors.surfaceSubtle,
             child: Row(
               children: [
-                const Text(
-                  'KHOẢN ĐÓNG GÓP TIỀN MẶT / CHUYỂN KHOẢN',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                    color: Color(0xFF8B1E1E),
+                const Expanded(
+                  child: Text(
+                    'KHOẢN ĐÓNG GÓP TIỀN MẶT / CHUYỂN KHOẢN',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '${cashList.length} khoản',
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
@@ -1900,27 +1794,32 @@ class _ReceiveContributionScreenState
         ],
         if (inKindList.isNotEmpty) ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            color: const Color(0xFFFAF9F6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: AppColors.surfaceSubtle,
             child: Row(
               children: [
-                const Text(
-                  'HIỆN VẬT CÚNG TIẾN (DÂNG LỄ & TÀI SẢN)',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                    color: Color(0xFFB36E1B),
+                const Expanded(
+                  child: Text(
+                    'HIỆN VẬT CÚNG TIẾN (DÂNG LỄ & TÀI SẢN)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                      color: AppColors.amber,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '${inKindList.length} hiện vật',
                   style: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
@@ -1937,45 +1836,45 @@ class _ReceiveContributionScreenState
     final dateFormatted = DateFormat('dd/MM/yyyy HH:mm')
         .format(receipt.contributionDate ?? DateTime.now());
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFF0EDEB))),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: isVietQr
-                  ? const Color(0xFF3F51B5).withAlpha(18)
-                  : const Color(0xFF2E8B43).withAlpha(18),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isVietQr ? Icons.qr_code_2 : Icons.payments,
-              color: isVietQr
-                  ? const Color(0xFF3F51B5)
-                  : const Color(0xFF2E8B43),
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: isVietQr
+                      ? AppColors.primarySoft
+                      : AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(
+                  isVietQr ? Icons.qr_code_2 : Icons.payments,
+                  color: isVietQr ? AppColors.primary : AppColors.emerald,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       receipt.receiptNumber,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: Color(0xFF8B1E1E),
+                      style: AppTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 7,
@@ -1983,61 +1882,70 @@ class _ReceiveContributionScreenState
                       ),
                       decoration: BoxDecoration(
                         color: isVietQr
-                            ? const Color(0xFFF0F2FE)
-                            : const Color(0xFFEDF7EE),
-                        borderRadius: BorderRadius.circular(12),
+                            ? AppColors.primarySoft
+                            : AppColors.emeraldSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
-                          color: isVietQr
-                              ? const Color(0xFF3F51B5).withAlpha(40)
-                              : const Color(0xFF2E8B43).withAlpha(40),
+                          color:
+                              (isVietQr ? AppColors.primary : AppColors.emerald)
+                                  .withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         receipt.paymentMethod.displayName,
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: isVietQr
-                              ? const Color(0xFF3F51B5)
-                              : const Color(0xFF2E8B43),
+                              ? AppColors.primary
+                              : AppColors.emerald,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  receipt.payerMemberName ?? receipt.payerMemberId,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
-                  ),
-                ),
-                Text(
-                  'ID: ${receipt.payerMemberId} • $dateFormatted',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+              ),
+              const SizedBox(width: 8),
               Text(
                 '+ ${currencyFormatter.format(receipt.amount)}',
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E8B43),
+                style: AppTypography.mono(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.emerald,
                 ),
               ),
-              const SizedBox(height: 6),
-              ElevatedButton.icon(
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      receipt.payerMemberName ?? receipt.payerMemberId,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    Text(
+                      'ID: ${receipt.payerMemberId} • $dateFormatted',
+                      style: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 12,
+                        color: AppColors.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
                 onPressed: () {
                   showDialog(
                     context: context,
@@ -2047,15 +1955,16 @@ class _ReceiveContributionScreenState
                 },
                 icon: const Icon(Icons.receipt_long, size: 15),
                 label: const Text('Xem Phiếu'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF5F0E8),
-                  foregroundColor: const Color(0xFF8B1E1E),
-                  elevation: 0,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceSubtle,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.borderStrong),
                   minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   textStyle: const TextStyle(
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -2070,41 +1979,43 @@ class _ReceiveContributionScreenState
     final isPending =
         receipt.processingStatus == InKindProcessingStatus.Pending;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFF0EDEB))),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB36E1B).withAlpha(18),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.inventory_2,
-              color: Color(0xFFB36E1B),
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: AppColors.amberSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: const Icon(
+                  Icons.inventory_2,
+                  color: AppColors.amber,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       receipt.receiptNumber,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: Color(0xFF8B1E1E),
+                      style: AppTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 7,
@@ -2112,97 +2023,104 @@ class _ReceiveContributionScreenState
                       ),
                       decoration: BoxDecoration(
                         color: Color(receipt.processingStatus.bgColorValue),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
                           color: Color(receipt.processingStatus.colorValue)
-                              .withAlpha(80),
+                              .withValues(alpha: 0.35),
                         ),
                       ),
                       child: Text(
                         receipt.processingStatus.displayName,
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: Color(receipt.processingStatus.colorValue),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${receipt.itemName} (${receipt.quantity} ${receipt.unit})',
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
-                  ),
-                ),
-                Text(
-                  'Dâng lễ: ${receipt.payerMemberName ?? receipt.payerMemberId} • ${receipt.conversionMethod.displayName}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF54433E),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+              ),
+              const SizedBox(width: 8),
               Text(
                 '~ ${currencyFormatter.format(receipt.convertedMonetaryValue)}',
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFB36E1B),
+                style: AppTypography.mono(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.amber,
                 ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  OutlinedButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (_) =>
-                            ElectronicReceiptDialog(inKindReceipt: receipt),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF8B1E1E),
-                      side: const BorderSide(color: Color(0xFF8B1E1E)),
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      textStyle: const TextStyle(fontSize: 12),
-                    ),
-                    child: const Text('Xem Phiếu'),
-                  ),
-                  if (isPending &&
-                      ref.watch(
-                        canManageContributionEventProvider(receipt.eventId),
-                      )) ...[
-                    const SizedBox(width: 6),
-                    ElevatedButton(
-                      onPressed: () => _showProcessLifecycleDialog(receipt),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B1E1E),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        textStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      child: const Text('Phân loại'),
-                    ),
-                  ],
-                ],
-              ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${receipt.itemName} (${receipt.quantity} ${receipt.unit})',
+            style: const TextStyle(
+              fontFamily: AppTypography.sans,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Dâng lễ: ${receipt.payerMemberName ?? receipt.payerMemberId} • ${receipt.conversionMethod.displayName}',
+            style: const TextStyle(
+              fontFamily: AppTypography.sans,
+              fontSize: 12,
+              color: AppColors.inkSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                OutlinedButton(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) =>
+                          ElectronicReceiptDialog(inKindReceipt: receipt),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.borderStrong),
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: const Text('Xem Phiếu'),
+                ),
+                if (isPending &&
+                    ref.watch(
+                      canManageContributionEventProvider(receipt.eventId),
+                    ))
+                  ElevatedButton(
+                    onPressed: () => _showProcessLifecycleDialog(receipt),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      textStyle: const TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    child: const Text('Phân loại'),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -2230,22 +2148,23 @@ class _ReceiveContributionScreenState
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFFFFFDF9),
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFFD4A017), width: 1.5),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              side: const BorderSide(color: AppColors.gold, width: 1.5),
             ),
             title: Row(
               children: [
-                const Icon(Icons.sync_alt, color: Color(0xFF8B1E1E)),
+                const Icon(Icons.sync_alt, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Phân Loại Vòng Đời: ${item.itemName}',
                     style: const TextStyle(
+                      fontFamily: AppTypography.serif,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF8B1E1E),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -2258,7 +2177,11 @@ class _ReceiveContributionScreenState
                 children: [
                   const Text(
                     'Chọn phương án xử lý hiện vật sau khi kết thúc nghi lễ tế tổ:',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF54433E)),
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 13,
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
                   const SizedBox(height: 14),
 
@@ -2269,7 +2192,7 @@ class _ReceiveContributionScreenState
                     ),
                     value: InKindProcessingStatus.Consumed,
                     groupValue: selectedStatus,
-                    activeColor: const Color(0xFF8B1E1E),
+                    activeColor: AppColors.primary,
                     onChanged: (v) => setDialogState(() => selectedStatus = v!),
                   ),
                   RadioListTile<InKindProcessingStatus>(
@@ -2279,20 +2202,20 @@ class _ReceiveContributionScreenState
                     ),
                     value: InKindProcessingStatus.Returned,
                     groupValue: selectedStatus,
-                    activeColor: const Color(0xFF8B1E1E),
+                    activeColor: AppColors.primary,
                     onChanged: (v) => setDialogState(() => selectedStatus = v!),
                   ),
                   RadioListTile<InKindProcessingStatus>(
                     title: const Text(
                       'Nhập kho bảo vật Từ Đường (AddedToCommonAssets)',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: const Text(
                       'Đồ thờ tự, lư hương, lục bình... lưu vào kho tài sản dòng họ vĩnh viễn',
                     ),
                     value: InKindProcessingStatus.AddedToCommonAssets,
                     groupValue: selectedStatus,
-                    activeColor: const Color(0xFF8B1E1E),
+                    activeColor: AppColors.primary,
                     onChanged: (v) => setDialogState(() => selectedStatus = v!),
                   ),
 
@@ -2303,7 +2226,7 @@ class _ReceiveContributionScreenState
                       controller: locationController,
                       decoration: const InputDecoration(
                         labelText: 'Vị trí lưu kho / đặt tại Nhà Thờ Tổ *',
-                        prefixIcon: Icon(Icons.place, color: Color(0xFF8B1E1E)),
+                        prefixIcon: Icon(Icons.place, color: AppColors.primary),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -2360,7 +2283,7 @@ class _ReceiveContributionScreenState
                 icon: const Icon(Icons.check, size: 16),
                 label: const Text('Lưu Trạng Thái'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B1E1E),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(0, 42),
                   padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -2517,12 +2440,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8B1E1E).withAlpha(15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: const Icon(
                       Icons.post_add,
-                      color: Color(0xFF8B1E1E),
+                      color: AppColors.primary,
                       size: 22,
                     ),
                   ),
@@ -2534,39 +2457,47 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                         Text(
                           'Tiếp Nhận Đóng Góp Mới',
                           style: TextStyle(
+                            fontFamily: AppTypography.serif,
                             fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2B1810),
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
                           ),
                         ),
                         Text(
                           'Cấp phiếu thu điện tử & ghi sổ cái tức thì',
                           style: TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 12,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF54433E)),
+                    icon: const Icon(
+                      Icons.close,
+                      color: AppColors.inkSecondary,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE6DFD8)),
+            const Divider(height: 1, color: AppColors.border),
 
             // Tabs chọn Tiền mặt / Hiện vật
             Container(
-              color: const Color(0xFFF5F0E8),
+              color: AppColors.surfaceSubtle,
               child: TabBar(
                 controller: _tabController,
-                labelColor: const Color(0xFF8B1E1E),
-                indicatorColor: const Color(0xFF8B1E1E),
+                labelColor: AppColors.primary,
+                indicatorColor: AppColors.primary,
                 indicatorWeight: 3,
-                labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+                labelStyle: const TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontWeight: FontWeight.w700,
+                ),
                 tabs: const [
                   Tab(icon: Icon(Icons.payments, size: 18), text: 'Tiền Mặt'),
                   Tab(
@@ -2616,11 +2547,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         (memberList.isNotEmpty ? memberList.first.memberId : null);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 0. Combobox chọn kỳ lễ / sự kiện
           DropdownButtonFormField<String>(
             isExpanded: true,
             value: events.any((e) => e.eventId == effectiveEventId)
@@ -2628,7 +2558,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 : (events.isNotEmpty ? events.first.eventId : null),
             decoration: const InputDecoration(
               labelText: 'Kỳ Lễ Giỗ / Sự kiện tiếp nhận *',
-              prefixIcon: Icon(Icons.event_available, color: Color(0xFF8B1E1E)),
+              prefixIcon: Icon(Icons.event_available, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
             items: events
@@ -2650,13 +2580,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           ),
           const SizedBox(height: 14),
 
-          // 1. Combobox chọn thành viên trong phả hệ
           DropdownButtonFormField<String>(
             isExpanded: true,
             value: effectiveSelectedId,
             decoration: const InputDecoration(
               labelText: 'Họ và tên con cháu đóng góp (Cây phả hệ) *',
-              prefixIcon: Icon(Icons.person, color: Color(0xFF8B1E1E)),
+              prefixIcon: Icon(Icons.person, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
             items: [
@@ -2690,7 +2619,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 hintText: 'Nhập họ và tên...',
                 prefixIcon: Icon(
                   Icons.person_add_alt_1,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
                 border: OutlineInputBorder(),
               ),
@@ -2701,25 +2630,27 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF9F6),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFDAC1BA)),
+              color: AppColors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: AppColors.border),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.payments_outlined,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                   size: 20,
                 ),
                 SizedBox(width: 10),
-                Text(
-                  'Hình thức: Tiếp Nhận Tiền Mặt Tại Bàn',
-                  style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF2B1810),
+                Expanded(
+                  child: Text(
+                    'Hình thức: Tiếp Nhận Tiền Mặt Tại Bàn',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
               ],
@@ -2739,27 +2670,28 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             decoration: const InputDecoration(
               labelText: 'Số tiền đóng góp (VNĐ) *',
               hintText: 'VD: 2000000',
-              prefixIcon: Icon(Icons.monetization_on, color: Color(0xFF2E8B43)),
+              prefixIcon: Icon(Icons.monetization_on, color: AppColors.emerald),
               suffixText: 'VNĐ',
               border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
 
-          // Trợ lý đọc số tiền bằng chữ (UI/UX Pro Max)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF2E8B43).withAlpha(15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF2E8B43).withAlpha(40)),
+              color: AppColors.emeraldSoft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(
+                color: AppColors.emerald.withValues(alpha: 0.35),
+              ),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.record_voice_over,
                   size: 18,
-                  color: Color(0xFF2E8B43),
+                  color: AppColors.emerald,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -2768,11 +2700,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                         ? 'Số tiền bằng chữ: $_liveCashWords'
                         : 'Nhập số tiền để xem bằng chữ',
                     style: TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: _liveCashWords.isNotEmpty
-                          ? const Color(0xFF2E8B43)
-                          : const Color(0xFF8C7A70),
+                          ? AppColors.emerald
+                          : AppColors.inkMuted,
                     ),
                   ),
                 ),
@@ -2793,7 +2726,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                           content: Text(
                             'Vui lòng nhập số tiền hợp lệ lớn hơn 0!',
                           ),
-                          backgroundColor: Color(0xFFC64545),
+                          backgroundColor: AppColors.danger,
                         ),
                       );
                       return;
@@ -2849,14 +2782,14 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(
               'Xác Nhận & Cấp Phiếu Thu Điện Tử',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF8B1E1E),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
             ),
           ),
@@ -2888,11 +2821,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         (memberList.isNotEmpty ? memberList.first.memberId : null);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 0. Combobox chọn kỳ lễ / sự kiện dâng lễ
           DropdownButtonFormField<String>(
             isExpanded: true,
             value: events.any((e) => e.eventId == effectiveEventId)
@@ -2900,7 +2832,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 : (events.isNotEmpty ? events.first.eventId : null),
             decoration: const InputDecoration(
               labelText: 'Kỳ Lễ Giỗ / Sự kiện dâng lễ *',
-              prefixIcon: Icon(Icons.event_available, color: Color(0xFF8B1E1E)),
+              prefixIcon: Icon(Icons.event_available, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
             items: events
@@ -2922,13 +2854,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           ),
           const SizedBox(height: 14),
 
-          // 1. Combobox chọn thành viên trong phả hệ
           DropdownButtonFormField<String>(
             isExpanded: true,
             value: effectiveSelectedId,
             decoration: const InputDecoration(
               labelText: 'Họ và tên con cháu cúng tiến (Cây phả hệ) *',
-              prefixIcon: Icon(Icons.person, color: Color(0xFF8B1E1E)),
+              prefixIcon: Icon(Icons.person, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
             items: [
@@ -2962,7 +2893,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 hintText: 'Nhập họ và tên...',
                 prefixIcon: Icon(
                   Icons.person_add_alt_1,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
                 border: OutlineInputBorder(),
               ),
@@ -2975,7 +2906,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             decoration: const InputDecoration(
               labelText: 'Tên vật phẩm / đồ lễ dâng hương *',
               hintText: 'VD: Bộ đỉnh đồng tam sự chạm khắc',
-              prefixIcon: Icon(Icons.inventory_2, color: Color(0xFFB36E1B)),
+              prefixIcon: Icon(Icons.inventory_2, color: AppColors.amber),
               border: OutlineInputBorder(),
             ),
           ),
@@ -3012,6 +2943,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 14),
 
           DropdownButtonFormField<ConversionMethod>(
+            isExpanded: true,
             value: _conversionMethod,
             decoration: const InputDecoration(
               labelText: 'Phương thức quy đổi giá trị *',
@@ -3049,7 +2981,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             decoration: const InputDecoration(
               labelText: 'Giá trị quy đổi ước tính (VNĐ) *',
               hintText: 'VD: 5000000',
-              prefixIcon: Icon(Icons.price_check, color: Color(0xFFB36E1B)),
+              prefixIcon: Icon(Icons.price_check, color: AppColors.amber),
               suffixText: 'VNĐ',
               border: OutlineInputBorder(),
             ),
@@ -3059,16 +2991,18 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFB36E1B).withAlpha(15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFB36E1B).withAlpha(40)),
+              color: AppColors.amberSoft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(
+                color: AppColors.amber.withValues(alpha: 0.35),
+              ),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.record_voice_over,
                   size: 18,
-                  color: Color(0xFFB36E1B),
+                  color: AppColors.amber,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -3077,11 +3011,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                         ? 'Giá trị bằng chữ: $_liveInKindWords'
                         : 'Nhập giá trị quy đổi để xem bằng chữ',
                     style: TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: _liveInKindWords.isNotEmpty
-                          ? const Color(0xFFB36E1B)
-                          : const Color(0xFF8C7A70),
+                          ? AppColors.amber
+                          : AppColors.inkMuted,
                     ),
                   ),
                 ),
@@ -3157,14 +3092,14 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             icon: const Icon(Icons.check_circle, size: 20),
             label: const Text(
               'Tiếp Nhận Hiện Vật & Xuất Phiếu',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF8B1E1E),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
             ),
           ),
