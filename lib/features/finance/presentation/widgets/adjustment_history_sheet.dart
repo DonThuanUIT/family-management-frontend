@@ -25,7 +25,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(ledgerAdjustmentHistoryProvider);
-    final isWide = MediaQuery.sizeOf(context).width >= 820;
+    final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return SafeArea(
       child: Container(
@@ -409,13 +409,17 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                formatSignedLedgerVnd(item.proposedAdjustmentAmount),
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: amtColor,
+              Flexible(
+                child: Text(
+                  formatSignedLedgerVnd(item.proposedAdjustmentAmount),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: amtColor,
+                  ),
                 ),
               ),
             ],

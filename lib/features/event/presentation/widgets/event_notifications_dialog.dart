@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../providers/event_providers.dart';
 
 class EventNotificationsDialog extends ConsumerWidget {
@@ -13,10 +16,14 @@ class EventNotificationsDialog extends ConsumerWidget {
     final notificationsAsync = ref.watch(eventNotificationsProvider(eventId));
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: Container(
         padding: const EdgeInsets.all(18),
-        constraints: const BoxConstraints(maxWidth: 450, maxHeight: 500),
+        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 520),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -26,12 +33,12 @@ class EventNotificationsDialog extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF9ED),
+                    color: AppColors.goldSoft,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.notifications_active_outlined,
-                    color: Color(0xFFB8860B),
+                    color: AppColors.goldText,
                     size: 20,
                   ),
                 ),
@@ -43,16 +50,18 @@ class EventNotificationsDialog extends ConsumerWidget {
                       Text(
                         'Thông Báo Tộc Sự Đã Phát',
                         style: TextStyle(
+                          fontFamily: AppTypography.serif,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         'Lịch sử phát tin đến bà con dòng họ',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
-                          color: Color(0xFF8A7A70),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     ],
@@ -60,20 +69,27 @@ class EventNotificationsDialog extends ConsumerWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: AppColors.inkSecondary,
+                  ),
                 ),
               ],
             ),
-            const Divider(height: 20),
+            const Divider(height: 20, color: AppColors.border),
             Expanded(
               child: notificationsAsync.when(
                 loading: () => const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF7A1518)),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
                 error: (err, _) => Center(
                   child: Text(
                     'Không thể tải thông báo: $err',
-                    style: const TextStyle(fontSize: 12, color: Colors.red),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.danger,
+                    ),
                   ),
                 ),
                 data: (notifications) {
@@ -82,8 +98,9 @@ class EventNotificationsDialog extends ConsumerWidget {
                       child: Text(
                         'Chưa có thông báo nào được phát cho sự kiện này.',
                         style: TextStyle(
+                          fontFamily: AppTypography.sans,
                           fontSize: 12.5,
-                          color: Color(0xFF8A7A70),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     );
@@ -96,9 +113,9 @@ class EventNotificationsDialog extends ConsumerWidget {
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF9F7F4),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFEFE9E2)),
+                          color: AppColors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,9 +127,10 @@ class EventNotificationsDialog extends ConsumerWidget {
                                   child: Text(
                                     n.title,
                                     style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF7A1518),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -124,8 +142,9 @@ class EventNotificationsDialog extends ConsumerWidget {
                               Text(
                                 n.contentChanges!,
                                 style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
-                                  color: Color(0xFF5C4A42),
+                                  color: AppColors.inkSecondary,
                                   height: 1.35,
                                 ),
                               ),
@@ -137,15 +156,16 @@ class EventNotificationsDialog extends ConsumerWidget {
                                 Text(
                                   'Người phát: ${n.triggeredBy ?? "Hệ thống"}',
                                   style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Color(0xFF8A7A70),
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 10.5,
+                                    color: AppColors.inkMuted,
                                   ),
                                 ),
                                 Text(
                                   n.formattedSentTime,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Color(0xFF8A7A70),
+                                  style: AppTypography.mono(
+                                    fontSize: 10.5,
+                                    color: AppColors.inkMuted,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),

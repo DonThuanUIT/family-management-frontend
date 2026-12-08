@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/advance_voucher_models.dart';
@@ -59,10 +61,10 @@ class _SubmitSettlementDialogState
       widget.initialSettlement?.settlementStatus ==
       ExpenseSettlementStatusEnum.needsExplanation;
 
-  static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
-  static const Color amberColor = Color(0xFFB45309);
-  static const Color successColor = Color(0xFF15803D);
-  static const Color infoColor = Color(0xFF0369A1);
+  static const Color primaryColor = AppColors.primary; // Đỏ huyết dụ
+  static const Color amberColor = AppColors.amber;
+  static const Color successColor = AppColors.emerald;
+  static const Color infoColor = AppColors.tealLedger;
 
   @override
   void initState() {
@@ -310,19 +312,18 @@ class _SubmitSettlementDialogState
                         const Text(
                           'Nộp Quyết Toán & Chứng Từ Thực Chi',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+                            color: AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Phiếu tạm ứng: ${widget.voucher.advanceVoucherId}',
-                          style: const TextStyle(
+                          style: AppTypography.mono(
                             fontSize: 11.5,
-                            fontFamily: 'monospace',
-                            color: Color(0xFF8A7A70),
+                            color: AppColors.inkMuted,
                           ),
                         ),
                       ],
@@ -368,15 +369,21 @@ class _SubmitSettlementDialogState
                                   'Hạng mục công việc:',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF6B5E55),
+                                    color: AppColors.inkSecondary,
                                   ),
                                 ),
-                                Text(
-                                  widget.voucher.taskName ?? 'Chưa xác định',
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1F1610),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget.voucher.taskName ?? 'Chưa xác định',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -389,21 +396,27 @@ class _SubmitSettlementDialogState
                                   'Người nhận tạm ứng:',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF6B5E55),
+                                    color: AppColors.inkSecondary,
                                   ),
                                 ),
-                                Text(
-                                  widget.voucher.recipientMemberName ??
-                                      widget.voucher.recipientMemberId,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1F1610),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget.voucher.recipientMemberName ??
+                                        widget.voucher.recipientMemberId,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                            const Divider(height: 14, color: Color(0xFFE8E4DF)),
+                            const Divider(height: 14, color: AppColors.border),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -412,15 +425,20 @@ class _SubmitSettlementDialogState
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1F1610),
+                                    color: AppColors.ink,
                                   ),
                                 ),
-                                Text(
-                                  widget.voucher.formattedAdvanceAmount,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: primaryColor,
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget.voucher.formattedAdvanceAmount,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.mono(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: primaryColor,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -782,10 +800,7 @@ class _SubmitSettlementDialogState
                                       url,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontFamily: 'monospace',
-                                      ),
+                                      style: AppTypography.mono(fontSize: 11),
                                     ),
                                   ),
                                   IconButton(

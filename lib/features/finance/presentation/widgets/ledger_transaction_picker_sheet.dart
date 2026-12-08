@@ -65,7 +65,7 @@ class _LedgerTransactionPickerSheetState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(ledgerPickerProvider);
-    final isWide = MediaQuery.sizeOf(context).width >= 820;
+    final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return SafeArea(
       child: Container(
@@ -545,13 +545,18 @@ class _LedgerTransactionPickerSheetState
                         ),
                       ),
                     ),
-                    Text(
-                      formatSignedLedgerVnd(item.amount),
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: amountColor,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        formatSignedLedgerVnd(item.amount),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: amountColor,
+                        ),
                       ),
                     ),
                   ],

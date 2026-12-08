@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../invitation/presentation/widgets/position_link_quick_claim_card.dart';
 import '../../data/datasources/biometric_session_storage.dart';
 import '../providers/auth_state_provider.dart';
@@ -73,7 +76,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ? 'Đăng nhập thành công vào dòng họ!'
                   : 'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.',
             ),
-            backgroundColor: const Color(0xFF0F766E),
+            backgroundColor: AppColors.emerald,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -99,12 +102,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isDesktop = MediaQuery.of(context).size.width >= 900;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F0),
+      backgroundColor: AppColors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF7A1518)),
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.primary),
           tooltip: Navigator.of(context).canPop()
               ? 'Quay lại'
               : 'Về trang chào mừng & đăng ký',
@@ -122,12 +125,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             icon: const Icon(
               Icons.app_registration,
               size: 18,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
             label: const Text(
               'Đăng Ký',
               style: TextStyle(
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
                 fontWeight: FontWeight.bold,
                 fontSize: 13.5,
               ),
@@ -155,51 +158,122 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  /// Layout chia 2 cột chuẩn Stitch Screen W1 trên Desktop
+  /// Layout chia 2 cột chuẩn Sơn Mài & Hoàng Kim trên Desktop
   Widget _buildDesktopLayout(BuildContext context, dynamic authState) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C000000),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.elevatedShadow,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cột trái: Giới thiệu triết lý gia tộc & lời răn Trưởng tộc
-          const Expanded(flex: 5, child: AuthEditorialPanel()),
-          // Cột phải: Form tương tác 2 tab (Mã Mời vs Đăng Nhập)
-          Expanded(
-            flex: 6,
-            child: Padding(
-              padding: const EdgeInsets.all(36),
-              child: _buildInteractionCard(context, authState),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Cột trái: Giới thiệu triết lý gia tộc & lời răn Trưởng tộc
+            const Expanded(flex: 5, child: AuthEditorialPanel()),
+            // Cột phải: Form tương tác 2 tab (Mã Mời vs Đăng Nhập)
+            Expanded(
+              flex: 6,
+              child: Padding(
+                padding: const EdgeInsets.all(36),
+                child: _buildInteractionCard(context, authState),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  /// Layout dạng thẻ đơn trên Mobile
+  /// Layout dạng thẻ đơn trên Mobile kèm dải tiêu đề Sơn Mài & Hoàng Kim
   Widget _buildMobileLayout(BuildContext context, dynamic authState) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE6DFD8)),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: _buildInteractionCard(context, authState),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(45),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: AppColors.goldBright.withAlpha(150),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.account_balance,
+                    color: AppColors.goldBright,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'FamilyFund',
+                            style: TextStyle(
+                              fontFamily: AppTypography.serif,
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'SỔ CÁI & TỘC PHẢ SỐ',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.mono(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.goldBright,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Gìn giữ cội nguồn • Minh bạch tài chính gia tộc',
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          color: AppColors.goldSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: _buildInteractionCard(context, authState),
+          ),
+        ],
       ),
     );
   }
@@ -214,25 +288,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const Text(
           'Chào mừng con cháu',
           style: TextStyle(
-            fontFamily: 'Merriweather',
+            fontFamily: AppTypography.serif,
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1C1C1A),
+            color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 6),
         const Text(
           'Nhập mã mời để vào vị trí phả hệ hoặc đăng nhập tài khoản',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF6B584E)),
+          style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
         ),
         const SizedBox(height: 20),
 
-        // Segmented Tab Bar (Stitch Screen W1)
+        // Segmented Tab Bar
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0EDEB),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -245,21 +320,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: _selectedTab == 0
-                          ? Colors.white
+                          ? AppColors.surface
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: _selectedTab == 0
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ]
+                          ? AppShadows.cardShadow
                           : null,
                     ),
                     child: FittedBox(
@@ -271,8 +343,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Icons.vpn_key_outlined,
                             size: 16,
                             color: _selectedTab == 0
-                                ? const Color(0xFF8F482F)
-                                : const Color(0xFF54433E),
+                                ? AppColors.primary
+                                : AppColors.inkSecondary,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -283,8 +355,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ? FontWeight.bold
                                   : FontWeight.w500,
                               color: _selectedTab == 0
-                                  ? const Color(0xFF8F482F)
-                                  : const Color(0xFF54433E),
+                                  ? AppColors.primary
+                                  : AppColors.inkSecondary,
                             ),
                           ),
                         ],
@@ -302,21 +374,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   },
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: _selectedTab == 1
-                          ? Colors.white
+                          ? AppColors.surface
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: _selectedTab == 1
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x0C000000),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ]
+                          ? AppShadows.cardShadow
                           : null,
                     ),
                     child: FittedBox(
@@ -328,8 +397,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Icons.lock_outline,
                             size: 16,
                             color: _selectedTab == 1
-                                ? const Color(0xFF8F482F)
-                                : const Color(0xFF54433E),
+                                ? AppColors.primary
+                                : AppColors.inkSecondary,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -340,8 +409,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ? FontWeight.bold
                                   : FontWeight.w500,
                               color: _selectedTab == 1
-                                  ? const Color(0xFF8F482F)
-                                  : const Color(0xFF54433E),
+                                  ? AppColors.primary
+                                  : AppColors.inkSecondary,
                             ),
                           ),
                         ],
@@ -380,15 +449,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const Text(
             'Đăng Nhập Gia Tộc',
             style: TextStyle(
+              fontFamily: AppTypography.serif,
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF7A1518),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Truy cập phả hệ & sổ vàng dòng họ của bạn',
-            style: TextStyle(fontSize: 12.5, color: Color(0xFF6B584E)),
+            style: TextStyle(fontSize: 12.5, color: AppColors.inkSecondary),
           ),
           const SizedBox(height: 16),
 
@@ -404,7 +474,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 13,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -417,7 +487,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               prefixIcon: const Icon(
                 Icons.phone_android_outlined,
                 size: 18,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -438,7 +508,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 13,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -451,7 +521,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               prefixIcon: const Icon(
                 Icons.lock_outline,
                 size: 18,
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
               ),
               suffixIcon: IconButton(
                 icon: Icon(
@@ -459,7 +529,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
                   size: 18,
-                  color: const Color(0xFF7D6E66),
+                  color: AppColors.inkMuted,
                 ),
                 onPressed: () {
                   setState(() {
@@ -490,7 +560,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 children: [
                   Checkbox(
                     value: _rememberMe,
-                    activeColor: const Color(0xFF7A1518),
+                    activeColor: AppColors.primary,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
                     onChanged: (val) {
@@ -502,7 +572,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(width: 4),
                   const Text(
                     'Ghi nhớ',
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF2B1810)),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.ink),
                   ),
                 ],
               ),
@@ -513,7 +583,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -525,13 +595,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ElevatedButton(
             onPressed: authState.isLoading ? null : _submitLogin,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF7A1518),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              elevation: 2,
+              elevation: 0,
             ),
             child: authState.isLoading
                 ? const SizedBox(
@@ -590,17 +661,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             const Flexible(
+              flex: 8,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  'CHƯA CÓ TÀI KHOẢN GIA TỘC?',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Color(0xFF8C7A70),
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'CHƯA CÓ TÀI KHOẢN GIA TỘC?',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
                 ),
               ),
@@ -619,7 +694,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onPressed: () => context.push('/register-creator'),
           icon: const Icon(
             Icons.account_tree_outlined,
-            color: Color(0xFF7A1518),
+            color: AppColors.primary,
             size: 18,
           ),
           label: const FittedBox(
@@ -627,7 +702,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Text(
               'Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)',
               style: TextStyle(
-                color: Color(0xFF7A1518),
+                color: AppColors.primary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -635,8 +710,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-            side: const BorderSide(color: Color(0xFF7A1518), width: 1.1),
-            backgroundColor: const Color(0xFF7A1518).withValues(alpha: 0.04),
+            side: const BorderSide(color: AppColors.primary, width: 1.2),
+            backgroundColor: AppColors.primarySoft,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -649,7 +724,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onPressed: () => context.push('/invite-code'),
           icon: const Icon(
             Icons.mail_outline,
-            color: Color(0xFF6B584E),
+            color: AppColors.inkSecondary,
             size: 18,
           ),
           label: const FittedBox(
@@ -657,7 +732,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Text(
               'Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)',
               style: TextStyle(
-                color: Color(0xFF4A3831),
+                color: AppColors.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -665,8 +740,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-            side: const BorderSide(color: Color(0xFFD6C8BF), width: 1.1),
-            backgroundColor: Colors.white,
+            side: const BorderSide(color: AppColors.borderStrong, width: 1.1),
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -681,14 +756,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             icon: const Icon(
               Icons.info_outline,
               size: 15,
-              color: Color(0xFF8C7A70),
+              color: AppColors.inkMuted,
             ),
             label: const Text(
               'Xem trang giới thiệu & hướng dẫn đăng ký',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF8C7A70),
+                color: AppColors.inkMuted,
                 decoration: TextDecoration.underline,
               ),
             ),

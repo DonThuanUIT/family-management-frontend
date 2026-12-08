@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -72,6 +74,7 @@ class AnnualAuditMoneyText extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         style: style.copyWith(
+          fontFamily: style.fontFamily ?? AppTypography.monoFamily,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -968,17 +971,16 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                 ),
                 child: Text(
                   '#$totalEntries',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
+                  style: AppTypography.mono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
             ],
           ),
-          const Divider(height: 22, color: Color(0xFFF0EDEB)),
+          const Divider(height: 22, color: AppColors.border),
 
           // Line 1: running_balance
           Row(
@@ -993,7 +995,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF78655C),
+                        color: AppColors.inkMuted,
                       ),
                     ),
                     if (latestTransaction != null)
@@ -1001,20 +1003,22 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                         '${latestTransaction!.transactionId} • ${latestTransaction!.formattedSolarDate} (${latestTransaction!.formattedLunarDate})',
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF78655C),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              AnnualAuditMoneyText(
-                AppFormatters.formatVnd(systemBalance),
-                alignment: Alignment.centerRight,
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF2B1810),
+              Flexible(
+                child: AnnualAuditMoneyText(
+                  AppFormatters.formatVnd(systemBalance),
+                  alignment: Alignment.centerRight,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
                 ),
               ),
             ],
@@ -1025,7 +1029,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(top: 10),
             decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: Color(0xFFF0EDEB))),
+              border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: Row(
               children: [
@@ -1035,20 +1039,22 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF78655C),
+                      color: AppColors.inkMuted,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                AnnualAuditMoneyText(
-                  actualBalance == null
-                      ? '—'
-                      : AppFormatters.formatVnd(actualBalance!),
-                  alignment: Alignment.centerRight,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF8B1E1E),
+                Flexible(
+                  child: AnnualAuditMoneyText(
+                    actualBalance == null
+                        ? '—'
+                        : AppFormatters.formatVnd(actualBalance!),
+                    alignment: Alignment.centerRight,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
               ],
@@ -1490,17 +1496,19 @@ class _ConfirmRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF78655C)),
+            style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
           ),
         ),
         const SizedBox(width: 8),
-        AnnualAuditMoneyText(
-          value,
-          alignment: Alignment.centerRight,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: valueColor,
+        Flexible(
+          child: AnnualAuditMoneyText(
+            value,
+            alignment: Alignment.centerRight,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: valueColor,
+            ),
           ),
         ),
       ],
@@ -1715,11 +1723,10 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     record.closingTransactionId!,
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
+                                    style: AppTypography.mono(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF2B1810),
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                 ),
@@ -1730,20 +1737,18 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             const SizedBox(height: 10),
                             Text(
                               'previousHash: ${shortLedgerHash(closing.previousHash)}',
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
+                              style: AppTypography.mono(
                                 fontSize: 11.5,
-                                color: Color(0xFF54433E),
+                                color: AppColors.inkSecondary,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'recordHash: ${shortLedgerHash(closing.recordHash)}',
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
+                              style: AppTypography.mono(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F766E),
+                                color: AppColors.tealLedger,
                               ),
                             ),
                           ],
@@ -1756,7 +1761,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                     if (record.notes != null &&
@@ -1765,15 +1770,15 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(11),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAF9F6),
+                          color: AppColors.canvas,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE6DFD8)),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
                           'Ghi chú: ${record.notes!}',
                           style: const TextStyle(
                             fontSize: 12.5,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -1783,16 +1788,20 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: onDownloadEvidence != null
-                              ? () => onDownloadEvidence!(
-                                  record.evidenceAttachmentUrl!,
-                                )
-                              : null,
-                          icon: const Icon(Icons.attach_file, size: 16),
-                          label: Text(
-                            'Biên bản đính kèm (${record.evidenceAttachmentUrl!})',
-                            overflow: TextOverflow.ellipsis,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: TextButton.icon(
+                            onPressed: onDownloadEvidence != null
+                                ? () => onDownloadEvidence!(
+                                    record.evidenceAttachmentUrl!,
+                                  )
+                                : null,
+                            icon: const Icon(Icons.attach_file, size: 16),
+                            label: Text(
+                              'Biên bản đính kèm (${record.evidenceAttachmentUrl!})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ),
@@ -2580,10 +2589,9 @@ class _HistoryAuditCard extends StatelessWidget {
                           ),
                           Text(
                             item.auditId,
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
+                            style: AppTypography.mono(
                               fontSize: 11.5,
-                              color: Color(0xFF78655C),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -2722,11 +2730,10 @@ class AnnualAuditDetailDialog extends StatelessWidget {
         children: [
           Text(
             '${record.auditId} • Năm ${record.auditYear}',
-            style: const TextStyle(
-              fontFamily: 'monospace',
+            style: AppTypography.mono(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF78655C),
+              color: AppColors.inkMuted,
             ),
           ),
           const SizedBox(height: 2),
@@ -2735,9 +2742,10 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                 ? 'Biên Bản Khớp Số Dư (Matched)'
                 : 'Biên Bản Phát Hiện Độ Lệch (US-15)',
             style: const TextStyle(
+              fontFamily: AppTypography.serif,
               fontSize: 16.5,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -2751,6 +2759,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
             children: [
               Builder(
                 builder: (context) {
+                  final isCompact = MediaQuery.sizeOf(context).width < 480;
                   final tiles = [
                     _MetricTile(
                       label: 'Số dư Sổ cái',
@@ -2766,17 +2775,17 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                           ? AppFormatters.formatVnd(0)
                           : formatSignedLedgerVnd(record.discrepancyAmount),
                       bg: isMatched
-                          ? const Color(0xFFECFDF5)
-                          : const Color(0xFFFEF2F2),
+                          ? AppColors.emeraldSoft
+                          : AppColors.dangerSoft,
                       border: isMatched
-                          ? const Color(0xFF99F6E4)
-                          : const Color(0xFFFECACA),
+                          ? AppColors.tealLedger.withAlpha(80)
+                          : AppColors.danger.withAlpha(80),
                       valueColor: isMatched
-                          ? const Color(0xFF0F766E)
-                          : const Color(0xFFBA1A1A),
+                          ? AppColors.tealLedger
+                          : AppColors.danger,
                     ),
                   ];
-                  if (MediaQuery.sizeOf(context).width < 480) {
+                  if (isCompact) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -2876,20 +2885,18 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'previousHash: ${closing.previousHash}',
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
+                        style: AppTypography.mono(
                           fontSize: 11,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'recordHash: ${closing.recordHash}',
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
+                        style: AppTypography.mono(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F766E),
+                          color: AppColors.tealLedger,
                         ),
                       ),
                     ],
@@ -2933,15 +2940,20 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: onDownloadEvidence != null
-                        ? () =>
-                              onDownloadEvidence!(record.evidenceAttachmentUrl!)
-                        : null,
-                    icon: const Icon(Icons.attach_file, size: 16),
-                    label: Text(
-                      'Xem tệp chứng từ (${record.evidenceAttachmentUrl!})',
-                      overflow: TextOverflow.ellipsis,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: TextButton.icon(
+                      onPressed: onDownloadEvidence != null
+                          ? () => onDownloadEvidence!(
+                              record.evidenceAttachmentUrl!,
+                            )
+                          : null,
+                      icon: const Icon(Icons.attach_file, size: 16),
+                      label: Text(
+                        'Xem tệp chứng từ (${record.evidenceAttachmentUrl!})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ),

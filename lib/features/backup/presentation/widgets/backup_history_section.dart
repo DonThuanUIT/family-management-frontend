@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
 /// Bảng lịch sử các bản sao lưu CSDL (Desktop Table & Mobile Cards, US-74).
@@ -27,32 +30,32 @@ class BackupHistorySection extends StatelessWidget {
   ) {
     if (run.isCompleted) {
       return (
-        const Color(0xFFDCFCE7),
-        const Color(0xFF15803D),
-        const Color(0xFF86EFAC),
+        AppColors.emeraldSoft,
+        AppColors.emerald,
+        AppColors.emerald.withAlpha(80),
         Icons.check_circle_outline_rounded,
       );
     }
     if (run.isFailed) {
       return (
-        const Color(0xFFFEE2E2),
-        const Color(0xFFBA1A1A),
-        const Color(0xFFFCA5A5),
+        AppColors.dangerSoft,
+        AppColors.danger,
+        AppColors.danger.withAlpha(80),
         Icons.error_outline_rounded,
       );
     }
     if (run.isPurged) {
       return (
-        const Color(0xFFF3EFE9),
-        const Color(0xFF6B584E),
-        const Color(0xFFD9CFC5),
+        AppColors.surfaceSubtle,
+        AppColors.inkSecondary,
+        AppColors.borderStrong,
         Icons.cleaning_services_outlined,
       );
     }
     return (
-      const Color(0xFFFEF3C7),
-      const Color(0xFFB45309),
-      const Color(0xFFFCD34D),
+      AppColors.amberSoft,
+      AppColors.amber,
+      AppColors.gold.withAlpha(110),
       Icons.sync_rounded,
     );
   }
@@ -63,7 +66,7 @@ class BackupHistorySection extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Đã sao chép mã kiểm chứng SHA-256 của bản sao lưu'),
-        backgroundColor: Color(0xFF2B1810),
+        backgroundColor: AppColors.sidebarBg,
         duration: Duration(seconds: 2),
       ),
     );
@@ -75,16 +78,10 @@ class BackupHistorySection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE6D7BC), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(6),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border, width: 1.2),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,9 +89,9 @@ class BackupHistorySection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: const BoxDecoration(
-              color: Color(0xFFFBF6EE),
+              color: AppColors.surfaceSubtle,
               borderRadius: BorderRadius.vertical(top: Radius.circular(17)),
-              border: Border(bottom: BorderSide(color: Color(0xFFE8DAC0))),
+              border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Wrap(
               spacing: 12,
@@ -108,13 +105,13 @@ class BackupHistorySection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.storage_rounded,
                         size: 18,
-                        color: Color(0xFFF5D061),
+                        color: AppColors.goldBright,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -125,18 +122,18 @@ class BackupHistorySection extends StatelessWidget {
                           Text(
                             'Lịch Sử Các Bản Sao Lưu Hệ Thống',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           Text(
                             'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc diễn tập phục hồi an toàn',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ],
@@ -150,17 +147,17 @@ class BackupHistorySection extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: const Color(0xFFE2CFA5)),
+                    border: Border.all(color: AppColors.gold.withAlpha(110)),
                   ),
                   child: Text(
                     '${pageData.totalItems} bản sao lưu',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -177,16 +174,16 @@ class BackupHistorySection extends StatelessWidget {
                   Icon(
                     Icons.backup_outlined,
                     size: 40,
-                    color: Color(0xFF9A8B82),
+                    color: AppColors.inkMuted,
                   ),
                   SizedBox(height: 10),
                   Text(
                     'Chưa có bản sao lưu nào được ghi nhận',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -194,9 +191,9 @@ class BackupHistorySection extends StatelessWidget {
                   Text(
                     'Nhấn Tạo Sao Lưu Thủ Công ở phía trên để tạo bản sao lưu mã hóa đầu tiên.',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
-                      color: Color(0xFF7A6A60),
+                      color: AppColors.inkMuted,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -227,11 +224,11 @@ class BackupHistorySection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: const BoxDecoration(
-                color: Color(0xFFFAF8F4),
+                color: AppColors.surfaceSubtle,
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(17),
                 ),
-                border: Border(top: BorderSide(color: Color(0xFFE8DAC0))),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Wrap(
                 spacing: 12,
@@ -244,10 +241,10 @@ class BackupHistorySection extends StatelessWidget {
                     '${pageData.totalPages == 0 ? 1 : pageData.totalPages} '
                     '• Tổng ${pageData.totalItems} bản sao lưu',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.ink,
                     ),
                   ),
                   Wrap(
@@ -260,7 +257,7 @@ class BackupHistorySection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
                         label: const Text('Trước'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           minimumSize: const Size(0, 34),
                         ),
                       ),
@@ -271,7 +268,7 @@ class BackupHistorySection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_right_rounded, size: 18),
                         label: const Text('Sau'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           minimumSize: const Size(0, 34),
                         ),
                       ),
@@ -289,7 +286,7 @@ class BackupHistorySection extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6D7BC)),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Table(
@@ -302,12 +299,12 @@ class BackupHistorySection extends StatelessWidget {
           5: FlexColumnWidth(2.15),
         },
         border: const TableBorder(
-          horizontalInside: BorderSide(color: Color(0xFFF2EAE0)),
+          horizontalInside: BorderSide(color: AppColors.border),
         ),
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
           TableRow(
-            decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
+            decoration: const BoxDecoration(color: AppColors.surfaceSubtle),
             children: [
               _headerCell('Bản Sao Lưu & Nguồn Tạo'),
               _headerCell('Thời Điểm & Thời Lượng'),
@@ -334,7 +331,7 @@ class BackupHistorySection extends StatelessWidget {
 
     return TableRow(
       decoration: BoxDecoration(
-        color: isAlternate ? const Color(0xFFFFFDF9) : Colors.white,
+        color: isAlternate ? AppColors.canvas : AppColors.surface,
       ),
       children: [
         Padding(
@@ -344,11 +341,10 @@ class BackupHistorySection extends StatelessWidget {
             children: [
               Text(
                 run.backupId,
-                style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                style: AppTypography.mono(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 3),
@@ -363,19 +359,19 @@ class BackupHistorySection extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isManual
-                          ? const Color(0xFFFEF3C7)
-                          : const Color(0xFFE0F2FE),
+                          ? AppColors.amberSoft
+                          : AppColors.tealLedger.withAlpha(24),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       run.triggerTypeLabel,
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: isManual
-                            ? const Color(0xFF9C5E12)
-                            : const Color(0xFF0369A1),
+                            ? AppColors.amber
+                            : AppColors.tealLedger,
                       ),
                     ),
                   ),
@@ -383,9 +379,9 @@ class BackupHistorySection extends StatelessWidget {
                     Text(
                       run.requestedBy!,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 10.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                 ],
@@ -401,18 +397,18 @@ class BackupHistorySection extends StatelessWidget {
               Text(
                 run.formattedStartedAt,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               Text(
                 'Thời lượng: ${run.formattedDuration}',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 10.5,
-                  color: Color(0xFF7A6A60),
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
@@ -426,18 +422,18 @@ class BackupHistorySection extends StatelessWidget {
               Text(
                 '${run.formattedFileSize} • ${run.tableCount ?? 0} bảng',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
               ),
               Text(
                 '${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 10.5,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkSecondary,
                 ),
               ),
             ],
@@ -451,10 +447,10 @@ class BackupHistorySection extends StatelessWidget {
               Text(
                 run.cipherAlgorithm ?? 'AES-256-GCM',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               Row(
@@ -462,10 +458,9 @@ class BackupHistorySection extends StatelessWidget {
                   Flexible(
                     child: Text(
                       run.shortSha256,
-                      style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                      style: AppTypography.mono(
                         fontSize: 10.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkSecondary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -508,7 +503,7 @@ class BackupHistorySection extends StatelessWidget {
                       child: Text(
                         run.statusLabel,
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: style.$2,
@@ -524,9 +519,9 @@ class BackupHistorySection extends StatelessWidget {
                   child: Text(
                     run.errorMessage!,
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 10,
-                      color: Color(0xFFBA1A1A),
+                      color: AppColors.danger,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -555,15 +550,15 @@ class BackupHistorySection extends StatelessWidget {
                     : const Icon(Icons.download_rounded, size: 15),
                 label: const Text('Tải tệp'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF7A1518),
-                  side: const BorderSide(color: Color(0xFFD9B8B8)),
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide(color: AppColors.primary.withAlpha(80)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
                   ),
                   minimumSize: const Size(0, 32),
                   textStyle: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -582,15 +577,15 @@ class BackupHistorySection extends StatelessWidget {
                     : const Icon(Icons.restore_page_outlined, size: 15),
                 label: const Text('Phục hồi an toàn'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F766E),
-                  side: const BorderSide(color: Color(0xFF99F6E4)),
+                  foregroundColor: AppColors.tealLedger,
+                  side: BorderSide(color: AppColors.tealLedger.withAlpha(90)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
                   ),
                   minimumSize: const Size(0, 32),
                   textStyle: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -608,9 +603,9 @@ class BackupHistorySection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6D7BC)),
+        border: Border.all(color: AppColors.border),
       ),
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -626,11 +621,10 @@ class BackupHistorySection extends StatelessWidget {
               children: [
                 Text(
                   run.backupId,
-                  style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                  style: AppTypography.mono(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
                 Container(
@@ -651,7 +645,7 @@ class BackupHistorySection extends StatelessWidget {
                       Text(
                         run.statusLabel,
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: style.$2,
@@ -667,29 +661,28 @@ class BackupHistorySection extends StatelessWidget {
           Text(
             '${run.triggerTypeLabel} • ${run.formattedStartedAt} • ${run.formattedDuration}',
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11.5,
-              color: Color(0xFF5C4A42),
+              color: AppColors.inkSecondary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '${run.formattedFileSize} • ${run.tableCount ?? 0} bảng • ${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF2B1810),
+              color: AppColors.ink,
             ),
           ),
           if (run.sha256Digest != null && run.sha256Digest!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               'SHA-256: ${run.shortSha256}',
-              style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+              style: AppTypography.mono(
                 fontSize: 10.5,
-                color: Color(0xFF6B584E),
+                color: AppColors.inkSecondary,
               ),
             ),
           ],
@@ -698,9 +691,9 @@ class BackupHistorySection extends StatelessWidget {
             Text(
               run.errorMessage!,
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 11,
-                color: Color(0xFFBA1A1A),
+                color: AppColors.danger,
               ),
             ),
           ],
@@ -716,7 +709,7 @@ class BackupHistorySection extends StatelessWidget {
                 icon: const Icon(Icons.download_rounded, size: 15),
                 label: const Text('Tải tệp'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF7A1518),
+                  foregroundColor: AppColors.primary,
                   minimumSize: const Size(0, 34),
                 ),
               ),
@@ -727,7 +720,7 @@ class BackupHistorySection extends StatelessWidget {
                 icon: const Icon(Icons.restore_page_outlined, size: 15),
                 label: const Text('Phục hồi an toàn'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0F766E),
+                  foregroundColor: AppColors.tealLedger,
                   minimumSize: const Size(0, 34),
                 ),
               ),
@@ -745,10 +738,10 @@ class BackupHistorySection extends StatelessWidget {
         text,
         textAlign: alignRight ? TextAlign.right : TextAlign.left,
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF5D0E12),
+          color: AppColors.primaryDeep,
         ),
       ),
     );

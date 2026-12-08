@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/annual_fund_flow_report_models.dart';
 
 /// Khối tổng hợp sức khỏe tài chính toàn khoảng năm và biểu ngữ xác thực khớp sổ cái (US-71).
@@ -24,8 +27,8 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
       title: 'Số Dư Quỹ Chung Hiện Tại',
       valueText: s.formattedClosingBalance,
       subtitle: 'Đầu kỳ phạm vi: ${s.formattedOpeningBalance}',
-      accentColor: const Color(0xFF7A1518),
-      bgColor: const Color(0xFFFDF4F4),
+      accentColor: AppColors.primary,
+      bgColor: AppColors.primarySoft,
       borderColor: const Color(0xFFEBC5C5),
     );
 
@@ -34,8 +37,8 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
       title: 'Tổng Thu Quỹ Chung',
       valueText: s.formattedTotalIncome,
       subtitle: 'Thặng dư kết chuyển: ${s.formattedEventSurplusTotal}',
-      accentColor: const Color(0xFF1F6E33),
-      bgColor: const Color(0xFFF3FAF5),
+      accentColor: AppColors.emerald,
+      bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),
     );
 
@@ -44,8 +47,8 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
       title: 'Tổng Chi Việc Lớn',
       valueText: s.formattedCommonFundExpense,
       subtitle: 'Tổng chi toàn khoảng: ${s.formattedTotalExpense}',
-      accentColor: const Color(0xFFB36E1B),
-      bgColor: const Color(0xFFFFFAF0),
+      accentColor: AppColors.amber,
+      bgColor: AppColors.goldSoft,
       borderColor: const Color(0xFFF2D7A0),
     );
 
@@ -54,12 +57,10 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
       title: 'Biến Động Ròng Quỹ',
       valueText: s.formattedNetChange,
       subtitle: 'Qua ${s.yearCount} năm tài chính',
-      accentColor: s.netChange >= 0
-          ? const Color(0xFF0F766E)
-          : const Color(0xFFBA1A1A),
+      accentColor: s.netChange >= 0 ? AppColors.tealLedger : AppColors.danger,
       bgColor: s.netChange >= 0
           ? const Color(0xFFF1FBF9)
-          : const Color(0xFFFDF2F2),
+          : AppColors.dangerSoft,
       borderColor: s.netChange >= 0
           ? const Color(0xFFBFE8DF)
           : const Color(0xFFFCA5A5),
@@ -74,12 +75,10 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
           decoration: BoxDecoration(
             color: isConsistent
                 ? const Color(0xFFF0FDF4)
-                : const Color(0xFFFDF2F2),
+                : AppColors.dangerSoft,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isConsistent
-                  ? const Color(0xFF86EFAC)
-                  : const Color(0xFFFCA5A5),
+              color: isConsistent ? AppColors.emerald : const Color(0xFFFCA5A5),
               width: 1.2,
             ),
           ),
@@ -109,8 +108,8 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                           : Icons.warning_amber_rounded,
                       size: 20,
                       color: isConsistent
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFBA1A1A),
+                          ? AppColors.emerald
+                          : AppColors.danger,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -123,7 +122,7 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                               ? 'Khớp Sổ Cái Bất Biến (SHA-256)'
                               : 'Phát Hiện Chênh Lệch Khớp Sổ Cái',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                             color: isConsistent
@@ -137,7 +136,7 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                               ? 'Toàn bộ ${s.yearCount} năm tài chính khớp công thức: Đầu kỳ + Tổng thu − Tổng chi = Số dư cuối kỳ'
                               : 'Phát hiện chênh lệch số học tại năm: ${inconsistent.map((y) => y.year).join(', ')}. Vui lòng đối chiếu trực tiếp trên Sổ cái.',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
                             color: isConsistent
                                 ? const Color(0xFF166534)
@@ -155,12 +154,12 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                 label: Text(isConsistent ? 'Mở Sổ Cái' : 'Kiểm Tra Sổ Cái'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: isConsistent
-                      ? const Color(0xFF15803D)
-                      : const Color(0xFFBA1A1A),
+                      ? AppColors.emerald
+                      : AppColors.danger,
                   backgroundColor: Colors.white,
                   side: BorderSide(
                     color: isConsistent
-                        ? const Color(0xFF86EFAC)
+                        ? AppColors.emerald
                         : const Color(0xFFFCA5A5),
                   ),
                 ),
@@ -188,20 +187,26 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
             }
             return Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(child: closingCard),
-                    const SizedBox(width: 10),
-                    Expanded(child: incomeCard),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: closingCard),
+                      const SizedBox(width: 10),
+                      Expanded(child: incomeCard),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(child: expenseCard),
-                    const SizedBox(width: 10),
-                    Expanded(child: netChangeCard),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: expenseCard),
+                      const SizedBox(width: 10),
+                      Expanded(child: netChangeCard),
+                    ],
+                  ),
                 ),
               ],
             );
@@ -258,10 +263,10 @@ class _FundKpiCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -270,24 +275,27 @@ class _FundKpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            valueText,
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              valueText,
+              style: TextStyle(
+                fontFamily: AppTypography.monoFamily,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: accentColor,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
           Text(
             subtitle,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

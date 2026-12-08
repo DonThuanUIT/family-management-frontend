@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
@@ -21,15 +23,11 @@ class TransparencyHeroBanner extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF7A1518), Color(0xFF9E2A2B)],
-        ),
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7A1518).withAlpha(42),
+            color: AppColors.primary.withAlpha(42),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -74,7 +72,7 @@ class TransparencyHeroBanner extends StatelessWidget {
                                   : 'Đã khóa sổ minh bạch')
                             : 'Báo cáo tạm tính • Chỉ đọc',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF4A2E00),
@@ -138,7 +136,7 @@ class TransparencyHeroBanner extends StatelessWidget {
                     Text(
                       report.eventName,
                       style: const TextStyle(
-                        fontFamily: 'Merriweather',
+                        fontFamily: AppTypography.serif,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -149,7 +147,7 @@ class TransparencyHeroBanner extends StatelessWidget {
                     Text(
                       'Quyết toán thu chi công khai dành cho toàn thể con cháu trong dòng họ',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12,
                         color: Colors.white.withAlpha(220),
                         height: 1.35,
@@ -211,7 +209,7 @@ class _HeroMetaChip extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
               color: Colors.white,

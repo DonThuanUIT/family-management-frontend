@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../task/data/models/task_models.dart';
@@ -80,9 +81,10 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
                     const Text(
                       'Phiếu Tạm Ứng Kinh Phí',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontFamily: AppTypography.serif,
+                        fontSize: 16.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -92,7 +94,7 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF6B5E55),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -110,48 +112,64 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9F8F6),
+              color: AppColors.canvas,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE8E4DF)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Đã giải ngân:',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
-                    ),
-                    Text(
-                      AppFormatters.formatVnd(state.totalDisbursedAmount),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
-                        color: Color(0xFF047857),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Đã giải ngân:',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.inkSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          AppFormatters.formatVnd(state.totalDisbursedAmount),
+                          style: AppTypography.mono(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.tealLedger,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    const Text(
-                      'Định mức công việc:',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF6B5E55)),
-                    ),
-                    Text(
-                      task.formattedAdvanceBudget,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
-                        color: AppTheme.primaryCrimson,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text(
+                        'Định mức công việc:',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.inkSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          task.formattedAdvanceBudget,
+                          style: AppTypography.mono(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -171,7 +189,7 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
                   icon: const Icon(Icons.add_card_outlined, size: 16),
                   label: const Text('Lập Phiếu Tạm Ứng Mới'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryCrimson,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 9),

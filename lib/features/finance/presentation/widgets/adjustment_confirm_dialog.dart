@@ -430,13 +430,18 @@ class _ConfirmRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: isMonospace ? 'monospace' : null,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: valueColor,
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: isMonospace ? 'monospace' : null,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: valueColor,
+            ),
           ),
         ),
       ],

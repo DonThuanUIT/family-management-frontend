@@ -290,4 +290,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets(
+    'far-future deadline (> 25 days) caps timer delay without rapid rebuilds',
+    (tester) async {
+      final fixture = RegistrationFixture()
+        ..deadline = DateTime.now().add(const Duration(days: 90));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [eventRepositoryProvider.overrideWithValue(fixture)],
+          child: MaterialApp(
+            home: Scaffold(
+              body: EventRegistrationSection(event: fixture.event),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Đăng Ký Tham Dự'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

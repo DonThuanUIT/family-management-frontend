@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/branch_models.dart';
 import 'branch_action_dialogs.dart';
 import 'update_life_status_dialog.dart';
@@ -39,11 +41,11 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
 }
 
 class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
-  static const Color primaryColor = Color(0xFF8F482F); // Đỏ son trầm gia phả
-  static const Color bgColor = Color(0xFFFCF9F6); // Nền ngà ấm
-  static const Color borderColor = Color(0xFFDAC1BA);
-  static const Color textColor = Color(0xFF1C1C1A);
-  static const Color subtextColor = Color(0xFF54433E);
+  static const Color primaryColor = AppColors.primary;
+  static const Color bgColor = AppColors.canvas;
+  static const Color borderColor = AppColors.border;
+  static const Color textColor = AppColors.ink;
+  static const Color subtextColor = AppColors.inkSecondary;
 
   int _selectedTab = 0; // 0: Tổng quan, 1: Danh sách thành viên
   final TextEditingController _searchController = TextEditingController();
@@ -72,15 +74,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
         border: widget.isMobileSheet
             ? null
             : const Border(left: BorderSide(color: borderColor, width: 1)),
-        boxShadow: widget.isMobileSheet
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(-4, 0),
-                ),
-              ],
+        boxShadow: widget.isMobileSheet ? null : AppShadows.elevatedShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

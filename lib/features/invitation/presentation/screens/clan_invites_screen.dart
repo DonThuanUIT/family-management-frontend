@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/invitation_management_models.dart';
 import '../providers/position_link_providers.dart';
@@ -45,8 +48,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
     final isDesktop = MediaQuery.of(context).size.width >= 860;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCF9F6),
-      appBar: const HeritageNavBar(currentRoute: '/clan-invites'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/clan-invites'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/clan-invites',
       ),
@@ -214,12 +220,12 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: const Color(0xFF8F482F).withAlpha(20),
+        color: AppColors.primarySoft,
         borderRadius: BorderRadius.circular(8),
       ),
       child: const Icon(
         Icons.account_tree_outlined,
-        color: Color(0xFF8F482F),
+        color: AppColors.primary,
         size: 22,
       ),
     );
@@ -234,13 +240,17 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1C1C1A),
+            color: AppColors.ink,
           ),
         ),
         SizedBox(height: 4),
         Text(
           'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ niên khóa 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
-          style: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF54433E)),
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.4,
+            color: AppColors.inkSecondary,
+          ),
         ),
       ],
     );
@@ -254,15 +264,16 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0EDEB),
+            color: AppColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.border),
           ),
           child: RichText(
             text: const TextSpan(
               style: TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 11.5,
-                color: Color(0xFF54433E),
+                color: AppColors.inkSecondary,
               ),
               children: [
                 TextSpan(text: 'Mã Tộc: '),
@@ -270,7 +281,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                   text: 'VN-LE-2026',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF8F482F),
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -280,22 +291,22 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFF99F8A2).withAlpha(80),
+            color: AppColors.emeraldSoft,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF006E2A).withAlpha(50)),
+            border: Border.all(color: AppColors.emerald.withAlpha(70)),
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.lock_reset, size: 14, color: Color(0xFF006E2A)),
+              Icon(Icons.lock_reset, size: 14, color: AppColors.emerald),
               SizedBox(width: 4),
               Text(
                 'Xác thực mật mã',
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF006E2A),
+                  color: AppColors.emerald,
                 ),
               ),
             ],
@@ -313,13 +324,14 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0EDEB),
+            color: AppColors.primarySoft,
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.primary.withAlpha(45)),
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.badge_outlined, size: 14, color: Color(0xFF8F482F)),
+              Icon(Icons.badge_outlined, size: 14, color: AppColors.primary),
               SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -327,7 +339,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF8F482F),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -338,16 +350,16 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         const Text(
           'Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả',
           style: TextStyle(
-            fontFamily: 'Merriweather',
-            fontSize: 26,
+            fontFamily: AppTypography.serif,
+            fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1C1C1A),
+            color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 6),
         const Text(
           'Định vị trước vị trí con cháu trên cây phả hệ, xuất mã liên kết để con cháu tự nhập vị trí không cần duyệt thủ công.',
-          style: TextStyle(fontSize: 14, color: Color(0xFF54433E)),
+          style: TextStyle(fontSize: 14, color: AppColors.inkSecondary),
         ),
       ],
     );

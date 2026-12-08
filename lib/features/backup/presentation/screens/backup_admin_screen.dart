@@ -7,7 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/backup_admin_models.dart';
 import '../../data/repositories/backup_admin_repository_impl.dart';
 import '../providers/backup_admin_providers.dart';
@@ -34,10 +38,6 @@ class BackupAdminScreen extends ConsumerStatefulWidget {
 }
 
 class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
-  static const Color _primaryColor = Color(0xFF7A1518);
-  static const Color _bgColor = Color(0xFFFAF9F5);
-  static const Color _subtextColor = Color(0xFF6B584E);
-
   int _page = 0;
   static const int _pageSize = 20;
   String? _activeAction;
@@ -82,7 +82,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
           content: Text(
             'Đã tạo bản sao lưu ${created.backupId} (${created.formattedFileSize})',
           ),
-          backgroundColor: const Color(0xFF2E8B43),
+          backgroundColor: AppColors.emerald,
         ),
       );
     }
@@ -144,7 +144,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Đã tải tệp mã hóa ${result.fileName}'),
-          backgroundColor: const Color(0xFF2E8B43),
+          backgroundColor: AppColors.emerald,
         ),
       );
     }
@@ -194,33 +194,42 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(dualRbacSessionProvider);
+    final isInsideShell = HeritageShellScope.isInside(context);
 
     if (!session.canManageDatabaseBackups) {
       return Scaffold(
-        backgroundColor: _bgColor,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0.5,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/contributions');
-              }
-            },
-          ),
-          title: const Text(
-            'Quản Trị Sao Lưu & Phục Hồi',
-            style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 15.5,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1F1610),
-            ),
-          ),
-        ),
+        backgroundColor: AppColors.canvas,
+        appBar: isInsideShell
+            ? null
+            : AppBar(
+                backgroundColor: AppColors.surface,
+                elevation: 0.5,
+                leading: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 18,
+                    color: AppColors.ink,
+                  ),
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/contributions');
+                    }
+                  },
+                ),
+                title: const Text(
+                  'Quản Trị Sao Lưu & Phục Hồi',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
@@ -229,9 +238,10 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
               child: Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE6D7BC)),
+                  border: Border.all(color: AppColors.border),
+                  boxShadow: AppShadows.cardShadow,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -239,16 +249,16 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     const Icon(
                       Icons.admin_panel_settings_outlined,
                       size: 46,
-                      color: _primaryColor,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(height: 12),
                     const Text(
                       'Phạm Vi Dành Riêng Cho Quản Trị Viên Hệ Thống',
                       style: TextStyle(
-                        fontFamily: 'Merriweather',
+                        fontFamily: AppTypography.serif,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -257,9 +267,9 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác diễn tập phục hồi chỉ dành cho tài khoản Quản trị viên.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13,
-                        color: _subtextColor,
+                        color: AppColors.inkSecondary,
                         height: 1.45,
                       ),
                     ),
@@ -273,7 +283,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                         }
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: _primaryColor,
+                        backgroundColor: AppColors.primary,
                       ),
                       icon: const Icon(Icons.home_outlined, size: 18),
                       label: const Text('Quay Về Trang Chủ'),
@@ -293,59 +303,65 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     final recoveriesAsync = ref.watch(recentRecoveriesProvider);
 
     return Scaffold(
-      backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1F1610),
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Quản Trị Sao Lưu & Phục Hồi',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0.5,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                tooltip: 'Quay lại',
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
+                ),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
               ),
-            ),
-            Text(
-              'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11.5,
-                color: _subtextColor,
+              title: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Quản Trị Sao Lưu & Phục Hồi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  Text(
+                    'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11.5,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                ],
               ),
+              actions: [
+                IconButton(
+                  tooltip: 'Làm mới',
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  onPressed: _isBusy ? null : _refreshAll,
+                ),
+                const SizedBox(width: 4),
+              ],
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới',
-            icon: const Icon(Icons.refresh_rounded, size: 20),
-            onPressed: _isBusy ? null : _refreshAll,
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
       body: RefreshIndicator(
-        color: _primaryColor,
+        color: AppColors.primary,
         onRefresh: () async {
           _refreshAll();
           await ref.read(backupOverviewProvider.future);
@@ -359,13 +375,79 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (isInsideShell) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppShadows.cardShadow,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.cloud_sync_outlined,
+                              size: 20,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Quản Trị Sao Lưu & Phục Hồi',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.serif,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 12,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Làm mới',
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              size: 20,
+                              color: AppColors.primary,
+                            ),
+                            onPressed: _isBusy ? null : _refreshAll,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   overviewAsync.when(
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
                       child: Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: _primaryColor,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -390,7 +472,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       child: Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: _primaryColor,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -443,9 +525,9 @@ class _ErrorPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        border: Border.all(color: AppColors.danger.withAlpha(90)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -453,16 +535,16 @@ class _ErrorPanel extends StatelessWidget {
           const Icon(
             Icons.error_outline_rounded,
             size: 38,
-            color: Color(0xFFBA1A1A),
+            color: AppColors.danger,
           ),
           const SizedBox(height: 8),
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Merriweather',
+              fontFamily: AppTypography.serif,
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1F1610),
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -470,17 +552,15 @@ class _ErrorPanel extends StatelessWidget {
             formatErrorMessage(error),
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 12.5,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkSecondary,
             ),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: onRetry,
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF7A1518),
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             icon: const Icon(Icons.refresh_rounded, size: 17),
             label: const Text('Thử lại'),
           ),

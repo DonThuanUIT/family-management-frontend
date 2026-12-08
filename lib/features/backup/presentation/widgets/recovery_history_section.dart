@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
 /// Khối nhật ký các lần diễn tập phục hồi an toàn gần đây (US-74).
@@ -12,9 +14,9 @@ class RecoveryHistorySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE6D7BC), width: 1.1),
+        border: Border.all(color: AppColors.border, width: 1.1),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -25,13 +27,13 @@ class RecoveryHistorySection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
+                  color: AppColors.emeraldSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.health_and_safety_outlined,
                   size: 18,
-                  color: Color(0xFF0F766E),
+                  color: AppColors.tealLedger,
                 ),
               ),
               const SizedBox(width: 10),
@@ -42,18 +44,18 @@ class RecoveryHistorySection extends StatelessWidget {
                     Text(
                       'Nhật Ký Diễn Tập Phục Hồi An Toàn',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                     Text(
                       'Giải mã và nạp thử vào schema tạm để kiểm tra chuỗi hash Sổ cái trước khi vận hành thực tế',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
-                        color: Color(0xFF6B584E),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -67,17 +69,17 @@ class RecoveryHistorySection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF8F5),
+                color: AppColors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEDE6DE)),
+                border: Border.all(color: AppColors.border),
               ),
               child: const Text(
                 'Chưa có lần diễn tập phục hồi nào được thực hiện.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12.5,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkSecondary,
                 ),
               ),
             )
@@ -107,10 +109,12 @@ class _RecoveryRowCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isPassed ? const Color(0xFFF6FCF8) : const Color(0xFFFEF6F6),
+        color: isPassed ? AppColors.emeraldSoft : AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isPassed ? const Color(0xFFBBF7D0) : const Color(0xFFFCA5A5),
+          color: isPassed
+              ? AppColors.emerald.withAlpha(80)
+              : AppColors.danger.withAlpha(80),
         ),
       ),
       child: Column(
@@ -131,19 +135,17 @@ class _RecoveryRowCard extends StatelessWidget {
                   children: [
                     Text(
                       run.recoveryId,
-                      style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                      style: AppTypography.mono(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                     Text(
                       '← ${run.backupId}',
-                      style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                      style: AppTypography.mono(
                         fontSize: 11.5,
-                        color: Color(0xFF5C4A42),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -154,23 +156,21 @@ class _RecoveryRowCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: isPassed
-                          ? const Color(0xFF86EFAC)
-                          : const Color(0xFFFCA5A5),
+                          ? AppColors.emerald.withAlpha(80)
+                          : AppColors.danger.withAlpha(80),
                     ),
                   ),
                   child: Text(
                     run.statusLabel,
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
-                      color: isPassed
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFBA1A1A),
+                      color: isPassed ? AppColors.emerald : AppColors.danger,
                     ),
                   ),
                 ),
@@ -190,9 +190,9 @@ class _RecoveryRowCard extends StatelessWidget {
                 '${run.ledgerEntryCount ?? 0} Sổ cái • ${run.formattedDuration} • '
                 '${run.formattedStartedAt}',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
-                  color: Color(0xFF5C4A42),
+                  color: AppColors.inkSecondary,
                 ),
               ),
             ],
@@ -203,9 +203,9 @@ class _RecoveryRowCard extends StatelessWidget {
               Text(
                 '• $mismatch',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
-                  color: Color(0xFFBA1A1A),
+                  color: AppColors.danger,
                 ),
               ),
           ],
@@ -214,9 +214,9 @@ class _RecoveryRowCard extends StatelessWidget {
             Text(
               run.errorMessage!,
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 11,
-                color: Color(0xFFBA1A1A),
+                color: AppColors.danger,
               ),
             ),
           ],
@@ -237,7 +237,7 @@ class _CheckChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: ok ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
+        color: ok ? AppColors.emeraldSoft : AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -246,16 +246,16 @@ class _CheckChip extends StatelessWidget {
           Icon(
             ok ? Icons.check_rounded : Icons.close_rounded,
             size: 12,
-            color: ok ? const Color(0xFF15803D) : const Color(0xFFBA1A1A),
+            color: ok ? AppColors.emerald : AppColors.danger,
           ),
           const SizedBox(width: 3),
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: ok ? const Color(0xFF15803D) : const Color(0xFFBA1A1A),
+              color: ok ? AppColors.emerald : AppColors.danger,
             ),
           ),
         ],

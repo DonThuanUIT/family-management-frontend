@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../notification/presentation/providers/notification_providers.dart';
 import '../../../notification/presentation/widgets/notification_center_dialog.dart';
 
-/// Item trong thanh điều hướng Stitch FamilyFund
+/// Item trong thanh điều hướng chuẩn Di Sản & Gia Tộc
 class HeritageNavItem {
   final String label;
   final String shortLabel;
@@ -24,7 +27,7 @@ class HeritageNavItem {
   });
 }
 
-/// Danh sách 5 phân hệ điều hướng cốt lõi theo thiết kế Stitch
+/// Danh sách 5 phân hệ điều hướng cốt lõi cho Mobile Bottom Bar & chế độ standalone
 const List<HeritageNavItem> kHeritageNavItems = [
   HeritageNavItem(
     label: 'Sổ Cái Tài Chính',
@@ -63,19 +66,107 @@ const List<HeritageNavItem> kHeritageNavItems = [
   ),
 ];
 
-/// Thanh Navbar điều hướng phía trên chuẩn Stitch Warm Editorial Heritage (h-[68px])
+/// Ánh xạ route sang tiêu đề ngắn gọn trên Top Bar của [HeritageAppShell].
+String resolveHeritageRouteTitle(String route) {
+  if (route == '/home') return 'Cây Phả Hệ Trực Quan';
+  if (route.startsWith('/members/import')) return 'Nhập Thành Viên Hàng Loạt';
+  if (route.startsWith('/members/')) return 'Hồ Sơ & Tư Liệu Thành Viên';
+  if (route.startsWith('/branches/root/edit') ||
+      route.startsWith('/genealogy/root/edit')) {
+    return 'Chỉnh Sửa Nhánh Gốc';
+  }
+  if (route == '/events') return 'Quản Lý Sự Kiện & Tế Lễ';
+  if (route.contains('/tasks')) return 'Công Việc Chuẩn Bị Sự Kiện';
+  if (route.contains('/logistics')) return 'Dashboard Hậu Cần Sự Kiện';
+  if (route.contains('/budget')) return 'Ngân Sách Sự Kiện';
+  if (route.contains('/settlements')) return 'Đối Soát & Quyết Toán';
+  if (route.contains('/lock') || route.contains('/close')) {
+    return 'Thẩm Định & Khóa Sổ Sự Kiện';
+  }
+  if (route.contains('/transparency-report') || route.endsWith('/report')) {
+    return 'Báo Cáo Thu Chi Minh Bạch';
+  }
+  if (route.contains('/contributions-report') ||
+      route.startsWith('/reports/contributions-list')) {
+    return 'Bảng Kê Công Đức';
+  }
+  if (route.contains('/branch-contributions') ||
+      route.startsWith('/reports/branch-contributions')) {
+    return 'Đóng Góp Theo Nhánh';
+  }
+  if (route.contains('/financial-vouchers') ||
+      route.startsWith('/reports/financial-vouchers')) {
+    return 'Chứng Từ Tài Chính Sự Kiện';
+  }
+  if (route.startsWith('/reports/annual-fund-flow')) {
+    return 'Sức Khỏe Tài Chính Nhiều Năm';
+  }
+  if (route.startsWith('/finance/ledger/annual-audit')) {
+    return 'Kiểm Kê Quỹ Hằng Năm';
+  }
+  if (route.startsWith('/finance/ledger/propose-adjustment')) {
+    return 'Đề Xuất Bù Trừ Sổ Cái';
+  }
+  if (route.startsWith('/finance/ledger/review-adjustments')) {
+    return 'Duyệt Bù Trừ Sổ Cái';
+  }
+  if (route.startsWith('/finance/ledger')) {
+    return 'Sổ Cái Quỹ Chung Bất Biến';
+  }
+  if (route.startsWith('/finance/disbursements/propose')) {
+    return 'Đề Xuất Chi Quỹ Chung';
+  }
+  if (route.startsWith('/finance/disbursements/review')) {
+    return 'Ký Duyệt Chi Quỹ Chung';
+  }
+  if (route.contains('overdue')) return 'Tạm Ứng Quá Hạn';
+  if (route.startsWith('/contributions/online') ||
+      route.startsWith('/online-contributions')) {
+    return 'Đóng Góp Trực Tuyến VietQR';
+  }
+  if (route.startsWith('/contributions/reconcile') ||
+      route.startsWith('/bank-reconciliation')) {
+    return 'Đối Soát Chuyển Khoản';
+  }
+  if (route.startsWith('/contributions/my-history') ||
+      route.startsWith('/my-contributions')) {
+    return 'Lịch Sử Đóng Góp Cá Nhân';
+  }
+  if (route.startsWith('/contributions')) return 'Bàn Tiếp Nhận & Sổ Cái';
+  if (route.startsWith('/clan-assets')) return 'Kho Hiện Vật & Bảo Vật';
+  if (route.startsWith('/clan-invites')) return 'Cấp Mã Mời Gia Phả';
+  if (route.startsWith('/join-requests')) return 'Quản Lý Đơn Gia Nhập';
+  if (route.startsWith('/roles')) return 'Phân Quyền & Chức Sự';
+  if (route.startsWith('/notifications')) return 'Trung Tâm Thông Báo';
+  if (route.startsWith('/audit-logs')) return 'Nhật Ký Thao Tác (Audit Log)';
+  if (route.startsWith('/admin/backups')) return 'Sao Lưu & Phục Hồi CSDL';
+  if (route.startsWith('/clan-info') ||
+      route.startsWith('/clan-settings') ||
+      route.startsWith('/clan-profile')) {
+    return 'Thông Tin Dòng Họ & Ngân Hàng';
+  }
+  if (route.startsWith('/privacy-settings')) return 'Quyền Riêng Tư Cá Nhân';
+  if (route.startsWith('/profile')) return 'Hồ Sơ Cá Nhân';
+  return 'Gia Tộc Việt Nam';
+}
+
+/// Thanh Navbar điều hướng phía trên chuẩn Sơn Mài & Hoàng Kim.
+/// Khi [shellTopBarMode] = true (trong [HeritageAppShell]), hiển thị dạng Top Bar
+/// gọn 60px kèm breadcrumb (Desktop) hoặc nút mở Drawer + tiêu đề (Mobile).
 class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
   final String currentRoute;
   final String? customTitle;
+  final bool shellTopBarMode;
 
   const HeritageNavBar({
     super.key,
     required this.currentRoute,
     this.customTitle,
+    this.shellTopBarMode = false,
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(68);
+  Size get preferredSize => Size.fromHeight(shellTopBarMode ? 60 : 68);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,26 +177,29 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
-        : (session.fullName.isNotEmpty ? session.fullName : 'Lê Hữu Tuấn');
+        : (session.fullName.isNotEmpty
+              ? session.fullName
+              : (authState.isLoading ? 'Đang tải...' : 'Thành viên'));
     final branchRole = authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
         ? 'Trưởng Tộc • Chi Gốc'
         : (session.branchName.isNotEmpty
               ? session.branchName
-              : 'Chi 2 (Đời 5)');
+              : (authState.isLoading ? 'Đang đồng bộ...' : 'Gia Tộc Việt Nam'));
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= 900;
     final isUltraWide = screenWidth >= 1280;
     final isMediumWide = screenWidth >= 1100;
+    final barHeight = shellTopBarMode ? 60.0 : 68.0;
 
     return Container(
-      height: 68,
+      height: barHeight,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE6DFD8), width: 1)),
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x08000000),
+            color: Color(0x081B1715),
             blurRadius: 4,
             offset: Offset(0, 2),
           ),
@@ -115,285 +209,229 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
         bottom: false,
         child: Center(
           child: Container(
-            constraints: const BoxConstraints(maxWidth: 1360),
+            constraints: BoxConstraints(
+              maxWidth: shellTopBarMode ? double.infinity : 1360,
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                // 1. Brand Logo & Name
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: isWide ? 280 : 170),
-                    child: InkWell(
-                      onTap: () => context.go('/home'),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 6,
-                          horizontal: 4,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF8B1E1E),
-                                    Color(0xFF6B1414),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: const Color(0xFFD4A017),
-                                  width: 1.2,
-                                ),
-                              ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.account_balance,
-                                  color: Color(0xFFD4A017),
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    customTitle ?? 'FamilyFund',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF2B1810),
-                                      letterSpacing: -0.3,
-                                    ),
-                                  ),
-                                  if (isUltraWide)
-                                    Container(
-                                      margin: const EdgeInsets.only(top: 1.5),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 1.5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF0EDEB),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: const Color(0xFFDAC1BA),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        fullName.startsWith('Nguyễn')
-                                            ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
-                                            : (fullName.startsWith('Lê')
-                                                  ? 'DÒNG HỌ LÊ VIỆT NAM'
-                                                  : 'GIA TỘC VIỆT NAM'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 9.0,
-                                          fontWeight: FontWeight.bold,
-                                          letterSpacing: 0.5,
-                                          color: Color(0xFF8B1E1E),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                if (shellTopBarMode) ...[
+                  if (!isWide) ...[
+                    Builder(
+                      builder: (scaffoldCtx) {
+                        final hasDrawer =
+                            Scaffold.maybeOf(scaffoldCtx)?.hasDrawer ?? false;
+                        if (!hasDrawer) return const SizedBox.shrink();
+                        return IconButton(
+                          tooltip: 'Mở danh mục chức năng',
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: AppColors.ink,
+                          ),
+                          onPressed: () =>
+                              Scaffold.maybeOf(scaffoldCtx)?.openDrawer(),
+                        );
+                      },
+                    ),
+                  ],
+                  Expanded(
+                    child: _ShellTopBarTitle(
+                      currentRoute: currentRoute,
+                      customTitle: customTitle,
+                      isWide: isWide,
+                      fullName: fullName,
+                      branchRole: branchRole,
                     ),
                   ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // 2. Navigation items (FittedBox with scaleDown to never overlap or clip behind right actions)
-                if (isWide)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.center,
+                ] else ...[
+                  // 1. Brand Logo & Name (Standalone Mode)
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isWide ? 280 : 170),
+                      child: InkWell(
+                        onTap: () => context.go('/home'),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                            horizontal: 4,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: kHeritageNavItems.map((item) {
-                              final isActive = currentRoute == item.route;
-                              final displayLabel = isMediumWide
-                                  ? item.label
-                                  : item.shortLabel;
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                ),
-                                child: InkWell(
-                                  onTap: () {
-                                    if (!isActive) {
-                                      context.go(item.route);
-                                    }
-                                  },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7.5,
-                                      vertical: 6,
+                            children: [
+                              _BrandCrestBox(size: 36),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      customTitle ?? 'FamilyFund',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: AppTypography.serif,
+                                        fontSize: 16.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.ink,
+                                        letterSpacing: -0.3,
+                                      ),
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: isActive
-                                          ? const Color(0xFFF5EBE6)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: isActive
-                                          ? Border.all(
-                                              color: const Color(0xFF8B1E1E)
-                                                  .withAlpha(60),
-                                              width: 1,
-                                            )
-                                          : null,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          isActive
-                                              ? item.activeIcon
-                                              : item.icon,
-                                          size: 15,
-                                          color: isActive
-                                              ? const Color(0xFF8B1E1E)
-                                              : const Color(0xFF54433E),
+                                    if (isUltraWide)
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 1.5),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 1.5,
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          displayLabel,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: isActive
-                                                ? FontWeight.bold
-                                                : FontWeight.w500,
-                                            color: isActive
-                                                ? const Color(0xFF8B1E1E)
-                                                : const Color(0xFF54433E),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surfaceSubtle,
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.borderStrong,
+                                            width: 0.8,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  const Spacer(),
-
-                const SizedBox(width: 6),
-
-                // 3. Status Pill & User Profile
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Verified Pill
-                    if (isWide) ...[
-                      if (screenWidth >= 1180) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF006E2A).withAlpha(18),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFF006E2A).withAlpha(40),
-                              width: 1,
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.verified,
-                                size: 14,
-                                color: Color(0xFF006E2A),
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Niêm Phong 2026',
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF006E2A),
+                                        child: Text(
+                                          fullName.startsWith('Nguyễn')
+                                              ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+                                              : (fullName.startsWith('Lê')
+                                                    ? 'DÒNG HỌ LÊ VIỆT NAM'
+                                                    : 'GIA TỘC VIỆT NAM'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.mono(
+                                            fontSize: 9.0,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ] else if (screenWidth >= 960) ...[
-                        Tooltip(
-                          message: 'Sổ cái & Hồ sơ gia phả đã được niêm phong số 2026',
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF006E2A).withAlpha(18),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF006E2A).withAlpha(40),
-                                width: 1,
-                              ),
-                            ),
-                            child: const Row(
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  // 2. Navigation items (Standalone Desktop Mode)
+                  if (isWide)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.verified,
-                                  size: 13,
-                                  color: Color(0xFF006E2A),
-                                ),
-                                SizedBox(width: 3),
-                                Text(
-                                  '2026',
-                                  style: TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF006E2A),
+                              children: kHeritageNavItems.map((item) {
+                                final isActive = currentRoute == item.route;
+                                final displayLabel = isMediumWide
+                                    ? item.label
+                                    : item.shortLabel;
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 2,
                                   ),
-                                ),
-                              ],
+                                  child: InkWell(
+                                    onTap: () {
+                                      if (!isActive) {
+                                        context.go(item.route);
+                                      }
+                                    },
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isActive
+                                            ? AppColors.primarySoft
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: isActive
+                                            ? Border.all(
+                                                color: AppColors.primary
+                                                    .withAlpha(65),
+                                                width: 1,
+                                              )
+                                            : null,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            isActive
+                                                ? item.activeIcon
+                                                : item.icon,
+                                            size: 15,
+                                            color: isActive
+                                                ? AppColors.primary
+                                                : AppColors.inkSecondary,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            displayLabel,
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: isActive
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                              color: isActive
+                                                  ? AppColors.primary
+                                                  : AppColors.inkSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
                             ),
                           ),
                         ),
-                      ],
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 1,
-                        height: 24,
-                        color: const Color(0xFFE6DFD8),
                       ),
+                    )
+                  else
+                    const Spacer(),
+                ],
+
+                const SizedBox(width: 6),
+
+                // 3. Status Pill, Notification Bell & User Profile
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isWide) ...[
+                      if (screenWidth >= 1180)
+                        _VerifiedSealPill(
+                          label: shellTopBarMode
+                              ? 'Đã đối soát 1:1'
+                              : 'Niêm Phong 2026',
+                          compact: false,
+                        )
+                      else if (screenWidth >= 960)
+                        Tooltip(
+                          message: 'Sổ cái & Hồ sơ gia phả đã được niêm phong số 2026',
+                          child: _VerifiedSealPill(
+                            label: '2026',
+                            compact: true,
+                          ),
+                        ),
+                      const SizedBox(width: 8),
+                      Container(width: 1, height: 22, color: AppColors.border),
                       const SizedBox(width: 8),
                     ],
 
@@ -410,11 +448,11 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             color: Colors.white,
                           ),
                         ),
-                        backgroundColor: const Color(0xFFBA1A1A),
+                        backgroundColor: AppColors.danger,
                         child: const Icon(
                           Icons.notifications_outlined,
                           size: 21,
-                          color: Color(0xFF54433E),
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                       onPressed: () => NotificationCenterDialog.show(context),
@@ -446,14 +484,14 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 fullName,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2B1810),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               Text(
                                 branchRole,
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF6B584E),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                             ],
@@ -463,240 +501,77 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                         ...kHeritageNavItems.map(
                           (nav) => PopupMenuItem(
                             value: nav.route,
-                            child: Row(
-                              children: [
-                                Icon(
-                                  nav.icon,
-                                  size: 18,
-                                  color: currentRoute == nav.route
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF54433E),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  nav.label,
-                                  style: TextStyle(
-                                    fontWeight: currentRoute == nav.route
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                    color: currentRoute == nav.route
-                                        ? const Color(0xFF8B1E1E)
-                                        : const Color(0xFF2B1810),
-                                  ),
-                                ),
-                              ],
+                            child: _NavPopupRow(
+                              icon: nav.icon,
+                              label: nav.label,
+                              isActive: currentRoute == nav.route,
                             ),
                           ),
                         ),
                         const PopupMenuDivider(),
                         PopupMenuItem(
                           value: '/clan-info',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.assured_workload_outlined,
-                                size: 18,
-                                color: currentRoute == '/clan-info'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Thông Tin Dòng Họ & Ngân Hàng',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/clan-info'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/clan-info'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.assured_workload_outlined,
+                            label: 'Thông Tin Dòng Họ & Ngân Hàng',
+                            isActive: currentRoute == '/clan-info',
                           ),
                         ),
                         PopupMenuItem(
                           value: '/roles',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.admin_panel_settings_outlined,
-                                size: 18,
-                                color: currentRoute == '/roles'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Phân Quyền Vai Trò',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/roles'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/roles'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.admin_panel_settings_outlined,
+                            label: 'Phân Quyền Vai Trò',
+                            isActive: currentRoute == '/roles',
                           ),
                         ),
                         PopupMenuItem(
                           value: '/join-requests',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.how_to_reg_outlined,
-                                size: 18,
-                                color: currentRoute == '/join-requests'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Quản Lý Đơn Gia Nhập',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/join-requests'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/join-requests'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.how_to_reg_outlined,
+                            label: 'Quản Lý Đơn Gia Nhập',
+                            isActive: currentRoute == '/join-requests',
                           ),
                         ),
                         PopupMenuItem(
                           value: '/notifications',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.notifications_active_outlined,
-                                size: 18,
-                                color: currentRoute == '/notifications'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Trung Tâm Thông Báo',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/notifications'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/notifications'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.notifications_active_outlined,
+                            label: 'Trung Tâm Thông Báo',
+                            isActive: currentRoute == '/notifications',
                           ),
                         ),
                         PopupMenuItem(
                           value: '/audit-logs',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.history_edu_outlined,
-                                size: 18,
-                                color: currentRoute == '/audit-logs'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Nhật Ký Thao Tác (Audit Log)',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/audit-logs'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/audit-logs'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.history_edu_outlined,
+                            label: 'Nhật Ký Thao Tác (Audit Log)',
+                            isActive: currentRoute == '/audit-logs',
                           ),
                         ),
                         if (session.canManageDatabaseBackups)
                           PopupMenuItem(
                             value: '/admin/backups',
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.backup_outlined,
-                                  size: 18,
-                                  color: currentRoute == '/admin/backups'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF54433E),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  'Sao Lưu & Phục Hồi CSDL',
-                                  style: TextStyle(
-                                    fontWeight: currentRoute == '/admin/backups'
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                    color: currentRoute == '/admin/backups'
-                                        ? const Color(0xFF8B1E1E)
-                                        : const Color(0xFF2B1810),
-                                  ),
-                                ),
-                              ],
+                            child: _NavPopupRow(
+                              icon: Icons.backup_outlined,
+                              label: 'Sao Lưu & Phục Hồi CSDL',
+                              isActive: currentRoute == '/admin/backups',
                             ),
                           ),
                         PopupMenuItem(
                           value: '/profile',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.person_outline,
-                                size: 18,
-                                color: currentRoute == '/profile'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Hồ Sơ Cá Nhân',
-                                style: TextStyle(
-                                  fontWeight: currentRoute == '/profile'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/profile'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.person_outline,
+                            label: 'Hồ Sơ Cá Nhân',
+                            isActive: currentRoute == '/profile',
                           ),
                         ),
                         PopupMenuItem(
                           value: '/privacy-settings',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.shield_outlined,
-                                size: 18,
-                                color: currentRoute == '/privacy-settings'
-                                    ? const Color(0xFF8B1E1E)
-                                    : const Color(0xFF54433E),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Quyền Riêng Tư Cá Nhân',
-                                style: TextStyle(
-                                  fontWeight:
-                                      currentRoute == '/privacy-settings'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: currentRoute == '/privacy-settings'
-                                      ? const Color(0xFF8B1E1E)
-                                      : const Color(0xFF2B1810),
-                                ),
-                              ),
-                            ],
+                          child: _NavPopupRow(
+                            icon: Icons.shield_outlined,
+                            label: 'Quyền Riêng Tư Cá Nhân',
+                            isActive: currentRoute == '/privacy-settings',
                           ),
                         ),
                         const PopupMenuDivider(),
@@ -707,12 +582,12 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                               Icon(
                                 Icons.logout,
                                 size: 18,
-                                color: Color(0xFF9B1C1C),
+                                color: AppColors.danger,
                               ),
                               SizedBox(width: 10),
                               Text(
                                 'Đăng Xuất Dòng Họ',
-                                style: TextStyle(color: Color(0xFF9B1C1C)),
+                                style: TextStyle(color: AppColors.danger),
                               ),
                             ],
                           ),
@@ -731,16 +606,16 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                   fullName,
                                   style: const TextStyle(
                                     fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2B1810),
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.ink,
                                   ),
                                 ),
                                 if (isUltraWide)
                                   Text(
                                     branchRole,
                                     style: const TextStyle(
-                                      fontSize: 10.5,
-                                      color: Color(0xFF6B584E),
+                                      fontSize: 11,
+                                      color: AppColors.inkMuted,
                                     ),
                                   ),
                               ],
@@ -751,11 +626,11 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF7A1518),
+                              color: AppColors.primary,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFD4A017),
-                                width: 1.2,
+                                color: AppColors.goldBright,
+                                width: 1.4,
                               ),
                             ),
                             child: Center(
@@ -770,15 +645,15 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  fontSize: 14.5,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 3),
                           const Icon(
                             Icons.arrow_drop_down,
-                            color: Color(0xFF54433E),
+                            color: AppColors.inkSecondary,
                             size: 18,
                           ),
                         ],
@@ -795,49 +670,278 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
-/// Thanh Bottom Navigation Bar trên thiết bị di động (Mobile / Narrow Screens)
-class HeritageBottomNavBar extends StatelessWidget {
+class _ShellTopBarTitle extends StatelessWidget {
   final String currentRoute;
+  final String? customTitle;
+  final bool isWide;
+  final String fullName;
+  final String branchRole;
 
-  const HeritageBottomNavBar({super.key, required this.currentRoute});
+  const _ShellTopBarTitle({
+    required this.currentRoute,
+    required this.customTitle,
+    required this.isWide,
+    required this.fullName,
+    required this.branchRole,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final pageTitle = customTitle ?? resolveHeritageRouteTitle(currentRoute);
+
+    if (isWide) {
+      return Row(
+        children: [
+          const Text(
+            'Gia Tộc Việt Nam',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppColors.inkMuted,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              '/',
+              style: TextStyle(fontSize: 12.5, color: AppColors.inkMuted),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              pageTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        _BrandCrestBox(size: 30),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                pageTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
+              ),
+              Text(
+                branchRole,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, color: AppColors.inkMuted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BrandCrestBox extends StatelessWidget {
+  final double size;
+
+  const _BrandCrestBox({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryHover],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.goldBright, width: 1.2),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.account_balance,
+          color: AppColors.goldBright,
+          size: size * 0.55,
+        ),
+      ),
+    );
+  }
+}
+
+class _VerifiedSealPill extends StatelessWidget {
+  final String label;
+  final bool compact;
+
+  const _VerifiedSealPill({required this.label, required this.compact});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 7 : 10,
+        vertical: compact ? 3.5 : 4.5,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.emeraldSoft,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.emerald.withAlpha(64), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.verified,
+            size: compact ? 13 : 14,
+            color: AppColors.emerald,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppTypography.mono(
+              fontSize: compact ? 10.5 : 11,
+              fontWeight: FontWeight.w700,
+              color: AppColors.emerald,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavPopupRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isActive;
+
+  const _NavPopupRow({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: isActive ? AppColors.primary : AppColors.inkSecondary,
+        ),
+        const SizedBox(width: 10),
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+            color: isActive ? AppColors.primary : AppColors.ink,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thanh Bottom Navigation Bar trên thiết bị di động (Mobile / Narrow Screens)
+class HeritageBottomNavBar extends StatelessWidget {
+  final String currentRoute;
+  final bool isShellOwner;
+
+  const HeritageBottomNavBar({
+    super.key,
+    required this.currentRoute,
+    this.isShellOwner = false,
+  });
+
+  static int _resolveBottomTabIndex(String route) {
+    if (route == '/contributions' ||
+        route.startsWith('/contributions/') ||
+        route.startsWith('/online-contributions') ||
+        route.startsWith('/my-contributions') ||
+        route.startsWith('/bank-reconciliation') ||
+        route.startsWith('/finance/')) {
+      return 0;
+    }
+    if (route == '/clan-assets') return 1;
+    if (route == '/events' || route.startsWith('/events/')) return 2;
+    if (route == '/home' ||
+        route.startsWith('/members/') ||
+        route.startsWith('/branches/') ||
+        route.startsWith('/genealogy/')) {
+      return 3;
+    }
+    if (route == '/clan-invites') return 4;
+    return -1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isShellOwner && HeritageShellScope.isInside(context)) {
+      return const SizedBox.shrink();
+    }
+
     final isMobile = MediaQuery.of(context).size.width < 860;
     if (!isMobile) return const SizedBox.shrink();
 
-    int currentIndex = kHeritageNavItems.indexWhere(
-      (i) => i.route == currentRoute,
-    );
-    if (currentIndex < 0) currentIndex = 0;
+    final matchedIndex = _resolveBottomTabIndex(currentRoute);
+    final hasMatchedTab = matchedIndex >= 0;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE6DFD8), width: 1)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
       ),
       child: BottomNavigationBar(
-        currentIndex: currentIndex,
+        currentIndex: hasMatchedTab ? matchedIndex : 0,
         onTap: (index) {
-          if (index != currentIndex) {
+          if (matchedIndex != index) {
             context.go(kHeritageNavItems[index].route);
           }
         },
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF8B1E1E),
-        unselectedItemColor: const Color(0xFF7D6E66),
-        selectedFontSize: 11,
-        unselectedFontSize: 11,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+        backgroundColor: AppColors.surface,
+        selectedItemColor: hasMatchedTab
+            ? AppColors.primary
+            : AppColors.inkMuted,
+        unselectedItemColor: AppColors.inkMuted,
+        selectedFontSize: 11.5,
+        unselectedFontSize: 11.5,
+        selectedLabelStyle: TextStyle(
+          fontWeight: hasMatchedTab ? FontWeight.w700 : FontWeight.w500,
+        ),
         elevation: 8,
-        items: kHeritageNavItems.map((item) {
-          final isSelected = currentRoute == item.route;
-          return BottomNavigationBarItem(
-            icon: Icon(isSelected ? item.activeIcon : item.icon, size: 22),
-            label: item.shortLabel,
-          );
-        }).toList(),
+        items: [
+          for (int i = 0; i < kHeritageNavItems.length; i++)
+            BottomNavigationBarItem(
+              icon: Icon(
+                matchedIndex == i
+                    ? kHeritageNavItems[i].activeIcon
+                    : kHeritageNavItems[i].icon,
+                size: 22,
+              ),
+              label: kHeritageNavItems[i].shortLabel,
+            ),
+        ],
       ),
     );
   }

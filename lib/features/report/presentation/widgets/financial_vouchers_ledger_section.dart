@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import '../../data/models/financial_vouchers_report_models.dart';
 import 'invoice_preview_dialog.dart';
 
@@ -38,27 +41,27 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
   ) {
     return switch (type) {
       FinancialVoucherTypeFilter.advance => (
-        const Color(0xFFFEF3C7),
-        const Color(0xFF9C5E12),
-        const Color(0xFFFCD34D),
+        AppColors.amberSoft,
+        AppColors.amber,
+        AppColors.gold,
         Icons.request_quote_outlined,
       ),
       FinancialVoucherTypeFilter.contribution => (
-        const Color(0xFFDCFCE7),
-        const Color(0xFF15803D),
-        const Color(0xFF86EFAC),
+        AppColors.emeraldSoft,
+        AppColors.emerald,
+        AppColors.emerald,
         Icons.volunteer_activism_outlined,
       ),
       FinancialVoucherTypeFilter.settlement => (
-        const Color(0xFFFDF2F2),
-        const Color(0xFF7A1518),
+        AppColors.dangerSoft,
+        AppColors.primary,
         const Color(0xFFFCA5A5),
         Icons.receipt_long_outlined,
       ),
       FinancialVoucherTypeFilter.all => (
         const Color(0xFFF3EFE9),
-        const Color(0xFF4A3B32),
-        const Color(0xFFD9CFC5),
+        AppColors.inkSecondary,
+        AppColors.borderStrong,
         Icons.description_outlined,
       ),
     };
@@ -69,32 +72,32 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
   ) {
     if (row.isReturnedInKind) {
       return (
-        const Color(0xFFFFE4E6),
-        const Color(0xFFBE123C),
-        const Color(0xFFFDA4AF),
+        AppColors.primarySoft,
+        AppColors.primary,
+        AppColors.primary,
         Icons.assignment_return_outlined,
       );
     }
     if (row.isOverdue) {
       return (
-        const Color(0xFFFEE2E2),
-        const Color(0xFFBA1A1A),
+        AppColors.dangerSoft,
+        AppColors.danger,
         const Color(0xFFFCA5A5),
         Icons.warning_amber_rounded,
       );
     }
     if (row.settled) {
       return (
-        const Color(0xFFDCFCE7),
-        const Color(0xFF15803D),
-        const Color(0xFF86EFAC),
+        AppColors.emeraldSoft,
+        AppColors.emerald,
+        AppColors.emerald,
         Icons.check_circle_outline_rounded,
       );
     }
     return (
-      const Color(0xFFFEF3C7),
-      const Color(0xFFB45309),
-      const Color(0xFFFCD34D),
+      AppColors.amberSoft,
+      AppColors.amber,
+      AppColors.gold,
       Icons.schedule_rounded,
     );
   }
@@ -140,13 +143,13 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.receipt_long_rounded,
                         size: 18,
-                        color: Color(0xFFF5D061),
+                        color: AppColors.goldBright,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -157,18 +160,18 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           Text(
                             'Bảng Kê Chi Tiết Chứng Từ Tài Chính',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           Text(
                             'Tạm ứng, thu công đức và chi quyết toán của sự kiện (mới nhất trước)',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -191,10 +194,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                         ? '${pageMeta.totalElements} chứng từ'
                         : '${rows.length} / ${report.vouchers.length} trên trang',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -217,10 +220,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   Text(
                     'Không có chứng từ nào khớp bộ lọc hiện tại',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -228,9 +231,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   Text(
                     'Hãy thử chuyển về Tất cả chứng từ hoặc xóa từ khóa tìm kiếm.',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
-                      color: Color(0xFF7A6A60),
+                      color: AppColors.inkMuted,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -278,10 +281,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                     '${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} '
                     '• Tổng ${pageMeta.totalElements} chứng từ',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4A3B32),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   Wrap(
@@ -295,9 +298,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           const Text(
                             'Số dòng:',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -333,7 +336,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
                         label: const Text('Trước'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -348,7 +351,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                         icon: const Icon(Icons.chevron_right_rounded, size: 18),
                         label: const Text('Sau'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7A1518),
+                          foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -442,19 +445,19 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               Text(
                 row.voucherCode,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
               ),
               if (row.paymentMethodLabel != null)
                 Text(
                   row.paymentMethodLabel!,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10.5,
-                    color: Color(0xFF6B584E),
+                    color: AppColors.inkMuted,
                   ),
                 ),
             ],
@@ -468,20 +471,20 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               Text(
                 row.formattedIssuedDateOnly,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               if (row.isOverdue)
                 Text(
                   'Hạn: ${row.formattedDeadline}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFFBA1A1A),
+                    color: AppColors.danger,
                   ),
                 ),
             ],
@@ -495,19 +498,19 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               Text(
                 row.relatedPersonName,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F1610),
+                  color: AppColors.ink,
                 ),
               ),
               if (row.referenceLabel != null)
                 Text(
                   row.referenceLabel!,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11,
-                    color: Color(0xFF5C4A42),
+                    color: AppColors.inkSecondary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -516,9 +519,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                 Text(
                   row.notes!,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10.5,
-                    color: Color(0xFF8A7A70),
+                    color: AppColors.inkMuted,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -535,24 +538,24 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                 row.formattedAmount,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,
                   decoration: row.isReturnedInKind
                       ? TextDecoration.lineThrough
                       : null,
                   color: row.isReturnedInKind
-                      ? const Color(0xFF8A7A70)
-                      : const Color(0xFF1F1610),
+                      ? AppColors.inkMuted
+                      : AppColors.ink,
                 ),
               ),
               if (row.isReturnedInKind)
                 const Text(
                   'Không tính thu',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 10,
-                    color: Color(0xFFBE123C),
+                    color: AppColors.primary,
                   ),
                 ),
             ],
@@ -584,7 +587,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   icon: const Icon(
                     Icons.attach_file_rounded,
                     size: 17,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
@@ -647,10 +650,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           Text(
                             row.voucherCode,
                             style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF2B1810),
+                              color: AppColors.ink,
                             ),
                           ),
                         ],
@@ -668,24 +671,24 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           Text(
                             row.relatedPersonName,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F1610),
+                              color: AppColors.ink,
                             ),
                           ),
                           Text(
                             row.formattedAmount,
                             style: TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               decoration: row.isReturnedInKind
                                   ? TextDecoration.lineThrough
                                   : null,
                               color: row.isReturnedInKind
-                                  ? const Color(0xFF8A7A70)
-                                  : const Color(0xFF7A1518),
+                                  ? AppColors.inkMuted
+                                  : AppColors.primary,
                             ),
                           ),
                         ],
@@ -699,9 +702,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           if (row.notes != null) row.notes!,
                         ].join(' • '),
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
-                          color: Color(0xFF5C4A42),
+                          color: AppColors.inkSecondary,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -726,9 +729,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           Text(
                             'Lập: ${row.formattedIssuedDateOnly}',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -751,7 +754,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                             style: TextStyle(fontSize: 11.5),
                           ),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF7A1518),
+                            foregroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             minimumSize: const Size(0, 28),
                           ),
@@ -775,10 +778,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
         text,
         textAlign: alignRight ? TextAlign.right : TextAlign.left,
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF5D0E12),
+          color: AppColors.primaryDeep,
         ),
       ),
     );
@@ -818,7 +821,7 @@ class _PillBadge extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: fg,

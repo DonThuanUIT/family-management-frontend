@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/advance_voucher_models.dart';
@@ -57,12 +58,12 @@ class OverdueAdvanceCard extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F0),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFBA1A1A).withAlpha(12),
+            color: AppColors.danger.withAlpha(12),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -77,7 +78,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(width: 6, color: const Color(0xFFBA1A1A)),
+              child: Container(width: 6, color: AppColors.danger),
             ),
 
             Padding(
@@ -89,33 +90,39 @@ class OverdueAdvanceCard extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.receipt_outlined,
-                            size: 15,
-                            color: Color(0xFF8A7A70),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            voucher.advanceVoucherId,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8A7A70),
+                      Expanded(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.receipt_outlined,
+                              size: 15,
+                              color: AppColors.inkMuted,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                voucher.advanceVoucherId,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.mono(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.inkMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 3.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFBA1A1A),
+                          color: AppColors.danger,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -148,7 +155,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                     children: [
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: AppTheme.primaryCrimson.withAlpha(20),
+                        backgroundColor: AppColors.primary.withAlpha(20),
                         child: Text(
                           recipientName.isNotEmpty
                               ? recipientName.characters.first
@@ -156,7 +163,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryCrimson,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -201,11 +208,10 @@ class OverdueAdvanceCard extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             voucher.formattedAdvanceAmount,
-                            style: const TextStyle(
+                            style: AppTypography.mono(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                              color: Color(0xFFBA1A1A),
+                              color: AppColors.danger,
                             ),
                           ),
                         ],
@@ -216,41 +222,46 @@ class OverdueAdvanceCard extends ConsumerWidget {
 
                   // 3. Mốc thời gian đối soát & Hạn chót
                   Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFFFEE2E2)),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
                       children: [
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.calendar_today_outlined,
                               size: 13,
-                              color: Color(0xFF8A7A70),
+                              color: AppColors.inkMuted,
                             ),
                             const SizedBox(width: 5),
                             Text(
                               'Nhận tiền: ${voucher.formattedReceivedDate}',
                               style: const TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF6B5E55),
+                                color: AppColors.inkSecondary,
                               ),
                             ),
                           ],
                         ),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.event_busy_outlined,
                               size: 13,
-                              color: Color(0xFFBA1A1A),
+                              color: AppColors.danger,
                             ),
                             const SizedBox(width: 5),
                             Text(
@@ -258,7 +269,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFFBA1A1A),
+                                color: AppColors.danger,
                               ),
                             ),
                           ],
@@ -326,7 +337,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryCrimson,
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -340,12 +351,15 @@ class OverdueAdvanceCard extends ConsumerWidget {
                           ),
                         )
                       else
-                        const Text(
-                          'Chờ Ban tổ chức và Thủ quỹ xử lý',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontStyle: FontStyle.italic,
-                            color: Color(0xFF8A7A70),
+                        const Flexible(
+                          child: Text(
+                            'Chờ Ban tổ chức và Thủ quỹ xử lý',
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontStyle: FontStyle.italic,
+                              color: AppColors.inkMuted,
+                            ),
                           ),
                         ),
                     ],

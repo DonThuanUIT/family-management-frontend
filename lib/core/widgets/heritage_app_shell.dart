@@ -1,0 +1,715 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/providers/auth_state_provider.dart';
+import '../../features/shared/presentation/widgets/heritage_nav_bar.dart';
+import '../security/rbac_models.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
+import 'heritage_shell_scope.dart';
+
+class _SidebarEntry {
+  final String label;
+  final String route;
+  final IconData icon;
+  final List<String> activePrefixes;
+
+  const _SidebarEntry({
+    required this.label,
+    required this.route,
+    required this.icon,
+    this.activePrefixes = const [],
+  });
+
+  bool matches(String location) {
+    if (location == route) return true;
+    for (final prefix in activePrefixes) {
+      if (location.startsWith(prefix)) return true;
+    }
+    return false;
+  }
+}
+
+class _SidebarSection {
+  final String id;
+  final String title;
+  final IconData icon;
+  final List<_SidebarEntry> entries;
+
+  const _SidebarSection({
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.entries,
+  });
+
+  bool containsRoute(String location) =>
+      entries.any((entry) => entry.matches(location));
+}
+
+/// Khung điều hướng thích ứng toàn hệ thống ("Sơn Mài & Hoàng Kim"):
+/// - Desktop (`width >= 900px`): Sidebar gỗ gụ tối chia nhóm + Top Bar 60px + nội dung.
+/// - Mobile (`width < 900px`): Top Bar gọn + Drawer đầy đủ phân hệ + Bottom Bar 5 tab.
+class HeritageAppShell extends ConsumerStatefulWidget {
+  final String location;
+  final Widget child;
+
+  const HeritageAppShell({
+    super.key,
+    required this.location,
+    required this.child,
+  });
+
+  @override
+  ConsumerState<HeritageAppShell> createState() => _HeritageAppShellState();
+}
+
+class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(authStateProvider.notifier).restoreSessionIfStored();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(dualRbacSessionProvider);
+    final authState = ref.watch(authStateProvider);
+    final fullName = authState.user?.fullName.isNotEmpty == true
+        ? authState.user!.fullName
+        : session.fullName;
+    final clanSubtitle = fullName.startsWith('Nguyễn')
+        ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+        : (fullName.startsWith('Lê')
+              ? 'DÒNG HỌ LÊ VIỆT NAM'
+              : 'GIA TỘC VIỆT NAM');
+
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final sections = _buildSections(session);
+
+    return HeritageShellScope(
+      isInsideShell: true,
+      child: isDesktop
+          ? Scaffold(
+              backgroundColor: AppColors.canvas,
+              body: Row(
+                children: [
+                  _MahoganySidebar(
+                    location: widget.location,
+                    clanSubtitle: clanSubtitle,
+                    sections: sections,
+                    isDrawer: false,
+                  ),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        HeritageNavBar(
+                          currentRoute: widget.location,
+                          shellTopBarMode: true,
+                        ),
+                        Expanded(child: widget.child),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : Scaffold(
+              backgroundColor: AppColors.canvas,
+              drawer: Drawer(
+                backgroundColor: AppColors.sidebarBg,
+                child: _MahoganySidebar(
+                  location: widget.location,
+                  clanSubtitle: clanSubtitle,
+                  sections: sections,
+                  isDrawer: true,
+                ),
+              ),
+              appBar: HeritageNavBar(
+                currentRoute: widget.location,
+                shellTopBarMode: true,
+              ),
+              body: widget.child,
+              bottomNavigationBar: HeritageBottomNavBar(
+                currentRoute: widget.location,
+                isShellOwner: true,
+              ),
+            ),
+    );
+  }
+
+  List<_SidebarSection> _buildSections(DualRbacSession session) {
+    return [
+      const _SidebarSection(
+        id: 'genealogy',
+        title: 'GIA PHẢ',
+        icon: Icons.account_tree_outlined,
+        entries: [
+          _SidebarEntry(
+            label: 'Cây Phả Hệ',
+            route: '/home',
+            icon: Icons.account_tree_outlined,
+            activePrefixes: ['/members/', '/branches/', '/genealogy/'],
+          ),
+          _SidebarEntry(
+            label: 'Cấp Mã Mời',
+            route: '/clan-invites',
+            icon: Icons.qr_code_2_outlined,
+          ),
+          _SidebarEntry(
+            label: 'Đơn Gia Nhập',
+            route: '/join-requests',
+            icon: Icons.how_to_reg_outlined,
+          ),
+          _SidebarEntry(
+            label: 'Thông Tin Dòng Họ',
+            route: '/clan-info',
+            icon: Icons.assured_workload_outlined,
+            activePrefixes: ['/clan-settings', '/clan-profile'],
+          ),
+        ],
+      ),
+      const _SidebarSection(
+        id: 'events',
+        title: 'SỰ KIỆN & ĐÓNG GÓP',
+        icon: Icons.celebration_outlined,
+        entries: [
+          _SidebarEntry(
+            label: 'Sự Kiện Giỗ Tổ',
+            route: '/events',
+            icon: Icons.celebration_outlined,
+            activePrefixes: ['/events/'],
+          ),
+          _SidebarEntry(
+            label: 'Sổ Cái & Tiếp Nhận',
+            route: '/contributions',
+            icon: Icons.receipt_long_outlined,
+            activePrefixes: [
+              '/contributions/reconcile',
+              '/contributions/my-history',
+              '/bank-reconciliation',
+              '/my-contributions',
+            ],
+          ),
+          _SidebarEntry(
+            label: 'Đóng Góp VietQR',
+            route: '/contributions/online',
+            icon: Icons.qr_code_scanner_outlined,
+            activePrefixes: ['/online-contributions'],
+          ),
+          _SidebarEntry(
+            label: 'Kho Bảo Vật',
+            route: '/clan-assets',
+            icon: Icons.inventory_2_outlined,
+          ),
+        ],
+      ),
+      const _SidebarSection(
+        id: 'finance',
+        title: 'QUỸ CHUNG & BÁO CÁO',
+        icon: Icons.account_balance_wallet_outlined,
+        entries: [
+          _SidebarEntry(
+            label: 'Sổ Cái Quỹ Chung',
+            route: '/finance/ledger',
+            icon: Icons.verified_user_outlined,
+            activePrefixes: ['/finance/'],
+          ),
+          _SidebarEntry(
+            label: 'Bảng Kê Công Đức',
+            route: '/reports/contributions-list',
+            icon: Icons.fact_check_outlined,
+          ),
+          _SidebarEntry(
+            label: 'Đóng Góp Theo Nhánh',
+            route: '/reports/branch-contributions',
+            icon: Icons.pie_chart_outline_rounded,
+          ),
+          _SidebarEntry(
+            label: 'Chứng Từ Sự Kiện',
+            route: '/reports/financial-vouchers',
+            icon: Icons.request_quote_outlined,
+          ),
+          _SidebarEntry(
+            label: 'Tài Chính Nhiều Năm',
+            route: '/reports/annual-fund-flow',
+            icon: Icons.show_chart_rounded,
+          ),
+        ],
+      ),
+      _SidebarSection(
+        id: 'admin',
+        title: 'QUẢN TRỊ & CÁ NHÂN',
+        icon: Icons.tune_outlined,
+        entries: [
+          const _SidebarEntry(
+            label: 'Phân Quyền Vai Trò',
+            route: '/roles',
+            icon: Icons.admin_panel_settings_outlined,
+          ),
+          const _SidebarEntry(
+            label: 'Trung Tâm Thông Báo',
+            route: '/notifications',
+            icon: Icons.notifications_active_outlined,
+          ),
+          const _SidebarEntry(
+            label: 'Nhật Ký Audit Log',
+            route: '/audit-logs',
+            icon: Icons.history_edu_outlined,
+          ),
+          if (session.canManageDatabaseBackups)
+            const _SidebarEntry(
+              label: 'Sao Lưu CSDL',
+              route: '/admin/backups',
+              icon: Icons.backup_outlined,
+            ),
+          const _SidebarEntry(
+            label: 'Hồ Sơ Cá Nhân',
+            route: '/profile',
+            icon: Icons.person_outline,
+          ),
+          const _SidebarEntry(
+            label: 'Quyền Riêng Tư',
+            route: '/privacy-settings',
+            icon: Icons.shield_outlined,
+          ),
+        ],
+      ),
+    ];
+  }
+}
+
+class _MahoganySidebar extends StatefulWidget {
+  final String location;
+  final String clanSubtitle;
+  final List<_SidebarSection> sections;
+  final bool isDrawer;
+
+  const _MahoganySidebar({
+    required this.location,
+    required this.clanSubtitle,
+    required this.sections,
+    required this.isDrawer,
+  });
+
+  @override
+  State<_MahoganySidebar> createState() => _MahoganySidebarState();
+}
+
+class _MahoganySidebarState extends State<_MahoganySidebar> {
+  String? _expandedSectionId;
+
+  String? _findActiveSectionId(String location) {
+    for (final section in widget.sections) {
+      if (section.containsRoute(location)) {
+        return section.id;
+      }
+    }
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _expandedSectionId =
+        _findActiveSectionId(widget.location) ??
+        (widget.sections.isNotEmpty ? widget.sections.first.id : null);
+  }
+
+  @override
+  void didUpdateWidget(covariant _MahoganySidebar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.location != oldWidget.location) {
+      final activeId = _findActiveSectionId(widget.location);
+      if (activeId != null) {
+        _expandedSectionId = activeId;
+      }
+    }
+  }
+
+  void _toggleSection(String sectionId) {
+    setState(() {
+      _expandedSectionId = _expandedSectionId == sectionId ? null : sectionId;
+    });
+  }
+
+  Widget _buildAccordionGroup(BuildContext context, _SidebarSection section) {
+    final isExpanded = _expandedSectionId == section.id;
+    final hasActiveEntry = section.containsRoute(widget.location);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SidebarSectionHeader(
+          section: section,
+          isExpanded: isExpanded,
+          hasActiveEntry: hasActiveEntry,
+          onTap: () => _toggleSection(section.id),
+        ),
+        ClipRect(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOutCubic,
+            alignment: Alignment.topCenter,
+            child: isExpanded
+                ? Container(
+                    margin: const EdgeInsets.only(left: 12, top: 4, bottom: 4),
+                    padding: const EdgeInsets.only(left: 6),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                          color: hasActiveEntry
+                              ? AppColors.goldBright.withValues(alpha: 0.32)
+                              : AppColors.sidebarBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final entry in section.entries)
+                          _SidebarNavTile(
+                            entry: entry,
+                            isActive: entry.matches(widget.location),
+                            onTap: () {
+                              if (widget.isDrawer) {
+                                Navigator.of(context).pop();
+                              }
+                              if (widget.location != entry.route) {
+                                context.go(entry.route);
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity, height: 0),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 256,
+      decoration: const BoxDecoration(
+        color: AppColors.sidebarBg,
+        border: Border(
+          right: BorderSide(color: AppColors.sidebarBorder, width: 1),
+        ),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            // Brand Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              child: InkWell(
+                onTap: () {
+                  if (widget.isDrawer) Navigator.of(context).pop();
+                  context.go('/home');
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primary, AppColors.primaryHover],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.goldBright,
+                          width: 1.3,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.account_balance,
+                        color: AppColors.goldBright,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'FamilyFund',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.serif,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.sidebarText,
+                            ),
+                          ),
+                          Text(
+                            widget.clanSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.mono(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.sidebarMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const Divider(color: AppColors.sidebarBorder, height: 1),
+
+            // Scrollable Accordion Grouped Nav
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (
+                      int sIdx = 0;
+                      sIdx < widget.sections.length;
+                      sIdx++
+                    ) ...[
+                      if (sIdx > 0) const SizedBox(height: 6),
+                      _buildAccordionGroup(context, widget.sections[sIdx]),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // Sealed SHA-256 Footer
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.sidebarSurface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.sidebarBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.verified_outlined,
+                          size: 14,
+                          color: Color(0xFF6EE7A0),
+                        ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Niêm Phong 2026',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF6EE7A0),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'SHA-256 Ledger Active',
+                      style: AppTypography.mono(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.sidebarMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarSectionHeader extends StatelessWidget {
+  final _SidebarSection section;
+  final bool isExpanded;
+  final bool hasActiveEntry;
+  final VoidCallback onTap;
+
+  const _SidebarSectionHeader({
+    required this.section,
+    required this.isExpanded,
+    required this.hasActiveEntry,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final highlight = isExpanded || hasActiveEntry;
+    return Material(
+      color: highlight ? AppColors.sidebarSurface : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.sidebarSurface,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9.5),
+          decoration: hasActiveEntry && !isExpanded
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.goldBright.withValues(alpha: 0.35),
+                  ),
+                )
+              : null,
+          child: Row(
+            children: [
+              Icon(
+                section.icon,
+                size: 16,
+                color: highlight
+                    ? AppColors.goldBright
+                    : AppColors.sidebarMuted,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  section.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.65,
+                    color: highlight
+                        ? AppColors.sidebarText
+                        : AppColors.sidebarMuted,
+                  ),
+                ),
+              ),
+              if (hasActiveEntry && !isExpanded) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: AppColors.goldBright,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              AnimatedRotation(
+                turns: isExpanded ? 0.5 : 0.0,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOutCubic,
+                child: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: highlight
+                      ? AppColors.goldBright
+                      : AppColors.sidebarMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarNavTile extends StatelessWidget {
+  final _SidebarEntry entry;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _SidebarNavTile({
+    required this.entry,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: isActive ? AppColors.sidebarActiveBg : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: AppColors.sidebarSurface,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9.5),
+            decoration: isActive
+                ? const BoxDecoration(
+                    border: Border(
+                      left: BorderSide(color: AppColors.goldBright, width: 3),
+                    ),
+                  )
+                : null,
+            child: Row(
+              children: [
+                Icon(
+                  entry.icon,
+                  size: 17,
+                  color: isActive
+                      ? AppColors.goldBright
+                      : AppColors.sidebarMuted,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    entry.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12.5,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                      color: isActive
+                          ? AppColors.sidebarActiveText
+                          : AppColors.sidebarMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

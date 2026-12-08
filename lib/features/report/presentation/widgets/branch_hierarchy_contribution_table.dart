@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
@@ -56,10 +58,10 @@ class _BranchHierarchyContributionTableState
 
   static Color _depthAccentColor(int depth) {
     return switch (depth) {
-      0 => const Color(0xFF7A1518),
-      1 => const Color(0xFFD4A017),
-      2 => const Color(0xFF2E8B43),
-      _ => const Color(0xFF0F766E),
+      0 => AppColors.primary,
+      1 => AppColors.gold,
+      2 => AppColors.emerald,
+      _ => AppColors.tealLedger,
     };
   }
 
@@ -107,13 +109,13 @@ class _BranchHierarchyContributionTableState
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.account_tree_rounded,
                         size: 18,
-                        color: Color(0xFFF5D061),
+                        color: AppColors.goldBright,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -124,18 +126,18 @@ class _BranchHierarchyContributionTableState
                           Text(
                             'Bảng Tổng Hợp Phân Cấp Các Cành Nhánh',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.serif,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5D0E12),
+                              color: AppColors.primaryDeep,
                             ),
                           ),
                           Text(
                             'Đối chiếu số liệu trực tiếp, cộng dồn nhánh con và tỷ trọng từng chi',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF6B584E),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -152,18 +154,18 @@ class _BranchHierarchyContributionTableState
                         label: Text(
                           mode.label,
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
                             fontWeight: _viewMode == mode
                                 ? FontWeight.bold
                                 : FontWeight.w500,
                             color: _viewMode == mode
                                 ? Colors.white
-                                : const Color(0xFF4A3B32),
+                                : AppColors.inkSecondary,
                           ),
                         ),
                         selected: _viewMode == mode,
-                        selectedColor: const Color(0xFF7A1518),
+                        selectedColor: AppColors.primary,
                         backgroundColor: Colors.white,
                         onSelected: (_) => setState(() => _viewMode = mode),
                       ),
@@ -187,10 +189,10 @@ class _BranchHierarchyContributionTableState
                   Text(
                     'Chưa có dữ liệu nhánh gia đình trong phạm vi này',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2B1810),
+                      color: AppColors.ink,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -273,10 +275,10 @@ class _BranchHierarchyContributionTableState
                 child: Text(
                   'TỔNG PHẠM VI (${summary.branchCount} NHÁNH)',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -290,10 +292,10 @@ class _BranchHierarchyContributionTableState
                   'TM: ${AppFormatters.formatVnd(summary.clanCashAmount.round())}',
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E8B43),
+                    color: AppColors.emerald,
                   ),
                 ),
               ),
@@ -306,10 +308,10 @@ class _BranchHierarchyContributionTableState
                   'HV: ${AppFormatters.formatVnd(summary.clanInKindAmount.round())}',
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFB36E1B),
+                    color: AppColors.amber,
                   ),
                 ),
               ),
@@ -322,10 +324,10 @@ class _BranchHierarchyContributionTableState
                   AppFormatters.formatVnd(summary.clanTotalAmount.round()),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -335,10 +337,10 @@ class _BranchHierarchyContributionTableState
                   '100.00%',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF5D0E12),
+                    color: AppColors.primaryDeep,
                   ),
                 ),
               ),
@@ -397,7 +399,7 @@ class _BranchHierarchyContributionTableState
                           ? Icons.chevron_right_rounded
                           : Icons.expand_more_rounded,
                       size: 18,
-                      color: const Color(0xFF7A1518),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -408,12 +410,12 @@ class _BranchHierarchyContributionTableState
                     Text(
                       row.branchName,
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: row.depth == 0 ? 13 : 12.5,
                         fontWeight: row.depth == 0
                             ? FontWeight.bold
                             : FontWeight.w600,
-                        color: const Color(0xFF1F1610),
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -426,18 +428,18 @@ class _BranchHierarchyContributionTableState
                           Text(
                             'Đời ${row.generationLevel}',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10.5,
-                              color: Color(0xFF7A6A60),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         if (row.hasChildren)
                           Text(
                             '• ${row.childBranchCount} nhánh con',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10.5,
-                              color: Color(0xFF8A520B),
+                              color: AppColors.goldText,
                             ),
                           ),
                       ],
@@ -453,7 +455,7 @@ class _BranchHierarchyContributionTableState
                   icon: const Icon(
                     Icons.subdirectory_arrow_right_rounded,
                     size: 17,
-                    color: Color(0xFF7A1518),
+                    color: AppColors.primary,
                   ),
                   onPressed: () => widget.onDrillDownBranch!(row.branchId),
                 ),
@@ -466,9 +468,9 @@ class _BranchHierarchyContributionTableState
             '${row.directContributingMemberCount}/${row.directMemberCount}',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11.5,
-              color: Color(0xFF4A3B32),
+              color: AppColors.inkSecondary,
             ),
           ),
         ),
@@ -480,18 +482,18 @@ class _BranchHierarchyContributionTableState
               Text(
                 row.formattedDirectTotal,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               Text(
                 '${row.directContributionCount} phiếu',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 10,
-                  color: Color(0xFF8A7A70),
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
@@ -505,11 +507,11 @@ class _BranchHierarchyContributionTableState
                 : '—',
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: row.descendantsTotalAmount > 0
-                  ? const Color(0xFF9C5E12)
+                  ? AppColors.amber
                   : const Color(0xFF9A8B82),
             ),
           ),
@@ -522,18 +524,18 @@ class _BranchHierarchyContributionTableState
               Text(
                 row.formattedRecursiveTotal,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF7A1518),
+                  color: AppColors.primary,
                 ),
               ),
               Text(
                 'TM ${AppFormatters.formatVnd(row.recursiveCashAmount.round())} • HV ${AppFormatters.formatVnd(row.recursiveInKindAmount.round())}',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 10,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkMuted,
                 ),
               ),
             ],
@@ -547,10 +549,10 @@ class _BranchHierarchyContributionTableState
               Text(
                 row.formattedSharePercent,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 4),
@@ -613,10 +615,10 @@ class _BranchHierarchyContributionTableState
                               Text(
                                 row.branchName,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1F1610),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               Text(
@@ -624,9 +626,9 @@ class _BranchHierarchyContributionTableState
                                 '${row.directContributingMemberCount}/${row.directMemberCount} thành viên • '
                                 '${row.formattedSharePercent}',
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11,
-                                  color: Color(0xFF6B584E),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                             ],
@@ -650,7 +652,7 @@ class _BranchHierarchyContributionTableState
                                   ? Icons.chevron_right_rounded
                                   : Icons.expand_more_rounded,
                               size: 20,
-                              color: const Color(0xFF7A1518),
+                              color: AppColors.primary,
                             ),
                             visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
@@ -670,18 +672,18 @@ class _BranchHierarchyContributionTableState
                           const Text(
                             'Tổng cộng dồn nhánh:',
                             style: TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF5C4A42),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                           Text(
                             row.formattedRecursiveTotal,
                             style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF7A1518),
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
@@ -705,17 +707,17 @@ class _BranchHierarchyContributionTableState
                           Text(
                             'Trực tiếp: ${row.formattedDirectTotal}',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF2B1810),
+                              color: AppColors.ink,
                             ),
                           ),
                           Text(
                             'Nhánh con: ${row.formattedDescendantsTotal}',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
-                              color: Color(0xFF9C5E12),
+                              color: AppColors.amber,
                             ),
                           ),
                         ],
@@ -739,7 +741,7 @@ class _BranchHierarchyContributionTableState
                             style: TextStyle(fontSize: 11.5),
                           ),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF7A1518),
+                            foregroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             minimumSize: const Size(0, 28),
                           ),
@@ -769,10 +771,10 @@ class _BranchHierarchyContributionTableState
             ? TextAlign.center
             : (alignRight ? TextAlign.right : TextAlign.left),
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF4A3B32),
+          color: AppColors.inkSecondary,
         ),
       ),
     );
@@ -787,26 +789,14 @@ class _RankBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, text, border) = switch (rank) {
-      1 => (
-        const Color(0xFFFEF0D1),
-        const Color(0xFF9C5E12),
-        const Color(0xFFD4A017),
-      ),
+      1 => (const Color(0xFFFEF0D1), AppColors.amber, AppColors.gold),
       2 => (
-        const Color(0xFFF1F5F9),
-        const Color(0xFF475569),
-        const Color(0xFFCBD5E1),
+        AppColors.surfaceSubtle,
+        AppColors.inkSecondary,
+        AppColors.borderStrong,
       ),
-      3 => (
-        const Color(0xFFFFF1E6),
-        const Color(0xFF9A3412),
-        const Color(0xFFFDBA74),
-      ),
-      _ => (
-        const Color(0xFFFAF6F0),
-        const Color(0xFF5C4A42),
-        const Color(0xFFE5DDD5),
-      ),
+      3 => (AppColors.amberSoft, AppColors.amber, AppColors.gold),
+      _ => (const Color(0xFFFAF6F0), AppColors.inkSecondary, AppColors.border),
     };
 
     return Container(
@@ -819,7 +809,7 @@ class _RankBadge extends StatelessWidget {
       child: Text(
         '#$rank',
         style: TextStyle(
-          fontFamily: 'JetBrains Mono',
+          fontFamily: AppTypography.monoFamily,
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: text,

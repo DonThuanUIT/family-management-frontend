@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
 /// Hộp thoại xác nhận trước khi chạy diễn tập phục hồi an toàn (US-74).
@@ -17,55 +19,60 @@ Future<bool> showSafeRestoreConfirmDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       title: const Row(
         children: [
-          Icon(Icons.restore_page_outlined, color: Color(0xFF0F766E)),
+          Icon(Icons.restore_page_outlined, color: AppColors.tealLedger),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Xác Nhận Phục Hồi An Toàn',
               style: TextStyle(
-                fontFamily: 'Merriweather',
+                fontFamily: AppTypography.serif,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+                color: AppColors.ink,
               ),
             ),
           ),
         ],
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Hệ thống sẽ diễn tập giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
-            style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 13,
-              color: Color(0xFF2B1810),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF86EFAC)),
-            ),
-            child: const Text(
-              '• Không ghi đè hay xóa dữ liệu vận hành hiện tại.\n'
-              '• Kiểm tra tính toàn vẹn SHA-256 và toàn bộ chuỗi hash Sổ cái bất biến.\n'
-              '• Tự động dọn sạch schema tạm ngay sau khi có kết quả.',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 12,
-                color: Color(0xFF14532D),
-                height: 1.45,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hệ thống sẽ diễn tập giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
+                style: const TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 13,
+                  color: AppColors.ink,
+                  height: 1.45,
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.emerald.withAlpha(80)),
+                ),
+                child: const Text(
+                  '• Không ghi đè hay xóa dữ liệu vận hành hiện tại.\n'
+                  '• Kiểm tra tính toàn vẹn SHA-256 và toàn bộ chuỗi hash Sổ cái bất biến.\n'
+                  '• Tự động dọn sạch schema tạm ngay sau khi có kết quả.',
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12,
+                    color: AppColors.emerald,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       actions: [
         TextButton(
@@ -75,7 +82,7 @@ Future<bool> showSafeRestoreConfirmDialog(
         FilledButton.icon(
           onPressed: () => Navigator.of(ctx).pop(true),
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF0F766E),
+            backgroundColor: AppColors.tealLedger,
             foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.play_arrow_rounded, size: 18),
@@ -104,7 +111,7 @@ Future<void> showRecoveryResultDialog(
             isPassed
                 ? Icons.verified_user_outlined
                 : Icons.warning_amber_rounded,
-            color: isPassed ? const Color(0xFF15803D) : const Color(0xFFBA1A1A),
+            color: isPassed ? AppColors.emerald : AppColors.danger,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -113,84 +120,87 @@ Future<void> showRecoveryResultDialog(
                   ? 'Phục Hồi Thử Đạt Kiểm Chứng'
                   : 'Phát Hiện Sai Lệch Khi Phục Hồi Thử',
               style: const TextStyle(
-                fontFamily: 'Merriweather',
+                fontFamily: AppTypography.serif,
                 fontSize: 15.5,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+                color: AppColors.ink,
               ),
             ),
           ),
         ],
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Mã kiểm chứng: ${result.recoveryId} • Bản sao lưu: ${result.backupId}',
-            style: const TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 11.5,
-              color: Color(0xFF5C4A42),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _ResultRow('Toàn vẹn SHA-256:', result.integrityOk == true),
-          _ResultRow('Giải mã AES-256-GCM:', result.decryptionOk == true),
-          _ResultRow('Chuỗi hash Sổ cái:', result.chainValid == true),
-          const SizedBox(height: 8),
-          Text(
-            'Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • '
-            '${result.rowCount ?? 0} dòng • '
-            '${result.ledgerEntryCount ?? 0} bút toán Sổ cái (${result.formattedDuration})',
-            style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 12,
-              color: Color(0xFF2B1810),
-            ),
-          ),
-          if (result.mismatches.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Text(
-              'Chi tiết sai lệch:',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFFBA1A1A),
-              ),
-            ),
-            for (final item in result.mismatches)
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                '• $item',
-                style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                'Mã kiểm chứng: ${result.recoveryId} • Bản sao lưu: ${result.backupId}',
+                style: AppTypography.mono(
                   fontSize: 11.5,
-                  color: Color(0xFFBA1A1A),
+                  color: AppColors.inkSecondary,
                 ),
               ),
-          ],
-          if (result.errorMessage != null && result.errorMessage!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                result.errorMessage!,
+              const SizedBox(height: 10),
+              _ResultRow('Toàn vẹn SHA-256:', result.integrityOk == true),
+              _ResultRow('Giải mã AES-256-GCM:', result.decryptionOk == true),
+              _ResultRow('Chuỗi hash Sổ cái:', result.chainValid == true),
+              const SizedBox(height: 8),
+              Text(
+                'Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • '
+                '${result.rowCount ?? 0} dòng • '
+                '${result.ledgerEntryCount ?? 0} bút toán Sổ cái (${result.formattedDuration})',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
-                  color: Color(0xFFBA1A1A),
+                  color: AppColors.ink,
                 ),
               ),
-            ),
-        ],
+              if (result.mismatches.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                const Text(
+                  'Chi tiết sai lệch:',
+                  style: TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.danger,
+                  ),
+                ),
+                for (final item in result.mismatches)
+                  Text(
+                    '• $item',
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11.5,
+                      color: AppColors.danger,
+                    ),
+                  ),
+              ],
+              if (result.errorMessage != null &&
+                  result.errorMessage!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    result.errorMessage!,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      color: AppColors.danger,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(),
           style: FilledButton.styleFrom(
-            backgroundColor: isPassed
-                ? const Color(0xFF15803D)
-                : const Color(0xFF7A1518),
+            backgroundColor: isPassed ? AppColors.emerald : AppColors.primary,
             foregroundColor: Colors.white,
           ),
           child: const Text('Đóng'),
@@ -213,21 +223,24 @@ class _ResultRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
-              fontSize: 12.5,
-              color: Color(0xFF4A3B32),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: AppTypography.sans,
+                fontSize: 12.5,
+                color: AppColors.inkSecondary,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             passed ? 'Đạt' : 'Lỗi',
             style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: passed ? const Color(0xFF15803D) : const Color(0xFFBA1A1A),
+              color: passed ? AppColors.emerald : AppColors.danger,
             ),
           ),
         ],

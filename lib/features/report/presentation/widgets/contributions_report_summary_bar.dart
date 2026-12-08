@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 
@@ -18,8 +20,8 @@ class ContributionsReportSummaryBar extends StatelessWidget {
           title: 'Tổng Thu Tiền Mặt',
           amountText: AppFormatters.formatVnd(summary.cashTotal.round()),
           countText: '${summary.cashCount} phiếu tiền mặt / CK',
-          accentColor: const Color(0xFF2E8B43),
-          bgColor: const Color(0xFFF3FAF5),
+          accentColor: AppColors.emerald,
+          bgColor: AppColors.emeraldSoft,
           borderColor: const Color(0xFFC9EAD0),
         );
 
@@ -28,8 +30,8 @@ class ContributionsReportSummaryBar extends StatelessWidget {
           title: 'Tổng Quy Đổi Hiện Vật',
           amountText: AppFormatters.formatVnd(summary.inKindTotal.round()),
           countText: '${summary.inKindCount} lượt dâng cúng hiện vật',
-          accentColor: const Color(0xFFB36E1B),
-          bgColor: const Color(0xFFFFFAF0),
+          accentColor: AppColors.amber,
+          bgColor: AppColors.goldSoft,
           borderColor: const Color(0xFFF2D7A0),
         );
 
@@ -38,8 +40,8 @@ class ContributionsReportSummaryBar extends StatelessWidget {
           title: 'Tổng Cộng Công Đức',
           amountText: AppFormatters.formatVnd(summary.grandTotal.round()),
           countText: '${summary.contributionCount} phiếu trong danh sách',
-          accentColor: const Color(0xFF7A1518),
-          bgColor: const Color(0xFFFDF4F4),
+          accentColor: AppColors.primary,
+          bgColor: AppColors.primarySoft,
           borderColor: const Color(0xFFEBC5C5),
         );
 
@@ -60,12 +62,15 @@ class ContributionsReportSummaryBar extends StatelessWidget {
           children: [
             grandTotalCard,
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: cashCard),
-                const SizedBox(width: 10),
-                Expanded(child: inKindCard),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: cashCard),
+                  const SizedBox(width: 10),
+                  Expanded(child: inKindCard),
+                ],
+              ),
             ),
           ],
         );
@@ -127,10 +132,10 @@ class _SummaryKpiCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4A3B32),
+                    color: AppColors.inkSecondary,
                     height: 1.25,
                   ),
                   maxLines: 2,
@@ -140,24 +145,27 @@ class _SummaryKpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            amountText,
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              amountText,
+              style: TextStyle(
+                fontFamily: AppTypography.monoFamily,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: accentColor,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
           Text(
             countText,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
-              color: Color(0xFF6B584E),
+              color: AppColors.inkMuted,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

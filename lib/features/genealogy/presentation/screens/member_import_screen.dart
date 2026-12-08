@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/member_import_provider.dart';
 import '../widgets/member_import_preview_table.dart';
@@ -78,7 +79,10 @@ class MemberImportScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: const HeritageNavBar(currentRoute: '/members/import'),
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/members/import'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/members/import',
       ),

@@ -7,6 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../widgets/genealogy_tree_skeleton.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
@@ -18,14 +23,16 @@ import '../../../contribution/presentation/providers/branch_recursive_contributi
 import '../../../contribution/presentation/widgets/branch_contribution_pill.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 
-/// Họa sĩ vẽ nhánh chẽ chữ T chuẩn hình học phả hệ (pixel-perfect)
+/// Họa sĩ vẽ nhánh phả hệ bằng đường cong Cubic Bezier mềm mại chuẩn Sơn Mài & Hoàng Kim.
 class TreeForkPainter extends CustomPainter {
   final Color color;
+  final Color nodeDotColor;
   final double strokeWidth;
   final List<double>? dropXs;
 
   const TreeForkPainter({
     required this.color,
+    this.nodeDotColor = AppColors.gold,
     this.strokeWidth = 2.0,
     this.dropXs,
   });
@@ -33,44 +40,63 @@ class TreeForkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
+      ..color = color.withAlpha(185)
       ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
     final centerX = size.width / 2;
-    final midY = size.height / 2;
+    final targets = (dropXs != null && dropXs!.isNotEmpty)
+        ? dropXs!
+        : <double>[0.0, size.width];
 
-    // Đường đứng từ trên xuống điểm giữa (center stem up)
-    canvas.drawLine(Offset(centerX, 0), Offset(centerX, midY), paint);
-
-    if (dropXs != null && dropXs!.isNotEmpty) {
-      final minX = dropXs!.reduce((a, b) => a < b ? a : b);
-      final maxX = dropXs!.reduce((a, b) => a > b ? a : b);
-      // Thanh ngang từ tâm cột ngoài cùng bên trái sang tâm cột ngoài cùng bên phải
-      canvas.drawLine(Offset(minX, midY), Offset(maxX, midY), paint);
-      // Đường đứng mép nối từ thanh ngang xuống đỉnh từng cột
-      for (final x in dropXs!) {
-        canvas.drawLine(Offset(x, midY), Offset(x, size.height), paint);
-      }
-    } else {
-      // Thanh ngang nối từ mép trái sang mép phải (crossbar)
-      canvas.drawLine(Offset(0, midY), Offset(size.width, midY), paint);
-      // Đường đứng mép trái xuống tâm Chi 1 (left drop)
-      canvas.drawLine(Offset(0, midY), Offset(0, size.height), paint);
-      // Đường đứng mép phải xuống tâm Chi 2 (right drop)
-      canvas.drawLine(
-        Offset(size.width, midY),
-        Offset(size.width, size.height),
-        paint,
-      );
+    for (final targetX in targets) {
+      final path = Path()
+        ..moveTo(centerX, 0)
+        ..cubicTo(
+          centerX,
+          size.height * 0.56,
+          targetX,
+          size.height * 0.44,
+          targetX,
+          size.height,
+        );
+      canvas.drawPath(path, paint);
     }
+
+    final dotPaint = Paint()
+      ..color = nodeDotColor
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(centerX, size.height * 0.24), 4.0, dotPaint);
   }
 
   @override
   bool shouldRepaint(covariant TreeForkPainter oldDelegate) =>
       oldDelegate.color != color ||
+      oldDelegate.nodeDotColor != nodeDotColor ||
       oldDelegate.strokeWidth != strokeWidth ||
       oldDelegate.dropXs != dropXs;
+}
+
+/// Nền lưới chấm giấy dó ấm cho canvas Cây Phả Hệ.
+class _DotGridPainter extends CustomPainter {
+  const _DotGridPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.primary.withAlpha(26)
+      ..style = PaintingStyle.fill;
+    const step = 22.0;
+    for (double x = step / 2; x < size.width; x += step) {
+      for (double y = step / 2; y < size.height; y += step) {
+        canvas.drawCircle(Offset(x, y), 1.1, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DotGridPainter oldDelegate) => false;
 }
 
 /// Màn hình Cây Phả Hệ Trực Quan Đa Chi Phái (Stitch Warm Editorial Heritage)
@@ -111,6 +137,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   // Trạng thái hiển thị Sidebar chi tiết (trên màn hình rộng)
   bool _isSidebarOpen = false;
+  String? _lastAuthSessionKey;
+
+  List<String> _collectBranchIds(BranchTreeNodeDto node) {
+    final ids = <String>[node.branchId];
+    for (final child in node.children) {
+      ids.addAll(_collectBranchIds(child));
+    }
+    return ids;
+  }
 
   // ID thành viên & chi nhánh đang được highlight do tìm kiếm (US-30, Task #112)
   String? _highlightedMemberId;
@@ -430,6 +465,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final rootBranchState = ref.watch(rootBranchProvider);
     final authState = ref.watch(authStateProvider);
     final session = ref.watch(dualRbacSessionProvider);
+    final sessionKey =
+        '${authState.user?.accountId ?? ''}:${authState.user?.clanId ?? ''}';
+    if (_lastAuthSessionKey != null && _lastAuthSessionKey != sessionKey) {
+      _selectedBranchId = null;
+      _selectedMember = null;
+      _isSidebarOpen = false;
+      _highlightedBranchId = null;
+      _highlightedMemberId = null;
+      _collapsedBranchIds.clear();
+    }
+    _lastAuthSessionKey = sessionKey;
 
     final currentUserName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
@@ -439,537 +485,554 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         authState.user?.roles.contains('ROLE_CLAN_HEAD') == true ||
         session.globalRoles.contains(SystemRole.roleClanHead);
 
-    const kPrimaryColor = Color(0xFF8F482F);
-    const kBgColor = Color(0xFFFCF9F6);
-    const kBorderColor = Color(0xFFDAC1BA);
+    const kPrimaryColor = AppColors.primary;
+    const kBgColor = AppColors.canvas;
 
     final isWide = MediaQuery.of(context).size.width >= 900;
+    final isAuthOrTreeLoading = authState.isLoading || treeAsync.isLoading;
 
     return Scaffold(
       backgroundColor: kBgColor,
-      appBar: const HeritageNavBar(currentRoute: '/home'),
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/home'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(currentRoute: '/home'),
-      body: treeAsync.when(
-        loading: () => const Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 80),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.hourglass_top_outlined,
-                  color: kPrimaryColor,
-                  size: 28,
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Đang tải cấu trúc cây phả hệ dòng họ...',
-                  style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 14,
-                    color: kPrimaryColor,
-                    fontWeight: FontWeight.w600,
+      body: isAuthOrTreeLoading
+          ? GenealogyTreeSkeleton(isWide: isWide)
+          : treeAsync.when(
+              loading: () => GenealogyTreeSkeleton(isWide: isWide),
+              error: (err, stack) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 60,
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        error: (err, stack) => Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Color(0xFFBA1A1A),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Lỗi tải cây phả hệ: $err',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 14,
-                    color: Color(0xFFBA1A1A),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () => ref.refresh(branchTreeProvider),
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Thử lại'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kPrimaryColor,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        data: (tree) {
-          // Khởi tạo nhánh chọn mặc định là Nhánh Gốc nếu chưa chọn
-          final activeBranchId = _selectedBranchId ?? tree.branchId;
-          final activeBranchMembersAsync = ref.watch(
-            branchMembersProvider(activeBranchId),
-          );
-          final activeBranchMembers = activeBranchMembersAsync.value ?? [];
-
-          final rootMembersAsync = ref.watch(
-            branchMembersProvider(tree.branchId),
-          );
-          final rootMembers = rootMembersAsync.value ?? [];
-
-          // Tự động phân giải tên Khởi Tổ thông minh nếu backend chưa set representativeName
-          final effectiveRootRepresentative =
-              (tree.representativeName != null &&
-                  tree.representativeName!.trim().isNotEmpty)
-              ? tree.representativeName!
-              : (rootMembers
-                        .firstWhereOrNull((m) => m.generation == 1)
-                        ?.fullName ??
-                    (rootMembers.isNotEmpty
-                        ? rootMembers.first.fullName
-                        : 'Chưa cập nhật'));
-
-          // Xác định nhánh được chọn để hiển thị ở Sidebar
-          final BranchUiDetail selectedDetail;
-          if (_selectedMember != null) {
-            selectedDetail = BranchUiDetail(
-              id: _selectedMember!.memberId,
-              name: 'Hồ Sơ: ${_selectedMember!.fullName}',
-              badge: 'ĐỜI ${_selectedMember!.generation}',
-              code: _selectedMember!.memberId,
-              representative: _selectedMember!.fullName,
-              representativeSubtext:
-                  _selectedMember!.birthDeathInfo ??
-                  'Thành viên Đời ${_selectedMember!.generation}',
-              memberCount: 1,
-              activatedMemberCount: _selectedMember!.isActivated ? 1 : 0,
-              fundAmount: '0 đ',
-              description:
-                  'Hồ sơ thành viên chính thức thuộc phả hệ dòng họ ${tree.clanName}.',
-              members: [_selectedMember!],
-              isRoot: false,
-            );
-          } else if (activeBranchId == tree.branchId) {
-            final isRootCurrentUser =
-                isClanHead ||
-                currentMemberId == tree.representativeId ||
-                currentUserName == tree.representativeName ||
-                currentUserName == effectiveRootRepresentative;
-            selectedDetail = BranchUiDetail(
-              id: tree.branchId,
-              name: tree.branchName,
-              badge: isRootCurrentUser
-                  ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
-                  : 'CỤ KHỞI TỔ • ĐỜI 1',
-              code: tree.branchId,
-              representative: effectiveRootRepresentative,
-              representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
-              representativeId: tree.representativeId,
-              memberCount: tree.memberCount,
-              activatedMemberCount:
-                  rootMembers.where((m) => m.isActivated).isNotEmpty
-                  ? rootMembers.where((m) => m.isActivated).length
-                  : tree.memberCount,
-              fundAmount: '0 đ',
-              description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
-              successionChain: [effectiveRootRepresentative],
-              members: rootMembers,
-              isRoot: true,
-            );
-          } else {
-            // Nhánh phụ được chọn
-            BranchTreeNodeDto? foundChild;
-            void searchNode(BranchTreeNodeDto n) {
-              if (n.branchId == activeBranchId) {
-                foundChild = n;
-                return;
-              }
-              for (final c in n.children) {
-                searchNode(c);
-              }
-            }
-
-            searchNode(tree);
-
-            final childNode =
-                foundChild ??
-                (tree.children.isNotEmpty ? tree.children.first : tree);
-            final childMembersAsync = ref.watch(
-              branchMembersProvider(childNode.branchId),
-            );
-            final childMembers = childMembersAsync.value ?? [];
-            final effectiveChildRep =
-                (childNode.representativeName != null &&
-                    childNode.representativeName!.trim().isNotEmpty)
-                ? childNode.representativeName!
-                : (childMembers
-                          .firstWhereOrNull(
-                            (m) =>
-                                m.roleInBranch.contains('Trưởng') ||
-                                m.generation == childNode.generationLevel,
-                          )
-                          ?.fullName ??
-                      (childMembers.isNotEmpty
-                          ? childMembers.first.fullName
-                          : 'Chưa cập nhật'));
-
-            final isChildCurrentUser =
-                currentMemberId == childNode.representativeId ||
-                currentUserName == childNode.representativeName ||
-                currentUserName == effectiveChildRep;
-
-            selectedDetail = BranchUiDetail(
-              id: childNode.branchId,
-              name: childNode.branchName,
-              badge: isChildCurrentUser
-                  ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI'
-                  : 'Chi ${childNode.branchName} • Đời ${childNode.generationLevel}',
-              code: childNode.branchId,
-              representative: effectiveChildRep,
-              representativeSubtext:
-                  'Đại diện Chi • Đời ${childNode.generationLevel}',
-              representativeId: childNode.representativeId,
-              memberCount: childNode.memberCount,
-              activatedMemberCount:
-                  activeBranchMembers.where((m) => m.isActivated).isNotEmpty
-                  ? activeBranchMembers.where((m) => m.isActivated).length
-                  : childNode.memberCount,
-              fundAmount: '0 đ',
-              description:
-                  'Chi nhánh trực thuộc phả hệ dòng họ ${tree.clanName}.',
-              successionChain: [effectiveRootRepresentative, effectiveChildRep],
-              members: activeBranchMembers,
-              isRoot: false,
-            );
-          }
-
-          final isRootCurrentUser =
-              isClanHead ||
-              currentMemberId == tree.representativeId ||
-              currentUserName == tree.representativeName ||
-              currentUserName == effectiveRootRepresentative;
-
-          final rootUiDetail = BranchUiDetail(
-            id: tree.branchId,
-            name: tree.branchName,
-            badge: isRootCurrentUser
-                ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
-                : 'CỤ KHỞI TỔ • ĐỜI 1',
-            code: tree.branchId,
-            representative: effectiveRootRepresentative,
-            representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
-            representativeId: tree.representativeId,
-            memberCount: tree.memberCount,
-            activatedMemberCount:
-                rootMembers.where((m) => m.isActivated).isNotEmpty
-                ? rootMembers.where((m) => m.isActivated).length
-                : tree.memberCount,
-            fundAmount: '0 đ',
-            description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
-            members: rootMembers,
-            isRoot: true,
-          );
-
-          final rootSubMembers =
-              rootMembers
-                  .where(
-                    (m) =>
-                        m.fullName != rootUiDetail.representative &&
-                        m.memberId != tree.representativeId,
-                  )
-                  .toList()
-                ..sort((a, b) => a.generation.compareTo(b.generation));
-          final totalColumns =
-              (rootSubMembers.isNotEmpty ? 1 : 0) + tree.children.length;
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // VÙNG CANVAS HIỂN THỊ CÂY PHẢ HỆ
-              Expanded(
-                child: Stack(
-                  children: [
-                    Column(
-                      children: [
-                        _buildTreeToolbar(tree, isWide),
-
-                        // CANVAS INTERACTIVE VIEWER HỖ TRỢ PAN & ZOOM (US-29, Task #110)
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final branchWidth =
-                                  totalColumns * _branchCardWidth +
-                                  math.max(0, totalColumns - 1) *
-                                      _branchSpacing;
-                              _layoutCanvas(
-                                constraints.biggest,
-                                math.max(_rootCardWidth, branchWidth),
-                              );
-                              return InteractiveViewer(
-                                transformationController:
-                                    _transformationController,
-                                boundaryMargin: const EdgeInsets.all(1200),
-                                minScale: _minScale,
-                                maxScale: _maxScale,
-                                constrained: false,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 24,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // ROOT ANCESTOR NODE
-                                      _buildRootAncestorCard(
-                                        context: context,
-                                        detail: rootUiDetail,
-                                        isSelected:
-                                            activeBranchId == tree.branchId &&
-                                            _selectedMember == null,
-                                        isCurrentUser: isRootCurrentUser,
-                                        isHighlighted:
-                                            _highlightedBranchId ==
-                                            tree.branchId,
-                                        isClanHead: isClanHead,
-                                        onTap: () => _handleSelectBranch(
-                                          tree.branchId,
-                                          rootUiDetail,
-                                          isWide,
-                                        ),
-                                        onShowPopover: () => _showNodePopover(
-                                          context,
-                                          rootUiDetail,
-                                          tree,
-                                        ),
-                                      ),
-
-                                      // HIỂN THỊ CÁC CỘT HẠ THỰC THẾ (GỒM THÀNH VIÊN CHI GỐC VÀ CÁC CHI NHÁNH CON)
-                                      if (totalColumns > 0) ...[
-                                        if (totalColumns == 1) ...[
-                                          Container(
-                                            width: 2,
-                                            height: 28,
-                                            color: kPrimaryColor,
-                                          ),
-                                          if (rootSubMembers.isNotEmpty)
-                                            _buildRootSubMembersColumn(
-                                              context: context,
-                                              members: rootSubMembers,
-                                              branchId: tree.branchId,
-                                              isWide: isWide,
-                                            )
-                                          else
-                                            _buildChildBranchColumn(
-                                              context: context,
-                                              child: tree.children.first,
-                                              isWide: isWide,
-                                              currentMemberId: currentMemberId,
-                                              currentUserName: currentUserName,
-                                              activeBranchId: activeBranchId,
-                                              rootTree: tree,
-                                            ),
-                                        ] else ...[
-                                          // Nhiều nhánh (>= 2): Vẽ đường chẽ fork chuẩn pixel-perfect đến tâm từng cột
-                                          Builder(
-                                            builder: (ctx) {
-                                              final forkWidth = branchWidth;
-                                              final dropXs = List.generate(
-                                                totalColumns,
-                                                (i) =>
-                                                    i *
-                                                        (_branchCardWidth +
-                                                            _branchSpacing) +
-                                                    _branchCardWidth / 2,
-                                              );
-                                              return Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  SizedBox(
-                                                    width: forkWidth,
-                                                    height: 36,
-                                                    child: CustomPaint(
-                                                      painter: TreeForkPainter(
-                                                        color: kPrimaryColor,
-                                                        strokeWidth: 2,
-                                                        dropXs: dropXs,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      if (rootSubMembers
-                                                          .isNotEmpty) ...[
-                                                        _buildRootSubMembersColumn(
-                                                          context: context,
-                                                          members:
-                                                              rootSubMembers,
-                                                          branchId:
-                                                              tree.branchId,
-                                                          isWide: isWide,
-                                                        ),
-                                                        if (tree
-                                                            .children
-                                                            .isNotEmpty)
-                                                          const SizedBox(
-                                                            width: 32,
-                                                          ),
-                                                      ],
-                                                      for (
-                                                        int i = 0;
-                                                        i <
-                                                            tree
-                                                                .children
-                                                                .length;
-                                                        i++
-                                                      ) ...[
-                                                        if (i > 0)
-                                                          const SizedBox(
-                                                            width: 32,
-                                                          ),
-                                                        _buildChildBranchColumn(
-                                                          context: context,
-                                                          child:
-                                                              tree.children[i],
-                                                          isWide: isWide,
-                                                          currentMemberId:
-                                                              currentMemberId,
-                                                          currentUserName:
-                                                              currentUserName,
-                                                          activeBranchId:
-                                                              activeBranchId,
-                                                          rootTree: tree,
-                                                        ),
-                                                      ],
-                                                    ],
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // THANH ĐIỀU KHIỂN PAN & ZOOM (US-29, Task #110)
-                    Positioned(
-                      bottom: 20,
-                      right: 20,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: kBorderColor),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              onPressed: () => _zoom(1.25),
-                              tooltip: 'Phóng to (+)',
-                              icon: const Icon(
-                                Icons.add,
-                                size: 20,
-                                color: kPrimaryColor,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => _zoom(0.8),
-                              tooltip: 'Thu nhỏ (-)',
-                              icon: const Icon(
-                                Icons.remove,
-                                size: 20,
-                                color: kPrimaryColor,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: _resetZoom,
-                              tooltip: 'Căn giữa cây phả hệ',
-                              icon: const Icon(
-                                Icons.center_focus_strong,
-                                size: 20,
-                                color: kPrimaryColor,
-                              ),
-                            ),
-                            if (isWide)
-                              IconButton(
-                                onPressed: () => setState(
-                                  () => _isSidebarOpen = !_isSidebarOpen,
-                                ),
-                                tooltip: _isSidebarOpen
-                                    ? 'Thu gọn bảng chi tiết'
-                                    : 'Mở bảng chi tiết',
-                                icon: Icon(
-                                  _isSidebarOpen
-                                      ? Icons.view_sidebar
-                                      : Icons.view_sidebar_outlined,
-                                  size: 20,
-                                  color: kPrimaryColor,
-                                ),
-                              ),
-                          ],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: Color(0xFFBA1A1A),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Lỗi tải cây phả hệ: $err',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 14,
+                          color: Color(0xFFBA1A1A),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () => ref.refresh(branchTreeProvider),
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: const Text('Thử lại'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: kPrimaryColor,
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              data: (tree) {
+                final allBranchIds = _collectBranchIds(tree);
+                final branchMemberStates = [
+                  for (final id in allBranchIds)
+                    ref.watch(branchMembersProvider(id)),
+                ];
+                if (branchMemberStates.any((state) => state.isLoading)) {
+                  return GenealogyTreeSkeleton(isWide: isWide);
+                }
 
-              // BẢNG SIDEBAR BÊN PHẢI (HIỂN THỊ TRÊN MÀN HÌNH RỘNG >= 900px)
-              if (isWide && _isSidebarOpen)
-                BranchDetailSidebar(
-                  branch: selectedDetail,
-                  onClose: () => setState(() {
-                    _isSidebarOpen = false;
-                    _selectedMember = null;
-                  }),
-                  onEdit: (selectedDetail.isRoot && isClanHead)
-                      ? () => context.push('/branches/root/edit')
-                      : (!selectedDetail.isRoot &&
-                            session.canManageBranch(
-                              branchId: selectedDetail.id,
-                            ))
-                      ? () => _showTransferDialog(
-                          tree,
-                          initialBranchId: selectedDetail.id,
+                // Khởi tạo nhánh chọn mặc định là Nhánh Gốc nếu chưa chọn
+                final activeBranchId = _selectedBranchId ?? tree.branchId;
+                final activeBranchMembersAsync = ref.watch(
+                  branchMembersProvider(activeBranchId),
+                );
+                final activeBranchMembers =
+                    activeBranchMembersAsync.value ?? [];
+
+                final rootMembersAsync = ref.watch(
+                  branchMembersProvider(tree.branchId),
+                );
+                final rootMembers = rootMembersAsync.value ?? [];
+
+                // Tự động phân giải tên Khởi Tổ thông minh nếu backend chưa set representativeName
+                final effectiveRootRepresentative =
+                    (tree.representativeName != null &&
+                        tree.representativeName!.trim().isNotEmpty)
+                    ? tree.representativeName!
+                    : (rootMembers
+                              .firstWhereOrNull((m) => m.generation == 1)
+                              ?.fullName ??
+                          (rootMembers.isNotEmpty
+                              ? rootMembers.first.fullName
+                              : 'Chưa cập nhật'));
+
+                // Xác định nhánh được chọn để hiển thị ở Sidebar
+                final BranchUiDetail selectedDetail;
+                if (_selectedMember != null) {
+                  selectedDetail = BranchUiDetail(
+                    id: _selectedMember!.memberId,
+                    name: 'Hồ Sơ: ${_selectedMember!.fullName}',
+                    badge: 'ĐỜI ${_selectedMember!.generation}',
+                    code: _selectedMember!.memberId,
+                    representative: _selectedMember!.fullName,
+                    representativeSubtext:
+                        _selectedMember!.birthDeathInfo ??
+                        'Thành viên Đời ${_selectedMember!.generation}',
+                    memberCount: 1,
+                    activatedMemberCount: _selectedMember!.isActivated ? 1 : 0,
+                    fundAmount: '0 đ',
+                    description:
+                        'Hồ sơ thành viên chính thức thuộc phả hệ dòng họ ${tree.clanName}.',
+                    members: [_selectedMember!],
+                    isRoot: false,
+                  );
+                } else if (activeBranchId == tree.branchId) {
+                  final isRootCurrentUser =
+                      isClanHead ||
+                      currentMemberId == tree.representativeId ||
+                      currentUserName == tree.representativeName ||
+                      currentUserName == effectiveRootRepresentative;
+                  selectedDetail = BranchUiDetail(
+                    id: tree.branchId,
+                    name: tree.branchName,
+                    badge: isRootCurrentUser
+                        ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
+                        : 'CỤ KHỞI TỔ • ĐỜI 1',
+                    code: tree.branchId,
+                    representative: effectiveRootRepresentative,
+                    representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
+                    representativeId: tree.representativeId,
+                    memberCount: tree.memberCount,
+                    activatedMemberCount:
+                        rootMembers.where((m) => m.isActivated).isNotEmpty
+                        ? rootMembers.where((m) => m.isActivated).length
+                        : tree.memberCount,
+                    fundAmount: '0 đ',
+                    description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                    successionChain: [effectiveRootRepresentative],
+                    members: rootMembers,
+                    isRoot: true,
+                  );
+                } else {
+                  // Nhánh phụ được chọn
+                  BranchTreeNodeDto? foundChild;
+                  void searchNode(BranchTreeNodeDto n) {
+                    if (n.branchId == activeBranchId) {
+                      foundChild = n;
+                      return;
+                    }
+                    for (final c in n.children) {
+                      searchNode(c);
+                    }
+                  }
+
+                  searchNode(tree);
+
+                  final childNode =
+                      foundChild ??
+                      (tree.children.isNotEmpty ? tree.children.first : tree);
+                  final childMembersAsync = ref.watch(
+                    branchMembersProvider(childNode.branchId),
+                  );
+                  final childMembers = childMembersAsync.value ?? [];
+                  final effectiveChildRep =
+                      (childNode.representativeName != null &&
+                          childNode.representativeName!.trim().isNotEmpty)
+                      ? childNode.representativeName!
+                      : (childMembers
+                                .firstWhereOrNull(
+                                  (m) =>
+                                      m.roleInBranch.contains('Trưởng') ||
+                                      m.generation == childNode.generationLevel,
+                                )
+                                ?.fullName ??
+                            (childMembers.isNotEmpty
+                                ? childMembers.first.fullName
+                                : 'Chưa cập nhật'));
+
+                  final isChildCurrentUser =
+                      currentMemberId == childNode.representativeId ||
+                      currentUserName == childNode.representativeName ||
+                      currentUserName == effectiveChildRep;
+
+                  selectedDetail = BranchUiDetail(
+                    id: childNode.branchId,
+                    name: childNode.branchName,
+                    badge: isChildCurrentUser
+                        ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI'
+                        : 'Chi ${childNode.branchName} • Đời ${childNode.generationLevel}',
+                    code: childNode.branchId,
+                    representative: effectiveChildRep,
+                    representativeSubtext:
+                        'Đại diện Chi • Đời ${childNode.generationLevel}',
+                    representativeId: childNode.representativeId,
+                    memberCount: childNode.memberCount,
+                    activatedMemberCount:
+                        activeBranchMembers
+                            .where((m) => m.isActivated)
+                            .isNotEmpty
+                        ? activeBranchMembers.where((m) => m.isActivated).length
+                        : childNode.memberCount,
+                    fundAmount: '0 đ',
+                    description:
+                        'Chi nhánh trực thuộc phả hệ dòng họ ${tree.clanName}.',
+                    successionChain: [
+                      effectiveRootRepresentative,
+                      effectiveChildRep,
+                    ],
+                    members: activeBranchMembers,
+                    isRoot: false,
+                  );
+                }
+
+                final isRootCurrentUser =
+                    isClanHead ||
+                    currentMemberId == tree.representativeId ||
+                    currentUserName == tree.representativeName ||
+                    currentUserName == effectiveRootRepresentative;
+
+                final rootUiDetail = BranchUiDetail(
+                  id: tree.branchId,
+                  name: tree.branchName,
+                  badge: isRootCurrentUser
+                      ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
+                      : 'CỤ KHỞI TỔ • ĐỜI 1',
+                  code: tree.branchId,
+                  representative: effectiveRootRepresentative,
+                  representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
+                  representativeId: tree.representativeId,
+                  memberCount: tree.memberCount,
+                  activatedMemberCount:
+                      rootMembers.where((m) => m.isActivated).isNotEmpty
+                      ? rootMembers.where((m) => m.isActivated).length
+                      : tree.memberCount,
+                  fundAmount: '0 đ',
+                  description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                  members: rootMembers,
+                  isRoot: true,
+                );
+
+                final rootSubMembers =
+                    rootMembers
+                        .where(
+                          (m) =>
+                              m.fullName != rootUiDetail.representative &&
+                              m.memberId != tree.representativeId,
                         )
-                      : null,
-                ),
-            ],
-          );
-        },
-      ),
+                        .toList()
+                      ..sort((a, b) => a.generation.compareTo(b.generation));
+                final totalColumns =
+                    (rootSubMembers.isNotEmpty ? 1 : 0) + tree.children.length;
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // VÙNG CANVAS HIỂN THỊ CÂY PHẢ HỆ
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Column(
+                            children: [
+                              _buildTreeToolbar(tree, isWide),
+
+                              // CANVAS INTERACTIVE VIEWER HỖ TRỢ PAN & ZOOM (US-29, Task #110)
+                              Expanded(
+                                child: CustomPaint(
+                                  painter: const _DotGridPainter(),
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final branchWidth =
+                                          totalColumns * _branchCardWidth +
+                                          math.max(0, totalColumns - 1) *
+                                              _branchSpacing;
+                                      _layoutCanvas(
+                                        constraints.biggest,
+                                        math.max(_rootCardWidth, branchWidth),
+                                      );
+                                      return InteractiveViewer(
+                                        transformationController:
+                                            _transformationController,
+                                        boundaryMargin: const EdgeInsets.all(
+                                          1200,
+                                        ),
+                                        minScale: _minScale,
+                                        maxScale: _maxScale,
+                                        constrained: false,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 24,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              // ROOT ANCESTOR NODE
+                                              _buildRootAncestorCard(
+                                                context: context,
+                                                detail: rootUiDetail,
+                                                isSelected:
+                                                    activeBranchId ==
+                                                        tree.branchId &&
+                                                    _selectedMember == null,
+                                                isCurrentUser:
+                                                    isRootCurrentUser,
+                                                isHighlighted:
+                                                    _highlightedBranchId ==
+                                                    tree.branchId,
+                                                isClanHead: isClanHead,
+                                                onTap: () =>
+                                                    _handleSelectBranch(
+                                                      tree.branchId,
+                                                      rootUiDetail,
+                                                      isWide,
+                                                    ),
+                                                onShowPopover: () =>
+                                                    _showNodePopover(
+                                                      context,
+                                                      rootUiDetail,
+                                                      tree,
+                                                    ),
+                                              ),
+
+                                              // HIỂN THỊ CÁC CỘT HẠ THỰC THẾ (GỒM THÀNH VIÊN CHI GỐC VÀ CÁC CHI NHÁNH CON)
+                                              if (totalColumns > 0) ...[
+                                                if (totalColumns == 1) ...[
+                                                  Container(
+                                                    width: 2,
+                                                    height: 32,
+                                                    color: AppColors.primary
+                                                        .withAlpha(160),
+                                                  ),
+                                                  if (rootSubMembers.isNotEmpty)
+                                                    _buildRootSubMembersColumn(
+                                                      context: context,
+                                                      members: rootSubMembers,
+                                                      branchId: tree.branchId,
+                                                      isWide: isWide,
+                                                    )
+                                                  else
+                                                    _buildChildBranchColumn(
+                                                      context: context,
+                                                      child:
+                                                          tree.children.first,
+                                                      isWide: isWide,
+                                                      currentMemberId:
+                                                          currentMemberId,
+                                                      currentUserName:
+                                                          currentUserName,
+                                                      activeBranchId:
+                                                          activeBranchId,
+                                                      rootTree: tree,
+                                                    ),
+                                                ] else ...[
+                                                  // Nhiều nhánh (>= 2): Vẽ đường cong Bezier đến tâm từng cột
+                                                  Builder(
+                                                    builder: (ctx) {
+                                                      final forkWidth =
+                                                          branchWidth;
+                                                      final dropXs = List.generate(
+                                                        totalColumns,
+                                                        (i) =>
+                                                            i *
+                                                                (_branchCardWidth +
+                                                                    _branchSpacing) +
+                                                            _branchCardWidth /
+                                                                2,
+                                                      );
+                                                      return Column(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          SizedBox(
+                                                            width: forkWidth,
+                                                            height: 44,
+                                                            child: CustomPaint(
+                                                              painter: TreeForkPainter(
+                                                                color: AppColors
+                                                                    .primary,
+                                                                strokeWidth: 2,
+                                                                dropXs: dropXs,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              if (rootSubMembers
+                                                                  .isNotEmpty) ...[
+                                                                _buildRootSubMembersColumn(
+                                                                  context:
+                                                                      context,
+                                                                  members:
+                                                                      rootSubMembers,
+                                                                  branchId: tree
+                                                                      .branchId,
+                                                                  isWide:
+                                                                      isWide,
+                                                                ),
+                                                                if (tree
+                                                                    .children
+                                                                    .isNotEmpty)
+                                                                  const SizedBox(
+                                                                    width: 32,
+                                                                  ),
+                                                              ],
+                                                              for (
+                                                                int i = 0;
+                                                                i <
+                                                                    tree
+                                                                        .children
+                                                                        .length;
+                                                                i++
+                                                              ) ...[
+                                                                if (i > 0)
+                                                                  const SizedBox(
+                                                                    width: 32,
+                                                                  ),
+                                                                _buildChildBranchColumn(
+                                                                  context:
+                                                                      context,
+                                                                  child: tree
+                                                                      .children[i],
+                                                                  isWide:
+                                                                      isWide,
+                                                                  currentMemberId:
+                                                                      currentMemberId,
+                                                                  currentUserName:
+                                                                      currentUserName,
+                                                                  activeBranchId:
+                                                                      activeBranchId,
+                                                                  rootTree:
+                                                                      tree,
+                                                                ),
+                                                              ],
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                  ),
+                                                ],
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // THANH ĐIỀU KHIỂN PAN & ZOOM (US-29, Task #110)
+                          Positioned(
+                            bottom: 20,
+                            right: 20,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(color: AppColors.border),
+                                boxShadow: AppShadows.elevatedShadow,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    onPressed: () => _zoom(1.25),
+                                    tooltip: 'Phóng to (+)',
+                                    icon: const Icon(
+                                      Icons.add,
+                                      size: 20,
+                                      color: kPrimaryColor,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => _zoom(0.8),
+                                    tooltip: 'Thu nhỏ (-)',
+                                    icon: const Icon(
+                                      Icons.remove,
+                                      size: 20,
+                                      color: kPrimaryColor,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: _resetZoom,
+                                    tooltip: 'Căn giữa cây phả hệ',
+                                    icon: const Icon(
+                                      Icons.center_focus_strong,
+                                      size: 20,
+                                      color: kPrimaryColor,
+                                    ),
+                                  ),
+                                  if (isWide)
+                                    IconButton(
+                                      onPressed: () => setState(
+                                        () => _isSidebarOpen = !_isSidebarOpen,
+                                      ),
+                                      tooltip: _isSidebarOpen
+                                          ? 'Thu gọn bảng chi tiết'
+                                          : 'Mở bảng chi tiết',
+                                      icon: Icon(
+                                        _isSidebarOpen
+                                            ? Icons.view_sidebar
+                                            : Icons.view_sidebar_outlined,
+                                        size: 20,
+                                        color: kPrimaryColor,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // BẢNG SIDEBAR BÊN PHẢI (HIỂN THỊ TRÊN MÀN HÌNH RỘNG >= 900px)
+                    if (isWide && _isSidebarOpen)
+                      BranchDetailSidebar(
+                        branch: selectedDetail,
+                        onClose: () => setState(() {
+                          _isSidebarOpen = false;
+                          _selectedMember = null;
+                        }),
+                        onEdit: (selectedDetail.isRoot && isClanHead)
+                            ? () => context.push('/branches/root/edit')
+                            : (!selectedDetail.isRoot &&
+                                  session.canManageBranch(
+                                    branchId: selectedDetail.id,
+                                  ))
+                            ? () => _showTransferDialog(
+                                tree,
+                                initialBranchId: selectedDetail.id,
+                              )
+                            : null,
+                      ),
+                  ],
+                );
+              },
+            ),
     );
   }
 
   Widget _buildTreeToolbar(BranchTreeNodeDto tree, bool isWide) {
-    const accent = Color(0xFF8F482F);
-    const border = Color(0xFFDAC1BA);
+    const accent = AppColors.primary;
+    const border = AppColors.border;
     final contribution = ref.watch(treeContributionFilterProvider);
     final contributionActions = ref.read(
       treeContributionFilterProvider.notifier,
@@ -980,19 +1043,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final selectedEvent = events?.firstWhereOrNull(
       (event) => event.eventId == contribution.selectedEventId,
     );
+    final buttonPadding = EdgeInsets.symmetric(
+      horizontal: isWide ? 14 : 10,
+      vertical: isWide ? 10 : 6,
+    );
+    final buttonMinSize = Size(0, isWide ? 42 : 36);
+    final buttonTextStyle = TextStyle(fontSize: isWide ? 13 : 12);
     final outline = OutlinedButton.styleFrom(
       foregroundColor: accent,
-      side: const BorderSide(color: border),
-      minimumSize: const Size(0, 42),
+      backgroundColor: AppColors.surface,
+      side: const BorderSide(color: AppColors.borderStrong),
+      padding: buttonPadding,
+      minimumSize: buttonMinSize,
+      textStyle: buttonTextStyle,
     );
-    InputDecoration fieldDecoration(String label, IconData icon) =>
+    final contributionToggleStyle = contribution.isContributionViewEnabled
+        ? OutlinedButton.styleFrom(
+            foregroundColor: AppColors.goldText,
+            backgroundColor: AppColors.goldSoft,
+            side: const BorderSide(color: AppColors.gold, width: 1.3),
+            padding: buttonPadding,
+            minimumSize: buttonMinSize,
+            textStyle: buttonTextStyle,
+          )
+        : outline;
+    InputDecoration fieldDecoration(String hint, IconData icon) =>
         InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon, size: 20),
+          hintText: hint,
+          prefixIcon: Icon(icon, size: 19),
           prefixIconColor: accent,
           isDense: true,
           filled: true,
-          fillColor: const Color(0xFFFCF9F6),
+          fillColor: AppColors.surfaceSubtle,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 11,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: border),
@@ -1060,9 +1146,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
+                              fontFamily: AppTypography.serif,
                               fontSize: 19,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF2C1E1A),
+                              color: AppColors.ink,
                             ),
                           ),
                         ),
@@ -1090,7 +1177,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                         OutlinedButton.icon(
-                          style: outline,
+                          style: contributionToggleStyle,
                           onPressed: contributionActions.toggleContributionView,
                           icon: Icon(
                             contribution.isContributionViewEnabled
@@ -1289,7 +1376,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     bool isHighlighted = false,
     bool isClanHead = false,
   }) {
-    const kPrimaryColor = Color(0xFF8F482F);
+    const kPrimaryColor = AppColors.primary;
 
     return InkWell(
       onTap: onTap,
@@ -1300,7 +1387,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         width: _rootCardWidth,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF2C1E1A), Color(0xFF4A342E)],
+            colors: [Color(0xFF2B1816), Color(0xFF4A1818)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -1308,19 +1395,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           border: Border.all(
             color: isHighlighted
                 ? const Color(0xFFFFD700)
-                : (isCurrentUser
-                      ? const Color(0xFF006E2A)
-                      : const Color(0xFFD4A017)),
+                : AppColors.goldBright,
             width: isHighlighted
                 ? 3
-                : (isCurrentUser || isSelected ? 2.5 : 1.5),
+                : (isCurrentUser || isSelected ? 2.2 : 1.5),
           ),
           boxShadow: [
             BoxShadow(
-              color: isHighlighted
-                  ? const Color(0xFFFFD700).withValues(alpha: 0.4)
-                  : Colors.black.withValues(alpha: 0.25),
-              blurRadius: isHighlighted ? 20 : 12,
+              color: (isHighlighted || isCurrentUser)
+                  ? AppColors.goldBright.withValues(
+                      alpha: isHighlighted ? 0.35 : 0.22,
+                    )
+                  : Colors.black.withValues(alpha: 0.22),
+              blurRadius: isHighlighted ? 20 : 14,
               offset: const Offset(0, 4),
             ),
           ],
@@ -1339,20 +1426,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Flexible(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
+                            horizontal: 10,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD4A017),
+                            color: AppColors.goldBright,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             detail.badge,
                             style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2C1E1A),
+                              fontFamily: AppTypography.sans,
+                              fontFamilyFallback: ['Segoe UI Symbol', 'Arial'],
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
+                              letterSpacing: 0.3,
                             ),
                           ),
                         ),
@@ -1361,7 +1450,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onPressed: onShowPopover,
                         icon: const Icon(
                           Icons.info_outline,
-                          color: Color(0xFFFFB59D),
+                          color: Color(0xFFFDE8B9),
                           size: 18,
                         ),
                         tooltip: 'Xem tóm tắt (Popover)',
@@ -1373,10 +1462,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: const Color(0xFFD4A017),
+                        backgroundColor: AppColors.goldBright,
                         child: const Icon(
                           Icons.account_balance,
-                          color: Color(0xFF2C1E1A),
+                          color: AppColors.ink,
                           size: 24,
                         ),
                       ),
@@ -1388,7 +1477,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Text(
                               detail.representative,
                               style: const TextStyle(
-                                fontFamily: 'Merriweather',
+                                fontFamily: AppTypography.serif,
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -1397,9 +1486,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Text(
                               detail.name,
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 12.5,
-                                color: Color(0xFFFFB59D),
+                                color: Color(0xFFF6DFC9),
                               ),
                             ),
                           ],
@@ -1422,7 +1511,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: Colors.black.withValues(alpha: 0.24),
                 borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(16),
                 ),
@@ -1437,7 +1526,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     '${detail.memberCount} Thành viên',
                     style: const TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFFFFB59D),
+                      color: Color(0xFFFDE8B9),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1492,8 +1581,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String branchId,
     required bool isWide,
   }) {
-    const kPrimaryColor = Color(0xFF8F482F);
-    const kBorderColor = Color(0xFFDAC1BA);
+    const kPrimaryColor = AppColors.primary;
+    const kBorderColor = AppColors.border;
     final isCollapsed = _collapsedBranchIds.contains('ROOT_SUBMEMBERS');
 
     return SizedBox(
@@ -1547,20 +1636,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
+                                horizontal: 7,
+                                vertical: 2.5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFD4A017)
-                                    .withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(4),
+                                color: AppColors.goldSoft,
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(
+                                  color: AppColors.gold.withAlpha(90),
+                                ),
                               ),
                               child: const Text(
                                 'CHI GỐC • ĐẠI TÔN',
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF8F482F),
+                                  color: AppColors.goldText,
                                 ),
                               ),
                             ),
@@ -1568,17 +1659,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             const Text(
                               'Hậu Duệ Chi Gốc',
                               style: TextStyle(
-                                fontFamily: 'Merriweather',
+                                fontFamily: AppTypography.serif,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B1810),
+                                color: AppColors.ink,
                               ),
                             ),
                             Text(
                               '${members.length} thành viên tiếp nối',
                               style: const TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFF755B53),
+                                color: AppColors.inkSecondary,
                               ),
                             ),
                           ],
@@ -1687,7 +1778,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String activeBranchId,
     required BranchTreeNodeDto rootTree,
   }) {
-    const kPrimaryColor = Color(0xFF8F482F);
+    const kPrimaryColor = AppColors.primary;
     final isCollapsed = _collapsedBranchIds.contains(child.branchId);
 
     final childMembersAsync = ref.watch(branchMembersProvider(child.branchId));
@@ -1823,31 +1914,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     bool isCurrentUser = false,
     bool isHighlighted = false,
   }) {
-    const kPrimaryColor = Color(0xFF8F482F);
-    const kBorderColor = Color(0xFFDAC1BA);
+    const kPrimaryColor = AppColors.primary;
+    const kBorderColor = AppColors.border;
 
     return Container(
       width: 320,
       decoration: BoxDecoration(
-        color: isCurrentUser ? const Color(0xFFFCF6F3) : Colors.white,
+        color: isCurrentUser ? AppColors.primarySoft : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isHighlighted
               ? const Color(0xFFFFD700)
               : (isCurrentUser
-                    ? const Color(0xFF006E2A)
+                    ? AppColors.gold
                     : (isSelected ? kPrimaryColor : kBorderColor)),
           width: isHighlighted ? 3 : (isCurrentUser || isSelected ? 2 : 1),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isHighlighted
-                ? const Color(0xFFFFD700).withValues(alpha: 0.4)
-                : Colors.black.withValues(alpha: 0.05),
-            blurRadius: isHighlighted ? 16 : 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isHighlighted
+            ? [
+                BoxShadow(
+                  color: AppColors.goldBright.withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1862,8 +1953,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Text(
                     detail.badge,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: 10,
+                      fontFamily: AppTypography.sans,
+                      fontFamilyFallback: ['Segoe UI Symbol', 'Arial'],
+                      fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                       color: kPrimaryColor,
                     ),
@@ -2068,13 +2160,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isHighlighted
-              ? const Color(0xFFFFF9E6)
-              : (isSelected ? const Color(0xFFFCF6F3) : Colors.white),
+              ? AppColors.goldSoft
+              : (isSelected ? AppColors.primarySoft : AppColors.surface),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isHighlighted
-                ? const Color(0xFFFFD700)
-                : (isSelected ? color : const Color(0xFFDAC1BA)),
+                ? AppColors.goldBright
+                : (isSelected ? color : AppColors.border),
             width: isHighlighted ? 2.5 : (isSelected ? 2 : 1),
           ),
           boxShadow: [

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_budget_models.dart';
 
 /// Thẻ Hero Tổng Quan Ngân Sách Tích Hợp (Compact Executive Hero Card - US-37).
@@ -10,11 +12,11 @@ class EventBudgetHeroCard extends StatelessWidget {
 
   const EventBudgetHeroCard({super.key, required this.budget});
 
-  static const Color primaryColor = Color(0xFF8B1E1E); // Đỏ huyết dụ
-  static const Color goldColor = Color(0xFFD4AF37); // Vàng hoàng kim
-  static const Color criticalRed = Color(0xFFBA1A1A); // Đỏ cảnh báo
-  static const Color safeGreen = Color(0xFF1B873F); // Xanh an toàn
-  static const Color subtextColor = Color(0xFF58413F);
+  static const Color primaryColor = AppColors.primary; // Đỏ huyết dụ
+  static const Color goldColor = AppColors.gold; // Vàng hoàng kim
+  static const Color criticalRed = AppColors.danger; // Đỏ cảnh báo
+  static const Color safeGreen = AppColors.emerald; // Xanh an toàn
+  static const Color subtextColor = AppColors.inkSecondary;
 
   String _formatCompact(double amount) {
     if (amount >= 1000000) {
@@ -118,30 +120,35 @@ class EventBudgetHeroCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    isOver ? 'Vượt trần' : 'Dư khả dụng',
-                    style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: isOver ? subtextColor : safeGreen,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      isOver ? 'Vượt trần' : 'Dư khả dụng',
+                      style: TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isOver ? subtextColor : safeGreen,
+                      ),
                     ),
-                  ),
-                  Text(
-                    isOver
-                        ? '+${currencyFormatter.format(budget.overrunAmount)}'
-                        : '+${currencyFormatter.format(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}',
-                    style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: isOver ? criticalRed : safeGreen,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        isOver
+                            ? '+${currencyFormatter.format(budget.overrunAmount)}'
+                            : '+${currencyFormatter.format(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}',
+                        style: AppTypography.mono(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isOver ? criticalRed : safeGreen,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -318,15 +325,17 @@ class EventBudgetHeroCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
-          Text(
-            value,
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 12.5,
-              fontWeight: FontWeight.bold,
-              color: color,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: AppTypography.mono(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),

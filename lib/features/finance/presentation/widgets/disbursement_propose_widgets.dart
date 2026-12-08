@@ -54,16 +54,18 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Expanded(
-                child: Text(
-                  'Đối Chiếu Quỹ Chung Hiện Có',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1C1A),
-                  ),
+              const Text(
+                'Đối Chiếu Quỹ Chung Hiện Có',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1C1A),
                 ),
               ),
               Container(
@@ -634,7 +636,7 @@ class DisbursementHistorySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(commonFundOverviewProvider);
-    final isWide = MediaQuery.sizeOf(context).width >= 820;
+    final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return SafeArea(
       child: Container(
@@ -974,13 +976,17 @@ class _DisbursementHistoryCardState
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '−${AppFormatters.formatVnd(item.amount)}',
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFBA1A1A),
+              Flexible(
+                child: Text(
+                  '−${AppFormatters.formatVnd(item.amount)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFBA1A1A),
+                  ),
                 ),
               ),
             ],

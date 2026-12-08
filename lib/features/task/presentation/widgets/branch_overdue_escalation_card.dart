@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/task_models.dart';
 
 /// Thẻ cảnh báo khẩn cấp màu đỏ gửi riêng cho Trưởng chi / Trưởng nhánh (US-47).
@@ -36,12 +38,12 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFDAD6),
+                color: AppColors.dangerSoft,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.campaign_outlined,
-                color: Color(0xFFBA1A1A),
+                color: AppColors.danger,
                 size: 22,
               ),
             ),
@@ -53,17 +55,19 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   Text(
                     'Đôn Đốc Tiến Độ',
                     style: TextStyle(
+                      fontFamily: AppTypography.serif,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F1610),
+                      color: AppColors.ink,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Gửi nhắc nhở khẩn tới người phụ trách',
                     style: TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      color: Color(0xFF7F1D1D),
+                      color: AppColors.danger,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -79,9 +83,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F0),
+                color: AppColors.dangerSoft,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
+                border: Border.all(color: AppColors.danger.withAlpha(110)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,9 +97,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                         child: Text(
                           task.taskName,
                           style: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF410002),
+                            color: AppColors.ink,
                           ),
                         ),
                       ),
@@ -106,12 +111,13 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFBA1A1A),
+                          color: AppColors.danger,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           'Trễ ${overdueHours}h',
                           style: const TextStyle(
+                            fontFamily: AppTypography.sans,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -124,16 +130,18 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   Text(
                     'Phụ trách: $assigneeName',
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF7F1D1D),
+                      color: AppColors.danger,
                     ),
                   ),
                   Text(
                     'Hạn chót: ${task.formattedDeadline}',
                     style: const TextStyle(
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
-                      color: Color(0xFF6B5E55),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                 ],
@@ -143,24 +151,26 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             const Text(
               'Nội dung tin nhắn đôn đốc:',
               style: TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9F8F6),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE8E4DF)),
+                color: AppColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: AppColors.border),
               ),
               child: Text(
                 'Kính gửi $assigneeName, hạng mục "${task.taskName}" đã quá hạn $overdueHours giờ. Đề nghị đồng chí khẩn trương hoàn tất và báo cáo tiến độ tới Trưởng chi.',
                 style: const TextStyle(
+                  fontFamily: AppTypography.sans,
                   fontSize: 11.5,
-                  color: Color(0xFF4B5563),
+                  color: AppColors.inkSecondary,
                   height: 1.35,
                 ),
               ),
@@ -172,7 +182,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text(
               'Đóng',
-              style: TextStyle(color: Color(0xFF6B5E55)),
+              style: TextStyle(color: AppColors.inkSecondary),
             ),
           ),
           ElevatedButton.icon(
@@ -184,7 +194,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   content: Text(
                     'Đã gửi thông báo đôn đốc thành công tới $assigneeName!',
                   ),
-                  backgroundColor: const Color(0xFFBA1A1A),
+                  backgroundColor: AppColors.danger,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -195,12 +205,12 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             icon: const Icon(Icons.send_rounded, size: 15),
             label: const Text('Gửi Đôn Đốc'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
             ),
           ),
@@ -218,19 +228,13 @@ class BranchOverdueEscalationCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F0), // bg-error-container/20
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFBA1A1A).withAlpha(18),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.danger.withAlpha(120), width: 1.2),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Stack(
           children: [
             // Dải viền đỏ đậm bên trái (Stitch W4)
@@ -238,12 +242,12 @@ class BranchOverdueEscalationCard extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(width: 6, color: const Color(0xFFBA1A1A)),
+              child: Container(width: 4, color: AppColors.danger),
             ),
 
             // Nội dung chính
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -254,12 +258,12 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFDAD6),
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.crisis_alert_rounded,
-                          color: Color(0xFFBA1A1A),
+                          color: AppColors.danger,
                           size: 22,
                         ),
                       ),
@@ -276,7 +280,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     vertical: 2.5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFBA1A1A),
+                                    color: AppColors.danger,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Row(
@@ -291,6 +295,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                       Text(
                                         'BÁO ĐỘNG VƯỢT CẤP (12H)',
                                         style: TextStyle(
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
                                           color: Colors.white,
@@ -307,15 +312,19 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFFDAD6),
+                                    color: AppColors.surface,
                                     borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: AppColors.danger.withAlpha(80),
+                                    ),
                                   ),
                                   child: Text(
                                     '${overdueTasks.length} việc trễ',
                                     style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFBA1A1A),
+                                      color: AppColors.danger,
                                     ),
                                   ),
                                 ),
@@ -325,9 +334,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                             Text(
                               'Cảnh Báo Quá Hạn Thuộc $branchName',
                               style: const TextStyle(
+                                fontFamily: AppTypography.serif,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF410002),
+                                color: AppColors.ink,
                               ),
                             ),
                           ],
@@ -344,9 +354,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(180),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFFECACA)),
+                      color: AppColors.surface.withAlpha(210),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(color: AppColors.danger.withAlpha(70)),
                     ),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,15 +364,16 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                         Icon(
                           Icons.info_outline,
                           size: 14,
-                          color: Color(0xFFBA1A1A),
+                          color: AppColors.danger,
                         ),
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Hệ thống đã tự động ghi vết cảnh báo và gửi báo động tới Trưởng chi. Đề nghị Trưởng chi đôn đốc các thành viên phụ trách.',
                             style: TextStyle(
+                              fontFamily: AppTypography.sans,
                               fontSize: 11,
-                              color: Color(0xFF7F1D1D),
+                              color: AppColors.inkSecondary,
                               height: 1.3,
                             ),
                           ),
@@ -383,19 +394,13 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFFFECACA),
+                            color: AppColors.danger.withAlpha(70),
                             width: 0.8,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(4),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
+                          boxShadow: AppShadows.cardShadow,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,9 +415,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     child: Text(
                                       task.taskName,
                                       style: const TextStyle(
+                                        fontFamily: AppTypography.sans,
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1F1610),
+                                        color: AppColors.ink,
                                         height: 1.25,
                                       ),
                                     ),
@@ -425,7 +431,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFBA1A1A),
+                                    color: AppColors.danger,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Row(
@@ -440,6 +446,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                       Text(
                                         'Trễ ${overdueHours}h',
                                         style: const TextStyle(
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                           color: Colors.white,
@@ -458,7 +465,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 const Icon(
                                   Icons.assignment_ind_outlined,
                                   size: 13,
-                                  color: Color(0xFFBA1A1A),
+                                  color: AppColors.danger,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
@@ -466,9 +473,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     'Phụ trách: $assigneeName',
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF7F1D1D),
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                 ),
@@ -476,7 +484,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 const Icon(
                                   Icons.schedule,
                                   size: 13,
-                                  color: Color(0xFF8A7A70),
+                                  color: AppColors.inkMuted,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
@@ -484,8 +492,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     task.formattedDeadline,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 11,
-                                      color: Color(0xFF6B5E55),
+                                      color: AppColors.inkSecondary,
                                     ),
                                   ),
                                 ),
@@ -500,11 +509,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 if (task.advanceBudget > 0)
                                   Text(
                                     'Tạm ứng: ${task.formattedAdvanceBudget}',
-                                    style: const TextStyle(
+                                    style: AppTypography.mono(
                                       fontSize: 10.5,
-                                      fontFamily: 'monospace',
                                       fontWeight: FontWeight.w600,
-                                      color: AppTheme.primaryCrimson,
+                                      color: AppColors.primary,
                                     ),
                                   )
                                 else
@@ -518,7 +526,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                   ),
                                   label: const Text('Đôn đốc ngay'),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFBA1A1A),
+                                    backgroundColor: AppColors.danger,
                                     foregroundColor: Colors.white,
                                     elevation: 0,
                                     padding: const EdgeInsets.symmetric(
@@ -532,6 +540,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     textStyle: const TextStyle(
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
