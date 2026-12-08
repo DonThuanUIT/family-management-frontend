@@ -51,7 +51,7 @@ class _SidebarSection {
 /// Khung điều hướng thích ứng toàn hệ thống ("Sơn Mài & Hoàng Kim"):
 /// - Desktop (`width >= 900px`): Sidebar gỗ gụ tối chia nhóm + Top Bar 60px + nội dung.
 /// - Mobile (`width < 900px`): Top Bar gọn + Drawer đầy đủ phân hệ + Bottom Bar 5 tab.
-class HeritageAppShell extends ConsumerWidget {
+class HeritageAppShell extends ConsumerStatefulWidget {
   final String location;
   final Widget child;
 
@@ -62,7 +62,22 @@ class HeritageAppShell extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HeritageAppShell> createState() => _HeritageAppShellState();
+}
+
+class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(authStateProvider.notifier).restoreSessionIfStored();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final session = ref.watch(dualRbacSessionProvider);
     final authState = ref.watch(authStateProvider);
     final fullName = authState.user?.fullName.isNotEmpty == true
@@ -85,7 +100,7 @@ class HeritageAppShell extends ConsumerWidget {
               body: Row(
                 children: [
                   _MahoganySidebar(
-                    location: location,
+                    location: widget.location,
                     clanSubtitle: clanSubtitle,
                     sections: sections,
                     isDrawer: false,
@@ -94,10 +109,10 @@ class HeritageAppShell extends ConsumerWidget {
                     child: Column(
                       children: [
                         HeritageNavBar(
-                          currentRoute: location,
+                          currentRoute: widget.location,
                           shellTopBarMode: true,
                         ),
-                        Expanded(child: child),
+                        Expanded(child: widget.child),
                       ],
                     ),
                   ),
@@ -109,19 +124,19 @@ class HeritageAppShell extends ConsumerWidget {
               drawer: Drawer(
                 backgroundColor: AppColors.sidebarBg,
                 child: _MahoganySidebar(
-                  location: location,
+                  location: widget.location,
                   clanSubtitle: clanSubtitle,
                   sections: sections,
                   isDrawer: true,
                 ),
               ),
               appBar: HeritageNavBar(
-                currentRoute: location,
+                currentRoute: widget.location,
                 shellTopBarMode: true,
               ),
-              body: child,
+              body: widget.child,
               bottomNavigationBar: HeritageBottomNavBar(
-                currentRoute: location,
+                currentRoute: widget.location,
                 isShellOwner: true,
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:familyfund_app/core/storage/secure_token_storage.dart';
 import 'package:familyfund_app/core/widgets/heritage_app_shell.dart';
 import 'package:familyfund_app/core/widgets/heritage_card.dart';
 import 'package:familyfund_app/core/widgets/heritage_empty_state.dart';
@@ -5,10 +6,51 @@ import 'package:familyfund_app/core/widgets/heritage_filter_bar.dart';
 import 'package:familyfund_app/core/widgets/heritage_page_header.dart';
 import 'package:familyfund_app/core/widgets/heritage_shell_scope.dart';
 import 'package:familyfund_app/core/widgets/heritage_status_badge.dart';
+import 'package:familyfund_app/features/auth/data/datasources/profile_remote_datasource.dart';
+import 'package:familyfund_app/features/auth/data/models/profile_models.dart';
 import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _StubTokenStorage extends SecureTokenStorage {
+  _StubTokenStorage() : super(const FlutterSecureStorage());
+
+  @override
+  Future<String?> getAccessToken() async => 'stored-jwt-token';
+
+  @override
+  Future<String?> getActiveClanId() async => 'CLAN_NGUYEN';
+}
+
+class _StubProfileDataSource implements ProfileRemoteDataSource {
+  @override
+  Future<UserProfileDto> getMyProfile() async {
+    return const UserProfileDto(
+      accountId: 'ACC_TRUONG_TOC',
+      memberId: 'MEM_TRUONG_TOC',
+      clanId: 'CLAN_NGUYEN',
+      accountStatus: 'Active',
+      roles: ['ROLE_CLAN_HEAD', 'ROLE_MEMBER'],
+      phoneNumber: '0901234567',
+      email: 'truongtoc@gtvn.vn',
+      fullName: 'Nguyễn Trọng Hoàng',
+      generation: 1,
+      branchId: 'BR_ROOT',
+      branchName: 'Chi Gốc (Đại Tôn)',
+    );
+  }
+
+  @override
+  Future<UserProfileDto> updateContactProfile(
+    UpdateContactProfileRequestDto request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<void> changePassword(ChangePasswordRequestDto request) =>
+      throw UnimplementedError();
+}
 
 void main() {
   Widget buildShell({required String location, required Widget child}) {
@@ -240,4 +282,38 @@ void main() {
     expect(find.text('Đời thứ 5'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'HeritageAppShell auto-hydrates stored session on direct route entry / F5',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            secureTokenStorageProvider.overrideWithValue(_StubTokenStorage()),
+            profileRemoteDataSourceProvider.overrideWithValue(
+              _StubProfileDataSource(),
+            ),
+          ],
+          child: const MaterialApp(
+            home: HeritageAppShell(
+              location: '/home',
+              child: Center(child: Text('Direct Home')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nguyễn Trọng Hoàng'), findsOneWidget);
+      expect(find.text('Trưởng Tộc • Chi Gốc'), findsOneWidget);
+      expect(find.text('DÒNG HỌ NGUYỄN VIỆT NAM'), findsOneWidget);
+      expect(find.text('Lê Hữu Tuấn'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

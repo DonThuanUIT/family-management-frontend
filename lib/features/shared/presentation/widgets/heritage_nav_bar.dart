@@ -177,12 +177,14 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
-        : (session.fullName.isNotEmpty ? session.fullName : 'Lê Hữu Tuấn');
+        : (session.fullName.isNotEmpty
+              ? session.fullName
+              : (authState.isLoading ? 'Đang tải...' : 'Thành viên'));
     final branchRole = authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
         ? 'Trưởng Tộc • Chi Gốc'
         : (session.branchName.isNotEmpty
               ? session.branchName
-              : 'Chi 2 (Đời 5)');
+              : (authState.isLoading ? 'Đang đồng bộ...' : 'Gia Tộc Việt Nam'));
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= 900;
