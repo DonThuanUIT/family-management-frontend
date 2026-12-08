@@ -517,6 +517,20 @@ class LogisticsBranchOptionModel {
 }
 
 /// Chi tiết từng hộ đăng ký trong Dashboard Hậu Cần (US-42).
+class RegisteredAttendeeModel {
+  final String memberId;
+  final String fullName;
+  const RegisteredAttendeeModel({
+    required this.memberId,
+    required this.fullName,
+  });
+  factory RegisteredAttendeeModel.fromJson(Map<String, dynamic> json) =>
+      RegisteredAttendeeModel(
+        memberId: json['memberId']?.toString() ?? '',
+        fullName: json['fullName']?.toString() ?? '',
+      );
+}
+
 class HouseholdLogisticsItemModel {
   final String registrationId;
   final String representativeMemberId;
@@ -531,6 +545,8 @@ class HouseholdLogisticsItemModel {
   final String? transportationNotes;
   final String status;
   final DateTime? registrationDate;
+  final List<RegisteredAttendeeModel> attendingMembers;
+  final int unnamedAttendees;
 
   const HouseholdLogisticsItemModel({
     required this.registrationId,
@@ -546,6 +562,8 @@ class HouseholdLogisticsItemModel {
     this.transportationNotes,
     required this.status,
     this.registrationDate,
+    this.attendingMembers = const [],
+    this.unnamedAttendees = 0,
   });
 
   factory HouseholdLogisticsItemModel.fromJson(Map<String, dynamic> json) {
@@ -562,6 +580,15 @@ class HouseholdLogisticsItemModel {
       dietaryRequirements: json['dietaryRequirements']?.toString(),
       transportationNotes: json['transportationNotes']?.toString(),
       status: json['status']?.toString() ?? 'Confirmed',
+      attendingMembers: (json['attendingMembers'] as List<dynamic>? ?? const [])
+          .map(
+            (e) => RegisteredAttendeeModel.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      unnamedAttendees:
+          (json['unnamedAttendees'] as num?)?.toInt() ??
+          (json['totalAttendees'] as num?)?.toInt() ??
+          0,
       registrationDate: json['registrationDate'] != null
           ? DateTime.tryParse(json['registrationDate'].toString())
           : null,
