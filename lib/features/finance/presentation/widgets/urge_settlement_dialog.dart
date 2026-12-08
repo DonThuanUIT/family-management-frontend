@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/overdue_advance_providers.dart';
 
@@ -121,13 +122,13 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFDAD6),
+              color: AppColors.dangerSoft,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: const Color(0xFFFCA5A5)),
             ),
             child: const Icon(
               Icons.notification_important_rounded,
-              color: Color(0xFFBA1A1A),
+              color: AppColors.danger,
               size: 22,
             ),
           ),
@@ -139,167 +140,187 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                 Text(
                   'Đôn Đốc Quyết Toán Tạm Ứng',
                   style: TextStyle(
+                    fontFamily: AppTypography.serif,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'Gửi lời nhắc thu hồi chứng từ và hoàn ứng',
-                  style: TextStyle(fontSize: 11.5, color: Color(0xFF6B5E55)),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.inkSecondary,
+                  ),
                 ),
               ],
             ),
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Tóm tắt khoản nợ tạm ứng
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F0),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Người nhận:',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B5E55),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          recipientName,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Tóm tắt khoản nợ tạm ứng
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Người nhận:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.inkSecondary,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Số tiền tạm ứng:',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B5E55),
-                        ),
-                      ),
-                      Text(
-                        v.formattedAdvanceAmount,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'monospace',
-                          color: Color(0xFFBA1A1A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Hạn quyết toán:',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B5E55),
-                        ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            v.formattedSettlementDeadline,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            recipientName,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1F1610),
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Số tiền tạm ứng:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.inkSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            v.formattedAdvanceAmount,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: AppTypography.mono(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.danger,
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFBA1A1A),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              v.overdueDurationText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text(
+                          'Hạn quyết toán:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.inkSecondary,
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              v.formattedSettlementDeadline,
                               style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.ink,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.danger,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                v.overdueDurationText,
+                                style: const TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
 
-            // Nội dung tin nhắn đôn đốc
-            const Text(
-              'Nội dung thông điệp đôn đốc:',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _messageController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: 'Nhập nội dung nhắc nhở...',
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.all(12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+              // Nội dung tin nhắn đôn đốc
+              const Text(
+                'Nội dung thông điệp đôn đốc:',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.ink,
                 ),
               ),
-              style: const TextStyle(fontSize: 12.5, height: 1.35),
-            ),
-          ],
+              const SizedBox(height: 6),
+              TextFormField(
+                controller: _messageController,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  hintText: 'Nhập nội dung nhắc nhở...',
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                ),
+                style: const TextStyle(fontSize: 12.5, height: 1.35),
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: _isSending ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Hủy Bỏ', style: TextStyle(color: Colors.grey)),
+          child: const Text(
+            'Hủy Bỏ',
+            style: TextStyle(color: AppColors.inkSecondary),
+          ),
         ),
         ElevatedButton.icon(
           onPressed: _isSending ? null : _sendReminder,
@@ -315,7 +336,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
               : const Icon(Icons.send_rounded, size: 15),
           label: Text(_isSending ? 'Đang gửi...' : 'Gửi Đôn Đốc Ngay'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryCrimson,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

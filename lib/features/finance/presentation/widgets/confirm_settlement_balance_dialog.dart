@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
@@ -37,9 +39,9 @@ class _ConfirmSettlementBalanceDialogState
   String _paymentMethod = 'TIEN_MAT'; // TIEN_MAT, CHUYEN_KHOAN
   bool _isSubmitting = false;
 
-  static const Color primaryColor = Color(0xFF8B1E1E);
-  static const Color emeraldColor = Color(0xFF047857);
-  static const Color amberColor = Color(0xFFB45309);
+  static const Color primaryColor = AppColors.primary;
+  static const Color emeraldColor = AppColors.tealLedger;
+  static const Color amberColor = AppColors.amber;
 
   @override
   void initState() {
@@ -123,9 +125,12 @@ class _ConfirmSettlementBalanceDialogState
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: BoxConstraints(
+          maxWidth: 520,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,7 +180,7 @@ class _ConfirmSettlementBalanceDialogState
                               ? 'Xác Nhận Chi Bù Tiền Thiếu'
                               : 'Xác Nhận Hoàn Ứng (Thu Hồi Tiền Thừa)',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
                             color: _isDeficit
@@ -211,337 +216,382 @@ class _ConfirmSettlementBalanceDialogState
             ),
 
             // Form body
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Tóm tắt thông tin số liệu đối soát
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF9F8F6),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE8E4DF)),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Tóm tắt thông tin số liệu đối soát
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9F8F6),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE8E4DF)),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Người nhận tạm ứng:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget.settlement.recipientName ??
+                                        widget.settlement.recipientMemberId ??
+                                        'N/A',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Số tiền tạm ứng ban đầu:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget.settlement.formattedAdvanceAmount,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: AppTypography.mono(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Số tiền thực tế đã chi:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    widget
+                                        .settlement
+                                        .formattedActualExpenseAmount,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: AppTypography.mono(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Divider(height: 14, color: AppColors.border),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _isDeficit
+                                        ? 'Số tiền quỹ chi bù thêm:'
+                                        : 'Số tiền thu hồi về quỹ:',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  widget.settlement.formattedDifferenceAmount,
+                                  style: AppTypography.mono(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: _isDeficit
+                                        ? amberColor
+                                        : emeraldColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Người nhận tạm ứng:',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF6B5E55),
-                                ),
-                              ),
-                              Text(
-                                widget.settlement.recipientName ??
-                                    widget.settlement.recipientMemberId ??
-                                    'N/A',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1F1610),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Số tiền tạm ứng ban đầu:',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF6B5E55),
-                                ),
-                              ),
-                              Text(
-                                widget.settlement.formattedAdvanceAmount,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF1F1610),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Số tiền thực tế đã chi:',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF6B5E55),
-                                ),
-                              ),
-                              Text(
-                                widget.settlement.formattedActualExpenseAmount,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: primaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Divider(height: 14, color: Color(0xFFE8E4DF)),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _isDeficit
-                                    ? 'Số tiền quỹ chi bù thêm:'
-                                    : 'Số tiền thu hồi về quỹ:',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1F1610),
-                                ),
-                              ),
-                              Text(
-                                widget.settlement.formattedDifferenceAmount,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: _isDeficit ? amberColor : emeraldColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Input xác nhận số tiền
-                    Text(
-                      _isDeficit
-                          ? 'Số tiền chi bù thực tế (VNĐ) *'
-                          : 'Số tiền hoàn trả thực tế (VNĐ) *',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _amountController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      onChanged: (val) {
-                        final clean = val.replaceAll(RegExp(r'[^0-9]'), '');
-                        final numVal = double.tryParse(clean) ?? 0.0;
-                        if (clean.isNotEmpty) {
-                          final formatted = NumberFormat(
-                            '#,###',
-                            'vi_VN',
-                          ).format(numVal.round());
-                          if (formatted != val) {
-                            _amountController.value = TextEditingValue(
-                              text: formatted,
-                              selection: TextSelection.collapsed(
-                                offset: formatted.length,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                      decoration: InputDecoration(
-                        suffixText: 'đ',
-                        suffixStyle: const TextStyle(
+                      // Input xác nhận số tiền
+                      Text(
+                        _isDeficit
+                            ? 'Số tiền chi bù thực tế (VNĐ) *'
+                            : 'Số tiền hoàn trả thực tế (VNĐ) *',
+                        style: const TextStyle(
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1F1610),
                         ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD6C7BC),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: _isDeficit ? amberColor : emeraldColor,
-                            width: 1.5,
-                          ),
-                        ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Vui lòng nhập số tiền';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Phương thức thanh toán
-                    const Text(
-                      'Phương thức thanh toán *',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                setState(() => _paymentMethod = 'TIEN_MAT'),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _paymentMethod == 'TIEN_MAT'
-                                    ? primaryColor.withAlpha(20)
-                                    : const Color(0xFFFAF7F2),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: _paymentMethod == 'TIEN_MAT'
-                                      ? primaryColor
-                                      : const Color(0xFFD6C7BC),
-                                  width: _paymentMethod == 'TIEN_MAT'
-                                      ? 1.5
-                                      : 1.0,
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _amountController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        onChanged: (val) {
+                          final clean = val.replaceAll(RegExp(r'[^0-9]'), '');
+                          final numVal = double.tryParse(clean) ?? 0.0;
+                          if (clean.isNotEmpty) {
+                            final formatted = NumberFormat(
+                              '#,###',
+                              'vi_VN',
+                            ).format(numVal.round());
+                            if (formatted != val) {
+                              _amountController.value = TextEditingValue(
+                                text: formatted,
+                                selection: TextSelection.collapsed(
+                                  offset: formatted.length,
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.payments_outlined,
-                                    size: 16,
+                              );
+                            }
+                          }
+                        },
+                        decoration: InputDecoration(
+                          suffixText: 'đ',
+                          suffixStyle: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1F1610),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD6C7BC),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: _isDeficit ? amberColor : emeraldColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Vui lòng nhập số tiền';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Phương thức thanh toán
+                      const Text(
+                        'Phương thức thanh toán *',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1F1610),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () =>
+                                  setState(() => _paymentMethod = 'TIEN_MAT'),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _paymentMethod == 'TIEN_MAT'
+                                      ? primaryColor.withAlpha(20)
+                                      : AppColors.canvas,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
                                     color: _paymentMethod == 'TIEN_MAT'
                                         ? primaryColor
-                                        : const Color(0xFF6B5E55),
+                                        : AppColors.borderStrong,
+                                    width: _paymentMethod == 'TIEN_MAT'
+                                        ? 1.5
+                                        : 1.0,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Tiền mặt',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.payments_outlined,
+                                      size: 16,
                                       color: _paymentMethod == 'TIEN_MAT'
                                           ? primaryColor
-                                          : const Color(0xFF6B5E55),
+                                          : AppColors.inkSecondary,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                setState(() => _paymentMethod = 'CHUYEN_KHOAN'),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _paymentMethod == 'CHUYEN_KHOAN'
-                                    ? emeraldColor.withAlpha(20)
-                                    : const Color(0xFFFAF7F2),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: _paymentMethod == 'CHUYEN_KHOAN'
-                                      ? emeraldColor
-                                      : const Color(0xFFD6C7BC),
-                                  width: _paymentMethod == 'CHUYEN_KHOAN'
-                                      ? 1.5
-                                      : 1.0,
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        'Tiền mặt',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: _paymentMethod == 'TIEN_MAT'
+                                              ? primaryColor
+                                              : AppColors.inkSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.account_balance_outlined,
-                                    size: 16,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => setState(
+                                () => _paymentMethod = 'CHUYEN_KHOAN',
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _paymentMethod == 'CHUYEN_KHOAN'
+                                      ? emeraldColor.withAlpha(20)
+                                      : AppColors.canvas,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
                                     color: _paymentMethod == 'CHUYEN_KHOAN'
                                         ? emeraldColor
-                                        : const Color(0xFF6B5E55),
+                                        : AppColors.borderStrong,
+                                    width: _paymentMethod == 'CHUYEN_KHOAN'
+                                        ? 1.5
+                                        : 1.0,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Chuyển khoản (VietQR)',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.account_balance_outlined,
+                                      size: 16,
                                       color: _paymentMethod == 'CHUYEN_KHOAN'
                                           ? emeraldColor
-                                          : const Color(0xFF6B5E55),
+                                          : AppColors.inkSecondary,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        'Chuyển khoản (VietQR)',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color:
+                                              _paymentMethod == 'CHUYEN_KHOAN'
+                                              ? emeraldColor
+                                              : AppColors.inkSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Ghi chú của thủ quỹ
-                    const Text(
-                      'Ghi chú xác nhận của Thủ quỹ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1610),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _notesController,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        hintText: 'VD: Đã nhận tiền mặt tại bàn thủ quỹ / Đã chuyển khoản qua VietQR...',
-                        hintStyle: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF9E8F84),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.all(12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD6C7BC),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: _isDeficit ? amberColor : emeraldColor,
-                            width: 1.5,
-                          ),
+
+                      const SizedBox(height: 14),
+
+                      // Ghi chú của thủ quỹ
+                      const Text(
+                        'Ghi chú xác nhận của Thủ quỹ',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1F1610),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _notesController,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                          hintText: 'VD: Đã nhận tiền mặt tại bàn thủ quỹ / Đã chuyển khoản qua VietQR...',
+                          hintStyle: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9E8F84),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.all(12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD6C7BC),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: _isDeficit ? amberColor : emeraldColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -554,10 +604,12 @@ class _ConfirmSettlementBalanceDialogState
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
-                border: Border(top: BorderSide(color: Color(0xFFEADBCE))),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
                 children: [
                   OutlinedButton(
                     onPressed: _isSubmitting

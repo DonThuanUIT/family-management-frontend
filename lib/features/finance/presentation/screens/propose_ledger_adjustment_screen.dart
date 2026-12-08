@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
@@ -217,8 +220,8 @@ class _ProposeLedgerAdjustmentScreenState
 
   Future<void> _showSuccessDialog(LedgerAdjustmentRequestModel created) async {
     final amtColor = created.proposedAdjustmentAmount >= 0
-        ? AppTheme.immutableLedgerTeal
-        : const Color(0xFFBA1A1A);
+        ? AppColors.tealLedger
+        : AppColors.danger;
 
     await showDialog<void>(
       context: context,
@@ -235,13 +238,13 @@ class _ProposeLedgerAdjustmentScreenState
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
+                  color: AppColors.emeraldSoft,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF99F6E4)),
+                  border: Border.all(color: AppColors.tealLedger.withAlpha(80)),
                 ),
                 child: const Icon(
                   Icons.check_rounded,
-                  color: AppTheme.immutableLedgerTeal,
+                  color: AppColors.tealLedger,
                   size: 32,
                 ),
               ),
@@ -250,24 +253,25 @@ class _ProposeLedgerAdjustmentScreenState
                 'Đã Gửi Đề Xuất Bù Trừ Thành Công',
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: AppTypography.serif,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1C1A),
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 6),
               const Text(
                 'Đề xuất đã được lưu ở trạng thái Chờ Trưởng tộc duyệt và thông báo đã được phát tới Trưởng tộc.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
+                style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
               ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAF9F6),
+                  color: AppColors.canvas,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE6DFD8)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   children: [
@@ -278,27 +282,31 @@ class _ProposeLedgerAdjustmentScreenState
                             'Mã đề xuất hệ thống cấp:',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF58413F),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFDF2F2),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFFECACA)),
-                          ),
-                          child: Text(
-                            created.requestId,
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryCrimson,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.primary.withAlpha(70),
+                              ),
+                            ),
+                            child: Text(
+                              created.requestId,
+                              style: AppTypography.mono(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
                         ),
@@ -312,16 +320,19 @@ class _ProposeLedgerAdjustmentScreenState
                             'Giao dịch gốc:',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF58413F),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ),
-                        Text(
-                          created.originalTransactionId,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            created.originalTransactionId,
+                            style: AppTypography.mono(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
                           ),
                         ),
                       ],
@@ -334,19 +345,21 @@ class _ProposeLedgerAdjustmentScreenState
                             'Số tiền bù trừ:',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF58413F),
+                              color: AppColors.inkSecondary,
                             ),
                           ),
                         ),
-                        Text(
-                          formatSignedLedgerVnd(
-                            created.proposedAdjustmentAmount,
-                          ),
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: amtColor,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            formatSignedLedgerVnd(
+                              created.proposedAdjustmentAmount,
+                            ),
+                            style: AppTypography.mono(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: amtColor,
+                            ),
                           ),
                         ),
                       ],
@@ -366,14 +379,16 @@ class _ProposeLedgerAdjustmentScreenState
                       },
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        foregroundColor: AppTheme.primaryCrimson,
-                        side: const BorderSide(color: AppTheme.primaryCrimson),
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
                         'Xem Lịch Sử',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -387,7 +402,7 @@ class _ProposeLedgerAdjustmentScreenState
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(48, 48),
-                        backgroundColor: AppTheme.primaryCrimson,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -396,6 +411,8 @@ class _ProposeLedgerAdjustmentScreenState
                       ),
                       child: const Text(
                         'Lập Đề Xuất Mới',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -421,6 +438,54 @@ class _ProposeLedgerAdjustmentScreenState
     });
   }
 
+  Widget _buildHistoryButton(LedgerAdjustmentHistoryState historyState) {
+    return OutlinedButton.icon(
+      key: const Key('open_adjustment_history_button'),
+      onPressed: () => AdjustmentHistorySheet.show(context),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 42),
+        foregroundColor: AppColors.ink,
+        backgroundColor: AppColors.canvas,
+        side: const BorderSide(color: AppColors.border),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      icon: const Icon(
+        Icons.history_rounded,
+        size: 18,
+        color: AppColors.primary,
+      ),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Lịch sử',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          if (historyState.pendingCount > 0) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: AppColors.amberSoft,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.gold.withAlpha(110)),
+              ),
+              child: Text(
+                '${historyState.pendingCount}',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.goldText,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(dualRbacSessionProvider);
@@ -428,7 +493,7 @@ class _ProposeLedgerAdjustmentScreenState
     final historyState = ref.watch(ledgerAdjustmentHistoryProvider);
     final currentFundBalance = pickerState.currentFundBalance;
 
-    final isDesktop = MediaQuery.sizeOf(context).width >= 960;
+    final isInsideShell = HeritageShellScope.isInside(context);
     final signedAmount = _direction * _amount;
     final blockingReason = _computeBlockingReason(session, currentFundBalance);
     final canSubmit = blockingReason == null;
@@ -437,175 +502,205 @@ class _ProposeLedgerAdjustmentScreenState
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shape: const Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
-        leading: IconButton(
-          tooltip: 'Quay lại',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: Color(0xFF1A1C1A),
-          ),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Đề Xuất Bù Trừ Sổ Cái',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1C1A),
-              ),
-            ),
-            Text(
-              'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF58413F),
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: OutlinedButton.icon(
-              key: const Key('open_adjustment_history_button'),
-              onPressed: () => AdjustmentHistorySheet.show(context),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 42),
-                foregroundColor: const Color(0xFF1A1C1A),
-                backgroundColor: const Color(0xFFFAF9F6),
-                side: const BorderSide(color: Color(0xFFE6DFD8)),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0,
+              scrolledUnderElevation: 1,
+              shape: const Border(bottom: BorderSide(color: AppColors.border)),
+              leading: IconButton(
+                tooltip: 'Quay lại',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
                 ),
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
-              icon: const Icon(
-                Icons.history_rounded,
-                size: 18,
-                color: AppTheme.primaryCrimson,
-              ),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
+              title: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Lịch sử',
+                  Text(
+                    'Đề Xuất Bù Trừ Sổ Cái',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                      fontFamily: AppTypography.serif,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
                     ),
                   ),
-                  if (historyState.pendingCount > 0) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFBEB),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFFDE68A)),
-                      ),
-                      child: Text(
-                        '${historyState.pendingCount}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.secondaryGold,
-                        ),
-                      ),
+                  Text(
+                    'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkSecondary,
+                      fontWeight: FontWeight.normal,
                     ),
-                  ],
+                  ),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          isDesktop ? 24 : 16,
-          20,
-          isDesktop ? 24 : 16,
-          isDesktop ? 40 : 28,
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!canProposeForSelection) ...[
-                  _buildRbacWarningBanner(),
-                  const SizedBox(height: 16),
-                ],
-                if (isDesktop)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 7,
-                        child: _buildFormStepsColumn(
-                          currentFundBalance: currentFundBalance,
-                          includeInlineImpact: false,
-                        ),
-                      ),
-                      const SizedBox(width: 24),
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            LedgerImpactPreviewCard(
-                              selectedTransaction: _selectedTransaction,
-                              currentFundBalance: currentFundBalance,
-                              signedAdjustmentAmount: signedAmount,
-                            ),
-                            const SizedBox(height: 16),
-                            _buildImmutableRuleInfoCard(),
-                            const SizedBox(height: 16),
-                            _buildDesktopSubmitCard(
-                              canSubmit: canSubmit,
-                              blockingReason: blockingReason,
-                              currentFundBalance: currentFundBalance,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  _buildFormStepsColumn(
-                    currentFundBalance: currentFundBalance,
-                    includeInlineImpact: true,
-                  ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: _buildHistoryButton(historyState),
+                ),
               ],
             ),
-          ),
-        ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 880;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    isDesktop ? 24 : 16,
+                    20,
+                    isDesktop ? 24 : 16,
+                    isDesktop ? 40 : 28,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (isInsideShell) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppColors.border),
+                                boxShadow: AppShadows.cardShadow,
+                              ),
+                              child: Wrap(
+                                spacing: 12,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        tooltip: 'Quay lại',
+                                        visualDensity: VisualDensity.compact,
+                                        icon: const Icon(
+                                          Icons.arrow_back_ios_new,
+                                          size: 18,
+                                          color: AppColors.ink,
+                                        ),
+                                        onPressed: () =>
+                                            Navigator.of(context).maybePop(),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Flexible(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Đề Xuất Bù Trừ Sổ Cái',
+                                              style: TextStyle(
+                                                fontFamily: AppTypography.serif,
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.ink,
+                                              ),
+                                            ),
+                                            Text(
+                                              'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppColors.inkSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  _buildHistoryButton(historyState),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (!canProposeForSelection) ...[
+                            _buildRbacWarningBanner(),
+                            const SizedBox(height: 16),
+                          ],
+                          if (isDesktop)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 7,
+                                  child: _buildFormStepsColumn(
+                                    currentFundBalance: currentFundBalance,
+                                    includeInlineImpact: false,
+                                  ),
+                                ),
+                                const SizedBox(width: 24),
+                                Expanded(
+                                  flex: 5,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      LedgerImpactPreviewCard(
+                                        selectedTransaction:
+                                            _selectedTransaction,
+                                        currentFundBalance: currentFundBalance,
+                                        signedAdjustmentAmount: signedAmount,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      _buildImmutableRuleInfoCard(),
+                                      const SizedBox(height: 16),
+                                      _buildDesktopSubmitCard(
+                                        canSubmit: canSubmit,
+                                        blockingReason: blockingReason,
+                                        currentFundBalance: currentFundBalance,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            _buildFormStepsColumn(
+                              currentFundBalance: currentFundBalance,
+                              includeInlineImpact: true,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (!isDesktop)
+                _buildMobileStickyFooter(
+                  canSubmit: canSubmit,
+                  currentFundBalance: currentFundBalance,
+                  signedAmount: signedAmount,
+                  useBottomSafeArea: !isInsideShell,
+                ),
+            ],
+          );
+        },
       ),
-      bottomNavigationBar: isDesktop
-          ? null
-          : _buildMobileStickyFooter(
-              canSubmit: canSubmit,
-              currentFundBalance: currentFundBalance,
-              signedAmount: signedAmount,
-            ),
     );
   }
 
@@ -614,19 +709,19 @@ class _ProposeLedgerAdjustmentScreenState
       key: const Key('ledger_rbac_warning_banner'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppColors.amberSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(color: AppColors.gold.withAlpha(110)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, color: AppTheme.secondaryGold, size: 22),
+          Icon(Icons.shield_outlined, color: AppColors.goldText, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
               'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất bù trừ Sổ cái.',
-              style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
+              style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
             ),
           ),
         ],
@@ -732,9 +827,7 @@ class _ProposeLedgerAdjustmentScreenState
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
-                child: CircularProgressIndicator(
-                  color: AppTheme.primaryCrimson,
-                ),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             )
           else if (tx == null)
@@ -758,7 +851,7 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                     child: const Icon(
                       Icons.receipt_long_outlined,
-                      color: AppTheme.primaryCrimson,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -782,7 +875,7 @@ class _ProposeLedgerAdjustmentScreenState
                     onPressed: _openTransactionPicker,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(48, 48),
-                      backgroundColor: AppTheme.primaryCrimson,
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -914,7 +1007,7 @@ class _ProposeLedgerAdjustmentScreenState
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
                                 color: tx.amount > 0
-                                    ? AppTheme.immutableLedgerTeal
+                                    ? AppColors.tealLedger
                                     : (tx.amount < 0
                                           ? const Color(0xFFBA1A1A)
                                           : const Color(0xFF58413F)),
@@ -928,11 +1021,9 @@ class _ProposeLedgerAdjustmentScreenState
                         onPressed: _openTransactionPicker,
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(48, 48),
-                          foregroundColor: AppTheme.primaryCrimson,
+                          foregroundColor: AppColors.primary,
                           backgroundColor: Colors.white,
-                          side: const BorderSide(
-                            color: AppTheme.primaryCrimson,
-                          ),
+                          side: const BorderSide(color: AppColors.primary),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -966,7 +1057,7 @@ class _ProposeLedgerAdjustmentScreenState
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.secondaryGold,
+                          color: AppColors.gold,
                         ),
                       ),
                     ),
@@ -1106,7 +1197,7 @@ class _ProposeLedgerAdjustmentScreenState
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(
-                  color: AppTheme.primaryCrimson,
+                  color: AppColors.primary,
                   width: 1.8,
                 ),
               ),
@@ -1148,11 +1239,7 @@ class _ProposeLedgerAdjustmentScreenState
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.verified_user_outlined,
-            color: AppTheme.secondaryGold,
-            size: 20,
-          ),
+          Icon(Icons.verified_user_outlined, color: AppColors.gold, size: 20),
           SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1205,7 +1292,7 @@ class _ProposeLedgerAdjustmentScreenState
                 : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
-              backgroundColor: AppTheme.primaryCrimson,
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: const Color(0xFFE3E2E0),
               disabledForegroundColor: const Color(0xFF8B716E),
@@ -1243,6 +1330,7 @@ class _ProposeLedgerAdjustmentScreenState
     required bool canSubmit,
     required double currentFundBalance,
     required double signedAmount,
+    bool useBottomSafeArea = true,
   }) {
     final projected = currentFundBalance + signedAmount;
     final isNegative = projected < 0;
@@ -1250,18 +1338,13 @@ class _ProposeLedgerAdjustmentScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE6DFD8))),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 10,
-            offset: Offset(0, -3),
-          ),
-        ],
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: SafeArea(
         top: false,
+        bottom: useBottomSafeArea,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1273,7 +1356,7 @@ class _ProposeLedgerAdjustmentScreenState
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF58413F),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1284,13 +1367,12 @@ class _ProposeLedgerAdjustmentScreenState
                         : '${formatSignedLedgerVnd(signedAmount)} → ${AppFormatters.formatVnd(projected)}',
                     textAlign: TextAlign.right,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'monospace',
+                    style: AppTypography.mono(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: isNegative
-                          ? const Color(0xFFBA1A1A)
-                          : AppTheme.immutableLedgerTeal,
+                          ? AppColors.danger
+                          : AppColors.tealLedger,
                     ),
                   ),
                 ),
@@ -1304,10 +1386,10 @@ class _ProposeLedgerAdjustmentScreenState
                   : null,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
-                backgroundColor: AppTheme.primaryCrimson,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(0xFFE3E2E0),
-                disabledForegroundColor: const Color(0xFF8B716E),
+                disabledBackgroundColor: AppColors.surfaceHover,
+                disabledForegroundColor: AppColors.inkMuted,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1336,7 +1418,7 @@ class _StepNumberBadge extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: const BoxDecoration(
-        color: AppTheme.primaryCrimson,
+        color: AppColors.primary,
         shape: BoxShape.circle,
       ),
       child: Center(

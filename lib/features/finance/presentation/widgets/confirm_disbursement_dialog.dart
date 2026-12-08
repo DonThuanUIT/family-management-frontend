@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/advance_voucher_providers.dart';
@@ -63,7 +65,7 @@ class _ConfirmDisbursementDialogState
             content: Text(
               'Thủ quỹ đã xác nhận giải ngân thành công ${AppFormatters.formatVnd(widget.voucher.advanceAmount)}!',
             ),
-            backgroundColor: const Color(0xFF047857),
+            backgroundColor: AppColors.emerald,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -77,7 +79,7 @@ class _ConfirmDisbursementDialogState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Lỗi khi xác nhận giải ngân: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -100,13 +102,13 @@ class _ConfirmDisbursementDialogState
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
+              color: AppColors.emeraldSoft,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF6EE7B7)),
+              border: Border.all(color: AppColors.emerald.withAlpha(80)),
             ),
             child: const Icon(
               Icons.paid_outlined,
-              color: Color(0xFF047857),
+              color: AppColors.emerald,
               size: 22,
             ),
           ),
@@ -118,9 +120,10 @@ class _ConfirmDisbursementDialogState
                 Text(
                   'Xác Nhận Đã Giải Ngân',
                   style: TextStyle(
+                    fontFamily: AppTypography.serif,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F1610),
+                    color: AppColors.ink,
                   ),
                 ),
                 SizedBox(height: 2),
@@ -128,7 +131,7 @@ class _ConfirmDisbursementDialogState
                   'Thủ quỹ sự kiện xác nhận giao tiền',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF047857),
+                    color: AppColors.emerald,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -137,120 +140,143 @@ class _ConfirmDisbursementDialogState
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Thông tin phiếu tạm ứng
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9F8F6),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE8E4DF)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Mã phiếu:',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF6B5E55),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Thông tin phiếu tạm ứng
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Mã phiếu:',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        voucher.advanceVoucherId,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            voucher.advanceVoucherId,
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.mono(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Người nhận:',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF6B5E55),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Người nhận:',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        recipientName,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F1610),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            recipientName,
+                            textAlign: TextAlign.end,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Số tiền giải ngân:',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF6B5E55),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Số tiền giải ngân:',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        AppFormatters.formatVnd(voucher.advanceAmount),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF047857),
-                          fontFamily: 'monospace',
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            AppFormatters.formatVnd(voucher.advanceAmount),
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.mono(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Ghi chú giải ngân (VietQR / Tiền mặt)
-            const Text(
-              'Ghi chú giải ngân (Hình thức giao tiền):',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1610),
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              decoration: InputDecoration(
-                hintText: 'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.all(10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+
+              // Ghi chú giải ngân (VietQR / Tiền mặt)
+              const Text(
+                'Ghi chú giải ngân (Hình thức giao tiền):',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _notesController,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: 'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding: const EdgeInsets.all(10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColors.borderStrong),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Hủy', style: TextStyle(color: Color(0xFF6B5E55))),
+          child: const Text(
+            'Hủy',
+            style: TextStyle(color: AppColors.inkSecondary),
+          ),
         ),
         ElevatedButton.icon(
           onPressed: _isSubmitting ? null : _confirm,
@@ -268,7 +294,7 @@ class _ConfirmDisbursementDialogState
             _isSubmitting ? 'Đang xử lý...' : 'Xác Nhận Đã Giải Ngân',
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF047857),
+            backgroundColor: AppColors.emerald,
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

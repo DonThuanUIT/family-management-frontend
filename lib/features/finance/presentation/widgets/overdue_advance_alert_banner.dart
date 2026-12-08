@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../providers/overdue_advance_providers.dart';
 import '../screens/overdue_advance_vouchers_screen.dart';
@@ -33,12 +34,12 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFDAD6),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFFCA5A5), width: 1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFBA1A1A).withAlpha(12),
+            color: AppColors.danger.withAlpha(12),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -50,7 +51,7 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFBA1A1A),
+              color: AppColors.danger,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
@@ -86,20 +87,30 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                 InkWell(
                   key: const Key('open_overdue_advances_button'),
                   onTap: () {
+                    final router = GoRouter.maybeOf(context);
                     if (eventId != null && eventId!.trim().isNotEmpty) {
-                      context.push('/events/$eventId/advances/overdue');
+                      if (router != null) {
+                        router.push('/events/$eventId/advances/overdue');
+                      } else {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => OverdueAdvanceVouchersScreen(
+                              eventId: eventId,
+                              eventName: eventName,
+                            ),
+                          ),
+                        );
+                      }
+                    } else if (router != null) {
+                      router.push('/finance/overdue-advances');
                     } else {
                       Navigator.of(context).push(
-                        MaterialApp(
-                              home: OverdueAdvanceVouchersScreen(
-                                eventId: eventId,
-                                eventName: eventName,
-                              ),
-                            )
-                            .onGenerateInitialRoutes!(
-                              Navigator.defaultRouteName,
-                            )
-                            .first,
+                        MaterialPageRoute(
+                          builder: (_) => OverdueAdvanceVouchersScreen(
+                            eventId: eventId,
+                            eventName: eventName,
+                          ),
+                        ),
                       );
                     }
                   },
@@ -107,20 +118,24 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Xem danh sách & Đôn đốc thu hồi',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFBA1A1A),
-                          decoration: TextDecoration.underline,
+                      Flexible(
+                        child: Text(
+                          'Xem danh sách & Đôn đốc thu hồi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.danger,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
                       SizedBox(width: 4),
                       Icon(
                         Icons.arrow_forward_rounded,
                         size: 14,
-                        color: Color(0xFFBA1A1A),
+                        color: AppColors.danger,
                       ),
                     ],
                   ),
