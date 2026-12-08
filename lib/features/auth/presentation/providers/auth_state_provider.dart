@@ -41,10 +41,7 @@ class AuthNotifier extends Notifier<AuthState> {
     return const AuthState(status: AuthStatus.initial);
   }
 
-  AuthTokenResponseDto _userFromProfile(
-    String token,
-    UserProfileDto profile,
-  ) {
+  AuthTokenResponseDto _userFromProfile(String token, UserProfileDto profile) {
     return AuthTokenResponseDto(
       accessToken: token,
       refreshToken: '',

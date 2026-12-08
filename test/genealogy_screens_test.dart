@@ -445,12 +445,10 @@ void main() {
               FakeGenealogyRepository(),
             ),
             branchTreeProvider.overrideWith((ref) => treeCompleter.future),
-            branchMembersProvider(
-              'BR_ROOT',
-            ).overrideWith((ref) => rootMembersCompleter.future),
-            branchMembersProvider(
-              'BR_CHI_2',
-            ).overrideWith((ref) => chi2MembersCompleter.future),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => rootMembersCompleter.future),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => chi2MembersCompleter.future),
           ],
           child: const FamilyFundApp(),
         ),

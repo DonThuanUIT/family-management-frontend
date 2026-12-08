@@ -487,7 +487,11 @@ class _MahoganySidebarState extends State<_MahoganySidebar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (int sIdx = 0; sIdx < widget.sections.length; sIdx++) ...[
+                    for (
+                      int sIdx = 0;
+                      sIdx < widget.sections.length;
+                      sIdx++
+                    ) ...[
                       if (sIdx > 0) const SizedBox(height: 6),
                       _buildAccordionGroup(context, widget.sections[sIdx]),
                     ],

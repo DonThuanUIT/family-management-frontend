@@ -49,7 +49,8 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
     ref.watch(privateSessionRevisionProvider);
     ref.watch(
       authStateProvider.select(
-        (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+        (state) =>
+            (accountId: state.user?.accountId, clanId: state.user?.clanId),
       ),
     );
     _loadVersion++;
@@ -134,10 +135,8 @@ final branchMembersProvider =
       ref.watch(privateSessionRevisionProvider);
       ref.watch(
         authStateProvider.select(
-          (state) => (
-            accountId: state.user?.accountId,
-            clanId: state.user?.clanId,
-          ),
+          (state) =>
+              (accountId: state.user?.accountId, clanId: state.user?.clanId),
         ),
       );
       final repository = ref.watch(genealogyRepositoryProvider);

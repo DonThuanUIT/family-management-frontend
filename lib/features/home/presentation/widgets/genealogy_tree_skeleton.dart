@@ -48,11 +48,7 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
             Colors.white.withValues(alpha: 0.28),
             Colors.white.withValues(alpha: 0.14),
           ]
-        : const [
-            Color(0xFFEFE7DC),
-            Color(0xFFFAF5EE),
-            Color(0xFFEFE7DC),
-          ];
+        : const [Color(0xFFEFE7DC), Color(0xFFFAF5EE), Color(0xFFEFE7DC)];
 
     return Container(
       width: width,

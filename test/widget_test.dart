@@ -51,9 +51,8 @@ void main() {
                 ),
               ),
             ),
-            branchMembersProvider(
-              'BR_ROOT',
-            ).overrideWith((ref) => Future.value(const [])),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(const [])),
           ],
           child: const FamilyFundApp(),
         ),
