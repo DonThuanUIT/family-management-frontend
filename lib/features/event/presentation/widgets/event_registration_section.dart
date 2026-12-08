@@ -24,6 +24,8 @@ class EventRegistrationSection extends ConsumerStatefulWidget {
 
 class _EventRegistrationSectionState
     extends ConsumerState<EventRegistrationSection> {
+  static const _maxDeadlineTimerDelay = Duration(days: 1);
+
   Timer? _deadlineTimer;
   EventModel get event => widget.event;
 
@@ -33,17 +35,25 @@ class _EventRegistrationSectionState
     super.dispose();
   }
 
+  void _scheduleDeadlineTimer(DateTime? deadline) {
+    _deadlineTimer?.cancel();
+    if (deadline == null) return;
+    final remaining = deadline.difference(DateTime.now());
+    if (remaining <= Duration.zero) return;
+    // Cap delay to avoid 32-bit signed setTimeout overflow (~24.8 days) on Web.
+    final delay = remaining > _maxDeadlineTimerDelay
+        ? _maxDeadlineTimerDelay
+        : remaining;
+    _deadlineTimer = Timer(delay, () {
+      if (mounted) setState(() {});
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentEventAsync = ref.watch(eventDetailsProvider(event.eventId));
     final currentEvent = currentEventAsync.asData?.value ?? event;
-    _deadlineTimer?.cancel();
-    final deadline = currentEvent.registrationDeadline;
-    if (deadline != null && deadline.isAfter(DateTime.now())) {
-      _deadlineTimer = Timer(deadline.difference(DateTime.now()), () {
-        if (mounted) setState(() {});
-      });
-    }
+    _scheduleDeadlineTimer(currentEvent.registrationDeadline);
     final registrationAsync = ref.watch(myRegistrationProvider(event.eventId));
     final actionState = ref.watch(registrationActionProvider);
     final isSubmitting = actionState.isLoading;
