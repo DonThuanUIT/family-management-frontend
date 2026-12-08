@@ -1,3 +1,4 @@
+import '../../features/report/presentation/screens/operational_report_screens.dart';
 import '../../features/report/presentation/screens/attendance_report_screen.dart';
 
 import 'package:flutter/material.dart';
@@ -368,6 +369,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          GoRoute(
+            path: '/reports/genealogy',
+            builder: (context, state) =>
+                const OperationalReportScreen(kind: 'genealogy'),
+          ),
+          GoRoute(
+            path: '/reports/members',
+            builder: (context, state) =>
+                const OperationalReportScreen(kind: 'members'),
+          ),
+          GoRoute(
+            path: '/reports/task-progress',
+            builder: (context, state) =>
+                const OperationalReportScreen(kind: 'task-progress'),
+          ),
           GoRoute(
             path: '/reports/attendance',
             name: 'attendance-report',

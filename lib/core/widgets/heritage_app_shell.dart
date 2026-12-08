@@ -221,6 +221,21 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             activePrefixes: ['/finance/'],
           ),
           _SidebarEntry(
+            label: 'Báo Cáo Phả Hệ',
+            route: '/reports/genealogy',
+            icon: Icons.account_tree_outlined,
+          ),
+          _SidebarEntry(
+            label: 'Thành Viên',
+            route: '/reports/members',
+            icon: Icons.people_outline,
+          ),
+          _SidebarEntry(
+            label: 'Tiến Độ Công Việc',
+            route: '/reports/task-progress',
+            icon: Icons.task_alt,
+          ),
+          _SidebarEntry(
             label: 'Người / Hộ Đăng Ký',
             route: '/reports/attendance',
             icon: Icons.groups_outlined,
