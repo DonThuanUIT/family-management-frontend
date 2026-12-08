@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -70,7 +74,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
       loading: () => const Center(
         child: Padding(
           padding: EdgeInsets.all(48.0),
-          child: CircularProgressIndicator(color: Color(0xFF8B1E1E)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       ),
       error: (err, stack) => Center(
@@ -81,14 +85,17 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
             children: [
               const Icon(
                 Icons.error_outline,
-                color: Color(0xFFD32F2F),
+                color: AppColors.danger,
                 size: 40,
               ),
               const SizedBox(height: 12),
               Text(
                 'Không thể tải chi tiết kiểm toán: $err',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF58413F)),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.inkSecondary,
+                ),
               ),
             ],
           ),
@@ -147,12 +154,12 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           decoration: const BoxDecoration(
-            color: Color(0xFFF4F3F1),
+            color: AppColors.surfaceSubtle,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
             ),
-            border: Border(bottom: BorderSide(color: Color(0xFFE5E5E5))),
+            border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,41 +168,46 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1B873F).withAlpha(25),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: const Color(0xFF1B873F).withAlpha(60),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 220),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
                             ),
-                          ),
-                          child: Text(
-                            detail.actionType,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF166534),
+                            decoration: BoxDecoration(
+                              color: AppColors.emerald.withAlpha(25),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: AppColors.emerald.withAlpha(60),
+                              ),
+                            ),
+                            child: Text(
+                              detail.actionType,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.emerald,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            detail.description ??
-                                'Chi tiết thay đổi dữ liệu kiểm toán',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1A1C1A),
-                            ),
+                        Text(
+                          detail.description ??
+                              'Chi tiết thay đổi dữ liệu kiểm toán',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.ink,
                           ),
                         ),
                       ],
@@ -205,7 +217,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       'Mã kiểm toán: ${detail.auditId} • ${dateFormat.format(detail.createdAt)} • IP: ${detail.ipAddress ?? "N/A"}',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF58413F),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -215,7 +227,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(
                   Icons.close,
-                  color: Color(0xFF58413F),
+                  color: AppColors.inkSecondary,
                   size: 22,
                 ),
                 splashRadius: 20,
@@ -235,9 +247,9 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F3F1),
+                    color: AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE5E5E5)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: widget.isDesktop
                       ? Row(
@@ -302,19 +314,21 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   runSpacing: 10,
                   children: [
                     Container(
-                      height: 42,
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F3F1),
+                        color: AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE5E5E5)),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: TabBar(
                         controller: _tabController,
                         isScrollable: true,
                         tabAlignment: TabAlignment.start,
+                        labelPadding: widget.isDesktop
+                            ? null
+                            : const EdgeInsets.symmetric(horizontal: 10),
                         indicator: BoxDecoration(
-                          color: const Color(0xFF8B1E1E),
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: const [
                             BoxShadow(
@@ -325,10 +339,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           ],
                         ),
                         labelColor: Colors.white,
-                        unselectedLabelColor: const Color(0xFF58413F),
-                        labelStyle: const TextStyle(
+                        unselectedLabelColor: AppColors.inkSecondary,
+                        labelStyle: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: widget.isDesktop ? 13 : 12,
                         ),
                         tabs: const [
                           Tab(text: 'So Sánh Trực Quan'),
@@ -341,12 +355,12 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _legendItem(
-                            const Color(0xFFD32F2F),
+                            AppColors.danger,
                             'Giá trị cũ (Bị thay/Xóa)',
                           ),
                           const SizedBox(width: 16),
                           _legendItem(
-                            const Color(0xFF1B873F),
+                            AppColors.emerald,
                             'Giá trị mới (Áp dụng)',
                           ),
                         ],
@@ -377,12 +391,12 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           decoration: const BoxDecoration(
-            color: Color(0xFFF4F3F1),
+            color: AppColors.surfaceSubtle,
             borderRadius: BorderRadius.only(
               bottomLeft: Radius.circular(24),
               bottomRight: Radius.circular(24),
             ),
-            border: Border(top: BorderSide(color: Color(0xFFE5E5E5))),
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: widget.isDesktop
               ? Row(
@@ -393,7 +407,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         children: const [
                           Icon(
                             Icons.verified_user,
-                            color: Color(0xFF1B873F),
+                            color: AppColors.emerald,
                             size: 18,
                           ),
                           SizedBox(width: 8),
@@ -404,7 +418,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF1B873F),
+                                color: AppColors.emerald,
                               ),
                             ),
                           ),
@@ -415,9 +429,9 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF8B1E1E),
+                        foregroundColor: AppColors.primary,
                         side: const BorderSide(
-                          color: Color(0xFF8B1E1E),
+                          color: AppColors.primary,
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -440,7 +454,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       children: const [
                         Icon(
                           Icons.verified_user,
-                          color: Color(0xFF1B873F),
+                          color: AppColors.emerald,
                           size: 16,
                         ),
                         SizedBox(width: 6),
@@ -450,7 +464,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF1B873F),
+                              color: AppColors.emerald,
                             ),
                           ),
                         ),
@@ -462,9 +476,9 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       child: OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF8B1E1E),
+                          foregroundColor: AppColors.primary,
                           side: const BorderSide(
-                            color: Color(0xFF8B1E1E),
+                            color: AppColors.primary,
                             width: 1.5,
                           ),
                           shape: RoundedRectangleBorder(
@@ -500,7 +514,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
-            color: Color(0xFF58413F),
+            color: AppColors.inkSecondary,
           ),
         ),
         const SizedBox(height: 3),
@@ -509,7 +523,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF1A1C1A),
+            color: AppColors.ink,
             fontFamily: mono ? 'monospace' : null,
           ),
         ),
@@ -541,7 +555,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF58413F),
+            color: AppColors.inkSecondary,
           ),
         ),
       ],
@@ -555,7 +569,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
       return const Center(
         child: Text(
           'Không có trường dữ liệu khác biệt.',
-          style: TextStyle(color: Color(0xFF58413F)),
+          style: TextStyle(color: AppColors.inkSecondary),
         ),
       );
     }
@@ -563,7 +577,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
     if (widget.isDesktop) {
       return Container(
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(10),
         ),
         child: ClipRRect(
@@ -571,12 +585,12 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           child: ListView.separated(
             itemCount: diffFields.length + 1,
             separatorBuilder: (_, _) =>
-                const Divider(height: 1, color: Color(0xFFE5E5E5)),
+                const Divider(height: 1, color: AppColors.border),
             itemBuilder: (context, index) {
               if (index == 0) {
                 // Table header
                 return Container(
-                  color: const Color(0xFFF4F3F1),
+                  color: AppColors.surfaceSubtle,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
@@ -590,7 +604,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF58413F),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -601,7 +615,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF58413F),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -612,7 +626,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF58413F),
+                            color: AppColors.inkSecondary,
                           ),
                         ),
                       ),
@@ -640,15 +654,15 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13.5,
-                              color: Color(0xFF1A1C1A),
+                              color: AppColors.ink,
                             ),
                           ),
                           Text(
                             field.fieldKey,
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: Color(0xFF58413F),
-                              fontFamily: 'monospace',
+                              color: AppColors.inkSecondary,
+                              fontFamily: AppTypography.monoFamily,
                             ),
                           ),
                         ],
@@ -660,13 +674,13 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: field.oldValue != null
-                              ? const Color(0xFFD32F2F).withAlpha(15)
+                              ? AppColors.danger.withAlpha(15)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(4),
                           border: field.oldValue != null
                               ? const Border(
                                   left: BorderSide(
-                                    color: Color(0xFFD32F2F),
+                                    color: AppColors.danger,
                                     width: 3,
                                   ),
                                 )
@@ -678,10 +692,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                               : '(Trống / Chưa có)',
                           style: TextStyle(
                             fontSize: 13,
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             color: field.oldValue != null
-                                ? const Color(0xFF991B1B)
-                                : const Color(0xFF58413F),
+                                ? AppColors.danger
+                                : AppColors.inkSecondary,
                             fontStyle: field.oldValue == null
                                 ? FontStyle.italic
                                 : FontStyle.normal,
@@ -695,11 +709,11 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1B873F).withAlpha(20),
+                          color: AppColors.emerald.withAlpha(20),
                           borderRadius: BorderRadius.circular(4),
                           border: const Border(
                             left: BorderSide(
-                              color: Color(0xFF1B873F),
+                              color: AppColors.emerald,
                               width: 3,
                             ),
                           ),
@@ -711,8 +725,8 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            fontFamily: 'monospace',
-                            color: Color(0xFF166534),
+                            fontFamily: AppTypography.monoFamily,
+                            color: AppColors.emerald,
                           ),
                         ),
                       ),
@@ -736,7 +750,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E5E5)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -746,7 +760,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13.5,
-                    color: Color(0xFF1A1C1A),
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -754,14 +768,14 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: field.oldValue != null
-                        ? const Color(0xFFD32F2F).withAlpha(15)
-                        : const Color(0xFFF4F3F1),
+                        ? AppColors.danger.withAlpha(15)
+                        : AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(4),
                     border: Border(
                       left: BorderSide(
                         color: field.oldValue != null
-                            ? const Color(0xFFD32F2F)
-                            : const Color(0xFFE5E5E5),
+                            ? AppColors.danger
+                            : AppColors.border,
                         width: 3,
                       ),
                     ),
@@ -770,10 +784,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     'Cũ: ${field.oldValue != null ? field.oldValue.toString() : "(Trống)"}',
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       color: field.oldValue != null
-                          ? const Color(0xFF991B1B)
-                          : const Color(0xFF58413F),
+                          ? AppColors.danger
+                          : AppColors.inkSecondary,
                     ),
                   ),
                 ),
@@ -781,10 +795,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1B873F).withAlpha(20),
+                    color: AppColors.emerald.withAlpha(20),
                     borderRadius: BorderRadius.circular(4),
                     border: const Border(
-                      left: BorderSide(color: Color(0xFF1B873F), width: 3),
+                      left: BorderSide(color: AppColors.emerald, width: 3),
                     ),
                   ),
                   child: Text(
@@ -792,8 +806,8 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'monospace',
-                      color: Color(0xFF166534),
+                      fontFamily: AppTypography.monoFamily,
+                      color: AppColors.emerald,
                     ),
                   ),
                 ),
@@ -823,7 +837,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
               context,
               'DỮ LIỆU CŨ (old_value JSON)',
               oldJsonStr,
-              const Color(0xFFD32F2F),
+              AppColors.danger,
             ),
           ),
           const SizedBox(width: 14),
@@ -832,7 +846,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
               context,
               'DỮ LIỆU MỚI (new_value JSON)',
               newJsonStr,
-              const Color(0xFF1B873F),
+              AppColors.emerald,
             ),
           ),
         ],
@@ -845,14 +859,14 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
               context,
               'DỮ LIỆU CŨ (old_value JSON)',
               oldJsonStr,
-              const Color(0xFFD32F2F),
+              AppColors.danger,
             ),
             const SizedBox(height: 12),
             _jsonPanel(
               context,
               'DỮ LIỆU MỚI (new_value JSON)',
               newJsonStr,
-              const Color(0xFF1B873F),
+              AppColors.emerald,
             ),
           ],
         ),
@@ -924,14 +938,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                       ),
                     );
                   },
-                  icon: const Icon(
-                    Icons.copy,
-                    size: 14,
-                    color: Color(0xFFD4AF37),
-                  ),
+                  icon: const Icon(Icons.copy, size: 14, color: AppColors.gold),
                   label: const Text(
                     'Sao chép',
-                    style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5),
+                    style: TextStyle(color: AppColors.gold, fontSize: 11.5),
                   ),
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
@@ -948,7 +958,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 child: SelectableText(
                   jsonContent,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12.5,
                     color: Color(0xFFEFEEEB),
                     height: 1.5,
@@ -964,7 +974,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                 child: SelectableText(
                   jsonContent,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12.5,
                     color: Color(0xFFEFEEEB),
                     height: 1.5,
