@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/branch_models.dart';
 import '../providers/genealogy_providers.dart';
 
@@ -80,14 +84,14 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                 child: Text(
                   'Cập nhật nhánh gốc thành công lên máy chủ!',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF006E2A), // secondary green
+          backgroundColor: AppColors.emerald,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -106,12 +110,12 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               Expanded(
                 child: Text(
                   error ?? 'Không thể cập nhật nhánh gốc. Vui lòng thử lại.',
-                  style: const TextStyle(fontFamily: 'Plus Jakarta Sans'),
+                  style: const TextStyle(fontFamily: AppTypography.sans),
                 ),
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF8F482F),
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -126,92 +130,88 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
   Widget build(BuildContext context) {
     final branchState = ref.watch(rootBranchProvider);
     _syncControllersWithData(branchState);
-
-    const kPrimaryColor = Color(0xFF8F482F); // Nâu đất / Đỏ son gia phả
-    const kBgColor = Color(0xFFFCF9F6); // Nền ngà ấm
-    const kSurfaceColor = Color(0xFFFFFFFF); // Card trắng
-    const kBorderColor = Color(0xFFDAC1BA); // Viền ấm
-    const kTextColor = Color(0xFF1C1C1A); // Chữ đậm
-    const kSubtextColor = Color(0xFF54433E); // Chữ phụ
-
+    final isInsideShell = HeritageShellScope.isInside(context);
     final branch = branchState.branch;
 
+    final clanSubtitle = branch?.clanName.isNotEmpty == true
+        ? branch!.clanName
+        : (branchState.isLoading ? 'Đang tải dữ liệu...' : 'Nhánh gốc');
+
     return Scaffold(
-      backgroundColor: kBgColor,
-      appBar: AppBar(
-        backgroundColor: kSurfaceColor,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            size: 18,
-            color: kTextColor,
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Biểu Mẫu Chỉnh Sửa Nhánh Gốc',
-              style: TextStyle(
-                fontFamily: 'Merriweather',
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: kTextColor,
+      backgroundColor: AppColors.canvas,
+      appBar: isInsideShell
+          ? null
+          : AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0,
+              scrolledUnderElevation: 1,
+              titleSpacing: 0,
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 18,
+                  color: AppColors.ink,
+                ),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
+              ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Biểu Mẫu Chỉnh Sửa Nhánh Gốc',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.serif,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  Text(
+                    clanSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Tải lại dữ liệu từ máy chủ',
+                  icon: const Icon(Icons.refresh, color: AppColors.primary),
+                  onPressed: () =>
+                      ref.read(rootBranchProvider.notifier).loadRootBranch(),
+                ),
+                const SizedBox(width: 8),
+              ],
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Container(color: AppColors.border, height: 1),
               ),
             ),
-            Text(
-              branch?.clanName.isNotEmpty == true
-                  ? branch!.clanName
-                  : (branchState.isLoading
-                        ? 'Đang tải dữ liệu...'
-                        : 'Nhánh gốc'),
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
-                color: kSubtextColor,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Tải lại dữ liệu từ máy chủ',
-            icon: const Icon(Icons.refresh, color: kPrimaryColor),
-            onPressed: () =>
-                ref.read(rootBranchProvider.notifier).loadRootBranch(),
-          ),
-          const SizedBox(width: 8),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: kBorderColor.withValues(alpha: 0.6),
-            height: 1,
-          ),
-        ),
-      ),
       body: branchState.isLoading && branch == null
           ? const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: kPrimaryColor),
+                  CircularProgressIndicator(color: AppColors.primary),
                   SizedBox(height: 16),
                   Text(
                     'Đang kết nối API và đồng bộ nhánh gốc...',
                     style: TextStyle(
-                      color: kSubtextColor,
-                      fontFamily: 'Plus Jakarta Sans',
+                      color: AppColors.inkSecondary,
+                      fontFamily: AppTypography.sans,
                     ),
                   ),
                 ],
@@ -245,28 +245,103 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (isInsideShell) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: AppColors.border),
+                              boxShadow: AppShadows.cardShadow,
+                            ),
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  tooltip: 'Quay lại',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: const Icon(
+                                    Icons.arrow_back_ios_new,
+                                    size: 18,
+                                    color: AppColors.ink,
+                                  ),
+                                  onPressed: () {
+                                    if (context.canPop()) {
+                                      context.pop();
+                                    } else {
+                                      context.go('/home');
+                                    }
+                                  },
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Biểu Mẫu Chỉnh Sửa Nhánh Gốc',
+                                        style: TextStyle(
+                                          fontFamily: AppTypography.serif,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.ink,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        clanSubtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: AppTypography.sans,
+                                          fontSize: 12,
+                                          color: AppColors.inkSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Tải lại dữ liệu từ máy chủ',
+                                  icon: const Icon(
+                                    Icons.refresh,
+                                    color: AppColors.primary,
+                                  ),
+                                  onPressed: () => ref
+                                      .read(rootBranchProvider.notifier)
+                                      .loadRootBranch(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
                         // 1. Archival Root Banner (Phong cách lưu trữ di sản)
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF31302F,
-                            ), // inverse-surface espresso
+                            gradient: const LinearGradient(
+                              colors: [
+                                AppColors.sidebarBg,
+                                AppColors.sidebarSurface,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                             borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.08),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            boxShadow: AppShadows.elevatedShadow,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                alignment: WrapAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -274,10 +349,15 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: kPrimaryColor.withValues(
-                                        alpha: 0.3,
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.35,
                                       ),
                                       borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: AppColors.gold.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                      ),
                                     ),
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -285,16 +365,17 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                         Icon(
                                           Icons.military_tech,
                                           size: 14,
-                                          color: Color(0xFFFFB59D),
+                                          color: AppColors.goldBright,
                                         ),
                                         SizedBox(width: 6),
                                         Text(
                                           'CỤ KHỞI TỔ • ĐỜI 1',
                                           style: TextStyle(
-                                            fontFamily: 'JetBrains Mono',
+                                            fontFamily:
+                                                AppTypography.monoFamily,
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFFFFB59D),
+                                            color: AppColors.goldBright,
                                             letterSpacing: 0.5,
                                           ),
                                         ),
@@ -304,9 +385,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   Text(
                                     'MÃ: ${branch.branchId}',
                                     style: const TextStyle(
-                                      fontFamily: 'JetBrains Mono',
+                                      fontFamily: AppTypography.monoFamily,
                                       fontSize: 11,
-                                      color: Color(0xFFE5E2E0),
+                                      color: AppColors.sidebarMuted,
                                       letterSpacing: 0.8,
                                     ),
                                   ),
@@ -316,10 +397,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               Text(
                                 branch.branchName,
                                 style: const TextStyle(
-                                  fontFamily: 'Merriweather',
+                                  fontFamily: AppTypography.serif,
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFFFCF9F6),
+                                  color: AppColors.sidebarText,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -328,15 +409,17 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   const Icon(
                                     Icons.person_pin,
                                     size: 15,
-                                    color: Color(0xFFFFB59D),
+                                    color: AppColors.goldBright,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    'Đại diện: ${branch.representativeName ?? branch.representativeId ?? "Chưa chỉ định"}',
-                                    style: const TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      fontSize: 13,
-                                      color: Color(0xFFE5E2E0),
+                                  Expanded(
+                                    child: Text(
+                                      'Đại diện: ${branch.representativeName ?? branch.representativeId ?? "Chưa chỉ định"}',
+                                      style: const TextStyle(
+                                        fontFamily: AppTypography.sans,
+                                        fontSize: 13,
+                                        color: AppColors.sidebarMuted,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -351,21 +434,21 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   color: Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: Row(
+                                child: const Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.verified_user_outlined,
                                       size: 16,
-                                      color: Color(0xFF99F8A2),
+                                      color: AppColors.emeraldSoft,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'Dữ liệu từ máy chủ',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          fontFamily: 'Plus Jakarta Sans',
-                                          color: const Color(0xFF99F8A2),
+                                          fontFamily: AppTypography.sans,
+                                          color: AppColors.emeraldSoft,
                                         ),
                                       ),
                                     ),
@@ -381,11 +464,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: kSurfaceColor,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: kBorderColor.withValues(alpha: 0.8),
-                            ),
+                            border: Border.all(color: AppColors.border),
+                            boxShadow: AppShadows.cardShadow,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,16 +477,18 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   Icon(
                                     Icons.shield_outlined,
                                     size: 18,
-                                    color: kPrimaryColor,
+                                    color: AppColors.primary,
                                   ),
                                   SizedBox(width: 8),
-                                  Text(
-                                    'Đặc Tính Cấu Trúc Bất Biến',
-                                    style: TextStyle(
-                                      fontFamily: 'Merriweather',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                      color: kTextColor,
+                                  Expanded(
+                                    child: Text(
+                                      'Đặc Tính Cấu Trúc Bất Biến',
+                                      style: TextStyle(
+                                        fontFamily: AppTypography.serif,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.ink,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -432,11 +516,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: kSurfaceColor,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: kBorderColor.withValues(alpha: 0.8),
-                            ),
+                            border: Border.all(color: AppColors.border),
+                            boxShadow: AppShadows.cardShadow,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,16 +529,18 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   Icon(
                                     Icons.edit_note,
                                     size: 20,
-                                    color: kPrimaryColor,
+                                    color: AppColors.primary,
                                   ),
                                   SizedBox(width: 8),
-                                  Text(
-                                    'Thông Tin Có Thể Hiệu Chỉnh',
-                                    style: TextStyle(
-                                      fontFamily: 'Merriweather',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: kTextColor,
+                                  Expanded(
+                                    child: Text(
+                                      'Thông Tin Có Thể Hiệu Chỉnh',
+                                      style: TextStyle(
+                                        fontFamily: AppTypography.serif,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.ink,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -465,8 +550,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 'Các trường sau có thể cập nhật thông qua API PUT /api/v1/branches/root.',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: kSubtextColor,
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  color: AppColors.inkSecondary,
+                                  fontFamily: AppTypography.sans,
                                 ),
                               ),
                               const SizedBox(height: 20),
@@ -474,19 +559,21 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               // Trường 1: Tên nhánh gốc
                               const Row(
                                 children: [
-                                  Text(
-                                    'Tên Nhánh Gốc',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13.5,
-                                      color: kTextColor,
+                                  Flexible(
+                                    child: Text(
+                                      'Tên Nhánh Gốc',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13.5,
+                                        color: AppColors.ink,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 4),
                                   Text(
                                     '*',
                                     style: TextStyle(
-                                      color: Color(0xFFBA1A1A),
+                                      color: AppColors.danger,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -498,17 +585,17 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 maxLength: 100,
                                 decoration: InputDecoration(
                                   hintText: 'Nhập tên nhánh gốc, ví dụ: Chi Gốc Đại Tôn Nam Trung',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey.shade400,
+                                  hintStyle: const TextStyle(
+                                    color: AppColors.inkMuted,
                                     fontSize: 13.5,
                                   ),
                                   prefixIcon: const Icon(
                                     Icons.account_tree_outlined,
-                                    color: kPrimaryColor,
+                                    color: AppColors.primary,
                                     size: 20,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFFFBF8F5),
+                                  fillColor: AppColors.surfaceSubtle,
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 12,
@@ -516,19 +603,19 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kPrimaryColor,
+                                      color: AppColors.primary,
                                       width: 1.5,
                                     ),
                                   ),
@@ -551,7 +638,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
-                                  color: kTextColor,
+                                  color: AppColors.ink,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -559,17 +646,17 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 controller: _representativeIdController,
                                 decoration: InputDecoration(
                                   hintText: 'Nhập mã thành viên khởi tổ (ví dụ: MEM_001 hoặc để trống)',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey.shade400,
+                                  hintStyle: const TextStyle(
+                                    color: AppColors.inkMuted,
                                     fontSize: 13.5,
                                   ),
                                   prefixIcon: const Icon(
                                     Icons.person_outline,
-                                    color: kPrimaryColor,
+                                    color: AppColors.primary,
                                     size: 20,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFFFBF8F5),
+                                  fillColor: AppColors.surfaceSubtle,
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 12,
@@ -577,19 +664,19 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kPrimaryColor,
+                                      color: AppColors.primary,
                                       width: 1.5,
                                     ),
                                   ),
@@ -603,7 +690,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
-                                  color: kTextColor,
+                                  color: AppColors.ink,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -613,29 +700,29 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 maxLength: 1000,
                                 decoration: InputDecoration(
                                   hintText: 'Ghi chép nguồn gốc, xuất xứ, nhà thờ tổ, ngày giỗ hoặc chỉ dẫn cho con cháu...',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey.shade400,
+                                  hintStyle: const TextStyle(
+                                    color: AppColors.inkMuted,
                                     fontSize: 13.5,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFFFBF8F5),
+                                  fillColor: AppColors.surfaceSubtle,
                                   contentPadding: const EdgeInsets.all(14),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kBorderColor,
+                                      color: AppColors.borderStrong,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
                                     borderSide: const BorderSide(
-                                      color: kPrimaryColor,
+                                      color: AppColors.primary,
                                       width: 1.5,
                                     ),
                                   ),
@@ -663,18 +750,23 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                       },
                                 style: OutlinedButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
                                     vertical: 14,
                                   ),
-                                  side: const BorderSide(color: kBorderColor),
+                                  side: const BorderSide(
+                                    color: AppColors.borderStrong,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
                                 child: const Text(
                                   'Hủy Bỏ',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    color: kSubtextColor,
+                                    fontFamily: AppTypography.sans,
+                                    color: AppColors.inkSecondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -688,8 +780,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     ? null
                                     : _handleSave,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: kPrimaryColor,
+                                  backgroundColor: AppColors.primary,
                                   padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
                                     vertical: 14,
                                   ),
                                   elevation: 1,
@@ -716,13 +809,17 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                             color: Colors.white,
                                           ),
                                           SizedBox(width: 8),
-                                          Text(
-                                            'Lưu Thay Đổi Nhánh Gốc',
-                                            style: TextStyle(
-                                              fontFamily: 'Plus Jakarta Sans',
-                                              color: Colors.white,
-                                              fontSize: 14.5,
-                                              fontWeight: FontWeight.bold,
+                                          Flexible(
+                                            child: Text(
+                                              'Lưu Thay Đổi Nhánh Gốc',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontFamily: AppTypography.sans,
+                                                color: Colors.white,
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -744,32 +841,38 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
   Widget _buildMetadataRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 170,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12.5,
-                color: Color(0xFF54433E),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final labelWidth = constraints.maxWidth < 400 ? 124.0 : 170.0;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: labelWidth,
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12.5,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
               ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1C1C1A),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sans,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../domain/entities/family_branch.dart';
 import '../../domain/repositories/genealogy_repository.dart';
@@ -39,28 +40,40 @@ class RootBranchState {
 }
 
 class RootBranchNotifier extends Notifier<RootBranchState> {
+  int _loadVersion = 0;
+
   GenealogyRepository get _repository => ref.read(genealogyRepositoryProvider);
 
   @override
   RootBranchState build() {
-    // Tự động tải thông tin nhánh gốc từ API backend
+    ref.watch(privateSessionRevisionProvider);
+    ref.watch(
+      authStateProvider.select(
+        (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+      ),
+    );
+    _loadVersion++;
+    // Tự động tải thông tin nhánh gốc từ API backend theo phiên hiện tại
     Future.microtask(() => loadRootBranch());
     return const RootBranchState(isLoading: true);
   }
 
   /// Tải thông tin nhánh gốc từ Backend
   Future<void> loadRootBranch({bool silent = false}) async {
+    final version = _loadVersion;
     if (!silent) {
       state = state.copyWith(isLoading: true, errorMessage: null);
     }
     try {
       final branch = await _repository.getRootBranch();
+      if (version != _loadVersion) return;
       state = state.copyWith(
         isLoading: false,
         branch: branch,
         errorMessage: null,
       );
     } catch (e) {
+      if (version != _loadVersion) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: e.toString().replaceFirst('Exception: ', ''),
@@ -102,9 +115,15 @@ final rootBranchProvider =
 
 /// Provider tải toàn bộ cấu trúc cây phả hệ từ Backend API (kết nối trực tiếp GET /api/v1/branches/tree)
 final branchTreeProvider = FutureProvider<BranchTreeNodeDto>((ref) async {
+  ref.watch(privateSessionRevisionProvider);
+  ref.watch(
+    authStateProvider.select(
+      (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+    ),
+  );
   final repository = ref.watch(genealogyRepositoryProvider);
   return await repository.getBranchTree();
-});
+}, retry: (_, _) => null);
 
 /// Provider tải danh sách thành viên của một chi/nhánh cụ thể từ Backend API
 final branchMembersProvider =
@@ -112,9 +131,18 @@ final branchMembersProvider =
       ref,
       branchId,
     ) async {
+      ref.watch(privateSessionRevisionProvider);
+      ref.watch(
+        authStateProvider.select(
+          (state) => (
+            accountId: state.user?.accountId,
+            clanId: state.user?.clanId,
+          ),
+        ),
+      );
       final repository = ref.watch(genealogyRepositoryProvider);
       return await repository.getBranchMembers(branchId);
-    });
+    }, retry: (_, _) => null);
 
 /// Provider tải danh sách toàn bộ thành viên dòng họ từ Backend API
 final clanMembersProvider = FutureProvider<List<BranchMemberItem>>((ref) async {

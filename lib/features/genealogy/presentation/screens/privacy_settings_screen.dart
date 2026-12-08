@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/member_privacy_provider.dart';
 
@@ -30,7 +34,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 Expanded(child: Text(next.errorMessage!)),
               ],
             ),
-            backgroundColor: const Color(0xFF9B1C1C),
+            backgroundColor: AppColors.danger,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -49,7 +53,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 Expanded(child: Text(next.successMessage!)),
               ],
             ),
-            backgroundColor: const Color(0xFF006E2A),
+            backgroundColor: AppColors.emerald,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -57,10 +61,13 @@ class PrivacySettingsScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F0),
-      appBar: const HeritageNavBar(
-        currentRoute: '/privacy-settings',
-        customTitle: 'Quyền Riêng Tư Cá Nhân',
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(
+          currentRoute: '/privacy-settings',
+          customTitle: 'Quyền Riêng Tư Cá Nhân',
+        ),
       ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/privacy-settings',
@@ -109,9 +116,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF8),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEADBCA)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(8),
@@ -132,10 +139,10 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 Text(
                   'Quy tắc Bảo mật Dữ liệu Dòng họ',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
                 SizedBox(height: 4),
@@ -144,7 +151,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ],
@@ -166,7 +173,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFE6DFD8)),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -178,14 +185,14 @@ class PrivacySettingsScreen extends ConsumerWidget {
               child: Text(
                 'Tùy chọn chia sẻ thông tin',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B1810),
+                  color: AppColors.ink,
                 ),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF0EBE5)),
+            const Divider(height: 1, color: AppColors.surfaceSubtle),
             _buildSwitchItem(
               title: 'Chia sẻ ngày sinh & tuổi tác',
               subtitle: 'Cho phép các thành viên khác xem ngày, tháng, năm sinh trên cây phả hệ.',
@@ -193,7 +200,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
               value: state.draftShareDateOfBirth,
               onChanged: notifier.toggleShareDateOfBirth,
             ),
-            const Divider(height: 1, color: Color(0xFFF0EBE5), indent: 56),
+            const Divider(
+              height: 1,
+              color: AppColors.surfaceSubtle,
+              indent: 56,
+            ),
             _buildSwitchItem(
               title: 'Chia sẻ số điện thoại liên lạc',
               subtitle: 'Cho phép hiển thị số điện thoại trên danh bạ liên lạc họ tộc.',
@@ -201,7 +212,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
               value: state.draftSharePhoneNumber,
               onChanged: notifier.toggleSharePhoneNumber,
             ),
-            const Divider(height: 1, color: Color(0xFFF0EBE5), indent: 56),
+            const Divider(
+              height: 1,
+              color: AppColors.surfaceSubtle,
+              indent: 56,
+            ),
             _buildSwitchItem(
               title: 'Chia sẻ hòm thư điện tử (Email)',
               subtitle: 'Cho phép thành viên gửi email trao đổi hoặc nhận thông báo việc họ.',
@@ -233,13 +248,13 @@ class PrivacySettingsScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: value
               ? AppTheme.primaryCrimson.withAlpha(20)
-              : const Color(0xFFF2ECE6),
+              : AppColors.surfaceSubtle,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
           icon,
           size: 20,
-          color: value ? AppTheme.primaryCrimson : const Color(0xFF7D6E66),
+          color: value ? AppTheme.primaryCrimson : AppColors.inkMuted,
         ),
       ),
       title: Text(
@@ -247,12 +262,12 @@ class PrivacySettingsScreen extends ConsumerWidget {
         style: const TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF2B1810),
+          color: AppColors.ink,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(fontSize: 11.5, color: Color(0xFF7D6E66)),
+        style: const TextStyle(fontSize: 11.5, color: AppColors.inkMuted),
       ),
     );
   }
@@ -268,9 +283,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F4EF),
+        color: AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFDFD7CE)),
+        border: Border.all(color: AppColors.borderStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +295,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               Icon(
                 Icons.visibility_outlined,
                 size: 18,
-                color: Color(0xFF54433E),
+                color: AppColors.inkSecondary,
               ),
               SizedBox(width: 8),
               Expanded(
@@ -289,7 +304,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
@@ -301,7 +316,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE8E2DA)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,11 +325,18 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 16,
-                      backgroundColor: AppTheme.primaryCrimson.withAlpha(20),
+                      backgroundColor: AppColors.primarySoft,
                       child: Text(
-                        name.trim().split(' ').last[0].toUpperCase(),
+                        name.trim().isNotEmpty
+                            ? name
+                                  .trim()
+                                  .split(RegExp(r'\s+'))
+                                  .last[0]
+                                  .toUpperCase()
+                            : 'T',
                         style: const TextStyle(
-                          color: AppTheme.primaryCrimson,
+                          fontFamily: AppTypography.sans,
+                          color: AppColors.primary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -327,7 +349,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -373,49 +395,69 @@ class PrivacySettingsScreen extends ConsumerWidget {
     required String restrictedText,
   }) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF7D6E66)),
+        Icon(icon, size: 14, color: AppColors.inkMuted),
         const SizedBox(width: 6),
         Text(
           '$label: ',
-          style: const TextStyle(fontSize: 11.5, color: Color(0xFF7D6E66)),
-        ),
-        if (isVisible)
-          Text(
-            visibleText,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF2B1810),
-            ),
-          )
-        else
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0EBE5),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.lock_outline,
-                  size: 11,
-                  color: Color(0xFF8F482F),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  restrictedText,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF8F482F),
-                  ),
-                ),
-              ],
-            ),
+          style: const TextStyle(
+            fontFamily: AppTypography.sans,
+            fontSize: 11.5,
+            color: AppColors.inkMuted,
           ),
+        ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: isVisible
+                ? Text(
+                    visibleText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  )
+                : Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.lock_outline,
+                          size: 11,
+                          color: AppColors.amber,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            restrictedText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.amber,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
       ],
     );
   }
@@ -425,63 +467,70 @@ class PrivacySettingsScreen extends ConsumerWidget {
     MemberPrivacyState state,
     MemberPrivacyNotifier notifier,
   ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (state.hasChanges) ...[
-          OutlinedButton(
-            onPressed: state.isSaving ? null : notifier.resetChanges,
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              side: const BorderSide(color: Color(0xFFD4C8BC)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: const Text(
-              'Khôi phục',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF54433E),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
-        ElevatedButton(
-          onPressed: (state.hasChanges && !state.isSaving)
-              ? notifier.saveSettings
-              : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryCrimson,
-            disabledBackgroundColor: const Color(0xFFD8D2CB),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            elevation: 1,
-          ),
-          child: state.isSaving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : const Text(
-                  'Lưu thay đổi',
-                  style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 12,
+        runSpacing: 10,
+        children: [
+          if (state.hasChanges)
+            OutlinedButton(
+              onPressed: state.isSaving ? null : notifier.resetChanges,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
                 ),
-        ),
-      ],
+                side: const BorderSide(color: AppColors.borderStrong),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+              ),
+              child: const Text(
+                'Khôi phục',
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.inkSecondary,
+                ),
+              ),
+            ),
+          ElevatedButton(
+            onPressed: (state.hasChanges && !state.isSaving)
+                ? notifier.saveSettings
+                : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              disabledBackgroundColor: AppColors.border,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              elevation: 1,
+            ),
+            child: state.isSaving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text(
+                    'Lưu thay đổi',
+                    style: TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

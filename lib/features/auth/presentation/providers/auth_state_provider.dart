@@ -34,33 +34,77 @@ class AuthState {
 }
 
 class AuthNotifier extends Notifier<AuthState> {
+  bool _isRestoringSession = false;
+
   @override
   AuthState build() {
     return const AuthState(status: AuthStatus.initial);
   }
 
+  AuthTokenResponseDto _userFromProfile(
+    String token,
+    UserProfileDto profile,
+  ) {
+    return AuthTokenResponseDto(
+      accessToken: token,
+      refreshToken: '',
+      tokenType: 'Bearer',
+      expiresIn: 0,
+      accountId: profile.accountId,
+      phoneNumber: profile.phoneNumber,
+      email: profile.email,
+      fullName: profile.fullName ?? '',
+      clanId: profile.clanId,
+      memberId: profile.memberId,
+      roles: profile.roles,
+    );
+  }
+
+  /// Tự động khôi phục phiên đăng nhập khi người dùng F5 trình duyệt hoặc truy cập
+  /// trực tiếp vào route đã bảo vệ mà không đi qua màn hình Splash.
+  Future<void> restoreSessionIfStored() async {
+    if (state.status != AuthStatus.initial || _isRestoringSession) return;
+    _isRestoringSession = true;
+    try {
+      String? token;
+      try {
+        token = await ref.read(secureTokenStorageProvider).getAccessToken();
+      } catch (_) {
+        return;
+      }
+      if (token == null || token.isEmpty) {
+        return;
+      }
+
+      state = const AuthState(status: AuthStatus.loading);
+      try {
+        final profile = await ref
+            .read(profileRemoteDataSourceProvider)
+            .getMyProfile();
+        _setLoggedInUser(_userFromProfile(token, profile), profile);
+      } catch (_) {
+        ref.invalidate(dualRbacSessionProvider);
+        state = const AuthState(status: AuthStatus.unauthenticated);
+      }
+    } finally {
+      _isRestoringSession = false;
+    }
+  }
+
   Future<bool> checkAuthStatus() async {
     final storage = ref.read(secureTokenStorageProvider);
-    final token = await storage.getAccessToken();
+    String? token;
+    try {
+      token = await storage.getAccessToken();
+    } catch (_) {
+      token = null;
+    }
     if (token != null && token.isNotEmpty) {
       try {
         final profile = await ref
             .read(profileRemoteDataSourceProvider)
             .getMyProfile();
-        final user = AuthTokenResponseDto(
-          accessToken: token,
-          refreshToken: '',
-          tokenType: 'Bearer',
-          expiresIn: 0,
-          accountId: profile.accountId,
-          phoneNumber: profile.phoneNumber,
-          email: profile.email,
-          fullName: profile.fullName ?? '',
-          clanId: profile.clanId,
-          memberId: profile.memberId,
-          roles: profile.roles,
-        );
-        _setLoggedInUser(user, profile);
+        _setLoggedInUser(_userFromProfile(token, profile), profile);
         return true;
       } catch (_) {
         // Keep the token so a temporary connection failure can be retried.

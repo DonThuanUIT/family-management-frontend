@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/data/models/auth_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/join_requests_provider.dart';
 import '../widgets/join_requests_mobile_list.dart';
@@ -45,8 +48,11 @@ class _JoinRequestsManagementScreenState
     final isDesktop = MediaQuery.of(context).size.width >= 860;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCF9F6),
-      appBar: const HeritageNavBar(currentRoute: '/join-requests'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/join-requests'),
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/join-requests',
       ),
@@ -167,16 +173,9 @@ class _JoinRequestsManagementScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F3F1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEBE6E0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x05000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,12 +183,12 @@ class _JoinRequestsManagementScreenState
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF8F482F).withAlpha(25),
+              color: AppColors.primarySoft,
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.shield_outlined,
-              color: Color(0xFF8F482F),
+              color: AppColors.primary,
               size: 22,
             ),
           ),
@@ -201,20 +200,20 @@ class _JoinRequestsManagementScreenState
                 Text(
                   'HỆ THỐNG PHÊ CHUẨN GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.8,
-                    color: Color(0xFF8F482F),
+                    color: AppColors.primary,
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'Trưởng tộc và Trưởng chi nhánh có thẩm quyền xem xét hồ sơ, điều chỉnh lại vị trí nhánh phả hệ nếu ứng viên chọn nhầm trước khi phê duyệt, hoặc từ chối kèm lý do chính thức.',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
-                    color: Color(0xFF54433E),
+                    color: AppColors.inkSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -238,19 +237,19 @@ class _JoinRequestsManagementScreenState
               Text(
                 'Quản Lý Đơn Xin Gia Nhập',
                 style: TextStyle(
-                  fontFamily: 'Cinzel',
+                  fontFamily: AppTypography.serif,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1C1C1A),
+                  color: AppColors.ink,
                 ),
               ),
-              SizedBox(height: 2),
+              SizedBox(height: 4),
               Text(
                 'Tiếp nhận, thẩm định và phê duyệt thành viên mới vào cây gia phả dòng họ',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontSize: 13,
-                  color: Color(0xFF6B584E),
+                  color: AppColors.inkSecondary,
                 ),
               ),
             ],
@@ -261,12 +260,12 @@ class _JoinRequestsManagementScreenState
           tooltip: 'Tải lại danh sách',
           onPressed: () =>
               notifier.loadInitialData(initialBranchId: widget.initialBranchId),
-          icon: const Icon(Icons.refresh_rounded, color: Color(0xFF8F482F)),
+          icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
           style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: const BorderSide(color: Color(0xFFDAC1BA)),
+              side: const BorderSide(color: AppColors.border),
             ),
           ),
         ),

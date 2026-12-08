@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../data/models/member_media_models.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/member_media_providers.dart';
@@ -21,7 +26,11 @@ class MemberDetailScreen extends ConsumerWidget {
     final session = ref.watch(mediaSessionProvider);
     final member = state.member;
     return Scaffold(
-      appBar: const HeritageNavBar(currentRoute: '/home'),
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(currentRoute: '/home'),
+      ),
       bottomNavigationBar: MediaQuery.sizeOf(context).width < 768
           ? const HeritageBottomNavBar(currentRoute: '/home')
           : null,
@@ -46,7 +55,10 @@ class MemberDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Text(
                     'Hồ sơ thành viên',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontFamily: AppTypography.serif,
+                      color: AppColors.ink,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   if (state.loading) const LinearProgressIndicator(),
@@ -124,11 +136,8 @@ class MemberDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _card(BuildContext context, Widget child) => Card(
-    color: Theme.of(context).colorScheme.surface,
-    margin: EdgeInsets.zero,
-    child: Padding(padding: const EdgeInsets.all(20), child: child),
-  );
+  Widget _card(BuildContext context, Widget child) =>
+      HeritageCard(padding: const EdgeInsets.all(20), child: child);
   Widget _profile(
     BuildContext context,
     WidgetRef ref,
@@ -149,25 +158,32 @@ class MemberDetailScreen extends ConsumerWidget {
             size: 144,
           )
         else
-          CircleAvatar(
-            radius: 72,
-            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-            child: Icon(
+          Container(
+            width: 144,
+            height: 144,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.gold, width: 2),
+            ),
+            child: const Icon(
               Icons.person_outline,
-              size: 72,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              size: 68,
+              color: AppColors.primary,
             ),
           ),
         const SizedBox(height: 16),
         Text(
           member.fullName,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontFamily: AppTypography.serif, color: AppColors.ink),
         ),
         const SizedBox(height: 8),
-        Text('Đời thứ ${member.generation}', textAlign: TextAlign.center),
-        if (member.branchName != null)
-          Text(member.branchName!, textAlign: TextAlign.center),
+        HeritageGenerationChip(
+          generationLevel: member.generation,
+          branchLabel: member.branchName,
+        ),
         const SizedBox(height: 16),
         if (member.canEdit) ...[
           OutlinedButton.icon(

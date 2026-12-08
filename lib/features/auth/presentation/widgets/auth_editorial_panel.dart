@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+
+/// Bảng giới thiệu bên trái trên màn hình Đăng nhập Desktop (phong cách Sơn Mài & Hoàng Kim).
 class AuthEditorialPanel extends StatelessWidget {
   const AuthEditorialPanel({super.key});
 
@@ -8,11 +13,12 @@ class AuthEditorialPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(36),
       decoration: const BoxDecoration(
-        color: Color(0xFFF0EDEB),
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          bottomLeft: Radius.circular(16),
+          topLeft: Radius.circular(20),
+          bottomLeft: Radius.circular(20),
         ),
+        border: Border(right: BorderSide(color: Color(0x4DE2B75B), width: 1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,50 +31,45 @@ class AuthEditorialPanel extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF8B1E1E), Color(0xFF6B1414)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.primaryDeep,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
-                        color: const Color(0xFFD4A017),
-                        width: 1.2,
+                        color: AppColors.goldBright,
+                        width: 1.4,
                       ),
                     ),
                     child: const Center(
                       child: Icon(
                         Icons.account_balance,
-                        color: Color(0xFFD4A017),
+                        color: AppColors.goldBright,
                         size: 22,
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'FamilyFund',
                         style: TextStyle(
+                          fontFamily: AppTypography.serif,
                           fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1C1C1A),
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                           letterSpacing: -0.3,
                         ),
                       ),
                       Text(
                         'SỔ CÁI & TỘC PHẢ SỐ',
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF8F482F),
-                          letterSpacing: 0.8,
-                        ),
+                        style: AppTypography.mono(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFFDE8B9),
+                        ).copyWith(letterSpacing: 0.8),
                       ),
                     ],
                   ),
@@ -84,8 +85,12 @@ class AuthEditorialPanel extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8F482F).withAlpha(20),
-                  borderRadius: BorderRadius.circular(20),
+                  color: Colors.white.withAlpha(32),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  border: Border.all(
+                    color: AppColors.goldBright.withAlpha(110),
+                    width: 1,
+                  ),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -93,15 +98,15 @@ class AuthEditorialPanel extends StatelessWidget {
                     Icon(
                       Icons.account_tree,
                       size: 15,
-                      color: Color(0xFF8F482F),
+                      color: AppColors.goldBright,
                     ),
                     SizedBox(width: 6),
                     Text(
                       'CỔNG ĐĂNG NHẬP GIA PHẢ',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF8F482F),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFDE8B9),
                       ),
                     ),
                   ],
@@ -114,11 +119,11 @@ class AuthEditorialPanel extends StatelessWidget {
               const Text(
                 'Gìn giữ cội nguồn, minh bạch tài chính gia tộc',
                 style: TextStyle(
-                  fontFamily: 'Merriweather',
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1C1C1A),
-                  height: 1.3,
+                  fontFamily: AppTypography.serif,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  height: 1.35,
                 ),
               ),
               const SizedBox(height: 12),
@@ -126,7 +131,7 @@ class AuthEditorialPanel extends StatelessWidget {
                 'Hệ thống phả hệ số tự động kết nối con cháu vào đúng nhánh gia đình, sổ cái tài chính phân cấp đối soát 1:1 bảo đảm sự hưng thịnh dài lâu.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF54433E),
+                  color: Color(0xFFF6DFC9),
                   height: 1.5,
                 ),
               ),
@@ -151,21 +156,18 @@ class AuthEditorialPanel extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
           // 5. Patriarch Quote Card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x06000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+              color: Colors.black.withAlpha(56),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: AppColors.goldBright.withAlpha(85),
+                width: 1,
+              ),
             ),
             child: Row(
               children: [
@@ -173,18 +175,15 @@ class AuthEditorialPanel extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7A1518),
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFFD4A017),
-                      width: 1.2,
-                    ),
+                    border: Border.all(color: AppColors.goldBright, width: 1.3),
                   ),
                   child: const Center(
                     child: Text(
                       'K',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFFFFF8EE),
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
@@ -192,39 +191,39 @@ class AuthEditorialPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”',
                         style: TextStyle(
-                          fontFamily: 'Merriweather',
+                          fontFamily: AppTypography.serif,
                           fontStyle: FontStyle.italic,
                           fontSize: 12.5,
-                          color: Color(0xFF1C1C1A),
-                          height: 1.3,
+                          color: Color(0xFFFFF8EE),
+                          height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(
+                          const Text(
                             'Trưởng Tộc Lê Phúc Khang',
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF8F482F),
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.goldBright,
                             ),
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
                             '• Đời Thứ 3',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 10.5,
-                              color: Color(0xFF756864),
+                            style: AppTypography.mono(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFE7D8CC),
                             ),
                           ),
                         ],
@@ -244,12 +243,21 @@ class AuthEditorialPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(180),
-        borderRadius: BorderRadius.circular(8),
+        color: Colors.white.withAlpha(24),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withAlpha(34), width: 1),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF006E2A)),
+          Container(
+            width: 26,
+            height: 26,
+            decoration: const BoxDecoration(
+              color: AppColors.goldBright,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 15, color: AppColors.ink),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -257,7 +265,8 @@ class AuthEditorialPanel extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1C1C1A),
+                color: Colors.white,
+                height: 1.35,
               ),
             ),
           ),

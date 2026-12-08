@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/models/profile_models.dart';
+import 'auth_state_provider.dart';
 
 /// Trạng thái quản lý thông tin hồ sơ cá nhân và đổi mật khẩu (US-22).
 class ProfileState {
@@ -45,14 +47,24 @@ class ProfileState {
 }
 
 class ProfileNotifier extends Notifier<ProfileState> {
+  int _loadVersion = 0;
+
   @override
   ProfileState build() {
-    // Tự động tải hồ sơ cá nhân khi khởi tạo
+    ref.watch(privateSessionRevisionProvider);
+    ref.watch(
+      authStateProvider.select(
+        (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
+      ),
+    );
+    _loadVersion++;
+    // Tự động tải hồ sơ cá nhân theo phiên đăng nhập hiện tại
     Future.microtask(() => loadProfile());
     return const ProfileState(isLoading: true);
   }
 
   Future<void> loadProfile() async {
+    final version = _loadVersion;
     state = state.copyWith(
       isLoading: true,
       clearError: true,
@@ -61,8 +73,10 @@ class ProfileNotifier extends Notifier<ProfileState> {
     try {
       final dataSource = ref.read(profileRemoteDataSourceProvider);
       final profile = await dataSource.getMyProfile();
+      if (version != _loadVersion) return;
       state = state.copyWith(isLoading: false, profile: profile);
     } catch (e) {
+      if (version != _loadVersion) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: e.toString().replaceFirst('Exception: ', ''),

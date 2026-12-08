@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/profile_provider.dart';
 
@@ -35,7 +38,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
 
-  bool _isContactInitialized = false;
+  String? _populatedAccountId;
 
   @override
   void initState() {
@@ -62,11 +65,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   }
 
   void _populateContactFields(ProfileState state) {
-    if (state.profile != null && !_isContactInitialized) {
-      _phoneController.text = state.profile!.phoneNumber;
-      _emailController.text = state.profile!.email ?? '';
-      _addressController.text = state.profile!.address ?? '';
-      _isContactInitialized = true;
+    final profile = state.profile;
+    if (profile != null && _populatedAccountId != profile.accountId) {
+      _phoneController.text = profile.phoneNumber;
+      _emailController.text = profile.email ?? '';
+      _addressController.text = profile.address ?? '';
+      _populatedAccountId = profile.accountId;
     }
   }
 
@@ -126,7 +130,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 Expanded(child: Text(next.errorMessage!)),
               ],
             ),
-            backgroundColor: const Color(0xFF9B1C1C),
+            backgroundColor: AppColors.danger,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -145,28 +149,35 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 Expanded(child: Text(next.successMessage!)),
               ],
             ),
-            backgroundColor: const Color(0xFF006E2A),
+            backgroundColor: AppColors.emerald,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     });
 
+    final isInsideShell = HeritageShellScope.isInside(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F0),
-      appBar: const HeritageNavBar(
-        currentRoute: '/profile',
-        customTitle: 'Hồ Sơ Cá Nhân',
+      backgroundColor: AppColors.canvas,
+      appBar: HeritageShellScope.appBarOrNull(
+        context,
+        const HeritageNavBar(
+          currentRoute: '/profile',
+          customTitle: 'Hồ Sơ Cá Nhân',
+        ),
       ),
-      bottomNavigationBar: const HeritageBottomNavBar(currentRoute: '/profile'),
+      bottomNavigationBar: isInsideShell
+          ? null
+          : const HeritageBottomNavBar(currentRoute: '/profile'),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
+              child: CircularProgressIndicator(color: AppColors.primary),
             )
           : RefreshIndicator(
-              color: AppTheme.primaryCrimson,
+              color: AppColors.primary,
               onRefresh: () async {
-                _isContactInitialized = false;
+                _populatedAccountId = null;
                 await notifier.loadProfile();
               },
               child: SingleChildScrollView(
@@ -194,6 +205,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                               icon: const Icon(Icons.auto_stories_outlined),
                               label: const Text(
                                 'Ảnh chân dung, tiểu sử và tư liệu gia sử',
+                                textAlign: TextAlign.center,
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.borderStrong,
+                                ),
                               ),
                             ),
                           ),
@@ -218,22 +236,16 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final profile = state.profile;
     final fullName = profile?.fullName ?? 'Thành viên Dòng họ';
     final initial = fullName.trim().isNotEmpty
-        ? fullName.trim().split(' ').last[0].toUpperCase()
+        ? fullName.trim().split(RegExp(r'\s+')).last[0].toUpperCase()
         : 'T';
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF8),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Row(
         children: [
@@ -242,12 +254,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             height: 64,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF8B1E1E), Color(0xFF5A1212)],
+                colors: [AppColors.primary, AppColors.primaryDeep],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFD4A017), width: 2),
+              border: Border.all(color: AppColors.gold, width: 2),
             ),
             child: Center(
               child: Text(
@@ -269,9 +281,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 Text(
                   fullName,
                   style: const TextStyle(
+                    fontFamily: AppTypography.serif,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2B1810),
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -279,7 +292,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   'Chi tộc: ${profile?.branchName ?? "Chưa gán nhánh"} • Đời thứ: ${profile?.generation ?? "Chưa rõ"}',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF7D6E66),
+                    color: AppColors.inkMuted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -296,10 +309,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF8B1E1E).withAlpha(16),
+                            color: AppColors.primarySoft,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: const Color(0xFF8B1E1E).withAlpha(40),
+                              color: AppColors.primary.withAlpha(40),
                             ),
                           ),
                           child: Text(
@@ -307,7 +320,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF8B1E1E),
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
@@ -319,7 +332,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF8B1E1E).withAlpha(16),
+                          color: AppColors.primarySoft,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Text(
@@ -327,7 +340,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF8B1E1E),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -337,10 +350,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF006E2A).withAlpha(16),
+                        color: AppColors.emeraldSoft,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: const Color(0xFF006E2A).withAlpha(40),
+                          color: AppColors.emerald.withAlpha(45),
                         ),
                       ),
                       child: Text(
@@ -350,7 +363,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF006E2A),
+                          color: AppColors.emerald,
                         ),
                       ),
                     ),
@@ -374,70 +387,85 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB8860B).withAlpha(24),
+                  color: AppColors.goldSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.shield_outlined,
-                  color: Color(0xFFB8860B),
+                  color: AppColors.goldText,
                   size: 20,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Thông Tin Phả Hệ Nhân Khẩu',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Thông Tin Phả Hệ Nhân Khẩu',
+                          style: TextStyle(
+                            fontFamily: AppTypography.serif,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceSubtle,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.borderStrong),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.lock_outline,
+                                size: 13,
+                                color: AppColors.inkMuted,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Read-only',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
+                    const SizedBox(height: 2),
+                    const Text(
                       'Bảo vệ tính toàn vẹn lịch sử dòng họ (Chỉ xem)',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF7D6E66)),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3EFEA),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFDCD4CB)),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_outline,
-                      size: 13,
-                      color: Color(0xFF7D6E66),
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Read-only',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF7D6E66),
-                      ),
+                      style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
                 ),
@@ -449,21 +477,21 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF9E6),
+              color: AppColors.goldSoft,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFFFE082)),
+              border: Border.all(color: AppColors.gold.withAlpha(110)),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, size: 18, color: Color(0xFFB8860B)),
+                Icon(Icons.info_outline, size: 18, color: AppColors.goldText),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Các trường nhân khẩu và phả hệ (Họ tên, Ngày sinh, Giới tính, Đời thứ, Chi tộc) được niêm phong để đảm bảo tính chuẩn xác của gia phả. Nếu phát hiện sai sót, vui lòng liên hệ Trưởng tộc hoặc Trưởng nhánh để được hiệu đính.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF5D4037),
+                      color: AppColors.inkSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -473,43 +501,51 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           ),
           const SizedBox(height: 18),
           // Grid hiển thị các trường cố định
-          Wrap(
-            spacing: 16,
-            runSpacing: 14,
-            children: [
-              _buildReadOnlyField(
-                label: 'Họ và tên',
-                value: p?.fullName ?? 'Chưa cập nhật',
-                icon: Icons.person_outline,
-                widthFactor: 0.47,
-              ),
-              _buildReadOnlyField(
-                label: 'Ngày sinh',
-                value: _formatDate(p?.dateOfBirth),
-                icon: Icons.cake_outlined,
-                widthFactor: 0.47,
-              ),
-              _buildReadOnlyField(
-                label: 'Giới tính',
-                value: _formatGender(p?.gender),
-                icon: Icons.wc_outlined,
-                widthFactor: 0.47,
-              ),
-              _buildReadOnlyField(
-                label: 'Đời thứ (Thế hệ)',
-                value: p?.generation != null
-                    ? 'Đời thứ ${p!.generation}'
-                    : 'Chưa gán',
-                icon: Icons.account_tree_outlined,
-                widthFactor: 0.47,
-              ),
-              _buildReadOnlyField(
-                label: 'Chi nhánh / Phân chi',
-                value: p?.branchName ?? 'Chưa phân nhánh',
-                icon: Icons.holiday_village_outlined,
-                widthFactor: 0.97,
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isTwoCol = constraints.maxWidth >= 600;
+              final halfWidth = isTwoCol
+                  ? (constraints.maxWidth - 16) / 2
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 14,
+                children: [
+                  _buildReadOnlyField(
+                    label: 'Họ và tên',
+                    value: p?.fullName ?? 'Chưa cập nhật',
+                    icon: Icons.person_outline,
+                    itemWidth: halfWidth,
+                  ),
+                  _buildReadOnlyField(
+                    label: 'Ngày sinh',
+                    value: _formatDate(p?.dateOfBirth),
+                    icon: Icons.cake_outlined,
+                    itemWidth: halfWidth,
+                  ),
+                  _buildReadOnlyField(
+                    label: 'Giới tính',
+                    value: _formatGender(p?.gender),
+                    icon: Icons.wc_outlined,
+                    itemWidth: halfWidth,
+                  ),
+                  _buildReadOnlyField(
+                    label: 'Đời thứ (Thế hệ)',
+                    value: p?.generation != null
+                        ? 'Đời thứ ${p!.generation}'
+                        : 'Chưa gán',
+                    icon: Icons.account_tree_outlined,
+                    itemWidth: halfWidth,
+                  ),
+                  _buildReadOnlyField(
+                    label: 'Chi nhánh / Phân chi',
+                    value: p?.branchName ?? 'Chưa phân nhánh',
+                    icon: Icons.holiday_village_outlined,
+                    itemWidth: constraints.maxWidth,
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -520,59 +556,51 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     required String label,
     required String value,
     required IconData icon,
-    required double widthFactor,
+    required double itemWidth,
   }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final itemWidth = constraints.maxWidth < 600
-            ? constraints.maxWidth
-            : (constraints.maxWidth * widthFactor);
-
-        return SizedBox(
-          width: itemWidth,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFBF9F6),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFECE6DF)),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: const Color(0xFF8C7E77)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF8C7E77),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2B1810),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+    return SizedBox(
+      width: itemWidth,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: AppColors.inkMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
-                ),
-                const Icon(Icons.lock, size: 14, color: Color(0xFFBDB4AC)),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+            const Icon(Icons.lock, size: 14, color: AppColors.borderStrong),
+          ],
+        ),
+      ),
     );
   }
 
@@ -581,16 +609,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,12 +622,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B1E1E).withAlpha(16),
+                  color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.assured_workload_outlined,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                   size: 20,
                 ),
               ),
@@ -617,14 +639,15 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     Text(
                       'Tài Khoản & Thông Tin Dòng Họ',
                       style: TextStyle(
+                        fontFamily: AppTypography.serif,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2B1810),
+                        color: AppColors.ink,
                       ),
                     ),
                     Text(
                       'Tài khoản thụ hưởng VietQR, định giá hiện vật và hồ sơ gia tộc',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF7D6E66)),
+                      style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
                 ),
@@ -635,21 +658,21 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFDF8),
+              color: AppColors.surfaceSubtle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF1EAE2)),
+              border: Border.all(color: AppColors.border),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, size: 18, color: Color(0xFF8B1E1E)),
+                Icon(Icons.info_outline, size: 18, color: AppColors.primary),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Để đảm bảo tính bảo mật và phân quyền rõ ràng giữa cá nhân và tập thể, thông tin tài khoản ngân hàng thụ hưởng dòng họ, biểu mẫu VietQR, lược sử dòng họ và bảng định giá benchmark đã được chuyển sang phân hệ Thông Tin Dòng Họ chuyên biệt.',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: Color(0xFF54433E),
+                      color: AppColors.inkSecondary,
                       height: 1.45,
                     ),
                   ),
@@ -668,7 +691,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8B1E1E),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -694,9 +717,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Form(
         key: _contactFormKey,
@@ -708,12 +732,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8B1E1E).withAlpha(16),
+                    color: AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.contact_phone_outlined,
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     size: 20,
                   ),
                 ),
@@ -725,16 +749,17 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                       Text(
                         'Thông Tin Liên Lạc Cá Nhân',
                         style: TextStyle(
+                          fontFamily: AppTypography.serif,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         'Thành viên được tự do cập nhật địa chỉ, SĐT và Email',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF7D6E66),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     ],
@@ -752,22 +777,22 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 hintText: 'Ví dụ: 0912345678',
                 prefixIcon: const Icon(
                   Icons.phone_outlined,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -794,22 +819,22 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 hintText: 'thanhvien@dongho.vn',
                 prefixIcon: const Icon(
                   Icons.email_outlined,
-                  color: Color(0xFF8B1E1E),
+                  color: AppColors.primary,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -839,23 +864,23 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   padding: EdgeInsets.only(bottom: 24),
                   child: Icon(
                     Icons.location_on_outlined,
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                   ),
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -898,7 +923,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryCrimson,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
@@ -926,9 +951,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DFD8)),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.cardShadow,
       ),
       child: Form(
         key: _passwordFormKey,
@@ -940,12 +966,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF006E2A).withAlpha(16),
+                    color: AppColors.emeraldSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.password_rounded,
-                    color: Color(0xFF006E2A),
+                    color: AppColors.emerald,
                     size: 20,
                   ),
                 ),
@@ -957,16 +983,17 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                       Text(
                         'Đổi Mật Khẩu Đăng Nhập',
                         style: TextStyle(
+                          fontFamily: AppTypography.serif,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B1810),
+                          color: AppColors.ink,
                         ),
                       ),
                       Text(
                         'Tự phục vụ bảo mật tài khoản cá nhân',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF7D6E66),
+                          color: AppColors.inkMuted,
                         ),
                       ),
                     ],
@@ -984,14 +1011,14 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 hintText: 'Nhập mật khẩu bạn đang dùng',
                 prefixIcon: const Icon(
                   Icons.lock_open_outlined,
-                  color: Color(0xFF7D6E66),
+                  color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscureCurrentPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF7D6E66),
+                    color: AppColors.inkMuted,
                     size: 20,
                   ),
                   onPressed: () {
@@ -1001,19 +1028,19 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   },
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -1035,14 +1062,14 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 hintText: 'Nhập mật khẩu mới an toàn',
                 prefixIcon: const Icon(
                   Icons.lock_outline,
-                  color: Color(0xFF7D6E66),
+                  color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscureNewPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF7D6E66),
+                    color: AppColors.inkMuted,
                     size: 20,
                   ),
                   onPressed: () {
@@ -1052,19 +1079,19 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   },
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -1092,14 +1119,14 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 hintText: 'Nhập lại chính xác mật khẩu mới',
                 prefixIcon: const Icon(
                   Icons.check_circle_outline,
-                  color: Color(0xFF7D6E66),
+                  color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscureConfirmPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF7D6E66),
+                    color: AppColors.inkMuted,
                     size: 20,
                   ),
                   onPressed: () {
@@ -1109,19 +1136,19 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   },
                 ),
                 filled: true,
-                fillColor: const Color(0xFFFCFAF7),
+                fillColor: AppColors.surfaceSubtle,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDCD4CB)),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(
-                    color: Color(0xFF8B1E1E),
+                    color: AppColors.primary,
                     width: 1.5,
                   ),
                 ),
@@ -1175,7 +1202,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2B1810),
+                  backgroundColor: AppColors.sidebarBg,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
