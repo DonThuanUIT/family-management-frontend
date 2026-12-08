@@ -13,6 +13,15 @@ import '../models/privacy_setting_models.dart';
 
 class GenealogyRepositoryImpl implements GenealogyRepository {
   @override
+  Future<void> updateContact(String memberId, MemberContactRequest request) =>
+      _remoteDataSource.updateContact(memberId, request);
+  @override
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  ) => _remoteDataSource.createMember(branchId, request);
+
+  @override
   Future<void> updateDemographics(
     String memberId,
     MemberDemographicsRequest request,
@@ -50,7 +59,6 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
     return _remoteDataSource.getClanMembers();
   }
 
-  @override
   @override
   Future<BranchDetailDto> updateBranch(
     String branchId,

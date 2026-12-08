@@ -9,6 +9,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class DemographicsFake implements GenealogyRepository {
+  @override
+  Future<void> updateContact(String id, MemberContactRequest request) async =>
+      throw UnimplementedError('Contact writes not used by this fixture');
+  @override
+  Future<void> createMember(
+    String id,
+    CreateMemberProfileRequest request,
+  ) async =>
+      throw UnimplementedError('Member creation not used by this fixture');
+
   int saves = 0;
   bool refreshFails = false;
   MemberDemographicsRequest? lastRequest;

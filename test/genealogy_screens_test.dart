@@ -51,6 +51,16 @@ final kTestRootBranch = FamilyBranchDetail(
 
 class FakeGenealogyRepository implements GenealogyRepository {
   @override
+  Future<void> updateContact(String id, MemberContactRequest request) async =>
+      throw UnimplementedError('Contact writes not used by this fixture');
+  @override
+  Future<void> createMember(
+    String id,
+    CreateMemberProfileRequest request,
+  ) async =>
+      throw UnimplementedError('Member creation not used by this fixture');
+
+  @override
   Future<void> updateDemographics(
     String memberId,
     MemberDemographicsRequest request,

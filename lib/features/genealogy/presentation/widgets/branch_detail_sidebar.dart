@@ -1507,6 +1507,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 final saved =
                                     await showAdaptiveSheetOrDialog<bool>(
                                       context: context,
+                                      dismissible: false,
                                       builder: (_) =>
                                           EditMemberDemographicsDialog(
                                             memberId: member.memberId,
@@ -1519,6 +1520,39 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text('Đã lưu nhân khẩu'),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          if (session.canEditMemberDemographics(
+                            branchId: widget.branch.id,
+                            representativeId: widget.branch.representativeId,
+                          ))
+                            IconButton(
+                              tooltip: 'Chỉnh sửa liên lạc',
+                              icon: const Icon(
+                                Icons.contact_phone_outlined,
+                                size: 18,
+                              ),
+                              onPressed: () async {
+                                final saved =
+                                    await showAdaptiveSheetOrDialog<bool>(
+                                      context: context,
+                                      dismissible: false,
+                                      builder: (_) =>
+                                          EditMemberDemographicsDialog(
+                                            contactOnly: true,
+                                            memberId: member.memberId,
+                                            branchId: widget.branch.id,
+                                            branchName: widget.branch.name,
+                                            onUpdated: widget.onMemberUpdated,
+                                          ),
+                                    );
+                                if (context.mounted && saved == true) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Đã lưu liên lạc'),
                                     ),
                                   );
                                 }

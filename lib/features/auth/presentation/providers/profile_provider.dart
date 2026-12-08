@@ -1,3 +1,5 @@
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasources/profile_remote_datasource.dart';
@@ -88,6 +90,10 @@ class ProfileNotifier extends Notifier<ProfileState> {
         address: address,
       );
       final updated = await dataSource.updateContactProfile(request);
+      ref.invalidate(branchMembersProvider);
+      ref.invalidate(clanMembersProvider);
+      ref.invalidate(genealogyMemberListProvider);
+      ref.invalidate(memberSearchResultsProvider);
       state = state.copyWith(
         isUpdatingContact: false,
         profile: updated,

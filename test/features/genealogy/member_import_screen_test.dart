@@ -17,6 +17,16 @@ import 'package:familyfund_app/features/genealogy/presentation/widgets/member_im
 
 class _FakeGenealogyRepository implements GenealogyRepository {
   @override
+  Future<void> updateContact(String id, MemberContactRequest request) async =>
+      throw UnimplementedError('Contact writes not used by this fixture');
+  @override
+  Future<void> createMember(
+    String id,
+    CreateMemberProfileRequest request,
+  ) async =>
+      throw UnimplementedError('Member creation not used by this fixture');
+
+  @override
   Future<void> updateDemographics(
     String memberId,
     MemberDemographicsRequest request,

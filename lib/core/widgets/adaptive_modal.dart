@@ -15,6 +15,7 @@ bool isDesktopViewport(BuildContext context) {
 Future<T?> showAdaptiveSheetOrDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  bool dismissible = true,
   double maxDesktopWidth = 680,
   double maxDesktopHeightFactor = 0.88,
 }) {
@@ -22,6 +23,7 @@ Future<T?> showAdaptiveSheetOrDialog<T>({
   if (size.width >= kDesktopBreakpoint) {
     return showDialog<T>(
       context: context,
+      barrierDismissible: dismissible,
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
@@ -54,6 +56,8 @@ Future<T?> showAdaptiveSheetOrDialog<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    isDismissible: dismissible,
+    enableDrag: dismissible,
     backgroundColor: Colors.transparent,
     builder: builder,
   );

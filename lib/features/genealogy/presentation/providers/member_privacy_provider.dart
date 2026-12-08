@@ -1,3 +1,5 @@
+import 'genealogy_providers.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/privacy_setting_models.dart';
@@ -130,6 +132,10 @@ class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
         shareEmail: state.draftShareEmail,
       );
       final updated = await repository.updateMyPrivacySettings(request);
+      ref.invalidate(branchMembersProvider);
+      ref.invalidate(clanMembersProvider);
+      ref.invalidate(genealogyMemberListProvider);
+      ref.invalidate(memberSearchResultsProvider);
       state = state.copyWith(
         isSaving: false,
         savedSettings: updated,

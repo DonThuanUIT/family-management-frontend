@@ -28,3 +28,40 @@ class DemographicsException implements Exception {
   @override
   String toString() => message;
 }
+
+class MemberContactRequest {
+  final String? phoneNumber;
+  final String? email;
+  const MemberContactRequest({this.phoneNumber, this.email});
+  Map<String, dynamic> toJson() => {
+    'phoneNumber': phoneNumber == null || phoneNumber!.trim().isEmpty
+        ? null
+        : phoneNumber!.trim(),
+    'email': email == null || email!.trim().isEmpty ? null : email!.trim(),
+  };
+}
+
+class CreateMemberProfileRequest {
+  final String fullName;
+  final String gender;
+  final int generation;
+  final String? dateOfBirth;
+  final String? phoneNumber;
+  final String? email;
+  const CreateMemberProfileRequest({
+    required this.fullName,
+    required this.gender,
+    required this.generation,
+    this.dateOfBirth,
+    this.phoneNumber,
+    this.email,
+  });
+  Map<String, dynamic> toJson() => {
+    'fullName': fullName.trim(),
+    'gender': gender,
+    'generation': generation,
+    if (dateOfBirth != null && dateOfBirth!.isNotEmpty)
+      'dateOfBirth': dateOfBirth,
+    ...MemberContactRequest(phoneNumber: phoneNumber, email: email).toJson(),
+  };
+}

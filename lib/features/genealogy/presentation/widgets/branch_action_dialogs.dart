@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/network/dio_client.dart';
 import '../../data/models/branch_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 import '../providers/genealogy_providers.dart';
+import '../providers/member_demographics_provider.dart';
+import '../../data/models/member_demographics_models.dart';
 
 /// Màu sắc chủ đạo theo phong cách Stitch Warm Editorial Heritage
 const Color _kPrimaryColor = Color(0xFF8F482F);
@@ -23,6 +24,7 @@ class AddMemberToBranchDialog extends ConsumerStatefulWidget {
   static Future<bool?> show(BuildContext context, BranchUiDetail branch) {
     return showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => AddMemberToBranchDialog(branch: branch),
     );
   }
@@ -38,6 +40,8 @@ class _AddMemberToBranchDialogState
   late TextEditingController _fullNameController;
   late TextEditingController _generationController;
   late TextEditingController _birthYearController;
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   String _gender = 'male';
   bool _isSubmitting = false;
 
@@ -51,6 +55,8 @@ class _AddMemberToBranchDialogState
 
   @override
   void dispose() {
+    _phoneController.dispose();
+    _emailController.dispose();
     _fullNameController.dispose();
     _generationController.dispose();
     _birthYearController.dispose();
@@ -64,22 +70,23 @@ class _AddMemberToBranchDialogState
     try {
       final birthDate = _birthYearController.text.trim();
       await ref
-          .read(dioClientProvider)
-          .post(
-            'branches/${widget.branch.id}/members',
-            data: {
-              'fullName': _fullNameController.text.trim(),
-              'generation': int.parse(_generationController.text),
-              'gender': _gender == 'female' ? 'Female' : 'Male',
-              if (birthDate.isNotEmpty) 'dateOfBirth': birthDate,
-            },
+          .read(memberDemographicsProvider.notifier)
+          .createMember(
+            widget.branch.id,
+            CreateMemberProfileRequest(
+              fullName: _fullNameController.text.trim(),
+              generation: int.parse(_generationController.text),
+              gender: {
+                'male': 'Male',
+                'female': 'Female',
+                'other': 'Other',
+              }[_gender]!,
+              dateOfBirth: birthDate.isEmpty ? null : birthDate,
+              phoneNumber: _phoneController.text,
+              email: _emailController.text,
+            ),
           );
-
       if (!mounted) return;
-      ref.invalidate(branchMembersProvider(widget.branch.id));
-      ref.invalidate(clanMembersProvider);
-      ref.invalidate(genealogyMemberListProvider);
-      ref.invalidate(branchTreeProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -116,193 +123,246 @@ class _AddMemberToBranchDialogState
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: _kSurfaceColor,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header
-                Row(
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: _kSurfaceColor,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: _kPrimaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.person_add_alt_1,
-                        color: _kPrimaryColor,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Thêm Thành Viên Vào Chi',
-                            style: TextStyle(
-                              fontFamily: 'Merriweather',
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: _kTextColor,
-                            ),
+                    // Header
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: _kPrimaryColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          Text(
-                            widget.branch.name,
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 12,
-                              color: _kSubtextColor,
-                            ),
+                          child: const Icon(
+                            Icons.person_add_alt_1,
+                            color: _kPrimaryColor,
+                            size: 22,
                           ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        size: 20,
-                        color: _kSubtextColor,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                const Divider(height: 1, color: _kBorderColor),
-                const SizedBox(height: 18),
-
-                // Họ và tên
-                TextFormField(
-                  controller: _fullNameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Họ và tên thành viên *',
-                    hintText: 'Ví dụ: Nguyễn Văn Bảo',
-                    prefixIcon: Icon(Icons.badge_outlined, size: 18),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) {
-                      return 'Vui lòng nhập họ và tên';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-
-                // Giới tính & Đời thứ
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _gender,
-                        decoration: const InputDecoration(
-                          labelText: 'Giới tính',
-                          border: OutlineInputBorder(),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'male', child: Text('Nam')),
-                          DropdownMenuItem(value: 'female', child: Text('Nữ')),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) setState(() => _gender = val);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _generationController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Đời thứ *',
-                          prefixIcon: Icon(Icons.timeline, size: 18),
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (val) {
-                          final numVal = int.tryParse(val ?? '');
-                          if (numVal == null || numVal < 1) {
-                            return 'Đời >= 1';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                TextFormField(
-                  controller: _birthYearController,
-                  keyboardType: TextInputType.datetime,
-                  decoration: const InputDecoration(
-                    labelText: 'Ngày sinh (tùy chọn)',
-                    hintText: 'yyyy-MM-dd',
-                    prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final date = value?.trim() ?? '';
-                    if (date.isEmpty) return null;
-                    try {
-                      if (DateFormat('yyyy-MM-dd')
-                          .parseStrict(date)
-                          .isAfter(DateTime.now())) {
-                        return 'Ngày sinh không được ở tương lai.';
-                      }
-                    } on FormatException {
-                      return 'Nhập ngày sinh theo định dạng yyyy-MM-dd.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                // Buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    OutlinedButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => Navigator.of(context).pop(),
-                      child: const Text('Hủy bỏ'),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton.icon(
-                      onPressed: _isSubmitting ? null : _handleSubmit,
-                      icon: _isSubmitting
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Thêm Thành Viên Vào Chi',
+                                style: TextStyle(
+                                  fontFamily: 'Merriweather',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: _kTextColor,
+                                ),
                               ),
-                            )
-                          : const Icon(Icons.save, size: 18),
-                      label: Text(
-                        _isSubmitting ? 'Đang lưu...' : 'Thêm Thành Viên',
+                              Text(
+                                widget.branch.name,
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 12,
+                                  color: _kSubtextColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.close,
+                            size: 20,
+                            color: _kSubtextColor,
+                          ),
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    const Divider(height: 1, color: _kBorderColor),
+                    const SizedBox(height: 18),
+
+                    // Họ và tên
+                    TextFormField(
+                      controller: _fullNameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Họ và tên thành viên *',
+                        hintText: 'Ví dụ: Nguyễn Văn Bảo',
+                        prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                        border: OutlineInputBorder(),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _kPrimaryColor,
-                        foregroundColor: Colors.white,
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Vui lòng nhập họ và tên';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Giới tính & Đời thứ
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _gender,
+                            decoration: const InputDecoration(
+                              labelText: 'Giới tính',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'male',
+                                child: Text('Nam'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'female',
+                                child: Text('Nữ'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'other',
+                                child: Text('Khác'),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _gender = val);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _generationController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Đời thứ *',
+                              prefixIcon: Icon(Icons.timeline, size: 18),
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (val) {
+                              final numVal = int.tryParse(val ?? '');
+                              if (numVal == null || numVal < 1) {
+                                return 'Đời >= 1';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    TextFormField(
+                      controller: _birthYearController,
+                      keyboardType: TextInputType.datetime,
+                      decoration: const InputDecoration(
+                        labelText: 'Ngày sinh (tùy chọn)',
+                        hintText: 'yyyy-MM-dd',
+                        prefixIcon: Icon(
+                          Icons.calendar_today_outlined,
+                          size: 18,
+                        ),
+                        border: OutlineInputBorder(),
                       ),
+                      validator: (value) {
+                        final date = value?.trim() ?? '';
+                        if (date.isEmpty) return null;
+                        try {
+                          if (DateFormat('yyyy-MM-dd')
+                              .parseStrict(date)
+                              .isAfter(DateTime.now())) {
+                            return 'Ngày sinh không được ở tương lai.';
+                          }
+                        } on FormatException {
+                          return 'Nhập ngày sinh theo định dạng yyyy-MM-dd.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+
+                    TextFormField(
+                      controller: _phoneController,
+                      enabled: !_isSubmitting,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(
+                        labelText: 'Số điện thoại (tùy chọn)',
+                      ),
+                      validator: (v) =>
+                          v == null ||
+                              v.trim().isEmpty ||
+                              RegExp(r'^0[35789][0-9]{8}$').hasMatch(v.trim())
+                          ? null
+                          : 'Số điện thoại không hợp lệ',
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _emailController,
+                      enabled: !_isSubmitting,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email (tùy chọn)',
+                      ),
+                      validator: (v) =>
+                          v == null ||
+                              v.trim().isEmpty ||
+                              (v.trim().length <= 100 &&
+                                  RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                      .hasMatch(v.trim()))
+                          ? null
+                          : 'Email không hợp lệ',
+                    ),
+                    const SizedBox(height: 24),
+                    // Buttons
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                          child: const Text('Hủy bỏ'),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: _isSubmitting ? null : _handleSubmit,
+                          icon: _isSubmitting
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save, size: 18),
+                          label: Text(
+                            _isSubmitting ? 'Đang lưu...' : 'Thêm Thành Viên',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _kPrimaryColor,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

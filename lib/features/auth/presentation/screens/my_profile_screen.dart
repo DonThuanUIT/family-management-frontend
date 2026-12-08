@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/profile_provider.dart';
+import '../../data/models/profile_models.dart';
 
 /// Màn hình Hồ sơ cá nhân của thành viên (US-22).
 /// Cho phép:
@@ -35,7 +36,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
 
-  bool _isContactInitialized = false;
+  UserProfileDto? _contactSource;
 
   @override
   void initState() {
@@ -62,11 +63,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   }
 
   void _populateContactFields(ProfileState state) {
-    if (state.profile != null && !_isContactInitialized) {
+    if (state.profile != null &&
+        !identical(state.profile, _contactSource) &&
+        !state.isUpdatingContact) {
       _phoneController.text = state.profile!.phoneNumber;
       _emailController.text = state.profile!.email ?? '';
       _addressController.text = state.profile!.address ?? '';
-      _isContactInitialized = true;
+      _contactSource = state.profile;
     }
   }
 
@@ -166,7 +169,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           : RefreshIndicator(
               color: AppTheme.primaryCrimson,
               onRefresh: () async {
-                _isContactInitialized = false;
+                _contactSource = null;
                 await notifier.loadProfile();
               },
               child: SingleChildScrollView(
