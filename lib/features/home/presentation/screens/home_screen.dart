@@ -315,6 +315,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BranchUiDetail detail,
     BranchTreeNodeDto rootTree,
   ) {
+    final canManageThisBranch = ref
+        .read(dualRbacSessionProvider)
+        .canManageBranch(
+          branchId: detail.id,
+          representativeId: detail.representativeId,
+          representativeName: detail.representative,
+        );
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -383,18 +390,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         actions: [
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              _showTransferDialog(rootTree, initialBranchId: detail.id);
-            },
-            icon: const Icon(Icons.swap_horiz, size: 16),
-            label: const Text('Điều Chuyển Nhánh'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF8F482F),
-              side: const BorderSide(color: Color(0xFF8F482F)),
+          if (canManageThisBranch)
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _showTransferDialog(rootTree, initialBranchId: detail.id);
+              },
+              icon: const Icon(Icons.swap_horiz, size: 16),
+              label: const Text('Điều Chuyển Nhánh'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF8F482F),
+                side: const BorderSide(color: Color(0xFF8F482F)),
+              ),
             ),
-          ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(ctx).pop();
@@ -1033,6 +1041,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildTreeToolbar(BranchTreeNodeDto tree, bool isWide) {
     const accent = AppColors.primary;
     const border = AppColors.border;
+    final session = ref.watch(dualRbacSessionProvider);
     final contribution = ref.watch(treeContributionFilterProvider);
     final contributionActions = ref.read(
       treeContributionFilterProvider.notifier,
@@ -1236,12 +1245,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             },
                           ),
                         ),
-                        OutlinedButton.icon(
-                          style: outline,
-                          onPressed: () => _showTransferDialog(tree),
-                          icon: const Icon(Icons.swap_horiz, size: 18),
-                          label: const Text('Điều Chuyển'),
-                        ),
+                        if (session.canTransferGenealogyNodes)
+                          OutlinedButton.icon(
+                            style: outline,
+                            onPressed: () => _showTransferDialog(tree),
+                            icon: const Icon(Icons.swap_horiz, size: 18),
+                            label: const Text('Điều Chuyển'),
+                          ),
                         if (events != null)
                           SizedBox(
                             width: 220,
@@ -1834,6 +1844,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       isRoot: false,
     );
 
+    final session = ref.watch(dualRbacSessionProvider);
+    final canTransferThisBranch = session.canManageBranch(
+      branchId: child.branchId,
+      representativeId: child.representativeId,
+      representativeName: effectiveRepresentative,
+    );
+
     return SizedBox(
       width: 320,
       child: Column(
@@ -1853,8 +1870,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onToggleCollapse: () => _toggleBranchCollapse(child.branchId),
             onShowPopover: () =>
                 _showNodePopover(context, childUiDetail, rootTree),
-            onTransfer: () =>
-                _showTransferDialog(rootTree, initialBranchId: child.branchId),
+            onTransfer: canTransferThisBranch
+                ? () => _showTransferDialog(
+                    rootTree,
+                    initialBranchId: child.branchId,
+                  )
+                : null,
           ),
 
           // Render nhánh con và thành viên nếu KHÔNG bị thu gọn (Collapse/Expand)
@@ -1910,7 +1931,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required VoidCallback onSelect,
     required VoidCallback onToggleCollapse,
     required VoidCallback onShowPopover,
-    required VoidCallback onTransfer,
+    VoidCallback? onTransfer,
     bool isCurrentUser = false,
     bool isHighlighted = false,
   }) {
@@ -2082,18 +2103,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.swap_horiz,
-                        size: 17,
-                        color: kPrimaryColor,
+                    if (onTransfer != null) ...[
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.swap_horiz,
+                          size: 17,
+                          color: kPrimaryColor,
+                        ),
+                        onPressed: onTransfer,
+                        tooltip: 'Điều chuyển nhánh',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                       ),
-                      onPressed: onTransfer,
-                      tooltip: 'Điều chuyển nhánh',
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
+                    ],
                   ],
                 ),
               ],

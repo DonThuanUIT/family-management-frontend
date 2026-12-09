@@ -499,121 +499,119 @@ class _ReceiveContributionScreenState
             ],
           );
 
-          final shortcutsStrip = Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceSubtle,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'BÁO CÁO MINH BẠCH & PHÊ DUYỆT QUỸ',
-                  style: TextStyle(
-                    fontFamily: AppTypography.sans,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: AppColors.inkMuted,
+          final shortcutPills = <Widget>[
+            if (session.canViewContributionsListReport)
+              buildShortcutPill(
+                onPressed: () => context.pushNamed(
+                  'contributions-list-report',
+                  queryParameters: {
+                    if (_selectedEventId != null &&
+                        _selectedEventId!.isNotEmpty)
+                      'eventId': _selectedEventId!,
+                  },
+                ),
+                icon: Icons.auto_stories_outlined,
+                label: 'Bảng Kê Công Đức',
+                iconColor: AppColors.goldText,
+              ),
+            if (session.canViewBranchContributionsReport)
+              buildShortcutPill(
+                onPressed: () => context.pushNamed(
+                  'branch-contributions-report',
+                  queryParameters: {
+                    if (_selectedEventId != null &&
+                        _selectedEventId!.isNotEmpty)
+                      'eventId': _selectedEventId!,
+                  },
+                ),
+                icon: Icons.account_tree_outlined,
+                label: 'Báo Cáo Theo Nhánh',
+                iconColor: AppColors.goldText,
+              ),
+            if (session.canViewFinancialVouchersReport)
+              buildShortcutPill(
+                onPressed: () => context.pushNamed(
+                  'financial-vouchers-report',
+                  queryParameters: {
+                    if (_selectedEventId != null &&
+                        _selectedEventId!.isNotEmpty)
+                      'eventId': _selectedEventId!,
+                  },
+                ),
+                icon: Icons.receipt_long_outlined,
+                label: 'Chứng Từ Tài Chính',
+                iconColor: AppColors.goldText,
+              ),
+            if (session.canViewAnnualFundFlowReport)
+              buildShortcutPill(
+                onPressed: () => context.pushNamed('annual-fund-flow-report'),
+                icon: Icons.monitor_heart_outlined,
+                label: 'Sức Khỏe Tài Chính',
+                iconColor: AppColors.goldText,
+              ),
+            if (session.canPerformAnnualLedgerAudit)
+              buildShortcutPill(
+                onPressed: () => context.push('/finance/ledger/annual-audit'),
+                icon: Icons.assignment_turned_in_outlined,
+                label: 'Kiểm Kê Quỹ Hằng Năm',
+              ),
+            if (session.canAccessLedgerAdjustmentProposal)
+              buildShortcutPill(
+                onPressed: () =>
+                    context.push('/finance/ledger/propose-adjustment'),
+                icon: Icons.balance_outlined,
+                label: 'Đề Xuất Bù Trừ Sổ Cái',
+              ),
+            if (canApproveLedger)
+              buildShortcutPill(
+                onPressed: () =>
+                    context.push('/finance/ledger/review-adjustments'),
+                icon: Icons.verified_user_outlined,
+                label: 'Duyệt Bù Trừ Sổ Cái',
+                iconColor: AppColors.goldText,
+              ),
+            if (canProposeDisbursement)
+              buildShortcutPill(
+                onPressed: () => context.push('/finance/disbursements/propose'),
+                icon: Icons.request_quote_outlined,
+                label: 'Đề Xuất Chi Quỹ Chung',
+              ),
+            if (canReviewDisbursement)
+              buildShortcutPill(
+                onPressed: () => context.push('/finance/disbursements/review'),
+                icon: Icons.lock_outline_rounded,
+                label: 'Ký Duyệt Chi Quỹ Chung',
+                iconColor: AppColors.goldText,
+              ),
+          ];
+
+          final shortcutsStrip = shortcutPills.isEmpty
+              ? null
+              : Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.border),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (session.canViewContributionsListReport)
-                      buildShortcutPill(
-                        onPressed: () => context.pushNamed(
-                          'contributions-list-report',
-                          queryParameters: {
-                            if (_selectedEventId != null &&
-                                _selectedEventId!.isNotEmpty)
-                              'eventId': _selectedEventId!,
-                          },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'BÁO CÁO MINH BẠCH & PHÊ DUYỆT QUỸ',
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                          color: AppColors.inkMuted,
                         ),
-                        icon: Icons.auto_stories_outlined,
-                        label: 'Bảng Kê Công Đức',
-                        iconColor: AppColors.goldText,
                       ),
-                    if (session.canViewBranchContributionsReport)
-                      buildShortcutPill(
-                        onPressed: () => context.pushNamed(
-                          'branch-contributions-report',
-                          queryParameters: {
-                            if (_selectedEventId != null &&
-                                _selectedEventId!.isNotEmpty)
-                              'eventId': _selectedEventId!,
-                          },
-                        ),
-                        icon: Icons.account_tree_outlined,
-                        label: 'Báo Cáo Theo Nhánh',
-                        iconColor: AppColors.goldText,
-                      ),
-                    if (session.canViewFinancialVouchersReport)
-                      buildShortcutPill(
-                        onPressed: () => context.pushNamed(
-                          'financial-vouchers-report',
-                          queryParameters: {
-                            if (_selectedEventId != null &&
-                                _selectedEventId!.isNotEmpty)
-                              'eventId': _selectedEventId!,
-                          },
-                        ),
-                        icon: Icons.receipt_long_outlined,
-                        label: 'Chứng Từ Tài Chính',
-                        iconColor: AppColors.goldText,
-                      ),
-                    if (session.canViewAnnualFundFlowReport)
-                      buildShortcutPill(
-                        onPressed: () =>
-                            context.pushNamed('annual-fund-flow-report'),
-                        icon: Icons.monitor_heart_outlined,
-                        label: 'Sức Khỏe Tài Chính',
-                        iconColor: AppColors.goldText,
-                      ),
-                    buildShortcutPill(
-                      onPressed: () =>
-                          context.push('/finance/ledger/annual-audit'),
-                      icon: Icons.assignment_turned_in_outlined,
-                      label: 'Kiểm Kê Quỹ Hằng Năm',
-                    ),
-                    buildShortcutPill(
-                      onPressed: () =>
-                          context.push('/finance/ledger/propose-adjustment'),
-                      icon: Icons.balance_outlined,
-                      label: 'Đề Xuất Bù Trừ Sổ Cái',
-                    ),
-                    if (canApproveLedger)
-                      buildShortcutPill(
-                        onPressed: () =>
-                            context.push('/finance/ledger/review-adjustments'),
-                        icon: Icons.verified_user_outlined,
-                        label: 'Duyệt Bù Trừ Sổ Cái',
-                        iconColor: AppColors.goldText,
-                      ),
-                    if (canProposeDisbursement)
-                      buildShortcutPill(
-                        onPressed: () =>
-                            context.push('/finance/disbursements/propose'),
-                        icon: Icons.request_quote_outlined,
-                        label: 'Đề Xuất Chi Quỹ Chung',
-                      ),
-                    if (canReviewDisbursement)
-                      buildShortcutPill(
-                        onPressed: () =>
-                            context.push('/finance/disbursements/review'),
-                        icon: Icons.lock_outline_rounded,
-                        label: 'Ký Duyệt Chi Quỹ Chung',
-                        iconColor: AppColors.goldText,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          );
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 8, runSpacing: 8, children: shortcutPills),
+                    ],
+                  ),
+                );
 
           final headerIcon = Container(
             padding: const EdgeInsets.all(14),
@@ -643,8 +641,10 @@ class _ReceiveContributionScreenState
               ),
               const SizedBox(height: 16),
               primaryActions,
-              const SizedBox(height: 12),
-              shortcutsStrip,
+              if (shortcutsStrip != null) ...[
+                const SizedBox(height: 12),
+                shortcutsStrip,
+              ],
             ],
           );
         },

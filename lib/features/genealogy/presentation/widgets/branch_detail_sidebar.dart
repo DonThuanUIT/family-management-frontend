@@ -575,148 +575,155 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          if (canManage || session.isBranchHead) ...[
+            const SizedBox(height: 24),
 
-          // [US-23] Bộ nút thao tác quản trị: Thêm / Sửa / Điều chuyển
-          Text(
-            'QUẢN TRỊ CHI NHÁNH:',
-            style: TextStyle(
-              fontFamily: 'JetBrains Mono',
-              fontSize: 10.5,
-              fontWeight: FontWeight.bold,
-              color: canManage ? primaryColor : const Color(0xFF8C7E77),
-              letterSpacing: 0.5,
+            // [US-23] Bộ nút thao tác quản trị: Thêm / Sửa / Điều chuyển
+            Text(
+              'QUẢN TRỊ CHI NHÁNH:',
+              style: TextStyle(
+                fontFamily: 'JetBrains Mono',
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: canManage ? primaryColor : const Color(0xFF8C7E77),
+                letterSpacing: 0.5,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-          // 1. NÚT THÊM: Thêm thành viên vào chi (US-26 / US-23)
-          _buildActionButton(
-            context: context,
-            label: 'Thêm Thành Viên Vào Chi',
-            icon: Icons.person_add_alt_1,
-            isEnabled: canManage,
-            isPrimary: true,
-            disabledReason:
-                deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
-            onPressed: () {
-              if (widget.onAddMember != null) {
-                widget.onAddMember!();
-              } else {
-                AddMemberToBranchDialog.show(context, widget.branch);
-              }
-            },
-          ),
-          const SizedBox(height: 8),
-
-          // 1b. NÚT NHẬP HÀNG LOẠT: Nhập thành viên từ Excel/CSV (US-31)
-          _buildActionButton(
-            context: context,
-            label: 'Nhập Hàng Loạt (Excel/CSV)',
-            icon: Icons.upload_file,
-            isEnabled: canManage,
-            isPrimary: false,
-            disabledReason:
-                deniedReason ?? 'Không có quyền nhập thành viên vào chi này',
-            onPressed: () => context.push('/members/import'),
-          ),
-          const SizedBox(height: 8),
-
-          // 2. NÚT SỬA: Chỉnh sửa thông tin chi (US-02 / US-04 / US-23)
-          _buildActionButton(
-            context: context,
-            label: widget.branch.isRoot
-                ? 'Chỉnh Sửa Nhánh Gốc'
-                : 'Chỉnh Sửa Thông Tin Chi',
-            icon: Icons.edit_note,
-            isEnabled: canManage,
-            isPrimary: false,
-            disabledReason: deniedReason ?? 'Không có quyền chỉnh sửa chi này',
-            onPressed: () {
-              if (widget.branch.isRoot) {
-                if (widget.onEdit != null) {
-                  widget.onEdit!();
+            // 1. NÚT THÊM: Thêm thành viên vào chi (US-26 / US-23)
+            _buildActionButton(
+              context: context,
+              label: 'Thêm Thành Viên Vào Chi',
+              icon: Icons.person_add_alt_1,
+              isEnabled: canManage,
+              isPrimary: true,
+              disabledReason:
+                  deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+              onPressed: () {
+                if (widget.onAddMember != null) {
+                  widget.onAddMember!();
                 } else {
-                  context.push('/branches/root/edit');
+                  AddMemberToBranchDialog.show(context, widget.branch);
                 }
-              } else {
-                EditBranchInfoDialog.show(context, widget.branch);
-              }
-            },
-          ),
-          const SizedBox(height: 8),
+              },
+            ),
+            const SizedBox(height: 8),
 
-          // 3. NÚT ĐIỀU CHUYỂN: Điều chuyển thành viên / chi (US-28 / US-23)
-          _buildActionButton(
-            context: context,
-            label: 'Điều Chuyển Thành Viên / Chi',
-            icon: Icons.alt_route_rounded,
-            isEnabled: canManage,
-            isPrimary: false,
-            disabledReason:
-                deniedReason ?? 'Không có quyền điều chuyển trên chi này',
-            onPressed: () {
-              if (widget.onTransfer != null) {
-                widget.onTransfer!();
-              } else {
-                TransferBranchMemberDialog.show(context, widget.branch);
-              }
-            },
-          ),
-          const SizedBox(height: 12),
+            // 1b. NÚT NHẬP HÀNG LOẠT: Nhập thành viên từ Excel/CSV (US-31)
+            _buildActionButton(
+              context: context,
+              label: 'Nhập Hàng Loạt (Excel/CSV)',
+              icon: Icons.upload_file,
+              isEnabled: canManage,
+              isPrimary: false,
+              disabledReason:
+                  deniedReason ?? 'Không có quyền nhập thành viên vào chi này',
+              onPressed: () => context.push('/members/import'),
+            ),
+            const SizedBox(height: 8),
+
+            // 2. NÚT SỬA: Chỉnh sửa thông tin chi (US-02 / US-04 / US-23)
+            _buildActionButton(
+              context: context,
+              label: widget.branch.isRoot
+                  ? 'Chỉnh Sửa Nhánh Gốc'
+                  : 'Chỉnh Sửa Thông Tin Chi',
+              icon: Icons.edit_note,
+              isEnabled: canManage,
+              isPrimary: false,
+              disabledReason:
+                  deniedReason ?? 'Không có quyền chỉnh sửa chi này',
+              onPressed: () {
+                if (widget.branch.isRoot) {
+                  if (widget.onEdit != null) {
+                    widget.onEdit!();
+                  } else {
+                    context.push('/branches/root/edit');
+                  }
+                } else {
+                  EditBranchInfoDialog.show(context, widget.branch);
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+
+            // 3. NÚT ĐIỀU CHUYỂN: Điều chuyển thành viên / chi (US-28 / US-23)
+            _buildActionButton(
+              context: context,
+              label: 'Điều Chuyển Thành Viên / Chi',
+              icon: Icons.alt_route_rounded,
+              isEnabled: canManage,
+              isPrimary: false,
+              disabledReason:
+                  deniedReason ?? 'Không có quyền điều chuyển trên chi này',
+              onPressed: () {
+                if (widget.onTransfer != null) {
+                  widget.onTransfer!();
+                } else {
+                  TransferBranchMemberDialog.show(context, widget.branch);
+                }
+              },
+            ),
+          ],
 
           // 4. Nút Xuất Mã Mời Gia Phả Cho Chi Này
-          OutlinedButton.icon(
-            onPressed: () {
-              context.push('/clan-invites?branchId=${widget.branch.id}');
-            },
-            icon: const Icon(Icons.qr_code_2, size: 18, color: primaryColor),
-            label: const Text(
-              'Xuất Mã Mời Gia Phả Cho Chi Này',
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: primaryColor,
+          if (session.canManageInvitations) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                context.push('/clan-invites?branchId=${widget.branch.id}');
+              },
+              icon: const Icon(Icons.qr_code_2, size: 18, color: primaryColor),
+              label: const Text(
+                'Xuất Mã Mời Gia Phả Cho Chi Này',
+                style: TextStyle(
+                  fontFamily: 'Plus Jakarta Sans',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: primaryColor,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: primaryColor),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: primaryColor),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
+          ],
 
           // 5. Nút Duyệt Đơn Xin Gia Nhập (US-33)
-          OutlinedButton.icon(
-            onPressed: () {
-              context.push('/join-requests?branchId=${widget.branch.id}');
-            },
-            icon: const Icon(
-              Icons.how_to_reg_outlined,
-              size: 18,
-              color: Color(0xFF006E2A),
-            ),
-            label: const Text(
-              'Duyệt Đơn Xin Gia Nhập',
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
+          if (session.canReviewBranchJoinRequests) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                context.push('/join-requests?branchId=${widget.branch.id}');
+              },
+              icon: const Icon(
+                Icons.how_to_reg_outlined,
+                size: 18,
                 color: Color(0xFF006E2A),
               ),
-            ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF006E2A)),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+              label: const Text(
+                'Duyệt Đơn Xin Gia Nhập',
+                style: TextStyle(
+                  fontFamily: 'Plus Jakarta Sans',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: Color(0xFF006E2A),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFF006E2A)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -1554,148 +1561,154 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
                 // Nút Thêm Thành Viên (US-23 Guarded)
-                SizedBox(
-                  width: double.infinity,
-                  height: 42,
-                  child: canManage
-                      ? ElevatedButton.icon(
-                          onPressed: () {
-                            if (widget.onAddMember != null) {
-                              widget.onAddMember!();
-                            } else {
-                              AddMemberToBranchDialog.show(
-                                context,
-                                widget.branch,
-                              );
-                            }
-                          },
-                          icon: const Icon(
-                            Icons.person_add_alt_1,
-                            size: 17,
-                            color: Colors.white,
-                          ),
-                          label: const Text(
-                            'Thêm Thành Viên Vào Chi',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
+                if (canManage || session.isBranchHead) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 42,
+                    child: canManage
+                        ? ElevatedButton.icon(
+                            onPressed: () {
+                              if (widget.onAddMember != null) {
+                                widget.onAddMember!();
+                              } else {
+                                AddMemberToBranchDialog.show(
+                                  context,
+                                  widget.branch,
+                                );
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.person_add_alt_1,
+                              size: 17,
                               color: Colors.white,
                             ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryColor,
-                            elevation: 1,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        )
-                      : Tooltip(
-                          message:
-                              deniedReason ??
-                              'Không có quyền thêm thành viên vào chi này',
-                          preferBelow: false,
-                          child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context)
-                                  .hideCurrentSnackBar();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.lock_outline,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  backgroundColor: const Color(0xFF5D4037),
-                                  duration: const Duration(seconds: 3),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFECE8),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: const Color(0xFFD6CEC7),
-                                ),
+                            label: const Text(
+                              'Thêm Thành Viên Vào Chi',
+                              style: TextStyle(
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.person_add_alt_1,
-                                    size: 17,
-                                    color: Color(0xFFA89F91),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              elevation: 1,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          )
+                        : Tooltip(
+                            message:
+                                deniedReason ??
+                                'Không có quyền thêm thành viên vào chi này',
+                            preferBelow: false,
+                            child: InkWell(
+                              onTap: () {
+                                ScaffoldMessenger.of(context)
+                                    .hideCurrentSnackBar();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.lock_outline,
+                                          color: Colors.white,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    backgroundColor: const Color(0xFF5D4037),
+                                    duration: const Duration(seconds: 3),
                                   ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Thêm Thành Viên',
-                                    style: TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEFECE8),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0xFFD6CEC7),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.person_add_alt_1,
+                                      size: 17,
                                       color: Color(0xFFA89F91),
                                     ),
-                                  ),
-                                  SizedBox(width: 6),
-                                  Icon(
-                                    Icons.lock_outline,
-                                    size: 15,
-                                    color: Color(0xFFA89F91),
-                                  ),
-                                ],
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Thêm Thành Viên',
+                                      style: TextStyle(
+                                        fontFamily: 'Plus Jakarta Sans',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFFA89F91),
+                                      ),
+                                    ),
+                                    SizedBox(width: 6),
+                                    Icon(
+                                      Icons.lock_outline,
+                                      size: 15,
+                                      color: Color(0xFFA89F91),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  height: 40,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      context.push(
-                        '/clan-invites?branchId=${widget.branch.id}',
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.qr_code_2,
-                      size: 16,
-                      color: primaryColor,
-                    ),
-                    label: const Text(
-                      'Cấp Mã Mời Thành Viên',
-                      style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
+                  ),
+                ],
+                if (session.canManageInvitations) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 40,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        context.push(
+                          '/clan-invites?branchId=${widget.branch.id}',
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.qr_code_2,
+                        size: 16,
                         color: primaryColor,
                       ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: primaryColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      label: const Text(
+                        'Cấp Mã Mời Thành Viên',
+                        style: TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: primaryColor,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: primaryColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

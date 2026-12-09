@@ -27,32 +27,55 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final budgetAsync = ref.watch(eventBudgetSummaryProvider(eventId));
     final isInsideShell = HeritageShellScope.isInside(context);
+    final session = ref.watch(dualRbacSessionProvider);
+    final events = ref.watch(eventListProvider).events;
+    final matchedEvent = events
+        .where((event) => event.eventId == eventId)
+        .firstOrNull;
+    final detailEvent =
+        (!session.isAdmin &&
+            !session.isClanHead &&
+            session.memberId.isNotEmpty &&
+            (matchedEvent == null || matchedEvent.personnel.isEmpty))
+        ? ref.watch(eventDetailsProvider(eventId)).value
+        : null;
+    final personnel = detailEvent?.personnel ?? matchedEvent?.personnel;
+    final canAccessSettlements = session.canAccessEventSettlements(
+      personnel: personnel,
+      eventId: eventId,
+    );
+    final canAccessLock = session.canAccessEventLock(
+      personnel: personnel,
+      eventId: eventId,
+    );
 
     final actionButtons = <Widget>[
-      IconButton(
-        tooltip: 'Đối Soát Quyết Toán (US-12)',
-        visualDensity: VisualDensity.compact,
-        icon: const Icon(
-          Icons.fact_check_outlined,
-          size: 20,
-          color: primaryColor,
+      if (canAccessSettlements)
+        IconButton(
+          tooltip: 'Đối Soát Quyết Toán (US-12)',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(
+            Icons.fact_check_outlined,
+            size: 20,
+            color: primaryColor,
+          ),
+          onPressed: () {
+            context.push('/events/$eventId/settlements');
+          },
         ),
-        onPressed: () {
-          context.push('/events/$eventId/settlements');
-        },
-      ),
-      IconButton(
-        tooltip: 'Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)',
-        visualDensity: VisualDensity.compact,
-        icon: const Icon(
-          Icons.lock_clock_outlined,
-          size: 20,
-          color: AppColors.tealLedger,
+      if (canAccessLock)
+        IconButton(
+          tooltip: 'Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(
+            Icons.lock_clock_outlined,
+            size: 20,
+            color: AppColors.tealLedger,
+          ),
+          onPressed: () {
+            context.push('/events/$eventId/lock');
+          },
         ),
-        onPressed: () {
-          context.push('/events/$eventId/lock');
-        },
-      ),
       IconButton(
         tooltip: 'Báo Cáo Thu Chi Minh Bạch',
         visualDensity: VisualDensity.compact,
@@ -65,7 +88,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
           context.push('/events/$eventId/transparency-report');
         },
       ),
-      if (ref.watch(dualRbacSessionProvider).canViewFinancialVouchersReport)
+      if (session.canViewFinancialVouchersReport)
         IconButton(
           tooltip: 'Bảng Kê Chứng Từ Tài Chính',
           visualDensity: VisualDensity.compact,
@@ -301,9 +324,11 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               context.push('/events/$eventId/tasks');
             },
             icon: const Icon(Icons.assignment_outlined, size: 16),
-            label: const Text(
-              'Quản Lý Phiếu Chi',
-              style: TextStyle(
+            label: Text(
+              canAccessSettlements
+                  ? 'Quản Lý Phiếu Chi'
+                  : 'Xem Hạng Mục Công Việc',
+              style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
@@ -447,9 +472,11 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          const Text(
-                                            'Tác Vụ Điều Hành Ngân Sách',
-                                            style: TextStyle(
+                                          Text(
+                                            canAccessSettlements
+                                                ? 'Tác Vụ Điều Hành Ngân Sách'
+                                                : 'Tra Cứu Ngân Sách & Công Việc',
+                                            style: const TextStyle(
                                               fontFamily: AppTypography.sans,
                                               fontSize: 13.5,
                                               fontWeight: FontWeight.bold,
@@ -462,8 +489,10 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                                             runSpacing: 10,
                                             children: [
                                               manageTasksButton,
-                                              settlementsButton,
-                                              lockEventButton,
+                                              if (canAccessSettlements)
+                                                settlementsButton,
+                                              if (canAccessLock)
+                                                lockEventButton,
                                               exportButton,
                                             ],
                                           ),
@@ -549,10 +578,14 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                             child: Row(
                               children: [
                                 manageTasksButton,
-                                const SizedBox(width: 8),
-                                settlementsButton,
-                                const SizedBox(width: 8),
-                                lockEventButton,
+                                if (canAccessSettlements) ...[
+                                  const SizedBox(width: 8),
+                                  settlementsButton,
+                                ],
+                                if (canAccessLock) ...[
+                                  const SizedBox(width: 8),
+                                  lockEventButton,
+                                ],
                                 const SizedBox(width: 8),
                                 exportButton,
                               ],

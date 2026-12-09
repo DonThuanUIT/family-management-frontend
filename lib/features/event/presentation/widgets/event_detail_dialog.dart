@@ -20,6 +20,22 @@ class EventDetailDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(dualRbacSessionProvider);
+    final canManageTasks = session.canManageTasks(
+      isClosed: event.isClosed,
+      personnel: event.personnel,
+      eventId: event.eventId,
+    );
+    final canViewLogistics = session.canViewEventLogistics(
+      personnel: event.personnel,
+      eventId: event.eventId,
+    );
+    final canOperateEvent =
+        !event.isClosed &&
+        session.canOperateEvent(
+          personnel: event.personnel,
+          eventId: event.eventId,
+        );
     final secondaryActionStyle = OutlinedButton.styleFrom(
       backgroundColor: AppColors.surfaceSubtle,
       foregroundColor: AppColors.ink,
@@ -130,9 +146,7 @@ class EventDetailDialog extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (ref
-                      .watch(dualRbacSessionProvider)
-                      .canManageEventLifecycleAndPersonnel) ...[
+                  if (session.canManageEventLifecycleAndPersonnel) ...[
                     const SizedBox(width: 8),
                     TextButton.icon(
                       onPressed: () {
@@ -253,7 +267,11 @@ class EventDetailDialog extends ConsumerWidget {
                   router.push('/events/${event.eventId}/tasks');
                 },
                 icon: const Icon(Icons.assignment_outlined, size: 16),
-                label: const Text('Xem & Phân Công Công Việc'),
+                label: Text(
+                  canManageTasks
+                      ? 'Xem & Phân Công Công Việc'
+                      : 'Xem Công Việc Chuẩn Bị',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -266,24 +284,26 @@ class EventDetailDialog extends ConsumerWidget {
               const SizedBox(height: 8),
 
               // Nút mở Dashboard Hậu Cần Sự Kiện cho BTC
-              ElevatedButton.icon(
-                onPressed: () {
-                  final router = GoRouter.of(context);
-                  Navigator.of(context, rootNavigator: true).pop();
-                  router.push('/events/${event.eventId}/logistics');
-                },
-                icon: const Icon(Icons.analytics_outlined, size: 16),
-                label: const Text('Dashboard Hậu Cần & Chia Cỗ'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+              if (canViewLogistics) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context, rootNavigator: true).pop();
+                    router.push('/events/${event.eventId}/logistics');
+                  },
+                  icon: const Icon(Icons.analytics_outlined, size: 16),
+                  label: const Text('Dashboard Hậu Cần & Chia Cỗ'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.emerald,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
+              ],
 
               // Nút mở Bảng Điều Khiển Ngân Sách Sự Kiện
               OutlinedButton.icon(
@@ -326,9 +346,7 @@ class EventDetailDialog extends ConsumerWidget {
               const SizedBox(height: 8),
 
               // Nút mở Báo cáo Danh sách Đóng góp / Bảng kê công đức (Trưởng tộc / Trưởng chi / Admin)
-              if (ref
-                  .watch(dualRbacSessionProvider)
-                  .canViewContributionsListReport) ...[
+              if (session.canViewContributionsListReport) ...[
                 OutlinedButton.icon(
                   onPressed: () {
                     final router = GoRouter.of(context);
@@ -352,9 +370,7 @@ class EventDetailDialog extends ConsumerWidget {
               ],
 
               // Nút mở Báo cáo Chứng từ Tài chính Sự kiện (US-70)
-              if (ref
-                  .watch(dualRbacSessionProvider)
-                  .canViewFinancialVouchersReport) ...[
+              if (session.canViewFinancialVouchersReport) ...[
                 OutlinedButton.icon(
                   onPressed: () {
                     final router = GoRouter.of(context);
@@ -405,13 +421,7 @@ class EventDetailDialog extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (!event.isClosed &&
-                      ref
-                          .watch(dualRbacSessionProvider)
-                          .canOperateEvent(
-                            personnel: event.personnel,
-                            eventId: event.eventId,
-                          )) ...[
+                  if (canOperateEvent) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       child: ElevatedButton.icon(
