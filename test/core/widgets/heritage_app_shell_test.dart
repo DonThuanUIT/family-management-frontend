@@ -198,6 +198,16 @@ void main() {
 
       await tester.pumpWidget(
         buildShell(
+          location: '/reports/members',
+          child: const Center(child: Text('Member report')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chín Báo Cáo'), findsOneWidget);
+      expect(find.text('Cây Phả Hệ'), findsNothing);
+
+      await tester.pumpWidget(
+        buildShell(
           location: '/finance/ledger',
           child: const Center(child: Text('Ledger')),
         ),

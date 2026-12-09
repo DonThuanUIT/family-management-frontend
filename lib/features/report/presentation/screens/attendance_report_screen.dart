@@ -16,10 +16,12 @@ final attendanceReportEventsProvider =
 class AttendanceReportScreen extends ConsumerStatefulWidget {
   final String? initialEventId;
   final SaveExportedFileCallback? onSaveFile;
+  final PrintLogisticsPdfCallback? onPrintPdf;
   const AttendanceReportScreen({
     super.key,
     this.initialEventId,
     this.onSaveFile,
+    this.onPrintPdf,
   });
   @override
   ConsumerState<AttendanceReportScreen> createState() =>
@@ -97,6 +99,7 @@ class _AttendanceReportScreenState
                             eventId: _eventId!,
                             reportMode: true,
                             onSaveFile: widget.onSaveFile,
+                            onPrintPdf: widget.onPrintPdf,
                           ),
                   ),
                 ],

@@ -221,44 +221,10 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             activePrefixes: ['/finance/'],
           ),
           _SidebarEntry(
-            label: 'Báo Cáo Phả Hệ',
-            route: '/reports/genealogy',
-            icon: Icons.account_tree_outlined,
-          ),
-          _SidebarEntry(
-            label: 'Thành Viên',
-            route: '/reports/members',
-            icon: Icons.people_outline,
-          ),
-          _SidebarEntry(
-            label: 'Tiến Độ Công Việc',
-            route: '/reports/task-progress',
-            icon: Icons.task_alt,
-          ),
-          _SidebarEntry(
-            label: 'Người / Hộ Đăng Ký',
-            route: '/reports/attendance',
-            icon: Icons.groups_outlined,
-          ),
-          _SidebarEntry(
-            label: 'Bảng Kê Công Đức',
-            route: '/reports/contributions-list',
-            icon: Icons.fact_check_outlined,
-          ),
-          _SidebarEntry(
-            label: 'Đóng Góp Theo Nhánh',
-            route: '/reports/branch-contributions',
-            icon: Icons.pie_chart_outline_rounded,
-          ),
-          _SidebarEntry(
-            label: 'Chứng Từ Sự Kiện',
-            route: '/reports/financial-vouchers',
-            icon: Icons.request_quote_outlined,
-          ),
-          _SidebarEntry(
-            label: 'Tài Chính Nhiều Năm',
-            route: '/reports/annual-fund-flow',
-            icon: Icons.show_chart_rounded,
+            label: 'Chín Báo Cáo',
+            route: '/reports',
+            icon: Icons.assessment_outlined,
+            activePrefixes: ['/reports/'],
           ),
         ],
       ),
