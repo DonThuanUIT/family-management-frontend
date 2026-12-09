@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/providers/auth_state_provider.dart';
+import '../../features/event/presentation/providers/event_providers.dart';
 import '../../features/shared/presentation/widgets/heritage_nav_bar.dart';
 import '../security/rbac_models.dart';
 import '../theme/app_colors.dart';
@@ -90,7 +91,24 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               : 'GIA TỘC VIỆT NAM');
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
-    final sections = _buildSections(session);
+    final hasEventContributionRole =
+        session.memberId.isNotEmpty &&
+        ref
+            .watch(eventListProvider)
+            .events
+            .any(
+              (event) => event.personnel.any(
+                (p) =>
+                    p.memberId == session.memberId &&
+                    (p.roleEnum == EventContextualRole.eventTreasurer ||
+                        p.roleEnum == EventContextualRole.headOfOrganizer),
+              ),
+            );
+    final sections = _buildSections(
+      session,
+      canAccessContributionDesk:
+          session.canAccessContributionDesk || hasEventContributionRole,
+    );
 
     return HeritageShellScope(
       isInsideShell: true,
@@ -143,30 +161,35 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     );
   }
 
-  List<_SidebarSection> _buildSections(DualRbacSession session) {
+  List<_SidebarSection> _buildSections(
+    DualRbacSession session, {
+    required bool canAccessContributionDesk,
+  }) {
     return [
-      const _SidebarSection(
+      _SidebarSection(
         id: 'genealogy',
         title: 'GIA PHẢ',
         icon: Icons.account_tree_outlined,
         entries: [
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Cây Phả Hệ',
             route: '/home',
             icon: Icons.account_tree_outlined,
             activePrefixes: ['/members/', '/branches/', '/genealogy/'],
           ),
-          _SidebarEntry(
-            label: 'Cấp Mã Mời',
-            route: '/clan-invites',
-            icon: Icons.qr_code_2_outlined,
-          ),
-          _SidebarEntry(
-            label: 'Đơn Gia Nhập',
-            route: '/join-requests',
-            icon: Icons.how_to_reg_outlined,
-          ),
-          _SidebarEntry(
+          if (session.canManageInvitations)
+            const _SidebarEntry(
+              label: 'Cấp Mã Mời',
+              route: '/clan-invites',
+              icon: Icons.qr_code_2_outlined,
+            ),
+          if (session.canReviewBranchJoinRequests)
+            const _SidebarEntry(
+              label: 'Đơn Gia Nhập',
+              route: '/join-requests',
+              icon: Icons.how_to_reg_outlined,
+            ),
+          const _SidebarEntry(
             label: 'Thông Tin Dòng Họ',
             route: '/clan-info',
             icon: Icons.assured_workload_outlined,
@@ -174,35 +197,40 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
         ],
       ),
-      const _SidebarSection(
+      _SidebarSection(
         id: 'events',
         title: 'SỰ KIỆN & ĐÓNG GÓP',
         icon: Icons.celebration_outlined,
         entries: [
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Sự Kiện Giỗ Tổ',
             route: '/events',
             icon: Icons.celebration_outlined,
             activePrefixes: ['/events/'],
           ),
-          _SidebarEntry(
-            label: 'Sổ Cái & Tiếp Nhận',
-            route: '/contributions',
-            icon: Icons.receipt_long_outlined,
-            activePrefixes: [
-              '/contributions/reconcile',
-              '/contributions/my-history',
-              '/bank-reconciliation',
-              '/my-contributions',
-            ],
+          if (canAccessContributionDesk)
+            const _SidebarEntry(
+              label: 'Sổ Cái & Tiếp Nhận',
+              route: '/contributions',
+              icon: Icons.receipt_long_outlined,
+              activePrefixes: [
+                '/contributions/reconcile',
+                '/bank-reconciliation',
+              ],
+            ),
+          const _SidebarEntry(
+            label: 'Lịch Sử Đóng Góp',
+            route: '/contributions/my-history',
+            icon: Icons.history_edu_outlined,
+            activePrefixes: ['/my-contributions'],
           ),
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Đóng Góp VietQR',
             route: '/contributions/online',
             icon: Icons.qr_code_scanner_outlined,
             activePrefixes: ['/online-contributions'],
           ),
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Kho Bảo Vật',
             route: '/clan-assets',
             icon: Icons.inventory_2_outlined,
@@ -230,24 +258,28 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
       ),
       _SidebarSection(
         id: 'admin',
-        title: 'QUẢN TRỊ & CÁ NHÂN',
+        title: session.hasAdminNavigationItems
+            ? 'QUẢN TRỊ & CÁ NHÂN'
+            : 'CÁ NHÂN',
         icon: Icons.tune_outlined,
         entries: [
-          const _SidebarEntry(
-            label: 'Phân Quyền Vai Trò',
-            route: '/roles',
-            icon: Icons.admin_panel_settings_outlined,
-          ),
+          if (session.canManageRoles)
+            const _SidebarEntry(
+              label: 'Phân Quyền Vai Trò',
+              route: '/roles',
+              icon: Icons.admin_panel_settings_outlined,
+            ),
           const _SidebarEntry(
             label: 'Trung Tâm Thông Báo',
             route: '/notifications',
             icon: Icons.notifications_active_outlined,
           ),
-          const _SidebarEntry(
-            label: 'Nhật Ký Audit Log',
-            route: '/audit-logs',
-            icon: Icons.history_edu_outlined,
-          ),
+          if (session.canViewAuditLogs)
+            const _SidebarEntry(
+              label: 'Nhật Ký Audit Log',
+              route: '/audit-logs',
+              icon: Icons.history_edu_outlined,
+            ),
           if (session.canManageDatabaseBackups)
             const _SidebarEntry(
               label: 'Sao Lưu CSDL',
@@ -310,10 +342,17 @@ class _MahoganySidebarState extends State<_MahoganySidebar> {
   @override
   void didUpdateWidget(covariant _MahoganySidebar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.location != oldWidget.location) {
+    final hasExpanded =
+        _expandedSectionId != null &&
+        widget.sections.any((s) => s.id == _expandedSectionId);
+    if (widget.location != oldWidget.location || !hasExpanded) {
       final activeId = _findActiveSectionId(widget.location);
       if (activeId != null) {
         _expandedSectionId = activeId;
+      } else if (!hasExpanded) {
+        _expandedSectionId = widget.sections.isNotEmpty
+            ? widget.sections.first.id
+            : null;
       }
     }
   }

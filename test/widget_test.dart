@@ -1,10 +1,23 @@
 import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
 import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/home/presentation/screens/home_screen.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _TestClanHeadSessionNotifier extends DualRbacSessionNotifier {
+  @override
+  DualRbacSession build() => const DualRbacSession(
+    accountId: 'ACC_TRUONG_TOC',
+    memberId: 'MEM_TRUONG_TOC',
+    fullName: 'Nguyễn Trọng Hoàng',
+    branchName: 'Chi Gốc (Đại Tôn)',
+    managedBranchId: 'BR_ROOT',
+    globalRoles: {SystemRole.roleClanHead, SystemRole.roleMember},
+  );
+}
 
 void main() {
   testWidgets(
@@ -36,6 +49,9 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(
+              _TestClanHeadSessionNotifier.new,
+            ),
             branchTreeProvider.overrideWith(
               (ref) => Future.value(
                 const BranchTreeNodeDto(

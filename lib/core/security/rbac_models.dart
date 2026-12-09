@@ -485,6 +485,114 @@ class DualRbacSession {
   /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")`.
   bool get canViewAnnualFundFlowReport => isAdmin || isClanHead;
 
+  /// Kiểm tra quyền quản lý phân quyền vai trò (`ROLE_CLAN_HEAD` / `ROLE_ADMIN`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `RoleManagementController`.
+  bool get canManageRoles => isClanHead || isAdmin;
+
+  /// Kiểm tra quyền xem nhật ký thao tác hệ thống (`ROLE_CLAN_HEAD` / `ROLE_ADMIN`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `AuditLogController`.
+  bool get canViewAuditLogs => isClanHead || isAdmin;
+
+  /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_ADMIN`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `InvitationController`.
+  bool get canManageInvitations => isClanHead || isAdmin;
+
+  /// Kiểm tra quyền điều chuyển chi nhánh / thành viên trên cây phả hệ.
+  bool get canTransferGenealogyNodes => isAdmin || isClanHead || isBranchHead;
+
+  /// Kiểm tra quyền truy cập bàn tiếp nhận đóng góp & đối soát ngân hàng.
+  /// Khớp `CashContributionController` / `InKindContributionController`:
+  /// `ROLE_ADMIN`, `ROLE_CLAN_HEAD`, `ROLE_BRANCH_HEAD` hoặc nhân sự sự kiện (`EventTreasurer`, `HeadOfOrganizer`).
+  bool get canAccessContributionDesk {
+    if (isAdmin || isClanHead || isBranchHead) return true;
+    return eventRolesByEventId.values.any(
+      (ctx) =>
+          ctx.role == EventContextualRole.eventTreasurer ||
+          ctx.role == EventContextualRole.headOfOrganizer,
+    );
+  }
+
+  /// Kiểm tra người dùng có quyền xem ít nhất một báo cáo tài chính hay không.
+  bool get canViewAnyFinancialReport =>
+      canViewContributionsListReport ||
+      canViewBranchContributionsReport ||
+      canViewFinancialVouchersReport ||
+      canViewAnnualFundFlowReport;
+
+  /// Kiểm tra người dùng có mục quản trị hệ thống nào trên thanh điều hướng hay không.
+  bool get hasAdminNavigationItems =>
+      canManageRoles || canViewAuditLogs || canManageDatabaseBackups;
+
+  bool _hasContextualEventRole(
+    Set<EventContextualRole> allowedRoles, {
+    List<dynamic>? personnel,
+    String? eventId,
+  }) {
+    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
+      final ctx = eventRolesByEventId[eventId]!;
+      if (allowedRoles.contains(ctx.role)) {
+        return true;
+      }
+    }
+    if (personnel != null && memberId.trim().isNotEmpty) {
+      final allowedCodes = allowedRoles.map((r) => r.code).toSet();
+      for (final p in personnel) {
+        final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
+        final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
+        if (pMemberId == memberId &&
+            pRole != null &&
+            allowedCodes.contains(pRole)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Kiểm tra quyền xem Dashboard Hậu Cần & Chia Cỗ (`EventLogisticsController`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN') or @eventSecurity.hasContextualRole(#eventId, 'HeadOfOrganizer', 'OrganizerMember', 'EventTreasurer')")`.
+  bool canViewEventLogistics({List<dynamic>? personnel, String? eventId}) {
+    if (isAdmin || isClanHead) return true;
+    return _hasContextualEventRole(
+      const {
+        EventContextualRole.headOfOrganizer,
+        EventContextualRole.organizerMember,
+        EventContextualRole.eventTreasurer,
+      },
+      personnel: personnel,
+      eventId: eventId,
+    );
+  }
+
+  /// Kiểm tra quyền truy cập Đối Soát & Quyết Toán Sự Kiện (`SettlementServiceImpl`).
+  /// Khớp `ROLE_CLAN_HEAD`, `ROLE_ADMIN` hoặc vai trò BTC (`HeadOfOrganizer`, `OrganizerMember`, `EventTreasurer`).
+  bool canAccessEventSettlements({List<dynamic>? personnel, String? eventId}) {
+    if (isAdmin || isClanHead) return true;
+    return _hasContextualEventRole(
+      const {
+        EventContextualRole.headOfOrganizer,
+        EventContextualRole.organizerMember,
+        EventContextualRole.eventTreasurer,
+      },
+      personnel: personnel,
+      eventId: eventId,
+    );
+  }
+
+  /// Kiểm tra quyền truy cập Thẩm Định Điều Kiện & Khóa Sổ Sự Kiện (`EventController`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN') or @eventSecurity.hasContextualRole(#eventId, 'HeadOfOrganizer', 'EventTreasurer')")`.
+  bool canAccessEventLock({List<dynamic>? personnel, String? eventId}) {
+    if (isAdmin || isClanHead) return true;
+    return _hasContextualEventRole(
+      const {
+        EventContextualRole.headOfOrganizer,
+        EventContextualRole.eventTreasurer,
+      },
+      personnel: personnel,
+      eventId: eventId,
+    );
+  }
+
   DualRbacSession copyWith({
     String? accountId,
     String? memberId,

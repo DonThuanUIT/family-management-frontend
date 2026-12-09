@@ -1,11 +1,42 @@
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _NavRbacNotifier extends DualRbacSessionNotifier {
+  final DualRbacSession _fixed;
+  _NavRbacNotifier(this._fixed);
+
+  @override
+  DualRbacSession build() => _fixed;
+}
+
+const _kClanHeadNavSession = DualRbacSession(
+  accountId: 'ACC_TRUONG_TOC',
+  memberId: 'MEM_TRUONG_TOC',
+  fullName: 'Nguyễn Trọng Hoàng',
+  branchName: 'Chi Gốc (Đại Tôn)',
+  globalRoles: {SystemRole.roleClanHead, SystemRole.roleMember},
+);
+
+const _kMemberNavSession = DualRbacSession(
+  accountId: 'ACC_MAI_ANH',
+  memberId: 'MEM_MAI_ANH',
+  fullName: 'Nguyễn Thị Mai Anh',
+  branchName: 'Chi 2 - Nhánh Giáp',
+  globalRoles: {SystemRole.roleMember},
+);
+
 void main() {
-  Widget buildNavBar({required String currentRoute}) {
+  Widget buildNavBar({
+    required String currentRoute,
+    DualRbacSession session = _kClanHeadNavSession,
+  }) {
     return ProviderScope(
+      overrides: [
+        dualRbacSessionProvider.overrideWith(() => _NavRbacNotifier(session)),
+      ],
       child: MaterialApp(
         home: Scaffold(
           appBar: HeritageNavBar(currentRoute: currentRoute),
@@ -93,6 +124,11 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            dualRbacSessionProvider.overrideWith(
+              () => _NavRbacNotifier(_kClanHeadNavSession),
+            ),
+          ],
           child: MaterialApp(
             home: Scaffold(
               appBar: const HeritageNavBar(currentRoute: '/clan-invites'),
@@ -110,6 +146,57 @@ void main() {
       expect(find.text('FamilyFund'), findsOneWidget);
       // Bottom bar has Mã Mời
       expect(find.text('Mã Mời'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageNavBar and HeritageBottomNavBar hide restricted items for plain ROLE_MEMBER',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        buildNavBar(
+          currentRoute: '/contributions/my-history',
+          session: _kMemberNavSession,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lịch Sử Đóng Góp'), findsOneWidget);
+      expect(find.text('Đóng Góp VietQR'), findsOneWidget);
+      expect(find.text('Sổ Cái Tài Chính'), findsNothing);
+      expect(find.text('Cấp Mã Mời'), findsNothing);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dualRbacSessionProvider.overrideWith(
+              () => _NavRbacNotifier(_kMemberNavSession),
+            ),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              appBar: const HeritageNavBar(
+                currentRoute: '/contributions/online',
+              ),
+              bottomNavigationBar: const HeritageBottomNavBar(
+                currentRoute: '/contributions/online',
+              ),
+              body: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lịch Sử'), findsOneWidget);
+      expect(find.text('Đóng Góp'), findsOneWidget);
+      expect(find.text('Mã Mời'), findsNothing);
+      expect(find.text('Sổ Cái'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
