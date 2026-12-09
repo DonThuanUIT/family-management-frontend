@@ -1,3 +1,4 @@
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/event/data/models/event_budget_models.dart';
 import 'package:familyfund_app/features/event/presentation/providers/event_providers.dart';
 import 'package:familyfund_app/features/event/presentation/screens/event_budget_dashboard_screen.dart';
@@ -6,6 +7,14 @@ import 'package:familyfund_app/features/event/presentation/widgets/task_budget_b
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _BudgetRbacNotifier extends DualRbacSessionNotifier {
+  final DualRbacSession _fixed;
+  _BudgetRbacNotifier(this._fixed);
+
+  @override
+  DualRbacSession build() => _fixed;
+}
 
 void main() {
   const kMockOverBudget = EventBudgetSummaryModel(
@@ -249,6 +258,17 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            dualRbacSessionProvider.overrideWith(
+              () => _BudgetRbacNotifier(
+                const DualRbacSession(
+                  accountId: 'ACC_TRUONG_TOC',
+                  memberId: 'MEM_TRUONG_TOC',
+                  fullName: 'Nguyễn Trọng Hoàng',
+                  branchName: 'Chi Gốc (Đại Tôn)',
+                  globalRoles: {SystemRole.roleClanHead},
+                ),
+              ),
+            ),
             eventBudgetSummaryProvider('EVT_2026_GIOTO')
                 .overrideWith((ref) => Future.value(kMockOverBudget)),
           ],
@@ -273,5 +293,45 @@ void main() {
       expect(find.text('Quản Lý Phiếu Chi'), findsOneWidget);
       expect(find.text('Xuất Báo Cáo'), findsOneWidget);
     });
+
+    testWidgets(
+      'Hides settlement, event lock, and financial vouchers actions for plain ROLE_MEMBER',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              dualRbacSessionProvider.overrideWith(
+                () => _BudgetRbacNotifier(
+                  const DualRbacSession(
+                    accountId: 'ACC_MAI_ANH',
+                    memberId: 'MEM_MAI_ANH',
+                    fullName: 'Nguyễn Thị Mai Anh',
+                    branchName: 'Chi 2 - Nhánh Giáp',
+                    globalRoles: {SystemRole.roleMember},
+                  ),
+                ),
+              ),
+              eventBudgetSummaryProvider('EVT_2026_GIOTO')
+                  .overrideWith((ref) => Future.value(kMockSafeBudget)),
+            ],
+            child: const MaterialApp(
+              home: EventBudgetDashboardScreen(eventId: 'EVT_2026_GIOTO'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Xem Hạng Mục Công Việc'), findsOneWidget);
+        expect(find.text('Xuất Báo Cáo'), findsOneWidget);
+        expect(find.text('Đối Soát Quyết Toán'), findsNothing);
+        expect(find.text('Thẩm Định Khóa Sổ'), findsNothing);
+        expect(find.byTooltip('Đối Soát Quyết Toán (US-12)'), findsNothing);
+        expect(
+          find.byTooltip('Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)'),
+          findsNothing,
+        );
+        expect(find.byTooltip('Bảng Kê Chứng Từ Tài Chính'), findsNothing);
+      },
+    );
   });
 }

@@ -1,3 +1,4 @@
+import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/core/storage/secure_token_storage.dart';
 import 'package:familyfund_app/core/widgets/heritage_app_shell.dart';
 import 'package:familyfund_app/core/widgets/heritage_card.dart';
@@ -52,9 +53,44 @@ class _StubProfileDataSource implements ProfileRemoteDataSource {
       throw UnimplementedError();
 }
 
+class _FixedSessionNotifier extends DualRbacSessionNotifier {
+  final DualRbacSession _fixed;
+  _FixedSessionNotifier(this._fixed);
+
+  @override
+  DualRbacSession build() => _fixed;
+}
+
+const _kClanHeadSession = DualRbacSession(
+  accountId: 'ACC_TRUONG_TOC',
+  memberId: 'MEM_TRUONG_TOC',
+  fullName: 'Nguyễn Trọng Hoàng',
+  branchName: 'Chi Gốc (Đại Tôn)',
+  managedBranchId: 'BR_ROOT',
+  globalRoles: {SystemRole.roleClanHead, SystemRole.roleMember},
+);
+
+const _kMemberSession = DualRbacSession(
+  accountId: 'ACC_MAI_ANH',
+  memberId: 'MEM_MAI_ANH',
+  fullName: 'Nguyễn Thị Mai Anh',
+  branchName: 'Chi 2 - Nhánh Giáp',
+  managedBranchId: 'BR_CHI_2',
+  globalRoles: {SystemRole.roleMember},
+);
+
 void main() {
-  Widget buildShell({required String location, required Widget child}) {
+  Widget buildShell({
+    required String location,
+    required Widget child,
+    DualRbacSession session = _kClanHeadSession,
+  }) {
     return ProviderScope(
+      overrides: [
+        dualRbacSessionProvider.overrideWith(
+          () => _FixedSessionNotifier(session),
+        ),
+      ],
       child: MaterialApp(
         home: HeritageAppShell(location: location, child: child),
       ),
@@ -313,6 +349,110 @@ void main() {
       expect(find.text('Trưởng Tộc • Chi Gốc'), findsOneWidget);
       expect(find.text('DÒNG HỌ NGUYỄN VIỆT NAM'), findsOneWidget);
       expect(find.text('Lê Hữu Tuấn'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageAppShell hides restricted navigation entries for plain ROLE_MEMBER on 1280px desktop',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/home',
+          session: _kMemberSession,
+          child: const Center(child: Text('Member Home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Section headers reflect member scope
+      expect(find.text('GIA PHẢ'), findsOneWidget);
+      expect(find.text('SỰ KIỆN & ĐÓNG GÓP'), findsOneWidget);
+      expect(find.text('QUỸ CHUNG'), findsOneWidget);
+      expect(find.text('CÁ NHÂN'), findsOneWidget);
+      expect(find.text('QUỸ CHUNG & BÁO CÁO'), findsNothing);
+      expect(find.text('QUẢN TRỊ & CÁ NHÂN'), findsNothing);
+
+      // GIA PHẢ: only Cây Phả Hệ and Thông Tin Dòng Họ
+      expect(find.text('Cây Phả Hệ'), findsOneWidget);
+      expect(find.text('Thông Tin Dòng Họ'), findsOneWidget);
+      expect(find.text('Cấp Mã Mời'), findsNothing);
+      expect(find.text('Đơn Gia Nhập'), findsNothing);
+
+      // SỰ KIỆN & ĐÓNG GÓP: no Sổ Cái & Tiếp Nhận
+      await tester.tap(find.text('SỰ KIỆN & ĐÓNG GÓP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
+      expect(find.text('Lịch Sử Đóng Góp'), findsOneWidget);
+      expect(find.text('Đóng Góp VietQR'), findsOneWidget);
+      expect(find.text('Kho Bảo Vật'), findsOneWidget);
+      expect(find.text('Sổ Cái & Tiếp Nhận'), findsNothing);
+
+      // QUỸ CHUNG: only Sổ Cái Quỹ Chung
+      await tester.tap(find.text('QUỸ CHUNG'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Bảng Kê Công Đức'), findsNothing);
+      expect(find.text('Đóng Góp Theo Nhánh'), findsNothing);
+      expect(find.text('Chứng Từ Sự Kiện'), findsNothing);
+      expect(find.text('Tài Chính Nhiều Năm'), findsNothing);
+
+      // CÁ NHÂN: only Notifications, Profile, Privacy
+      await tester.tap(find.text('CÁ NHÂN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trung Tâm Thông Báo'), findsOneWidget);
+      expect(find.text('Hồ Sơ Cá Nhân'), findsOneWidget);
+      expect(find.text('Quyền Riêng Tư'), findsOneWidget);
+      expect(find.text('Phân Quyền Vai Trò'), findsNothing);
+      expect(find.text('Nhật Ký Audit Log'), findsNothing);
+      expect(find.text('Sao Lưu CSDL'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageAppShell hides restricted BottomNav and PopupMenu items for plain ROLE_MEMBER on 390px mobile',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/events',
+          session: _kMemberSession,
+          child: const Center(child: Text('Member Events')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.text('Lịch Sử'), findsOneWidget);
+      expect(find.text('Bảo Vật'), findsOneWidget);
+      expect(find.text('Sự Kiện'), findsOneWidget);
+      expect(find.text('Phả Hệ'), findsOneWidget);
+      expect(find.text('Đóng Góp'), findsOneWidget);
+      expect(find.text('Sổ Cái'), findsNothing);
+      expect(find.text('Mã Mời'), findsNothing);
+
+      // Open account popup menu on top-right
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lịch Sử Đóng Góp'), findsOneWidget);
+      expect(find.text('Đóng Góp VietQR'), findsOneWidget);
+      expect(find.text('Thông Tin Dòng Họ & Ngân Hàng'), findsOneWidget);
+      expect(find.text('Hồ Sơ Cá Nhân'), findsOneWidget);
+      expect(find.text('Phân Quyền Vai Trò'), findsNothing);
+      expect(find.text('Quản Lý Đơn Gia Nhập'), findsNothing);
+      expect(find.text('Nhật Ký Thao Tác (Audit Log)'), findsNothing);
+      expect(find.text('Cấp Mã Mời'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

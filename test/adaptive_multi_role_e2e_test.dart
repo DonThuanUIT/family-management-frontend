@@ -730,7 +730,7 @@ void main() {
         expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
         expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
 
-        // Thành Viên viewing Chi 2 -> locked
+        // Thành Viên viewing Chi 2 -> restricted branch/invite/join admin controls hidden completely
         const memberSession = DualRbacSession(
           accountId: 'ACC_MAI_ANH',
           memberId: 'MEM_MAI_ANH',
@@ -760,14 +760,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byIcon(Icons.lock_outline), findsAtLeastNWidgets(3));
-        await tester.ensureVisible(find.text('Thêm Thành Viên Vào Chi'));
-        await tester.tap(find.text('Thêm Thành Viên Vào Chi'));
-        await _pumpFrames(tester, 200);
-        expect(
-          find.textContaining('Bạn cần quyền Trưởng tộc hoặc Trưởng chi'),
-          findsOneWidget,
-        );
+        expect(find.text('QUẢN TRỊ CHI NHÁNH:'), findsNothing);
+        expect(find.text('Thêm Thành Viên Vào Chi'), findsNothing);
+        expect(find.text('Nhập Hàng Loạt (Excel/CSV)'), findsNothing);
+        expect(find.text('Chỉnh Sửa Thông Tin Chi'), findsNothing);
+        expect(find.text('Điều Chuyển Thành Viên / Chi'), findsNothing);
+        expect(find.text('Xuất Mã Mời Gia Phả Cho Chi Này'), findsNothing);
+        expect(find.text('Duyệt Đơn Xin Gia Nhập'), findsNothing);
       },
     );
   });
@@ -876,6 +875,17 @@ void main() {
               overrides: [
                 initialLocationProvider.overrideWithValue(
                   '/events/EVT_2026_GIOTO/budget',
+                ),
+                dualRbacSessionProvider.overrideWith(
+                  () => _FixedDualRbacNotifier(
+                    const DualRbacSession(
+                      accountId: 'ACC_TEST',
+                      memberId: 'MEM_TEST',
+                      fullName: 'Người kiểm thử',
+                      branchName: 'Chi kiểm thử',
+                      globalRoles: {SystemRole.roleClanHead},
+                    ),
+                  ),
                 ),
                 eventBudgetSummaryProvider('EVT_2026_GIOTO')
                     .overrideWith((ref) async => _kE2eBudget),
