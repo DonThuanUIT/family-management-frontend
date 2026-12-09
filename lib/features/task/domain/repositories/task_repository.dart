@@ -2,6 +2,18 @@ import '../../data/models/task_models.dart';
 
 /// Hợp đồng Repository của phân hệ Công việc & Phân công nhiệm vụ (US-07).
 abstract interface class TaskRepository {
+  Future<TaskModel> respondTask(
+    String eventId,
+    String taskId, {
+    String? rejectionReason,
+  });
+  Future<TaskModel> updateProgress(
+    String eventId,
+    String taskId,
+    int percent,
+    String? note,
+  );
+
   Future<TaskModel> completeTask(String eventId, String taskId);
 
   /// Lấy danh sách công việc chuẩn bị cho sự kiện.

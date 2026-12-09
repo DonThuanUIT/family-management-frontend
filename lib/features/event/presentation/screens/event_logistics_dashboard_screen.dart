@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -23,18 +24,27 @@ typedef SaveExportedFileCallback = Future<void> Function(
   MimeType mimeType,
 );
 
+typedef PrintLogisticsPdfCallback = Future<bool> Function(
+  Uint8List bytes,
+  String name,
+);
+
 /// Dashboard Hậu Cần Sự Kiện cho Ban Tổ Chức (US-42):
 /// - Thẻ số liệu tổng hợp tức thời: hộ gia đình, cá nhân, cỗ mặn, cỗ chay, chỗ ngồi xe đưa đón
 /// - Bộ lọc theo chi/nhánh gia đình
 /// - Bảng chi tiết từng hộ & nút Xuất danh sách điểm danh / chia cỗ (.xlsx / .csv)
 class EventLogisticsDashboardScreen extends ConsumerStatefulWidget {
   final String eventId;
+  final bool reportMode;
   final SaveExportedFileCallback? onSaveFile;
+  final PrintLogisticsPdfCallback? onPrintPdf;
 
   const EventLogisticsDashboardScreen({
     super.key,
     required this.eventId,
+    this.reportMode = false,
     this.onSaveFile,
+    this.onPrintPdf,
   });
 
   @override
@@ -47,50 +57,65 @@ class _EventLogisticsDashboardScreenState
   String? _selectedBranchId;
   bool _isExporting = false;
 
-  Future<void> _exportFile(String format) async {
+  Future<void> _exportFile(String format, {bool print = false}) async {
     if (_isExporting) return;
     setState(() => _isExporting = true);
+    final selectedBranch = _selectedBranchId;
     try {
       final repo = ref.read(eventRepositoryProvider);
       final bytes = await repo.exportEventRegistrationSummary(
         widget.eventId,
-        branchId: _selectedBranchId,
+        branchId: selectedBranch,
         format: format,
       );
 
       final isCsv = format.toLowerCase() == 'csv';
-      final ext = isCsv ? 'csv' : 'xlsx';
-      final mimeType = isCsv ? MimeType.csv : MimeType.microsoftExcel;
-      final branchSuffix =
-          (_selectedBranchId != null && _selectedBranchId!.isNotEmpty)
-          ? '_${_selectedBranchId!}'
+      final ext = format.toLowerCase();
+      final mimeType = ext == 'pdf'
+          ? MimeType.pdf
+          : isCsv
+          ? MimeType.csv
+          : MimeType.microsoftExcel;
+      final branchSuffix = (selectedBranch != null && selectedBranch.isNotEmpty)
+          ? '_$selectedBranch'
           : '';
       final fileName =
           'danh_sach_diem_danh_chia_co_${widget.eventId}$branchSuffix';
 
-      if (widget.onSaveFile != null) {
+      bool completed = true;
+      if (print) {
+        completed = widget.onPrintPdf != null
+            ? await widget.onPrintPdf!(bytes, fileName)
+            : await Printing.layoutPdf(
+                onLayout: (_) async => bytes,
+                name: fileName,
+              );
+      } else if (widget.onSaveFile != null) {
         await widget.onSaveFile!(bytes, fileName, ext, mimeType);
-      } else if (kIsWeb) {
-        await FileSaver.instance.saveFile(
-          name: fileName,
-          bytes: bytes,
-          fileExtension: ext,
-          mimeType: mimeType,
-        );
       } else {
-        await FileSaver.instance.saveAs(
-          name: fileName,
-          bytes: bytes,
-          fileExtension: ext,
-          mimeType: mimeType,
-        );
+        final path = kIsWeb
+            ? await FileSaver.instance.saveFile(
+                name: fileName,
+                bytes: bytes,
+                fileExtension: ext,
+                mimeType: mimeType,
+              )
+            : await FileSaver.instance.saveAs(
+                name: fileName,
+                bytes: bytes,
+                fileExtension: ext,
+                mimeType: mimeType,
+              );
+        completed = path != null && path.isNotEmpty;
       }
 
-      if (mounted) {
+      if (mounted && completed) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
+              print
+                  ? 'Đã gửi báo cáo để in.'
+                  : 'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -118,7 +143,7 @@ class _EventLogisticsDashboardScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      appBar: isInsideShell
+      appBar: isInsideShell || widget.reportMode
           ? null
           : AppBar(
               backgroundColor: AppColors.primary,
@@ -194,7 +219,7 @@ class _EventLogisticsDashboardScreenState
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  if (isInsideShell) ...[
+                  if (isInsideShell && !widget.reportMode) ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -226,6 +251,17 @@ class _EventLogisticsDashboardScreenState
                     ),
                     const SizedBox(height: 8),
                   ],
+                  if (widget.reportMode)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => ref.invalidate(
+                          eventLogisticsSummaryProvider(query),
+                        ),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Làm mới báo cáo'),
+                      ),
+                    ),
                   _buildHeaderCard(summary),
                   const SizedBox(height: 16),
                   _buildFilterAndExportBar(summary),
@@ -233,6 +269,8 @@ class _EventLogisticsDashboardScreenState
                   _buildKpiGrid(summary),
                   const SizedBox(height: 20),
                   _buildHouseholdListSection(summary),
+                  const SizedBox(height: 16),
+                  _buildRegisteredPeople(summary),
                 ],
               ),
             ),
@@ -316,12 +354,14 @@ class _EventLogisticsDashboardScreenState
                       color: AppColors.goldBright,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
-                      style: AppTypography.mono(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    Flexible(
+                      child: Text(
+                        'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
+                        style: AppTypography.mono(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -412,9 +452,11 @@ class _EventLogisticsDashboardScreenState
                       ),
                     ),
                   ],
-                  onChanged: (value) {
-                    setState(() => _selectedBranchId = value);
-                  },
+                  onChanged: _isExporting
+                      ? null
+                      : (value) {
+                          setState(() => _selectedBranchId = value);
+                        },
                 ),
               ),
               Wrap(
@@ -447,6 +489,22 @@ class _EventLogisticsDashboardScreenState
                       ),
                     ),
                   ),
+                  if (widget.reportMode) ...[
+                    OutlinedButton.icon(
+                      key: const Key('export_logistics_pdf_button'),
+                      onPressed: _isExporting ? null : () => _exportFile('pdf'),
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('PDF'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('print_logistics_pdf_button'),
+                      onPressed: _isExporting
+                          ? null
+                          : () => _exportFile('pdf', print: true),
+                      icon: const Icon(Icons.print_outlined),
+                      label: const Text('In báo cáo'),
+                    ),
+                  ],
                   OutlinedButton.icon(
                     key: const Key('export_logistics_csv_button'),
                     onPressed: _isExporting ? null : () => _exportFile('csv'),
@@ -536,6 +594,57 @@ class _EventLogisticsDashboardScreenState
     );
   }
 
+  Widget _buildRegisteredPeople(EventLogisticsSummaryModel summary) {
+    return HeritageCard(
+      padding: const EdgeInsets.all(20),
+      child: Material(
+        color: AppColors.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Danh sách người đăng ký tham gia',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Danh sách theo từng hộ đăng ký, không phải số người thực tế đã điểm danh. Một hộ tương ứng một đăng ký đại diện.',
+            ),
+            if (summary.registrations.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text('Chưa có người đăng ký.'),
+              ),
+            for (final item in summary.registrations)
+              ExpansionTile(
+                key: ValueKey('attendees_${item.registrationId}'),
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  '${item.representativeName} — ${item.totalAttendees} người',
+                ),
+                subtitle: Text(item.branchName ?? 'Chưa có nhánh'),
+                children: [
+                  for (final member in item.attendingMembers)
+                    ListTile(
+                      title: Text(member.fullName),
+                      subtitle: Text(member.memberId),
+                      dense: true,
+                    ),
+                  if (item.unnamedAttendees > 0)
+                    ListTile(
+                      title: Text(
+                        '${item.unnamedAttendees} người chưa khai tên',
+                      ),
+                      dense: true,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHouseholdListSection(EventLogisticsSummaryModel summary) {
     final dateFmt = DateFormat('dd/MM/yyyy HH:mm');
     return HeritageCard(
@@ -552,13 +661,15 @@ class _EventLogisticsDashboardScreenState
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
-                style: const TextStyle(
-                  fontFamily: AppTypography.serif,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.ink,
+              Expanded(
+                child: Text(
+                  'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
+                  style: const TextStyle(
+                    fontFamily: AppTypography.serif,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
                 ),
               ),
             ],

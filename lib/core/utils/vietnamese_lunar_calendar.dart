@@ -192,19 +192,28 @@ class VietnameseLunarCalendar {
     double c1 =
         (0.1734 - 0.000393 * t) * math.sin(m * dr) +
         0.0021 * math.sin(2 * m * dr);
-    c1 -= 0.4068 * math.sin(mpr * dr) + 0.0161 * math.sin(2 * mpr * dr);
+    c1 += -0.4068 * math.sin(mpr * dr) + 0.0161 * math.sin(2 * mpr * dr);
     c1 -= 0.0004 * math.sin(3 * mpr * dr);
     c1 += 0.0104 * math.sin(2 * f * dr) - 0.0051 * math.sin((m + mpr) * dr);
+    c1 +=
+        -0.0074 * math.sin((m - mpr) * dr) +
+        0.0004 * math.sin((2 * f + m) * dr);
     c1 -=
-        0.0074 * math.sin((m - mpr) * dr) + 0.0004 * math.sin((2 * f + m) * dr);
-    c1 -=
-        0.0004 * math.sin((2 * f - m) * dr) -
+        0.0004 * math.sin((2 * f - m) * dr) +
         0.0006 * math.sin((2 * f + mpr) * dr);
     c1 +=
         0.0010 * math.sin((2 * f - mpr) * dr) +
         0.0005 * math.sin((m + 2 * mpr) * dr);
 
-    final jd = jd1 + c1;
+    // Keep the existing Ho Ngoc Duc new-moon correction, including Delta T.
+    final deltaT = t < -11
+        ? 0.001 +
+              0.000839 * t +
+              0.0002261 * t2 -
+              0.00000845 * t3 -
+              0.000000081 * t * t3
+        : -0.000278 + 0.000265 * t + 0.000262 * t2;
+    final jd = jd1 + c1 - deltaT;
     return (jd + 0.5 + timeZone / 24.0).floor();
   }
 

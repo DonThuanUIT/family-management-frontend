@@ -1,3 +1,5 @@
+import '../../data/models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import '../entities/family_branch.dart';
@@ -6,6 +8,16 @@ import '../../data/models/member_import_models.dart';
 import '../../data/models/privacy_setting_models.dart';
 
 abstract class GenealogyRepository {
+  Future<void> updateContact(String memberId, MemberContactRequest request);
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  );
+
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  );
   Future<FamilyBranchDetail> getRootBranch();
   Future<FamilyBranchDetail> updateRootBranch(
     UpdateRootBranchRequestDto request,

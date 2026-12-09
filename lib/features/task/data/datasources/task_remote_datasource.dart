@@ -11,6 +11,37 @@ class TaskRemoteDataSource {
 
   const TaskRemoteDataSource(this._dio);
 
+  Future<TaskModel> respondTask(
+    String eventId,
+    String taskId, {
+    String? rejectionReason,
+  }) async {
+    final response = await _dio.post(
+      '/events/${Uri.encodeComponent(eventId)}/tasks/${Uri.encodeComponent(taskId)}/${rejectionReason == null ? 'accept' : 'reject'}',
+      data: rejectionReason == null ? null : {'reason': rejectionReason.trim()},
+    );
+    return ApiResponse.requireData<TaskModel>(
+      response.data,
+      TaskModel.fromJson,
+    );
+  }
+
+  Future<TaskModel> updateProgress(
+    String eventId,
+    String taskId,
+    int percent,
+    String? note,
+  ) async {
+    final response = await _dio.post(
+      '/events/${Uri.encodeComponent(eventId)}/tasks/${Uri.encodeComponent(taskId)}/progress',
+      data: {'progressPercent': percent, 'note': note?.trim()},
+    );
+    return ApiResponse.requireData<TaskModel>(
+      response.data,
+      TaskModel.fromJson,
+    );
+  }
+
   Future<TaskModel> completeTask(String eventId, String taskId) async {
     final response = await _dio.post(
       '/events/${Uri.encodeComponent(eventId)}/tasks/'

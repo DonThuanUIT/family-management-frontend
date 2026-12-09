@@ -1,0 +1,455 @@
+import 'dart:typed_data';
+
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../task/data/models/task_models.dart';
+import '../../data/models/operational_report_models.dart';
+import '../../data/repositories/operational_report_repository_impl.dart';
+import '../providers/operational_report_providers.dart';
+import 'attendance_report_screen.dart';
+
+typedef SaveOperationalReport = Future<bool> Function(
+  Uint8List bytes,
+  String name,
+  String format,
+);
+typedef PrintOperationalReport = Future<bool> Function(
+  Uint8List bytes,
+  String name,
+);
+
+/// Three fixed operational reports; business totals and exports are supplied by the same server queries.
+class OperationalReportScreen extends ConsumerStatefulWidget {
+  final String kind;
+  final SaveOperationalReport? onSave;
+  final PrintOperationalReport? onPrint;
+  const OperationalReportScreen({
+    super.key,
+    required this.kind,
+    this.onSave,
+    this.onPrint,
+  });
+  @override
+  ConsumerState<OperationalReportScreen> createState() =>
+      _OperationalReportScreenState();
+}
+
+class _OperationalReportScreenState
+    extends ConsumerState<OperationalReportScreen> {
+  String? _branch, _event, _status;
+  String _group = 'generation';
+  bool _busy = false;
+  bool get _tasks => widget.kind == 'task-progress';
+  ReportQuery get _query => (
+    kind: widget.kind,
+    branchId: _branch,
+    groupBy: _group,
+    eventId: _event,
+    status: _status,
+  );
+  String get _title => switch (widget.kind) {
+    'genealogy' => 'Báo cáo cây phả hệ',
+    'members' => 'Báo cáo thành viên',
+    _ => 'Báo cáo tiến độ công việc',
+  };
+
+  Future<void> _export(String format, {bool print = false}) async {
+    setState(() => _busy = true);
+    final query = _query;
+    try {
+      final bytes = await ref
+          .read(operationalReportRepositoryProvider)
+          .export(query, format);
+      bool done;
+      if (print) {
+        done = widget.onPrint != null
+            ? await widget.onPrint!(bytes, _title)
+            : await Printing.layoutPdf(
+                onLayout: (_) async => bytes,
+                name: _title,
+              );
+      } else if (widget.onSave != null) {
+        done = await widget.onSave!(bytes, widget.kind, format);
+      } else {
+        final mime = switch (format) {
+          'pdf' => MimeType.pdf,
+          'csv' => MimeType.csv,
+          _ => MimeType.microsoftExcel,
+        };
+        final saved = kIsWeb
+            ? await FileSaver.instance.saveFile(
+                name: widget.kind,
+                bytes: bytes,
+                fileExtension: format,
+                mimeType: mime,
+              )
+            : await FileSaver.instance.saveAs(
+                name: widget.kind,
+                bytes: bytes,
+                fileExtension: format,
+                mimeType: mime,
+              );
+        done = saved != null && saved.isNotEmpty;
+      }
+      if (mounted && done) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              print ? 'Đã gửi báo cáo để in.' : 'Đã lưu báo cáo $format.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Không thể ${print ? 'in' : 'xuất'} báo cáo. Vui lòng thử lại.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _error(VoidCallback retry) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text(
+        'Không tải được báo cáo. Vui lòng kiểm tra quyền truy cập và thử lại.',
+      ),
+      TextButton(onPressed: retry, child: const Text('Thử lại')),
+    ],
+  );
+  Widget _dropdown(
+    String label,
+    String? value,
+    List<DropdownMenuItem<String>> items,
+    ValueChanged<String?> change, {
+    String? key,
+  }) => SizedBox(
+    width: 280,
+    child: DropdownButtonFormField<String>(
+      key: ValueKey(key ?? label),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: items,
+      onChanged: _busy ? null : change,
+    ),
+  );
+  List<DropdownMenuItem<String>> _branches(List<ReportBranch> roots) {
+    final result = <DropdownMenuItem<String>>[
+      const DropdownMenuItem(
+        value: '',
+        child: Text('Toàn bộ phạm vi được phép'),
+      ),
+    ];
+    void add(ReportBranch b, String path) {
+      final name = path.isEmpty ? b.name : '$path → ${b.name}';
+      result.add(
+        DropdownMenuItem(
+          value: b.id,
+          child: Text(name, overflow: TextOverflow.ellipsis),
+        ),
+      );
+      for (final c in b.children) {
+        add(c, name);
+      }
+    }
+
+    for (final b in roots) {
+      add(b, '');
+    }
+    return result;
+  }
+
+  Widget _people(List<ReportPerson> people) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final p in people)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            p.status == 'Deceased' ? Icons.history_edu : Icons.person_outline,
+          ),
+          title: Text(p.name),
+          subtitle: Text(
+            '${p.id} · Đời ${p.generation ?? 'chưa xác định'} · ${p.branch} · ${p.status == 'Deceased' ? 'Đã mất' : 'Còn sống'}',
+          ),
+        ),
+    ],
+  );
+  Widget _tree(ReportBranch b, String path, [int depth = 0]) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: EdgeInsets.only(
+          top: 12,
+          left: (depth * 12).clamp(0, 48).toDouble(),
+        ),
+        child: HeritageCard(
+          padding: const EdgeInsets.all(12),
+          leftAccentColor: AppColors.primary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                path.isEmpty ? b.name : '$path → ${b.name}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                'Đời nhánh ${b.generation ?? 'chưa xác định'} · ${b.id} · ${b.members.length} thành viên trực tiếp',
+              ),
+              _people(b.members),
+            ],
+          ),
+        ),
+      ),
+      for (final c in b.children)
+        _tree(c, path.isEmpty ? b.name : '$path → ${b.name}', depth + 1),
+    ],
+  );
+  Widget _genealogy() {
+    final query = _query;
+    final scope = (
+      kind: widget.kind,
+      branchId: null as String?,
+      groupBy: 'generation',
+      eventId: null as String?,
+      status: null as String?,
+    );
+    final options = ref.watch(genealogyReportProvider(scope));
+    return ref
+        .watch(genealogyReportProvider(query))
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) =>
+              _error(() => ref.invalidate(genealogyReportProvider(query))),
+          data: (r) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              options.when(
+                data: (s) => _dropdown(
+                  'Phạm vi nhánh',
+                  _branch ?? '',
+                  _branches(s.branches),
+                  (v) => setState(() => _branch = v == '' ? null : v),
+                ),
+                loading: () => const LinearProgressIndicator(),
+                error: (_, _) => _error(
+                  () => ref.invalidate(genealogyReportProvider(scope)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Tổng: ${r.total} · Còn sống: ${r.living} · Đã mất: ${r.deceased}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              _actions(),
+              if (r.branches.isEmpty)
+                const Text('Chưa có dữ liệu trong phạm vi đã chọn.'),
+              if (widget.kind == 'genealogy')
+                ...r.branches.map((b) => _tree(b, ''))
+              else
+                ...r.groups.map(
+                  (g) => Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: HeritageCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${g.label} — ${g.total} người; sống: ${g.living}; mất: ${g.deceased}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          _people(g.members),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (widget.kind == 'members' &&
+                  r.total == 0 &&
+                  r.branches.isNotEmpty)
+                const Text('Chưa có thành viên trong phạm vi đã chọn.'),
+            ],
+          ),
+        );
+  }
+
+  Widget _actions() => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final format in ['pdf', 'xlsx', 'csv'])
+          OutlinedButton(
+            onPressed: _busy ? null : () => _export(format),
+            child: Text('Xuất ${format.toUpperCase()}'),
+          ),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : () => _export('pdf', print: true),
+          icon: const Icon(Icons.print_outlined),
+          label: const Text('In báo cáo'),
+        ),
+        if (_busy)
+          const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(),
+          ),
+      ],
+    ),
+  );
+  String _date(DateTime? value) => value == null
+      ? 'Chưa xác định'
+      : AppFormatters.formatDateTime(value.toLocal());
+  Widget _taskReport() {
+    if (_event == null) {
+      return const Text('Chọn sự kiện để xem báo cáo công việc.');
+    }
+    final query = _query;
+    return ref
+        .watch(taskProgressReportProvider(query))
+        .when(
+          loading: () => const CircularProgressIndicator(),
+          error: (_, _) =>
+              _error(() => ref.invalidate(taskProgressReportProvider(query))),
+          data: (r) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(r.eventName, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Tổng: ${r.total} · Hoàn thành: ${r.completed} · Quá hạn: ${r.overdue}',
+              ),
+              Text(
+                'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
+              ),
+              _actions(),
+              if (r.tasks.isEmpty)
+                const Text('Chưa có công việc trong phạm vi đã chọn.'),
+              for (final t in r.tasks)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: HeritageCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.name,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(TaskStatusEnum.fromCode(t.status).displayName),
+                        Text(
+                          'Phụ trách: ${t.assignee.isEmpty ? 'Chưa giao' : t.assignee}',
+                        ),
+                        Text('Hạn chót: ${_date(t.deadline)}'),
+                        Text(
+                          'Tiến độ: ${t.progress == null ? 'Chưa xác định' : '${t.progress}%'}',
+                        ),
+                        if (t.note.isNotEmpty) Text(t.note),
+                        Text('Hoàn thành lúc: ${_date(t.completedAt)}'),
+                        Text(
+                          'Mức trễ: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.canvas,
+    appBar: AppBar(
+      title: Text(_title),
+      actions: [
+        IconButton(
+          tooltip: 'Làm mới báo cáo',
+          onPressed: _busy
+              ? null
+              : () {
+                  if (_tasks) {
+                    ref.invalidate(taskProgressReportProvider(_query));
+                    ref.invalidate(attendanceReportEventsProvider);
+                  } else {
+                    ref.invalidate(genealogyReportProvider);
+                  }
+                },
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.kind == 'members')
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _dropdown('Nhóm thành viên', _group, const [
+                DropdownMenuItem(value: 'generation', child: Text('Theo đời')),
+                DropdownMenuItem(value: 'branch', child: Text('Theo nhánh')),
+              ], (v) => setState(() => _group = v!)),
+            ),
+          if (_tasks) ...[
+            ref
+                .watch(attendanceReportEventsProvider)
+                .when(
+                  loading: () => const CircularProgressIndicator(),
+                  error: (_, _) => _error(
+                    () => ref.invalidate(attendanceReportEventsProvider),
+                  ),
+                  data: (events) => events.isEmpty
+                      ? const Text('Chưa có sự kiện để báo cáo.')
+                      : _dropdown(
+                          'Chọn sự kiện',
+                          _event,
+                          events
+                              .map(
+                                (e) => DropdownMenuItem(
+                                  value: e.eventId,
+                                  child: Text(
+                                    e.eventName,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          (v) => setState(() => _event = v),
+                        ),
+                ),
+            const SizedBox(height: 12),
+            _dropdown('Trạng thái công việc', _status ?? '', [
+              const DropdownMenuItem(value: '', child: Text('Tất cả')),
+              for (final s in TaskStatusEnum.values)
+                DropdownMenuItem(value: s.code, child: Text(s.displayName)),
+            ], (v) => setState(() => _status = v == '' ? null : v)),
+            const SizedBox(height: 16),
+            _taskReport(),
+          ] else
+            _genealogy(),
+        ],
+      ),
+    ),
+  );
+}

@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../event/data/models/event_models.dart';
+import '../../../event/data/repositories/event_repository_impl.dart';
+import '../../../event/presentation/screens/event_logistics_dashboard_screen.dart';
+
+final attendanceReportEventsProvider =
+    FutureProvider.autoDispose<List<EventModel>>(
+      (ref) => ref.watch(eventRepositoryProvider).getEvents(),
+      retry: (_, _) => null,
+    );
+
+/// US-66 reuses the authoritative US-42 query, filters and export.
+class AttendanceReportScreen extends ConsumerStatefulWidget {
+  final String? initialEventId;
+  final SaveExportedFileCallback? onSaveFile;
+  final PrintLogisticsPdfCallback? onPrintPdf;
+  const AttendanceReportScreen({
+    super.key,
+    this.initialEventId,
+    this.onSaveFile,
+    this.onPrintPdf,
+  });
+  @override
+  ConsumerState<AttendanceReportScreen> createState() =>
+      _AttendanceReportScreenState();
+}
+
+class _AttendanceReportScreenState
+    extends ConsumerState<AttendanceReportScreen> {
+  String? _eventId;
+  @override
+  void initState() {
+    super.initState();
+    _eventId = widget.initialEventId;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final events = ref.watch(attendanceReportEventsProvider);
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: AppBar(title: const Text('Báo cáo người / hộ đăng ký')),
+      body: events.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Không tải được danh sách sự kiện.'),
+              TextButton(
+                onPressed: () => ref.invalidate(attendanceReportEventsProvider),
+                child: const Text('Thử lại'),
+              ),
+            ],
+          ),
+        ),
+        data: (list) => list.isEmpty
+            ? const Center(child: Text('Chưa có sự kiện để báo cáo.'))
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('attendance_event_filter'),
+                      initialValue: list.any((e) => e.eventId == _eventId)
+                          ? _eventId
+                          : null,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Chọn sự kiện',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: list
+                          .map(
+                            (e) => DropdownMenuItem(
+                              value: e.eventId,
+                              child: Text(
+                                e.eventName,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (id) => setState(() => _eventId = id),
+                    ),
+                  ),
+                  Expanded(
+                    child: _eventId == null
+                        ? const Center(
+                            child: Text(
+                              'Chọn sự kiện để xem danh sách đăng ký.',
+                            ),
+                          )
+                        : EventLogisticsDashboardScreen(
+                            key: ValueKey(_eventId),
+                            eventId: _eventId!,
+                            reportMode: true,
+                            onSaveFile: widget.onSaveFile,
+                            onPrintPdf: widget.onPrintPdf,
+                          ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

@@ -1,3 +1,5 @@
+import '../models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -9,6 +11,16 @@ import '../models/member_import_models.dart';
 import '../models/privacy_setting_models.dart';
 
 abstract class GenealogyRemoteDataSource {
+  Future<void> updateContact(String memberId, MemberContactRequest request);
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  );
+
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  );
   Future<BranchDetailDto> getRootBranch();
   Future<BranchDetailDto> updateRootBranch(UpdateRootBranchRequestDto request);
   Future<BranchTreeNodeDto> getBranchTree();
@@ -49,6 +61,74 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
   final Dio _dio;
 
   GenealogyRemoteDataSourceImpl(this._dio);
+
+  @override
+  Future<void> updateContact(
+    String memberId,
+    MemberContactRequest request,
+  ) async {
+    try {
+      await _dio.put(
+        'members/${Uri.encodeComponent(memberId)}/contact',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      throw _memberWriteError(error);
+    }
+  }
+
+  @override
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  ) async {
+    try {
+      await _dio.post(
+        'branches/${Uri.encodeComponent(branchId)}/members',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      throw _memberWriteError(error);
+    }
+  }
+
+  DemographicsException _memberWriteError(DioException error) {
+    final body = error.response?.data;
+    final message = body is Map ? body['message'] : null;
+    return DemographicsException(
+      message is String
+          ? message
+          : 'Không thể lưu hồ sơ. Vui lòng kiểm tra kết nối và thử lại.',
+      const {},
+    );
+  }
+
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) async {
+    try {
+      await _dio.put(
+        'members/${Uri.encodeComponent(memberId)}/demographics',
+        data: request.toJson(),
+      );
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      final message = body is Map ? body['message'] : null;
+      final errors = body is Map ? body['errors'] : null;
+      throw DemographicsException(
+        message is String
+            ? message
+            : 'Không thể lưu nhân khẩu. Vui lòng thử lại.',
+        errors is Map
+            ? errors.map(
+                (key, value) => MapEntry(key.toString(), value.toString()),
+              )
+            : const {},
+      );
+    }
+  }
 
   @override
   Future<BranchDetailDto> getRootBranch() async {
@@ -294,7 +374,16 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
     required UpdateLifeStatusRequestDto request,
   }) async {
     try {
-      await _dio.put('members/$memberId/life-status', data: request.toJson());
+      final response = await _dio.put(
+        'members/$memberId/life-status',
+        data: request.toJson(),
+      );
+      final data = response.data;
+      if (data is! Map || data['success'] != true || data['data'] is! Map) {
+        throw Exception(
+          'Không nhận được xác nhận cập nhật tình trạng thành viên',
+        );
+      }
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
@@ -312,8 +401,13 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
         options: Options(responseType: ResponseType.bytes),
       );
       final bytes = response.data;
-      if (bytes == null || bytes.isEmpty) {
-        throw Exception('Không nhận được file mẫu từ máy chủ');
+      if (bytes == null ||
+          bytes.length < 4 ||
+          bytes[0] != 0x50 ||
+          bytes[1] != 0x4b ||
+          bytes[2] != 3 ||
+          bytes[3] != 4) {
+        throw Exception('Không nhận được file Excel mẫu hợp lệ từ máy chủ');
       }
       return Uint8List.fromList(bytes);
     } on DioException catch (e) {
@@ -338,7 +432,9 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
         data: formData,
       );
       final data = response.data;
-      if (data != null && data['data'] != null) {
+      if (data is Map &&
+          data['success'] == true &&
+          data['data'] is Map<String, dynamic>) {
         return ImportMembersPreviewResponseDto.fromJson(
           data['data'] as Map<String, dynamic>,
         );
@@ -363,7 +459,9 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
         data: request.toJson(),
       );
       final data = response.data;
-      if (data != null && data['data'] != null) {
+      if (data is Map &&
+          data['success'] == true &&
+          data['data'] is Map<String, dynamic>) {
         return ImportMembersConfirmResponseDto.fromJson(
           data['data'] as Map<String, dynamic>,
         );

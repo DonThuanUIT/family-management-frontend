@@ -1,3 +1,5 @@
+import '../models/member_demographics_models.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,20 @@ import '../models/member_import_models.dart';
 import '../models/privacy_setting_models.dart';
 
 class GenealogyRepositoryImpl implements GenealogyRepository {
+  @override
+  Future<void> updateContact(String memberId, MemberContactRequest request) =>
+      _remoteDataSource.updateContact(memberId, request);
+  @override
+  Future<void> createMember(
+    String branchId,
+    CreateMemberProfileRequest request,
+  ) => _remoteDataSource.createMember(branchId, request);
+
+  @override
+  Future<void> updateDemographics(
+    String memberId,
+    MemberDemographicsRequest request,
+  ) => _remoteDataSource.updateDemographics(memberId, request);
   final GenealogyRemoteDataSource _remoteDataSource;
 
   GenealogyRepositoryImpl(this._remoteDataSource);
@@ -43,7 +59,6 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
     return _remoteDataSource.getClanMembers();
   }
 
-  @override
   @override
   Future<BranchDetailDto> updateBranch(
     String branchId,

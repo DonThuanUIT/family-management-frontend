@@ -16,6 +16,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeTaskRepository implements TaskRepository {
+  @override
+  Future<TaskModel> respondTask(
+    String eventId,
+    String taskId, {
+    String? rejectionReason,
+  }) async => throw UnimplementedError('Not used by this fixture');
+  @override
+  Future<TaskModel> updateProgress(
+    String eventId,
+    String taskId,
+    int percent,
+    String? note,
+  ) async => throw UnimplementedError('Not used by this fixture');
+
   List<TaskModel> mockTasks;
 
   FakeTaskRepository({required this.mockTasks});

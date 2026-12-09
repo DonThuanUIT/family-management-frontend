@@ -1,3 +1,5 @@
+import 'task_workflow_actions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,19 +74,30 @@ class TaskCard extends StatelessWidget {
           eventId: task.eventId,
         );
 
-        return _TaskCardView(
-          task: task,
-          canManage: canManage,
-          isClosed: isClosed,
-          onReassign: onReassign,
-          onComplete: onComplete,
-          isCompleting: isCompleting,
-          advanceState: advanceState,
-          canCreateAdvance: canCreateAdvance,
-          canDisburseAdvance: canDisburseAdvance,
-          onDisburse: (voucher) {
-            ConfirmDisbursementDialog.show(context, voucher: voucher);
-          },
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TaskCardView(
+              task: task,
+              canManage: canManage,
+              isClosed: isClosed,
+              onReassign: onReassign,
+              onComplete: onComplete,
+              isCompleting: isCompleting,
+              advanceState: advanceState,
+              canCreateAdvance: canCreateAdvance,
+              canDisburseAdvance: canDisburseAdvance,
+              onDisburse: (voucher) {
+                ConfirmDisbursementDialog.show(context, voucher: voucher);
+              },
+            ),
+            TaskWorkflowActions(
+              key: ValueKey('workflow-${task.taskId}'),
+              task: task,
+              isClosed: isClosed,
+              showComplete: !canManage,
+            ),
+          ],
         );
       },
     );

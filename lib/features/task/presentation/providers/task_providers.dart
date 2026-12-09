@@ -8,6 +8,7 @@ import '../../domain/repositories/task_repository.dart';
 
 /// State quản lý danh sách công việc chuẩn bị cho một sự kiện.
 class TaskListState {
+  final bool onlyMine;
   final bool isLoading;
   final String? errorMessage;
   final List<TaskModel> tasks;
@@ -15,6 +16,7 @@ class TaskListState {
   final String searchQuery;
 
   const TaskListState({
+    this.onlyMine = false,
     this.isLoading = false,
     this.errorMessage,
     this.tasks = const [],
@@ -25,6 +27,7 @@ class TaskListState {
   /// Danh sách công việc sau khi áp dụng bộ lọc trạng thái và tìm kiếm.
   List<TaskModel> get filteredTasks {
     return tasks.where((task) {
+      if (onlyMine && !task.assignedToMe) return false;
       if (selectedStatus != null && task.status != selectedStatus) {
         return false;
       }
@@ -62,6 +65,7 @@ class TaskListState {
       tasks.fold<int>(0, (sum, t) => sum + t.advanceBudget);
 
   TaskListState copyWith({
+    bool? onlyMine,
     bool? isLoading,
     String? errorMessage,
     bool clearError = false,
@@ -71,6 +75,7 @@ class TaskListState {
     String? searchQuery,
   }) {
     return TaskListState(
+      onlyMine: onlyMine ?? this.onlyMine,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       tasks: tasks ?? this.tasks,
@@ -146,6 +151,29 @@ class TaskListNotifier extends Notifier<TaskListState> {
     final completed = await _repository.completeTask(eventId, taskId);
     _replaceTask(completed);
     ref.invalidate(eventLockPrecheckProvider(eventId));
+  }
+
+  void setOnlyMine(bool value) {
+    state = state.copyWith(onlyMine: value);
+  }
+
+  Future<void> respond(String taskId, {String? reason}) async {
+    final updated = await _repository.respondTask(
+      eventId,
+      taskId,
+      rejectionReason: reason,
+    );
+    _replaceTask(updated);
+  }
+
+  Future<void> updateProgress(String taskId, int percent, String? note) async {
+    final updated = await _repository.updateProgress(
+      eventId,
+      taskId,
+      percent,
+      note,
+    );
+    _replaceTask(updated);
   }
 
   void _replaceTask(TaskModel updated) {

@@ -234,6 +234,16 @@ void main() {
 
       await tester.pumpWidget(
         buildShell(
+          location: '/reports/members',
+          child: const Center(child: Text('Member report')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chín Báo Cáo'), findsOneWidget);
+      expect(find.text('Cây Phả Hệ'), findsNothing);
+
+      await tester.pumpWidget(
+        buildShell(
           location: '/finance/ledger',
           child: const Center(child: Text('Ledger')),
         ),
@@ -373,9 +383,8 @@ void main() {
       // Section headers reflect member scope
       expect(find.text('GIA PHẢ'), findsOneWidget);
       expect(find.text('SỰ KIỆN & ĐÓNG GÓP'), findsOneWidget);
-      expect(find.text('QUỸ CHUNG'), findsOneWidget);
+      expect(find.text('QUỸ CHUNG & BÁO CÁO'), findsOneWidget);
       expect(find.text('CÁ NHÂN'), findsOneWidget);
-      expect(find.text('QUỸ CHUNG & BÁO CÁO'), findsNothing);
       expect(find.text('QUẢN TRỊ & CÁ NHÂN'), findsNothing);
 
       // GIA PHẢ: only Cây Phả Hệ and Thông Tin Dòng Họ
@@ -393,10 +402,11 @@ void main() {
       expect(find.text('Kho Bảo Vật'), findsOneWidget);
       expect(find.text('Sổ Cái & Tiếp Nhận'), findsNothing);
 
-      // QUỸ CHUNG: only Sổ Cái Quỹ Chung
-      await tester.tap(find.text('QUỸ CHUNG'));
+      // QUỸ CHUNG & BÁO CÁO: Sổ Cái Quỹ Chung and unified Chín Báo Cáo hub
+      await tester.tap(find.text('QUỸ CHUNG & BÁO CÁO'));
       await tester.pumpAndSettle();
       expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Chín Báo Cáo'), findsOneWidget);
       expect(find.text('Bảng Kê Công Đức'), findsNothing);
       expect(find.text('Đóng Góp Theo Nhánh'), findsNothing);
       expect(find.text('Chứng Từ Sự Kiện'), findsNothing);

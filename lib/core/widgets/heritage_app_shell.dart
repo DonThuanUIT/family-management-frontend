@@ -237,43 +237,23 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
         ],
       ),
-      _SidebarSection(
+      const _SidebarSection(
         id: 'finance',
-        title: session.canViewAnyFinancialReport
-            ? 'QUỸ CHUNG & BÁO CÁO'
-            : 'QUỸ CHUNG',
+        title: 'QUỸ CHUNG & BÁO CÁO',
         icon: Icons.account_balance_wallet_outlined,
         entries: [
-          const _SidebarEntry(
+          _SidebarEntry(
             label: 'Sổ Cái Quỹ Chung',
             route: '/finance/ledger',
             icon: Icons.verified_user_outlined,
             activePrefixes: ['/finance/'],
           ),
-          if (session.canViewContributionsListReport)
-            const _SidebarEntry(
-              label: 'Bảng Kê Công Đức',
-              route: '/reports/contributions-list',
-              icon: Icons.fact_check_outlined,
-            ),
-          if (session.canViewBranchContributionsReport)
-            const _SidebarEntry(
-              label: 'Đóng Góp Theo Nhánh',
-              route: '/reports/branch-contributions',
-              icon: Icons.pie_chart_outline_rounded,
-            ),
-          if (session.canViewFinancialVouchersReport)
-            const _SidebarEntry(
-              label: 'Chứng Từ Sự Kiện',
-              route: '/reports/financial-vouchers',
-              icon: Icons.request_quote_outlined,
-            ),
-          if (session.canViewAnnualFundFlowReport)
-            const _SidebarEntry(
-              label: 'Tài Chính Nhiều Năm',
-              route: '/reports/annual-fund-flow',
-              icon: Icons.show_chart_rounded,
-            ),
+          _SidebarEntry(
+            label: 'Chín Báo Cáo',
+            route: '/reports',
+            icon: Icons.assessment_outlined,
+            activePrefixes: ['/reports/'],
+          ),
         ],
       ),
       _SidebarSection(

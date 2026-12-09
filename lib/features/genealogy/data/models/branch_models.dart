@@ -249,9 +249,7 @@ class BranchMemberItem {
       generation: gen,
       birthDeathInfo: birthDeath,
       roleInBranch: gen == 1 ? 'Khởi Tổ / Trưởng Tộc' : 'Đời $gen',
-      gender: (json['gender']?.toString().toLowerCase() == 'female')
-          ? 'female'
-          : 'male',
+      gender: json['gender']?.toString().toLowerCase() ?? 'unknown',
       isActivated: !isPlaceholder,
       phone: phone,
       email: email,
