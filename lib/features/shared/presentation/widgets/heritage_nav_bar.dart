@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../../notification/presentation/providers/notification_providers.dart';
 import '../../../notification/presentation/widgets/notification_center_dialog.dart';
 
@@ -65,6 +66,55 @@ const List<HeritageNavItem> kHeritageNavItems = [
     activeIcon: Icons.qr_code_2,
   ),
 ];
+
+bool _hasEventContributionDeskRole(DualRbacSession session, WidgetRef ref) {
+  if (session.memberId.isEmpty) return false;
+  return ref
+      .watch(eventListProvider)
+      .events
+      .any(
+        (event) => event.personnel.any(
+          (p) =>
+              p.memberId == session.memberId &&
+              (p.roleEnum == EventContextualRole.eventTreasurer ||
+                  p.roleEnum == EventContextualRole.headOfOrganizer),
+        ),
+      );
+}
+
+/// Trả về 5 mục điều hướng chính phù hợp theo quyền của tài khoản hiện tại.
+List<HeritageNavItem> resolveHeritageNavItems(
+  DualRbacSession session, {
+  bool hasEventContributionRole = false,
+}) {
+  final canReceive =
+      session.canAccessContributionDesk || hasEventContributionRole;
+  return [
+    if (canReceive)
+      kHeritageNavItems[0]
+    else
+      const HeritageNavItem(
+        label: 'Lịch Sử Đóng Góp',
+        shortLabel: 'Lịch Sử',
+        route: '/contributions/my-history',
+        icon: Icons.history_edu_outlined,
+        activeIcon: Icons.history_edu,
+      ),
+    kHeritageNavItems[1],
+    kHeritageNavItems[2],
+    kHeritageNavItems[3],
+    if (session.canManageInvitations)
+      kHeritageNavItems[4]
+    else
+      const HeritageNavItem(
+        label: 'Đóng Góp VietQR',
+        shortLabel: 'Đóng Góp',
+        route: '/contributions/online',
+        icon: Icons.qr_code_scanner_outlined,
+        activeIcon: Icons.qr_code_scanner,
+      ),
+  ];
+}
 
 /// Ánh xạ route sang tiêu đề ngắn gọn trên Top Bar của [HeritageAppShell].
 String resolveHeritageRouteTitle(String route) {
@@ -174,6 +224,10 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
     final authState = ref.watch(authStateProvider);
     final notifState = ref.watch(notificationListProvider);
     final unreadSummary = notifState.unreadSummary;
+    final navItems = resolveHeritageNavItems(
+      session,
+      hasEventContributionRole: _hasEventContributionDeskRole(session, ref),
+    );
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
@@ -334,7 +388,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             alignment: Alignment.center,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: kHeritageNavItems.map((item) {
+                              children: navItems.map((item) {
                                 final isActive = currentRoute == item.route;
                                 final displayLabel = isMediumWide
                                     ? item.label
@@ -498,7 +552,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                           ),
                         ),
                         const PopupMenuDivider(),
-                        ...kHeritageNavItems.map(
+                        ...navItems.map(
                           (nav) => PopupMenuItem(
                             value: nav.route,
                             child: _NavPopupRow(
@@ -517,22 +571,24 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             isActive: currentRoute == '/clan-info',
                           ),
                         ),
-                        PopupMenuItem(
-                          value: '/roles',
-                          child: _NavPopupRow(
-                            icon: Icons.admin_panel_settings_outlined,
-                            label: 'Phân Quyền Vai Trò',
-                            isActive: currentRoute == '/roles',
+                        if (session.canManageRoles)
+                          PopupMenuItem(
+                            value: '/roles',
+                            child: _NavPopupRow(
+                              icon: Icons.admin_panel_settings_outlined,
+                              label: 'Phân Quyền Vai Trò',
+                              isActive: currentRoute == '/roles',
+                            ),
                           ),
-                        ),
-                        PopupMenuItem(
-                          value: '/join-requests',
-                          child: _NavPopupRow(
-                            icon: Icons.how_to_reg_outlined,
-                            label: 'Quản Lý Đơn Gia Nhập',
-                            isActive: currentRoute == '/join-requests',
+                        if (session.canReviewBranchJoinRequests)
+                          PopupMenuItem(
+                            value: '/join-requests',
+                            child: _NavPopupRow(
+                              icon: Icons.how_to_reg_outlined,
+                              label: 'Quản Lý Đơn Gia Nhập',
+                              isActive: currentRoute == '/join-requests',
+                            ),
                           ),
-                        ),
                         PopupMenuItem(
                           value: '/notifications',
                           child: _NavPopupRow(
@@ -541,14 +597,15 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             isActive: currentRoute == '/notifications',
                           ),
                         ),
-                        PopupMenuItem(
-                          value: '/audit-logs',
-                          child: _NavPopupRow(
-                            icon: Icons.history_edu_outlined,
-                            label: 'Nhật Ký Thao Tác (Audit Log)',
-                            isActive: currentRoute == '/audit-logs',
+                        if (session.canViewAuditLogs)
+                          PopupMenuItem(
+                            value: '/audit-logs',
+                            child: _NavPopupRow(
+                              icon: Icons.history_edu_outlined,
+                              label: 'Nhật Ký Thao Tác (Audit Log)',
+                              isActive: currentRoute == '/audit-logs',
+                            ),
                           ),
-                        ),
                         if (session.canManageDatabaseBackups)
                           PopupMenuItem(
                             value: '/admin/backups',
@@ -585,9 +642,12 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 color: AppColors.danger,
                               ),
                               SizedBox(width: 10),
-                              Text(
-                                'Đăng Xuất Dòng Họ',
-                                style: TextStyle(color: AppColors.danger),
+                              Flexible(
+                                child: Text(
+                                  'Đăng Xuất Dòng Họ',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: AppColors.danger),
+                                ),
                               ),
                             ],
                           ),
@@ -850,11 +910,14 @@ class _NavPopupRow extends StatelessWidget {
           color: isActive ? AppColors.primary : AppColors.inkSecondary,
         ),
         const SizedBox(width: 10),
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-            color: isActive ? AppColors.primary : AppColors.ink,
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+              color: isActive ? AppColors.primary : AppColors.ink,
+            ),
           ),
         ),
       ],
@@ -863,7 +926,7 @@ class _NavPopupRow extends StatelessWidget {
 }
 
 /// Thanh Bottom Navigation Bar trên thiết bị di động (Mobile / Narrow Screens)
-class HeritageBottomNavBar extends StatelessWidget {
+class HeritageBottomNavBar extends ConsumerWidget {
   final String currentRoute;
   final bool isShellOwner;
 
@@ -873,11 +936,25 @@ class HeritageBottomNavBar extends StatelessWidget {
     this.isShellOwner = false,
   });
 
-  static int _resolveBottomTabIndex(String route) {
+  static int _resolveBottomTabIndex(String route, List<HeritageNavItem> items) {
+    if (route == '/contributions/online' ||
+        route.startsWith('/online-contributions')) {
+      final onlineIdx = items.indexWhere(
+        (i) => i.route == '/contributions/online',
+      );
+      if (onlineIdx >= 0) return onlineIdx;
+      return 0;
+    }
+    if (route == '/contributions/my-history' ||
+        route.startsWith('/my-contributions')) {
+      final historyIdx = items.indexWhere(
+        (i) => i.route == '/contributions/my-history',
+      );
+      if (historyIdx >= 0) return historyIdx;
+      return 0;
+    }
     if (route == '/contributions' ||
         route.startsWith('/contributions/') ||
-        route.startsWith('/online-contributions') ||
-        route.startsWith('/my-contributions') ||
         route.startsWith('/bank-reconciliation') ||
         route.startsWith('/finance/')) {
       return 0;
@@ -890,12 +967,14 @@ class HeritageBottomNavBar extends StatelessWidget {
         route.startsWith('/genealogy/')) {
       return 3;
     }
-    if (route == '/clan-invites') return 4;
+    if (route == '/clan-invites') {
+      return items.indexWhere((i) => i.route == '/clan-invites');
+    }
     return -1;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (!isShellOwner && HeritageShellScope.isInside(context)) {
       return const SizedBox.shrink();
     }
@@ -903,7 +982,12 @@ class HeritageBottomNavBar extends StatelessWidget {
     final isMobile = MediaQuery.of(context).size.width < 860;
     if (!isMobile) return const SizedBox.shrink();
 
-    final matchedIndex = _resolveBottomTabIndex(currentRoute);
+    final session = ref.watch(dualRbacSessionProvider);
+    final navItems = resolveHeritageNavItems(
+      session,
+      hasEventContributionRole: _hasEventContributionDeskRole(session, ref),
+    );
+    final matchedIndex = _resolveBottomTabIndex(currentRoute, navItems);
     final hasMatchedTab = matchedIndex >= 0;
 
     return Container(
@@ -915,7 +999,7 @@ class HeritageBottomNavBar extends StatelessWidget {
         currentIndex: hasMatchedTab ? matchedIndex : 0,
         onTap: (index) {
           if (matchedIndex != index) {
-            context.go(kHeritageNavItems[index].route);
+            context.go(navItems[index].route);
           }
         },
         type: BottomNavigationBarType.fixed,
@@ -931,15 +1015,13 @@ class HeritageBottomNavBar extends StatelessWidget {
         ),
         elevation: 8,
         items: [
-          for (int i = 0; i < kHeritageNavItems.length; i++)
+          for (int i = 0; i < navItems.length; i++)
             BottomNavigationBarItem(
               icon: Icon(
-                matchedIndex == i
-                    ? kHeritageNavItems[i].activeIcon
-                    : kHeritageNavItems[i].icon,
+                matchedIndex == i ? navItems[i].activeIcon : navItems[i].icon,
                 size: 22,
               ),
-              label: kHeritageNavItems[i].shortLabel,
+              label: navItems[i].shortLabel,
             ),
         ],
       ),
