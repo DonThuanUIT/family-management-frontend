@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../widgets/notification_center_dialog.dart';
@@ -15,7 +14,7 @@ class NotificationCenterScreen extends ConsumerWidget {
     final isDesktop = MediaQuery.of(context).size.width >= 860;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/notifications'),

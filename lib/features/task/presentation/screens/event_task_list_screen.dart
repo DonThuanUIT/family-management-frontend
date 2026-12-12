@@ -188,7 +188,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

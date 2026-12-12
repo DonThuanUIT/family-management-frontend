@@ -468,7 +468,7 @@ class _OnlineContributionScreenState
     final bankingAsync = ref.watch(clanBankingInfoProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/contributions/online'),

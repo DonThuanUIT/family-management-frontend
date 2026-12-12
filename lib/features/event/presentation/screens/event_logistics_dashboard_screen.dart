@@ -142,7 +142,7 @@ class _EventLogisticsDashboardScreenState
     final isInsideShell = HeritageShellScope.isInside(context);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell || widget.reportMode
           ? null
           : AppBar(

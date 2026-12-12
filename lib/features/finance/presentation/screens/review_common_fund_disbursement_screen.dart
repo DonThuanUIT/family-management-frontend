@@ -203,7 +203,7 @@ class _ReviewCommonFundDisbursementScreenState
         : 'Chọn phiếu chi cần thẩm định';
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

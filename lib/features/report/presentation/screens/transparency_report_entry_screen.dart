@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../providers/report_integration_providers.dart';
 import 'event_transparency_report_screen.dart';
 import 'report_hub_screen.dart';
@@ -26,7 +26,7 @@ class _TransparencyReportEntryScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.canvas,
+    backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
     appBar: AppBar(title: const Text('Thu chi minh bạch sau sự kiện')),
     body: ref
         .watch(reportEventsProvider)

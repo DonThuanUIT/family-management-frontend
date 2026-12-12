@@ -161,7 +161,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final isInsideShell = HeritageShellScope.isInside(context);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(

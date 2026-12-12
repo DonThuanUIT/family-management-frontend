@@ -98,7 +98,10 @@ class MemberImportScreen extends ConsumerWidget {
         : '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập thành công ${confirmResult.insertedCount} thành viên vào cơ sở dữ liệu'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}';
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/members/import'),

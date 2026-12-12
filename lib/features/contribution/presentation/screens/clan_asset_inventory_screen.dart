@@ -211,7 +211,7 @@ class _ClanAssetInventoryScreenState
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/clan-assets'),

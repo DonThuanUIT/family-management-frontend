@@ -187,7 +187,10 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        backgroundColor,
+      ),
       appBar: isInsideShell
           ? null
           : AppBar(

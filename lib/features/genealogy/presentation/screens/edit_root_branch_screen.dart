@@ -138,7 +138,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
         : (branchState.isLoading ? 'Đang tải dữ liệu...' : 'Nhánh gốc');
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

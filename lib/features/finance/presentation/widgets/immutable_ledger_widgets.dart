@@ -1147,7 +1147,7 @@ class _DesktopLedgerRow extends StatelessWidget {
 
     final rowBg = isHighlighted
         ? AppColors.amberSoft
-        : (isSelected ? const Color(0x0A8B1E1E) : Colors.white);
+        : (isSelected ? const Color(0x0A8B1E1E) : Colors.transparent);
 
     return Material(
       color: rowBg,
@@ -1555,7 +1555,9 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      color: isHighlighted ? AppColors.amberSoft : Colors.white,
+      color: isHighlighted
+          ? AppColors.amberSoft
+          : AppColors.surface.withValues(alpha: 0.82),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(

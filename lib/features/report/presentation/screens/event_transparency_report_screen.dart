@@ -304,7 +304,10 @@ class _EventTransparencyReportScreenState
     );
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       appBar: isInsideShell
           ? null
           : AppBar(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
 import '../../../event/presentation/screens/event_logistics_dashboard_screen.dart';
@@ -41,7 +41,7 @@ class _AttendanceReportScreenState
   Widget build(BuildContext context) {
     final events = ref.watch(attendanceReportEventsProvider);
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: AppBar(title: const Text('Báo cáo người / hộ đăng ký')),
       body: events.when(
         loading: () => const Center(child: CircularProgressIndicator()),

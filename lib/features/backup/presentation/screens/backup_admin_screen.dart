@@ -198,7 +198,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
 
     if (!session.canManageDatabaseBackups) {
       return Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
         appBar: isInsideShell
             ? null
             : AppBar(
@@ -303,7 +303,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     final recoveriesAsync = ref.watch(recentRecoveriesProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

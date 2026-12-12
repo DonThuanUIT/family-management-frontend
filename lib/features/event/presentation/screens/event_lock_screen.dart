@@ -228,7 +228,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
     );
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        backgroundColor,
+      ),
       appBar: isInsideShell
           ? null
           : AppBar(

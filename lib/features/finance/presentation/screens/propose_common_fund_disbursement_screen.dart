@@ -469,7 +469,7 @@ class _ProposeCommonFundDisbursementScreenState
     );
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

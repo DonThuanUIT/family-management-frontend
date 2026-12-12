@@ -231,7 +231,10 @@ class _AnnualFundFlowReportScreenState
 
     if (!session.canViewAnnualFundFlowReport) {
       return Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+          context,
+          _bgColor,
+        ),
         appBar: HeritageShellScope.appBarOrNull(
           context,
           _buildStandaloneAppBar(context),
@@ -333,7 +336,10 @@ class _AnnualFundFlowReportScreenState
     final scopeTitle = _scopeLabel(_filters);
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         _buildStandaloneAppBar(context),

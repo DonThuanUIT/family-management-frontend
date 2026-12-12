@@ -173,7 +173,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final clanName = ref.watch(branchTreeProvider).value?.clanName ?? 'Dòng họ';
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/events'),

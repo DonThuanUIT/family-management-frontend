@@ -453,7 +453,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     );
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        backgroundColor,
+      ),
       appBar: isInsideShell
           ? null
           : AppBar(
