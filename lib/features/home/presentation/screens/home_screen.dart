@@ -85,7 +85,7 @@ class _DotGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.primary.withAlpha(26)
+      ..color = AppColors.primary.withAlpha(14)
       ..style = PaintingStyle.fill;
     const step = 22.0;
     for (double x = step / 2; x < size.width; x += step) {
@@ -502,7 +502,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isAuthOrTreeLoading = authState.isLoading || treeAsync.isLoading;
 
     return Scaffold(
-      backgroundColor: kBgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        kBgColor,
+      ),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/home'),

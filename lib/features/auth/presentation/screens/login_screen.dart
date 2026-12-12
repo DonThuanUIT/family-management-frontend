@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 import '../../../invitation/presentation/widgets/position_link_quick_claim_card.dart';
 import '../../data/datasources/biometric_session_storage.dart';
 import '../providers/auth_state_provider.dart';
@@ -103,6 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -139,18 +141,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 32 : 20,
-              vertical: 16,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: isDesktop ? 1040 : 480),
-              child: isDesktop
-                  ? _buildDesktopLayout(context, authState)
-                  : _buildMobileLayout(context, authState),
+      body: HeritageBronzeDrumBackground(
+        opacity: isDesktop ? 0.20 : 0.18,
+        alignment: Alignment.center,
+        desktopMaxSize: 1380.0,
+        useMaxDimension: isDesktop,
+        offset: Offset.zero,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 32 : 20,
+                vertical: 16,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: isDesktop ? 1040 : 480),
+                child: isDesktop
+                    ? _buildDesktopLayout(context, authState)
+                    : _buildMobileLayout(context, authState),
+              ),
             ),
           ),
         ),
@@ -162,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildDesktopLayout(BuildContext context, dynamic authState) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surface.withValues(alpha: 0.84),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.elevatedShadow,

@@ -52,7 +52,7 @@ class HeritageCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppColors.surface,
+        color: backgroundColor ?? AppColors.surface.withValues(alpha: 0.78),
         borderRadius: radius,
         border: Border.all(color: borderColor ?? AppColors.border, width: 1),
         boxShadow: AppShadows.cardShadow,
