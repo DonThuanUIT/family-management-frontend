@@ -1,7 +1,10 @@
 import 'package:familyfund_app/core/theme/app_colors.dart';
 import 'package:familyfund_app/core/widgets/heritage_bronze_drum_background.dart';
 import 'package:familyfund_app/core/widgets/heritage_shell_scope.dart';
+import 'package:familyfund_app/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:familyfund_app/features/auth/presentation/screens/pending_approval_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -139,6 +142,25 @@ void main() {
 
       expect(outsideColor, AppColors.canvas);
       expect(insideColor, Colors.transparent);
+    },
+  );
+
+  testWidgets(
+    'ForgotPasswordScreen and PendingApprovalScreen wrap body with HeritageBronzeDrumBackground',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: ForgotPasswordScreen())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HeritageBronzeDrumBackground), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const MaterialApp(home: PendingApprovalScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HeritageBronzeDrumBackground), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }
