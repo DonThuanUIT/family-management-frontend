@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../task/data/models/task_models.dart';
 import '../../data/models/operational_report_models.dart';
 import '../../data/repositories/operational_report_repository_impl.dart';
@@ -378,7 +379,7 @@ class _OperationalReportScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.canvas,
+    backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
     appBar: AppBar(
       title: Text(_title),
       actions: [

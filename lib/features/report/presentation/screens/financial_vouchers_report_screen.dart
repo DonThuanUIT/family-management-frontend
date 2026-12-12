@@ -257,7 +257,10 @@ class _FinancialVouchersReportScreenState
     if (!session.canViewFinancialVouchersReport) {
       final fallbackEventId = _selectedEventId ?? events.firstOrNull?.eventId;
       return Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+          context,
+          _bgColor,
+        ),
         appBar: HeritageShellScope.appBarOrNull(
           context,
           _buildStandaloneAppBar(context, fallbackRoute: '/events'),
@@ -379,7 +382,10 @@ class _FinancialVouchersReportScreenState
         (hasEvent ? 'Sự kiện $activeEventId' : 'Chọn sự kiện');
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         _buildStandaloneAppBar(context),

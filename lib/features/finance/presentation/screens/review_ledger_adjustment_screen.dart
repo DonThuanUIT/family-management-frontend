@@ -194,7 +194,7 @@ class _ReviewLedgerAdjustmentScreenState
         : 'Chọn đề xuất cần thẩm định';
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : AppBar(

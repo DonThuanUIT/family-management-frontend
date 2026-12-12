@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 
 /// Bảng giới thiệu bên trái trên màn hình Đăng nhập Desktop (phong cách Sơn Mài & Hoàng Kim).
 class AuthEditorialPanel extends StatelessWidget {
@@ -11,7 +12,6 @@ class AuthEditorialPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(36),
       decoration: const BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.only(
@@ -20,213 +20,232 @@ class AuthEditorialPanel extends StatelessWidget {
         ),
         border: Border(right: BorderSide(color: Color(0x4DE2B75B), width: 1)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Brand Wordmark Header
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryDeep,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(
-                        color: AppColors.goldBright,
-                        width: 1.4,
-                      ),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.account_balance,
-                        color: AppColors.goldBright,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'FamilyFund',
-                        style: TextStyle(
-                          fontFamily: AppTypography.serif,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      Text(
-                        'SỔ CÁI & TỘC PHẢ SỐ',
-                        style: AppTypography.mono(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFFFDE8B9),
-                        ).copyWith(letterSpacing: 0.8),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // 2. Pill Category
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(32),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: AppColors.goldBright.withAlpha(110),
-                    width: 1,
-                  ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.account_tree,
-                      size: 15,
-                      color: AppColors.goldBright,
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      'CỔNG ĐĂNG NHẬP GIA PHẢ',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFFDE8B9),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // 3. Headline & Description
-              const Text(
-                'Gìn giữ cội nguồn, minh bạch tài chính gia tộc',
-                style: TextStyle(
-                  fontFamily: AppTypography.serif,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Hệ thống phả hệ số tự động kết nối con cháu vào đúng nhánh gia đình, sổ cái tài chính phân cấp đối soát 1:1 bảo đảm sự hưng thịnh dài lâu.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFFF6DFC9),
-                  height: 1.5,
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // 4. Trust Pillars
-              _buildTrustPillar(
-                icon: Icons.verified,
-                text: 'Tự động khớp vào cây phả hệ qua mã liên kết thế hệ',
-              ),
-              const SizedBox(height: 10),
-              _buildTrustPillar(
-                icon: Icons.account_balance,
-                text: 'Sổ cái kiểm toán bất biến đối soát 1:1 sao kê ngân hàng',
-              ),
-              const SizedBox(height: 10),
-              _buildTrustPillar(
-                icon: Icons.celebration,
-                text: 'Điều hành sự kiện giỗ tổ, phân bổ ngân sách minh bạch',
-              ),
-            ],
+          const BronzeDrumPanelOverlay(
+            tintColor: AppColors.goldBright,
+            opacity: 0.14,
+            alignment: Alignment.center,
+            size: 460,
+            offset: Offset.zero,
           ),
-
-          const SizedBox(height: 28),
-
-          // 5. Patriarch Quote Card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.black.withAlpha(56),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: AppColors.goldBright.withAlpha(85),
-                width: 1,
-              ),
-            ),
-            child: Row(
+          Padding(
+            padding: const EdgeInsets.all(36),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.goldBright, width: 1.3),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'K',
-                      style: TextStyle(
-                        color: Color(0xFFFFF8EE),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Brand Wordmark Header
+                    Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryDeep,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(
+                              color: AppColors.goldBright,
+                              width: 1.4,
+                            ),
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.account_balance,
+                              color: AppColors.goldBright,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'FamilyFund',
+                              style: TextStyle(
+                                fontFamily: AppTypography.serif,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            Text(
+                              'SỔ CÁI & TỘC PHẢ SỐ',
+                              style: AppTypography.mono(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFFFDE8B9),
+                              ).copyWith(letterSpacing: 0.8),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”',
-                        style: TextStyle(
-                          fontFamily: AppTypography.serif,
-                          fontStyle: FontStyle.italic,
-                          fontSize: 12.5,
-                          color: Color(0xFFFFF8EE),
-                          height: 1.4,
+
+                    const SizedBox(height: 24),
+
+                    // 2. Pill Category
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(32),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        border: Border.all(
+                          color: AppColors.goldBright.withAlpha(110),
+                          width: 1,
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Trưởng Tộc Lê Phúc Khang',
+                          Icon(
+                            Icons.account_tree,
+                            size: 15,
+                            color: AppColors.goldBright,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'CỔNG ĐĂNG NHẬP GIA PHẢ',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.goldBright,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '• Đời Thứ 3',
-                            style: AppTypography.mono(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFFE7D8CC),
+                              color: Color(0xFFFDE8B9),
                             ),
                           ),
                         ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // 3. Headline & Description
+                    const Text(
+                      'Gìn giữ cội nguồn, minh bạch tài chính gia tộc',
+                      style: TextStyle(
+                        fontFamily: AppTypography.serif,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Hệ thống phả hệ số tự động kết nối con cháu vào đúng nhánh gia đình, sổ cái tài chính phân cấp đối soát 1:1 bảo đảm sự hưng thịnh dài lâu.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFFF6DFC9),
+                        height: 1.5,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 4. Trust Pillars
+                    _buildTrustPillar(
+                      icon: Icons.verified,
+                      text:
+                          'Tự động khớp vào cây phả hệ qua mã liên kết thế hệ',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildTrustPillar(
+                      icon: Icons.account_balance,
+                      text: 'Sổ cái kiểm toán bất biến đối soát 1:1 sao kê ngân hàng',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildTrustPillar(
+                      icon: Icons.celebration,
+                      text: 'Điều hành sự kiện giỗ tổ, phân bổ ngân sách minh bạch',
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 28),
+
+                // 5. Patriarch Quote Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(56),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: AppColors.goldBright.withAlpha(85),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.goldBright,
+                            width: 1.3,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            'K',
+                            style: TextStyle(
+                              color: Color(0xFFFFF8EE),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”',
+                              style: TextStyle(
+                                fontFamily: AppTypography.serif,
+                                fontStyle: FontStyle.italic,
+                                fontSize: 12.5,
+                                color: Color(0xFFFFF8EE),
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text(
+                                  'Trưởng Tộc Lê Phúc Khang',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.goldBright,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '• Đời Thứ 3',
+                                  style: AppTypography.mono(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFE7D8CC),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

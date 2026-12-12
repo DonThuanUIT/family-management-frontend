@@ -67,7 +67,7 @@ class _MyContributionHistoryScreenState
     final isDesktop = MediaQuery.of(context).size.width >= 900;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/contributions/my-history'),

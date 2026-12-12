@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../event/data/models/event_models.dart';
 import '../models/report_catalog.dart';
 import '../providers/report_integration_providers.dart';
@@ -17,7 +18,7 @@ class ReportHubScreen extends ConsumerWidget {
     final permissions = ref.watch(reportPermissionsProvider);
     final events = permissions.asData?.value ?? const <EventModel>[];
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: AppBar(
         title: const Text('Báo cáo dòng họ'),
         actions: [

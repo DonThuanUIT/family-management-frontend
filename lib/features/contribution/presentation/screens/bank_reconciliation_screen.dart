@@ -350,7 +350,7 @@ class _BankReconciliationScreenState
         : events.firstOrNull?.eventId;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/contributions'),

@@ -48,7 +48,7 @@ class _JoinRequestsManagementScreenState
     final isDesktop = MediaQuery.of(context).size.width >= 860;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/join-requests'),

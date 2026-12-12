@@ -8,6 +8,7 @@ import '../../features/shared/presentation/widgets/heritage_nav_bar.dart';
 import '../security/rbac_models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'heritage_bronze_drum_background.dart';
 import 'heritage_shell_scope.dart';
 
 class _SidebarEntry {
@@ -109,6 +110,14 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
       canAccessContributionDesk:
           session.canAccessContributionDesk || hasEventContributionRole,
     );
+    final themedChild = HeritageBronzeDrumBackground.forRoute(
+      route: widget.location,
+      child: Theme(
+        data: Theme.of(context)
+            .copyWith(scaffoldBackgroundColor: Colors.transparent),
+        child: widget.child,
+      ),
+    );
 
     return HeritageShellScope(
       isInsideShell: true,
@@ -130,7 +139,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
                           currentRoute: widget.location,
                           shellTopBarMode: true,
                         ),
-                        Expanded(child: widget.child),
+                        Expanded(child: themedChild),
                       ],
                     ),
                   ),
@@ -152,7 +161,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
                 currentRoute: widget.location,
                 shellTopBarMode: true,
               ),
-              body: widget.child,
+              body: themedChild,
               bottomNavigationBar: HeritageBottomNavBar(
                 currentRoute: widget.location,
                 isShellOwner: true,

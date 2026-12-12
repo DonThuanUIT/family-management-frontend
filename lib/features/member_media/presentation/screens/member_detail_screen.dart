@@ -28,7 +28,7 @@ class MemberDetailScreen extends ConsumerWidget {
     final session = ref.watch(mediaSessionProvider);
     final member = state.member;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/home'),

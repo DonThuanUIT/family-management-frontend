@@ -291,7 +291,10 @@ class _ContributionsListReportScreenState
 
     if (!session.canViewContributionsListReport) {
       return Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+          context,
+          _bgColor,
+        ),
         appBar: HeritageShellScope.appBarOrNull(
           context,
           _buildStandaloneAppBar(context),
@@ -447,7 +450,10 @@ class _ContributionsListReportScreenState
     }
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         _buildStandaloneAppBar(context),

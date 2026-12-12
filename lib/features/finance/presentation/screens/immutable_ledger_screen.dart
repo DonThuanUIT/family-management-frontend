@@ -299,7 +299,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     final canProposeBanner = session.canAccessLedgerAdjustmentProposal;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/finance/ledger'),

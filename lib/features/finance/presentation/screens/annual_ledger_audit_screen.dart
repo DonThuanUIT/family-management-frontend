@@ -203,7 +203,7 @@ class _AnnualLedgerAuditScreenState
     final canPerformAudit = session.canPerformAnnualLedgerAudit;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: isInsideShell
           ? null
           : (isWideStandalone

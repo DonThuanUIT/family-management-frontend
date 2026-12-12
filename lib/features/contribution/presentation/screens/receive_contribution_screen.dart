@@ -76,7 +76,7 @@ class _ReceiveContributionScreenState
     final isDesktop = MediaQuery.of(context).size.width >= 960;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/contributions'),

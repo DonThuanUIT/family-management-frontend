@@ -83,7 +83,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     final isInsideShell = HeritageShellScope.isInside(context);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/clan-info'),

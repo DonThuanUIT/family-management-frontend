@@ -57,7 +57,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
     final auditCount = roleState.auditLogs.length;
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       body: SafeArea(
         top: !inShell,
         bottom: !inShell,

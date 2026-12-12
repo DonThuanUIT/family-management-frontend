@@ -249,7 +249,10 @@ class _BranchContributionsReportScreenState
     if (!session.canViewBranchContributionsReport) {
       final backBtn = _buildStandaloneBackButton(context);
       return Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+          context,
+          _bgColor,
+        ),
         bottomNavigationBar: const HeritageBottomNavBar(
           currentRoute: '/reports/branch-contributions',
         ),
@@ -370,7 +373,10 @@ class _BranchContributionsReportScreenState
     final backBtn = _buildStandaloneBackButton(context);
 
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
+        context,
+        _bgColor,
+      ),
       bottomNavigationBar: const HeritageBottomNavBar(
         currentRoute: '/reports/branch-contributions',
       ),

@@ -43,7 +43,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     final stats = ref.watch(auditStatsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.canvas,
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
       appBar: HeritageShellScope.appBarOrNull(
         context,
         const HeritageNavBar(currentRoute: '/audit-logs'),
