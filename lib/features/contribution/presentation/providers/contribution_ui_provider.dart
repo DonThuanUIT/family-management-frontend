@@ -60,6 +60,7 @@ class ContributionUiState {
     bool? isLoading,
     bool? isLiveConnected,
     String? errorMessage,
+    bool clearError = false,
   }) {
     return ContributionUiState(
       cashReceipts: cashReceipts ?? this.cashReceipts,
@@ -68,7 +69,7 @@ class ContributionUiState {
       searchQuery: searchQuery ?? this.searchQuery,
       isLoading: isLoading ?? this.isLoading,
       isLiveConnected: isLiveConnected ?? this.isLiveConnected,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
@@ -166,6 +167,7 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
       clanAssets: assets,
       isLiveConnected: errorMessage == null,
       errorMessage: errorMessage,
+      clearError: errorMessage == null,
     );
   }
 
@@ -265,29 +267,6 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
       storageLocation: storageLocation,
     );
     await fetchFromBackend();
-  }
-
-  /// Trực tiếp đăng ký bảo vật, đồ thờ gia truyền vào kho dòng họ (Task #74)
-  void addDirectClanAsset({
-    required String assetName,
-    required int quantity,
-    required String unit,
-    required double assessedValue,
-    required String storageLocation,
-    String? originDonorName,
-  }) {
-    final randAssetId = 100 + (assetName.hashCode.abs() % 900);
-    final asset = ClanAssetDto(
-      assetId: 'AST-2026-$randAssetId',
-      assetName: assetName,
-      quantity: quantity,
-      unit: unit,
-      assessedValue: assessedValue,
-      storageLocation: storageLocation,
-      originDonorName: originDonorName,
-      createdAt: DateTime.now(),
-    );
-    state = state.copyWith(clanAssets: [asset, ...state.clanAssets]);
   }
 
   void setSearchQuery(String query) {

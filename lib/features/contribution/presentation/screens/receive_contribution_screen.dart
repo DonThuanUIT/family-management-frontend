@@ -13,6 +13,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
+import '../../../../core/widgets/text_editing_dialog.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../genealogy/data/models/branch_models.dart';
@@ -105,6 +107,16 @@ class _ReceiveContributionScreenState
                 const SizedBox(height: 18),
 
                 // 4 Thẻ chỉ số tổng kết tài chính sự kiện
+                if (uiState.errorMessage case final message?)
+                  ListTile(
+                    title: Text(message),
+                    trailing: TextButton(
+                      onPressed: () => ref
+                          .read(contributionUiProvider.notifier)
+                          .fetchFromBackend(),
+                      child: const Text('Thử lại'),
+                    ),
+                  ),
                 _buildStatCards(uiState, isDesktop),
                 const SizedBox(height: 20),
 
@@ -653,32 +665,59 @@ class _ReceiveContributionScreenState
   }
 
   Widget _buildStatCards(ContributionUiState uiState, bool isDesktop) {
+    bool matchesEvent(String eventId) =>
+        _selectedEventId == null || _selectedEventId == eventId;
+    final cash = uiState.cashReceipts.where(
+      (receipt) => matchesEvent(receipt.eventId),
+    );
+    final inKind = uiState.inKindReceipts.where(
+      (receipt) => matchesEvent(receipt.eventId),
+    );
+    final bankTransfers = cash.where(
+      (receipt) => receipt.paymentMethod == PaymentMethod.BankTransfer,
+    );
+    final pendingCount = inKind
+        .where(
+          (receipt) =>
+              receipt.processingStatus == InKindProcessingStatus.Pending,
+        )
+        .length;
     final cards = [
       _statCard(
         title: 'TỔNG THU TIỀN MẶT / CK',
-        value: currencyFormatter.format(uiState.totalCashAmount),
-        subtitle: '${uiState.cashReceipts.length} lượt đóng góp đã tất toán',
+        value: currencyFormatter.format(
+          cash.fold<double>(0, (total, receipt) => total + receipt.amount),
+        ),
+        subtitle: '${cash.length} lượt đóng góp đã ghi nhận',
+        footerBadge:
+            '${cash.where((receipt) => receipt.paymentMethod == PaymentMethod.Cash).length} lượt tiền mặt',
+        footerIcon: Icons.payments_outlined,
         icon: Icons.payments,
         color: AppColors.emerald,
-        footerBadge: '+18.4% so với kỳ trước',
-        footerIcon: Icons.trending_up,
         isCompact: !isDesktop,
       ),
       _statCard(
         title: 'CHUYỂN KHOẢN',
-        value: '100% Khớp Số',
-        subtitle:
-            '${uiState.cashReceipts.where((r) => r.paymentMethod == PaymentMethod.BankTransfer).length} giao dịch chuyển khoản',
+        value: currencyFormatter.format(
+          bankTransfers.fold<double>(
+            0,
+            (total, receipt) => total + receipt.amount,
+          ),
+        ),
+        subtitle: '${bankTransfers.length} giao dịch chuyển khoản',
         icon: Icons.qr_code_2,
         color: AppColors.primary,
-        footerBadge: 'Đồng bộ sao kê tức thì',
-        footerIcon: Icons.verified,
         isCompact: !isDesktop,
       ),
       _statCard(
         title: 'HIỆN VẬT CÚNG TIẾN (QUY ĐỔI)',
-        value: currencyFormatter.format(uiState.totalInKindConvertedAmount),
-        subtitle: '${uiState.inKindReceipts.length} hiện vật đã tiếp nhận',
+        value: currencyFormatter.format(
+          inKind.fold<double>(
+            0,
+            (total, receipt) => total + receipt.convertedMonetaryValue,
+          ),
+        ),
+        subtitle: '${inKind.length} hiện vật đã tiếp nhận',
         icon: Icons.inventory_2,
         color: AppColors.amber,
         footerBadge: '${uiState.clanAssets.length} món trong kho từ đường',
@@ -687,17 +726,15 @@ class _ReceiveContributionScreenState
       ),
       _statCard(
         title: 'HIỆN VẬT CHỜ XỬ LÝ VÒNG ĐỜI',
-        value: '${uiState.pendingInKindCount} hiện vật',
+        value: '$pendingCount hiện vật',
         subtitle: 'Cần phân loại: Tiêu hao cỗ / Nhập kho',
         icon: Icons.pending_actions,
-        color: uiState.pendingInKindCount > 0
-            ? AppColors.danger
-            : AppColors.emerald,
-        footerBadge: uiState.pendingInKindCount > 0
+        color: pendingCount > 0 ? AppColors.danger : AppColors.emerald,
+        footerBadge: pendingCount > 0
             ? 'Cần xử lý sau đại lễ'
             : 'Đã phân loại xong',
         footerIcon: Icons.schedule,
-        isAlert: uiState.pendingInKindCount > 0,
+        isAlert: pendingCount > 0,
         isCompact: !isDesktop,
       ),
     ];
@@ -749,8 +786,8 @@ class _ReceiveContributionScreenState
     required String subtitle,
     required IconData icon,
     required Color color,
-    required String footerBadge,
-    required IconData footerIcon,
+    String? footerBadge,
+    IconData? footerIcon,
     bool isAlert = false,
     bool isCompact = false,
   }) {
@@ -817,35 +854,37 @@ class _ReceiveContributionScreenState
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: color.withValues(alpha: 0.25)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(footerIcon, size: 12, color: color),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    footerBadge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: AppTypography.sans,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: color,
+          if (footerBadge != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                border: Border.all(color: color.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(footerIcon, size: 12, color: color),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      footerBadge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppTypography.sans,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -866,7 +905,12 @@ class _ReceiveContributionScreenState
         .where((r) => r.paymentMethod == PaymentMethod.BankTransfer)
         .length;
     final inKindCount = uiState.inKindReceipts.length;
-    final pendingCount = uiState.pendingInKindCount;
+    final pendingCount = filteredInKind
+        .where(
+          (receipt) =>
+              receipt.processingStatus == InKindProcessingStatus.Pending,
+        )
+        .length;
 
     return HeritageCard(
       padding: EdgeInsets.zero,
@@ -915,15 +959,28 @@ class _ReceiveContributionScreenState
                         ? filteredInKind
                         : uiState.inKindReceipts;
                     await ContributionPdfService.exportLedgerPdf(
-                      eventName: 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026',
+                      eventName:
+                          ref
+                              .read(eventListProvider)
+                              .events
+                              .where(
+                                (event) => event.eventId == _selectedEventId,
+                              )
+                              .firstOrNull
+                              ?.eventName ??
+                          'Tất cả sự kiện',
+                      clanName: ref
+                          .read(clanBankingInfoProvider)
+                          .value
+                          ?.clanName,
                       cashReceipts: cashToExport,
                       inKindReceipts: inKindToExport,
                     );
                   } catch (e) {
-                    if (mounted) {
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Không thể mở tệp PDF: $e'),
+                          content: Text(formatErrorMessage(e)),
                           backgroundColor: AppColors.danger,
                         ),
                       );
@@ -2143,8 +2200,9 @@ class _ReceiveContributionScreenState
       text: 'Gian thờ chính - Nhà thờ tổ đại gia tộc',
     );
 
-    showDialog(
+    showTextEditingDialog<void>(
       context: context,
+      controllers: [locationController],
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
@@ -2247,6 +2305,15 @@ class _ReceiveContributionScreenState
                 onPressed: isSaving
                     ? null
                     : () async {
+                        if (selectedStatus ==
+                                InKindProcessingStatus.AddedToCommonAssets &&
+                            locationController.text.trim().isEmpty) {
+                          showErrorMessageBox(
+                            context: ctx,
+                            error: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                          );
+                          return;
+                        }
                         setDialogState(() => isSaving = true);
                         try {
                           await ref
@@ -2261,7 +2328,7 @@ class _ReceiveContributionScreenState
                                     ? locationController.text.trim()
                                     : null,
                               );
-                          if (!ctx.mounted) return;
+                          if (!mounted || !ctx.mounted) return;
                           Navigator.of(ctx).pop();
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             const SnackBar(
@@ -2598,10 +2665,6 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   ),
                 ),
               ),
-              const DropdownMenuItem<String>(
-                value: '__OTHER__',
-                child: Text('＋ Khách thập phương / Người ngoài gia phả...'),
-              ),
             ],
             onChanged: (val) {
               setState(() {
@@ -2660,6 +2723,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
           TextField(
             controller: _cashAmountController,
+            inputFormatters: const [VndAmountFormatter()],
             keyboardType: TextInputType.number,
             onChanged: (val) {
               final parsed = double.tryParse(val) ?? 0;
@@ -2671,7 +2735,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               labelText: 'Số tiền đóng góp (VNĐ) *',
               hintText: 'VD: 2000000',
               prefixIcon: Icon(Icons.monetization_on, color: AppColors.emerald),
-              suffixText: 'VNĐ',
+              suffixIcon: VndAmountSuffix(),
               border: OutlineInputBorder(),
             ),
           ),
@@ -2719,7 +2783,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 ? null
                 : () async {
                     final amount =
-                        double.tryParse(_cashAmountController.text.trim()) ?? 0;
+                        parseVndAmount(_cashAmountController.text) ?? 0;
                     if (amount <= 0) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -2872,10 +2936,6 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   ),
                 ),
               ),
-              const DropdownMenuItem<String>(
-                value: '__OTHER__',
-                child: Text('＋ Khách thập phương / Người ngoài gia phả...'),
-              ),
             ],
             onChanged: (val) {
               setState(() {
@@ -2971,6 +3031,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
           TextField(
             controller: _convertedValueController,
+            inputFormatters: const [VndAmountFormatter()],
             keyboardType: TextInputType.number,
             onChanged: (val) {
               final parsed = double.tryParse(val) ?? 0;
@@ -2982,7 +3043,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               labelText: 'Giá trị quy đổi ước tính (VNĐ) *',
               hintText: 'VD: 5000000',
               prefixIcon: Icon(Icons.price_check, color: AppColors.amber),
-              suffixText: 'VNĐ',
+              suffixIcon: VndAmountSuffix(),
               border: OutlineInputBorder(),
             ),
           ),
@@ -3030,12 +3091,20 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 ? null
                 : () async {
                     final val =
-                        double.tryParse(
-                          _convertedValueController.text.trim(),
-                        ) ??
-                        0;
-                    final qty =
-                        double.tryParse(_quantityController.text.trim()) ?? 1;
+                        parseVndAmount(_convertedValueController.text) ?? 0;
+                    final qty = double.tryParse(
+                      _quantityController.text.trim(),
+                    );
+                    if (qty == null ||
+                        !qty.isFinite ||
+                        qty <= 0 ||
+                        _itemNameController.text.trim().isEmpty) {
+                      showErrorMessageBox(
+                        context: context,
+                        error: 'Vui lòng nhập tên và số lượng hiện vật hợp lệ.',
+                      );
+                      return;
+                    }
 
                     final String finalPayerId;
                     final String finalPayerName;

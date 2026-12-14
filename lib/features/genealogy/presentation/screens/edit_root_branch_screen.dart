@@ -23,7 +23,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _branchNameController;
-  late TextEditingController _representativeIdController;
+  String? _representativeId;
   late TextEditingController _descriptionController;
 
   bool _isInitialized = false;
@@ -32,14 +32,12 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
   void initState() {
     super.initState();
     _branchNameController = TextEditingController();
-    _representativeIdController = TextEditingController();
     _descriptionController = TextEditingController();
   }
 
   @override
   void dispose() {
     _branchNameController.dispose();
-    _representativeIdController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -47,7 +45,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
   void _syncControllersWithData(RootBranchState state) {
     if (state.branch != null && !_isInitialized) {
       _branchNameController.text = state.branch!.branchName;
-      _representativeIdController.text = state.branch!.representativeId ?? '';
+      _representativeId = state.branch!.representativeId;
       _descriptionController.text = state.branch!.description ?? '';
       _isInitialized = true;
     }
@@ -61,9 +59,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
     final notifier = ref.read(rootBranchProvider.notifier);
     final request = UpdateRootBranchRequestDto(
       branchName: _branchNameController.text.trim(),
-      representativeId: _representativeIdController.text.trim().isEmpty
-          ? null
-          : _representativeIdController.text.trim(),
+      representativeId: _representativeId,
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
@@ -132,6 +128,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
     _syncControllersWithData(branchState);
     final isInsideShell = HeritageShellScope.isInside(context);
     final branch = branchState.branch;
+    final members =
+        ref.watch(clanMembersProvider).value ?? const <BranchMemberItem>[];
 
     final clanSubtitle = branch?.clanName.isNotEmpty == true
         ? branch!.clanName
@@ -547,7 +545,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               ),
                               const SizedBox(height: 4),
                               const Text(
-                                'Các trường sau có thể cập nhật thông qua API PUT /api/v1/branches/root.',
+                                'Cập nhật tên nhánh gốc, người đại diện và lược sử.',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.inkSecondary,
@@ -642,10 +640,41 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              TextFormField(
-                                controller: _representativeIdController,
+                              DropdownButtonFormField<String>(
+                                isExpanded: true,
+                                initialValue: _representativeId ?? '',
+                                items: [
+                                  const DropdownMenuItem(
+                                    value: '',
+                                    child: Text('Chưa chỉ định'),
+                                  ),
+                                  if (_representativeId != null &&
+                                      _representativeId!.isNotEmpty &&
+                                      !members.any(
+                                        (member) =>
+                                            member.memberId ==
+                                            _representativeId,
+                                      ))
+                                    DropdownMenuItem(
+                                      value: _representativeId,
+                                      child: Text(
+                                        branch.representativeName ??
+                                            'Người đại diện hiện tại',
+                                      ),
+                                    ),
+                                  for (final member in members)
+                                    DropdownMenuItem(
+                                      value: member.memberId,
+                                      child: Text(
+                                        member.fullName,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _representativeId = value),
                                 decoration: InputDecoration(
-                                  hintText: 'Nhập mã thành viên khởi tổ (ví dụ: MEM_001 hoặc để trống)',
+                                  hintText: 'Chọn người đại diện',
                                   hintStyle: const TextStyle(
                                     color: AppColors.inkMuted,
                                     fontSize: 13.5,

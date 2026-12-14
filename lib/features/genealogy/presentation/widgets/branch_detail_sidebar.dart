@@ -11,6 +11,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/branch_models.dart';
 import 'branch_action_dialogs.dart';
 import 'update_life_status_dialog.dart';
@@ -236,6 +238,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
   }
 
   Widget _buildOverviewTab(BuildContext context) {
+    final contribution = ref.watch(
+      branchRecursiveContributionProvider(
+        BranchContributionQueryParam(branchId: widget.branch.id),
+      ),
+    );
     final session = ref.watch(dualRbacSessionProvider);
     final canManage = session.canManageBranch(
       branchId: widget.branch.id,
@@ -456,7 +463,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        widget.branch.fundAmount,
+                        contribution.when(
+                          data: (summary) => AppFormatters.formatVnd(
+                            summary.totalRecursiveAmount,
+                          ),
+                          loading: () => 'Đang tải…',
+                          error: (_, _) => 'Không tải được',
+                        ),
                         style: const TextStyle(
                           fontFamily: 'JetBrains Mono',
                           fontSize: 14.5,
@@ -468,7 +481,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        widget.branch.kycStatus,
+                        widget.branch.kycStatus.replaceAll(
+                          'Đã KYC',
+                          'Đã kích hoạt',
+                        ),
                         style: const TextStyle(
                           fontFamily: 'Plus Jakarta Sans',
                           fontSize: 10,
@@ -570,7 +586,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 Text(
                   widget.branch.description.isNotEmpty
                       ? widget.branch.description
-                      : 'Hồ sơ nhánh chi phái được lập và số hóa từ niên khóa 2026. Mọi con cháu thuộc chi phái đều được liên kết trực tiếp trên cây gia phả số.',
+                      : 'Hồ sơ nhánh chi phái được số hóa. Mọi con cháu thuộc chi phái đều được liên kết trực tiếp trên cây gia phả số.',
                   style: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 12,
@@ -659,10 +675,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               context: context,
               label: 'Điều Chuyển Thành Viên / Chi',
               icon: Icons.alt_route_rounded,
-              isEnabled: canManage,
+              isEnabled: canManage && session.canTransferGenealogyNodes,
               isPrimary: false,
               disabledReason:
-                  deniedReason ?? 'Không có quyền điều chuyển trên chi này',
+                  deniedReason ??
+                  'Chỉ Trưởng tộc hoặc quản trị viên được điều chuyển.',
               onPressed: () {
                 if (widget.onTransfer != null) {
                   widget.onTransfer!();
@@ -784,7 +801,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Không thể tải số liệu đóng góp: $err',
+                formatErrorMessage(err),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Be Vietnam Pro',
@@ -1463,7 +1480,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               isDeceased
                                   ? 'Đã mất'
                                   : (member.isActivated
-                                        ? 'Đã KYC'
+                                        ? 'Đã kích hoạt'
                                         : 'Chờ liên kết'),
                               style: TextStyle(
                                 fontFamily: 'JetBrains Mono',

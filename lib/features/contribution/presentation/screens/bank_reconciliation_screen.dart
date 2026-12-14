@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/text_editing_dialog.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_page_header.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
@@ -43,7 +44,7 @@ class _BankReconciliationScreenState
     });
   }
 
-  void _showReconcileDialog(UnreconciledContributionDto item) {
+  Future<void> _showReconcileDialog(UnreconciledContributionDto item) async {
     final codeCtrl = TextEditingController(
       text: item.bankTransactionCode ?? '',
     );
@@ -51,8 +52,9 @@ class _BankReconciliationScreenState
     final noteCtrl = TextEditingController();
     bool isSubmitting = false;
 
-    showDialog(
+    await showTextEditingDialog<void>(
       context: context,
+      controllers: [codeCtrl, proofCtrl, noteCtrl],
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
@@ -284,7 +286,7 @@ class _BankReconciliationScreenState
                             unreconciledContributionsProvider(item.eventId),
                           );
 
-                          if (mounted) {
+                          if (mounted && ctx.mounted) {
                             Navigator.of(ctx).pop();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -359,6 +361,15 @@ class _BankReconciliationScreenState
           ? Center(
               child: eventState.isLoading
                   ? const CircularProgressIndicator(color: AppColors.primary)
+                  : eventState.errorMessage != null
+                  ? ListTile(
+                      title: Text(eventState.errorMessage!),
+                      trailing: TextButton(
+                        onPressed: () =>
+                            ref.read(eventListProvider.notifier).loadEvents(),
+                        child: const Text('Thử lại'),
+                      ),
+                    )
                   : const Text(
                       'Bạn chưa có quyền đối soát VietQR cho sự kiện nào.',
                       style: TextStyle(
@@ -439,7 +450,7 @@ class _BankReconciliationScreenState
               ),
               const SizedBox(height: 12),
               Text(
-                'Lỗi tải danh sách đối soát: $err',
+                formatErrorMessage(err),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.danger),
               ),

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/text_editing_dialog.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../contribution/data/models/contribution_models.dart';
@@ -70,15 +71,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
         authState.user?.roles.contains('ROLE_ADMIN') == true;
 
     final canManageBenchmarks =
-        isClanHead ||
-        session.isBranchHead ||
-        authState.user?.roles.any(
-              (r) =>
-                  r == 'ROLE_CLAN_HEAD' ||
-                  r == 'ROLE_ADMIN' ||
-                  r == 'ROLE_TREASURER',
-            ) ==
-            true;
+        _selectedEventId != null &&
+        ref.watch(canManageContributionEventProvider(_selectedEventId!));
 
     final isInsideShell = HeritageShellScope.isInside(context);
 
@@ -359,7 +353,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            'Lỗi tải thông tin tài khoản ngân hàng: $e',
+            formatErrorMessage(e),
             style: const TextStyle(color: AppColors.danger),
           ),
         ),
@@ -367,7 +361,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       data: (banking) {
         final qrUrl =
             (banking.bankAccountNumber.isNotEmpty && banking.bankBin.isNotEmpty)
-            ? 'https://img.vietqr.io/image/${banking.bankBin}-${banking.bankAccountNumber}-${banking.qrTemplate}.png?amount=0&addInfo=${Uri.encodeComponent("DONG HO NGUYEN DUNG LE")}&accountName=${Uri.encodeComponent(banking.bankAccountName)}'
+            ? 'https://img.vietqr.io/image/${banking.bankBin}-${banking.bankAccountNumber}-${banking.qrTemplate}.png?amount=0&addInfo=${Uri.encodeComponent(banking.clanName ?? 'Đóng góp dòng họ')}&accountName=${Uri.encodeComponent(banking.bankAccountName)}'
             : null;
 
         final editBtn = isClanHead
@@ -831,7 +825,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Lỗi tải danh mục định mức benchmark: $e',
+                  formatErrorMessage(e),
                   style: const TextStyle(color: AppColors.danger),
                 ),
               ),
@@ -1245,11 +1239,15 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (e, _) => Center(child: Text('Lỗi tải hồ sơ dòng họ: $e')),
+      error: (e, _) => Center(child: Text(formatErrorMessage(e))),
       data: (clan) {
         final editProfileBtn = isClanHead
             ? ElevatedButton.icon(
-                onPressed: () => _showEditClanBankingDialog(context, clan),
+                onPressed: () => _showEditClanBankingDialog(
+                  context,
+                  clan,
+                  editProfile: true,
+                ),
                 icon: const Icon(Icons.edit, size: 16),
                 label: const Text('Chỉnh Sửa Hồ Sơ'),
                 style: ElevatedButton.styleFrom(
@@ -1324,7 +1322,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               _buildInfoTile(
                 icon: Icons.shield,
                 label: 'Tên dòng họ chính thức',
-                value: clan.clanName ?? 'Dòng họ Nguyễn Tộc (Đại Tôn)',
+                value: clan.clanName ?? 'Chưa cập nhật',
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
@@ -1336,17 +1334,15 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               _buildInfoTile(
                 icon: Icons.location_on_outlined,
                 label: 'Địa chỉ Từ Đường tổ / Nơi phát tích',
-                value:
-                    clan.originLocation ??
-                    'Từ Đường Dòng Họ Nguyễn (Đại Tôn), Bắc Ninh',
+                value: clan.originLocation ?? 'Chưa cập nhật',
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.calendar_month_outlined,
                 label: 'Năm khởi lập dòng họ',
                 value: clan.establishedYear != null
-                    ? '${clan.establishedYear} (Niên hiệu Triều Nguyễn)'
-                    : '1845 (Niên hiệu Triều Nguyễn)',
+                    ? '${clan.establishedYear}'
+                    : 'Chưa cập nhật',
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
@@ -1354,7 +1350,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 label: 'Lược sử & Tộc ước dòng họ',
                 value: clan.description?.isNotEmpty == true
                     ? clan.description!
-                    : 'Dòng họ Nguyễn Tộc khởi lập từ đường lưu truyền gia phong, gìn giữ cội nguồn muôn đời thịnh vượng. Mọi con cháu đồng tâm hiệp lực phụng sự tổ tiên và phát triển dòng tộc.',
+                    : 'Chưa có lược sử dòng họ.',
               ),
             ],
           ),
@@ -1428,8 +1424,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
   // DIALOG 1: Cập nhật tài khoản ngân hàng & thông tin dòng họ (Trưởng tộc only)
   void _showEditClanBankingDialog(
     BuildContext context,
-    ClanBankingInfoDto current,
-  ) {
+    ClanBankingInfoDto current, {
+    bool editProfile = false,
+  }) {
     final binCtrl = TextEditingController(text: current.bankBin);
     final accNumCtrl = TextEditingController(text: current.bankAccountNumber);
     final accNameCtrl = TextEditingController(text: current.bankAccountName);
@@ -1448,8 +1445,18 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     String selectedTemplate = current.qrTemplate;
     bool isSubmitting = false;
 
-    showDialog(
+    showTextEditingDialog<void>(
       context: context,
+      controllers: [
+        binCtrl,
+        accNumCtrl,
+        accNameCtrl,
+        clanNameCtrl,
+        ancestorCtrl,
+        originCtrl,
+        yearCtrl,
+        descCtrl,
+      ],
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -1471,10 +1478,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Cập Nhật Thông Tin & Tài Khoản Dòng Họ',
-                  style: TextStyle(
+                  editProfile
+                      ? 'Chỉnh sửa hồ sơ dòng họ'
+                      : 'Chỉnh sửa tài khoản ngân hàng',
+                  style: const TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -1494,124 +1503,128 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '1. THÔNG TIN TÀI KHOẢN NGÂN HÀNG THỤ HƯỞNG:',
-                    style: AppTypography.mono(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: binCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Mã BIN ngân hàng (6 chữ số chuẩn Napas) *',
-                      hintText: 'Ví dụ: 970415 (VietinBank), 970436 (VCB)...',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                  if (!editProfile) ...[
+                    Text(
+                      'THÔNG TIN TÀI KHOẢN NGÂN HÀNG THỤ HƯỞNG',
+                      style: AppTypography.mono(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: accNumCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Số tài khoản ngân hàng thụ hưởng *',
-                      hintText: 'Nhập số tài khoản dòng họ...',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: binCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Mã BIN ngân hàng (6 chữ số chuẩn Napas) *',
+                        hintText: 'Ví dụ: 970415 (VietinBank), 970436 (VCB)...',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: accNameCtrl,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Tên chủ tài khoản thụ hưởng (In hoa) *',
-                      hintText: 'Ví dụ: NGUYEN TRONG HOANG HOAC DONG HO NGUYEN',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: accNumCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Số tài khoản ngân hàng thụ hưởng *',
+                        hintText: 'Nhập số tài khoản dòng họ...',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '2. THÔNG TIN HỒ SƠ & LƯỢC SỬ DÒNG HỌ:',
-                    style: AppTypography.mono(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: clanNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Tên Dòng Họ Chính Thức',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: accNameCtrl,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(
+                        labelText: 'Tên chủ tài khoản thụ hưởng (In hoa) *',
+                        hintText:
+                            'Ví dụ: NGUYEN TRONG HOANG HOAC DONG HO NGUYEN',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: ancestorCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Khởi Tổ / Thủy Tổ',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 16),
+                  ] else ...[
+                    Text(
+                      'THÔNG TIN HỒ SƠ & LƯỢC SỬ DÒNG HỌ',
+                      style: AppTypography.mono(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: originCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Địa chỉ Từ Đường tổ',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: clanNameCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Tên Dòng Họ Chính Thức',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: yearCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Năm thành lập / Khởi lập',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: ancestorCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Khởi Tổ / Thủy Tổ',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: descCtrl,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Lược sử & Tộc ước dòng họ',
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.all(10),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: originCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Địa chỉ Từ Đường tổ',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: yearCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Năm thành lập / Khởi lập',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: descCtrl,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Lược sử & Tộc ước dòng họ',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.all(10),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1729,8 +1742,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
 
     bool isSubmitting = false;
 
-    showDialog(
+    showTextEditingDialog<void>(
       context: context,
+      controllers: [itemCtrl, unitCtrl, priceCtrl, noteCtrl],
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -2010,7 +2024,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Lỗi xóa định mức: $e'),
+                      content: Text(formatErrorMessage(e)),
                       backgroundColor: AppColors.danger,
                     ),
                   );

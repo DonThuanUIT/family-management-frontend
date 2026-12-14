@@ -498,7 +498,7 @@ class DualRbacSession {
   bool get canManageInvitations => isClanHead || isAdmin;
 
   /// Kiểm tra quyền điều chuyển chi nhánh / thành viên trên cây phả hệ.
-  bool get canTransferGenealogyNodes => isAdmin || isClanHead || isBranchHead;
+  bool get canTransferGenealogyNodes => isAdmin || isClanHead;
 
   /// Kiểm tra quyền truy cập bàn tiếp nhận đóng góp & đối soát ngân hàng.
   /// Khớp `CashContributionController` / `InKindContributionController`:

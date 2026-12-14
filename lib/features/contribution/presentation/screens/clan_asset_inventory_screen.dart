@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -10,12 +11,14 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/text_editing_dialog.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
+import '../services/contribution_pdf_service.dart';
 import '../widgets/electronic_receipt_dialog.dart';
 
 /// Task #74: Màn hình Quản lý Kho Bảo Vật – Di Sản Dòng Họ và Vòng Đời Hiện Vật Sự Kiện.
@@ -284,6 +287,16 @@ class _ClanAssetInventoryScreenState
                         ],
                       ),
                       const SizedBox(height: 12),
+                      if (uiState.errorMessage case final message?)
+                        ListTile(
+                          title: Text(message),
+                          trailing: TextButton(
+                            onPressed: () => ref
+                                .read(contributionUiProvider.notifier)
+                                .fetchFromBackend(),
+                            child: const Text('Thử lại'),
+                          ),
+                        ),
                       _buildOverviewStats(uiState, isWide),
                       const SizedBox(height: 12),
 
@@ -1043,7 +1056,7 @@ class _ClanAssetInventoryScreenState
 
   bool get _canAuditAssets {
     final session = ref.watch(dualRbacSessionProvider);
-    return session.isAdmin || session.isClanHead || session.isBranchHead;
+    return session.isAdmin || session.isClanHead;
   }
 
   Widget _buildPendingList(List<InKindElectronicReceiptDto> pendingItems) {
@@ -1641,7 +1654,7 @@ class _ClanAssetInventoryScreenState
 
     final dateStr = item.contributionDate != null
         ? DateFormat('dd/MM/yyyy HH:mm').format(item.contributionDate!)
-        : '02/11/2026';
+        : 'Chưa rõ ngày';
 
     final statusAndReceiptBadges = Wrap(
       spacing: 8,
@@ -1874,8 +1887,9 @@ class _ClanAssetInventoryScreenState
       'Nhà bia tổ dòng họ',
     ];
 
-    showDialog(
+    showTextEditingDialog<void>(
       context: context,
+      controllers: [locationCtrl],
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           backgroundColor: AppColors.surface,
@@ -2020,10 +2034,18 @@ class _ClanAssetInventoryScreenState
             ),
             ElevatedButton.icon(
               onPressed: () async {
+                final location = locationCtrl.text.trim();
+                if (location.isEmpty) {
+                  showErrorMessageBox(
+                    context: ctx,
+                    error: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                  );
+                  return;
+                }
                 final saved = await _saveLifecycle(
                   item,
                   InKindProcessingStatus.AddedToCommonAssets,
-                  storageLocation: locationCtrl.text.trim(),
+                  storageLocation: location,
                 );
                 if (saved && ctx.mounted) Navigator.of(ctx).pop();
               },
@@ -2042,18 +2064,33 @@ class _ClanAssetInventoryScreenState
     );
   }
 
+  Future<void> _printAssetLabels(ClanAssetDto asset, List<String> codes) async {
+    try {
+      await ContributionPdfService.printAssetLabels(asset.assetName, codes);
+    } catch (error) {
+      if (!mounted) return;
+      await showErrorMessageBox(
+        context: context,
+        error: error,
+        title: 'Không thể in tem QR',
+      );
+    }
+  }
+
   void _showAssetQrDialog(ClanAssetDto asset) {
     int selectedItemIndex = 1;
     final totalItems = asset.quantity > 0 ? asset.quantity : 1;
+    final clanName = ref.read(clanBankingInfoProvider).value?.clanName;
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final isMultiple = totalItems > 1;
-          final itemTagCode = isMultiple
-              ? '${asset.assetId} - #${selectedItemIndex.toString().padLeft(2, '0')}'
+          String tagCode(int index) => isMultiple
+              ? '${asset.assetId} - #${index.toString().padLeft(2, '0')}'
               : asset.assetId;
+          final itemTagCode = tagCode(selectedItemIndex);
 
           return AlertDialog(
             backgroundColor: AppColors.surface,
@@ -2242,11 +2279,11 @@ class _ClanAssetInventoryScreenState
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'DÒNG HỌ NGUYỄN (ĐẠI TÔN)',
+                                    clanName?.toUpperCase() ?? 'KHO BẢO VẬT',
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
@@ -2279,10 +2316,10 @@ class _ClanAssetInventoryScreenState
                             ),
                           ),
                           const SizedBox(height: 12),
-                          const Icon(
-                            Icons.qr_code_2,
+                          QrImageView(
+                            data: itemTagCode,
                             size: 130,
-                            color: AppColors.primary,
+                            backgroundColor: Colors.white,
                           ),
                           const SizedBox(height: 6),
                           InkWell(
@@ -2403,17 +2440,7 @@ class _ClanAssetInventoryScreenState
               ),
               if (isMultiple)
                 OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Đang gửi lệnh in lẻ tem #$selectedItemIndex cho "${asset.assetName}"...',
-                        ),
-                        backgroundColor: AppColors.primary,
-                      ),
-                    );
-                  },
+                  onPressed: () => _printAssetLabels(asset, [itemTagCode]),
                   icon: const Icon(Icons.print_outlined, size: 16),
                   label: Text('In Lẻ Tem #$selectedItemIndex'),
                   style: OutlinedButton.styleFrom(
@@ -2436,19 +2463,10 @@ class _ClanAssetInventoryScreenState
                       ? 'In Cả Bộ $totalItems Tem Decal'
                       : 'In Tem QR (Khổ 50x30mm)',
                 ),
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isMultiple
-                            ? 'Đang gửi lệnh in trọn bộ $totalItems tem QR (mỗi tem dán 1 hiện vật) cho "${asset.assetName}"...'
-                            : 'Đang gửi lệnh in tem QR cho "${asset.assetName}"...',
-                      ),
-                      backgroundColor: AppColors.primary,
-                    ),
-                  );
-                },
+                onPressed: () => _printAssetLabels(
+                  asset,
+                  List.generate(totalItems, (index) => tagCode(index + 1)),
+                ),
               ),
             ],
           );
@@ -2506,8 +2524,9 @@ class _ClanAssetInventoryScreenState
     int liquidatedCount = 0;
     Set<int> selectedAffectedItems = {1};
 
-    showDialog(
+    showTextEditingDialog<void>(
       context: context,
+      controllers: [qtyCtrl, locCtrl, notesCtrl],
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
@@ -3151,6 +3170,15 @@ class _ClanAssetInventoryScreenState
                           finalConditionStatus = condition;
                         }
 
+                        final location = locCtrl.text.trim();
+                        if (location.isEmpty) {
+                          showWarningMessageBox(
+                            context: ctx,
+                            title: 'Thiếu vị trí lưu trữ',
+                            message: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                          );
+                          return;
+                        }
                         setModalState(() {
                           isSubmitting = true;
                         });
@@ -3162,11 +3190,11 @@ class _ClanAssetInventoryScreenState
                                 assetId: asset.assetId,
                                 actualQuantity: finalActualQty,
                                 conditionStatus: finalConditionStatus,
-                                storageLocation: locCtrl.text.trim(),
+                                storageLocation: location,
                                 notes: finalNotes,
                               );
 
-                          if (mounted) {
+                          if (mounted && ctx.mounted) {
                             Navigator.of(ctx).pop();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -3313,8 +3341,7 @@ class _ClanAssetInventoryScreenState
   // Xem lịch sử kiểm kê tài sản (US-52, Task #184)
   void _showAssetAuditHistoryModal(ClanAssetDto asset) {
     final session = ref.read(dualRbacSessionProvider);
-    final canAudit =
-        session.isAdmin || session.isClanHead || session.isBranchHead;
+    final canAudit = session.isAdmin || session.isClanHead;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(

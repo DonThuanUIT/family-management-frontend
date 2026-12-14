@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
@@ -47,7 +48,7 @@ class _MyContributionHistoryScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi tải phiếu thu PDF: $e'),
+            content: Text(formatErrorMessage(e)),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -108,7 +109,7 @@ class _MyContributionHistoryScreenState
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Lỗi tải lịch sử đóng góp: $err',
+                  formatErrorMessage(err),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,

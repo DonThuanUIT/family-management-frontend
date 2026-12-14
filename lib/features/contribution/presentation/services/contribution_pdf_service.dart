@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -7,6 +8,62 @@ import '../../data/models/contribution_models.dart';
 
 /// Dịch vụ xuất file PDF Sổ Cái và Biên Lai Điện Tử chuẩn Di Sản & In Ấn.
 class ContributionPdfService {
+  static const _assetLabelFormat = PdfPageFormat(
+    50 * PdfPageFormat.mm,
+    30 * PdfPageFormat.mm,
+  );
+
+  static Future<void> printAssetLabels(
+    String assetName,
+    List<String> codes,
+  ) async {
+    final font = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/BeVietnamPro-Regular.ttf'),
+    );
+    final document = pw.Document(theme: pw.ThemeData.withFont(base: font));
+    for (final code in codes) {
+      document.addPage(
+        pw.Page(
+          pageFormat: _assetLabelFormat,
+          margin: const pw.EdgeInsets.all(4),
+          build: (_) => pw.Row(
+            children: [
+              pw.BarcodeWidget(
+                barcode: pw.Barcode.qrCode(),
+                data: code,
+                width: 60,
+                height: 60,
+                padding: const pw.EdgeInsets.all(4),
+              ),
+              pw.SizedBox(width: 3),
+              pw.Expanded(
+                child: pw.Column(
+                  mainAxisAlignment: pw.MainAxisAlignment.center,
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      assetName,
+                      maxLines: 3,
+                      overflow: pw.TextOverflow.clip,
+                      style: const pw.TextStyle(fontSize: 7),
+                    ),
+                    pw.SizedBox(height: 3),
+                    pw.Text(code, style: const pw.TextStyle(fontSize: 6)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    await Printing.layoutPdf(
+      name: 'Tem_kho_bao_vat.pdf',
+      format: _assetLabelFormat,
+      onLayout: (_) => document.save(),
+    );
+  }
+
   static final currencyFormatter = NumberFormat.currency(
     locale: 'vi_VN',
     symbol: 'đ',
@@ -15,6 +72,7 @@ class ContributionPdfService {
   /// Xuất file PDF Sổ Cái Đối Soát Đóng Góp Sự Kiện
   static Future<void> exportLedgerPdf({
     required String eventName,
+    String? clanName,
     required List<ElectronicReceiptDto> cashReceipts,
     required List<InKindElectronicReceiptDto> inKindReceipts,
   }) async {
@@ -52,7 +110,7 @@ class ContributionPdfService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      'DÒNG HỌ NGUYỄN TỘC (ĐẠI TÔN) • TỪ ĐƯỜNG DÒNG HỌ',
+                      clanName?.toUpperCase() ?? 'SỔ ĐÓNG GÓP',
                       style: pw.TextStyle(
                         font: boldFont,
                         fontSize: 10,
@@ -70,7 +128,7 @@ class ContributionPdfService {
                   ],
                 ),
                 pw.Text(
-                  'Niên khóa 2026 - Kỷ Lễ Xuân Bính Ngọ',
+                  eventName,
                   style: pw.TextStyle(
                     font: italicFont,
                     fontSize: 9,
@@ -265,7 +323,7 @@ class ContributionPdfService {
                     ),
                     pw.SizedBox(height: 2),
                     pw.Text(
-                      'Dữ liệu đối soát thời gian thực 1:1 • Hệ thống quản trị tài chính Dòng họ Nguyễn Tộc (Đại Tôn)',
+                      'Sổ đóng góp • $eventName',
                       style: pw.TextStyle(
                         font: italicFont,
                         fontSize: 7.5,
@@ -302,7 +360,7 @@ class ContributionPdfService {
 
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: 'So_Cai_Doi_Soat_Dong_Gop_2026.pdf',
+      name: 'So_Cai_Doi_Soat_Dong_Gop.pdf',
     );
   }
 
@@ -543,7 +601,7 @@ class ContributionPdfService {
     final boldFont = await PdfGoogleFonts.robotoBold();
     final italicFont = await PdfGoogleFonts.robotoItalic();
 
-    final cName = clanName ?? 'DÒNG HỌ NGUYỄN TỘC (ĐẠI TÔN)';
+    final cName = clanName ?? 'Sổ đóng góp';
     final eventText = summary.eventName != null && summary.eventName!.isNotEmpty
         ? summary.eventName!
         : (summary.year != null

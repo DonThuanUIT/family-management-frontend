@@ -11,6 +11,8 @@ import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_page_header.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
@@ -110,7 +112,9 @@ class _OnlineContributionScreenState
   void initState() {
     super.initState();
     _selectedEventId = widget.initialEventId ?? '';
-    Future.microtask(() => ref.read(eventListProvider.notifier).loadEvents());
+    Future.microtask(() {
+      if (mounted) ref.read(eventListProvider.notifier).loadEvents();
+    });
   }
 
   @override
@@ -264,7 +268,7 @@ class _OnlineContributionScreenState
     });
   }
 
-  Future<void> _handleGenerateQr() async {
+  Future<void> _handleGenerateQr(String eventId) async {
     double totalAmount = 0;
     List<MemberAllocationDto> allocationsToCommit = [];
 
@@ -355,7 +359,7 @@ class _OnlineContributionScreenState
       final repo = ref.read(contributionRepositoryProvider);
       final qrResponse = await repo.generateVietQr(
         GenerateVietQrRequestDto(
-          eventId: _selectedEventId,
+          eventId: eventId,
           memberId: memberId.isNotEmpty ? memberId : null,
           amount: totalAmount,
           allocations: allocationsToCommit,
@@ -377,7 +381,7 @@ class _OnlineContributionScreenState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Lỗi tạo mã VietQR: $e';
+          _errorMessage = formatErrorMessage(e);
           _isGenerating = false;
         });
       }
@@ -454,16 +458,12 @@ class _OnlineContributionScreenState
     final memberList = membersAsync.value ?? const <BranchMemberItem>[];
 
     final eventState = ref.watch(eventListProvider);
-    final events = eventState.events;
-    final ongoingEvents = events
-        .where((e) => e.status == 'Ongoing' || e.status == 'RegistrationOpen')
+    final events = eventState.events
+        .where(
+          (event) =>
+              event.status == 'Ongoing' || event.status == 'RegistrationOpen',
+        )
         .toList();
-
-    if (widget.initialEventId == null && ongoingEvents.isNotEmpty) {
-      if (!events.any((e) => e.eventId == _selectedEventId)) {
-        _selectedEventId = ongoingEvents.first.eventId;
-      }
-    }
 
     final bankingAsync = ref.watch(clanBankingInfoProvider);
 
@@ -511,6 +511,15 @@ class _OnlineContributionScreenState
                     const SizedBox(height: 20),
 
                     if (_generatedQr == null) ...[
+                      if (bankingAsync.hasError)
+                        Text(
+                          'Không thể lấy cấu hình ngân hàng. ${formatErrorMessage(bankingAsync.error)}',
+                        ),
+                      if (events.isEmpty && !eventState.isLoading)
+                        Text(
+                          eventState.errorMessage ??
+                              'Hiện chưa có sự kiện mở đóng góp.',
+                        ),
                       if (!isDesktop) ...[_buildClanBankingStrip(bankingAsync)],
                       if (isDesktop)
                         Row(
@@ -520,7 +529,7 @@ class _OnlineContributionScreenState
                               flex: 7,
                               child: _buildContributionConfigColumn(
                                 events: events,
-                                ongoingEvents: ongoingEvents,
+                                canGenerate: bankingAsync.hasValue,
                                 memberList: memberList,
                               ),
                             ),
@@ -534,7 +543,7 @@ class _OnlineContributionScreenState
                       else ...[
                         _buildContributionConfigColumn(
                           events: events,
-                          ongoingEvents: ongoingEvents,
+                          canGenerate: bankingAsync.hasValue,
                           memberList: memberList,
                         ),
                         const SizedBox(height: 18),
@@ -632,7 +641,7 @@ class _OnlineContributionScreenState
 
   Widget _buildContributionConfigColumn({
     required List<dynamic> events,
-    required List<dynamic> ongoingEvents,
+    required bool canGenerate,
     required List<BranchMemberItem> memberList,
   }) {
     final currentAmount = _currentPreviewAmount;
@@ -687,7 +696,7 @@ class _OnlineContributionScreenState
                       ),
                     ],
                   ),
-                  if (ongoingEvents.any((e) => e.eventId == _selectedEventId))
+                  if (selectedEventValue != null)
                     const HeritageStatusBadge(
                       label: 'Sự kiện đang diễn ra',
                       tone: HeritageBadgeTone.emerald,
@@ -873,6 +882,7 @@ class _OnlineContributionScreenState
                 TextField(
                   controller: _amountCtrl,
                   keyboardType: TextInputType.number,
+                  inputFormatters: const [VndAmountFormatter()],
                   onChanged: (_) => setState(() {}),
                   style: AppTypography.mono(
                     fontSize: 22,
@@ -881,7 +891,7 @@ class _OnlineContributionScreenState
                   ),
                   decoration: InputDecoration(
                     labelText: 'Số tiền tùy chỉnh',
-                    suffixText: 'VNĐ',
+                    suffixIcon: const VndAmountSuffix(),
                     suffixStyle: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontWeight: FontWeight.w700,
@@ -1084,7 +1094,10 @@ class _OnlineContributionScreenState
               ],
 
               ElevatedButton.icon(
-                onPressed: _isGenerating ? null : _handleGenerateQr,
+                onPressed:
+                    _isGenerating || !canGenerate || selectedEventValue == null
+                    ? null
+                    : () => _handleGenerateQr(selectedEventValue),
                 icon: _isGenerating
                     ? const SizedBox(
                         width: 18,
@@ -1813,6 +1826,7 @@ class _OnlineContributionScreenState
     final amountField = TextField(
       controller: item.amountController,
       keyboardType: TextInputType.number,
+      inputFormatters: const [VndAmountFormatter()],
       style: AppTypography.mono(
         fontSize: 13,
         fontWeight: FontWeight.w700,
@@ -1820,7 +1834,7 @@ class _OnlineContributionScreenState
       ),
       decoration: InputDecoration(
         labelText: 'Số tiền (VNĐ) *',
-        suffixText: 'đ',
+        suffixIcon: const VndAmountSuffix(),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,

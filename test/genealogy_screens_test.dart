@@ -213,7 +213,8 @@ void main() {
 
       // Kiểm tra validation khi xóa trống tên nhánh gốc và bấm Lưu
       final textFields = find.byType(TextFormField);
-      expect(textFields, findsNWidgets(3));
+      expect(textFields, findsNWidgets(2));
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
 
       // Xóa tên nhánh gốc
       await tester.enterText(textFields.at(0), '');

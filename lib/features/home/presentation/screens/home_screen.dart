@@ -459,6 +459,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     String? initialBranchId,
     BranchMemberItem? initialMember,
   }) {
+    if (!ref.read(dualRbacSessionProvider).canTransferGenealogyNodes) return;
     showDialog(
       context: context,
       builder: (_) => TransferNodeDialog(
@@ -832,6 +833,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                                     _buildRootSubMembersColumn(
                                                       context: context,
                                                       members: rootSubMembers,
+                                                      detail: rootUiDetail,
                                                       branchId: tree.branchId,
                                                       isWide: isWide,
                                                     )
@@ -895,6 +897,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                                                       context,
                                                                   members:
                                                                       rootSubMembers,
+                                                                  detail:
+                                                                      rootUiDetail,
                                                                   branchId: tree
                                                                       .branchId,
                                                                   isWide:
@@ -1381,11 +1385,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _handleSelectBranch(
     String branchId,
     BranchUiDetail detail,
-    bool isWide,
-  ) {
+    bool isWide, {
+    BranchMemberItem? member,
+  }) {
     setState(() {
       _selectedBranchId = branchId;
-      _selectedMember = null;
+      _selectedMember = member;
       _isSidebarOpen = true;
     });
 
@@ -1416,14 +1421,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   isMobileSheet: true,
                   onMemberUpdated: _refreshAfterDemographics,
                   branch: detail.copyWith(
-                    members: members.value ?? detail.members,
-                    representative: members.value
-                        ?.where((m) => m.memberId == detail.representativeId)
-                        .firstOrNull
-                        ?.fullName,
+                    members: member != null
+                        ? [member]
+                        : members.value ?? detail.members,
+                    representative:
+                        member?.fullName ??
+                        members.value
+                            ?.where(
+                              (m) => m.memberId == detail.representativeId,
+                            )
+                            .firstOrNull
+                            ?.fullName,
                   ),
                   onClose: () => Navigator.of(ctx).pop(),
-                  onEdit: (detail.isRoot && isClanHead)
+                  onEdit: (member == null && detail.isRoot && isClanHead)
                       ? () => context.push('/branches/root/edit')
                       : null,
                 );
@@ -1433,6 +1444,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
     }
+  }
+
+  void _openMemberDetails(
+    String branchId,
+    BranchUiDetail branch,
+    BranchMemberItem member,
+  ) {
+    _handleSelectBranch(
+      branchId,
+      branch.copyWith(
+        name: 'Hồ sơ ${member.fullName}',
+        members: [member],
+        representative: member.fullName,
+      ),
+      MediaQuery.sizeOf(context).width >= 900,
+      member: member,
+    );
   }
 
   // 1. Thẻ Nhánh Gốc (Root Ancestor Node)
@@ -1534,7 +1562,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         radius: 22,
                         backgroundColor: AppColors.goldBright,
                         child: const Icon(
-                          Icons.account_balance,
+                          Icons.person_outline,
                           color: AppColors.ink,
                           size: 24,
                         ),
@@ -1648,6 +1676,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildRootSubMembersColumn({
     required BuildContext context,
     required List<BranchMemberItem> members,
+    required BranchUiDetail detail,
     required String branchId,
     required bool isWide,
   }) {
@@ -1694,7 +1723,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         backgroundColor: const Color(0xFFD4A017)
                             .withValues(alpha: 0.15),
                         child: const Icon(
-                          Icons.account_balance,
+                          Icons.person_outline,
                           color: Color(0xFF8F482F),
                           size: 20,
                         ),
@@ -1823,13 +1852,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 color: kPrimaryColor,
                 isSelected: _selectedMember?.memberId == member.memberId,
                 isHighlighted: _highlightedMemberId == member.memberId,
-                onTap: () {
-                  setState(() {
-                    _selectedMember = member;
-                    _selectedBranchId = branchId;
-                    _isSidebarOpen = true;
-                  });
-                },
+                onTap: () => _openMemberDetails(branchId, detail, member),
               ),
             ],
           ],
@@ -1905,11 +1928,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     final session = ref.watch(dualRbacSessionProvider);
-    final canTransferThisBranch = session.canManageBranch(
-      branchId: child.branchId,
-      representativeId: child.representativeId,
-      representativeName: effectiveRepresentative,
-    );
+    final canTransferThisBranch =
+        session.canTransferGenealogyNodes &&
+        session.canManageBranch(
+          branchId: child.branchId,
+          representativeId: child.representativeId,
+          representativeName: effectiveRepresentative,
+        );
 
     return SizedBox(
       width: 320,
@@ -1950,13 +1975,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: kPrimaryColor,
                   isSelected: _selectedMember?.memberId == member.memberId,
                   isHighlighted: _highlightedMemberId == member.memberId,
-                  onTap: () {
-                    setState(() {
-                      _selectedMember = member;
-                      _selectedBranchId = child.branchId;
-                      _isSidebarOpen = true;
-                    });
-                  },
+                  onTap: () =>
+                      _openMemberDetails(child.branchId, childUiDetail, member),
                 ),
               ],
             ],

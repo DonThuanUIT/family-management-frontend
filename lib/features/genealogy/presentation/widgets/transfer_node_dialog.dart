@@ -174,6 +174,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
           _selectedMember!.memberId,
           _selectedTargetBranchForMember!,
         );
+        ref.invalidate(branchMembersProvider);
       }
 
       // Làm mới dữ liệu cây phả hệ
@@ -227,7 +228,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -328,6 +329,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: _selectedSourceBranchId,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
@@ -375,6 +377,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: _selectedTargetParentBranchId,
                   hint: const Text('-- Chọn nhánh cha muốn kết nối vào --'),
                   decoration: InputDecoration(
@@ -442,6 +445,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                             );
 
                         return DropdownButtonFormField<String>(
+                          isExpanded: true,
                           value: isSelectedValueValid
                               ? _selectedMember!.memberId
                               : null,
@@ -488,6 +492,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: _selectedTargetBranchForMember,
                   hint: const Text('-- Chọn chi nhánh chuyển tới --'),
                   decoration: InputDecoration(
