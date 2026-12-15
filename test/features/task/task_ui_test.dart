@@ -431,6 +431,7 @@ void main() {
 
     final completeButton = find.text('Đánh dấu hoàn thành');
     await tester.ensureVisible(completeButton);
+    await tester.pumpAndSettle();
     await tester.tap(completeButton);
     await tester.pumpAndSettle();
     expect(taskRepo.mockTasks.single.status, TaskStatusEnum.inProgress);
@@ -439,7 +440,10 @@ void main() {
 
     expect(taskRepo.mockTasks.single.status, TaskStatusEnum.completed);
     expect(completeButton, findsNothing);
-    await tester.tap(find.text('Đã xong (1)'));
+    final completedFilter = find.text('Đã xong (1)');
+    await tester.ensureVisible(completedFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(completedFilter);
     await tester.pumpAndSettle();
     expect(find.text(task.taskName), findsOneWidget);
     expect(find.text('Đã hoàn thành'), findsWidgets);
