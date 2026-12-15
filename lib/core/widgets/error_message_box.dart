@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
-/// Chuyển đổi các ngoại lệ hệ thống (DioException, Exception, Socket...) thành thông điệp thân thiện với người dùng
+import '../error/failures.dart';
+
+/// Chuyển đổi các ngoại lệ hệ thống (DioException, Failure, Exception, Socket...) thành thông điệp thân thiện với người dùng
 String formatErrorMessage(dynamic error) {
   if (error == null) return 'Đã có lỗi không xác định xảy ra.';
   if (error is String) return error;
+  if (error is Failure) return error.message;
 
   if (error is DioException) {
     final response = error.response;
