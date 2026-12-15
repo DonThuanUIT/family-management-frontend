@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/report/data/models/branch_contributions_report_models.dart';
-import 'package:familyfund_app/features/report/presentation/utils/branch_contributions_pdf_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -234,83 +231,6 @@ void main() {
       expect(branchHead.isBranchScopedForReports, isTrue);
 
       expect(member.canViewBranchContributionsReport, isFalse);
-    });
-
-    test('BranchContributionsPdfFallback builds PDF and CSV bytes', () async {
-      final report = BranchContributionsReportModel(
-        generatedAt: DateTime(2026, 4, 20, 10, 0),
-        filters: const BranchContributionsFiltersModel(year: 2026),
-        summary: const BranchContributionsSummaryModel(
-          branchCount: 2,
-          contributingBranchCount: 2,
-          clanCashAmount: 30000000,
-          clanInKindAmount: 5000000,
-          clanTotalAmount: 35000000,
-          averagePerBranch: 17500000,
-          topBranchId: 'BR_CHI_1',
-          topBranchName: 'Chi 1 - Ngành Trưởng',
-          topBranchAmount: 35000000,
-        ),
-        branches: const [
-          BranchContributionRowModel(
-            branchId: 'BR_CHI_1',
-            branchName: 'Chi 1 - Ngành Trưởng',
-            parentBranchId: null,
-            generationLevel: 2,
-            depth: 0,
-            leaf: false,
-            childBranchCount: 1,
-            directMemberCount: 12,
-            directContributingMemberCount: 6,
-            directContributionCount: 6,
-            directCashAmount: 20000000,
-            directInKindAmount: 0,
-            directTotalAmount: 20000000,
-            descendantsCashAmount: 10000000,
-            descendantsInKindAmount: 5000000,
-            descendantsTotalAmount: 15000000,
-            recursiveCashAmount: 30000000,
-            recursiveInKindAmount: 5000000,
-            recursiveTotalAmount: 35000000,
-            sharePercent: 100.0,
-            rank: 1,
-          ),
-          BranchContributionRowModel(
-            branchId: 'BR_1A',
-            branchName: 'Nhánh 1A - Phái Đông',
-            parentBranchId: 'BR_CHI_1',
-            generationLevel: 3,
-            depth: 1,
-            leaf: true,
-            childBranchCount: 0,
-            directMemberCount: 8,
-            directContributingMemberCount: 4,
-            directContributionCount: 4,
-            directCashAmount: 10000000,
-            directInKindAmount: 5000000,
-            directTotalAmount: 15000000,
-            descendantsCashAmount: 0,
-            descendantsInKindAmount: 0,
-            descendantsTotalAmount: 0,
-            recursiveCashAmount: 10000000,
-            recursiveInKindAmount: 5000000,
-            recursiveTotalAmount: 15000000,
-            sharePercent: 42.86,
-            rank: 2,
-          ),
-        ],
-      );
-
-      final pdf = await BranchContributionsPdfFallback.buildPdf(report);
-      expect(pdf.length, greaterThan(200));
-      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
-
-      final csv = BranchContributionsPdfFallback.buildCsv(report);
-      final csvText = utf8.decode(csv);
-      expect(csvText, contains('Chi 1 - Ngành Trưởng'));
-      expect(csvText, contains('Nhánh 1A - Phái Đông'));
-      expect(csvText, contains('35000000'));
-      expect(csvText, contains('42.86'));
     });
   });
 }

@@ -214,7 +214,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     if (context.canPop()) {
                       context.pop();
                     } else {
-                      context.go('/contributions');
+                      context.go('/home');
                     }
                   },
                 ),
@@ -494,7 +494,11 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
 
                   recoveriesAsync.when(
                     loading: () => const SizedBox.shrink(),
-                    error: (_, _) => const SizedBox.shrink(),
+                    error: (err, _) => _ErrorPanel(
+                      title: 'Không thể tải lịch sử phục hồi thử',
+                      error: err,
+                      onRetry: _refreshAll,
+                    ),
                     data: (recoveries) =>
                         RecoveryHistorySection(recoveries: recoveries),
                   ),

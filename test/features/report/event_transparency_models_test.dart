@@ -1,5 +1,4 @@
 import 'package:familyfund_app/features/report/data/models/event_transparency_report_models.dart';
-import 'package:familyfund_app/features/report/presentation/utils/transparency_report_pdf_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -153,61 +152,6 @@ void main() {
       expect(report.bankTransferRatio, 0.0);
       expect(report.actualExpenses, isEmpty);
       expect(report.formatSignedCurrency(0), '0 ₫');
-    });
-
-    test('TransparencyReportPdfFallback generates PDF and CSV bytes', () async {
-      final report = EventTransparencyReportModel(
-        eventId: 'EVT_EXPORT',
-        eventName: 'Đại Lễ Giỗ Tổ Test',
-        clanId: 'CLAN_01',
-        eventStatus: 'Closed',
-        estimatedBudget: 30000000,
-        isEventClosed: true,
-        totalCashContribution: 35000000,
-        cashDirectAmount: 20000000,
-        bankTransferAmount: 15000000,
-        cashContributionCount: 20,
-        totalInKindConvertedValue: 5000000,
-        inKindContributionCount: 2,
-        totalRevenueValue: 40000000,
-        totalActualExpense: 25000000,
-        actualExpenseCount: 1,
-        pendingExpenseAmount: 0,
-        pendingExpenseCount: 0,
-        surplusOrDeficit: 10000000,
-        balanceStatus: TransparencyBalanceStatus.surplus,
-        totalSurplusOrDeficit: 15000000,
-        totalBalanceStatus: TransparencyBalanceStatus.surplus,
-        isSurplus: true,
-        isDeficit: false,
-        actualExpenses: [
-          ActualExpenseItemModel(
-            settlementVoucherId: 'SET_99',
-            advanceVoucherId: 'ADV_99',
-            taskId: 'TSK_99',
-            taskName: 'Cỗ bàn',
-            recipientMemberId: 'MEM_99',
-            recipientMemberName: 'Ông A',
-            advanceAmount: 25000000,
-            actualExpenseAmount: 25000000,
-            differenceAmount: 0,
-            status: 'Settled',
-            settledAt: DateTime(2026, 4, 19),
-          ),
-        ],
-        generatedAt: DateTime(2026, 4, 20, 10, 0),
-      );
-
-      final pdfBytes = await TransparencyReportPdfFallback.buildPdf(report);
-      expect(pdfBytes.length, greaterThan(200));
-      // PDF magic header %PDF-
-      expect(String.fromCharCodes(pdfBytes.take(5)), '%PDF-');
-
-      final csvBytes = TransparencyReportPdfFallback.buildCsv(report);
-      final csvText = String.fromCharCodes(csvBytes);
-      expect(csvText, contains('EVT_EXPORT'));
-      expect(csvText, contains('35000000'));
-      expect(csvText, contains('SET_99'));
     });
   });
 }

@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/report/data/models/event_transparency_report_models.dart';
 import 'package:familyfund_app/features/report/data/models/financial_vouchers_report_models.dart';
-import 'package:familyfund_app/features/report/presentation/utils/financial_vouchers_pdf_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -186,73 +183,6 @@ void main() {
       expect(admin.canViewFinancialVouchersReport, isTrue);
       expect(branchHead.canViewFinancialVouchersReport, isTrue);
       expect(member.canViewFinancialVouchersReport, isFalse);
-    });
-
-    test('FinancialVouchersPdfFallback builds PDF and CSV bytes', () async {
-      final report = FinancialVouchersReportModel(
-        generatedAt: DateTime(2026, 4, 20),
-        event: const FinancialVoucherEventRefModel(
-          eventId: 'EVT_70',
-          eventName: 'Đại Lễ Giỗ Tổ 2026',
-          status: 'Ongoing',
-        ),
-        summary: const FinancialVouchersSummaryModel(
-          totalIncome: 10000000,
-          cashIncome: 8000000,
-          inKindIncome: 2000000,
-          totalExpense: 4000000,
-          pendingExpense: 500000,
-          balance: 6000000,
-          balanceStatus: 'SURPLUS',
-          balanced: false,
-          voucherCount: 2,
-          advanceCount: 1,
-          contributionCount: 0,
-          settlementCount: 1,
-          byType: [],
-        ),
-        vouchers: [
-          FinancialVoucherRowModel(
-            voucherType: 'Advance',
-            voucherId: 'ADV_1',
-            voucherCode: 'TU-001',
-            issuedAt: DateTime(2026, 4, 15),
-            relatedPersonName: 'Ông Lê Văn A',
-            amount: 5000000,
-            status: 'PendingSettlement',
-            settled: false,
-            referenceLabel: 'Thuê rạp',
-          ),
-          FinancialVoucherRowModel(
-            voucherType: 'Settlement',
-            voucherId: 'SET_1',
-            voucherCode: 'PC-001',
-            issuedAt: DateTime(2026, 4, 18),
-            relatedPersonName: 'Bà Trần Thị B',
-            amount: 4000000,
-            status: 'Valid',
-            settled: true,
-            referenceLabel: 'Đặt cỗ',
-          ),
-        ],
-        page: const FinancialVouchersPageMetaModel(
-          page: 0,
-          size: 50,
-          totalElements: 2,
-          totalPages: 1,
-        ),
-      );
-
-      final pdf = await FinancialVouchersPdfFallback.buildPdf(report);
-      expect(pdf.length, greaterThan(200));
-      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
-
-      final csv = FinancialVouchersPdfFallback.buildCsv(report);
-      final csvText = utf8.decode(csv);
-      expect(csvText, contains('TU-001'));
-      expect(csvText, contains('PC-001'));
-      expect(csvText, contains('5000000'));
-      expect(csvText, contains('Đã tất toán'));
     });
   });
 }

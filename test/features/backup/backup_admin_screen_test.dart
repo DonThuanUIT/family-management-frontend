@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBackupAdminRepository implements BackupAdminRepository {
   bool encryptionConfigured = true;
+  bool failRecoveries = false;
   int createManualCalls = 0;
   final List<String> downloadedIds = [];
   int restoreLatestCalls = 0;
@@ -147,22 +148,26 @@ class _FakeBackupAdminRepository implements BackupAdminRepository {
   }
 
   @override
-  Future<List<RecoveryRunModel>> listRecentRecoveries({int limit = 10}) async =>
-      [
-        RecoveryRunModel(
-          recoveryId: 'RCV_2026_0420_01',
-          backupId: 'BKP_2026_0420_01',
-          status: 'PASSED',
-          integrityOk: true,
-          decryptionOk: true,
-          chainValid: true,
-          tableCount: 24,
-          rowCount: 4820,
-          ledgerEntryCount: 142,
-          startedAt: DateTime(2026, 4, 20, 9, 15),
-          durationMs: 790,
-        ),
-      ];
+  Future<List<RecoveryRunModel>> listRecentRecoveries({int limit = 10}) async {
+    if (failRecoveries) {
+      throw Exception('Mất kết nối máy chủ');
+    }
+    return [
+      RecoveryRunModel(
+        recoveryId: 'RCV_2026_0420_01',
+        backupId: 'BKP_2026_0420_01',
+        status: 'PASSED',
+        integrityOk: true,
+        decryptionOk: true,
+        chainValid: true,
+        tableCount: 24,
+        rowCount: 4820,
+        ledgerEntryCount: 142,
+        startedAt: DateTime(2026, 4, 20, 9, 15),
+        durationMs: 790,
+      ),
+    ];
+  }
 }
 
 class _AdminSession extends DualRbacSessionNotifier {
@@ -214,6 +219,7 @@ Future<void> _pumpBackupScreen(
 
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         backupAdminRepositoryProvider.overrideWithValue(repo),
         dualRbacSessionProvider.overrideWith(sessionBuilder),
@@ -355,6 +361,25 @@ void main() {
         findsOneWidget,
       );
       expect(repo.calledGetOverview, isFalse);
+    },
+  );
+
+  testWidgets(
+    'shows honest error panel with retry button when recentRecoveriesProvider fails',
+    (tester) async {
+      final repo = _FakeBackupAdminRepository()..failRecoveries = true;
+
+      await _pumpBackupScreen(
+        tester,
+        repo: repo,
+        sessionBuilder: _AdminSession.new,
+        viewportSize: const Size(1280, 900),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Không thể tải lịch sử phục hồi thử'), findsOneWidget);
+      expect(find.text('Mất kết nối máy chủ'), findsOneWidget);
+      expect(find.text('Thử lại'), findsOneWidget);
     },
   );
 }
