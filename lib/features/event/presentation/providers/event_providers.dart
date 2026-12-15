@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/security/rbac_models.dart';
+import '../../../../core/storage/secure_token_storage.dart';
 
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_models.dart';
@@ -85,6 +87,7 @@ class EventListNotifier extends Notifier<EventListState> {
 
   @override
   EventListState build() {
+    ref.watch(privateSessionRevisionProvider);
     return const EventListState();
   }
 
@@ -94,6 +97,7 @@ class EventListNotifier extends Notifier<EventListState> {
     }
     try {
       final list = await _repository.getEvents();
+      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
       state = state.copyWith(isLoading: false, events: list);
     } catch (e) {
       state = state.copyWith(
@@ -135,6 +139,7 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
+      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -154,6 +159,7 @@ class EventListNotifier extends Notifier<EventListState> {
         }
         return e;
       }).toList();
+      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -170,6 +176,7 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
+      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
