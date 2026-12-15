@@ -125,6 +125,58 @@ class SendRegistrationOtpResponseDto {
   }
 }
 
+/// Dữ liệu nháp từ màn hình Khởi Lập Dòng Họ chuyển sang trang Xác Minh OTP.
+class RegisterCreatorDraft {
+  final String clanName;
+  final String ancestorName;
+  final String originLocation;
+  final int? establishedYear;
+  final String fullName;
+  final String phoneNumber;
+  final String email;
+  final String password;
+  final String gender;
+  final String? dateOfBirth;
+  final int generation;
+
+  const RegisterCreatorDraft({
+    required this.clanName,
+    required this.ancestorName,
+    required this.originLocation,
+    required this.establishedYear,
+    required this.fullName,
+    required this.phoneNumber,
+    required this.email,
+    required this.password,
+    required this.gender,
+    this.dateOfBirth,
+    this.generation = 1,
+  });
+
+  bool get hasEmail => email.trim().isNotEmpty;
+
+  RegisterCreatorRequestDto toRequest({
+    required String otpChallengeId,
+    required String otpCode,
+  }) {
+    return RegisterCreatorRequestDto(
+      clanName: clanName,
+      ancestorName: ancestorName,
+      originLocation: originLocation,
+      establishedYear: establishedYear,
+      fullName: fullName,
+      phoneNumber: phoneNumber,
+      email: email,
+      password: password,
+      gender: gender,
+      dateOfBirth: dateOfBirth,
+      generation: generation,
+      otpChallengeId: otpChallengeId,
+      otpCode: otpCode,
+    );
+  }
+}
+
 enum ProposalType {
   existingBranchLeaf('ExistingBranchLeaf'),
   newChildBranch('NewChildBranch');

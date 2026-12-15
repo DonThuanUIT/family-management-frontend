@@ -15,6 +15,7 @@ import '../../features/auth/presentation/screens/invite_code_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/my_profile_screen.dart';
 import '../../features/auth/presentation/screens/pending_approval_screen.dart';
+import '../../features/auth/presentation/screens/register_creator_otp_screen.dart';
 import '../../features/auth/presentation/screens/register_creator_screen.dart';
 import '../../features/auth/presentation/screens/register_member_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
@@ -78,6 +79,7 @@ String? resolveAppRouteRedirect({
     '/claim-position',
     '/join',
     '/register-creator',
+    '/register-creator/verify-otp',
     '/invite-code',
     '/register-member',
     '/pending-approval',
@@ -214,6 +216,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/register-creator',
         name: 'register-creator',
         builder: (context, state) => const RegisterCreatorScreen(),
+      ),
+      GoRoute(
+        path: '/register-creator/verify-otp',
+        name: 'register-creator-verify-otp',
+        builder: (context, state) {
+          final draft = state.extra is RegisterCreatorDraft
+              ? state.extra as RegisterCreatorDraft
+              : null;
+          return RegisterCreatorOtpScreen(draft: draft);
+        },
       ),
 
       // 5. Màn hình Nhập / Quét Mã Thư Mời (Invite Code Entry)
