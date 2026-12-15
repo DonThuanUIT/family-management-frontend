@@ -188,7 +188,7 @@ class NotificationModel {
     if (metadata?['suggestedLocation'] != null) {
       return metadata!['suggestedLocation'] as String;
     }
-    return 'Từ đường dòng họ';
+    return null;
   }
 
   /// Dự toán ngân sách gợi ý
@@ -199,7 +199,7 @@ class NotificationModel {
     if (metadata?['budget'] != null) {
       return (metadata!['budget'] as num).toDouble();
     }
-    return 35000000.0;
+    return null;
   }
 
   /// Ghi chú / kế hoạch chi tiết gợi ý
@@ -247,12 +247,13 @@ class NotificationModel {
     DateTime createdAtDate = DateTime.now();
     if (json['createdAt'] != null) {
       createdAtDate =
-          DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now();
+          (DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now())
+              .toLocal();
     }
 
     DateTime? readAtDate;
     if (json['readAt'] != null) {
-      readAtDate = DateTime.tryParse(json['readAt'].toString());
+      readAtDate = DateTime.tryParse(json['readAt'].toString())?.toLocal();
     }
 
     Map<String, dynamic>? meta;
@@ -299,12 +300,20 @@ class UnreadCountModel {
   final int eventCount;
   final int taskCount;
   final int financeCount;
+  final int totalAll;
+  final int totalEventCount;
+  final int totalTaskCount;
+  final int totalFinanceCount;
 
   const UnreadCountModel({
     this.total = 0,
     this.eventCount = 0,
     this.taskCount = 0,
     this.financeCount = 0,
+    this.totalAll = 0,
+    this.totalEventCount = 0,
+    this.totalTaskCount = 0,
+    this.totalFinanceCount = 0,
   });
 
   bool get hasUnread => total > 0;
@@ -347,11 +356,26 @@ class UnreadCountModel {
           0;
     }
 
+    final totalAll = (json['totalAll'] as num?)?.toInt() ?? total;
+    int totalEv = ev;
+    int totalTk = tk;
+    int totalFn = fn;
+    if (json['totalByCategory'] is Map) {
+      final tByCat = json['totalByCategory'] as Map<String, dynamic>;
+      totalEv = (tByCat['event'] ?? tByCat['Event'] as num?)?.toInt() ?? ev;
+      totalTk = (tByCat['task'] ?? tByCat['Task'] as num?)?.toInt() ?? tk;
+      totalFn = (tByCat['finance'] ?? tByCat['Finance'] as num?)?.toInt() ?? fn;
+    }
+
     return UnreadCountModel(
       total: total,
       eventCount: ev,
       taskCount: tk,
       financeCount: fn,
+      totalAll: totalAll,
+      totalEventCount: totalEv,
+      totalTaskCount: totalTk,
+      totalFinanceCount: totalFn,
     );
   }
 }
