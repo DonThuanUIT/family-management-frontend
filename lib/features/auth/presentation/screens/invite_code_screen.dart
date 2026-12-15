@@ -91,8 +91,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         _isLoading = false;
         _previewData = null;
         _positionLinkPreview = null;
-        _errorMessage =
-            'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).';
+        _errorMessage = 'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).';
       });
       return;
     }
@@ -102,8 +101,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         _isLoading = false;
         _previewData = null;
         _positionLinkPreview = null;
-        _errorMessage =
-            'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.';
+        _errorMessage = 'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.';
       });
       return;
     }

@@ -15,9 +15,7 @@ void main() {
 
     test('extracts code from standard URL query parameter', () {
       expect(
-        extractInviteCodeFromInput(
-          'http://localhost:3000/join?code=RG5BZPUD',
-        ),
+        extractInviteCodeFromInput('http://localhost:3000/join?code=RG5BZPUD'),
         'RG5BZPUD',
       );
       expect(
