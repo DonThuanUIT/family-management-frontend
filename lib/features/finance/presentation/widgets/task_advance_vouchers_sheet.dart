@@ -205,6 +205,42 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
           Expanded(
             child: state.isLoading && state.vouchers.isEmpty
                 ? const Center(child: CircularProgressIndicator())
+                : state.errorMessage != null && state.vouchers.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 40,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            state.errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.red,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton.icon(
+                            onPressed: () => ref
+                                .read(
+                                  taskAdvanceVouchersProvider(task.taskId)
+                                      .notifier,
+                                )
+                                .loadVouchers(),
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                 : state.vouchers.isEmpty
                 ? Center(
                     child: Column(
