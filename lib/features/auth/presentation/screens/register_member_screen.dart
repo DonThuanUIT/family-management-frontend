@@ -1212,16 +1212,19 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   Widget _buildCommitmentAndSubmit() {
     return Column(
       children: [
-        CheckboxListTile(
-          value: _agreedToTerms,
-          activeColor: const Color(0xFF7A1518),
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: const Text(
-            'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ Tộc ước dòng họ.',
-            style: TextStyle(fontSize: 12.5),
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            value: _agreedToTerms,
+            activeColor: const Color(0xFF7A1518),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text(
+              'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ Tộc ước dòng họ.',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            onChanged: (val) => setState(() => _agreedToTerms = val ?? true),
           ),
-          onChanged: (val) => setState(() => _agreedToTerms = val ?? true),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(
