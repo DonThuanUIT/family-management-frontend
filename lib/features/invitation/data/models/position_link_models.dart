@@ -210,8 +210,8 @@ class PositionLinkItemModel {
 
   /// Phân loại trạng thái vòng đời của mã mời (US-34)
   InvitationCodeStatus get status {
-    if (!isActive) return InvitationCodeStatus.revoked;
     if (isUsedUp) return InvitationCodeStatus.usedUp;
+    if (!isActive) return InvitationCodeStatus.revoked;
     if (isExpired) return InvitationCodeStatus.expired;
     return InvitationCodeStatus.active;
   }

@@ -12,7 +12,7 @@ class PedigreeStructureCard extends ConsumerWidget {
     final selectedBranch = state.selectedBranch;
     final memberName = state.memberName.trim().isNotEmpty
         ? state.memberName.trim()
-        : 'Lê Hữu Tuấn';
+        : 'Chưa có trưởng chi';
 
     return Container(
       padding: const EdgeInsets.all(22),

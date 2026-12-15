@@ -269,17 +269,24 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             border: Border.all(color: AppColors.border),
           ),
           child: RichText(
-            text: const TextSpan(
-              style: TextStyle(
+            text: TextSpan(
+              style: const TextStyle(
                 fontFamily: AppTypography.monoFamily,
                 fontSize: 11.5,
                 color: AppColors.inkSecondary,
               ),
               children: [
-                TextSpan(text: 'Mã Tộc: '),
+                const TextSpan(text: 'Mã Tộc: '),
                 TextSpan(
-                  text: 'VN-LE-2026',
-                  style: TextStyle(
+                  text:
+                      ref
+                          .watch(clanInvitesProvider)
+                          .selectedBranch
+                          .id
+                          .isNotEmpty
+                      ? ref.watch(clanInvitesProvider).selectedBranch.id
+                      : 'CLAN',
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),
@@ -758,33 +765,6 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             ),
             child: const Icon(
               Icons.filter_list,
-              size: 20,
-              color: Color(0xFF54433E),
-            ),
-          ),
-        ),
-
-        // Xuất file CSV
-        InkWell(
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Đang trích xuất danh sách mã liên kết ra file CSV...',
-                ),
-                backgroundColor: Color(0xFF8F482F),
-              ),
-            );
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0EDEB),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.download,
               size: 20,
               color: Color(0xFF54433E),
             ),

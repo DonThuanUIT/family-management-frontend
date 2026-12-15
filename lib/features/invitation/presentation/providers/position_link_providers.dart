@@ -40,6 +40,7 @@ class ClanInvitesState {
   final String? errorMessage;
   final String? successMessage;
   final String currentShareableUrl;
+  final String currentInviteCode;
   final bool hasCopied;
   final List<PositionLinkItemModel> issuedCodes;
   final String searchQuery;
@@ -53,20 +54,21 @@ class ClanInvitesState {
     this.availableBranches = const [],
     this.selectedBranchId = '',
     this.memberName = '',
-    this.generation = 5,
+    this.generation = 2,
     this.gender = 'Male',
     this.validityDays = 14,
     this.isSubmitting = false,
     this.errorMessage,
     this.successMessage,
     this.currentShareableUrl = '',
+    this.currentInviteCode = '',
     this.hasCopied = false,
     this.issuedCodes = const [],
     this.searchQuery = '',
     this.filterStatus,
     this.codeStatusFilter,
     this.currentPage = 1,
-    this.itemsPerPage = 4,
+    this.itemsPerPage = 8,
   });
 
   BranchSelectItem get selectedBranch {
@@ -138,6 +140,7 @@ class ClanInvitesState {
     String? errorMessage,
     String? successMessage,
     String? currentShareableUrl,
+    String? currentInviteCode,
     bool? hasCopied,
     List<PositionLinkItemModel>? issuedCodes,
     String? searchQuery,
@@ -157,6 +160,7 @@ class ClanInvitesState {
       errorMessage: errorMessage,
       successMessage: successMessage,
       currentShareableUrl: currentShareableUrl ?? this.currentShareableUrl,
+      currentInviteCode: currentInviteCode ?? this.currentInviteCode,
       hasCopied: hasCopied ?? this.hasCopied,
       issuedCodes: issuedCodes ?? this.issuedCodes,
       searchQuery: searchQuery ?? this.searchQuery,
@@ -409,6 +413,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         isSubmitting: false,
         issuedCodes: [newItem, ...state.issuedCodes],
         currentShareableUrl: normalizedUrl,
+        currentInviteCode: newItem.code,
         currentPage: 1,
         successMessage: 'Đã tạo mã mời chung mới "${newItem.code}" thành công!',
       );
@@ -459,6 +464,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         isSubmitting: false,
         issuedCodes: updatedList,
         currentShareableUrl: normalizedUrl,
+        currentInviteCode: newItem.code,
         successMessage:
             'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
       );
@@ -479,8 +485,11 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   }
 
   Future<void> copyShareableLink() async {
-    if (state.currentShareableUrl.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: state.currentShareableUrl));
+    final textToCopy = state.currentInviteCode.isNotEmpty
+        ? state.currentInviteCode
+        : state.currentShareableUrl;
+    if (textToCopy.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: textToCopy));
     state = state.copyWith(hasCopied: true);
     Future.delayed(const Duration(milliseconds: 2500), () {
       state = state.copyWith(hasCopied: false);
@@ -546,6 +555,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         currentShareableUrl: newUrl,
+        currentInviteCode: newCode,
         successMessage:
             'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $newCode thành công!',
         issuedCodes: [newItem, ...state.issuedCodes],
