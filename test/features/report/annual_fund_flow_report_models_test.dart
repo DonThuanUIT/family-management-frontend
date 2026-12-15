@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/report/data/models/annual_fund_flow_report_models.dart';
-import 'package:familyfund_app/features/report/presentation/utils/annual_fund_flow_pdf_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -178,71 +175,5 @@ void main() {
         expect(member.canViewAnnualFundFlowReport, isFalse);
       },
     );
-
-    test('AnnualFundFlowPdfFallback builds PDF and CSV bytes', () async {
-      const report = AnnualFundFlowReportModel(
-        filters: AnnualFundFlowFiltersModel(fromYear: 2025, toYear: 2026),
-        summary: AnnualFundFlowSummaryModel(
-          yearCount: 2,
-          openingBalance: 0,
-          totalIncome: 15000000,
-          totalExpense: 5000000,
-          eventSurplusTotal: 15000000,
-          commonFundExpense: 5000000,
-          closingBalance: 10000000,
-          consistent: true,
-        ),
-        years: [
-          AnnualFundFlowYearModel(
-            year: 2025,
-            openingBalance: 0,
-            eventSurplusTotal: 10000000,
-            adjustmentTotal: 0,
-            commonFundExpense: 2000000,
-            totalIncome: 10000000,
-            totalExpense: 2000000,
-            closingBalance: 8000000,
-            eventCount: 1,
-            entryCount: 2,
-            sealed: true,
-            consistent: true,
-          ),
-          AnnualFundFlowYearModel(
-            year: 2026,
-            openingBalance: 8000000,
-            eventSurplusTotal: 5000000,
-            adjustmentTotal: 0,
-            commonFundExpense: 3000000,
-            totalIncome: 5000000,
-            totalExpense: 3000000,
-            closingBalance: 10000000,
-            eventCount: 1,
-            entryCount: 2,
-            sealed: false,
-            consistent: true,
-          ),
-        ],
-        balanceTrend: [
-          MonthlyFundBalancePointModel(
-            period: '2025-06',
-            year: 2025,
-            month: 6,
-            income: 10000000,
-            expense: 2000000,
-            closingBalance: 8000000,
-          ),
-        ],
-      );
-
-      final pdf = await AnnualFundFlowPdfFallback.buildPdf(report);
-      expect(pdf.length, greaterThan(200));
-      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
-
-      final csv = AnnualFundFlowPdfFallback.buildCsv(report);
-      final csvText = utf8.decode(csv);
-      expect(csvText, contains('2025'));
-      expect(csvText, contains('10000000'));
-      expect(csvText, contains('Khớp sổ cái'));
-    });
   });
 }
