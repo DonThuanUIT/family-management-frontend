@@ -347,7 +347,8 @@ class _JoinRequestDetailDialogState
 
                                 if (_isPending)
                                   DropdownButtonFormField<String>(
-                                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                                    menuMaxHeight:
+                                        AppTheme.dropdownMenuMaxHeight,
                                     borderRadius: AppTheme.dropdownBorderRadius,
                                     dropdownColor: AppColors.surface,
                                     style: AppTheme.dropdownTextStyle,

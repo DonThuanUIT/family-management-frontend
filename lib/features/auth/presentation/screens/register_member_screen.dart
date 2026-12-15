@@ -233,8 +233,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       await showWarningMessageBox(
         context: context,
         title: 'Chưa xác thực Email OTP',
-        message:
-            'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi gửi yêu cầu gia nhập.',
+        message: 'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi gửi yêu cầu gia nhập.',
       );
       return;
     }

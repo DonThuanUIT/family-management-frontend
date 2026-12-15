@@ -59,9 +59,7 @@ class _CreateAdvanceVoucherSheetState
     _recipientMemberId = task.assignedMemberId;
 
     _amountInt = task.advanceBudget > 0 ? task.advanceBudget : 1000000;
-    _amountController = TextEditingController(
-      text: formatVndInput(_amountInt),
-    );
+    _amountController = TextEditingController(text: formatVndInput(_amountInt));
 
     _receivedDate = DateTime.now();
     _settlementDeadline = task.deadline.isAfter(DateTime.now())

@@ -35,18 +35,13 @@ String formatErrorMessage(dynamic error) {
     final statusCode = response?.statusCode;
     if (statusCode != null) {
       return switch (statusCode) {
-        400 =>
-          'Yêu cầu không hợp lệ (400). Vui lòng kiểm tra lại thông tin đã nhập.',
+        400 => 'Yêu cầu không hợp lệ (400). Vui lòng kiểm tra lại thông tin đã nhập.',
         401 => 'Phiên đăng nhập đã hết hạn (401). Vui lòng đăng nhập lại.',
-        403 =>
-          'Bạn không có quyền thực hiện thao tác này (403). Vui lòng liên hệ Trưởng tộc hoặc Quản trị viên.',
+        403 => 'Bạn không có quyền thực hiện thao tác này (403). Vui lòng liên hệ Trưởng tộc hoặc Quản trị viên.',
         404 => 'Không tìm thấy dữ liệu yêu cầu trên máy chủ (404).',
-        409 =>
-          'Dữ liệu bị xung đột hoặc đã tồn tại (409). Vui lòng tải lại trang và thử lại.',
-        422 =>
-          'Dữ liệu nhập vào chưa đáp ứng quy tắc nghiệp vụ (422). Vui lòng kiểm tra lại.',
-        500 =>
-          'Máy chủ gặp lỗi nội bộ khi xử lý yêu cầu (500). Vui lòng thử lại sau giây lát.',
+        409 => 'Dữ liệu bị xung đột hoặc đã tồn tại (409). Vui lòng tải lại trang và thử lại.',
+        422 => 'Dữ liệu nhập vào chưa đáp ứng quy tắc nghiệp vụ (422). Vui lòng kiểm tra lại.',
+        500 => 'Máy chủ gặp lỗi nội bộ khi xử lý yêu cầu (500). Vui lòng thử lại sau giây lát.',
         502 || 503 || 504 =>
           'Hệ thống máy chủ đang tạm bận hoặc bảo trì ($statusCode). Vui lòng thử lại sau.',
         _ =>
@@ -57,15 +52,12 @@ String formatErrorMessage(dynamic error) {
     return switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        'Kết nối tới máy chủ quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.',
-      DioExceptionType.connectionError =>
-        'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng hoặc trạng thái dịch vụ.',
+      DioExceptionType.receiveTimeout => 'Kết nối tới máy chủ quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.',
+      DioExceptionType.connectionError => 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng hoặc trạng thái dịch vụ.',
       DioExceptionType.badCertificate =>
         'Chứng chỉ bảo mật kết nối máy chủ không hợp lệ.',
       DioExceptionType.cancel => 'Yêu cầu đã bị hủy.',
-      _ =>
-        'Không thể liên lạc với máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
+      _ => 'Không thể liên lạc với máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
     };
   }
 
@@ -86,7 +78,9 @@ String formatErrorMessage(dynamic error) {
 }
 
 String? _extractBackendMessage(dynamic body) {
-  if (body is String && body.trim().isNotEmpty && !body.trim().startsWith('<')) {
+  if (body is String &&
+      body.trim().isNotEmpty &&
+      !body.trim().startsWith('<')) {
     return body.trim();
   }
   if (body is! Map) return null;

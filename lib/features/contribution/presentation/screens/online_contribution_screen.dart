@@ -120,8 +120,9 @@ class _OnlineContributionScreenState
     Future.microtask(() {
       if (!mounted) return;
       ref.read(eventListProvider.notifier).loadEvents();
-      final pendingReceipt =
-          ref.read(activeVietQrPaymentProvider).completedReceipt;
+      final pendingReceipt = ref
+          .read(activeVietQrPaymentProvider)
+          .completedReceipt;
       if (pendingReceipt != null) {
         _presentCompletedReceipt(pendingReceipt);
       }

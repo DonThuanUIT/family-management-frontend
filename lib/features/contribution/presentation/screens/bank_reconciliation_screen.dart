@@ -256,12 +256,12 @@ class _BankReconciliationScreenState
                                   if (!ctx.mounted) return;
                                   final lower = file.name.toLowerCase();
                                   setDialogState(() {
-                                    proofCtrl.text =
-                                        uploaded['proofUrl'] ?? '';
+                                    proofCtrl.text = uploaded['proofUrl'] ?? '';
                                     pickedFileName =
                                         uploaded['fileName'] ?? file.name;
-                                    pickedImageBytes =
-                                        lower.endsWith('.pdf') ? null : bytes;
+                                    pickedImageBytes = lower.endsWith('.pdf')
+                                        ? null
+                                        : bytes;
                                   });
                                 } catch (e) {
                                   if (!ctx.mounted) return;

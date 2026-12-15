@@ -423,8 +423,7 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                           onPressed: () => Navigator.of(ctx).pop(
                             RepresentativeHandoverResult(
                               confirmed: true,
-                              replacementMemberId:
-                                  selectedReplacementId.isEmpty
+                              replacementMemberId: selectedReplacementId.isEmpty
                                   ? null
                                   : selectedReplacementId,
                             ),

@@ -1575,9 +1575,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ),
                       ),
                       items: [
-                        if (!_vietnamBanks.any(
-                          (b) => b.$1 == selectedBankBin,
-                        ))
+                        if (!_vietnamBanks.any((b) => b.$1 == selectedBankBin))
                           DropdownMenuItem(
                             value: selectedBankBin,
                             child: Text(
@@ -1722,7 +1720,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         showWarningMessageBox(
                           context: ctx,
                           title: 'Chưa Chọn Ngân Hàng',
-                          message: 'Vui lòng chọn ngân hàng thụ hưởng chuẩn VietQR!',
+                          message:
+                              'Vui lòng chọn ngân hàng thụ hưởng chuẩn VietQR!',
                         );
                         return;
                       }
