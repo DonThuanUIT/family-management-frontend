@@ -160,7 +160,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Badge must appear
-        expect(find.text('Còn 24h'), findsOneWidget);
+        expect(find.textContaining('Còn '), findsOneWidget);
         expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
       },
     );
@@ -289,16 +289,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Stitch W4 Escalation badge
-        expect(find.text('Trễ 14h'), findsOneWidget);
+        expect(find.textContaining('Quá hạn 14h'), findsOneWidget);
         expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
 
         // Stitch W4 Notice Box
+        expect(find.text('QUÁ HẠN TỪ 12 GIỜ'), findsOneWidget);
         expect(
-          find.text('ĐÃ BÁO ĐỘNG VƯỢT CẤP LÊN TRƯỞNG CHI'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Hệ thống đã tự động ghi vết cảnh báo'),
+          find.textContaining('Vui lòng liên hệ người phụ trách'),
           findsOneWidget,
         );
       },

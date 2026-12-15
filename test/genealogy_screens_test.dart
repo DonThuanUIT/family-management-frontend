@@ -1,3 +1,8 @@
+import 'features/auth/my_profile_screen_test.dart'
+    show FakeProfileRemoteDataSource;
+
+import 'package:familyfund_app/features/auth/data/datasources/profile_remote_datasource.dart';
+
 import 'dart:async';
 
 import 'package:familyfund_app/features/genealogy/data/models/member_demographics_models.dart';
@@ -384,6 +389,9 @@ void main() {
         ProviderScope(
           overrides: [
             genealogyRepositoryProvider.overrideWithValue(fakeRepo),
+            profileRemoteDataSourceProvider.overrideWithValue(
+              FakeProfileRemoteDataSource(),
+            ),
             initialLocationProvider.overrideWithValue('/privacy-settings'),
             authStateProvider.overrideWith(
               () => MockAuthNotifier(
@@ -428,8 +436,8 @@ void main() {
       await tester.tap(switches.first);
       await tester.pumpAndSettle();
 
-      // 4. Live preview cập nhật hiển thị ngày sinh mẫu '15/08/1990'
-      expect(find.text('15/08/1990'), findsOneWidget);
+      // 4. Live preview cập nhật hiển thị ngày sinh mẫu '15/05/1990'
+      expect(find.text('15/05/1990'), findsOneWidget);
 
       // 5. Nút "Lưu thay đổi" xuất hiện và có thể bấm
       final saveButton = find.text('Lưu thay đổi');

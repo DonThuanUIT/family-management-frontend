@@ -1,3 +1,8 @@
+import '../../../../core/error/failures.dart';
+import 'task_planning.dart';
+import '../../../../core/widgets/vnd_currency_text_form_field.dart';
+import '../../../../core/widgets/error_message_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,15 +54,13 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
-  final TextEditingController _budgetController = TextEditingController(
-    text: '0 ₫',
-  );
+  final TextEditingController _budgetController = TextEditingController();
 
   late DateTime _selectedDeadline;
   late TimeOfDay _selectedTime;
 
   AssigneeSelection? _selectedAssignee;
-  int _advanceBudgetInt = 0;
+
   bool _isSubmitting = false;
   String? _clientDeadlineError;
 
@@ -110,17 +113,6 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       _selectedDeadline.day,
       _selectedTime.hour,
       _selectedTime.minute,
-    );
-  }
-
-  void _onBudgetChanged(String value) {
-    final digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
-    final amount = int.tryParse(digitsOnly) ?? 0;
-    _advanceBudgetInt = amount;
-    final formatted = AppFormatters.formatVnd(amount);
-    _budgetController.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 
@@ -199,7 +191,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || !canPlanTasks(widget.event, DateTime.now())) return;
 
     _validateDeadlines(DateTime.now());
     if (!_formKey.currentState!.validate() || _clientDeadlineError != null) {
@@ -210,12 +202,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     setState(() => _isSubmitting = true);
 
     try {
+      await verifyPlanningWindow(ref, widget.event);
+      if (!mounted) return;
       final request = CreateTaskRequestDto(
         taskName: _nameController.text.trim(),
         details: _detailsController.text.trim().isNotEmpty
             ? _detailsController.text.trim()
             : null,
-        advanceBudget: _advanceBudgetInt,
+        advanceBudget:
+            VndCurrencyTextFormField.amount(_budgetController.text) ?? 0,
         deadline: _combinedDeadline,
         assignedBranchId: _selectedAssignee?.branchId,
         assignedMemberId: _selectedAssignee?.memberId,
@@ -246,7 +241,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi lưu công việc: $e'),
+            content: Text(formatErrorMessage(e is Failure ? e.message : e)),
             backgroundColor: AppTheme.primaryCrimson,
           ),
         );
@@ -256,6 +251,10 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final planning = canPlanTasks(
+      widget.event,
+      ref.watch(taskClockProvider(widget.event.eventDatetime)),
+    );
     final canSetDeadline = !_lastDeadline.isBefore(
       _firstDeadlineAfter(DateTime.now()),
     );
@@ -267,6 +266,11 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (!planning)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(planningClosedMessage),
+            ),
           // Drag handle for mobile
           Container(
             margin: const EdgeInsets.only(top: 12),
@@ -372,15 +376,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                     const SizedBox(height: 14),
 
                     // Ngân sách tạm ứng dự kiến (VNĐ - int)
-                    TextFormField(
+                    VndCurrencyTextFormField(
                       controller: _budgetController,
-                      keyboardType: TextInputType.number,
+                      enabled: !_isSubmitting,
                       decoration: const InputDecoration(
                         labelText: 'Ngân sách tạm ứng dự kiến (VNĐ)',
                         prefixIcon: Icon(Icons.payments_outlined, size: 20),
+                        helperMaxLines: 3,
                         helperText: 'Dự toán chuẩn bị; phiếu tạm ứng thực tế do Thủ quỹ duyệt',
                       ),
-                      onChanged: _onBudgetChanged,
                     ),
                     const SizedBox(height: 14),
 
@@ -575,7 +579,9 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
-                  onPressed: _isSubmitting || !canSetDeadline ? null : _submit,
+                  onPressed: _isSubmitting || !canSetDeadline || !planning
+                      ? null
+                      : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,

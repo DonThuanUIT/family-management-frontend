@@ -96,20 +96,25 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     }
   }
 
-  String _formatRole(String role) {
-    switch (role.toUpperCase()) {
-      case 'TRUONG_TOC':
-        return 'Trưởng tộc';
-      case 'TRUONG_NHANH':
-        return 'Trưởng nhánh';
-      case 'THU_QUY':
-        return 'Thủ quỹ';
-      case 'THANH_VIEN':
-        return 'Thành viên';
-      default:
-        return role;
-    }
-  }
+  String _formatRole(String role) =>
+      switch (role.trim().toUpperCase().replaceFirst(RegExp('^ROLE_'), '')) {
+        'CLAN_HEAD' || 'TRUONG_TOC' => 'Trưởng tộc',
+        'BRANCH_HEAD' || 'TRUONG_NHANH' => 'Trưởng nhánh',
+        'MEMBER' || 'THANH_VIEN' => 'Thành viên',
+        'TREASURER' || 'THU_QUY' => 'Thủ quỹ',
+        'ADMIN' => 'Quản trị viên',
+        'ORGANIZER' || 'EVENT_ORGANIZER' || 'BAN_TO_CHUC' => 'Ban tổ chức',
+        _ => 'Chưa xác định',
+      };
+
+  String _status(String? code) =>
+      switch (code?.trim().toLowerCase().replaceAll('_', '')) {
+        'active' => 'Đã kích hoạt',
+        'pendingapproval' => 'Chờ phê duyệt',
+        'deactivated' => 'Đã vô hiệu hóa',
+        'suspended' => 'Tạm đình chỉ',
+        _ => 'Chưa xác định',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +181,27 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           ? const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             )
+          : state.profile == null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Không tải được hồ sơ cá nhân.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: notifier.loadProfile,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : RefreshIndicator(
               color: AppColors.primary,
               onRefresh: () async {
@@ -236,6 +262,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   // Header thông tin đại diện tóm tắt
   Widget _buildHeaderCard(BuildContext context, ProfileState state) {
     final profile = state.profile;
+    final active = profile?.accountStatus?.trim().toLowerCase() == 'active';
     final fullName = profile?.fullName ?? 'Thành viên Dòng họ';
     final initial = fullName.trim().isNotEmpty
         ? fullName.trim().split(RegExp(r'\s+')).last[0].toUpperCase()
@@ -352,20 +379,20 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.emeraldSoft,
+                        color: active
+                            ? AppColors.emeraldSoft
+                            : AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: AppColors.emerald.withAlpha(45),
-                        ),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Text(
-                        profile?.accountStatus == 'ACTIVE'
-                            ? 'Đã kích hoạt'
-                            : 'Hợp lệ',
-                        style: const TextStyle(
+                        _status(profile?.accountStatus),
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.emerald,
+                          color: active
+                              ? AppColors.emerald
+                              : AppColors.inkSecondary,
                         ),
                       ),
                     ),
@@ -452,7 +479,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                               ),
                               SizedBox(width: 4),
                               Text(
-                                'Read-only',
+                                'Chỉ xem',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -466,7 +493,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     ),
                     const SizedBox(height: 2),
                     const Text(
-                      'Bảo vệ tính toàn vẹn lịch sử dòng họ (Chỉ xem)',
+                      'Thông tin do Trưởng tộc hoặc Trưởng nhánh quản lý',
                       style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
@@ -490,7 +517,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Các trường nhân khẩu và phả hệ (Họ tên, Ngày sinh, Giới tính, Đời thứ, Chi tộc) được niêm phong để đảm bảo tính chuẩn xác của gia phả. Nếu phát hiện sai sót, vui lòng liên hệ Trưởng tộc hoặc Trưởng nhánh để được hiệu đính.',
+                    'Để sửa thông tin gia phả, vui lòng liên hệ Trưởng tộc hoặc Trưởng nhánh.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.inkSecondary,
@@ -671,7 +698,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Để đảm bảo tính bảo mật và phân quyền rõ ràng giữa cá nhân và tập thể, thông tin tài khoản ngân hàng thụ hưởng dòng họ, biểu mẫu VietQR, lược sử dòng họ và bảng định giá benchmark đã được chuyển sang phân hệ Thông Tin Dòng Họ chuyên biệt.',
+                    'Bạn có thể xem tài khoản nhận tiền, mã VietQR và bảng định giá hiện vật trong mục Thông tin dòng họ.',
                     style: TextStyle(
                       fontSize: 12.5,
                       color: AppColors.inkSecondary,
@@ -804,7 +831,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   return 'Vui lòng nhập số điện thoại liên lạc';
                 }
                 final cleaned = val.trim();
-                final phoneRegex = RegExp(r'^0[0-9]{9}$');
+                final phoneRegex = RegExp(r'^0[35789][0-9]{8}$');
                 if (!phoneRegex.hasMatch(cleaned)) {
                   return 'Số điện thoại không hợp lệ (cần 10 chữ số, bắt đầu bằng 0)';
                 }
@@ -1016,10 +1043,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
+                  tooltip: _obscureCurrentPassword
+                      ? 'Hiện mật khẩu'
+                      : 'Ẩn mật khẩu',
                   icon: Icon(
                     _obscureCurrentPassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
                     color: AppColors.inkMuted,
                     size: 20,
                   ),
@@ -1067,10 +1097,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
+                  tooltip: _obscureNewPassword
+                      ? 'Hiện mật khẩu'
+                      : 'Ẩn mật khẩu',
                   icon: Icon(
                     _obscureNewPassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
                     color: AppColors.inkMuted,
                     size: 20,
                   ),
@@ -1124,10 +1157,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   color: AppColors.inkMuted,
                 ),
                 suffixIcon: IconButton(
+                  tooltip: _obscureConfirmPassword
+                      ? 'Hiện mật khẩu'
+                      : 'Ẩn mật khẩu',
                   icon: Icon(
                     _obscureConfirmPassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
                     color: AppColors.inkMuted,
                     size: 20,
                   ),
@@ -1223,89 +1259,3 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     );
   }
 }
-
-/// Thông tin định danh ngân hàng hỗ trợ chuẩn Napas / VietQR
-class BankInfoItem {
-  final String bin;
-  final String shortName;
-  final String name;
-
-  const BankInfoItem({
-    required this.bin,
-    required this.shortName,
-    required this.name,
-  });
-}
-
-const List<BankInfoItem> kSupportedBanks = [
-  BankInfoItem(
-    bin: '970422',
-    shortName: 'MBBank',
-    name: 'MBBank - Ngân hàng TMCP Quân Đội',
-  ),
-  BankInfoItem(
-    bin: '970436',
-    shortName: 'Vietcombank',
-    name: 'Vietcombank - Ngân hàng TMCP Ngoại Thương VN',
-  ),
-  BankInfoItem(
-    bin: '970407',
-    shortName: 'Techcombank',
-    name: 'Techcombank - Ngân hàng TMCP Kỹ Thương VN',
-  ),
-  BankInfoItem(
-    bin: '970415',
-    shortName: 'VietinBank',
-    name: 'VietinBank - Ngân hàng TMCP Công Thương VN',
-  ),
-  BankInfoItem(
-    bin: '970418',
-    shortName: 'BIDV',
-    name: 'BIDV - Ngân hàng TMCP Đầu Tư & Phát Triển VN',
-  ),
-  BankInfoItem(
-    bin: '970423',
-    shortName: 'TPBank',
-    name: 'TPBank - Ngân hàng TMCP Tiên Phong',
-  ),
-  BankInfoItem(
-    bin: '970432',
-    shortName: 'VPBank',
-    name: 'VPBank - Ngân hàng TMCP Việt Nam Thịnh Vượng',
-  ),
-  BankInfoItem(
-    bin: '970416',
-    shortName: 'ACB',
-    name: 'ACB - Ngân hàng TMCP Á Châu',
-  ),
-  BankInfoItem(
-    bin: '970405',
-    shortName: 'Agribank',
-    name: 'Agribank - Ngân hàng Nông Nghiệp & PTNT VN',
-  ),
-  BankInfoItem(
-    bin: '970441',
-    shortName: 'VIB',
-    name: 'VIB - Ngân Hàng Quốc Tế',
-  ),
-  BankInfoItem(
-    bin: '970448',
-    shortName: 'OCB',
-    name: 'OCB - Ngân hàng TMCP Phương Đông',
-  ),
-  BankInfoItem(
-    bin: '970443',
-    shortName: 'SHB',
-    name: 'SHB - Ngân hàng TMCP Sài Gòn - Hà Nội',
-  ),
-  BankInfoItem(
-    bin: '970428',
-    shortName: 'NamABank',
-    name: 'NamABank - Ngân hàng TMCP Nam Á',
-  ),
-  BankInfoItem(
-    bin: '970454',
-    shortName: 'VietCapitalBank',
-    name: 'BVBank - Ngân hàng Bản Việt',
-  ),
-];

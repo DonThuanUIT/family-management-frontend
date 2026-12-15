@@ -202,8 +202,8 @@ void main() {
   final openEvent = EventModel(
     eventId: 'EV-01',
     eventName: 'Đại Lễ Giỗ Tổ Tiên Lạc',
-    eventDatetime: DateTime(2026, 12, 1, 8, 0),
-    status: 'Upcoming',
+    eventDatetime: DateTime.now().add(const Duration(days: 10)),
+    status: 'RegistrationOpen',
     estimatedBudget: 50000000,
     location: 'Từ Đường Vũ Tộc',
     createdAt: DateTime(2026, 1, 1),
@@ -263,6 +263,11 @@ void main() {
       // 2. Action buttons for authorized user in Open event
       expect(find.text('Tạo việc'), findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        find.text('Mua sắm lễ vật hương hoa'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       // 3. Task cards rendered
       expect(find.text('Mua sắm lễ vật hương hoa'), findsOneWidget);
       expect(find.text('Dựng rạp sân chính và bàn ghế'), findsOneWidget);
