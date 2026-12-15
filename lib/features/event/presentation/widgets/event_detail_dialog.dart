@@ -137,7 +137,7 @@ class EventDetailDialog extends ConsumerWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)',
+                      'Ban Tổ Chức & Thủ Quỹ',
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,

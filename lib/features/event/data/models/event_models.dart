@@ -313,7 +313,7 @@ class EventModel {
       eventName: (json['eventName'] as String?) ?? '',
       description: json['description'] as String?,
       eventDatetime: json['eventDatetime'] != null
-          ? DateTime.tryParse(json['eventDatetime'].toString()) ??
+          ? DateTime.tryParse(json['eventDatetime'].toString())?.toLocal() ??
                 DateTime.now()
           : DateTime.now(),
       eventDateLunar: json['eventDateLunar'] as String?,
@@ -321,13 +321,15 @@ class EventModel {
       estimatedBudget: budget,
       status: (json['status'] as String?) ?? 'Draft',
       createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['createdAt'].toString())?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
       updatedAt: json['updatedAt'] != null
-          ? DateTime.tryParse(json['updatedAt'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['updatedAt'].toString())?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
       closedAt: json['closedAt'] != null
-          ? DateTime.tryParse(json['closedAt'].toString())
+          ? DateTime.tryParse(json['closedAt'].toString())?.toLocal()
           : null,
       personnel: personnelList,
       registeredHouseholds:
@@ -590,7 +592,7 @@ class HouseholdLogisticsItemModel {
           (json['totalAttendees'] as num?)?.toInt() ??
           0,
       registrationDate: json['registrationDate'] != null
-          ? DateTime.tryParse(json['registrationDate'].toString())
+          ? DateTime.tryParse(json['registrationDate'].toString())?.toLocal()
           : null,
     );
   }

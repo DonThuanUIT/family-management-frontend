@@ -91,6 +91,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
+      locale: const Locale('vi', 'VN'),
       initialDate: _selectedDate,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
@@ -116,6 +117,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
         _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
+      locale: const Locale('vi', 'VN'),
       initialDate: initialDate,
       firstDate: now,
       lastDate: now.add(const Duration(days: 365 * 2)),
@@ -139,11 +141,16 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     });
   }
 
+  void _showValidationError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: const Color(0xFFB71C1C)),
+    );
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSubmitting = true);
-
+    final now = DateTime.now();
     final eventDateTime = DateTime(
       _selectedDate.year,
       _selectedDate.month,
@@ -151,6 +158,27 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
       _selectedTime.hour,
       _selectedTime.minute,
     );
+
+    if (eventDateTime.isBefore(now)) {
+      _showValidationError(
+        'Thời gian tổ chức sự kiện không được ở trong quá khứ.',
+      );
+      return;
+    }
+    if (_registrationDeadline != null) {
+      if (_registrationDeadline!.isBefore(now)) {
+        _showValidationError('Hạn chót đăng ký không được ở trong quá khứ.');
+        return;
+      }
+      if (!_registrationDeadline!.isBefore(eventDateTime)) {
+        _showValidationError(
+          'Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.',
+        );
+        return;
+      }
+    }
+
+    setState(() => _isSubmitting = true);
 
     final budget =
         double.tryParse(
@@ -212,10 +240,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
           ),
         );
       } else {
+        final errMsg = ref.read(eventListProvider.notifier).lastMutationError;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Không thể tạo sự kiện. Vui lòng thử lại!'),
-            backgroundColor: Color(0xFFB71C1C),
+          SnackBar(
+            content: Text(
+              errMsg ?? 'Không thể tạo sự kiện. Vui lòng thử lại!',
+            ),
+            backgroundColor: const Color(0xFFB71C1C),
           ),
         );
       }
@@ -545,7 +576,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Chỉ Định Nhân Sự (Contextual RBAC)',
+                            'Chỉ Định Nhân Sự Sự Kiện',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,

@@ -97,7 +97,8 @@ void main() {
       expect(find.text('Kế Hoạch Tế Sự Niên Khóa'), findsOneWidget);
       expect(find.text('Đang Mở'), findsOneWidget);
       expect(find.text('Dự Toán'), findsWidgets);
-      expect(find.text('Tỷ Lệ Tự Tựu'), findsOneWidget);
+      expect(find.text('Hoàn Thành Việc'), findsOneWidget);
+      expect(find.text('94.8%'), findsNothing);
 
       // 3. Search & Quick Action Bar
       expect(find.byType(TextField), findsOneWidget);
@@ -114,8 +115,8 @@ void main() {
       expect(find.text('10/03'), findsOneWidget);
       expect(find.text('ÂM LỊCH'), findsWidgets);
 
-      // 6. Collapsible Charter
-      expect(find.text('Tộc Ước Điều 7: Về Tế Lễ Tông Môn'), findsOneWidget);
+      // Static charter card removed (#271)
+      expect(find.text('Tộc Ước Điều 7: Về Tế Lễ Tông Môn'), findsNothing);
     },
   );
 
@@ -235,8 +236,12 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)'),
+        find.text('Ban Tổ Chức & Thủ Quỹ'),
         findsOneWidget,
+      );
+      expect(
+        find.text('Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)'),
+        findsNothing,
       );
       expect(find.text('Đổi Lịch Trình'), findsOneWidget);
       expect(find.text('Thông Báo'), findsOneWidget);

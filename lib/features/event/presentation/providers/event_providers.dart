@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/storage/secure_token_storage.dart';
+import '../../../../core/widgets/error_message_box.dart';
 
 import '../../data/models/event_budget_models.dart';
 import '../../data/models/event_models.dart';
@@ -63,7 +64,20 @@ class EventListState {
     return sum / 1000000;
   }
 
-  double get averageAttendanceRate => 94.8; // Baseline thống kê toàn dòng họ
+  double? get averageTaskCompletionRate {
+    final withTasks = events.where((e) => e.totalTasks > 0).toList();
+    if (withTasks.isEmpty) return null;
+    final totalCompleted = withTasks.fold<int>(
+      0,
+      (acc, e) => acc + e.completedTasks,
+    );
+    final totalAll = withTasks.fold<int>(0, (acc, e) => acc + e.totalTasks);
+    if (totalAll == 0) return null;
+    return (totalCompleted / totalAll) * 100.0;
+  }
+
+  int get totalRegisteredHouseholds =>
+      events.fold<int>(0, (acc, e) => acc + e.registeredHouseholds);
 
   EventListState copyWith({
     bool? isLoading,
@@ -84,6 +98,9 @@ class EventListState {
 
 class EventListNotifier extends Notifier<EventListState> {
   EventRepository get _repository => ref.read(eventRepositoryProvider);
+  String? _lastMutationError;
+
+  String? get lastMutationError => _lastMutationError;
 
   @override
   EventListState build() {
@@ -119,10 +136,12 @@ class EventListNotifier extends Notifier<EventListState> {
     CreateEventRequestDto request, {
     AssignPersonnelRequestDto? personnel,
   }) async {
+    _lastMutationError = null;
     final EventModel created;
     try {
       created = await _repository.createEvent(request);
     } catch (e) {
+      _lastMutationError = formatErrorMessage(e);
       return EventCreationResult.failed;
     }
     state = state.copyWith(events: [created, ...state.events]);
@@ -134,6 +153,7 @@ class EventListNotifier extends Notifier<EventListState> {
   }
 
   Future<bool> updateStatus(String eventId, String newStatus) async {
+    _lastMutationError = null;
     try {
       final updated = await _repository.updateEventStatus(eventId, newStatus);
       final list = state.events
@@ -143,6 +163,7 @@ class EventListNotifier extends Notifier<EventListState> {
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
+      _lastMutationError = formatErrorMessage(e);
       return false;
     }
   }
@@ -151,6 +172,7 @@ class EventListNotifier extends Notifier<EventListState> {
     String eventId,
     AssignPersonnelRequestDto request,
   ) async {
+    _lastMutationError = null;
     try {
       final personnel = await _repository.assignPersonnel(eventId, request);
       final list = state.events.map((e) {
@@ -163,6 +185,7 @@ class EventListNotifier extends Notifier<EventListState> {
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
+      _lastMutationError = formatErrorMessage(e);
       return false;
     }
   }
@@ -171,6 +194,7 @@ class EventListNotifier extends Notifier<EventListState> {
     String eventId,
     UpdateEventRequestDto request,
   ) async {
+    _lastMutationError = null;
     try {
       final updated = await _repository.updateEvent(eventId, request);
       final list = state.events
@@ -180,6 +204,7 @@ class EventListNotifier extends Notifier<EventListState> {
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
+      _lastMutationError = formatErrorMessage(e);
       return false;
     }
   }

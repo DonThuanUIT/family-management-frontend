@@ -66,6 +66,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
+      locale: const Locale('vi', 'VN'),
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
@@ -91,6 +92,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
         _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
+      locale: const Locale('vi', 'VN'),
       initialDate: initialDate,
       firstDate: DateTime(2020),
       lastDate: now.add(const Duration(days: 365 * 2)),
@@ -114,11 +116,16 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     });
   }
 
+  void _showValidationError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSubmitting = true);
-
+    final now = DateTime.now();
     final eventDateTime = DateTime(
       _selectedDate.year,
       _selectedDate.month,
@@ -126,6 +133,28 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
       _selectedTime.hour,
       _selectedTime.minute,
     );
+    if (eventDateTime != widget.event.eventDatetime &&
+        eventDateTime.isBefore(now)) {
+      _showValidationError(
+        'Thời gian tổ chức sự kiện mới không được ở trong quá khứ.',
+      );
+      return;
+    }
+    if (_registrationDeadline != null) {
+      if (_registrationDeadline != widget.event.registrationDeadline &&
+          _registrationDeadline!.isBefore(now)) {
+        _showValidationError('Hạn chót đăng ký mới không được ở trong quá khứ.');
+        return;
+      }
+      if (!_registrationDeadline!.isBefore(eventDateTime)) {
+        _showValidationError(
+          'Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.',
+        );
+        return;
+      }
+    }
+
+    setState(() => _isSubmitting = true);
 
     final budget =
         double.tryParse(
@@ -157,13 +186,16 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
 
     if (mounted) {
       setState(() => _isSubmitting = false);
-      Navigator.pop(context);
+      if (success) {
+        Navigator.pop(context);
+      }
+      final errMsg = ref.read(eventListProvider.notifier).lastMutationError;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             success
                 ? 'Đã cập nhật sự kiện thành công! Nếu có thay đổi lịch trình, thông báo đã được phát.'
-                : 'Lỗi khi cập nhật sự kiện!',
+                : (errMsg ?? 'Lỗi khi cập nhật sự kiện!'),
           ),
           backgroundColor: success ? const Color(0xFF1B5E20) : Colors.red,
         ),
