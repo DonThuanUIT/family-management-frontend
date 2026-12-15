@@ -80,14 +80,6 @@ class _CreateAdvanceVoucherSheetState
     super.dispose();
   }
 
-  void _onAmountChanged(String value) {
-    final clean = value.replaceAll(RegExp(r'[^0-9]'), '');
-    final parsed = int.tryParse(clean) ?? 0;
-    setState(() {
-      _amountInt = parsed;
-    });
-  }
-
   Future<void> _pickReceivedDate() async {
     final picked = await showDatePicker(
       context: context,
