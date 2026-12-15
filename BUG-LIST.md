@@ -1,3 +1,23 @@
+# Theo dõi lỗi và bàn giao R3
+
+## Bàn giao authentication · F5 và Ghi nhớ
+
+1. Đăng nhập tài khoản thử qua Chrome, bật **Ghi nhớ**, mở **Hồ sơ**, nhấn F5. Thử thêm mở URL hồ sơ trong tab mới cùng hồ sơ Chrome.
+2. Kỳ vọng vẫn vào hồ sơ với phiên còn hiệu lực. R2 thực tế quay về đăng nhập 2/2 lần. Khóa phiên tồn tại trước F5. Không thấy phản hồi 401 hay yêu cầu refresh trong phép đo. [Ca đo và ảnh](GALLERY.html#R2-RELOAD-REMEMBER)
+3. Kiểm tra `app_router.dart` tại nhánh redirect khi chưa có phiên, `heritage_app_shell.dart` tại lệnh gọi khôi phục, và `auth_state_provider.dart` tại `restoreSessionIfStored`. Giả thuyết là guard xử lý trước khi phiên đã lưu được khôi phục.
+4. Đề xuất cho người phụ trách là chờ kết quả đọc phiên lúc khởi động trước khi quyết định redirect, có trạng thái đang khôi phục và bảo toàn URL đích. Mã xác thực giữ nguyên ở R3.
+5. Hồi quy cần có F5 và deep link với Ghi nhớ bật khi phiên còn hạn, Ghi nhớ tắt, phiên hết hạn hoặc bị thu hồi, và context Chrome mới.
+
+## Ca R3 còn thiếu
+
+- Không có ca R3 đã chạy còn thiếu.
+
+## US-27 · Kiểm tra lối vào sinh/tử
+
+P1 đã đóng trong phạm vi hồi quy Chrome. Lịch sử trước sửa bên dưới được giữ để đối chiếu. Chrome đã mở hồ sơ và danh sách thành viên của chi. Ở lượt khoanh vùng trước sửa, thao tác bấm biểu tượng sinh/tử gửi GET đọc danh sách, backend trả HTTP 200, sidebar trở về Tổng quan và hộp thoại không mở. [R3-LIFE-OPEN](GALLERY.html#R3-LIFE-OPEN) · [Ca bộ chọn với fixture API](GALLERY.html#R3-LIFE-PICKER-FIXTURE)
+
+Callback cũ trong `branch_detail_sidebar.dart` chờ `ref.refresh(branchMembersProvider(...).future)`. Ở desktop, `HomeScreen` thay cây và sidebar bằng skeleton khi danh sách chuyển sang loading, làm mất context trước `showDialog`. Bản sửa đọc dữ liệu mới qua repository và giữ sidebar, rồi mở hộp cho đúng chi và thành viên.
+
 # Lỗi, hạn chế và đề xuất R2
 
 ## P0 · US-31 · Đã đóng
@@ -24,7 +44,9 @@ Lượt đầu runner xác nhận giá trị và request lọc đúng nhưng ả
 
 ## Tải lại trang · Bàn giao xác thực dùng chung
 
-
+- **Bật Ghi nhớ** — Quan sát: đăng nhập (461 ms), tab mới: đăng nhập, đăng nhập (399 ms). Có khóa phiên trước F5: có, có. Phản hồi refresh hoặc 401: không có. [Desktop · R2 · PASS](screenshots/r2/session/reload-mxox0nr3-true.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowx9ii-true.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowsxgh-true.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowmls9-true.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowjg8t-true.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowgr5a-true.png)
+- **Tắt Ghi nhớ** — Quan sát: đăng nhập (655 ms), tab mới: đăng nhập, đăng nhập (529 ms). Có khóa phiên trước F5: không, không. Phản hồi refresh hoặc 401: không có. [Desktop · R2 · PASS](screenshots/r2/session/reload-mxox0nr3-false.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowx9ii-false.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowsxgh-false.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowmls9-false.png), [Desktop · R2 · FAIL](screenshots/r2/session/reload-mxowjg8t-false.png)
+- **Context Chrome mới** — Phiên Chrome mới không có phiên đã lưu được đưa về màn đăng nhập. —
 
 Phép đo độc lập với tài khoản Trưởng tộc đưa Chrome về đăng nhập trong khoảng 3 giây ngay sau khi vừa đăng nhập và mở Hồ sơ. Khóa phiên đã tồn tại khi bật Ghi nhớ, không tồn tại khi tắt. Không quan sát phản hồi 401 hoặc gọi refresh lúc tải lại. Kết quả với Ghi nhớ phù hợp lỗi khôi phục phiên phía frontend, không phù hợp hết hạn token trong lượt thử. Router quyết định chuyển về đăng nhập dựa vào trạng thái trong bộ nhớ. Lệnh đọc phiên đã lưu chạy khi khung bảo vệ được dựng. Nếu trạng thái ban đầu chưa được khôi phục, route bảo vệ có thể chuyển hướng trước khi bước đọc phiên được gọi. Ảnh hưởng là người dùng đang ở màn hình bảo vệ có thể mất ngữ cảnh và phải đăng nhập lại. Giữ nguyên mã xác thực.
 

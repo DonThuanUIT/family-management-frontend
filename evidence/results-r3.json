@@ -1,0 +1,88 @@
+{
+  "records": [
+    {
+      "id": "R3-REG-AVAILABLE",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Còn chỗ và còn hạn thì Chrome đăng ký được.",
+      "actual": "Đã đăng ký qua Chrome và đọc lại đủ 1 người.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-AVAILABLE-mxoybo79.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-FULL",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Người đăng ký thứ hai thấy sự kiện hết chỗ, tổng vẫn là 1.",
+      "actual": "Thông báo hết chỗ xuất hiện ở tài khoản khác, không có đăng ký vượt sức chứa.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-FULL-mxoybo79.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-EXPIRED",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Hết thời hạn thật theo fixture, không lưu đăng ký muộn.",
+      "actual": "Chrome thông báo hết hạn, backend đọc lại 0 người.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-EXPIRED-mxoybo79.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "path": "screenshots/r3/registration/R3-REG-AVAILABLE-mxoybo79.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/registration/R3-REG-FULL-mxoybo79.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/registration/R3-REG-EXPIRED-mxoybo79.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "flows": {}
+}

@@ -1,0 +1,85 @@
+{
+  "records": [
+    {
+      "id": "R3-PDF-GENEALOGY",
+      "us": [
+        "US-20",
+        "US-64"
+      ],
+      "group": "reports",
+      "type": "E2E",
+      "expected": "Tải và kiểm tra PDF qua Chrome.",
+      "actual": "Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy51w5.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-PDF-MEMBERS",
+      "us": [
+        "US-20",
+        "US-65"
+      ],
+      "group": "reports",
+      "type": "E2E",
+      "expected": "Tải và kiểm tra PDF qua Chrome.",
+      "actual": "Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/reports/R3-PDF-MEMBERS-mxoy51w5.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-PRINT-GENEALOGY",
+      "us": [
+        "US-20",
+        "US-64"
+      ],
+      "group": "reports",
+      "type": "E2E",
+      "expected": "Nút in yêu cầu đúng bản PDF, kiểm tra phản hồi qua Chrome.",
+      "actual": "Nút in gọi đúng endpoint và nhận PDF hợp lệ. Chưa xác nhận hộp preview hệ điều hành.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/reports/R3-PRINT-GENEALOGY-mxoy51w5.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "path": "screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy51w5.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/reports/R3-PDF-MEMBERS-mxoy51w5.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/reports/R3-PRINT-GENEALOGY-mxoy51w5.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "flows": {}
+}

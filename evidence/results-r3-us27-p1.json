@@ -1,0 +1,382 @@
+{
+  "records": [
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hồ sơ có lịch sử đóng góp và hộp ghi nhận sinh/tử.",
+      "actual": "Trưởng tộc mở hồ sơ và hộp ghi nhận sinh/tử của thành viên thử có lịch sử đóng góp.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-member-list.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-dialog.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Kiểm tra ngày mất bắt buộc, lưu qua UI và đối chiếu gia phả, báo cáo, lịch sử đóng góp.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoysohf-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-27",
+        "US-07"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Người đã mất qua bước UI không xuất hiện trong bộ chọn.",
+      "actual": "Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-excluded.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-control.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hồ sơ có lịch sử đóng góp và hộp ghi nhận sinh/tử.",
+      "actual": "Trưởng tộc mở hồ sơ và hộp ghi nhận sinh/tử của thành viên thử có lịch sử đóng góp.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-member-list.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-dialog.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Chặn ngày mất ngoài phạm vi, lưu qua UI và đối chiếu gia phả, báo cáo, lịch sử đóng góp.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-out-of-range.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-27",
+        "US-07"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Người đã mất qua bước UI không xuất hiện trong bộ chọn.",
+      "actual": "Unavailable trạng thái Đã mất qua bước UI",
+      "status": "BLOCKED",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyukii-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hồ sơ có lịch sử đóng góp và hộp ghi nhận sinh/tử.",
+      "actual": "Trưởng tộc mở hồ sơ và hộp ghi nhận sinh/tử của thành viên thử có lịch sử đóng góp.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-member-list.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-dialog.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Chặn ngày mất ngoài phạm vi, lưu qua UI và đối chiếu gia phả, báo cáo, lịch sử đóng góp.",
+      "actual": "Chrome chặn ngày trước ngày sinh, lưu ngày 25/01/2020, xác nhận ngày giỗ 1/1 âm lịch và hưởng thọ 41 tuổi. Hồ sơ, báo cáo, cây và phiếu đóng góp đối chiếu đúng.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-out-of-range.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-preview.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-report.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-27",
+        "US-07"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Người đã mất qua bước UI không xuất hiện trong bộ chọn.",
+      "actual": "Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-excluded.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-control.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-profile.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-member-list.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-dialog.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoysohf-observed.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-excluded.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-control.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-profile.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-member-list.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-dialog.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-out-of-range.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-observed.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyukii-observed.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-profile.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-member-list.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-dialog.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-out-of-range.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-preview.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-report.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-profile.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-excluded.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-control.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "flows": {}
+}

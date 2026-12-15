@@ -1,0 +1,875 @@
+{
+  "records": [
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hộp sinh/tử",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy13pn",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hộp sinh/tử",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hộp sinh/tử",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy51ug",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hộp sinh/tử",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8nqc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-OPEN",
+      "us": [
+        "US-27"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Mở hộp sinh/tử",
+      "actual": "Bấm biểu tượng sinh/tử gửi GET, nhận HTTP 200, nhưng hộp thoại không mở.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoybntc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-member-list.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Lưu ngày mất và đối chiếu hồ sơ",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy13pn",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoy13pn-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Lưu ngày mất và đối chiếu hồ sơ",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Lưu ngày mất và đối chiếu hồ sơ",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy51ug",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoy51ug-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Lưu ngày mất và đối chiếu hồ sơ",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8nqc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoy8nqc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-SAVE",
+      "us": [
+        "US-27",
+        "US-65"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Lưu ngày mất và đối chiếu hồ sơ",
+      "actual": "Hết thời gian chờ vì chưa mở được hộp ghi nhận sinh/tử.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoybntc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-LIFE-SAVE-mxoybntc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chọn người nhận sau khi cập nhật từ UI",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy13pn",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy13pn-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chọn người nhận sau khi cập nhật từ UI",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chọn người nhận sau khi cập nhật từ UI",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy51ug",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy51ug-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chọn người nhận sau khi cập nhật từ UI",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8nqc",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy8nqc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-ASSIGNEE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chọn người nhận sau khi cập nhật từ UI",
+      "actual": "Thiếu trạng thái Đã mất từ thao tác ghi qua UI.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoybntc",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoybntc-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-PICKER-FIXTURE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Kiểm tra bộ chọn với fixture dùng API",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoyd58a",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-control.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-excluded.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-LIFE-PICKER-FIXTURE",
+      "us": [
+        "US-07",
+        "US-27"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Kiểm tra bộ chọn với fixture dùng API",
+      "actual": "Lượt thử kết thúc sau khi đối chiếu bộ chọn; chưa xác minh ảnh báo cáo.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoye9s4",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoye9s4-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-ADD",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Thêm thành viên vào đúng chi qua Chrome",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy13pn",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy13pn-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-ADD",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Thêm thành viên vào đúng chi qua Chrome",
+      "actual": "Chrome chặn thiếu họ tên, lưu thành viên và mở lại hồ sơ theo mã do hệ thống cấp.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-validation.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-ADD",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Thêm thành viên vào đúng chi qua Chrome",
+      "actual": "Chrome chặn thiếu họ tên, lưu thành viên và mở lại hồ sơ theo mã do hệ thống cấp.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy51ug",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-validation.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-ADD",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Thêm thành viên vào đúng chi qua Chrome",
+      "actual": "Chrome chặn thiếu họ tên, lưu thành viên và mở lại hồ sơ theo mã do hệ thống cấp.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8nqc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-validation.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-EDIT",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Sửa họ tên và ngày sinh qua Chrome",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "BLOCKED",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy13pn",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy13pn-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-EDIT",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Sửa họ tên và ngày sinh qua Chrome",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-EDIT",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Sửa họ tên và ngày sinh qua Chrome",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy51ug",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy51ug-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-MEMBER-EDIT",
+      "us": [
+        "US-26"
+      ],
+      "group": "members",
+      "type": "E2E",
+      "expected": "Sửa họ tên và ngày sinh qua Chrome",
+      "actual": "Chrome xác minh ngày sinh không hợp lệ, lưu họ tên và ngày sinh hợp lệ, đối chiếu hồ sơ và danh sách nhánh.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8nqc",
+      "photos": [
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-edit.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-invalid-date.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-TASK-REJECT",
+      "us": [
+        "US-44"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Từ chối việc kèm lý do qua Chrome",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-validation.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-TASK-REJECT",
+      "us": [
+        "US-44"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Từ chối việc kèm lý do qua Chrome",
+      "actual": "Chrome chặn thiếu lý do, người được giao từ chối thành công, quản lý thấy việc Chưa giao, backend giữ lý do.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8l2x",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-manager.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-validation.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-TASK-STARTED-PLAN",
+      "us": [
+        "US-07",
+        "US-45"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Chặn lập kế hoạch sau giờ bắt đầu",
+      "actual": "Chrome hiển thị chỉ có thể tạo và phân công trước khi sự kiện diễn ra. Không cho thao tác tạo hoặc phân công.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-STARTED-PLAN-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-TASK-STARTED-WORK",
+      "us": [
+        "US-45"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Cập nhật và hoàn thành việc đã nhận sau giờ bắt đầu",
+      "actual": "Chrome lưu tiến độ và hoàn thành. Backend trả thời điểm hoàn thành.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-TASK-STARTED-WORK-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-AVAILABLE",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Đăng ký khi còn chỗ và còn hạn",
+      "actual": "Chrome đăng ký được và backend đọc lại một người.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-AVAILABLE-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-AVAILABLE",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Đăng ký khi còn chỗ và còn hạn",
+      "actual": "Chrome đăng ký được và backend đọc lại một người.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8l2x",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-AVAILABLE-mxoy8l2x.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-FULL",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Từ chối do hết chỗ",
+      "actual": "Chrome thông báo hết chỗ và tổng người không tăng.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-FULL-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-FULL",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Từ chối do hết chỗ",
+      "actual": "Chrome thông báo hết chỗ và tổng người không tăng.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy8l2x",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-FULL-mxoy8l2x.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-REG-EXPIRED",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-43"
+      ],
+      "group": "registration",
+      "type": "E2E",
+      "expected": "Từ chối do hết hạn",
+      "actual": "Lượt cũ không hoàn tất. Giữ ảnh và trạng thái gốc theo đầu ra Chrome.",
+      "status": "FAIL",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/registration/R3-REG-EXPIRED-mxoy2vuo-observed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-PDF-GENEALOGY",
+      "us": [
+        "US-20",
+        "US-64"
+      ],
+      "group": "reports",
+      "type": "E2E",
+      "expected": "Tải PDF gia phả",
+      "actual": "Chrome tải tệp PDF, chữ ký tệp hợp lệ.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "R3-PDF-MEMBERS",
+      "us": [
+        "US-20",
+        "US-65"
+      ],
+      "group": "reports",
+      "type": "E2E",
+      "expected": "Tải PDF thành viên",
+      "actual": "Chrome tải tệp PDF, chữ ký tệp hợp lệ.",
+      "status": "PASS",
+      "recoveredFrom": "console and screenshot paths",
+      "attempt": "mxoy2vuo",
+      "photos": [
+        {
+          "path": "screenshots/r3/reports/R3-PDF-MEMBERS-mxoy2vuo.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ]
+}

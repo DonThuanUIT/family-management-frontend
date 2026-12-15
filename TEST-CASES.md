@@ -1,6 +1,197 @@
+# Ca R3 và kết quả hiện hành
+
+| Ca | Nguồn | Trạng thái | Quan sát | Ảnh |
+|---|---|---|---|---|
+| R3-LIFE-ASSIGNEE | E2E | PASS | Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn. | [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-control.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyukii-observed.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-control.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoybntc-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy8nqc-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy51ug-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy2vuo-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy13pn-observed.png) |
+| R3-LIFE-OPEN | E2E | PASS | Trưởng tộc mở hồ sơ và hộp ghi nhận sinh/tử của thành viên thử có lịch sử đóng góp. | [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-dialog.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-dialog.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-dialog.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-member-list.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-profile.png) |
+| R3-LIFE-PICKER-FIXTURE | E2E | PASS | Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn. Fixture tạo bằng API; đã đối chiếu ngày giỗ, trạng thái trong báo cáo và phiếu đóng góp trước/sau. Ca này không thay cho lưu qua UI. | [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-control.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoye9s4-observed.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-control.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-excluded.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-observed.png) |
+| R3-LIFE-SAVE | E2E | PASS | Chrome chặn ngày trước ngày sinh, lưu ngày 25/01/2020, xác nhận ngày giỗ 1/1 âm lịch và hưởng thọ 41 tuổi. Hồ sơ, báo cáo, cây và phiếu đóng góp đối chiếu đúng. | [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-out-of-range.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-preview.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-report.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-out-of-range.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoysohf-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoybntc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy8nqc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy13pn-observed.png) |
+| R3-MEMBER-ADD | E2E | PASS | Chrome chặn thiếu họ tên, lưu thành viên và mở lại hồ sơ theo mã do hệ thống cấp. | [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-validation.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-validation.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-validation.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-ADD-mxoy13pn-observed.png) |
+| R3-MEMBER-EDIT | E2E | PASS | Chrome xác minh ngày sinh không hợp lệ, lưu họ tên và ngày sinh hợp lệ, đối chiếu hồ sơ và danh sách nhánh. | [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-edit.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-invalid-date.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-EDIT-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-EDIT-mxoy2vuo-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/members/R3-MEMBER-EDIT-mxoy13pn-observed.png) |
+| R3-PDF-GENEALOGY | E2E | PASS | Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang. | [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy51w5.png), [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy2vuo.png) |
+| R3-PDF-MEMBERS | E2E | PASS | Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang. | [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-MEMBERS-mxoy51w5.png), [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-MEMBERS-mxoy2vuo.png) |
+| R3-PRINT-GENEALOGY | E2E | PASS | Nút in gọi đúng endpoint và nhận PDF hợp lệ. Chưa xác nhận hộp preview hệ điều hành. | [Desktop · R3 · PASS](screenshots/r3/reports/R3-PRINT-GENEALOGY-mxoy51w5.png) |
+| R3-REG-AVAILABLE | E2E | PASS | Đã đăng ký qua Chrome và đọc lại đủ 1 người. | [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoybo79.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoy8l2x.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoy2vuo.png) |
+| R3-REG-EXPIRED | E2E | PASS | Chrome thông báo hết hạn, backend đọc lại 0 người. | [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-EXPIRED-mxoybo79.png), [Desktop · R3 · FAIL](screenshots/r3/registration/R3-REG-EXPIRED-mxoy2vuo-observed.png) |
+| R3-REG-FULL | E2E | PASS | Thông báo hết chỗ xuất hiện ở tài khoản khác, không có đăng ký vượt sức chứa. | [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoybo79.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoy8l2x.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoy2vuo.png) |
+| R3-TASK-REJECT | E2E | PASS | Chrome chặn thiếu lý do, người được giao từ chối thành công, quản lý thấy việc Chưa giao, backend giữ lý do. | [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-manager.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-validation.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-validation.png) |
+| R3-TASK-STARTED-PLAN | E2E | PASS | Chrome hiển thị chỉ có thể tạo và phân công trước khi sự kiện diễn ra. Không cho thao tác tạo hoặc phân công. | [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-STARTED-PLAN-mxoy2vuo.png) |
+| R3-TASK-STARTED-WORK | E2E | PASS | Chrome lưu tiến độ và hoàn thành. Backend trả thời điểm hoàn thành. | [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-STARTED-WORK-mxoy2vuo.png) |
+
+Các phép thử F5 xác nhận tái hiện sự cố. Chức năng giữ phiên khi bật Ghi nhớ vẫn FAILED trong phép thử hồi quy. [Bàn giao](BUG-LIST.md#bàn-giao-authentication--f5-và-ghi-nhớ)
+
+### Tệp xuất
+
+Đã mở và trích nội dung hai PDF tải từ Chrome. Mỗi tệp có một trang, đúng nhánh mẫu và hồ sơ mẫu. Tổng đọc được trong cả hai tệp lúc xuất là 4 thành viên, 4 còn sống và 0 đã mất. Các dòng theo đời của báo cáo thành viên cộng đúng tổng. Ca nút in nhận PDF thành công nhưng chưa xác minh cửa sổ print preview. [PDF cây](evidence/r3-genealogy.pdf) · [PDF thành viên](evidence/r3-members.pdf)
+
 # Ca kiểm thử và kết quả thực tế R2
 
-80 mã ca duy nhất có 176 lượt ghi nhận. Ảnh và kết quả cũ giữ ở từng ca và trong hồ sơ gốc.
+95 mã ca duy nhất có 228 lượt ghi nhận. Ảnh và kết quả cũ giữ ở từng ca và trong hồ sơ gốc.
+
+### R3-LIFE-ASSIGNEE · US-07, US-27
+
+- Màn hình hoặc nhóm kiểm tra — tasks
+- Vai trò liên quan — Trưởng tộc, Thành viên · Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Người đã mất qua bước UI không xuất hiện trong bộ chọn.
+- Kết quả thực tế — Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyvq31-control.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoyukii-observed.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoysohf-control.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoybntc-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy8nqc-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy51ug-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy2vuo-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/tasks/R3-LIFE-ASSIGNEE-mxoy13pn-observed.png)
+- Lượt thử — R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · PASS, R3 · R3-LIFE-ASSIGNEE · BLOCKED, R3 · R3-LIFE-ASSIGNEE · PASS
+
+### R3-LIFE-OPEN · US-27
+
+- Màn hình hoặc nhóm kiểm tra — members
+- Vai trò liên quan — Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Mở hồ sơ có lịch sử đóng góp và hộp ghi nhận sinh/tử.
+- Kết quả thực tế — Trưởng tộc mở hồ sơ và hộp ghi nhận sinh/tử của thành viên thử có lịch sử đóng góp.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyvq31-dialog.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoyukii-dialog.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-member-list.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-OPEN-mxoysohf-dialog.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-member-list.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoybntc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy8nqc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy51ug-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy2vuo-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-OPEN-mxoy13pn-profile.png)
+- Lượt thử — R3 · R3-LIFE-OPEN · FAIL, R3 · R3-LIFE-OPEN · FAIL, R3 · R3-LIFE-OPEN · FAIL, R3 · R3-LIFE-OPEN · FAIL, R3 · R3-LIFE-OPEN · FAIL, R3 · R3-LIFE-OPEN · PASS, R3 · R3-LIFE-OPEN · PASS, R3 · R3-LIFE-OPEN · PASS
+
+### R3-LIFE-PICKER-FIXTURE · US-07, US-27
+
+- Màn hình hoặc nhóm kiểm tra — tasks
+- Vai trò liên quan — Trưởng tộc, Thành viên · Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Sau khi chuẩn bị người đã mất qua API, kiểm tra bộ chọn trong Chrome.
+- Kết quả thực tế — Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn. Fixture tạo bằng API; đã đối chiếu ngày giỗ, trạng thái trong báo cáo và phiếu đóng góp trước/sau. Ca này không thay cho lưu qua UI.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-excluded.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-control.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoye9s4-observed.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-control.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-excluded.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyd58a-observed.png)
+- Lượt thử — R3 · R3-LIFE-PICKER-FIXTURE · FAIL, R3 · R3-LIFE-PICKER-FIXTURE · FAIL, R3 · R3-LIFE-PICKER-FIXTURE · PASS
+
+### R3-LIFE-SAVE · US-27, US-65
+
+- Màn hình hoặc nhóm kiểm tra — members
+- Vai trò liên quan — Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Chặn ngày mất ngoài phạm vi, lưu qua UI và đối chiếu gia phả, báo cáo, lịch sử đóng góp.
+- Kết quả thực tế — Chrome chặn ngày trước ngày sinh, lưu ngày 25/01/2020, xác nhận ngày giỗ 1/1 âm lịch và hưởng thọ 41 tuổi. Hồ sơ, báo cáo, cây và phiếu đóng góp đối chiếu đúng.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-out-of-range.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-preview.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-report.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-LIFE-SAVE-mxoyvq31-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-out-of-range.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoyukii-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoysohf-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoybntc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy8nqc-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-LIFE-SAVE-mxoy13pn-observed.png)
+- Lượt thử — R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · FAIL, R3 · R3-LIFE-SAVE · PASS
+
+### R3-MEMBER-ADD · US-26
+
+- Màn hình hoặc nhóm kiểm tra — members
+- Vai trò liên quan — Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Thêm thành viên vào đúng chi qua Chrome
+- Kết quả thực tế — Chrome chặn thiếu họ tên, lưu thành viên và mở lại hồ sơ theo mã do hệ thống cấp.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy8nqc-validation.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy51ug-validation.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-profile.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-ADD-mxoy2vuo-validation.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-ADD-mxoy13pn-observed.png)
+- Lượt thử — R3 · R3-MEMBER-ADD · FAIL, R3 · R3-MEMBER-ADD · PASS, R3 · R3-MEMBER-ADD · PASS, R3 · R3-MEMBER-ADD · PASS
+
+### R3-MEMBER-EDIT · US-26
+
+- Màn hình hoặc nhóm kiểm tra — members
+- Vai trò liên quan — Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Sửa họ tên và ngày sinh qua Chrome
+- Kết quả thực tế — Chrome xác minh ngày sinh không hợp lệ, lưu họ tên và ngày sinh hợp lệ, đối chiếu hồ sơ và danh sách nhánh.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-edit.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-invalid-date.png), [Desktop · R3 · PASS](screenshots/r3/members/R3-MEMBER-EDIT-mxoy8nqc-profile.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-EDIT-mxoy51ug-observed.png), [Desktop · R3 · FAIL](screenshots/r3/members/R3-MEMBER-EDIT-mxoy2vuo-observed.png), [Desktop · R3 · BLOCKED](screenshots/r3/members/R3-MEMBER-EDIT-mxoy13pn-observed.png)
+- Lượt thử — R3 · R3-MEMBER-EDIT · BLOCKED, R3 · R3-MEMBER-EDIT · FAIL, R3 · R3-MEMBER-EDIT · FAIL, R3 · R3-MEMBER-EDIT · PASS
+
+### R3-PDF-GENEALOGY · US-20, US-64
+
+- Màn hình hoặc nhóm kiểm tra — reports
+- Vai trò liên quan — Trưởng tộc, Thành viên · Thành viên
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Tải và kiểm tra PDF qua Chrome.
+- Kết quả thực tế — Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy51w5.png), [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-GENEALOGY-mxoy2vuo.png)
+- Lượt thử — R3 · R3-PDF-GENEALOGY · PASS, R3 · R3-PDF-GENEALOGY · PASS
+
+### R3-PDF-MEMBERS · US-20, US-65
+
+- Màn hình hoặc nhóm kiểm tra — reports
+- Vai trò liên quan — Trưởng tộc, Thành viên · Trưởng tộc, Trưởng nhánh
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Tải và kiểm tra PDF qua Chrome.
+- Kết quả thực tế — Chrome tải được PDF có header và điểm kết thúc hợp lệ. Chưa đọc nội dung từng trang.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-MEMBERS-mxoy51w5.png), [Desktop · R3 · PASS](screenshots/r3/reports/R3-PDF-MEMBERS-mxoy2vuo.png)
+- Lượt thử — R3 · R3-PDF-MEMBERS · PASS, R3 · R3-PDF-MEMBERS · PASS
+
+### R3-PRINT-GENEALOGY · US-20, US-64
+
+- Màn hình hoặc nhóm kiểm tra — reports
+- Vai trò liên quan — Trưởng tộc, Thành viên · Thành viên
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Nút in yêu cầu đúng bản PDF, kiểm tra phản hồi qua Chrome.
+- Kết quả thực tế — Nút in gọi đúng endpoint và nhận PDF hợp lệ. Chưa xác nhận hộp preview hệ điều hành.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/reports/R3-PRINT-GENEALOGY-mxoy51w5.png)
+- Lượt thử — R3 · R3-PRINT-GENEALOGY · PASS
+
+### R3-REG-AVAILABLE · US-06, US-41, US-43
+
+- Màn hình hoặc nhóm kiểm tra — registration
+- Vai trò liên quan — Thành viên · Thành viên đại diện · Trưởng tộc, Thành viên
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Còn chỗ và còn hạn thì Chrome đăng ký được.
+- Kết quả thực tế — Đã đăng ký qua Chrome và đọc lại đủ 1 người.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoybo79.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoy8l2x.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-AVAILABLE-mxoy2vuo.png)
+- Lượt thử — R3 · R3-REG-AVAILABLE · PASS, R3 · R3-REG-AVAILABLE · PASS, R3 · R3-REG-AVAILABLE · PASS
+
+### R3-REG-EXPIRED · US-06, US-41, US-43
+
+- Màn hình hoặc nhóm kiểm tra — registration
+- Vai trò liên quan — Thành viên · Thành viên đại diện · Trưởng tộc, Thành viên
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Hết thời hạn thật theo fixture, không lưu đăng ký muộn.
+- Kết quả thực tế — Chrome thông báo hết hạn, backend đọc lại 0 người.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-EXPIRED-mxoybo79.png), [Desktop · R3 · FAIL](screenshots/r3/registration/R3-REG-EXPIRED-mxoy2vuo-observed.png)
+- Lượt thử — R3 · R3-REG-EXPIRED · FAIL, R3 · R3-REG-EXPIRED · PASS
+
+### R3-REG-FULL · US-06, US-41, US-43
+
+- Màn hình hoặc nhóm kiểm tra — registration
+- Vai trò liên quan — Thành viên · Thành viên đại diện · Trưởng tộc, Thành viên
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Người đăng ký thứ hai thấy sự kiện hết chỗ, tổng vẫn là 1.
+- Kết quả thực tế — Thông báo hết chỗ xuất hiện ở tài khoản khác, không có đăng ký vượt sức chứa.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoybo79.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoy8l2x.png), [Desktop · R3 · PASS](screenshots/r3/registration/R3-REG-FULL-mxoy2vuo.png)
+- Lượt thử — R3 · R3-REG-FULL · PASS, R3 · R3-REG-FULL · PASS, R3 · R3-REG-FULL · PASS
+
+### R3-TASK-REJECT · US-44
+
+- Màn hình hoặc nhóm kiểm tra — tasks
+- Vai trò liên quan — Người được giao
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Từ chối việc kèm lý do qua Chrome
+- Kết quả thực tế — Chrome chặn thiếu lý do, người được giao từ chối thành công, quản lý thấy việc Chưa giao, backend giữ lý do.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-manager.png), [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-REJECT-mxoy8l2x-validation.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-observed.png), [Desktop · R3 · FAIL](screenshots/r3/tasks/R3-TASK-REJECT-mxoy2vuo-validation.png)
+- Lượt thử — R3 · R3-TASK-REJECT · FAIL, R3 · R3-TASK-REJECT · PASS
+
+### R3-TASK-STARTED-PLAN · US-07, US-45
+
+- Màn hình hoặc nhóm kiểm tra — tasks
+- Vai trò liên quan — Trưởng tộc, Thành viên · Người được giao
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Chặn lập kế hoạch sau giờ bắt đầu
+- Kết quả thực tế — Chrome hiển thị chỉ có thể tạo và phân công trước khi sự kiện diễn ra. Không cho thao tác tạo hoặc phân công.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-STARTED-PLAN-mxoy2vuo.png)
+- Lượt thử — R3 · R3-TASK-STARTED-PLAN · PASS
+
+### R3-TASK-STARTED-WORK · US-45
+
+- Màn hình hoặc nhóm kiểm tra — tasks
+- Vai trò liên quan — Người được giao
+- Điều kiện và dữ liệu — URL loopback, PostgreSQL cô lập, dữ liệu tổng hợp và tài khoản seed. Kịch bản R1 (hồ sơ cục bộ) · Các bước UI R2 (hồ sơ cục bộ).
+- Hành vi mong đợi — Cập nhật và hoàn thành việc đã nhận sau giờ bắt đầu
+- Kết quả thực tế — Chrome lưu tiến độ và hoàn thành. Backend trả thời điểm hoàn thành.
+- Kết quả hiện hành — **PASS** · E2E · R3
+- Ảnh — [Desktop · R3 · PASS](screenshots/r3/tasks/R3-TASK-STARTED-WORK-mxoy2vuo.png)
+- Lượt thử — R3 · R3-TASK-STARTED-WORK · PASS
 
 ### HARNESS-R2-REGISTRATION · Hạ tầng
 

@@ -1,0 +1,45 @@
+{
+  "records": [
+    {
+      "id": "R3-LIFE-PICKER-FIXTURE",
+      "us": [
+        "US-27",
+        "US-07"
+      ],
+      "group": "tasks",
+      "type": "E2E",
+      "expected": "Sau khi chuẩn bị người đã mất qua API, kiểm tra bộ chọn trong Chrome.",
+      "actual": "Chrome không liệt kê người đã mất, còn người đang hoạt động xuất hiện trong bộ chọn. Fixture tạo bằng API; đã đối chiếu ngày giỗ, trạng thái trong báo cáo và phiếu đóng góp trước/sau. Ca này không thay cho lưu qua UI.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-excluded.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-control.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-excluded.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/r3/tasks/R3-LIFE-PICKER-FIXTURE-mxoyf69y-control.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "flows": {}
+}
