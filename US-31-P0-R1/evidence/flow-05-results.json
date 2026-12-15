@@ -1,0 +1,87 @@
+[
+  {
+    "id": "FLOW05-LOGIN",
+    "status": "PASS",
+    "expected": "Đăng nhập Trưởng tộc từ Chrome và chọn nhánh thử có thật.",
+    "actual": "Chrome đăng nhập Trưởng tộc thành công. API chỉ đọc xác nhận nhánh thử."
+  },
+  {
+    "id": "FLOW05-ROUTE",
+    "status": "PASS",
+    "expected": "URL trực tiếp trong phiên đăng nhập hiển thị form nhập, không mở hồ sơ.",
+    "actual": "Màn nhập hiển thị tại đúng deep link. screenshots/01-man-nhap-desktop.png"
+  },
+  {
+    "id": "FLOW05-TEMPLATE",
+    "status": "PASS",
+    "expected": "Nút tải mẫu Excel trong Chrome thực sự lưu tệp XLSX.",
+    "actual": "Chrome tải mẫu Excel. Tệp: evidence/mau-nhap-thanh-vien.xlsx."
+  },
+  {
+    "id": "FLOW05-CSV-PREVIEW",
+    "status": "PASS",
+    "expected": "Tải tệp qua file picker. Một dòng hợp lệ, một dòng thiếu nhánh, hồ sơ chưa được ghi.",
+    "actual": "Chrome hiện 1 dòng hợp lệ và 1 dòng lỗi. Báo cáo đọc lại xác nhận chưa lưu. screenshots/02-csv-xem-truoc.png"
+  },
+  {
+    "id": "FLOW05-CSV-CONFIRM",
+    "status": "PASS",
+    "expected": "Chỉ hồ sơ hợp lệ được lưu sau xác nhận qua Chrome.",
+    "actual": "Chrome thông báo đã nhập 1 thành viên. Báo cáo chỉ có hồ sơ hợp lệ. screenshots/03-csv-ket-qua.png"
+  },
+  {
+    "id": "FLOW05-Excel-PREVIEW",
+    "status": "PASS",
+    "expected": "Tải tệp qua file picker. Một dòng hợp lệ, một dòng thiếu nhánh, hồ sơ chưa được ghi.",
+    "actual": "Chrome hiện 1 dòng hợp lệ và 1 dòng lỗi. Báo cáo đọc lại xác nhận chưa lưu. screenshots/04-excel-xem-truoc.png"
+  },
+  {
+    "id": "FLOW05-Excel-CONFIRM",
+    "status": "PASS",
+    "expected": "Chỉ hồ sơ hợp lệ được lưu sau xác nhận qua Chrome.",
+    "actual": "Chrome thông báo đã nhập 1 thành viên. Báo cáo chỉ có hồ sơ hợp lệ. screenshots/05-excel-ket-qua.png"
+  },
+  {
+    "id": "FLOW05-MEMBER-RELOAD",
+    "status": "FAIL",
+    "expected": "Tải lại hồ sơ qua URL tham số, kiểm tra thành viên vừa nhập.",
+    "actual": "Timeout khi chờ thao tác hoặc dữ liệu trên Chrome.",
+    "image": "screenshots/06-loi-flow05-member-reload.png"
+  },
+  {
+    "id": "FLOW05-RELOGIN",
+    "status": "PASS",
+    "expected": "Đăng nhập Trưởng tộc từ Chrome và chọn nhánh thử có thật.",
+    "actual": "Chrome đăng nhập Trưởng tộc thành công. API chỉ đọc xác nhận nhánh thử."
+  },
+  {
+    "id": "FLOW05-MEMBER-RELOAD-RETRY",
+    "status": "PASS",
+    "expected": "Tải lại hồ sơ qua URL tham số, kiểm tra thành viên vừa nhập.",
+    "actual": "Hai hồ sơ đọc lại từ Chrome bằng đường dẫn thành viên thật sau khi đóng và mở phiên Chrome mới. screenshots/07-ho-so-sau-tai-lai.png"
+  },
+  {
+    "id": "FLOW05-REPORT-UI",
+    "status": "PASS",
+    "expected": "Mở lại báo cáo thành viên và tìm thấy hai hồ sơ mới bằng Chrome.",
+    "actual": "Đã tải lại màn Báo cáo thành viên và tìm thấy cả hai tên thử. screenshots/08-bao-cao-thanh-vien.png"
+  },
+  {
+    "id": "FLOW05-ROLE",
+    "status": "PASS",
+    "expected": "Tài khoản Thành viên thường mở deep link bị trả về trang chính.",
+    "actual": "Chrome trả Thành viên thường về /home và không hiển thị form nhập. screenshots/09-thanh-vien-thuong-bi-chan.png"
+  },
+  {
+    "id": "FLOW05-RELOGIN",
+    "status": "PASS",
+    "expected": "Đăng nhập Trưởng tộc từ Chrome và chọn nhánh thử có thật.",
+    "actual": "Chrome đăng nhập Trưởng tộc thành công. API chỉ đọc xác nhận nhánh thử."
+  },
+  {
+    "id": "FLOW05-REPORT-ROWS",
+    "status": "PASS",
+    "expected": "Mở lại báo cáo thành viên và tìm thấy hai hồ sơ mới bằng Chrome.",
+    "actual": "Đã tải lại màn Báo cáo thành viên và tìm thấy cả hai tên thử. screenshots/10-hai-dong-bao-cao.png"
+  }
+]

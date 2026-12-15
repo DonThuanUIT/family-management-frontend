@@ -1,0 +1,893 @@
+{
+  "records": [
+    {
+      "id": "ENV-API",
+      "us": [],
+      "group": "Môi trường",
+      "type": "API + DB",
+      "expected": "Hai tài khoản thử được xác thực trên backend riêng.",
+      "actual": "Đăng nhập API thành công bằng hai tài khoản seed.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "ENV-BROWSER",
+      "us": [],
+      "group": "Môi trường",
+      "type": "E2E",
+      "expected": "Đăng nhập bằng giao diện Chrome thật ở hai phiên riêng.",
+      "actual": "Cả hai form đăng nhập phản hồi thành công và điều hướng sang trang sau đăng nhập.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "A-SETUP",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "API + DB",
+      "expected": "Tạo và mở đăng ký cho sự kiện thử có sức chứa.",
+      "actual": "Sự kiện mới được chuyển sang trạng thái mở đăng ký.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "B-SETUP",
+      "us": [
+        "US-07",
+        "US-44",
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "API + DB",
+      "expected": "Tạo sự kiện và công việc có hạn ngắn bằng API hợp lệ.",
+      "actual": "Đã tạo việc với hạn tương lai. Sẽ kiểm tra sau khi hạn tự qua.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "A-01",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "API + DB",
+      "expected": "Đăng ký, đọc lại, sửa, kiểm tra sức chứa và đối chiếu tổng.",
+      "actual": "Sửa lên 4 người, gồm 1 suất chay và 3 suất mặn. Tổng hợp khớp và thao tác vượt sức chứa bị từ chối.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "B-01",
+      "us": [
+        "US-07",
+        "US-44",
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "API + DB",
+      "expected": "Tạo việc có dự toán, giao, nhận, cập nhật, hoàn thành và đọc báo cáo.",
+      "actual": "Dự toán 1.250.000 ₫ và tiến độ 60% được đọc lại. Việc hoàn thành được tính trong báo cáo.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "C-01",
+      "us": [
+        "US-22",
+        "US-25"
+      ],
+      "group": "Hồ sơ và riêng tư",
+      "type": "API + DB",
+      "expected": "Lưu địa chỉ và tùy chọn chia sẻ rồi đọc lại bằng phiên xác thực.",
+      "actual": "Địa chỉ lưu được. Đọc lại xác nhận tắt chia sẻ email.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "D-01",
+      "us": [
+        "US-26",
+        "US-27",
+        "US-31"
+      ],
+      "group": "Thành viên",
+      "type": "API + DB",
+      "expected": "Đọc cấu trúc gia phả, thêm hồ sơ vào nhánh, lưu ngày mất và đọc lại.",
+      "actual": "Hồ sơ mới thuộc nhánh thử và có ngày mất, ngày giỗ âm lịch.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "D-02",
+      "us": [
+        "US-31"
+      ],
+      "group": "Thành viên",
+      "type": "API + DB",
+      "expected": "Tải mẫu nhập Excel và xác nhận tệp có cấu trúc bảng tính.",
+      "actual": "Tệp mẫu là gói XLSX và có worksheet.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "E-01",
+      "us": [
+        "US-20",
+        "US-64",
+        "US-65",
+        "US-66",
+        "US-67"
+      ],
+      "group": "Báo cáo",
+      "type": "API + DB",
+      "expected": "Đọc gia phả, danh sách và kiểm tra định dạng tệp xuất được hỗ trợ.",
+      "actual": "Đọc được dữ liệu và xác nhận chữ ký PDF, cấu trúc worksheet XLSX.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "E-02",
+      "us": [
+        "US-20"
+      ],
+      "group": "reports",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Chọn báo cáo bạn muốn xem.”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/reports/E-02-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "us": [
+        "US-64"
+      ],
+      "group": "reports",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Báo cáo cây gia phả”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/reports/E-03-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "E-04",
+      "us": [
+        "US-65"
+      ],
+      "group": "reports",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Báo cáo thành viên”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/reports/E-04-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "E-05",
+      "us": [
+        "US-66"
+      ],
+      "group": "reports",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Danh sách đăng ký tham dự”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/reports/E-05-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "E-06",
+      "us": [
+        "US-67"
+      ],
+      "group": "reports",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Báo cáo tiến độ công việc”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/reports/E-06-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "C-02",
+      "us": [
+        "US-22"
+      ],
+      "group": "profile",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "C-03",
+      "us": [
+        "US-25"
+      ],
+      "group": "privacy",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Chrome hiển thị “Chia sẻ ngày sinh”. Kiểm tra mở màn hình, chưa tính là PASS cho thao tác nghiệp vụ.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/privacy/C-03-desktop.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "D-03",
+      "us": [
+        "US-31"
+      ],
+      "group": "members",
+      "type": "Visual QA · live",
+      "expected": "Màn hình thực có nội dung dự kiến và ảnh desktop.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "FLOW-02",
+      "us": [
+        "US-07",
+        "US-44",
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "E2E · đối chiếu đọc",
+      "expected": "Công việc hoàn thành qua API xuất hiện trong danh sách FE thực.",
+      "actual": "Tải lại từ backend thật và thấy việc trong giao diện. Các thao tác ghi được thực hiện qua API.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/tasks/FLOW-02-completed.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-01",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "E2E · đối chiếu đọc",
+      "expected": "Dữ liệu đăng ký đã ghi qua API xuất hiện trên FE tổng hợp.",
+      "actual": "Màn tổng hợp hiển thị sự kiện mới. Biến động số người đã được xác minh qua API ở A-01.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/registration/FLOW-01-summary.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "ENV-RECHECK",
+      "us": [],
+      "group": "Môi trường",
+      "type": "E2E",
+      "expected": "Chrome truy cập bằng hai phiên độc lập.",
+      "actual": "Đăng nhập lại được bằng Trưởng tộc và Thành viên.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "FLOW-01-UI",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "E2E",
+      "expected": "Đăng ký bằng Chrome, đối chiếu tổng hợp và tạo tệp báo cáo.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "B-02-FORM",
+      "us": [
+        "US-07"
+      ],
+      "group": "Công việc",
+      "type": "Visual QA · live",
+      "expected": "Mở form tạo việc và thử nhập, xóa, nhập lại dự toán.",
+      "actual": "Mở form trong Chrome, nhập 1250000, xóa ký tự, xóa hết và nhập lại. Ký hiệu ₫ hiển thị.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/tasks/B-02-currency-form.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-03-API",
+      "us": [
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "API + DB + Visual QA",
+      "expected": "Việc qua hạn xuất hiện trong báo cáo và có thể hoàn thành.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "FLOW-04-CROSS",
+      "us": [
+        "US-22",
+        "US-25"
+      ],
+      "group": "Hồ sơ và riêng tư",
+      "type": "API + DB + Visual QA",
+      "expected": "Người khác xem tùy chọn chia sẻ bật/tắt đúng phạm vi.",
+      "actual": "Unavailable người xem thường không có quyền quản lý hồ sơ này",
+      "status": "BLOCKED",
+      "photos": []
+    },
+    {
+      "id": "FLOW-05-IMPORT",
+      "us": [
+        "US-31",
+        "US-65"
+      ],
+      "group": "Thành viên",
+      "type": "API + DB",
+      "expected": "Xem trước CSV với dòng lỗi, nhập đúng dòng hợp lệ, đối chiếu báo cáo.",
+      "actual": "Wrong valid row count\n\n0 !== 1\n",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "E-RESP-Mobile",
+      "us": [
+        "US-20"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Danh mục báo cáo hiển thị ở viewport 390×844.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "E-RESP-Tablet",
+      "us": [
+        "US-20"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Danh mục báo cáo hiển thị ở viewport 768×1024.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "D-03-RECHECK",
+      "us": [
+        "US-31"
+      ],
+      "group": "Thành viên",
+      "type": "Visual QA · live",
+      "expected": "Điều hướng vào màn nhập thành viên bằng Trưởng tộc.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": [
+        {
+          "path": "screenshots/members/D-03-import-route.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "ENV-RECHECK-R2",
+      "us": [],
+      "group": "Môi trường",
+      "type": "E2E",
+      "expected": "Chrome truy cập bằng hai phiên độc lập.",
+      "actual": "Đăng nhập lại được bằng Trưởng tộc và Thành viên.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "FLOW-01-UI-R2",
+      "us": [
+        "US-06",
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "E2E",
+      "expected": "Đăng ký bằng Chrome, đối chiếu tổng hợp và tạo tệp báo cáo.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "B-02-FORM-R2",
+      "us": [
+        "US-07"
+      ],
+      "group": "Công việc",
+      "type": "Visual QA · live",
+      "expected": "Mở form tạo việc và thử nhập, xóa, nhập lại dự toán.",
+      "actual": "Mở form trong Chrome, nhập 1250000, xóa ký tự, xóa hết và nhập lại. Ký hiệu ₫ hiển thị.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/tasks/B-02-currency-form-R2.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-03-API-R2",
+      "us": [
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "API + DB + Visual QA",
+      "expected": "Việc qua hạn xuất hiện trong báo cáo và có thể hoàn thành.",
+      "actual": "Báo cáo xác minh Quá hạn rồi Hoàn thành. Đã đối chiếu giao diện danh sách nếu có phiên Chrome.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/tasks/FLOW-03-overdue-R2.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-04-CROSS-R2",
+      "us": [
+        "US-22",
+        "US-25"
+      ],
+      "group": "Hồ sơ và riêng tư",
+      "type": "API + DB + Visual QA",
+      "expected": "Người khác xem tùy chọn chia sẻ bật/tắt đúng phạm vi.",
+      "actual": "Tài khoản thứ hai không thấy email khi tắt. Khi bật, độ hiển thị khớp hồ sơ. Đã tắt lại sau phép thử.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/privacy/FLOW-04-privacy-R2.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-05-IMPORT-R2",
+      "us": [
+        "US-31",
+        "US-65"
+      ],
+      "group": "Thành viên",
+      "type": "API + DB",
+      "expected": "Xem trước CSV với dòng lỗi, nhập đúng dòng hợp lệ, đối chiếu báo cáo.",
+      "actual": "Xem trước 1 dòng hợp lệ, 1 dòng lỗi. Xác nhận nhập 1 hồ sơ và thấy hồ sơ trong báo cáo theo nhánh.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "E-RESP-Mobile-R2",
+      "us": [
+        "US-20"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Danh mục báo cáo hiển thị ở viewport 390×844.",
+      "actual": "Chrome render danh mục ở viewport 390×844.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/responsive/E-RESP-mobile-R2.png",
+          "variant": "Mobile",
+          "width": 390,
+          "height": 844
+        }
+      ]
+    },
+    {
+      "id": "E-RESP-Tablet-R2",
+      "us": [
+        "US-20"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Danh mục báo cáo hiển thị ở viewport 768×1024.",
+      "actual": "Chrome render danh mục ở viewport 768×1024.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/responsive/E-RESP-tablet-R2.png",
+          "variant": "Tablet",
+          "width": 768,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "D-03-RECHECK-R2",
+      "us": [
+        "US-31"
+      ],
+      "group": "Thành viên",
+      "type": "Visual QA · live",
+      "expected": "Điều hướng vào màn nhập thành viên bằng Trưởng tộc.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": [
+        {
+          "path": "screenshots/members/D-03-import-route-R2.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "FLOW-05-UI",
+      "us": [
+        "US-31",
+        "US-65"
+      ],
+      "group": "Thành viên",
+      "type": "E2E",
+      "expected": "Tải CSV qua file picker, xác nhận nhập bằng UI và thấy hồ sơ trong báo cáo.",
+      "actual": "Expected UI at step màn nhập và nút chọn tệp but locator timed out",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "FLOW-02-UI-CREATE",
+      "us": [
+        "US-07",
+        "US-44",
+        "US-45",
+        "US-67"
+      ],
+      "group": "Công việc",
+      "type": "E2E",
+      "expected": "Tạo việc qua Chrome, thực hiện vòng đời và thấy số liệu cập nhật.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": [
+        {
+          "path": "screenshots/tasks/FLOW-02-create-entered.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "C-04-PASSWORD",
+      "us": [
+        "US-22"
+      ],
+      "group": "Hồ sơ và riêng tư",
+      "type": "API + DB",
+      "expected": "Đổi mật khẩu thử, đăng nhập mới thành công và hoàn nguyên mật khẩu seed trong DB tạm.",
+      "actual": "Đổi và đăng nhập được với mật khẩu mới. Đã phục hồi mật khẩu thử ban đầu.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "A-02-CLOSE",
+      "us": [
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "API + DB",
+      "expected": "Hủy đăng ký trước khi chốt và từ chối đăng ký sau khi chốt.",
+      "actual": "HTTP 401 for POST /events/EVTMXOU0FFOZ4QCEA/registrations",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "A-02-CLOSE-RETRY",
+      "us": [
+        "US-41",
+        "US-42",
+        "US-43",
+        "US-66"
+      ],
+      "group": "Tham dự",
+      "type": "API + DB",
+      "expected": "Hủy trước chốt, từ chối đăng ký sau khi chốt và xác minh XLSX.",
+      "actual": "Hủy làm tổng người về 0. Backend từ chối đăng ký sau chốt. Tệp xuất là XLSX có worksheet.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "C-02-RECHECK",
+      "us": [
+        "US-22"
+      ],
+      "group": "Hồ sơ",
+      "type": "Visual QA · live",
+      "expected": "Mở tab đổi mật khẩu trong hồ sơ.",
+      "actual": "Chrome hiển thị mục đổi mật khẩu trong hồ sơ thực.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/profile/C-02-profile.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "D-04-MEMBER-DETAIL",
+      "us": [
+        "US-26",
+        "US-27"
+      ],
+      "group": "Thành viên",
+      "type": "Visual QA · live",
+      "expected": "Mở hồ sơ thành viên tạo trong lần chạy.",
+      "actual": "Mở được hồ sơ thành viên đã được tạo trong lần chạy.",
+      "status": "PASS",
+      "photos": [
+        {
+          "path": "screenshots/members/D-04-member-detail.png",
+          "variant": "Desktop",
+          "width": 1440,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "E-GALLERY",
+      "us": [],
+      "group": "Bằng chứng",
+      "type": "Kiểm tra tài liệu",
+      "expected": "Gallery tĩnh mở cục bộ, lọc được ảnh mobile và tất cả tệp ảnh hợp lệ.",
+      "actual": "Mở Gallery trực tiếp qua file:// và bộ lọc Mobile hiển thị ảnh responsive.",
+      "status": "PASS",
+      "photos": []
+    },
+    {
+      "id": "E-CHART-TASK",
+      "us": [
+        "US-67"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Chọn sự kiện thử và hiển thị báo cáo có dữ liệu thực.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "E-CHART-ATTENDANCE",
+      "us": [
+        "US-66"
+      ],
+      "group": "Báo cáo",
+      "type": "Visual QA · live",
+      "expected": "Chọn sự kiện thử và hiển thị báo cáo có dữ liệu thực.",
+      "actual": "Hết thời gian chờ màn hình hoặc thao tác.",
+      "status": "FAIL",
+      "photos": []
+    },
+    {
+      "id": "E-EXPORT-CONTENT",
+      "us": [
+        "US-42",
+        "US-64",
+        "US-66"
+      ],
+      "group": "Báo cáo",
+      "type": "API + DB · tệp xuất",
+      "expected": "Lưu tệp xuất và mở workbook để đối chiếu số liệu tổng hợp.",
+      "actual": "Đã lưu attendance-r1.xlsx và genealogy-r1.pdf. Mở worksheet bằng trình đọc ZIP/XML và tìm thấy các giá trị 4, 3 và 1 khớp tổng người, suất mặn, suất chay.",
+      "status": "PASS",
+      "photos": []
+    }
+  ],
+  "photos": [
+    {
+      "path": "screenshots/reports/E-02-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/reports/E-03-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/reports/E-04-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/reports/E-05-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/reports/E-06-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/privacy/C-03-desktop.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/tasks/FLOW-02-completed.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/registration/FLOW-01-summary.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/tasks/B-02-currency-form.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/members/D-03-import-route.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/tasks/B-02-currency-form-R2.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/tasks/FLOW-03-overdue-R2.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/privacy/FLOW-04-privacy-R2.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/responsive/E-RESP-mobile-R2.png",
+      "variant": "Mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "screenshots/responsive/E-RESP-tablet-R2.png",
+      "variant": "Tablet",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "path": "screenshots/members/D-03-import-route-R2.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/tasks/FLOW-02-create-entered.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/profile/C-02-profile.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "screenshots/members/D-04-member-detail.png",
+      "variant": "Desktop",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "flows": {
+    "FLOW-01": "Kiểm tra hỗn hợp API + giao diện, chưa hoàn thành toàn bộ trên UI",
+    "FLOW-02": "Kiểm tra hỗn hợp API + giao diện, chưa hoàn thành toàn bộ trên UI",
+    "FLOW-03": "Xác minh Quá hạn rồi Hoàn thành bằng báo cáo API, có ảnh UI danh sách nếu đã chụp.",
+    "FLOW-04": "Hồ sơ, quyền chia sẻ và xem lại từ vai trò thứ hai đã được kiểm tra với API thật và ảnh giao diện.",
+    "FLOW-05": "Xem trước, nhập và đọc lại báo cáo bằng API. Đường đi UI được ghi riêng."
+  }
+}
