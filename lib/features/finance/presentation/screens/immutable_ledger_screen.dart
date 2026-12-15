@@ -18,6 +18,7 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/immutable_ledger_providers.dart';
 import '../widgets/immutable_ledger_detail_panel.dart';
 import '../widgets/immutable_ledger_widgets.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Màn hình Sổ Cái Quỹ Chung Bất Biến (`SoLedgerUI`, US-61 / US-62):
 /// - Bảng lịch sử dòng tiền kèm cột `Biến động` & `Số dư lũy kế` tức thời.
@@ -909,6 +910,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<ImmutableLedgerPeriod>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
           value: state.period,
           isDense: true,
           isExpanded: compact,

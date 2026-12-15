@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Bảng kê công đức trang trọng thích ứng Desktop (Bảng nhiều cột) & Mobile (Thẻ),
 /// kèm điều khiển phân trang.
@@ -207,6 +208,11 @@ class ContributionsListTableSection extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           DropdownButton<int>(
+                            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                            borderRadius: AppTheme.dropdownBorderRadius,
+                            dropdownColor: AppColors.surface,
+                            style: AppTheme.dropdownTextStyle,
+                            icon: AppTheme.dropdownIcon,
                             value: [20, 50, 100, 200].contains(pageMeta.size)
                                 ? pageMeta.size
                                 : 20,

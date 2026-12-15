@@ -11,6 +11,7 @@ import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
 import 'assign_role_bottom_sheet.dart';
 import 'revoke_role_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class EventRolesTab extends ConsumerWidget {
   const EventRolesTab({super.key});
@@ -121,6 +122,10 @@ class EventRolesTab extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      icon: AppTheme.dropdownIcon,
                       initialValue: selectedEventId,
                       isExpanded: true,
                       style: const TextStyle(

@@ -251,36 +251,36 @@ void main() {
       },
     );
 
-    testWidgets('Branch Head viewing OWN branch sees enabled buttons', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'Branch Head can edit their own branch but cannot transfer members',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1280, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            dualRbacSessionProvider.overrideWith(
-              () => MockDualRbacNotifier(kBranchHeadChi2Session),
-            ),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: BranchDetailSidebar(branch: chi2Branch, onClose: () {}),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              dualRbacSessionProvider.overrideWith(
+                () => MockDualRbacNotifier(kBranchHeadChi2Session),
+              ),
+            ],
+            child: MaterialApp(
+              home: Scaffold(
+                body: BranchDetailSidebar(branch: chi2Branch, onClose: () {}),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Nút sáng, không có icon ổ khóa
-      expect(find.text('Thêm Thành Viên Vào Chi'), findsOneWidget);
-      expect(find.text('Chỉnh Sửa Thông Tin Chi'), findsOneWidget);
-      expect(find.text('Điều Chuyển Thành Viên / Chi'), findsOneWidget);
-      expect(find.byIcon(Icons.lock_outline), findsNothing);
-      expect(find.textContaining('Phạm vi chỉ đọc'), findsNothing);
-    });
+        expect(find.text('Thêm Thành Viên Vào Chi'), findsOneWidget);
+        expect(find.text('Chỉnh Sửa Thông Tin Chi'), findsOneWidget);
+        expect(find.text('Điều Chuyển Thành Viên / Chi'), findsOneWidget);
+        expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+        expect(find.textContaining('Phạm vi chỉ đọc'), findsNothing);
+      },
+    );
 
     testWidgets(
       'Branch Head viewing FOREIGN branch has buttons locked (disabled) with lock icon & alert banner',

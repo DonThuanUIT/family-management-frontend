@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
+import '../providers/active_vietqr_payment_provider.dart';
 import '../providers/contribution_ui_provider.dart';
 
 /// Màn hình 'Đóng góp của tôi' (US-49, Task #175)
@@ -33,6 +36,16 @@ class _MyContributionHistoryScreenState
   // Trạng thái đang tải file PDF
   String? _downloadingReceiptNumber;
 
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.invalidate(myContributionHistoryProvider);
+      }
+    });
+  }
+
   Future<void> _handleDownloadPdf(String receiptNumber) async {
     setState(() => _downloadingReceiptNumber = receiptNumber);
     try {
@@ -47,7 +60,7 @@ class _MyContributionHistoryScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi tải phiếu thu PDF: $e'),
+            content: Text(formatErrorMessage(e)),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -61,6 +74,7 @@ class _MyContributionHistoryScreenState
 
   @override
   Widget build(BuildContext context) {
+    final activePayment = ref.watch(activeVietQrPaymentProvider);
     final historyAsync = ref.watch(
       myContributionHistoryProvider(_includeFamily),
     );
@@ -108,7 +122,7 @@ class _MyContributionHistoryScreenState
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Lỗi tải lịch sử đóng góp: $err',
+                  formatErrorMessage(err),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
@@ -246,6 +260,90 @@ class _MyContributionHistoryScreenState
                       },
                     ),
                     const SizedBox(height: 20),
+
+                    if (activePayment.activeQr != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.amberSoft.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(
+                            color: AppColors.amber.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.amber,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Có 1 giao dịch VietQR đang chờ xác nhận (${_currencyFormat.format(activePayment.activeQr!.amount)})',
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.sans,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Mã nội dung: ${activePayment.activeQr!.transferContent} • Tự động cập nhật ngay khi ngân hàng hoặc Thủ quỹ xác nhận.',
+                              style: const TextStyle(
+                                fontFamily: AppTypography.sans,
+                                fontSize: 12.5,
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: activePayment.isCheckingNow
+                                      ? null
+                                      : () => ref
+                                            .read(
+                                              activeVietQrPaymentProvider
+                                                  .notifier,
+                                            )
+                                            .checkNow(),
+                                  icon: const Icon(
+                                    Icons.sync_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    activePayment.isCheckingNow
+                                        ? 'Đang kiểm tra...'
+                                        : 'Kiểm tra ngay',
+                                  ),
+                                ),
+                                FilledButton.icon(
+                                  onPressed: () =>
+                                      context.go('/contributions/online'),
+                                  icon: const Icon(Icons.qr_code_2, size: 16),
+                                  label: const Text('Xem lại mã QR'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
 
                     // Hai thẻ tổng quan đóng góp (US-49)
                     if (isDesktop)

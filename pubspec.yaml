@@ -85,6 +85,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/fonts/
 
   fonts:
     - family: Be Vietnam Pro

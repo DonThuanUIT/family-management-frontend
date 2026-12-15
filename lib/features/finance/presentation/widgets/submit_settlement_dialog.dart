@@ -1,12 +1,15 @@
 import 'package:file_picker/file_picker.dart';
+
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../../data/models/settlement_models.dart';
@@ -125,30 +128,31 @@ class _SubmitSettlementDialogState
     }
   }
 
-  void _addUrl() {
+  bool _addUrl() {
     final text = _urlController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) return true;
     final uri = Uri.tryParse(text);
-    if (_isResubmission &&
-        (uri == null ||
-            !{'http', 'https'}.contains(uri.scheme) ||
-            uri.host.isEmpty ||
+    if (uri == null ||
+        !{'http', 'https'}.contains(uri.scheme.toLowerCase()) ||
+        uri.host.isEmpty ||
+        (_isResubmission &&
             widget.initialSettlement!.invoiceAttachmentUrls.contains(text))) {
       showErrorMessageBox(
         context: context,
         error: 'Vui lòng nhập đường dẫn HTTP hoặc HTTPS của chứng từ mới.',
         title: 'Chứng từ chưa hợp lệ',
       );
-      return;
+      return false;
     }
     setState(() {
       _enteredUrls.add(text);
       _urlController.clear();
     });
+    return true;
   }
 
   Future<void> _handleSubmit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() || !_addUrl()) return;
 
     if (_calculatedActual < 0) {
       showErrorMessageBox(
@@ -462,37 +466,16 @@ class _SubmitSettlementDialogState
                       TextFormField(
                         controller: _expenseController,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        onChanged: (val) {
-                          final clean = val.replaceAll(RegExp(r'[^0-9]'), '');
-                          final numVal = double.tryParse(clean) ?? 0.0;
-                          setState(() {
-                            _calculatedActual = numVal;
-                          });
-                          if (clean.isNotEmpty) {
-                            final formatted = NumberFormat(
-                              '#,###',
-                              'vi_VN',
-                            ).format(numVal.round());
-                            if (formatted != val) {
-                              _expenseController.value = TextEditingValue(
-                                text: formatted,
-                                selection: TextSelection.collapsed(
-                                  offset: formatted.length,
-                                ),
-                              );
-                            }
-                          }
+                        inputFormatters: const [VndAmountFormatter()],
+                        onChanged: (value) {
+                          setState(
+                            () =>
+                                _calculatedActual = parseVndAmount(value) ?? 0,
+                          );
                         },
                         decoration: InputDecoration(
                           hintText: 'Nhập số tiền thực chi...',
-                          suffixText: 'đ',
-                          suffixStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
-                          ),
+                          suffixIcon: const VndAmountSuffix(),
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(

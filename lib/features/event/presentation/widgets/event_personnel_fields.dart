@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class EventPersonnelFields extends ConsumerWidget {
   const EventPersonnelFields({
@@ -71,6 +73,11 @@ class EventPersonnelFields extends ConsumerWidget {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
+      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+      borderRadius: AppTheme.dropdownBorderRadius,
+      dropdownColor: AppColors.surface,
+      style: AppTheme.dropdownTextStyle,
+      icon: AppTheme.dropdownIcon,
       initialValue: members.containsKey(selectedId) ? selectedId : null,
       isExpanded: true,
       decoration: InputDecoration(labelText: label, isDense: true),

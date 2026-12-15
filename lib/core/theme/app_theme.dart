@@ -14,6 +14,23 @@ class AppTheme {
   static const Color immutableLedgerTeal = AppColors.tealLedger;
   static const Color warningExplanationAmber = AppColors.amber;
 
+  /// Chuẩn hiển thị đồng bộ cho các Combobox (`DropdownButtonFormField`) toàn ứng dụng.
+  static const double dropdownMenuMaxHeight = 280;
+  static final BorderRadius dropdownBorderRadius = BorderRadius.circular(
+    AppRadius.md,
+  );
+  static const TextStyle dropdownTextStyle = TextStyle(
+    fontFamily: AppTypography.sans,
+    fontSize: 13.5,
+    fontWeight: FontWeight.w500,
+    color: AppColors.ink,
+  );
+  static const Widget dropdownIcon = Icon(
+    Icons.keyboard_arrow_down_rounded,
+    size: 20,
+    color: AppColors.inkSecondary,
+  );
+
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -184,6 +201,46 @@ class AppTheme {
         ),
         dataTextStyle: textTheme.bodySmall?.copyWith(color: AppColors.ink),
         dividerThickness: 1,
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        textStyle: dropdownTextStyle,
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: AppColors.surface,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+        ),
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStateProperty.all(AppColors.surface),
+          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+          elevation: WidgetStateProperty.all(4),
+          maximumSize: WidgetStateProperty.all(
+            const Size(double.infinity, dropdownMenuMaxHeight),
+          ),
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              side: const BorderSide(color: AppColors.border),
+            ),
+          ),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        textStyle: dropdownTextStyle,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: const BorderSide(color: AppColors.border),
+        ),
       ),
     );
   }

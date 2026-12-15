@@ -88,11 +88,15 @@ class UpdateRootBranchRequestDto {
   final String branchName;
   final String? description;
   final String? representativeId;
+  final bool? transferRepresentative;
+  final String? previousBranchReplacementRepresentativeId;
 
   const UpdateRootBranchRequestDto({
     required this.branchName,
     this.description,
     this.representativeId,
+    this.transferRepresentative,
+    this.previousBranchReplacementRepresentativeId,
   });
 
   Map<String, dynamic> toJson() {
@@ -106,6 +110,12 @@ class UpdateRootBranchRequestDto {
         'representativeId': representativeId!.trim()
       else
         'representativeId': null,
+      if (transferRepresentative != null)
+        'transferRepresentative': transferRepresentative,
+      if (previousBranchReplacementRepresentativeId != null &&
+          previousBranchReplacementRepresentativeId!.trim().isNotEmpty)
+        'previousBranchReplacementRepresentativeId':
+            previousBranchReplacementRepresentativeId!.trim(),
     };
   }
 }
@@ -178,6 +188,8 @@ class BranchMemberItem {
   final DateTime? deathDate;
   final String? deathDateLunar;
   final String? burialPlace;
+  final String? branchId;
+  final String? branchName;
 
   bool get isDeceased => status.toLowerCase() == 'deceased';
 
@@ -200,6 +212,8 @@ class BranchMemberItem {
     this.deathDate,
     this.deathDateLunar,
     this.burialPlace,
+    this.branchId,
+    this.branchName,
   });
 
   factory BranchMemberItem.fromJson(Map<String, dynamic> json) {
@@ -261,6 +275,8 @@ class BranchMemberItem {
       deathDate: deathDate,
       deathDateLunar: deathLunar,
       burialPlace: burialPlace,
+      branchId: json['branchId']?.toString(),
+      branchName: json['branchName']?.toString(),
     );
   }
 }
@@ -378,12 +394,16 @@ class UpdateBranchRequestDto {
   final String? parentBranchId;
   final String? description;
   final String? representativeId;
+  final bool? transferRepresentative;
+  final String? previousBranchReplacementRepresentativeId;
 
   const UpdateBranchRequestDto({
     required this.branchName,
     this.parentBranchId,
     this.description,
     this.representativeId,
+    this.transferRepresentative,
+    this.previousBranchReplacementRepresentativeId,
   });
 
   Map<String, dynamic> toJson() {
@@ -392,6 +412,12 @@ class UpdateBranchRequestDto {
       'parentBranchId': parentBranchId?.trim(),
       'description': description?.trim(),
       'representativeId': representativeId?.trim(),
+      if (transferRepresentative != null)
+        'transferRepresentative': transferRepresentative,
+      if (previousBranchReplacementRepresentativeId != null &&
+          previousBranchReplacementRepresentativeId!.trim().isNotEmpty)
+        'previousBranchReplacementRepresentativeId':
+            previousBranchReplacementRepresentativeId!.trim(),
     };
   }
 }

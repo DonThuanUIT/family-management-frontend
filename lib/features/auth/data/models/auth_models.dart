@@ -27,6 +27,7 @@ class RegisterCreatorRequestDto {
   final String? email;
   final String? dateOfBirth; // YYYY-MM-DD
   final int generation;
+  final String? emailOtp;
   final String? otpChallengeId;
   final String? otpCode;
 
@@ -43,6 +44,7 @@ class RegisterCreatorRequestDto {
     this.email,
     this.dateOfBirth,
     this.generation = 1,
+    this.emailOtp,
     this.otpChallengeId,
     this.otpCode,
   });
@@ -73,6 +75,9 @@ class RegisterCreatorRequestDto {
     }
     if (dateOfBirth != null && dateOfBirth!.trim().isNotEmpty) {
       map['dateOfBirth'] = dateOfBirth!.trim();
+    }
+    if (emailOtp != null && emailOtp!.trim().isNotEmpty) {
+      map['emailOtp'] = emailOtp!.trim();
     }
     if (otpChallengeId != null && otpChallengeId!.trim().isNotEmpty) {
       map['otpChallengeId'] = otpChallengeId!.trim();
@@ -266,6 +271,7 @@ class RegisterMemberRequestDto {
   final String? relationshipNote;
   final String? dateOfBirth;
   final String? email;
+  final String? emailOtp;
 
   const RegisterMemberRequestDto({
     required this.inviteCode,
@@ -280,6 +286,7 @@ class RegisterMemberRequestDto {
     this.relationshipNote,
     this.dateOfBirth,
     this.email,
+    this.emailOtp,
   });
 
   Map<String, dynamic> toJson() {
@@ -304,6 +311,9 @@ class RegisterMemberRequestDto {
     }
     if (email != null && email!.trim().isNotEmpty) {
       map['email'] = email!.trim();
+    }
+    if (emailOtp != null && emailOtp!.trim().isNotEmpty) {
+      map['emailOtp'] = emailOtp!.trim();
     }
     return map;
   }

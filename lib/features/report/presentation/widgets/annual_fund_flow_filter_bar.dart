@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
 import '../../data/models/annual_fund_flow_report_models.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Thanh bộ lọc khoảng năm tài chính cho Báo cáo Sức khỏe Tài chính Dòng họ (US-71).
 class AnnualFundFlowFilterBar extends StatelessWidget {
@@ -243,6 +244,10 @@ class _YearDropdown extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int?>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
+          icon: AppTheme.dropdownIcon,
           isExpanded: true,
           value: value,
           items: [

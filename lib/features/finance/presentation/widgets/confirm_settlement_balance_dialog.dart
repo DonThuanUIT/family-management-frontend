@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
@@ -368,33 +368,9 @@ class _ConfirmSettlementBalanceDialogState
                       TextFormField(
                         controller: _amountController,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        onChanged: (val) {
-                          final clean = val.replaceAll(RegExp(r'[^0-9]'), '');
-                          final numVal = double.tryParse(clean) ?? 0.0;
-                          if (clean.isNotEmpty) {
-                            final formatted = NumberFormat(
-                              '#,###',
-                              'vi_VN',
-                            ).format(numVal.round());
-                            if (formatted != val) {
-                              _amountController.value = TextEditingValue(
-                                text: formatted,
-                                selection: TextSelection.collapsed(
-                                  offset: formatted.length,
-                                ),
-                              );
-                            }
-                          }
-                        },
+                        inputFormatters: const [VndAmountFormatter()],
                         decoration: InputDecoration(
-                          suffixText: 'đ',
-                          suffixStyle: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F1610),
-                          ),
+                          suffixIcon: const VndAmountSuffix(),
                           filled: true,
                           fillColor: Colors.white,
                           contentPadding: const EdgeInsets.symmetric(
@@ -418,6 +394,16 @@ class _ConfirmSettlementBalanceDialogState
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Vui lòng nhập số tiền';
+                          }
+                          final amount = double.tryParse(
+                            value.replaceAll('.', ''),
+                          );
+                          if (amount == null || amount <= 0) {
+                            return 'Số tiền phải lớn hơn 0';
+                          }
+                          if (amount !=
+                              widget.settlement.differenceAmount.abs()) {
+                            return 'Số tiền phải bằng khoản chênh lệch';
                           }
                           return null;
                         },

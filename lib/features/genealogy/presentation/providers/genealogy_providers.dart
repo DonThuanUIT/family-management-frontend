@@ -5,6 +5,7 @@ import '../../../auth/presentation/providers/profile_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/storage/secure_token_storage.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../domain/entities/family_branch.dart';
 import '../../domain/repositories/genealogy_repository.dart';
@@ -86,7 +87,7 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
       if (version != _loadVersion) return;
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: formatErrorMessage(e),
       );
     }
   }
@@ -105,13 +106,15 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
         branch: updated,
         successMessage: 'Cập nhật nhánh gốc thành công!',
       );
-      // Invalidate tree provider to refresh cây phả hệ
+      // Invalidate tree & member providers to refresh cây phả hệ và chi sinh hoạt mới
       ref.invalidate(branchTreeProvider);
+      ref.invalidate(branchMembersProvider);
+      ref.invalidate(clanMembersProvider);
       return true;
     } catch (e) {
       state = state.copyWith(
         isSaving: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        errorMessage: formatErrorMessage(e),
       );
       return false;
     }

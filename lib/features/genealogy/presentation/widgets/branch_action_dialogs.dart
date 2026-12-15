@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/branch_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 import '../providers/genealogy_providers.dart';
 import '../providers/member_demographics_provider.dart';
 import '../../data/models/member_demographics_models.dart';
+import 'representative_handover_dialog.dart';
 
 /// Màu sắc chủ đạo theo phong cách Stitch Warm Editorial Heritage
 const Color _kPrimaryColor = Color(0xFF8F482F);
@@ -222,6 +226,11 @@ class _AddMemberToBranchDialogState
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<String>(
+                            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                            borderRadius: AppTheme.dropdownBorderRadius,
+                            dropdownColor: AppColors.surface,
+                            style: AppTheme.dropdownTextStyle,
+                            icon: AppTheme.dropdownIcon,
                             initialValue: _gender,
                             decoration: const InputDecoration(
                               labelText: 'Giới tính',
@@ -419,6 +428,57 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
 
   Future<void> _handleSave() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final branchTree = ref.read(branchTreeProvider).value;
+    final clanMembers =
+        ref.read(clanMembersProvider).value ?? const <BranchMemberItem>[];
+    bool? transferRepresentative;
+    String? replacementMemberId;
+
+    if (_representativeId != null && _representativeId!.trim().isNotEmpty) {
+      final branchMembers =
+          ref.read(branchMembersProvider(widget.branch.id)).value ??
+          const <BranchMemberItem>[];
+      final selectedMember = clanMembers
+          .where((m) => m.memberId == _representativeId)
+          .firstOrNull;
+      final highestBranchGen = findHighestEligibleGeneration(branchMembers);
+      final previousBranch = findBranchRepresentedByMember(
+        branchTree,
+        _representativeId,
+        excludeBranchId: widget.branch.id,
+      );
+      if (previousBranch != null && selectedMember != null) {
+        final handover = await showRepresentativeHandoverDialog(
+          context: context,
+          selectedMember: selectedMember,
+          previousBranch: previousBranch,
+          targetBranchName: _nameController.text.trim(),
+          clanMembers: clanMembers,
+          branchTree: branchTree,
+          highestAvailableGeneration: highestBranchGen,
+        );
+        if (!mounted || handover == null || !handover.confirmed) {
+          return;
+        }
+        transferRepresentative = true;
+        replacementMemberId = handover.replacementMemberId;
+      } else if (selectedMember != null &&
+          selectedMember.memberId != widget.branch.representativeId &&
+          highestBranchGen != null &&
+          selectedMember.generation > highestBranchGen) {
+        final confirmed = await showLowerGenerationConfirmDialog(
+          context: context,
+          selectedMember: selectedMember,
+          highestAvailableGeneration: highestBranchGen,
+          targetBranchName: _nameController.text.trim(),
+        );
+        if (!mounted || !confirmed) {
+          return;
+        }
+      }
+    }
+
     setState(() => _isSaving = true);
 
     try {
@@ -430,11 +490,15 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
               branchName: _nameController.text,
               description: _descriptionController.text,
               representativeId: _representativeId,
+              transferRepresentative: transferRepresentative,
+              previousBranchReplacementRepresentativeId: replacementMemberId,
             ),
           );
 
       if (!mounted) return;
       ref.invalidate(branchTreeProvider);
+      ref.invalidate(branchMembersProvider);
+      ref.invalidate(clanMembersProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -458,11 +522,10 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi: $e'),
-          backgroundColor: const Color(0xFFBA1A1A),
-        ),
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không thể cập nhật chi nhánh',
+        error: e,
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -562,34 +625,58 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                           'Không thể tải thành viên chi. Thử lại',
                         ),
                       ),
-                      data: (members) => DropdownButtonFormField<String>(
-                        initialValue:
-                            members.any(
-                              (member) => member.memberId == _representativeId,
-                            )
-                            ? _representativeId
-                            : null,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Người đại diện chi / Trưởng chi',
-                          prefixIcon: Icon(Icons.person_pin_outlined, size: 18),
-                          border: OutlineInputBorder(),
-                        ),
-                        items: [
-                          for (final member in members)
-                            DropdownMenuItem(
-                              value: member.memberId,
-                              child: Text(
-                                member.fullName,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      data: (rawMembers) {
+                        final branchTree = ref.watch(branchTreeProvider).value;
+                        final members = filterEligibleRepresentatives(
+                          rawMembers,
+                          currentRepresentativeId: _representativeId,
+                        );
+                        return DropdownButtonFormField<String>(
+                          initialValue:
+                              members.any(
+                                (member) =>
+                                    member.memberId == _representativeId,
+                              )
+                              ? _representativeId
+                              : null,
+                          isExpanded: true,
+                          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                          borderRadius: AppTheme.dropdownBorderRadius,
+                          dropdownColor: AppColors.surface,
+                          style: AppTheme.dropdownTextStyle,
+                          icon: AppTheme.dropdownIcon,
+                          decoration: const InputDecoration(
+                            labelText: 'Người đại diện chi / Trưởng chi',
+                            prefixIcon: Icon(
+                              Icons.person_pin_outlined,
+                              size: 18,
                             ),
-                        ],
-                        onChanged: _isSaving
-                            ? null
-                            : (value) =>
-                                  setState(() => _representativeId = value),
-                      ),
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            for (final member in members)
+                              DropdownMenuItem(
+                                value: member.memberId,
+                                child: Text(
+                                  formatRepresentativeOptionLabel(
+                                    member,
+                                    representedBranch:
+                                        findBranchRepresentedByMember(
+                                          branchTree,
+                                          member.memberId,
+                                          excludeBranchId: widget.branch.id,
+                                        ),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: _isSaving
+                              ? null
+                              : (value) =>
+                                    setState(() => _representativeId = value),
+                        );
+                      },
                     ),
                 const SizedBox(height: 14),
 
@@ -827,6 +914,11 @@ class _TransferBranchMemberDialogState
                   )
                 else
                   DropdownButtonFormField<String>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    style: AppTheme.dropdownTextStyle,
+                    icon: AppTheme.dropdownIcon,
                     initialValue: _selectedMemberId,
                     decoration: const InputDecoration(
                       labelText: 'Chọn thành viên cần chuyển *',
@@ -847,6 +939,11 @@ class _TransferBranchMemberDialogState
 
                 // Chọn chi nhánh đích
                 DropdownButtonFormField<String>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   initialValue:
                       targets.any((item) => item.branchId == _targetBranchId)
                       ? _targetBranchId

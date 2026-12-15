@@ -5,6 +5,7 @@ import '../../../../core/theme/app_typography.dart';
 
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/financial_vouchers_report_models.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Thanh bộ lọc cho Báo cáo Chứng từ Tài chính Sự kiện: Sự kiện, Loại chứng từ, Tìm kiếm (US-70).
 class FinancialVouchersFilterBar extends StatelessWidget {
@@ -138,6 +139,10 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String?>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    icon: AppTheme.dropdownIcon,
                     isExpanded: true,
                     value: effectiveDropdownValue,
                     hint: const Text(

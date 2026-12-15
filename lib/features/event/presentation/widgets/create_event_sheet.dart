@@ -490,7 +490,6 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                   labelText: 'Dự Toán Ngân Sách (VND)',
                   hintText: '50000000',
                   prefixIcon: Icon(Icons.payments_outlined, size: 20),
-                  suffixText: 'đ',
                 ),
               ),
               const SizedBox(height: 14),

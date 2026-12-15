@@ -143,7 +143,10 @@ void main() {
                   statusCode: lookupCount == 1 ? 403 : 404,
                   data: {
                     'success': false,
-                    'message': lookupCount == 1 ? 'Access denied' : "Phiếu quyết toán của tạm ứng không tồn tại với advanceVoucherId: 'ADV_01'",
+                    'message': lookupCount == 1
+                        ? 'Access denied'
+                        : 'Không tìm thấy phiếu quyết toán',
+                    if (lookupCount > 1) 'errorCode': 'SETTLEMENT_NOT_FOUND',
                   },
                 ),
               ),

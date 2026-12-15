@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:familyfund_app/core/widgets/vnd_currency_text_form_field.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/error_message_box.dart';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../task/data/models/task_models.dart';
 import '../../data/models/advance_voucher_models.dart';
@@ -58,9 +59,7 @@ class _CreateAdvanceVoucherSheetState
     _recipientMemberId = task.assignedMemberId;
 
     _amountInt = task.advanceBudget > 0 ? task.advanceBudget : 1000000;
-    _amountController = TextEditingController(
-      text: AppFormatters.formatVnd(_amountInt),
-    );
+    _amountController = TextEditingController(text: formatVndInput(_amountInt));
 
     _receivedDate = DateTime.now();
     _settlementDeadline = task.deadline.isAfter(DateTime.now())
@@ -362,6 +361,11 @@ class _CreateAdvanceVoucherSheetState
                           ? _recipientMemberId
                           : null,
                       isExpanded: true,
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      style: AppTheme.dropdownTextStyle,
+                      icon: AppTheme.dropdownIcon,
                       decoration: const InputDecoration(
                         hintText: 'Chọn người nhận kinh phí',
                         prefixIcon: Icon(Icons.person_outline, size: 20),
@@ -400,6 +404,7 @@ class _CreateAdvanceVoucherSheetState
               const SizedBox(height: 6),
               VndCurrencyTextFormField(
                 controller: _amountController,
+                onChanged: (value) => setState(() => _amountInt = value ?? 0),
                 decoration: InputDecoration(
                   hintText: 'Nhập số tiền tạm ứng',
                   prefixIcon: const Icon(Icons.payments_outlined, size: 20),
@@ -411,7 +416,9 @@ class _CreateAdvanceVoucherSheetState
                   ),
                 ),
                 validator: (val) {
-                  if (_amountInt <= 0) {
+                  final amount =
+                      VndCurrencyTextFormField.amount(val ?? '') ?? 0;
+                  if (amount <= 0) {
                     return 'Số tiền tạm ứng phải lớn hơn 0 đ';
                   }
                   return null;

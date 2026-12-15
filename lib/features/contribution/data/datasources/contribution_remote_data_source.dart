@@ -86,6 +86,12 @@ abstract class ContributionRemoteDataSource {
     ReconcileContributionRequestDto request,
   );
 
+  Future<Map<String, String>> uploadTransferProof(
+    String paymentId,
+    Uint8List fileBytes,
+    String fileName,
+  );
+
   Future<void> auditClanAsset(String assetId, AuditClanAssetRequestDto request);
 
   Future<List<ClanAssetAuditResponseDto>> getClanAssetAudits(String assetId);
@@ -348,6 +354,38 @@ class ContributionRemoteDataSourceImpl implements ContributionRemoteDataSource {
       'contributions/vietqr/payments/$contributionId/confirm',
       data: request.toJson(),
     );
+  }
+
+  @override
+  Future<Map<String, String>> uploadTransferProof(
+    String paymentId,
+    Uint8List fileBytes,
+    String fileName,
+  ) async {
+    final lower = fileName.toLowerCase();
+    final mime = lower.endsWith('.png')
+        ? 'image/png'
+        : (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
+        ? 'image/jpeg'
+        : lower.endsWith('.pdf')
+        ? 'application/pdf'
+        : 'application/octet-stream';
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        fileBytes,
+        filename: fileName,
+        contentType: DioMediaType.parse(mime),
+      ),
+    });
+    final response = await _dio.post(
+      'contributions/vietqr/payments/$paymentId/proof',
+      data: formData,
+    );
+    final data = response.data['data'] as Map<String, dynamic>? ?? {};
+    return {
+      'proofUrl': data['proofUrl']?.toString() ?? '',
+      'fileName': data['fileName']?.toString() ?? fileName,
+    };
   }
 
   @override

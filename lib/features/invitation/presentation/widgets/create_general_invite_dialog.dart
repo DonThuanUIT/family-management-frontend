@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/position_link_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Modal tạo mã mời chung dòng họ hoặc phân nhánh (US-34 & US-16)
 class CreateGeneralInviteDialog extends ConsumerStatefulWidget {
@@ -139,6 +141,10 @@ class _CreateGeneralInviteDialogState
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String?>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    style: AppTheme.dropdownTextStyle,
                     value: _selectedBranchId,
                     isExpanded: true,
                     icon: const Icon(

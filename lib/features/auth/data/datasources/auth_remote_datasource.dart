@@ -76,6 +76,56 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<String> sendRegisterEmailOtp({
+    required String email,
+    required String purpose,
+  }) async {
+    try {
+      final response = await _dio.post(
+        'auth/register-otp/send',
+        data: {'email': email.trim(), 'purpose': purpose},
+      );
+      final apiResponse = ApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+        (json) => json,
+      );
+      if (!apiResponse.isSuccess) {
+        throw Exception(apiResponse.message);
+      }
+      return apiResponse.message.isNotEmpty
+          ? apiResponse.message
+          : 'Đã gửi mã OTP 6 số tới email của bạn.';
+    } on DioException catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
+  Future<void> verifyRegisterEmailOtp({
+    required String email,
+    required String otpCode,
+    required String purpose,
+  }) async {
+    try {
+      final response = await _dio.post(
+        'auth/register-otp/verify',
+        data: {
+          'email': email.trim(),
+          'otpCode': otpCode.trim(),
+          'purpose': purpose,
+        },
+      );
+      final apiResponse = ApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+        (json) => json,
+      );
+      if (!apiResponse.isSuccess) {
+        throw Exception(apiResponse.message);
+      }
+    } on DioException catch (e) {
+      throw Exception(_extractErrorMessage(e));
+    }
+  }
+
   Future<void> registerCreator(RegisterCreatorRequestDto request) async {
     try {
       final response = await _dio.post(

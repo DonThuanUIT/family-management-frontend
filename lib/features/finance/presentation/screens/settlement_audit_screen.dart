@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +10,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/text_editing_dialog.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/advance_voucher_models.dart';
@@ -130,10 +131,12 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
       await ref
           .read(memberFileActionsProvider)
           .save(bytes, fileName, 'application/pdf');
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không thể tải tệp hóa đơn')),
+      showErrorMessageBox(
+        context: context,
+        error: error,
+        title: 'Không thể tải tệp hóa đơn',
       );
     }
   }
@@ -205,142 +208,139 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     BuildContext context,
     AdvanceSettlementAuditItem item,
   ) async {
-    await showDialog<bool>(
+    final actual =
+        item.settlement?.actualExpenseAmount ??
+        item.advance.advanceAmount.toDouble();
+    final actualCtrl = TextEditingController(
+      text: NumberFormat('#,##0', 'vi_VN').format(actual.round()),
+    );
+    final notesCtrl = TextEditingController(
+      text: item.settlement?.expenseNotes ?? '',
+    );
+    await showTextEditingDialog<bool>(
       context: context,
-      builder: (ctx) {
-        final actual =
-            item.settlement?.actualExpenseAmount ??
-            item.advance.advanceAmount.toDouble();
-        final actualCtrl = TextEditingController(
-          text: NumberFormat('#,###', 'vi_VN').format(actual.round()),
-        );
-        final notesCtrl = TextEditingController(
-          text: item.settlement?.expenseNotes ?? '',
-        );
-
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Row(
+      controllers: [actualCtrl, notesCtrl],
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.fact_check_rounded, color: emeraldColor, size: 22),
+            SizedBox(width: 8),
+            Text(
+              'Duyệt Đối Soát Quyết Toán',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.fact_check_rounded, color: emeraldColor, size: 22),
-              SizedBox(width: 8),
               Text(
-                'Duyệt Đối Soát Quyết Toán',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                'Xác nhận duyệt chứng từ hợp lệ cho phiếu tạm ứng ${item.advance.advanceVoucherId}.',
+                style: const TextStyle(fontSize: 13, color: Color(0xFF6B5E55)),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Số tiền thực chi được duyệt (VNĐ):',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: actualCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: const [VndAmountFormatter()],
+                decoration: const InputDecoration(
+                  suffixIcon: VndAmountSuffix(),
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Ghi chú của Thủ quỹ:',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  hintText: 'Nhập ghi chú đối soát...',
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.all(10),
+                ),
               ),
             ],
           ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Xác nhận duyệt chứng từ hợp lệ cho phiếu tạm ứng ${item.advance.advanceVoucherId}.',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF6B5E55),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Số tiền thực chi được duyệt (VNĐ):',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: actualCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    suffixText: 'đ',
-                    border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Ghi chú của Thủ quỹ:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: notesCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    hintText: 'Nhập ghi chú đối soát...',
-                    border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.all(10),
-                  ),
-                ),
-              ],
-            ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Hủy'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Hủy'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final clean = actualCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
-                final amount = double.tryParse(clean);
-                Navigator.pop(ctx, true);
+          ElevatedButton(
+            onPressed: () async {
+              final clean = actualCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
+              final amount = double.tryParse(clean);
+              if (amount == null) {
+                showErrorMessageBox(
+                  context: ctx,
+                  error: 'Vui lòng nhập số tiền thực chi.',
+                );
+                return;
+              }
+              final notes = notesCtrl.text.trim();
+              Navigator.pop(ctx, true);
 
-                try {
-                  final controller = ref.read(
-                    settlementActionControllerProvider,
-                  );
-                  final approved = await controller.reconcileSettlement(
-                    ReconcileSettlementRequestDto(
-                      advanceVoucherId: item.advance.advanceVoucherId,
-                      actualExpenseAmount: amount,
-                      expenseNotes: notesCtrl.text.trim().isNotEmpty
-                          ? notesCtrl.text.trim()
-                          : null,
+              try {
+                final controller = ref.read(settlementActionControllerProvider);
+                final approved = await controller.reconcileSettlement(
+                  ReconcileSettlementRequestDto(
+                    advanceVoucherId: item.advance.advanceVoucherId,
+                    actualExpenseAmount: amount,
+                    expenseNotes: notes.isEmpty ? null : notes,
+                  ),
+                );
+                if (context.mounted) {
+                  final needsBalance =
+                      approved.settlementStatus ==
+                          ExpenseSettlementStatusEnum.valid &&
+                      approved.differenceAmount != 0;
+                  _tabController.animateTo(needsBalance ? 3 : 4);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: emeraldColor,
+                      content: Text(
+                        needsBalance
+                            ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
+                            : 'Đã duyệt và tất toán phiếu.',
+                      ),
                     ),
                   );
-                  if (context.mounted) {
-                    final needsBalance =
-                        approved.settlementStatus ==
-                            ExpenseSettlementStatusEnum.valid &&
-                        approved.differenceAmount != 0;
-                    _tabController.animateTo(needsBalance ? 3 : 4);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        backgroundColor: emeraldColor,
-                        content: Text(
-                          needsBalance
-                              ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
-                              : 'Đã duyệt và tất toán phiếu.',
-                        ),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    showErrorMessageBox(
-                      context: context,
-                      error: e,
-                      title: 'Đối soát thất bại',
-                    );
-                  }
                 }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: emeraldColor,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Xác nhận Duyệt'),
+              } catch (e) {
+                if (context.mounted) {
+                  showErrorMessageBox(
+                    context: context,
+                    error: e,
+                    title: 'Đối soát thất bại',
+                  );
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: emeraldColor,
+              foregroundColor: Colors.white,
             ),
-          ],
-        );
-      },
+            child: const Text('Xác nhận Duyệt'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -912,7 +912,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  item.actualExpenseAmount > 0
+                                  item.settlement != null
                                       ? AppFormatters.formatVnd(
                                           item.actualExpenseAmount.round(),
                                         )
@@ -920,7 +920,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                   style: AppTypography.mono(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: item.actualExpenseAmount > 0
+                                    color: item.settlement != null
                                         ? primaryColor
                                         : AppColors.inkMuted,
                                   ),
@@ -960,7 +960,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  item.actualExpenseAmount > 0
+                                  item.settlement != null
                                       ? AppFormatters.formatVnd(
                                           item.differenceAmount.abs().round(),
                                         )

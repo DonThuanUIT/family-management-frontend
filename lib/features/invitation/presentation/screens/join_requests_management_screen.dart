@@ -9,6 +9,7 @@ import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/join_requests_provider.dart';
 import '../widgets/join_requests_mobile_list.dart';
 import '../widgets/join_requests_table.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Màn hình Quản lý Yêu cầu Gia nhập cho Trưởng tộc / Trưởng chi nhánh (US-33 & US-17).
 class JoinRequestsManagementScreen extends ConsumerStatefulWidget {
@@ -534,6 +535,11 @@ class _JoinRequestsManagementScreenState
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 260),
                   child: DropdownButtonFormField<String?>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    style: AppTheme.dropdownTextStyle,
+                    icon: AppTheme.dropdownIcon,
                     initialValue: state.branchFilter,
                     isDense: true,
                     isExpanded: true,

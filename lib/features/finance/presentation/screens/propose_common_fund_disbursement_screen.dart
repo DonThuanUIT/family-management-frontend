@@ -17,6 +17,7 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/common_fund_disbursement_providers.dart';
 import '../widgets/adjustment_evidence_section.dart';
 import '../widgets/disbursement_propose_widgets.dart';
+import '../../../../core/theme/app_theme.dart';
 
 enum _BeneficiaryInputMode { external, member }
 
@@ -1255,6 +1256,11 @@ class _ProposeCommonFundDisbursementScreenState
             )
           else
             DropdownButtonFormField<String>(
+              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+              borderRadius: AppTheme.dropdownBorderRadius,
+              dropdownColor: AppColors.surface,
+              style: AppTheme.dropdownTextStyle,
+              icon: AppTheme.dropdownIcon,
               key: const Key('beneficiary_member_dropdown'),
               initialValue: _findSelectedMember(members) != null
                   ? _selectedMemberId

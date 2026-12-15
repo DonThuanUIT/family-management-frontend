@@ -190,8 +190,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       if (error.response?.statusCode == 404 &&
           body is Map<String, dynamic> &&
           body['success'] == false &&
-          body['message'] ==
-              "Phiếu quyết toán của tạm ứng không tồn tại với advanceVoucherId: '$advanceVoucherId'") {
+          body['errorCode'] == 'SETTLEMENT_NOT_FOUND') {
         return null;
       }
       rethrow;
