@@ -143,8 +143,7 @@ class IssuedCodesTable extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    DataColumn(
-                      numeric: true,
+                    const DataColumn(
                       label: Text(
                         'THAO TÁC',
                         style: TextStyle(
@@ -475,7 +474,7 @@ class IssuedCodesTable extends ConsumerWidget {
                           Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            alignment: WrapAlignment.end,
+                            alignment: WrapAlignment.start,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               // Nút Gia hạn
