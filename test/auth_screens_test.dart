@@ -160,11 +160,21 @@ void main() {
     expect(find.text('Quyền Hạn Trưởng Tộc (Clan Head)'), findsOneWidget);
     expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
     expect(find.text('2. Thông Tin Trưởng Tộc'), findsOneWidget);
-    expect(find.text('Khởi Lập Dòng Họ & Mở Cây Gia Phả'), findsOneWidget);
+    expect(find.text('Đăng Ký & Xác Thực OTP'), findsOneWidget);
     expect(find.byType(HeritageBronzeDrumBackground), findsWidgets);
     expect(find.text('Mô tả / Lời răn dạy của dòng họ'), findsNothing);
-    expect(find.text('Xác thực OTP *'), findsOneWidget);
-    expect(find.text('Gửi mã OTP'), findsOneWidget);
-    expect(find.text('Khác'), findsOneWidget);
+    // Inline OTP and 'Khác' gender removed; Male/Female icons share one row with Date of Birth
+    expect(find.text('Xác thực OTP *'), findsNothing);
+    expect(find.text('Gửi mã OTP'), findsNothing);
+    expect(find.text('Khác'), findsNothing);
+    expect(find.byKey(const ValueKey('gender_male_btn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gender_female_btn')), findsOneWidget);
+    expect(find.text('Ngày sinh'), findsOneWidget);
+
+    final maleTop = tester
+        .getCenter(find.byKey(const ValueKey('gender_male_btn')))
+        .dy;
+    final dobTop = tester.getCenter(find.text('Ngày sinh')).dy;
+    expect((maleTop - dobTop).abs(), lessThan(24.0));
   });
 }
