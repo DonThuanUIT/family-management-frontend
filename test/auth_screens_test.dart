@@ -93,23 +93,26 @@ void main() {
     },
   );
 
-  testWidgets('InviteCodeScreen renders manual code input and QR trigger', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [initialLocationProvider.overrideWithValue('/invite-code')],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'InviteCodeScreen renders manual code input without fake QR trigger',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/invite-code'),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Thư Mời Gia Tộc'), findsOneWidget);
-    expect(find.text('Nhập Mã Tham Gia Dòng Họ'), findsOneWidget);
-    expect(find.text('Mã Gia Tộc (Bắt buộc) *'), findsOneWidget);
-    expect(find.text('Quét mã QR Thư Mời Gia Tộc'), findsOneWidget);
-    expect(find.text('Kiểm tra'), findsOneWidget);
-  });
+      expect(find.text('Thư Mời Gia Tộc'), findsOneWidget);
+      expect(find.text('Nhập Mã Tham Gia Dòng Họ'), findsOneWidget);
+      expect(find.text('Mã Gia Tộc (Bắt buộc) *'), findsOneWidget);
+      expect(find.text('Quét mã QR Thư Mời Gia Tộc'), findsNothing);
+      expect(find.text('Kiểm tra'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'RegisterMemberScreen renders full name, phone, password and security assurance',

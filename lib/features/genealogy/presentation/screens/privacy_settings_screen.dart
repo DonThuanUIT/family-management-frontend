@@ -1,3 +1,6 @@
+import '../../../auth/presentation/providers/profile_provider.dart';
+import '../../../../core/utils/formatters.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +22,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(memberPrivacyProvider);
     final notifier = ref.read(memberPrivacyProvider.notifier);
+    final profileState = ref.watch(profileProvider);
     final authUser = ref.watch(authStateProvider).user;
 
     // Lắng nghe thay đổi để hiển thị thông báo
@@ -76,6 +80,14 @@ class PrivacySettingsScreen extends ConsumerWidget {
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
             )
+          : state.savedSettings == null && state.errorMessage != null
+          ? Center(
+              child: TextButton.icon(
+                onPressed: notifier.loadSettings,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Không tải được quyền riêng tư. Thử lại'),
+              ),
+            )
           : RefreshIndicator(
               color: AppTheme.primaryCrimson,
               onRefresh: () => notifier.loadSettings(),
@@ -95,11 +107,23 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         const SizedBox(height: 20),
                         _buildSettingsCard(context, state, notifier),
                         const SizedBox(height: 20),
-                        _buildLivePreviewCard(
-                          context,
-                          state,
-                          authUser?.fullName,
-                        ),
+                        if (profileState.isLoading)
+                          const LinearProgressIndicator()
+                        else if (profileState.profile == null)
+                          TextButton.icon(
+                            onPressed: ref
+                                .read(profileProvider.notifier)
+                                .loadProfile,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Không tải được hồ sơ. Thử lại'),
+                          )
+                        else
+                          _buildLivePreviewCard(
+                            context,
+                            state,
+                            authUser?.fullName,
+                            profileState,
+                          ),
                         const SizedBox(height: 24),
                         _buildActionButtons(context, state, notifier),
                         const SizedBox(height: 32),
@@ -276,7 +300,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
     BuildContext context,
     MemberPrivacyState state,
     String? userName,
+    ProfileState profileState,
   ) {
+    final profile = profileState.profile!;
+    String display(String? value) =>
+        value == null || value.trim().isEmpty ? 'Chưa cập nhật' : value.trim();
     final name = userName?.isNotEmpty == true
         ? userName!
         : 'Thành viên gia tộc';
@@ -360,7 +388,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   icon: Icons.cake_outlined,
                   label: 'Ngày sinh',
                   isVisible: state.draftShareDateOfBirth,
-                  visibleText: '15/08/1990',
+                  visibleText: profile.dateOfBirth == null
+                      ? 'Chưa cập nhật'
+                      : AppFormatters.formatDate(profile.dateOfBirth!),
                   restrictedText: 'Ngày sinh riêng tư',
                 ),
                 const SizedBox(height: 6),
@@ -368,7 +398,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   icon: Icons.phone_outlined,
                   label: 'Số điện thoại',
                   isVisible: state.draftSharePhoneNumber,
-                  visibleText: '0912 345 678',
+                  visibleText: display(profile.phoneNumber),
                   restrictedText: 'Số điện thoại riêng tư',
                 ),
                 const SizedBox(height: 6),
@@ -376,7 +406,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   icon: Icons.email_outlined,
                   label: 'Hòm thư email',
                   isVisible: state.draftShareEmail,
-                  visibleText: 'thanhvien@familyfund.vn',
+                  visibleText: display(profile.email),
                   restrictedText: 'Email riêng tư',
                 ),
               ],

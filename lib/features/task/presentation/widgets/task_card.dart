@@ -14,12 +14,14 @@ import '../../../finance/presentation/widgets/confirm_disbursement_dialog.dart';
 import '../../../finance/presentation/widgets/create_advance_voucher_sheet.dart';
 import '../../../finance/presentation/widgets/task_advance_vouchers_sheet.dart';
 import '../../data/models/task_models.dart';
-import 'task_deadline_countdown_card.dart';
+import '../../../event/data/models/event_models.dart';
 
 /// Thẻ hiển thị một hạng mục công việc chuẩn bị cho sự kiện (US-07, US-08, US-46, US-47).
 /// Hỗ trợ cả môi trường có ProviderScope (Riverpod toàn phần) lẫn môi trường widget test thuần túy.
 class TaskCard extends StatelessWidget {
   final TaskModel task;
+  final List<EventPersonnelModel> personnel;
+  final bool allowAssignment;
   final bool canManage;
   final bool isClosed;
   final VoidCallback onReassign;
@@ -29,6 +31,8 @@ class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
     required this.task,
+    this.personnel = const [],
+    this.allowAssignment = true,
     required this.canManage,
     required this.isClosed,
     required this.onReassign,
@@ -49,6 +53,7 @@ class TaskCard extends StatelessWidget {
       return _TaskCardView(
         task: task,
         canManage: canManage,
+        allowAssignment: allowAssignment,
         isClosed: isClosed,
         onReassign: onReassign,
         onComplete: onComplete,
@@ -68,10 +73,12 @@ class TaskCard extends StatelessWidget {
         final canCreateAdvance = session.canCreateAdvanceVoucher(
           isClosed: isClosed,
           eventId: task.eventId,
+          personnel: personnel,
         );
         final canDisburseAdvance = session.canDisburseAdvanceVoucher(
           isClosed: isClosed,
           eventId: task.eventId,
+          personnel: personnel,
         );
 
         return Column(
@@ -80,6 +87,7 @@ class TaskCard extends StatelessWidget {
             _TaskCardView(
               task: task,
               canManage: canManage,
+              allowAssignment: allowAssignment,
               isClosed: isClosed,
               onReassign: onReassign,
               onComplete: onComplete,
@@ -114,6 +122,7 @@ class _TaskCardView extends StatelessWidget {
   final TaskAdvanceVouchersState advanceState;
   final bool canCreateAdvance;
   final bool canDisburseAdvance;
+  final bool allowAssignment;
   final ValueChanged<AdvanceVoucherModel>? onDisburse;
 
   const _TaskCardView({
@@ -126,22 +135,9 @@ class _TaskCardView extends StatelessWidget {
     required this.advanceState,
     required this.canCreateAdvance,
     required this.canDisburseAdvance,
+    required this.allowAssignment,
     this.onDisburse,
   });
-
-  void _showCountdownDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: TaskDeadlineCountdownCard(task: task),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +194,7 @@ class _TaskCardView extends StatelessWidget {
                             task.taskName,
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
-                              fontSize: 14.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: AppColors.ink,
                               height: 1.35,
@@ -206,72 +202,44 @@ class _TaskCardView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        if (task.isOverdue12Hours) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.danger,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.warning_amber_rounded,
-                                  size: 12,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  task.overdueDurationText,
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.sans,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ] else if (task.isWithin24Hours) ...[
-                          InkWell(
-                            onTap: () => _showCountdownDialog(context),
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                        if (isOverdue || task.isWithin24Hours) ...[
+                          Flexible(
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3.5,
+                                horizontal: 8,
+                                vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.amberSoft,
+                                color: isOverdue
+                                    ? AppColors.danger
+                                    : AppColors.amberSoft,
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.sm,
                                 ),
-                                border: Border.all(
-                                  color: AppColors.amber.withAlpha(140),
-                                  width: 1,
-                                ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.timer_outlined,
-                                    size: 12,
-                                    color: AppColors.amber,
+                                    isOverdue
+                                        ? Icons.warning_amber_rounded
+                                        : Icons.timer_outlined,
+                                    size: 15,
+                                    color: isOverdue
+                                        ? Colors.white
+                                        : AppColors.ink,
                                   ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Còn 24h',
-                                    style: TextStyle(
-                                      fontFamily: AppTypography.sans,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.amber,
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      task.deadlineLabel(DateTime.now()),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: isOverdue
+                                            ? Colors.white
+                                            : AppColors.ink,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -590,7 +558,7 @@ class _TaskCardView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'ĐÃ BÁO ĐỘNG VƯỢT CẤP LÊN TRƯỞNG CHI',
+                                    'QUÁ HẠN TỪ 12 GIỜ',
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9.5,
@@ -600,7 +568,7 @@ class _TaskCardView extends StatelessWidget {
                                   ),
                                   SizedBox(height: 1),
                                   Text(
-                                    'Hệ thống đã tự động ghi vết cảnh báo và gửi tới Trưởng chi quản lý.',
+                                    'Vui lòng liên hệ người phụ trách để cập nhật tiến độ.',
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9.5,
@@ -742,7 +710,7 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                               ),
 
-                            if (canManage)
+                            if (canManage && allowAssignment)
                               OutlinedButton.icon(
                                 onPressed: isClosed || isCompleting
                                     ? null

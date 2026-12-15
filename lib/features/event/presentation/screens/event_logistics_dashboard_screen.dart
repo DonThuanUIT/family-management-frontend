@@ -267,6 +267,13 @@ class _EventLogisticsDashboardScreenState
                   _buildFilterAndExportBar(summary),
                   const SizedBox(height: 16),
                   _buildKpiGrid(summary),
+                  if (widget.reportMode &&
+                      summary.totalSavoryMeals + summary.totalVegetarianMeals >
+                          0)
+                    _mealSplit(
+                      summary.totalSavoryMeals,
+                      summary.totalVegetarianMeals,
+                    ),
                   const SizedBox(height: 20),
                   _buildHouseholdListSection(summary),
                   const SizedBox(height: 16),
@@ -527,6 +534,61 @@ class _EventLogisticsDashboardScreenState
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _mealSplit(int savory, int vegetarian) {
+    final total = savory + vegetarian;
+    final label = 'Suất ăn đã đăng ký · Mặn: $savory · Chay: $vegetarian';
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Tooltip(
+        message: label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (savory > 0)
+                  Expanded(
+                    flex: savory,
+                    child: const ColoredBox(
+                      color: AppColors.primary,
+                      child: SizedBox(height: 10),
+                    ),
+                  ),
+                if (vegetarian > 0)
+                  Expanded(
+                    flex: vegetarian,
+                    child: const ColoredBox(
+                      color: AppColors.emerald,
+                      child: SizedBox(height: 10),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 16,
+              children: [
+                for (final item in [
+                  ('Mặn', savory, AppColors.primary),
+                  ('Chay', vegetarian, AppColors.emerald),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.circle, color: item.$3, size: 12),
+                      Text(' ${item.$1} ${(100 * item.$2 / total).round()}%'),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

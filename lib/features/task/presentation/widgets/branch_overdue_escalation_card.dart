@@ -48,7 +48,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -63,7 +63,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Gửi nhắc nhở khẩn tới người phụ trách',
+                    onNudge == null
+                        ? 'Chưa hỗ trợ gửi nhắc nhở thủ công. Vui lòng liên hệ trực tiếp.'
+                        : 'Gửi nhắc nhở khẩn tới người phụ trách',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -186,22 +188,12 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             ),
           ),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              onNudge?.call(task);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Đã gửi thông báo đôn đốc thành công tới $assigneeName!',
-                  ),
-                  backgroundColor: AppColors.danger,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              );
-            },
+            onPressed: onNudge == null
+                ? null
+                : () {
+                    Navigator.of(ctx).pop();
+                    onNudge!(task);
+                  },
             icon: const Icon(Icons.send_rounded, size: 15),
             label: const Text('Gửi Đôn Đốc'),
             style: ElevatedButton.styleFrom(
@@ -369,7 +361,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Hệ thống đã tự động ghi vết cảnh báo và gửi báo động tới Trưởng chi. Đề nghị Trưởng chi đôn đốc các thành viên phụ trách.',
+                            'Các việc sau đã quá hạn từ 12 giờ. Vui lòng liên hệ trực tiếp với người phụ trách.',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11,
@@ -518,13 +510,18 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 else
                                   const SizedBox.shrink(),
                                 ElevatedButton.icon(
-                                  onPressed: () =>
-                                      _showNudgeDialog(context, task),
+                                  onPressed: onNudge == null
+                                      ? null
+                                      : () => _showNudgeDialog(context, task),
                                   icon: const Icon(
                                     Icons.campaign_outlined,
                                     size: 14,
                                   ),
-                                  label: const Text('Đôn đốc ngay'),
+                                  label: Text(
+                                    onNudge == null
+                                        ? 'Chưa hỗ trợ gửi'
+                                        : 'Đôn đốc ngay',
+                                  ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.danger,
                                     foregroundColor: Colors.white,

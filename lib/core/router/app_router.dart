@@ -201,7 +201,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final code =
               state.uri.queryParameters['code'] ??
               state.uri.queryParameters['inviteCode'];
-          return LoginScreen(initialInviteCode: code, initialTabIndex: 0);
+          return InviteCodeScreen(initialCode: code);
+        },
+      ),
+      GoRoute(
+        path: '/position-link',
+        name: 'position-link',
+        builder: (context, state) {
+          final code =
+              state.uri.queryParameters['code'] ??
+              state.uri.queryParameters['inviteCode'];
+          return InviteCodeScreen(initialCode: code);
         },
       ),
 
@@ -216,7 +226,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/invite-code',
         name: 'invite-code',
-        builder: (context, state) => const InviteCodeScreen(),
+        builder: (context, state) {
+          final code =
+              state.uri.queryParameters['code'] ??
+              state.uri.queryParameters['inviteCode'];
+          return InviteCodeScreen(initialCode: code);
+        },
       ),
 
       // 6. Màn hình Ghi Tên Vào Gia Phả (Register Member)

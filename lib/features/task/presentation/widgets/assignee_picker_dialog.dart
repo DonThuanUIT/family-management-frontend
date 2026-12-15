@@ -414,6 +414,8 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                   .where(
                     (member) =>
                         member.memberId.isNotEmpty &&
+                        member.isActivated &&
+                        !member.isDeceased &&
                         member.fullName.toLowerCase().contains(query),
                   )
                   .toList();

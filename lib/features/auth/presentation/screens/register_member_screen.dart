@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 
@@ -29,8 +30,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   final _proposedBranchNameController = TextEditingController();
   final _relationshipNoteController = TextEditingController();
 
-  String _gender = 'Female';
-  DateTime _dateOfBirth = DateTime(1996, 8, 15);
+  String? _gender;
+  DateTime? _dateOfBirth;
   bool _obscurePassword = true;
   bool _agreedToTerms = true;
 
@@ -201,17 +202,40 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       return;
     }
 
+    if (_gender == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng chọn giới tính'),
+          backgroundColor: Color(0xFF9B1C1C),
+        ),
+      );
+      return;
+    }
+
+    if (_dateOfBirth == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng chọn ngày tháng năm sinh'),
+          backgroundColor: Color(0xFF9B1C1C),
+        ),
+      );
+      return;
+    }
+
+    final selectedGender = _gender!;
+    final selectedDob = _dateOfBirth!;
+
     setState(() => _isSubmitting = true);
 
     final dobStr =
-        "${_dateOfBirth.year.toString().padLeft(4, '0')}-${_dateOfBirth.month.toString().padLeft(2, '0')}-${_dateOfBirth.day.toString().padLeft(2, '0')}";
+        "${selectedDob.year.toString().padLeft(4, '0')}-${selectedDob.month.toString().padLeft(2, '0')}-${selectedDob.day.toString().padLeft(2, '0')}";
 
     final request = RegisterMemberRequestDto(
       inviteCode: _inviteCodeController.text.trim(),
       fullName: _fullNameController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
       password: _passwordController.text.trim(),
-      gender: _gender,
+      gender: selectedGender,
       proposalType: _proposalType,
       targetBranchId: targetBranchId.trim(),
       proposedGeneration: generation,
@@ -253,8 +277,11 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
+
     return Scaffold(
       backgroundColor: const Color(0xFFFAF6F0),
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text(
           'Ghi Tên Vào Gia Phả',
@@ -264,74 +291,90 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
           ),
         ),
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF7A1518)),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/login');
+            }
+          },
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 540),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHeaderCard(),
-                    if (_invitePreview?.inviteType == 'PositionLinkCode') ...[
-                      const SizedBox(height: 12),
-                      _buildPositionLinkInstantBanner(),
-                    ],
-                    if (_isInitLoading) ...[
-                      const SizedBox(height: 8),
-                      const LinearProgressIndicator(
-                        color: Color(0xFF7A1518),
-                        backgroundColor: Color(0xFFFAF6F0),
-                      ),
-                    ],
-                    if (_initError != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFDE8E8),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFF8B4B4)),
+      body: HeritageBronzeDrumBackground(
+        opacity: isDesktop ? 0.20 : 0.18,
+        alignment: Alignment.center,
+        desktopMaxSize: 1380.0,
+        useMaxDimension: isDesktop,
+        offset: Offset.zero,
+        backgroundColor: const Color(0xFFFAF6F0),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, kToolbarHeight + 8, 20, 20),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHeaderCard(),
+                      if (_invitePreview?.inviteType == 'PositionLinkCode') ...[
+                        const SizedBox(height: 12),
+                        _buildPositionLinkInstantBanner(),
+                      ],
+                      if (_isInitLoading) ...[
+                        const SizedBox(height: 8),
+                        const LinearProgressIndicator(
+                          color: Color(0xFF7A1518),
+                          backgroundColor: Color(0xFFFAF6F0),
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.info_outline,
-                              color: Color(0xFF9B1C1C),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _initError!,
-                                style: const TextStyle(
-                                  color: Color(0xFF9B1C1C),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
+                      ],
+                      if (_initError != null) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFDE8E8),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFF8B4B4)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.info_outline,
+                                color: Color(0xFF9B1C1C),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _initError!,
+                                  style: const TextStyle(
+                                    color: Color(0xFF9B1C1C),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
+                      const SizedBox(height: 18),
+                      _buildPlacementCard(),
+                      const SizedBox(height: 18),
+                      _buildPersonalInfoCard(),
+                      const SizedBox(height: 14),
+                      _buildCommitmentAndSubmit(),
+                      const SizedBox(height: 24),
                     ],
-                    const SizedBox(height: 18),
-                    _buildPlacementCard(),
-                    const SizedBox(height: 18),
-                    _buildPersonalInfoCard(),
-                    const SizedBox(height: 14),
-                    _buildCommitmentAndSubmit(),
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -565,6 +608,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 6),
             TextFormField(
               controller: _inviteCodeController,
+              readOnly: true,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.0,
@@ -573,9 +617,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 filled: true,
                 fillColor: const Color(0xFFF9F6F0),
                 hintText: 'Nhập mã mời',
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.sync, color: Color(0xFF7A1518)),
-                  onPressed: _loadInviteAndTree,
+                suffixIcon: const Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: Color(0xFF7D6E66),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -986,7 +1031,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 final now = DateTime.now();
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: _dateOfBirth,
+                  initialDate: _dateOfBirth ?? DateTime(now.year - 25, 1, 1),
                   firstDate: DateTime(1900),
                   lastDate: now,
                 );
@@ -1014,11 +1059,17 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        _formatDateVietnamese(_dateOfBirth),
-                        style: const TextStyle(
+                        _dateOfBirth != null
+                            ? _formatDateVietnamese(_dateOfBirth!)
+                            : 'Chọn ngày tháng năm sinh',
+                        style: TextStyle(
                           fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2B1810),
+                          fontWeight: _dateOfBirth != null
+                              ? FontWeight.w600
+                              : FontWeight.normal,
+                          color: _dateOfBirth != null
+                              ? const Color(0xFF2B1810)
+                              : const Color(0xFF7D6E66),
                         ),
                       ),
                     ),
@@ -1161,16 +1212,19 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   Widget _buildCommitmentAndSubmit() {
     return Column(
       children: [
-        CheckboxListTile(
-          value: _agreedToTerms,
-          activeColor: const Color(0xFF7A1518),
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: const Text(
-            'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ Tộc ước dòng họ.',
-            style: TextStyle(fontSize: 12.5),
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            value: _agreedToTerms,
+            activeColor: const Color(0xFF7A1518),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text(
+              'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ Tộc ước dòng họ.',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            onChanged: (val) => setState(() => _agreedToTerms = val ?? true),
           ),
-          onChanged: (val) => setState(() => _agreedToTerms = val ?? true),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(

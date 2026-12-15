@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
 import 'package:familyfund_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:familyfund_app/features/invitation/data/models/invitation_management_models.dart';
 import 'package:familyfund_app/features/invitation/data/models/position_link_models.dart';
@@ -97,6 +100,29 @@ class MockPositionLinkRepo implements PositionLinkRepository {
     UpdateInvitationRequestDto? request,
   }) async {
     throw UnimplementedError();
+  }
+}
+
+class _FakeAuthNotifier extends AuthNotifier {
+  final Completer<void> loginCompleter;
+  bool loginCalled = false;
+  bool loginCompleted = false;
+
+  _FakeAuthNotifier(this.loginCompleter);
+
+  @override
+  AuthState build() => const AuthState(status: AuthStatus.unauthenticated);
+
+  @override
+  Future<void> login(
+    String loginIdentifier,
+    String password, {
+    bool enableBiometrics = false,
+  }) async {
+    loginCalled = true;
+    await loginCompleter.future;
+    loginCompleted = true;
+    state = const AuthState(status: AuthStatus.authenticated);
   }
 }
 
@@ -252,6 +278,44 @@ void main() {
       expect(state.claimSuccess, isNull);
       expect(state.claimError, contains('Số điện thoại đã được đăng ký'));
     });
+
+    test('claim awaits auto-login before returning true', () async {
+      final loginCompleter = Completer<void>();
+      late _FakeAuthNotifier fakeAuth;
+      final container = ProviderContainer(
+        overrides: [
+          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
+          authStateProvider.overrideWith(() {
+            fakeAuth = _FakeAuthNotifier(loginCompleter);
+            return fakeAuth;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(claimPositionProvider.notifier);
+      await notifier.lookupCode('LE-CHI2-DOI5-7731');
+
+      bool claimFinished = false;
+      final claimFuture = notifier
+          .claim(phoneNumber: '0912345678', password: 'Password123')
+          .then((result) {
+            claimFinished = true;
+            return result;
+          });
+
+      await Future<void>.delayed(Duration.zero);
+      expect(fakeAuth.loginCalled, isTrue);
+      expect(fakeAuth.loginCompleted, isFalse);
+      expect(claimFinished, isFalse);
+
+      loginCompleter.complete();
+      final success = await claimFuture;
+
+      expect(success, isTrue);
+      expect(fakeAuth.loginCompleted, isTrue);
+      expect(container.read(authStateProvider).isAuthenticated, isTrue);
+    });
   });
 
   group('US-19: PositionLinkQuickClaimCard UI Tests', () {
@@ -316,6 +380,9 @@ void main() {
         ProviderScope(
           overrides: [
             positionLinkRepositoryProvider.overrideWithValue(mockRepo),
+            authStateProvider.overrideWith(
+              () => _FakeAuthNotifier(Completer<void>()..complete()),
+            ),
           ],
           child: MaterialApp(
             home: Scaffold(
