@@ -340,7 +340,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
 
               // 4. Max uses configuration
               const Text(
-                'Cập nhật số lượt dùng tối đa (max_uses):',
+                'Cập nhật số lượt dùng tối đa:',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -397,7 +397,25 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              if (ref.watch(clanInvitesProvider).errorMessage != null) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFDAD6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    ref.watch(clanInvitesProvider).errorMessage!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF93000A),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
 
               // 5. Actions
               Row(

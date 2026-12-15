@@ -493,9 +493,8 @@ class DualRbacSession {
   /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `AuditLogController`.
   bool get canViewAuditLogs => isClanHead || isAdmin;
 
-  /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_ADMIN`).
-  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `InvitationController`.
-  bool get canManageInvitations => isClanHead || isAdmin;
+  /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_BRANCH_HEAD` / `ROLE_ADMIN`).
+  bool get canManageInvitations => isAdmin || isClanHead || isBranchHead;
 
   /// Kiểm tra quyền điều chuyển chi nhánh / thành viên trên cây phả hệ.
   bool get canTransferGenealogyNodes => isAdmin || isClanHead || isBranchHead;
