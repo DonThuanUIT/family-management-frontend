@@ -133,6 +133,7 @@ class AuthNotifier extends Notifier<AuthState> {
     String loginIdentifier,
     String password, {
     bool enableBiometrics = false,
+    bool persistSession = true,
   }) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
     try {
@@ -151,7 +152,10 @@ class AuthNotifier extends Notifier<AuthState> {
           // Keep the password session usable if enrollment is cancelled or unsupported.
         }
       }
-      await _startSession(response, persistAccess: !shouldEnable);
+      await _startSession(
+        response,
+        persistAccess: persistSession && !shouldEnable,
+      );
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
@@ -242,11 +246,16 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    try {
+      await ref.read(authRemoteDataSourceProvider).logout();
+    } catch (_) {
+      // Best-effort server revocation; always clear local credentials below.
+    }
+    state = const AuthState(status: AuthStatus.unauthenticated);
+    ref.invalidate(dualRbacSessionProvider);
     final storage = ref.read(secureTokenStorageProvider);
     await ref.read(biometricSessionStorageProvider).forget();
     await storage.clearAll();
-    ref.invalidate(dualRbacSessionProvider);
-    state = const AuthState(status: AuthStatus.unauthenticated);
   }
 }
 

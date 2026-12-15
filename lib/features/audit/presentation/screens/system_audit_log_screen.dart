@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
@@ -19,7 +23,15 @@ import '../widgets/diff_viewer_dialog.dart';
 /// - Thích ứng đa nền tảng: Bảng dữ liệu chuẩn mực trên Desktop & Thẻ sự kiện trên Mobile.
 /// - Kết nối trực tiếp API Backend Spring Boot (/api/v1/audit-logs).
 class SystemAuditLogScreen extends ConsumerStatefulWidget {
-  const SystemAuditLogScreen({super.key});
+  final Future<void> Function(
+    Uint8List bytes,
+    String name,
+    String extension,
+    MimeType mimeType,
+  )?
+  onSaveFile;
+
+  const SystemAuditLogScreen({super.key, this.onSaveFile});
 
   @override
   ConsumerState<SystemAuditLogScreen> createState() =>
@@ -214,6 +226,80 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     );
   }
 
+  String _csvCell(String? value) {
+    final normalized = (value ?? '').replaceAll('\r', ' ').replaceAll('\n', ' ');
+    final escaped = normalized.replaceAll('"', '""');
+    return '"$escaped"';
+  }
+
+  Future<void> _exportAuditCsv(BuildContext context) async {
+    final items = ref.read(auditLogsProvider).value?.items ?? const [];
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Không có bản ghi nhật ký nào để xuất tệp CSV.'),
+        ),
+      );
+      return;
+    }
+    try {
+      final buffer = StringBuffer('\uFEFF');
+      buffer.writeln(
+        'Thời gian,Mã kiểm toán,Hành động,Phân hệ,Mã đối tượng,Người thực hiện,Đối tượng liên quan,Mô tả,Địa chỉ IP',
+      );
+      for (final item in items) {
+        buffer.writeln(
+          [
+            _csvCell(_dateFormat.format(item.createdAt.toLocal())),
+            _csvCell(item.auditId),
+            _csvCell(item.actionDisplayName),
+            _csvCell(item.entityTypeDisplayName),
+            _csvCell(item.entityId),
+            _csvCell(item.actorFullName ?? item.actorAccountId),
+            _csvCell(item.targetMemberFullName ?? item.targetMemberId),
+            _csvCell(item.description),
+            _csvCell(item.ipAddress),
+          ].join(','),
+        );
+      }
+      final bytes = Uint8List.fromList(utf8.encode(buffer.toString()));
+      final stamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
+      final fileName = 'nhat-ky-he-thong-$stamp';
+      if (widget.onSaveFile != null) {
+        await widget.onSaveFile!(bytes, fileName, 'csv', MimeType.csv);
+      } else if (kIsWeb) {
+        await FileSaver.instance.saveFile(
+          name: fileName,
+          bytes: bytes,
+          fileExtension: 'csv',
+          mimeType: MimeType.csv,
+        );
+      } else {
+        await FileSaver.instance.saveAs(
+          name: fileName,
+          bytes: bytes,
+          fileExtension: 'csv',
+          mimeType: MimeType.csv,
+        );
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã xuất ${items.length} bản ghi ra $fileName.csv'),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(formatErrorMessage(e)),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
+  }
+
   // 2. Tiêu đề trang & Nút hành động
   Widget _buildPageHeader(BuildContext context, bool isDesktop) {
     final actions = Wrap(
@@ -222,15 +308,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
       children: [
         if (isDesktop)
           OutlinedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đang xuất báo cáo kiểm toán PDF...'),
-                ),
-              );
-            },
+            onPressed: () => _exportAuditCsv(context),
             icon: const Icon(Icons.download, size: 18),
-            label: const Text('Xuất Báo Cáo'),
+            label: const Text('Xuất Báo Cáo CSV'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: const BorderSide(color: AppColors.primary, width: 1.5),

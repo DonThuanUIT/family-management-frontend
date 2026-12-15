@@ -45,8 +45,12 @@ class AuthInterceptor extends Interceptor {
   ) async {
     final statusCode = err.response?.statusCode;
     final alreadyRetried = err.requestOptions.extra['_retriedAfterRefresh'] == true;
+    final hasAuthHeader =
+        err.requestOptions.headers['Authorization']?.toString().isNotEmpty ==
+        true;
     if (statusCode != 401 ||
         alreadyRetried ||
+        !hasAuthHeader ||
         _isPublicAuthPath(err.requestOptions.path)) {
       return handler.next(err);
     }
@@ -75,6 +79,7 @@ class AuthInterceptor extends Interceptor {
   bool _isPublicAuthPath(String path) {
     final normalized = path.toLowerCase();
     return normalized.contains('auth/login') ||
+        normalized.contains('auth/logout') ||
         normalized.contains('auth/refresh-token') ||
         normalized.contains('auth/register-creator') ||
         normalized.contains('auth/password-recovery/');
