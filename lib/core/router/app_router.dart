@@ -282,6 +282,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             HeritageAppShell(location: state.uri.path, child: child),
         routes: [
+          // Match the import URL before treating its last segment as a member ID.
+          GoRoute(
+            path: '/members/import',
+            name: 'members-import',
+            builder: (context, state) => const MemberImportScreen(),
+          ),
           GoRoute(
             path: '/members/:memberId',
             name: 'member-detail',
@@ -678,13 +684,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/profile',
             name: 'profile',
             builder: (context, state) => const MyProfileScreen(),
-          ),
-
-          // 18. Nhập hàng loạt thành viên từ file Excel/CSV (US-31)
-          GoRoute(
-            path: '/members/import',
-            name: 'members-import',
-            builder: (context, state) => const MemberImportScreen(),
           ),
 
           // 19. Màn hình Quản Lý Yêu Cầu Gia Nhập Cho Trưởng Tộc / Trưởng Chi (US-33)
