@@ -12,6 +12,7 @@ import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/branch_models.dart';
+import '../../data/repositories/genealogy_repository_impl.dart';
 import 'branch_action_dialogs.dart';
 import 'update_life_status_dialog.dart';
 import '../../../member_media/presentation/widgets/private_media_image.dart';
@@ -1574,41 +1575,47 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 minHeight: 28,
                               ),
                               onPressed: () async {
-                                final messenger = ScaffoldMessenger.of(context);
+                                final branchId = widget.branch.id;
+                                final onUpdated = widget.onMemberUpdated;
                                 try {
-                                  final current = await ref.refresh(
-                                    branchMembersProvider(widget.branch.id)
-                                        .future,
-                                  );
-                                  if (!context.mounted) return;
-                                  final matches = current.where(
-                                    (m) => m.memberId == member.memberId,
-                                  );
-                                  if (matches.isEmpty) {
-                                    throw Exception(
-                                      'Không tìm thấy hồ sơ hiện tại. Vui lòng làm mới danh sách.',
+                                  // Refreshing the watched list replaces the
+                                  // tree and sidebar with a loading skeleton.
+                                  final current = await ref
+                                      .read(genealogyRepositoryProvider)
+                                      .getBranchMembers(branchId);
+                                  if (!mounted ||
+                                      widget.branch.id != branchId) {
+                                    return;
+                                  }
+                                  final latest = current
+                                      .where(
+                                        (m) => m.memberId == member.memberId,
+                                      )
+                                      .firstOrNull;
+                                  if (latest == null) {
+                                    throw StateError(
+                                      'Member no longer in branch',
                                     );
                                   }
                                   final saved = await showDialog<bool>(
-                                    context: context,
+                                    context: this.context,
                                     barrierDismissible: false,
-                                    builder: (ctx) => UpdateLifeStatusDialog(
-                                      member: matches.first,
-                                      branchId: widget.branch.id,
+                                    builder: (_) => UpdateLifeStatusDialog(
+                                      member: latest,
+                                      branchId: branchId,
                                     ),
                                   );
-                                  if (saved == true) {
-                                    await widget.onMemberUpdated?.call();
-                                  }
+                                  if (saved == true) await onUpdated?.call();
                                 } catch (_) {
-                                  if (context.mounted) {
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
-                                        ),
-                                      ),
-                                    );
+                                  if (mounted && widget.branch.id == branchId) {
+                                    ScaffoldMessenger.of(this.context)
+                                        .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
+                                            ),
+                                          ),
+                                        );
                                   }
                                 }
                               },
