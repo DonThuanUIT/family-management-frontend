@@ -18,6 +18,7 @@ class JoinRequestsTable extends ConsumerWidget {
     }
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -32,11 +33,15 @@ class JoinRequestsTable extends ConsumerWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 1000),
-            child: DataTable(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tableMinWidth =
+                constraints.maxWidth > 1000 ? constraints.maxWidth : 1000.0;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: tableMinWidth),
+                child: DataTable(
               headingRowColor: WidgetStateProperty.all(const Color(0xFFFAF9F5)),
               headingTextStyle: const TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
@@ -346,6 +351,8 @@ class JoinRequestsTable extends ConsumerWidget {
               }).toList(),
             ),
           ),
+        );
+          },
         ),
       ),
     );

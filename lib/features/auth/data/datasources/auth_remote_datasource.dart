@@ -98,7 +98,9 @@ class AuthRemoteDataSource {
 
   Future<InviteCodePreviewDto> previewInvite(String inviteCode) async {
     try {
-      final response = await _dio.get('invitations/${inviteCode.trim()}');
+      final response = await _dio.get(
+        'invitations/${Uri.encodeComponent(inviteCode.trim())}',
+      );
 
       final apiResponse = ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
@@ -122,7 +124,9 @@ class AuthRemoteDataSource {
     String inviteCode,
   ) async {
     try {
-      final response = await _dio.get('invitations/${inviteCode.trim()}/tree');
+      final response = await _dio.get(
+        'invitations/${Uri.encodeComponent(inviteCode.trim())}/tree',
+      );
 
       final apiResponse = ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
@@ -148,7 +152,7 @@ class AuthRemoteDataSource {
   ) async {
     try {
       final response = await _dio.post(
-        'invitations/${request.inviteCode.trim()}/join',
+        'invitations/${Uri.encodeComponent(request.inviteCode.trim())}/join',
         data: request.toJson(),
       );
 

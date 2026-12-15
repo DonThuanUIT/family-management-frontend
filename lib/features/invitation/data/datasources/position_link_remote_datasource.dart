@@ -99,7 +99,9 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
   ) async {
     try {
       final cleanCode = inviteCode.trim();
-      final response = await _dio.get('position-links/$cleanCode');
+      final response = await _dio.get(
+        'position-links/${Uri.encodeComponent(cleanCode)}',
+      );
       final data = response.data;
       if (data != null) {
         final payload = (data is Map && data['data'] != null)

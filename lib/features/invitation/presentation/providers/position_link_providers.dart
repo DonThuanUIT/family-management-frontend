@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -223,12 +224,31 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     }
   }
 
+  String _normalizeShareableUrl(String rawUrl, String code) {
+    final trimmed = rawUrl.trim();
+    if (kIsWeb &&
+        (trimmed.isEmpty || trimmed.startsWith('http://localhost:3000/'))) {
+      return '${Uri.base.origin}/#/join?code=${Uri.encodeQueryComponent(code.trim())}';
+    }
+    return trimmed;
+  }
+
   Future<void> _loadIssuedCodes() async {
     try {
       final codes = await _repository.getIssuedPositionLinks();
       if (!ref.mounted) return;
+      final normalizedCodes = codes
+          .map(
+            (item) => item.copyWith(
+              shareableUrl: _normalizeShareableUrl(
+                item.shareableUrl,
+                item.code,
+              ),
+            ),
+          )
+          .toList();
       state = state.copyWith(
-        issuedCodes: codes,
+        issuedCodes: normalizedCodes,
         errorMessage: state.errorMessage,
       );
     } catch (_) {
@@ -377,11 +397,16 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         maxUses: maxUses,
         validityDays: validityDays,
       );
-      final newItem = await _repository.createGeneralInvite(req);
+      final rawItem = await _repository.createGeneralInvite(req);
+      final normalizedUrl = _normalizeShareableUrl(
+        rawItem.shareableUrl,
+        rawItem.code,
+      );
+      final newItem = rawItem.copyWith(shareableUrl: normalizedUrl);
       state = state.copyWith(
         isSubmitting: false,
         issuedCodes: [newItem, ...state.issuedCodes],
-        currentShareableUrl: newItem.shareableUrl,
+        currentShareableUrl: normalizedUrl,
         currentPage: 1,
         successMessage: 'Đã tạo mã mời chung mới "${newItem.code}" thành công!',
       );
@@ -411,10 +436,15 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         validityDays: validityDays,
         maxUses: maxUses,
       );
-      final newItem = await _repository.regenerateInvite(
+      final rawItem = await _repository.regenerateInvite(
         inviteCode,
         request: req,
       );
+      final normalizedUrl = _normalizeShareableUrl(
+        rawItem.shareableUrl,
+        rawItem.code,
+      );
+      final newItem = rawItem.copyWith(shareableUrl: normalizedUrl);
 
       final updatedList = state.issuedCodes.map((item) {
         if (item.code == inviteCode) {
@@ -426,7 +456,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         issuedCodes: updatedList,
-        currentShareableUrl: newItem.shareableUrl,
+        currentShareableUrl: normalizedUrl,
         successMessage:
             'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
       );
@@ -491,9 +521,10 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       );
 
       final newCode = result.positionLinkCode.inviteCode;
-      final newUrl = result.positionLinkCode.shareableUrl.isNotEmpty
+      final fallbackUrl = result.positionLinkCode.shareableUrl.isNotEmpty
           ? result.positionLinkCode.shareableUrl
           : 'https://familyfund.app/join?clan=${result.member.clanId}&code=$newCode';
+      final newUrl = _normalizeShareableUrl(fallbackUrl, newCode);
 
       final newItem = PositionLinkItemModel(
         code: newCode,
