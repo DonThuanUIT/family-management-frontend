@@ -157,13 +157,14 @@ class ClaimPositionNotifier extends Notifier<ClaimPositionState> {
         clearClaimError: true,
       );
 
-      // Tự động đăng nhập vào hệ thống sau khi kích hoạt thành công (không chặn tiến trình nhận vị trí)
-      unawaited(
-        ref
+      // Đợi tự động đăng nhập hoàn tất trước khi điều hướng sang /home
+      try {
+        await ref
             .read(authStateProvider.notifier)
-            .login(phoneNumber.trim(), password)
-            .catchError((_) {}),
-      );
+            .login(phoneNumber.trim(), password);
+      } catch (_) {
+        // Không làm thất bại tiến trình nhận vị trí nếu bước tự động đăng nhập gặp lỗi mạng
+      }
 
       return true;
     } catch (e) {

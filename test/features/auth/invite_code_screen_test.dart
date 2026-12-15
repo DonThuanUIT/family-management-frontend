@@ -1,4 +1,7 @@
+import 'package:familyfund_app/core/widgets/heritage_bronze_drum_background.dart';
 import 'package:familyfund_app/features/auth/presentation/screens/invite_code_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -50,6 +53,20 @@ void main() {
         extractInviteCodeFromInput('https://familyfund.app/welcome'),
         isNull,
       );
+    });
+  });
+
+  group('InviteCodeScreen UI', () {
+    testWidgets('uses bronze drum background and removes fake QR button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: InviteCodeScreen())),
+      );
+
+      expect(find.byType(HeritageBronzeDrumBackground), findsOneWidget);
+      expect(find.text('Quét mã QR Thư Mời Gia Tộc'), findsNothing);
+      expect(find.text('DK-CHI2-NHA-A-05'), findsNothing);
     });
   });
 }
