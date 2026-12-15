@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/member_import_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 import '../../domain/repositories/genealogy_repository.dart';
@@ -81,7 +82,10 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
   GenealogyRepository get _repository => ref.read(genealogyRepositoryProvider);
 
   @override
-  MemberImportState build() => const MemberImportState();
+  MemberImportState build() {
+    ref.watch(privateSessionRevisionProvider);
+    return const MemberImportState();
+  }
 
   bool get isBusy =>
       state.isDownloadingTemplate ||

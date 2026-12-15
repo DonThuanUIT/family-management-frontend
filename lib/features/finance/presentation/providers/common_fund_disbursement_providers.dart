@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/common_fund_disbursement_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/common_fund_disbursement_repository_impl.dart';
@@ -71,6 +72,7 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
 
   @override
   CommonFundOverviewState build() {
+    ref.watch(privateSessionRevisionProvider);
     Future.microtask(() => loadOverview(showLoading: true));
     return const CommonFundOverviewState(isLoading: true);
   }
@@ -306,6 +308,7 @@ class DisbursementReviewQueueNotifier
 
   @override
   DisbursementReviewQueueState build() {
+    ref.watch(privateSessionRevisionProvider);
     return const DisbursementReviewQueueState(isLoading: true);
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/role_models.dart';
 import '../../data/repositories/role_repository_impl.dart';
 import '../../domain/repositories/role_repository.dart';
@@ -57,6 +58,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
 
   @override
   RoleManagementState build() {
+    ref.watch(privateSessionRevisionProvider);
     // Initial state with empty overview
     return const RoleManagementState();
   }

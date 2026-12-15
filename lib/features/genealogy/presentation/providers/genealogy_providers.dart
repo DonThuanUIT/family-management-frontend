@@ -200,6 +200,7 @@ final memberSearchBranchIdProvider =
 final memberSearchResultsProvider = FutureProvider<List<MemberSearchDto>>((
   ref,
 ) async {
+  ref.watch(privateSessionRevisionProvider);
   final query = ref.watch(memberSearchQueryProvider);
   final gen = ref.watch(memberSearchGenerationProvider);
   final branchId = ref.watch(memberSearchBranchIdProvider);

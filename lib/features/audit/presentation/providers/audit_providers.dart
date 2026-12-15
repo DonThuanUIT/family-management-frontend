@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/audit_log_models.dart';
 import '../../data/repositories/audit_repository_impl.dart';
 import '../../domain/repositories/audit_repository.dart';
@@ -8,6 +9,7 @@ import '../../domain/repositories/audit_repository.dart';
 class AuditFilterNotifier extends Notifier<AuditLogFilter> {
   @override
   AuditLogFilter build() {
+    ref.watch(privateSessionRevisionProvider);
     return const AuditLogFilter();
   }
 
@@ -31,6 +33,7 @@ class AuditLogsNotifier extends AsyncNotifier<AuditLogPageResponse> {
 
   @override
   Future<AuditLogPageResponse> build() async {
+    ref.watch(privateSessionRevisionProvider);
     final filter = ref.watch(auditFilterProvider);
     return _repository.getAuditLogs(filter);
   }
@@ -51,6 +54,7 @@ final auditDetailProvider = FutureProvider.family<AuditLogDetailModel, String>((
   ref,
   auditId,
 ) async {
+  ref.watch(privateSessionRevisionProvider);
   final repository = ref.watch(auditRepositoryProvider);
   return repository.getAuditLogDetail(auditId);
 });
