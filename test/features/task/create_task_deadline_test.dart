@@ -10,7 +10,7 @@ Future<void> _openForm(WidgetTester tester, DateTime eventTime) async {
     eventName: 'Sự kiện',
     eventDatetime: eventTime.toUtc(),
     location: '',
-    status: 'Upcoming',
+    status: 'RegistrationOpen',
     createdAt: eventTime,
     updatedAt: eventTime,
   );

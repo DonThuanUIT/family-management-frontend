@@ -260,9 +260,22 @@ class _OperationalReportScreenState
                 'Tổng: ${r.total} · Còn sống: ${r.living} · Đã mất: ${r.deceased}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+              if (r.total > 0 && r.living + r.deceased == r.total)
+                _MemberBreakdown(living: r.living, deceased: r.deceased),
               _actions(),
-              if (r.branches.isEmpty)
+              if (widget.kind == 'genealogy'
+                  ? r.branches.isEmpty
+                  : r.groups.isEmpty)
                 const Text('Chưa có dữ liệu trong phạm vi đã chọn.'),
+              if (widget.kind != 'genealogy' &&
+                  r.groups.length > 1 &&
+                  r.total > 0)
+                for (final group in r.groups)
+                  _ReportBar(
+                    label: group.label,
+                    count: group.total,
+                    total: r.total,
+                  ),
               if (widget.kind == 'genealogy')
                 ...r.branches.map((b) => _tree(b, ''))
               else
@@ -341,6 +354,12 @@ class _OperationalReportScreenState
               Text(
                 'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
               ),
+              if (r.total > 0)
+                _ReportBar(
+                  label: 'Tỷ lệ hoàn thành',
+                  count: r.completed,
+                  total: r.total,
+                ),
               _actions(),
               if (r.tasks.isEmpty)
                 const Text('Chưa có công việc trong phạm vi đã chọn.'),
@@ -453,4 +472,90 @@ class _OperationalReportScreenState
       ),
     ),
   );
+}
+
+class _ReportBar extends StatelessWidget {
+  const _ReportBar({
+    required this.label,
+    required this.count,
+    required this.total,
+  });
+  final String label;
+  final int count, total;
+  @override
+  Widget build(BuildContext context) {
+    final fraction = count / total;
+    final text =
+        '$label · $count/$total (${(100 * fraction).toStringAsFixed(1).replaceAll('.', ',')}%)';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Tooltip(
+        message: text,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: fraction,
+              minHeight: 8,
+              semanticsLabel: label,
+              color: AppColors.primary,
+              backgroundColor: AppColors.primarySoft,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MemberBreakdown extends StatelessWidget {
+  const _MemberBreakdown({required this.living, required this.deceased});
+  final int living, deceased;
+  @override
+  Widget build(BuildContext context) {
+    final fraction = living / (living + deceased);
+    final percent =
+        '${(fraction * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Tooltip(
+            message: 'Còn sống $percent',
+            child: SizedBox.square(
+              dimension: 76,
+              child: CircularProgressIndicator(
+                strokeWidth: 10,
+                value: fraction,
+                color: AppColors.emerald,
+                backgroundColor: AppColors.inkMuted,
+                semanticsLabel: 'Tỷ lệ còn sống',
+              ),
+            ),
+          ),
+          const SizedBox(width: 22),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final item in [
+                  (AppColors.emerald, 'Còn sống: $living · $percent'),
+                  (AppColors.inkMuted, 'Đã mất: $deceased'),
+                ])
+                  Row(
+                    children: [
+                      Icon(Icons.circle, size: 12, color: item.$1),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(item.$2)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

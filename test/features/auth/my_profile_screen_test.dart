@@ -182,7 +182,7 @@ void main() {
 
         // Section 1: Phả hệ Read-only
         expect(find.text('Thông Tin Phả Hệ Nhân Khẩu'), findsOneWidget);
-        expect(find.text('Read-only'), findsOneWidget);
+        expect(find.text('Chỉ xem'), findsOneWidget);
         expect(find.text('Họ và tên'), findsOneWidget);
         expect(find.text('Ngày sinh'), findsOneWidget);
         expect(find.text('15/05/1990'), findsOneWidget);

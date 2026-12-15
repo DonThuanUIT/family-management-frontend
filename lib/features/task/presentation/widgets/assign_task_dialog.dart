@@ -1,7 +1,10 @@
+import '../../../../core/error/failures.dart';
+import 'task_planning.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failures.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/task_models.dart';
@@ -69,7 +72,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
   }
 
   Future<void> _submitAssignment() async {
-    if (!_canSubmit) return;
+    if (!_canSubmit || !canPlanTasks(widget.event, DateTime.now())) return;
 
     setState(() {
       _isSubmitting = true;
@@ -77,6 +80,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
     });
 
     try {
+      await verifyPlanningWindow(ref, widget.event);
+      if (!mounted) return;
       final request = AssignTaskRequestDto(
         assignedBranchId: _selection?.branchId,
         assignedMemberId: _selection?.memberId,
@@ -106,9 +111,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = e is Failure
-              ? e.message
-              : 'Không thể lưu phân công. Vui lòng thử lại.';
+          _errorMessage = formatErrorMessage(e is Failure ? e.message : e);
         });
       }
     }
@@ -116,6 +119,10 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final planning = canPlanTasks(
+      widget.event,
+      ref.watch(taskClockProvider(widget.event.eventDatetime)),
+    );
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
@@ -125,6 +132,11 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!planning)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text(planningClosedMessage),
+              ),
             // Header
             Row(
               children: [
@@ -315,7 +327,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
-                  onPressed: _canSubmit ? _submitAssignment : null,
+                  onPressed: planning && _canSubmit ? _submitAssignment : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
