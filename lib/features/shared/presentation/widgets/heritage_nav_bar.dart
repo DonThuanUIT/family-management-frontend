@@ -136,6 +136,21 @@ String resolveHeritageRouteTitle(String route) {
   if (route.contains('/transparency-report') || route.endsWith('/report')) {
     return 'Báo Cáo Thu Chi Minh Bạch';
   }
+  if (route.startsWith('/reports/transparency')) {
+    return 'Báo Cáo Thu Chi Minh Bạch';
+  }
+  if (route.startsWith('/reports/genealogy')) {
+    return 'Báo cáo cây gia phả';
+  }
+  if (route.startsWith('/reports/members')) {
+    return 'Báo cáo danh sách thành viên';
+  }
+  if (route.startsWith('/reports/task-progress')) {
+    return 'Báo cáo tiến độ công việc';
+  }
+  if (route.startsWith('/reports/attendance')) {
+    return 'Báo cáo đăng ký tham dự';
+  }
   if (route.contains('/contributions-report') ||
       route.startsWith('/reports/contributions-list')) {
     return 'Bảng Kê Công Đức';
@@ -150,6 +165,9 @@ String resolveHeritageRouteTitle(String route) {
   }
   if (route.startsWith('/reports/annual-fund-flow')) {
     return 'Sức Khỏe Tài Chính Nhiều Năm';
+  }
+  if (route == '/reports' || route.startsWith('/reports/')) {
+    return 'Báo cáo';
   }
   if (route.startsWith('/finance/ledger/annual-audit')) {
     return 'Kiểm Kê Quỹ Hằng Năm';
@@ -464,31 +482,10 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
 
                 const SizedBox(width: 6),
 
-                // 3. Status Pill, Notification Bell & User Profile
+                // 3. Notification Bell & User Profile
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (isWide) ...[
-                      if (screenWidth >= 1180)
-                        _VerifiedSealPill(
-                          label: shellTopBarMode
-                              ? 'Đã đối soát 1:1'
-                              : 'Niêm Phong 2026',
-                          compact: false,
-                        )
-                      else if (screenWidth >= 960)
-                        Tooltip(
-                          message: 'Sổ cái & Hồ sơ gia phả đã được niêm phong số 2026',
-                          child: _VerifiedSealPill(
-                            label: '2026',
-                            compact: true,
-                          ),
-                        ),
-                      const SizedBox(width: 8),
-                      Container(width: 1, height: 22, color: AppColors.border),
-                      const SizedBox(width: 8),
-                    ],
-
                     // Notification Bell Button (US-08 & US-39)
                     IconButton(
                       tooltip: 'Trung tâm thông báo & Cảnh báo tiến độ',
@@ -552,67 +549,33 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                           ),
                         ),
                         const PopupMenuDivider(),
-                        ...navItems.map(
-                          (nav) => PopupMenuItem(
-                            value: nav.route,
-                            child: _NavPopupRow(
-                              icon: nav.icon,
-                              label: nav.label,
-                              isActive: currentRoute == nav.route,
+                        if (!isWide) ...[
+                          ...navItems.map(
+                            (nav) => PopupMenuItem(
+                              value: nav.route,
+                              child: _NavPopupRow(
+                                icon: nav.icon,
+                                label: nav.label,
+                                isActive: currentRoute == nav.route,
+                              ),
                             ),
                           ),
-                        ),
-                        const PopupMenuDivider(),
-                        PopupMenuItem(
-                          value: '/clan-info',
-                          child: _NavPopupRow(
-                            icon: Icons.assured_workload_outlined,
-                            label: 'Thông Tin Dòng Họ & Ngân Hàng',
-                            isActive: currentRoute == '/clan-info',
-                          ),
-                        ),
-                        if (session.canManageRoles)
+                          const PopupMenuDivider(),
                           PopupMenuItem(
-                            value: '/roles',
+                            value: '/clan-info',
                             child: _NavPopupRow(
-                              icon: Icons.admin_panel_settings_outlined,
-                              label: 'Phân Quyền Vai Trò',
-                              isActive: currentRoute == '/roles',
+                              icon: Icons.assured_workload_outlined,
+                              label: 'Thông Tin Dòng Họ & Ngân Hàng',
+                              isActive: currentRoute == '/clan-info',
                             ),
                           ),
-                        if (session.canReviewBranchJoinRequests)
+                        ] else
                           PopupMenuItem(
-                            value: '/join-requests',
+                            value: '/clan-info',
                             child: _NavPopupRow(
-                              icon: Icons.how_to_reg_outlined,
-                              label: 'Quản Lý Đơn Gia Nhập',
-                              isActive: currentRoute == '/join-requests',
-                            ),
-                          ),
-                        PopupMenuItem(
-                          value: '/notifications',
-                          child: _NavPopupRow(
-                            icon: Icons.notifications_active_outlined,
-                            label: 'Trung Tâm Thông Báo',
-                            isActive: currentRoute == '/notifications',
-                          ),
-                        ),
-                        if (session.canViewAuditLogs)
-                          PopupMenuItem(
-                            value: '/audit-logs',
-                            child: _NavPopupRow(
-                              icon: Icons.history_edu_outlined,
-                              label: 'Nhật Ký Thao Tác (Audit Log)',
-                              isActive: currentRoute == '/audit-logs',
-                            ),
-                          ),
-                        if (session.canManageDatabaseBackups)
-                          PopupMenuItem(
-                            value: '/admin/backups',
-                            child: _NavPopupRow(
-                              icon: Icons.backup_outlined,
-                              label: 'Sao Lưu & Phục Hồi CSDL',
-                              isActive: currentRoute == '/admin/backups',
+                              icon: Icons.assured_workload_outlined,
+                              label: 'Thông Tin Dòng Họ',
+                              isActive: currentRoute == '/clan-info',
                             ),
                           ),
                         PopupMenuItem(
@@ -631,6 +594,24 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             isActive: currentRoute == '/privacy-settings',
                           ),
                         ),
+                        if (!shellTopBarMode && session.canManageRoles)
+                          PopupMenuItem(
+                            value: '/roles',
+                            child: _NavPopupRow(
+                              icon: Icons.admin_panel_settings_outlined,
+                              label: 'Phân Quyền Vai Trò',
+                              isActive: currentRoute == '/roles',
+                            ),
+                          ),
+                        if (!shellTopBarMode && session.canViewAuditLogs)
+                          PopupMenuItem(
+                            value: '/audit-logs',
+                            child: _NavPopupRow(
+                              icon: Icons.history_edu_outlined,
+                              label: 'Nhật Ký Thao Tác (Audit Log)',
+                              isActive: currentRoute == '/audit-logs',
+                            ),
+                          ),
                         const PopupMenuDivider(),
                         const PopupMenuItem(
                           value: 'logout',
@@ -695,13 +676,14 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             ),
                             child: Center(
                               child: Text(
-                                fullName.isNotEmpty
-                                    ? fullName
-                                          .trim()
-                                          .split(' ')
-                                          .last[0]
-                                          .toUpperCase()
-                                    : 'T',
+                                () {
+                                  final trimmed = fullName.trim();
+                                  if (trimmed.isEmpty) return 'T';
+                                  return trimmed
+                                      .split(RegExp(r'\s+'))
+                                      .last[0]
+                                      .toUpperCase();
+                                }(),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -843,47 +825,6 @@ class _BrandCrestBox extends StatelessWidget {
           color: AppColors.goldBright,
           size: size * 0.55,
         ),
-      ),
-    );
-  }
-}
-
-class _VerifiedSealPill extends StatelessWidget {
-  final String label;
-  final bool compact;
-
-  const _VerifiedSealPill({required this.label, required this.compact});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 7 : 10,
-        vertical: compact ? 3.5 : 4.5,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.emeraldSoft,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.emerald.withAlpha(64), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.verified,
-            size: compact ? 13 : 14,
-            color: AppColors.emerald,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTypography.mono(
-              fontSize: compact ? 10.5 : 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.emerald,
-            ),
-          ),
-        ],
       ),
     );
   }

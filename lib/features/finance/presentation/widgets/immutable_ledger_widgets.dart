@@ -73,40 +73,51 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBroken = report != null && !report!.valid;
-    final verifiedCount = report?.verifiedEntries ?? totalElements;
+    final isVerified = report != null && report!.valid;
+    final verifiedCount = report?.verifiedEntries ?? 0;
     final totalCount = report?.totalEntries ?? totalElements;
+
+    final badgeBg = isBroken
+        ? AppColors.dangerSoft
+        : (isVerified ? AppColors.emeraldSoft : AppColors.amberSoft);
+    final badgeBorder = isBroken
+        ? const Color(0xFFFECACA)
+        : (isVerified ? const Color(0xFF99F6E4) : const Color(0xFFFDE68A));
+    final badgeFg = isBroken
+        ? AppColors.danger
+        : (isVerified ? AppColors.tealLedger : const Color(0xFFB45309));
+    final badgeIcon = isBroken
+        ? Icons.warning_amber_rounded
+        : (isVerified
+              ? Icons.verified_user_outlined
+              : Icons.help_outline_rounded);
+    final badgeText = isBroken
+        ? 'Cảnh báo • ${report!.brokenLinks.length} sai lệch SHA-256'
+        : (isVerified
+              ? 'Bất biến • $verifiedCount/$totalCount khối SHA-256'
+              : 'Chưa xác minh SHA-256');
 
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isBroken ? AppColors.dangerSoft : AppColors.emeraldSoft,
+        color: badgeBg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: isBroken ? const Color(0xFFFECACA) : const Color(0xFF99F6E4),
-        ),
+        border: Border.all(color: badgeBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            isBroken
-                ? Icons.warning_amber_rounded
-                : Icons.verified_user_outlined,
-            size: 13,
-            color: isBroken ? AppColors.danger : AppColors.tealLedger,
-          ),
+          Icon(badgeIcon, size: 13, color: badgeFg),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
-              isBroken
-                  ? 'Cảnh báo • ${report!.brokenLinks.length} sai lệch SHA-256'
-                  : 'Bất biến • $verifiedCount/$totalCount khối SHA-256',
+              badgeText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: isBroken ? AppColors.danger : AppColors.tealLedger,
+                color: badgeFg,
               ),
             ),
           ),

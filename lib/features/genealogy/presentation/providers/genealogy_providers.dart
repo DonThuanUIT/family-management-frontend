@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../auth/presentation/providers/profile_provider.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +59,9 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
       ),
     );
     _loadVersion++;
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+      return const RootBranchState(isLoading: false);
+    }
     // Tự động tải thông tin nhánh gốc từ API backend theo phiên hiện tại
     Future.microtask(() => loadRootBranch());
     return const RootBranchState(isLoading: true);
@@ -64,6 +69,8 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
 
   /// Tải thông tin nhánh gốc từ Backend
   Future<void> loadRootBranch({bool silent = false}) async {
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated)
+      return;
     final version = _loadVersion;
     if (!silent) {
       state = state.copyWith(isLoading: true, errorMessage: null);
@@ -127,6 +134,9 @@ final branchTreeProvider = FutureProvider<BranchTreeNodeDto>((ref) async {
       (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
     ),
   );
+  if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+    return Completer<BranchTreeNodeDto>().future;
+  }
   final repository = ref.watch(genealogyRepositoryProvider);
   return await repository.getBranchTree();
 }, retry: (_, _) => null);
@@ -144,6 +154,9 @@ final branchMembersProvider =
               (accountId: state.user?.accountId, clanId: state.user?.clanId),
         ),
       );
+      if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+        return const [];
+      }
       final repository = ref.watch(genealogyRepositoryProvider);
       return await repository.getBranchMembers(branchId);
     }, retry: (_, _) => null);
@@ -155,6 +168,9 @@ final clanMembersProvider = FutureProvider<List<BranchMemberItem>>((ref) async {
       (state) => (accountId: state.user?.accountId, clanId: state.user?.clanId),
     ),
   );
+  if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+    return const [];
+  }
   final repository = ref.watch(genealogyRepositoryProvider);
   return await repository.getClanMembers();
 }, retry: (_, _) => null);
@@ -203,6 +219,10 @@ final memberSearchBranchIdProvider =
 final memberSearchResultsProvider = FutureProvider<List<MemberSearchDto>>((
   ref,
 ) async {
+  ref.watch(privateSessionRevisionProvider);
+  if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+    return const [];
+  }
   final query = ref.watch(memberSearchQueryProvider);
   final gen = ref.watch(memberSearchGenerationProvider);
   final branchId = ref.watch(memberSearchBranchIdProvider);

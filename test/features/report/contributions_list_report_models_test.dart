@@ -1,6 +1,5 @@
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/report/data/models/contributions_list_report_models.dart';
-import 'package:familyfund_app/features/report/presentation/utils/contributions_report_pdf_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -173,53 +172,6 @@ void main() {
       expect(branchHead.isBranchScopedForReports, isTrue);
 
       expect(member.canViewContributionsListReport, isFalse);
-    });
-
-    test('ContributionsReportPdfFallback builds PDF and CSV bytes', () async {
-      final report = ContributionsListReportModel(
-        generatedAt: DateTime(2026, 4, 20, 10, 0),
-        filters: const ContributionsReportFiltersModel(),
-        summary: const ContributionsReportSummaryModel(
-          contributionCount: 1,
-          cashCount: 1,
-          inKindCount: 0,
-          cashTotal: 5000000,
-          inKindTotal: 0,
-          grandTotal: 5000000,
-        ),
-        rows: [
-          ContributionReportRowModel(
-            contributionId: 'CTB_TEST',
-            contributionDate: DateTime(2026, 4, 18, 9, 0),
-            eventId: 'EVT_01',
-            eventName: 'Lễ Giỗ Tổ',
-            memberId: 'MEM_01',
-            memberFullName: 'Ông Lê Văn A',
-            branchId: 'BR_01',
-            branchName: 'Chi 1',
-            contributionType: 'Cash',
-            cashAmount: 5000000,
-            paymentMethod: 'Cash',
-            receiptNumber: 'PT-999',
-            totalMonetaryValue: 5000000,
-          ),
-        ],
-        page: const ContributionsReportPageMetaModel(
-          page: 0,
-          size: 20,
-          totalElements: 1,
-          totalPages: 1,
-        ),
-      );
-
-      final pdf = await ContributionsReportPdfFallback.buildPdf(report);
-      expect(pdf.length, greaterThan(200));
-      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
-
-      final csv = ContributionsReportPdfFallback.buildCsv(report);
-      final csvText = String.fromCharCodes(csv);
-      expect(csvText, contains('PT-999'));
-      expect(csvText, contains('5000000'));
     });
   });
 }

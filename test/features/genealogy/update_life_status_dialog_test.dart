@@ -134,7 +134,7 @@ void main() {
         // Phải hiển thị trường chọn ngày mất và xem trước ngày giỗ âm lịch
         expect(find.text('Ngày mất (Dương lịch) *'), findsOneWidget);
         expect(find.text('Ngày Giỗ Tự Động (Âm Lịch):'), findsOneWidget);
-        expect(find.text('Nơi an táng / Phần mộ (Tùy chọn)'), findsOneWidget);
+        expect(find.text('Nơi an táng (không bắt buộc)'), findsOneWidget);
         expect(find.textContaining('Hưởng thọ:'), findsOneWidget);
         expect(
           find.textContaining(
@@ -165,7 +165,7 @@ void main() {
         // Nhập nơi an táng
         final burialField = find.widgetWithText(
           TextFormField,
-          'Nơi an táng / Phần mộ (Tùy chọn)',
+          'Nơi an táng (không bắt buộc)',
         );
         expect(burialField, findsOneWidget);
         await tester.enterText(burialField, 'Khu lăng mộ tổ họ Nguyễn');

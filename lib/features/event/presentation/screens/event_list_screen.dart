@@ -31,7 +31,6 @@ class EventListScreen extends ConsumerStatefulWidget {
 
 class _EventListScreenState extends ConsumerState<EventListScreen> {
   final _searchController = TextEditingController();
-  bool _isClanCharterExpanded = false;
 
   @override
   void initState() {
@@ -143,12 +142,15 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                   .read(eventListProvider.notifier)
                   .updateStatus(event.eventId, nextStatus!);
               if (mounted) {
+                final errMsg = ref
+                    .read(eventListProvider.notifier)
+                    .lastMutationError;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
                       success
                           ? 'Đã chuyển trạng thái sự kiện sang "$nextStatusName"!'
-                          : 'Lỗi khi chuyển trạng thái!',
+                          : (errMsg ?? 'Lỗi khi chuyển trạng thái!'),
                     ),
                     backgroundColor: success
                         ? AppColors.emerald
@@ -224,16 +226,6 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                       isDesktop,
                       rbacSession,
                     ),
-                  ),
-
-                  SizedBox(height: isDesktop ? 24 : 18),
-
-                  // 4. Collapsible Tộc Ước Điều 7
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isDesktop ? 24 : 16,
-                    ),
-                    child: _buildCharterCard(context),
                   ),
                 ],
               ),
@@ -610,7 +602,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           child: Column(
             children: [
               Text(
-                'Tỷ Lệ Tự Tựu',
+                'Hoàn Thành Việc',
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: labelSize,
@@ -619,7 +611,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               ),
               const SizedBox(height: 3),
               Text(
-                '${eventState.averageAttendanceRate}%',
+                eventState.averageTaskCompletionRate != null
+                    ? '${eventState.averageTaskCompletionRate!.toStringAsFixed(0)}%'
+                    : '—',
                 style: AppTypography.mono(
                   fontSize: valueSize,
                   fontWeight: FontWeight.w700,
@@ -848,65 +842,6 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: rows,
-    );
-  }
-
-  Widget _buildCharterCard(BuildContext context) {
-    return Material(
-      color: AppColors.goldSoft,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: AppColors.gold.withAlpha(100)),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: _isClanCharterExpanded,
-          onExpansionChanged: (val) =>
-              setState(() => _isClanCharterExpanded = val),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: const Icon(
-            Icons.gavel_outlined,
-            color: AppColors.primary,
-            size: 20,
-          ),
-          title: const Text(
-            'Tộc Ước Điều 7: Về Tế Lễ Tông Môn',
-            style: TextStyle(
-              fontFamily: AppTypography.serif,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColors.ink,
-            ),
-          ),
-          subtitle: const Text(
-            'Quy chế phân công chấp sự & phụng tự',
-            style: TextStyle(
-              fontFamily: AppTypography.sans,
-              fontSize: 11,
-              color: AppColors.inkSecondary,
-            ),
-          ),
-          children: const [
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: Text(
-                '“Mọi con cháu nội ngoại đến ngày giỗ Tổ, tết thanh minh đều phải '
-                'tề tựu hướng về phụng thờ tiên liệt. Ban Trị Sự cùng các Trưởng Chi '
-                'có trách nhiệm phân công chấp sự minh bạch, dự toán công khai, kính cẩn chu toàn.”\n\n'
-                '— Chấp bút: Hội Đồng Trị Sự & Tộc Biểu',
-                style: TextStyle(
-                  fontFamily: AppTypography.sans,
-                  fontSize: 12,
-                  fontStyle: FontStyle.italic,
-                  color: AppColors.inkSecondary,
-                  height: 1.45,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

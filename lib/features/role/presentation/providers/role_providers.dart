@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
+import '../../../../core/widgets/error_message_box.dart';
+import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/role_models.dart';
 import '../../data/repositories/role_repository_impl.dart';
 import '../../domain/repositories/role_repository.dart';
@@ -57,6 +60,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
 
   @override
   RoleManagementState build() {
+    ref.watch(privateSessionRevisionProvider);
     // Initial state with empty overview
     return const RoleManagementState();
   }
@@ -74,7 +78,8 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Không thể tải dữ liệu phân quyền: ${e.toString()}',
+        errorMessage:
+            'Không thể tải dữ liệu phân quyền: ${formatErrorMessage(e)}',
       );
     }
   }
@@ -93,6 +98,9 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
       await _repository.assignRole(request);
       final overview = await _repository.getOverview();
       final logs = await _repository.getAuditLogs();
+      try {
+        await ref.read(eventListProvider.notifier).loadEvents();
+      } catch (_) {}
       state = state.copyWith(
         isSubmitting: false,
         overview: overview,
@@ -102,7 +110,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: formatErrorMessage(e),
       );
       return false;
     }
@@ -114,6 +122,9 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
       await _repository.revokeRole(request);
       final overview = await _repository.getOverview();
       final logs = await _repository.getAuditLogs();
+      try {
+        await ref.read(eventListProvider.notifier).loadEvents();
+      } catch (_) {}
       state = state.copyWith(
         isSubmitting: false,
         overview: overview,
@@ -123,7 +134,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: formatErrorMessage(e),
       );
       return false;
     }

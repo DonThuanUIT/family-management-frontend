@@ -1,6 +1,8 @@
+import '../../../../core/error/failures.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failures.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../event/presentation/providers/event_lock_providers.dart';
 import '../../data/models/task_models.dart';
 import '../../data/repositories/task_repository_impl.dart';
@@ -28,7 +30,7 @@ class TaskListState {
   List<TaskModel> get filteredTasks {
     return tasks.where((task) {
       if (onlyMine && !task.assignedToMe) return false;
-      if (selectedStatus != null && task.status != selectedStatus) {
+      if (selectedStatus != null && task.effectiveStatus != selectedStatus) {
         return false;
       }
       if (searchQuery.trim().isNotEmpty) {
@@ -50,16 +52,16 @@ class TaskListState {
   int get totalCount => tasks.length;
 
   int get unassignedCount =>
-      tasks.where((t) => t.status == TaskStatusEnum.unassigned).length;
+      tasks.where((t) => t.effectiveStatus == TaskStatusEnum.unassigned).length;
 
   int get inProgressCount =>
-      tasks.where((t) => t.status == TaskStatusEnum.inProgress).length;
+      tasks.where((t) => t.effectiveStatus == TaskStatusEnum.inProgress).length;
 
   int get completedCount =>
-      tasks.where((t) => t.status == TaskStatusEnum.completed).length;
+      tasks.where((t) => t.effectiveStatus == TaskStatusEnum.completed).length;
 
   int get overdueCount =>
-      tasks.where((t) => t.status == TaskStatusEnum.overdue).length;
+      tasks.where((t) => t.effectiveStatus == TaskStatusEnum.overdue).length;
 
   int get totalAdvanceBudget =>
       tasks.fold<int>(0, (sum, t) => sum + t.advanceBudget);
@@ -114,7 +116,7 @@ class TaskListNotifier extends Notifier<TaskListState> {
       state = state.copyWith(isLoading: false, clearError: true, tasks: list);
     } catch (e) {
       if (version != _loadVersion) return;
-      final message = e is Failure ? e.message : e.toString();
+      final message = formatErrorMessage(e is Failure ? e.message : e);
       state = state.copyWith(isLoading: false, errorMessage: message);
     }
   }

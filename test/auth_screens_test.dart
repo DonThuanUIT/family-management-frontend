@@ -1,4 +1,5 @@
 import 'package:familyfund_app/core/router/app_router.dart';
+import 'package:familyfund_app/core/widgets/heritage_bronze_drum_background.dart';
 import 'package:familyfund_app/features/auth/data/datasources/biometric_session_storage.dart';
 import 'package:familyfund_app/main.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ class _EnrolledBiometricStorage extends BiometricSessionStorage {
 
 void main() {
   testWidgets(
-    'LoginScreen renders all input fields, buttons, and prefilled credentials',
+    'LoginScreen renders empty fields without hardcoded credentials (#273)',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -28,8 +29,8 @@ void main() {
       expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
       expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
       expect(find.text('Mật khẩu *'), findsOneWidget);
-      expect(find.text('0901234567'), findsOneWidget);
-      expect(find.text('123456'), findsOneWidget);
+      expect(find.text('0901234567'), findsNothing);
+      expect(find.text('123456'), findsNothing);
       expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
       expect(find.text('Quên mật khẩu?'), findsOneWidget);
       expect(find.byIcon(Icons.fingerprint), findsNothing);
@@ -92,23 +93,26 @@ void main() {
     },
   );
 
-  testWidgets('InviteCodeScreen renders manual code input and QR trigger', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [initialLocationProvider.overrideWithValue('/invite-code')],
-        child: const FamilyFundApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'InviteCodeScreen renders manual code input without fake QR trigger',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/invite-code'),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Thư Mời Gia Tộc'), findsOneWidget);
-    expect(find.text('Nhập Mã Tham Gia Dòng Họ'), findsOneWidget);
-    expect(find.text('Mã Gia Tộc (Bắt buộc) *'), findsOneWidget);
-    expect(find.text('Quét mã QR Thư Mời Gia Tộc'), findsOneWidget);
-    expect(find.text('Kiểm tra'), findsOneWidget);
-  });
+      expect(find.text('Thư Mời Gia Tộc'), findsOneWidget);
+      expect(find.text('Nhập Mã Tham Gia Dòng Họ'), findsOneWidget);
+      expect(find.text('Mã Gia Tộc (Bắt buộc) *'), findsOneWidget);
+      expect(find.text('Quét mã QR Thư Mời Gia Tộc'), findsNothing);
+      expect(find.text('Kiểm tra'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'RegisterMemberScreen renders full name, phone, password and security assurance',
@@ -156,6 +160,21 @@ void main() {
     expect(find.text('Quyền Hạn Trưởng Tộc (Clan Head)'), findsOneWidget);
     expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
     expect(find.text('2. Thông Tin Trưởng Tộc'), findsOneWidget);
-    expect(find.text('Khởi Lập Dòng Họ & Mở Cây Gia Phả'), findsOneWidget);
+    expect(find.text('Đăng Ký & Xác Thực OTP'), findsOneWidget);
+    expect(find.byType(HeritageBronzeDrumBackground), findsWidgets);
+    expect(find.text('Mô tả / Lời răn dạy của dòng họ'), findsNothing);
+    // Inline OTP and 'Khác' gender removed; Male/Female icons share one row with Date of Birth
+    expect(find.text('Xác thực OTP *'), findsNothing);
+    expect(find.text('Gửi mã OTP'), findsNothing);
+    expect(find.text('Khác'), findsNothing);
+    expect(find.byKey(const ValueKey('gender_male_btn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gender_female_btn')), findsOneWidget);
+    expect(find.text('Ngày sinh'), findsOneWidget);
+
+    final maleTop = tester
+        .getCenter(find.byKey(const ValueKey('gender_male_btn')))
+        .dy;
+    final dobTop = tester.getCenter(find.text('Ngày sinh')).dy;
+    expect((maleTop - dobTop).abs(), lessThan(24.0));
   });
 }

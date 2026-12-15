@@ -493,9 +493,8 @@ class DualRbacSession {
   /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `AuditLogController`.
   bool get canViewAuditLogs => isClanHead || isAdmin;
 
-  /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_ADMIN`).
-  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN')")` trên `InvitationController`.
-  bool get canManageInvitations => isClanHead || isAdmin;
+  /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_BRANCH_HEAD` / `ROLE_ADMIN`).
+  bool get canManageInvitations => isAdmin || isClanHead || isBranchHead;
 
   /// Kiểm tra quyền điều chuyển chi nhánh / thành viên trên cây phả hệ.
   bool get canTransferGenealogyNodes => isAdmin || isClanHead;
@@ -632,6 +631,79 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
 
   void setManagedBranchId(String? branchId) {
     state = state.copyWith(managedBranchId: branchId);
+  }
+
+  /// Đồng bộ vai trò ngữ cảnh sự kiện (`eventRolesByEventId`) từ danh sách sự kiện trả về.
+  void syncEventRolesFromEvents(List<dynamic> events) {
+    final currentMemberId = state.memberId.trim();
+    if (currentMemberId.isEmpty) return;
+
+    final nextMap = Map<String, EventPermissionContext>.from(
+      state.eventRolesByEventId,
+    );
+    var changed = false;
+
+    for (final ev in events) {
+      final String eventId;
+      final String? rawStatus;
+      final List<dynamic>? personnel;
+      final bool isClosed;
+
+      if (ev is Map) {
+        eventId = (ev['eventId'] as String?) ?? '';
+        rawStatus = ev['status']?.toString();
+        personnel = ev['personnel'] as List<dynamic>?;
+        isClosed = rawStatus?.toLowerCase() == 'closed';
+      } else {
+        eventId = (ev.eventId as String?) ?? '';
+        rawStatus = ev.status?.toString();
+        personnel = ev.personnel as List<dynamic>?;
+        isClosed =
+            (ev.isClosed as bool?) ?? (rawStatus?.toLowerCase() == 'closed');
+      }
+      if (eventId.isEmpty || personnel == null) continue;
+
+      final lifecycle = isClosed
+          ? EventLifecycleStatus.closed
+          : EventLifecycleStatus.fromCode(rawStatus);
+
+      for (final p in personnel) {
+        final String pMemberId;
+        final String? pRoleCode;
+        final bool pReadOnly;
+        if (p is Map) {
+          pMemberId = (p['memberId'] as String?) ?? '';
+          pRoleCode = p['eventRole']?.toString();
+          pReadOnly = p['isReadOnly'] == true;
+        } else {
+          pMemberId = (p.memberId as String?) ?? '';
+          pRoleCode = p.eventRole?.toString();
+          pReadOnly = p.isReadOnly == true;
+        }
+        if (pMemberId.trim() != currentMemberId) continue;
+        final parsedRole = EventContextualRole.fromCode(pRoleCode);
+        if (parsedRole == null) continue;
+
+        final prev = nextMap[eventId];
+        if (prev == null ||
+            prev.role != parsedRole ||
+            prev.eventStatus != lifecycle ||
+            prev.isReadOnlyFlag != pReadOnly) {
+          nextMap[eventId] = EventPermissionContext(
+            eventId: eventId,
+            role: parsedRole,
+            eventStatus: lifecycle,
+            isReadOnlyFlag: pReadOnly,
+          );
+          changed = true;
+        }
+        break;
+      }
+    }
+
+    if (changed) {
+      state = state.copyWith(eventRolesByEventId: nextMap);
+    }
   }
 
   void switchPortalMode(PortalWorkspaceMode mode) {

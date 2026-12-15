@@ -144,6 +144,23 @@ class TaskModel {
 
   String get formattedDeadlineDate => AppFormatters.formatDate(deadline);
 
+  TaskStatusEnum get effectiveStatus =>
+      isOverdue ? TaskStatusEnum.overdue : status;
+
+  String deadlineLabel(DateTime now) {
+    if (status == TaskStatusEnum.completed) return '';
+    final gap = deadline.difference(now);
+    final duration = gap.abs();
+    final minutes = duration.inMinutes.remainder(60);
+    final time = duration.inHours > 0
+        ? "${duration.inHours}h${minutes.toString().padLeft(2, '0')}'"
+        : minutes == 0
+        ? '< 1p'
+        : '${minutes}p';
+    if (gap == Duration.zero) return 'Đến hạn';
+    return gap.isNegative ? 'Quá hạn $time' : 'Còn $time';
+  }
+
   bool get isOverdue =>
       status == TaskStatusEnum.overdue ||
       (status != TaskStatusEnum.completed && deadline.isBefore(DateTime.now()));
@@ -153,7 +170,7 @@ class TaskModel {
     if (status == TaskStatusEnum.completed || isOverdue) return false;
     final now = DateTime.now();
     final diff = deadline.difference(now);
-    return !diff.isNegative && diff.inHours <= 24;
+    return !diff.isNegative && diff <= const Duration(hours: 24);
   }
 
   /// [US-47] Hạng mục công việc đã trôi qua hạn chót từ 12 giờ trở lên
@@ -161,7 +178,7 @@ class TaskModel {
     if (status == TaskStatusEnum.completed) return false;
     final now = DateTime.now();
     final diff = now.difference(deadline);
-    return diff.inHours >= 12;
+    return diff >= const Duration(hours: 12);
   }
 
   /// Số giờ trễ hạn thực tế (phục vụ hiển thị badge `⚠️ Trễ 14h`)

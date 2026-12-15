@@ -86,6 +86,9 @@ class AnnualAuditMoneyText extends StatelessWidget {
 /// Dải kiểm tra điều kiện tiên quyết ngay dưới header (SHA-256 • Pending • Trạng thái năm).
 class AnnualAuditPreFlightStrip extends StatelessWidget {
   final bool isShaValid;
+  final bool isShaUnverified;
+  final bool preFlightCheckFailed;
+  final String? preFlightErrorMessage;
   final int verifiedEntries;
   final int totalEntries;
   final int brokenLinksCount;
@@ -97,6 +100,9 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
   const AnnualAuditPreFlightStrip({
     super.key,
     required this.isShaValid,
+    this.isShaUnverified = false,
+    this.preFlightCheckFailed = false,
+    this.preFlightErrorMessage,
     required this.verifiedEntries,
     required this.totalEntries,
     required this.brokenLinksCount,
@@ -113,28 +119,58 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
     final shaPill = _StatusPill(
       icon: isShaValid
           ? Icons.verified_user_outlined
-          : Icons.warning_amber_rounded,
+          : (isShaUnverified
+                ? Icons.help_outline_rounded
+                : Icons.warning_amber_rounded),
       label: isShaValid
           ? 'SHA-256: Toàn vẹn $verifiedEntries/$totalEntries khối'
-          : 'SHA-256: $brokenLinksCount điểm gãy',
-      bg: isShaValid ? const Color(0xFFECFDF5) : const Color(0xFFFEF2F2),
-      fg: isShaValid ? const Color(0xFF0F766E) : const Color(0xFFBA1A1A),
-      border: isShaValid ? const Color(0xFF99F6E4) : const Color(0xFFFECACA),
+          : (isShaUnverified
+                ? 'SHA-256: Chưa xác minh (không thể chốt)'
+                : 'SHA-256: $brokenLinksCount điểm gãy'),
+      bg: isShaValid
+          ? const Color(0xFFECFDF5)
+          : (isShaUnverified
+                ? const Color(0xFFFFFBEB)
+                : const Color(0xFFFEF2F2)),
+      fg: isShaValid
+          ? const Color(0xFF0F766E)
+          : (isShaUnverified
+                ? const Color(0xFFB45309)
+                : const Color(0xFFBA1A1A)),
+      border: isShaValid
+          ? const Color(0xFF99F6E4)
+          : (isShaUnverified
+                ? const Color(0xFFFDE68A)
+                : const Color(0xFFFECACA)),
     );
 
-    final pendingPill = _StatusPill(
-      icon: pendingTotal == 0
-          ? Icons.check_circle_outline
-          : Icons.hourglass_top_rounded,
-      label: pendingTotal == 0
-          ? 'Đề xuất chờ duyệt: 0 Pending'
-          : 'Đang vướng $pendingAdjustmentCount Bù trừ + $pendingDisbursementCount Chi quỹ Pending',
-      bg: pendingTotal == 0 ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
-      fg: pendingTotal == 0 ? const Color(0xFF0F766E) : const Color(0xFFB45309),
-      border: pendingTotal == 0
-          ? const Color(0xFF99F6E4)
-          : const Color(0xFFFDE68A),
-    );
+    final pendingPill = preFlightCheckFailed
+        ? _StatusPill(
+            icon: Icons.error_outline_rounded,
+            label:
+                preFlightErrorMessage ??
+                'Lỗi kiểm tra điều kiện tiên quyết — Thử tải lại',
+            bg: const Color(0xFFFEF2F2),
+            fg: const Color(0xFFBA1A1A),
+            border: const Color(0xFFFECACA),
+          )
+        : _StatusPill(
+            icon: pendingTotal == 0
+                ? Icons.check_circle_outline
+                : Icons.hourglass_top_rounded,
+            label: pendingTotal == 0
+                ? 'Đề xuất chờ duyệt: 0 Pending'
+                : 'Đang vướng $pendingAdjustmentCount Bù trừ + $pendingDisbursementCount Chi quỹ Pending',
+            bg: pendingTotal == 0
+                ? const Color(0xFFECFDF5)
+                : const Color(0xFFFFFBEB),
+            fg: pendingTotal == 0
+                ? const Color(0xFF0F766E)
+                : const Color(0xFFB45309),
+            border: pendingTotal == 0
+                ? const Color(0xFF99F6E4)
+                : const Color(0xFFFDE68A),
+          );
 
     final yearPill = _StatusPill(
       icon: matchedForYear != null

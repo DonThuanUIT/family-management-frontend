@@ -99,7 +99,9 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
   ) async {
     try {
       final cleanCode = inviteCode.trim();
-      final response = await _dio.get('position-links/$cleanCode');
+      final response = await _dio.get(
+        'position-links/${Uri.encodeComponent(cleanCode)}',
+      );
       final data = response.data;
       if (data != null) {
         final payload = (data is Map && data['data'] != null)
@@ -210,10 +212,10 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
   }
 
   PositionLinkItemModel _parseInvite(Map<String, dynamic> json) {
-    final inviteType = json['inviteType'] as String;
+    final inviteType = json['inviteType'] as String? ?? 'GeneralClanInvite';
     final branchId = json['targetBranchId'] as String? ?? '';
     return PositionLinkItemModel(
-      code: json['inviteCode'] as String,
+      code: json['inviteCode'] as String? ?? '',
       branchId: branchId,
       branchName:
           json['targetBranchName'] as String? ??
@@ -223,14 +225,17 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
           ? (json['targetMemberName'] as String? ?? 'Mã liên kết vị trí')
           : 'Mã mời chung gia phả',
       issuedBy: json['createdByAccountId'] as String? ?? '',
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toLocal() ??
+          DateTime.now(),
       isActivated: ((json['usedCount'] as num?)?.toInt() ?? 0) > 0,
       shareableUrl: json['shareableUrl'] as String? ?? '',
       targetMemberId: json['targetMemberId'] as String?,
-      maxUses: (json['maxUses'] as num).toInt(),
+      maxUses: (json['maxUses'] as num?)?.toInt() ?? 1,
       usedCount: (json['usedCount'] as num?)?.toInt() ?? 0,
-      expiresAt: DateTime.tryParse(json['expiresAt']?.toString() ?? ''),
-      isActive: json['isActive'] as bool,
+      expiresAt: DateTime.tryParse(json['expiresAt']?.toString() ?? '')
+          ?.toLocal(),
+      isActive: json['isActive'] as bool? ?? true,
       inviteType: inviteType,
     );
   }

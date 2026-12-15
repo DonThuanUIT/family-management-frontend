@@ -1,3 +1,8 @@
+import '../../../../core/error/failures.dart';
+import 'task_planning.dart';
+import '../../../../core/widgets/vnd_currency_text_form_field.dart';
+import '../../../../core/widgets/error_message_box.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,15 +54,13 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
-  final TextEditingController _budgetController = TextEditingController(
-    text: '0 ₫',
-  );
+  final TextEditingController _budgetController = TextEditingController();
 
   late DateTime _selectedDeadline;
   late TimeOfDay _selectedTime;
 
   AssigneeSelection? _selectedAssignee;
-  int _advanceBudgetInt = 0;
+
   bool _isSubmitting = false;
   String? _clientDeadlineError;
 
@@ -113,17 +116,6 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     );
   }
 
-  void _onBudgetChanged(String value) {
-    final digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
-    final amount = int.tryParse(digitsOnly) ?? 0;
-    _advanceBudgetInt = amount;
-    final formatted = AppFormatters.formatVnd(amount);
-    _budgetController.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final firstDeadline = _firstDeadlineAfter(now);
@@ -142,7 +134,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       initialDate: selectedDate.isBefore(firstDate) ? firstDate : selectedDate,
       firstDate: firstDate,
       lastDate: lastDate,
-      helpText: 'CHỌN HẠN CHÓT HOÀN THÀNH',
+      helpText: 'Chọn ngày hoàn thành',
     );
     if (mounted && picked != null) {
       setState(() {
@@ -156,7 +148,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _selectedTime,
-      helpText: 'CHỌN GIỜ HẠN CHÓT',
+      helpText: 'Chọn giờ hoàn thành',
     );
     if (mounted && picked != null) {
       setState(() {
@@ -176,7 +168,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       _clientDeadlineError =
           'Không còn thời điểm hợp lệ để đặt hạn chót trước sự kiện.';
     } else if (!deadline.isAfter(now)) {
-      _clientDeadlineError = 'Hạn chót phải là thời điểm trong tương lai';
+      _clientDeadlineError = 'Hãy chọn hạn chót sau thời điểm hiện tại.';
     } else if (!deadline.isBefore(eventTime)) {
       _clientDeadlineError =
           'Hạn chót phải trước ngày diễn ra sự kiện (${AppFormatters.formatDateTime(eventTime)})';
@@ -199,7 +191,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || !canPlanTasks(widget.event, DateTime.now())) return;
 
     _validateDeadlines(DateTime.now());
     if (!_formKey.currentState!.validate() || _clientDeadlineError != null) {
@@ -210,12 +202,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
     setState(() => _isSubmitting = true);
 
     try {
+      await verifyPlanningWindow(ref, widget.event);
+      if (!mounted) return;
       final request = CreateTaskRequestDto(
         taskName: _nameController.text.trim(),
         details: _detailsController.text.trim().isNotEmpty
             ? _detailsController.text.trim()
             : null,
-        advanceBudget: _advanceBudgetInt,
+        advanceBudget:
+            VndCurrencyTextFormField.amount(_budgetController.text) ?? 0,
         deadline: _combinedDeadline,
         assignedBranchId: _selectedAssignee?.branchId,
         assignedMemberId: _selectedAssignee?.memberId,
@@ -234,7 +229,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text('Tạo hạng mục công việc thành công!'),
+                Text('Đã tạo công việc.'),
               ],
             ),
             backgroundColor: Color(0xFF047857),
@@ -246,7 +241,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi lưu công việc: $e'),
+            content: Text(formatErrorMessage(e is Failure ? e.message : e)),
             backgroundColor: AppTheme.primaryCrimson,
           ),
         );
@@ -256,6 +251,10 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final planning = canPlanTasks(
+      widget.event,
+      ref.watch(taskClockProvider(widget.event.eventDatetime)),
+    );
     final canSetDeadline = !_lastDeadline.isBefore(
       _firstDeadlineAfter(DateTime.now()),
     );
@@ -267,6 +266,11 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (!planning)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(planningClosedMessage),
+            ),
           // Drag handle for mobile
           Container(
             margin: const EdgeInsets.only(top: 12),
@@ -302,7 +306,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tạo Hạng Mục Phân Việc',
+                        'Tạo công việc',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -310,7 +314,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                         ),
                       ),
                       Text(
-                        'Phân hệ Ban tổ chức sự kiện',
+                        'Nhập thông tin công việc và chọn người phụ trách nếu đã có.',
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF6B5E55),
@@ -364,7 +368,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       maxLength: 4000,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        labelText: 'Nội dung chi tiết (Tùy chọn)',
+                        labelText: 'Nội dung công việc (không bắt buộc)',
                         hintText: 'Mô tả số lượng mâm quả, yêu cầu chuẩn bị...',
                         alignLabelWithHint: true,
                       ),
@@ -372,15 +376,15 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                     const SizedBox(height: 14),
 
                     // Ngân sách tạm ứng dự kiến (VNĐ - int)
-                    TextFormField(
+                    VndCurrencyTextFormField(
                       controller: _budgetController,
-                      keyboardType: TextInputType.number,
+                      enabled: !_isSubmitting,
                       decoration: const InputDecoration(
                         labelText: 'Ngân sách tạm ứng dự kiến (VNĐ)',
                         prefixIcon: Icon(Icons.payments_outlined, size: 20),
-                        helperText: 'Dự toán chuẩn bị; phiếu tạm ứng thực tế do Thủ quỹ duyệt',
+                        helperMaxLines: 3,
+                        helperText: 'Đây là số tiền dự kiến. Thủ quỹ sẽ duyệt phiếu tạm ứng riêng.',
                       ),
-                      onChanged: _onBudgetChanged,
                     ),
                     const SizedBox(height: 14),
 
@@ -452,7 +456,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
                     // Đối tượng nhận việc
                     const Text(
-                      'Đối tượng nhận việc (Tùy chọn)',
+                      'Người hoặc nhánh phụ trách (không bắt buộc)',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
@@ -510,7 +514,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                                     ),
                                   )
                                 : const Text(
-                                    'Chưa chỉ định (Trạng thái: Chưa giao)',
+                                    'Chưa giao việc',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontStyle: FontStyle.italic,
@@ -571,11 +575,13 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text('Hủy bỏ'),
+                  child: const Text('Hủy'),
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
-                  onPressed: _isSubmitting || !canSetDeadline ? null : _submit,
+                  onPressed: _isSubmitting || !canSetDeadline || !planning
+                      ? null
+                      : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
@@ -597,7 +603,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                           ),
                         )
                       : const Text(
-                          'Lưu Phân Công',
+                          'Tạo công việc',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

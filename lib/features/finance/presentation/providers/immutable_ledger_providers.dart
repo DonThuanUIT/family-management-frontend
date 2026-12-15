@@ -1,11 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../../domain/repositories/ledger_repository.dart';
+
+/// Chuẩn hóa thông báo lỗi Sổ cái thân thiện, không lộ chuỗi Exception kỹ thuật thô.
+String formatLedgerFailure(Object error) {
+  return formatErrorMessage(error);
+}
 
 /// Bộ lọc nhanh theo loại bút toán trên Sổ cái Quỹ chung (US-61 / US-62).
 enum ImmutableLedgerFilter {
@@ -259,6 +266,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
 
   @override
   ImmutableLedgerState build() {
+    ref.watch(privateSessionRevisionProvider);
     return const ImmutableLedgerState();
   }
 
@@ -288,7 +296,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
           size: state.size,
         );
       } catch (e) {
-        historyError = e.toString();
+        historyError = formatLedgerFailure(e);
       }
     }
 
@@ -296,7 +304,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       try {
         report = await _repository.verifyLedgerIntegrity();
       } catch (e) {
-        auditError = e.toString();
+        auditError = formatLedgerFailure(e);
       }
     }
 
@@ -470,7 +478,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
-        errorMessage: () => e.toString(),
+        errorMessage: () => formatLedgerFailure(e),
       );
     }
   }
@@ -491,7 +499,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       if (!ref.mounted) return null;
       state = state.copyWith(
         isAuditing: false,
-        auditErrorMessage: () => e.toString(),
+        auditErrorMessage: () => formatLedgerFailure(e),
       );
       return null;
     }
@@ -541,7 +549,7 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
       if (!ref.mounted || state.selectedTransactionId != transactionId) return;
       state = state.copyWith(
         isLoadingDetail: false,
-        detailErrorMessage: () => e.toString(),
+        detailErrorMessage: () => formatLedgerFailure(e),
       );
     }
   }

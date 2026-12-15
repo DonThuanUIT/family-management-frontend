@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:familyfund_app/core/widgets/vnd_currency_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/widgets/error_message_box.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -78,14 +81,6 @@ class _CreateAdvanceVoucherSheetState
     super.dispose();
   }
 
-  void _onAmountChanged(String value) {
-    final clean = value.replaceAll(RegExp(r'[^0-9]'), '');
-    final parsed = int.tryParse(clean) ?? 0;
-    setState(() {
-      _amountInt = parsed;
-    });
-  }
-
   Future<void> _pickReceivedDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -116,10 +111,35 @@ class _CreateAdvanceVoucherSheetState
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_amountInt <= 0) {
+    final amount =
+        VndCurrencyTextFormField.amount(
+          _amountController.text.replaceAll(RegExp(r'[^0-9]'), ''),
+        ) ??
+        0;
+    if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Số tiền tạm ứng phải lớn hơn 0 đ'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final receivedDay = DateTime(
+      _receivedDate.year,
+      _receivedDate.month,
+      _receivedDate.day,
+    );
+    final deadlineDay = DateTime(
+      _settlementDeadline.year,
+      _settlementDeadline.month,
+      _settlementDeadline.day,
+    );
+    if (deadlineDay.isBefore(receivedDay)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Hạn nộp chứng từ phải từ ngày nhận tiền trở về sau.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -140,7 +160,7 @@ class _CreateAdvanceVoucherSheetState
     final request = CreateAdvanceVoucherRequestDto(
       taskId: widget.task.taskId,
       recipientMemberId: recipientId,
-      advanceAmount: _amountInt,
+      advanceAmount: amount,
       receivedDate: _receivedDate,
       settlementDeadline: _settlementDeadline,
       commitmentNotes: _notesController.text.trim(),
@@ -171,7 +191,9 @@ class _CreateAdvanceVoucherSheetState
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi lập phiếu tạm ứng: $e'),
+            content: Text(
+              'Lỗi khi lập phiếu tạm ứng: ${formatErrorMessage(e)}',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -382,11 +404,9 @@ class _CreateAdvanceVoucherSheetState
                 ),
               ),
               const SizedBox(height: 6),
-              TextFormField(
+              VndCurrencyTextFormField(
                 controller: _amountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: const [VndAmountFormatter()],
-                onChanged: _onAmountChanged,
+                onChanged: (value) => setState(() => _amountInt = value ?? 0),
                 decoration: InputDecoration(
                   hintText: 'Nhập số tiền tạm ứng',
                   prefixIcon: const Icon(Icons.payments_outlined, size: 20),
@@ -398,7 +418,9 @@ class _CreateAdvanceVoucherSheetState
                   ),
                 ),
                 validator: (val) {
-                  if (_amountInt <= 0) {
+                  final amount =
+                      VndCurrencyTextFormField.amount(val ?? '') ?? 0;
+                  if (amount <= 0) {
                     return 'Số tiền tạm ứng phải lớn hơn 0 đ';
                   }
                   return null;

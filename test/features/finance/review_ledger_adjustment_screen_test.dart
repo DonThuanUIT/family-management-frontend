@@ -407,6 +407,10 @@ void main() {
         find.byKey(const Key('approve_description_input')),
         'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',
       );
+      await tester.enterText(
+        find.byKey(const Key('approve_adjustment_password_input')),
+        'Secret123!',
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -417,6 +421,7 @@ void main() {
       expect(repo.reviewCallCount, 1);
       expect(repo.lastReviewDto?.requestId, 'LAR00VALID000001');
       expect(repo.lastReviewDto?.approved, isTrue);
+      expect(repo.lastReviewDto?.confirmPassword, 'Secret123!');
       expect(
         repo.lastReviewDto?.description,
         'Đồng ý bổ sung công đức Chi 3 vào Sổ cái.',

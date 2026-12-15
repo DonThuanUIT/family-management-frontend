@@ -1,5 +1,6 @@
 import '../../features/report/presentation/routes/report_routes.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ import '../../features/auth/presentation/screens/invite_code_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/my_profile_screen.dart';
 import '../../features/auth/presentation/screens/pending_approval_screen.dart';
+import '../../features/auth/presentation/screens/register_creator_otp_screen.dart';
 import '../../features/auth/presentation/screens/register_creator_screen.dart';
 import '../../features/auth/presentation/screens/register_member_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
@@ -59,13 +61,92 @@ final _shellNavigatorKey = GlobalKey<NavigatorState>();
 /// Provider xác định vị trí khởi đầu của ứng dụng (mặc định là Login Screen '/login').
 final initialLocationProvider = Provider<String>((ref) => '/login');
 
+/// Resolves global authentication and per-route RBAC redirects for GoRouter.
+String? resolveAppRouteRedirect({
+  required String path,
+  required bool isDebugMode,
+  required AuthState auth,
+  required DualRbacSession session,
+}) {
+  if (path == '/auth') {
+    return isDebugMode ? null : '/login';
+  }
+
+  const publicRoutes = <String>{
+    '/',
+    '/welcome',
+    '/login',
+    '/claim-position',
+    '/join',
+    '/register-creator',
+    '/register-creator/verify-otp',
+    '/invite-code',
+    '/register-member',
+    '/pending-approval',
+    '/forgot-password',
+  };
+  final isPublicRoute = publicRoutes.contains(path);
+
+  final hasActiveSession =
+      auth.isAuthenticated ||
+      session.accountId.trim().isNotEmpty ||
+      session.globalRoles.isNotEmpty;
+
+  if (!hasActiveSession) {
+    return isPublicRoute ? null : '/login';
+  }
+
+  if (path == '/roles' || path == '/audit-logs') {
+    return (session.isClanHead || session.isAdmin) ? null : '/home';
+  }
+  if (path == '/admin/backups') {
+    return session.canManageDatabaseBackups ? null : '/home';
+  }
+  if (path == '/clan-invites' ||
+      path == '/join-requests' ||
+      path == '/members/import') {
+    return session.canReviewBranchJoinRequests ? null : '/home';
+  }
+  if (path == '/finance/ledger/review-adjustments') {
+    return session.canApproveLedgerAdjustment ? null : '/finance/ledger';
+  }
+  if (path == '/finance/ledger/propose-adjustment') {
+    return session.canAccessLedgerAdjustmentProposal ? null : '/finance/ledger';
+  }
+  if (path == '/finance/disbursements/propose') {
+    return session.canProposeCommonFundDisbursement ? null : '/finance/ledger';
+  }
+  if (path == '/finance/disbursements/review') {
+    return session.canReviewCommonFundDisbursement ? null : '/finance/ledger';
+  }
+  return null;
+}
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void trigger() => notifyListeners();
+}
+
 /// Cấu hình điều hướng tập trung với GoRouter hỗ trợ cả Web URL routing và Mobile Deep Linking.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final initialLocation = ref.watch(initialLocationProvider);
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen<AuthState>(authStateProvider, (_, _) => refreshNotifier.trigger());
+  ref.listen<DualRbacSession>(
+    dualRbacSessionProvider,
+    (_, _) => refreshNotifier.trigger(),
+  );
+  ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: initialLocation,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) => resolveAppRouteRedirect(
+      path: state.uri.path,
+      isDebugMode: kDebugMode,
+      auth: ref.read(authStateProvider),
+      session: ref.read(dualRbacSessionProvider),
+    ),
     routes: [
       // 1. Màn hình Khởi động (Splash)
       GoRoute(
@@ -116,7 +197,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final code =
               state.uri.queryParameters['code'] ??
               state.uri.queryParameters['inviteCode'];
-          return LoginScreen(initialInviteCode: code, initialTabIndex: 0);
+          return InviteCodeScreen(initialCode: code);
+        },
+      ),
+      GoRoute(
+        path: '/position-link',
+        name: 'position-link',
+        builder: (context, state) {
+          final code =
+              state.uri.queryParameters['code'] ??
+              state.uri.queryParameters['inviteCode'];
+          return InviteCodeScreen(initialCode: code);
         },
       ),
 
@@ -126,12 +217,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'register-creator',
         builder: (context, state) => const RegisterCreatorScreen(),
       ),
+      GoRoute(
+        path: '/register-creator/verify-otp',
+        name: 'register-creator-verify-otp',
+        builder: (context, state) {
+          final draft = state.extra is RegisterCreatorDraft
+              ? state.extra as RegisterCreatorDraft
+              : null;
+          return RegisterCreatorOtpScreen(draft: draft);
+        },
+      ),
 
       // 5. Màn hình Nhập / Quét Mã Thư Mời (Invite Code Entry)
       GoRoute(
         path: '/invite-code',
         name: 'invite-code',
-        builder: (context, state) => const InviteCodeScreen(),
+        builder: (context, state) {
+          final code =
+              state.uri.queryParameters['code'] ??
+              state.uri.queryParameters['inviteCode'];
+          return InviteCodeScreen(initialCode: code);
+        },
       ),
 
       // 6. Màn hình Ghi Tên Vào Gia Phả (Register Member)
@@ -176,6 +282,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             HeritageAppShell(location: state.uri.path, child: child),
         routes: [
+          // Match the import URL before treating its last segment as a member ID.
+          GoRoute(
+            path: '/members/import',
+            name: 'members-import',
+            builder: (context, state) => const MemberImportScreen(),
+          ),
           GoRoute(
             path: '/members/:memberId',
             name: 'member-detail',
@@ -572,13 +684,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/profile',
             name: 'profile',
             builder: (context, state) => const MyProfileScreen(),
-          ),
-
-          // 18. Nhập hàng loạt thành viên từ file Excel/CSV (US-31)
-          GoRoute(
-            path: '/members/import',
-            name: 'members-import',
-            builder: (context, state) => const MemberImportScreen(),
           ),
 
           // 19. Màn hình Quản Lý Yêu Cầu Gia Nhập Cho Trưởng Tộc / Trưởng Chi (US-33)

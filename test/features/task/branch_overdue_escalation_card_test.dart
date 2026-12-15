@@ -171,12 +171,12 @@ void main() {
         expect(find.text('Trễ 16h'), findsOneWidget);
 
         // 3. Action buttons
-        expect(find.text('Đôn đốc ngay'), findsNWidgets(2));
+        expect(find.text('Chưa hỗ trợ gửi'), findsNWidgets(2));
       },
     );
 
     testWidgets(
-      'Tapping "Đôn đốc ngay" displays Nudge dialog and sends notification',
+      'Tapping "Đôn đốc ngay" displays Nudge dialog and invokes callback without claiming delivery',
       (tester) async {
         TaskModel? nudgedTask;
 
@@ -212,7 +212,7 @@ void main() {
         expect(nudgedTask, equals(overdueTask1));
         expect(
           find.text('Đã gửi thông báo đôn đốc thành công tới Nguyễn Văn Em!'),
-          findsOneWidget,
+          findsNothing,
         );
       },
     );

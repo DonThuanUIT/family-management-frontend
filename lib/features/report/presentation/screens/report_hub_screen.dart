@@ -23,7 +23,7 @@ class ReportHubScreen extends ConsumerWidget {
         title: const Text('Báo cáo dòng họ'),
         actions: [
           IconButton(
-            tooltip: 'Làm mới quyền báo cáo',
+            tooltip: 'Làm mới danh sách báo cáo',
             onPressed: () {
               ref.invalidate(reportEventsProvider);
               ref.invalidate(reportPermissionsProvider);
@@ -40,20 +40,13 @@ class ReportHubScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Chín báo cáo',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Chọn báo cáo, sau đó chọn tiêu chí và xem hoặc xuất / in. Quyền dữ liệu được máy chủ kiểm tra.',
-                ),
+                const Text('Chọn báo cáo bạn muốn xem.'),
                 permissions.when(
                   data: (list) => list.isEmpty
                       ? const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            'Chưa có sự kiện. Các báo cáo gia phả và quỹ vẫn có thể được mở theo quyền.',
+                            'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ mà mình có quyền truy cập.',
                           ),
                         )
                       : const SizedBox.shrink(),
@@ -121,12 +114,12 @@ class ReportHubScreen extends ConsumerWidget {
                                     ),
                                     label: Text(
                                       report.canOpen(session, events)
-                                          ? 'Mở báo cáo'
+                                          ? 'Xem báo cáo'
                                           : report.needsEventPermissions(
                                                   session,
                                                 ) &&
                                                 !permissions.hasValue
-                                          ? 'Chưa xác minh quyền sự kiện'
+                                          ? 'Chưa kiểm tra được quyền xem'
                                           : 'Chưa có quyền truy cập',
                                     ),
                                   ),
@@ -157,7 +150,7 @@ class ReportIntegrationError extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Không tải được dữ liệu sự kiện / quyền báo cáo. Vui lòng thử lại.',
+          'Không tải được danh sách sự kiện để kiểm tra quyền xem báo cáo.',
         ),
         TextButton(onPressed: onRetry, child: const Text('Thử lại')),
       ],
@@ -210,7 +203,7 @@ class ReportEntryGuard extends ConsumerWidget {
           Text(report.access),
           TextButton(
             onPressed: () => context.go('/reports'),
-            child: const Text('Về danh mục báo cáo'),
+            child: const Text('Về trang Báo cáo'),
           ),
         ],
       ),

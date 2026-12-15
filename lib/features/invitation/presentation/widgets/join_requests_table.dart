@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +19,7 @@ class JoinRequestsTable extends ConsumerWidget {
     }
 
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -32,320 +34,362 @@ class JoinRequestsTable extends ConsumerWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 1000),
-            child: DataTable(
-              headingRowColor: WidgetStateProperty.all(const Color(0xFFFAF9F5)),
-              headingTextStyle: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF54433E),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tableMinWidth = constraints.maxWidth > 1000
+                ? constraints.maxWidth
+                : 1000.0;
+            final controller = ScrollController();
+            return ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  PointerDeviceKind.touch,
+                  PointerDeviceKind.mouse,
+                  PointerDeviceKind.trackpad,
+                },
               ),
-              dataRowMinHeight: 64,
-              dataRowMaxHeight: 76,
-              columnSpacing: 20,
-              horizontalMargin: 20,
-              columns: const [
-                DataColumn(label: Text('MÃ ĐƠN')),
-                DataColumn(label: Text('ỨNG VIÊN XIN GIA NHẬP')),
-                DataColumn(label: Text('PHÂN NHÁNH ĐỀ XUẤT')),
-                DataColumn(label: Text('LOẠI ĐỀ XUẤT')),
-                DataColumn(label: Text('NGÀY NỘP')),
-                DataColumn(label: Text('TRẠNG THÁI')),
-                DataColumn(label: Text('THAO TÁC')),
-              ],
-              rows: requests.map((item) {
-                final isPending =
-                    item.approvalStatus == JoinRequestApprovalStatus.pending;
-
-                return DataRow(
-                  cells: [
-                    // 1. Mã đơn
-                    DataCell(
-                      InkWell(
-                        onTap: () => JoinRequestDetailDialog.show(
-                          context,
-                          request: item,
-                        ),
-                        child: Text(
-                          item.requestId,
-                          style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF8F482F),
-                          ),
-                        ),
+              child: Scrollbar(
+                controller: controller,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: controller,
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: tableMinWidth),
+                    child: DataTable(
+                      headingRowColor: WidgetStateProperty.all(
+                        const Color(0xFFFAF9F5),
                       ),
-                    ),
+                      headingTextStyle: const TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF54433E),
+                      ),
+                      dataRowMinHeight: 64,
+                      dataRowMaxHeight: 76,
+                      columnSpacing: 20,
+                      horizontalMargin: 20,
+                      columns: const [
+                        DataColumn(label: Text('MÃ ĐƠN')),
+                        DataColumn(label: Text('ỨNG VIÊN XIN GIA NHẬP')),
+                        DataColumn(label: Text('PHÂN NHÁNH ĐỀ XUẤT')),
+                        DataColumn(label: Text('LOẠI ĐỀ XUẤT')),
+                        DataColumn(label: Text('NGÀY NỘP')),
+                        DataColumn(label: Text('TRẠNG THÁI')),
+                        DataColumn(label: Text('THAO TÁC')),
+                      ],
+                      rows: requests.map((item) {
+                        final isPending =
+                            item.approvalStatus ==
+                            JoinRequestApprovalStatus.pending;
 
-                    // 2. Ứng viên
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.fullName,
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: Color(0xFF1C1C1A),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Text(
-                                item.phoneNumber ?? '---',
-                                style: const TextStyle(
-                                  fontFamily: 'JetBrains Mono',
-                                  fontSize: 11.5,
-                                  color: Color(0xFF54433E),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF0EDEB),
-                                  borderRadius: BorderRadius.circular(4),
+                        return DataRow(
+                          cells: [
+                            // 1. Mã đơn
+                            DataCell(
+                              InkWell(
+                                onTap: () => JoinRequestDetailDialog.show(
+                                  context,
+                                  request: item,
                                 ),
                                 child: Text(
-                                  item.gender == 'Male'
-                                      ? 'Nam'
-                                      : (item.gender == 'Female'
-                                            ? 'Nữ'
-                                            : 'Khác'),
+                                  item.requestId,
                                   style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Color(0xFF54433E),
+                                    fontFamily: 'JetBrains Mono',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF8F482F),
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // 3. Phân nhánh đề xuất
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.targetBranchName ?? item.targetBranchId,
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1C1C1A),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Đời thứ: Đời ${item.proposedGeneration}',
-                            style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
-                              fontSize: 11,
-                              color: Color(0xFF6B584E),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
 
-                    // 4. Loại đề xuất
-                    DataCell(
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              item.proposalType == ProposalType.newChildBranch
-                              ? const Color(0xFFE8F5E9)
-                              : const Color(0xFFF0EDEB),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          item.proposalType == ProposalType.newChildBranch
-                              ? 'Tách Chi Nhánh Mới'
-                              : 'Gia Nhập Nhánh',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color:
-                                item.proposalType == ProposalType.newChildBranch
-                                ? const Color(0xFF006E2A)
-                                : const Color(0xFF54433E),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // 5. Ngày nộp
-                    DataCell(
-                      Text(
-                        _formatDate(item.createdAt),
-                        style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
-                          fontSize: 12,
-                          color: Color(0xFF54433E),
-                        ),
-                      ),
-                    ),
-
-                    // 6. Trạng thái
-                    DataCell(_buildStatusBadge(item.approvalStatus)),
-
-                    // 7. Thao tác
-                    DataCell(
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Xem chi tiết
-                          Tooltip(
-                            message: 'Xem hồ sơ chi tiết và điều chỉnh nhánh',
-                            child: OutlinedButton(
-                              onPressed: () => JoinRequestDetailDialog.show(
-                                context,
-                                request: item,
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                side: const BorderSide(
-                                  color: Color(0xFFDAC1BA),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
+                            // 2. Ứng viên
+                            DataCell(
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(
-                                    Icons.visibility_outlined,
-                                    size: 14,
-                                    color: Color(0xFF54433E),
-                                  ),
-                                  SizedBox(width: 4),
                                   Text(
-                                    'Chi Tiết',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: Color(0xFF54433E),
+                                    item.fullName,
+                                    style: const TextStyle(
+                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: Color(0xFF1C1C1A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        item.phoneNumber ?? '---',
+                                        style: const TextStyle(
+                                          fontFamily: 'JetBrains Mono',
+                                          fontSize: 11.5,
+                                          color: Color(0xFF54433E),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF0EDEB),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          item.gender == 'Male'
+                                              ? 'Nam'
+                                              : (item.gender == 'Female'
+                                                    ? 'Nữ'
+                                                    : 'Khác'),
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: Color(0xFF54433E),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // 3. Phân nhánh đề xuất
+                            DataCell(
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    item.targetBranchName ??
+                                        item.targetBranchId,
+                                    style: const TextStyle(
+                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF1C1C1A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Đời thứ: Đời ${item.proposedGeneration}',
+                                    style: const TextStyle(
+                                      fontFamily: 'JetBrains Mono',
+                                      fontSize: 11,
+                                      color: Color(0xFF6B584E),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
 
-                          if (isPending) ...[
-                            const SizedBox(width: 6),
-                            // Nút Duyệt
-                            Tooltip(
-                              message: 'Phê duyệt gia nhập ngay',
-                              child: ElevatedButton(
-                                onPressed: () => JoinRequestDetailDialog.show(
-                                  context,
-                                  request: item,
+                            // 4. Loại đề xuất
+                            DataCell(
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF006E2A),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  elevation: 0,
+                                decoration: BoxDecoration(
+                                  color:
+                                      item.proposalType ==
+                                          ProposalType.newChildBranch
+                                      ? const Color(0xFFE8F5E9)
+                                      : const Color(0xFFF0EDEB),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.check, size: 14),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Duyệt',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
+                                child: Text(
+                                  item.proposalType ==
+                                          ProposalType.newChildBranch
+                                      ? 'Tách Chi Nhánh Mới'
+                                      : 'Gia Nhập Nhánh',
+                                  style: TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        item.proposalType ==
+                                            ProposalType.newChildBranch
+                                        ? const Color(0xFF006E2A)
+                                        : const Color(0xFF54433E),
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
 
-                            // Nút Từ chối
-                            Tooltip(
-                              message: 'Từ chối đơn gia nhập',
-                              child: OutlinedButton(
-                                onPressed: () => RejectJoinRequestDialog.show(
-                                  context,
-                                  request: item,
+                            // 5. Ngày nộp
+                            DataCell(
+                              Text(
+                                _formatDate(item.createdAt),
+                                style: const TextStyle(
+                                  fontFamily: 'JetBrains Mono',
+                                  fontSize: 12,
+                                  color: Color(0xFF54433E),
                                 ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Color(0xFFBA1A1A),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 6,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.close,
-                                      size: 14,
-                                      color: Color(0xFFBA1A1A),
+                              ),
+                            ),
+
+                            // 6. Trạng thái
+                            DataCell(_buildStatusBadge(item.approvalStatus)),
+
+                            // 7. Thao tác
+                            DataCell(
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Xem chi tiết
+                                  Tooltip(
+                                    message: 'Xem hồ sơ chi tiết và điều chỉnh nhánh',
+                                    child: OutlinedButton(
+                                      onPressed: () =>
+                                          JoinRequestDetailDialog.show(
+                                            context,
+                                            request: item,
+                                          ),
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        side: const BorderSide(
+                                          color: Color(0xFFDAC1BA),
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.visibility_outlined,
+                                            size: 14,
+                                            color: Color(0xFF54433E),
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            'Chi Tiết',
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              color: Color(0xFF54433E),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Từ Chối',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: Color(0xFFBA1A1A),
-                                        fontWeight: FontWeight.bold,
+                                  ),
+
+                                  if (isPending) ...[
+                                    const SizedBox(width: 6),
+                                    // Nút Duyệt
+                                    Tooltip(
+                                      message: 'Phê duyệt gia nhập ngay',
+                                      child: ElevatedButton(
+                                        onPressed: () =>
+                                            JoinRequestDetailDialog.show(
+                                              context,
+                                              request: item,
+                                            ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFF006E2A,
+                                          ),
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          elevation: 0,
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.check, size: 14),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'Duyệt',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+
+                                    // Nút Từ chối
+                                    Tooltip(
+                                      message: 'Từ chối đơn gia nhập',
+                                      child: OutlinedButton(
+                                        onPressed: () =>
+                                            RejectJoinRequestDialog.show(
+                                              context,
+                                              request: item,
+                                            ),
+                                        style: OutlinedButton.styleFrom(
+                                          side: const BorderSide(
+                                            color: Color(0xFFBA1A1A),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 6,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.close,
+                                              size: 14,
+                                              color: Color(0xFFBA1A1A),
+                                            ),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'Từ Chối',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                color: Color(0xFFBA1A1A),
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                           ],
-                        ],
-                      ),
+                        );
+                      }).toList(),
                     ),
-                  ],
-                );
-              }).toList(),
-            ),
-          ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

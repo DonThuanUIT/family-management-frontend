@@ -202,8 +202,8 @@ void main() {
   final openEvent = EventModel(
     eventId: 'EV-01',
     eventName: 'Đại Lễ Giỗ Tổ Tiên Lạc',
-    eventDatetime: DateTime(2026, 12, 1, 8, 0),
-    status: 'Upcoming',
+    eventDatetime: DateTime.now().add(const Duration(days: 10)),
+    status: 'RegistrationOpen',
     estimatedBudget: 50000000,
     location: 'Từ Đường Vũ Tộc',
     createdAt: DateTime(2026, 1, 1),
@@ -263,6 +263,11 @@ void main() {
       // 2. Action buttons for authorized user in Open event
       expect(find.text('Tạo việc'), findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        find.text('Mua sắm lễ vật hương hoa'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       // 3. Task cards rendered
       expect(find.text('Mua sắm lễ vật hương hoa'), findsOneWidget);
       expect(find.text('Dựng rạp sân chính và bàn ghế'), findsOneWidget);
@@ -375,11 +380,11 @@ void main() {
       await tester.ensureVisible(reassign);
       await tester.tap(reassign);
       await tester.pumpAndSettle();
-      final save = find.widgetWithText(ElevatedButton, 'Lưu Phân Công');
+      final save = find.widgetWithText(ElevatedButton, 'Lưu phân công');
       expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
       await tester.tap(find.text('Chọn lại'));
       await tester.pumpAndSettle();
-      expect(find.text('Bỏ chọn (Chưa giao)'), findsNothing);
+      expect(find.text('Bỏ chọn người phụ trách'), findsNothing);
       await tester.tap(find.text('Người phụ trách mới'));
       await tester.tap(find.text('Xác Nhận Chọn'));
       await tester.pumpAndSettle();
@@ -426,18 +431,22 @@ void main() {
 
     final completeButton = find.text('Đánh dấu hoàn thành');
     await tester.ensureVisible(completeButton);
+    await tester.pumpAndSettle();
     await tester.tap(completeButton);
     await tester.pumpAndSettle();
     expect(taskRepo.mockTasks.single.status, TaskStatusEnum.inProgress);
-    await tester.tap(find.text('Xác nhận'));
+    await tester.tap(find.text('Hoàn thành'));
     await tester.pumpAndSettle();
 
     expect(taskRepo.mockTasks.single.status, TaskStatusEnum.completed);
     expect(completeButton, findsNothing);
-    await tester.tap(find.text('Đã xong (1)'));
+    final completedFilter = find.text('Đã xong (1)');
+    await tester.ensureVisible(completedFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(completedFilter);
     await tester.pumpAndSettle();
     expect(find.text(task.taskName), findsOneWidget);
-    expect(find.text('Đã nghiệm thu'), findsOneWidget);
+    expect(find.text('Đã hoàn thành'), findsWidgets);
   });
 
   testWidgets('EventTaskListScreen filters tasks by status tab', (
@@ -537,6 +546,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chưa có hạng mục công việc nào'), findsOneWidget);
-    expect(find.text('Tạo Công Việc Đầu Tiên'), findsOneWidget);
+    expect(find.text('Tạo công việc'), findsOneWidget);
   });
 }

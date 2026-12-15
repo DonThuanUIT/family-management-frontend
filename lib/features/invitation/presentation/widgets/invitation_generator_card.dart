@@ -366,35 +366,32 @@ class _InvitationGeneratorCardState
               borderRadius: AppTheme.dropdownBorderRadius,
               dropdownColor: AppColors.surface,
               isExpanded: true,
-              value: state.generation,
               icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF54433E)),
               style: const TextStyle(
                 fontSize: 12.5,
                 color: Color(0xFF1C1C1A),
                 fontWeight: FontWeight.w500,
               ),
-              items: const [
-                DropdownMenuItem<int>(
-                  value: 3,
-                  child: Text('Đời thứ 3 (Tam thế)'),
-                ),
-                DropdownMenuItem<int>(
-                  value: 4,
-                  child: Text('Đời thứ 4 (Tứ thế)'),
-                ),
-                DropdownMenuItem<int>(
-                  value: 5,
-                  child: Text('Đời thứ 5 (Ngũ thế tử tôn)'),
-                ),
-                DropdownMenuItem<int>(
-                  value: 6,
-                  child: Text('Đời thứ 6 (Lục thế hậu duệ)'),
-                ),
-                DropdownMenuItem<int>(
-                  value: 7,
-                  child: Text('Đời thứ 7 (Thất thế)'),
-                ),
-              ],
+              items: () {
+                final base = state.selectedBranch.baseGeneration;
+                final startGen = base > 2 ? base : 2;
+                final generations = List.generate(7, (i) => startGen + i);
+                return generations
+                    .map(
+                      (g) => DropdownMenuItem<int>(
+                        value: g,
+                        child: Text('Đời thứ $g'),
+                      ),
+                    )
+                    .toList();
+              }(),
+              value: () {
+                final base = state.selectedBranch.baseGeneration;
+                final startGen = base > 2 ? base : 2;
+                if (state.generation < startGen) return startGen;
+                if (state.generation > startGen + 6) return startGen + 6;
+                return state.generation;
+              }(),
               onChanged: (val) {
                 if (val != null) {
                   notifier.setGeneration(val);
@@ -469,10 +466,12 @@ class _InvitationGeneratorCardState
           const SizedBox(width: 6),
           Expanded(
             child: SelectableText(
-              state.currentShareableUrl,
+              state.currentInviteCode.isNotEmpty
+                  ? state.currentInviteCode
+                  : state.currentShareableUrl,
               style: const TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 11.5,
+                fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF8F482F),
               ),
@@ -503,7 +502,7 @@ class _InvitationGeneratorCardState
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    state.hasCopied ? '✓ Đã Sao Chép' : '📋 Sao Chép Link',
+                    state.hasCopied ? '✓ Đã Sao Chép' : '📋 Sao Chép Mã',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

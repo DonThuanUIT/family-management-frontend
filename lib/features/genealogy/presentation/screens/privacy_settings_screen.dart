@@ -1,3 +1,6 @@
+import '../../../auth/presentation/providers/profile_provider.dart';
+import '../../../../core/utils/formatters.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +22,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(memberPrivacyProvider);
     final notifier = ref.read(memberPrivacyProvider.notifier);
+    final profileState = ref.watch(profileProvider);
     final authUser = ref.watch(authStateProvider).user;
 
     // Lắng nghe thay đổi để hiển thị thông báo
@@ -66,7 +70,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
         context,
         const HeritageNavBar(
           currentRoute: '/privacy-settings',
-          customTitle: 'Quyền Riêng Tư Cá Nhân',
+          customTitle: 'Quyền riêng tư',
         ),
       ),
       bottomNavigationBar: const HeritageBottomNavBar(
@@ -75,6 +79,14 @@ class PrivacySettingsScreen extends ConsumerWidget {
       body: state.isLoading
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primaryCrimson),
+            )
+          : state.savedSettings == null && state.errorMessage != null
+          ? Center(
+              child: TextButton.icon(
+                onPressed: notifier.loadSettings,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Không tải được quyền riêng tư. Thử lại'),
+              ),
             )
           : RefreshIndicator(
               color: AppTheme.primaryCrimson,
@@ -95,11 +107,23 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         const SizedBox(height: 20),
                         _buildSettingsCard(context, state, notifier),
                         const SizedBox(height: 20),
-                        _buildLivePreviewCard(
-                          context,
-                          state,
-                          authUser?.fullName,
-                        ),
+                        if (profileState.isLoading)
+                          const LinearProgressIndicator()
+                        else if (profileState.profile == null)
+                          TextButton.icon(
+                            onPressed: ref
+                                .read(profileProvider.notifier)
+                                .loadProfile,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Không tải được hồ sơ. Thử lại'),
+                          )
+                        else
+                          _buildLivePreviewCard(
+                            context,
+                            state,
+                            authUser?.fullName,
+                            profileState,
+                          ),
                         const SizedBox(height: 24),
                         _buildActionButtons(context, state, notifier),
                         const SizedBox(height: 32),
@@ -137,7 +161,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Quy tắc Bảo mật Dữ liệu Dòng họ',
+                  'Ai có thể xem thông tin của bạn?',
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 14.5,
@@ -147,7 +171,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Mặc định, ngày sinh, số điện thoại và email của bạn được giữ kín đối với các thành viên khác. Nếu bật chia sẻ, toàn thể người trong họ có thể tra cứu thông tin này. Riêng Trưởng tộc và Trưởng nhánh vẫn có quyền xem để phục vụ điều hành phả hệ.',
+                  'Ngày sinh, số điện thoại và email được giữ riêng theo mặc định. Khi bật chia sẻ, các thành viên trong dòng họ có thể xem mục đó. Trưởng tộc, Trưởng nhánh và người được cấp quyền vẫn có thể xem theo phạm vi phụ trách.',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,
@@ -194,8 +218,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
             ),
             const Divider(height: 1, color: AppColors.surfaceSubtle),
             _buildSwitchItem(
-              title: 'Chia sẻ ngày sinh & tuổi tác',
-              subtitle: 'Cho phép các thành viên khác xem ngày, tháng, năm sinh trên cây phả hệ.',
+              title: 'Chia sẻ ngày sinh',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem ngày sinh của bạn.',
               icon: Icons.cake_outlined,
               value: state.draftShareDateOfBirth,
               onChanged: notifier.toggleShareDateOfBirth,
@@ -206,8 +231,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: 'Chia sẻ số điện thoại liên lạc',
-              subtitle: 'Cho phép hiển thị số điện thoại trên danh bạ liên lạc họ tộc.',
+              title: 'Chia sẻ số điện thoại',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem số điện thoại của bạn.',
               icon: Icons.phone_outlined,
               value: state.draftSharePhoneNumber,
               onChanged: notifier.toggleSharePhoneNumber,
@@ -218,8 +244,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: 'Chia sẻ hòm thư điện tử (Email)',
-              subtitle: 'Cho phép thành viên gửi email trao đổi hoặc nhận thông báo việc họ.',
+              title: 'Chia sẻ email',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem địa chỉ email của bạn.',
               icon: Icons.email_outlined,
               value: state.draftShareEmail,
               onChanged: notifier.toggleShareEmail,
@@ -276,7 +303,11 @@ class PrivacySettingsScreen extends ConsumerWidget {
     BuildContext context,
     MemberPrivacyState state,
     String? userName,
+    ProfileState profileState,
   ) {
+    final profile = profileState.profile!;
+    String display(String? value) =>
+        value == null || value.trim().isEmpty ? 'Chưa cập nhật' : value.trim();
     final name = userName?.isNotEmpty == true
         ? userName!
         : 'Thành viên gia tộc';
@@ -300,7 +331,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Xem trước: Hiển thị với thành viên thông thường',
+                  'Thành viên khác sẽ thấy gì?',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -360,7 +391,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   icon: Icons.cake_outlined,
                   label: 'Ngày sinh',
                   isVisible: state.draftShareDateOfBirth,
-                  visibleText: '15/08/1990',
+                  visibleText: profile.dateOfBirth == null
+                      ? 'Chưa cập nhật'
+                      : AppFormatters.formatDate(profile.dateOfBirth!),
                   restrictedText: 'Ngày sinh riêng tư',
                 ),
                 const SizedBox(height: 6),
@@ -368,15 +401,15 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   icon: Icons.phone_outlined,
                   label: 'Số điện thoại',
                   isVisible: state.draftSharePhoneNumber,
-                  visibleText: '0912 345 678',
+                  visibleText: display(profile.phoneNumber),
                   restrictedText: 'Số điện thoại riêng tư',
                 ),
                 const SizedBox(height: 6),
                 _buildPreviewRow(
                   icon: Icons.email_outlined,
-                  label: 'Hòm thư email',
+                  label: 'Email',
                   isVisible: state.draftShareEmail,
-                  visibleText: 'thanhvien@familyfund.vn',
+                  visibleText: display(profile.email),
                   restrictedText: 'Email riêng tư',
                 ),
               ],

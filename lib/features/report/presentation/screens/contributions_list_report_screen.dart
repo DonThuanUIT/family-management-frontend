@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:file_saver/file_saver.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import '../utils/report_file_saver.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -175,20 +175,23 @@ class _ContributionsListReportScreenState
           format.fileExtension,
           format.mimeType,
         );
-      } else if (kIsWeb) {
-        await FileSaver.instance.saveFile(
-          name: fileName,
-          bytes: bytes,
-          fileExtension: format.fileExtension,
-          mimeType: format.mimeType,
-        );
       } else {
-        await FileSaver.instance.saveAs(
-          name: fileName,
+        final saved = await saveReportFile(
           bytes: bytes,
+          name: fileName,
           fileExtension: format.fileExtension,
           mimeType: format.mimeType,
         );
+        if (!saved) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+              backgroundColor: Color(0xFFB3261E),
+            ),
+          );
+          return;
+        }
       }
 
       if (!mounted) return;

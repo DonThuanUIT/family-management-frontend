@@ -205,7 +205,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(repo.saves, 1);
         expect(repo.lastRequest!.gender, 'Other');
-        expect(find.textContaining('Đã lưu, chưa tải lại'), findsOneWidget);
+        expect(find.textContaining('Đã lưu thông tin'), findsOneWidget);
         await tester.tap(find.text('Tải lại'));
         await tester.pumpAndSettle();
         expect(repo.saves, 1);

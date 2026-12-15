@@ -57,7 +57,7 @@ class _OperationalReportScreenState
     status: _status,
   );
   String get _title => switch (widget.kind) {
-    'genealogy' => 'Báo cáo cây phả hệ',
+    'genealogy' => 'Báo cáo cây gia phả',
     'members' => 'Báo cáo thành viên',
     _ => 'Báo cáo tiến độ công việc',
   };
@@ -127,9 +127,7 @@ class _OperationalReportScreenState
   Widget _error(VoidCallback retry) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Text(
-        'Không tải được báo cáo. Vui lòng kiểm tra quyền truy cập và thử lại.',
-      ),
+      const Text('Không tải được báo cáo.'),
       TextButton(onPressed: retry, child: const Text('Thử lại')),
     ],
   );
@@ -139,8 +137,9 @@ class _OperationalReportScreenState
     List<DropdownMenuItem<String>> items,
     ValueChanged<String?> change, {
     String? key,
+    bool wrapItems = false,
   }) => SizedBox(
-    width: 280,
+    width: wrapItems ? 360 : 280,
     child: DropdownButtonFormField<String>(
       menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
       borderRadius: AppTheme.dropdownBorderRadius,
@@ -150,6 +149,17 @@ class _OperationalReportScreenState
       key: ValueKey(key ?? label),
       initialValue: value,
       isExpanded: true,
+      isDense: !wrapItems,
+      itemHeight: wrapItems ? null : kMinInteractiveDimension,
+      selectedItemBuilder: wrapItems
+          ? (_) => [
+              for (final item in items)
+                if (item.value == value)
+                  item.child
+                else
+                  const SizedBox.shrink(),
+            ]
+          : null,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),
@@ -162,7 +172,10 @@ class _OperationalReportScreenState
     final result = <DropdownMenuItem<String>>[
       const DropdownMenuItem(
         value: '',
-        child: Text('Toàn bộ phạm vi được phép'),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('Tất cả các nhánh bạn được xem'),
+        ),
       ),
     ];
     void add(ReportBranch b, String path) {
@@ -170,7 +183,10 @@ class _OperationalReportScreenState
       result.add(
         DropdownMenuItem(
           value: b.id,
-          child: Text(name, overflow: TextOverflow.ellipsis),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(name),
+          ),
         ),
       );
       for (final c in b.children) {
@@ -255,6 +271,7 @@ class _OperationalReportScreenState
                   _branch ?? '',
                   _branches(s.branches),
                   (v) => setState(() => _branch = v == '' ? null : v),
+                  wrapItems: true,
                 ),
                 loading: () => const LinearProgressIndicator(),
                 error: (_, _) => _error(
@@ -266,9 +283,20 @@ class _OperationalReportScreenState
                 'Tổng: ${r.total} · Còn sống: ${r.living} · Đã mất: ${r.deceased}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+              if (r.total > 0 && r.living + r.deceased == r.total)
+                _MemberBreakdown(living: r.living, deceased: r.deceased),
               _actions(),
-              if (r.branches.isEmpty)
-                const Text('Chưa có dữ liệu trong phạm vi đã chọn.'),
+              if (widget.kind == 'genealogy' && r.branches.isEmpty)
+                const Text('Chưa có dữ liệu gia phả cho lựa chọn này.'),
+              if (widget.kind != 'genealogy' &&
+                  r.groups.length > 1 &&
+                  r.total > 0)
+                for (final group in r.groups)
+                  _ReportBar(
+                    label: group.label,
+                    count: group.total,
+                    total: r.total,
+                  ),
               if (widget.kind == 'genealogy')
                 ...r.branches.map((b) => _tree(b, ''))
               else
@@ -307,7 +335,7 @@ class _OperationalReportScreenState
         for (final format in ['pdf', 'xlsx', 'csv'])
           OutlinedButton(
             onPressed: _busy ? null : () => _export(format),
-            child: Text('Xuất ${format.toUpperCase()}'),
+            child: Text('Tải ${format.toUpperCase()}'),
           ),
         OutlinedButton.icon(
           onPressed: _busy ? null : () => _export('pdf', print: true),
@@ -347,6 +375,12 @@ class _OperationalReportScreenState
               Text(
                 'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
               ),
+              if (r.total > 0)
+                _ReportBar(
+                  label: 'Tỷ lệ hoàn thành',
+                  count: r.completed,
+                  total: r.total,
+                ),
               _actions(),
               if (r.tasks.isEmpty)
                 const Text('Chưa có công việc trong phạm vi đã chọn.'),
@@ -372,7 +406,7 @@ class _OperationalReportScreenState
                         if (t.note.isNotEmpty) Text(t.note),
                         Text('Hoàn thành lúc: ${_date(t.completedAt)}'),
                         Text(
-                          'Mức trễ: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
+                          'Trễ hạn: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
                         ),
                       ],
                     ),
@@ -427,7 +461,7 @@ class _OperationalReportScreenState
                     () => ref.invalidate(attendanceReportEventsProvider),
                   ),
                   data: (events) => events.isEmpty
-                      ? const Text('Chưa có sự kiện để báo cáo.')
+                      ? const Text('Chưa có sự kiện để xem tiến độ công việc.')
                       : _dropdown(
                           'Chọn sự kiện',
                           _event,
@@ -459,4 +493,90 @@ class _OperationalReportScreenState
       ),
     ),
   );
+}
+
+class _ReportBar extends StatelessWidget {
+  const _ReportBar({
+    required this.label,
+    required this.count,
+    required this.total,
+  });
+  final String label;
+  final int count, total;
+  @override
+  Widget build(BuildContext context) {
+    final fraction = count / total;
+    final text =
+        '$label · $count/$total (${(100 * fraction).toStringAsFixed(1).replaceAll('.', ',')}%)';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Tooltip(
+        message: text,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: fraction,
+              minHeight: 8,
+              semanticsLabel: label,
+              color: AppColors.primary,
+              backgroundColor: AppColors.primarySoft,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MemberBreakdown extends StatelessWidget {
+  const _MemberBreakdown({required this.living, required this.deceased});
+  final int living, deceased;
+  @override
+  Widget build(BuildContext context) {
+    final fraction = living / (living + deceased);
+    final percent =
+        '${(fraction * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Tooltip(
+            message: 'Còn sống $percent',
+            child: SizedBox.square(
+              dimension: 76,
+              child: CircularProgressIndicator(
+                strokeWidth: 10,
+                value: fraction,
+                color: AppColors.emerald,
+                backgroundColor: AppColors.inkMuted,
+                semanticsLabel: 'Tỷ lệ còn sống',
+              ),
+            ),
+          ),
+          const SizedBox(width: 22),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final item in [
+                  (AppColors.emerald, 'Còn sống: $living · $percent'),
+                  (AppColors.inkMuted, 'Đã mất: $deceased'),
+                ])
+                  Row(
+                    children: [
+                      Icon(Icons.circle, size: 12, color: item.$1),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(item.$2)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

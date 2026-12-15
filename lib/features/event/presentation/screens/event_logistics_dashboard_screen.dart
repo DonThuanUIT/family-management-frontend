@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -124,7 +125,10 @@ class _EventLogisticsDashboardScreenState
       }
     } catch (e) {
       if (mounted) {
-        final msg = e.toString().replaceFirst('Exception: ', '');
+        final msg = _errorMessage(
+          e,
+          print ? 'Không thể in báo cáo.' : 'Không thể tải báo cáo về máy.',
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
         );
@@ -134,6 +138,20 @@ class _EventLogisticsDashboardScreenState
         setState(() => _isExporting = false);
       }
     }
+  }
+
+  String _errorMessage(Object error, String fallback) {
+    if (error is DioException) {
+      switch (error.response?.statusCode) {
+        case null:
+          return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
+        case 401:
+          return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+        case 403:
+          return 'Bạn không có quyền xem đăng ký của sự kiện này.';
+      }
+    }
+    return fallback;
   }
 
   @override
@@ -150,7 +168,7 @@ class _EventLogisticsDashboardScreenState
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               title: const Text(
-                'Dashboard Hậu Cần Sự Kiện (BTC)',
+                'Tổng hợp đăng ký tham dự',
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontWeight: FontWeight.bold,
@@ -159,7 +177,7 @@ class _EventLogisticsDashboardScreenState
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Làm mới số liệu tức thời',
+                  tooltip: 'Cập nhật số liệu',
                   onPressed: () =>
                       ref.invalidate(eventLogisticsSummaryProvider(query)),
                   icon: const Icon(Icons.refresh_rounded),
@@ -185,7 +203,7 @@ class _EventLogisticsDashboardScreenState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    err.toString().replaceFirst('Exception: ', ''),
+                    _errorMessage(err, 'Không tải được số liệu đăng ký.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
@@ -239,7 +257,7 @@ class _EventLogisticsDashboardScreenState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Làm mới số liệu tức thời',
+                          tooltip: 'Cập nhật số liệu',
                           onPressed: () => ref.invalidate(
                             eventLogisticsSummaryProvider(query),
                           ),
@@ -268,6 +286,13 @@ class _EventLogisticsDashboardScreenState
                   _buildFilterAndExportBar(summary),
                   const SizedBox(height: 16),
                   _buildKpiGrid(summary),
+                  if (widget.reportMode &&
+                      summary.totalSavoryMeals + summary.totalVegetarianMeals >
+                          0)
+                    _mealSplit(
+                      summary.totalSavoryMeals,
+                      summary.totalVegetarianMeals,
+                    ),
                   const SizedBox(height: 20),
                   _buildHouseholdListSection(summary),
                   const SizedBox(height: 16),
@@ -419,7 +444,7 @@ class _EventLogisticsDashboardScreenState
                   initialValue: _selectedBranchId,
                   isExpanded: true,
                   decoration: InputDecoration(
-                    labelText: 'Lọc theo chi / nhánh gia đình',
+                    labelText: 'Lọc theo nhánh gia đình',
                     prefixIcon: const Icon(
                       Icons.account_tree_outlined,
                       size: 18,
@@ -533,6 +558,61 @@ class _EventLogisticsDashboardScreenState
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _mealSplit(int savory, int vegetarian) {
+    final total = savory + vegetarian;
+    final label = 'Suất ăn đã đăng ký · Mặn: $savory · Chay: $vegetarian';
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Tooltip(
+        message: label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (savory > 0)
+                  Expanded(
+                    flex: savory,
+                    child: const ColoredBox(
+                      color: AppColors.primary,
+                      child: SizedBox(height: 10),
+                    ),
+                  ),
+                if (vegetarian > 0)
+                  Expanded(
+                    flex: vegetarian,
+                    child: const ColoredBox(
+                      color: AppColors.emerald,
+                      child: SizedBox(height: 10),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 16,
+              children: [
+                for (final item in [
+                  ('Mặn', savory, AppColors.primary),
+                  ('Chay', vegetarian, AppColors.emerald),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.circle, color: item.$3, size: 12),
+                      Text(' ${item.$1} ${(100 * item.$2 / total).round()}%'),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

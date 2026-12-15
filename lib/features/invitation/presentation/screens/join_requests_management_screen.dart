@@ -66,7 +66,7 @@ class _JoinRequestsManagementScreenState
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1280),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // 1. Success & Error Feedback Banners
                 if (state.errorMessage != null)

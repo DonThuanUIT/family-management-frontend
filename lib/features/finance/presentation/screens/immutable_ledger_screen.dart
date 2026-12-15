@@ -352,6 +352,51 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                               _handleInspectTxId(txId, isDesktop),
                         ),
                         const SizedBox(height: 16),
+                      ] else if (!state.isLoading &&
+                          !state.isAuditing &&
+                          state.integrityReport == null) ...[
+                        Container(
+                          key: const Key('unverified_sha256_banner'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.amberSoft,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFFDE68A)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.help_outline_rounded,
+                                size: 18,
+                                color: Color(0xFFB45309),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  state.auditErrorMessage ?? 'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF92400E),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton.icon(
+                                onPressed: _handleRunAudit,
+                                icon: const Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 16,
+                                ),
+                                label: const Text('Kiểm toán lại'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                       ],
                       ImmutableLedgerKpiSection(
                         summary: state.summary,
@@ -485,9 +530,13 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
   ) {
     final isBroken =
         state.integrityReport != null && !state.integrityReport!.valid;
+    final isVerified =
+        state.integrityReport != null && state.integrityReport!.valid;
     return HeritageCard(
       padding: const EdgeInsets.all(14),
-      topAccentColor: isBroken ? AppColors.danger : AppColors.primary,
+      topAccentColor: isBroken
+          ? AppColors.danger
+          : (isVerified ? AppColors.primary : const Color(0xFFD97706)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -507,13 +556,21 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 ),
               ),
               HeritageStatusBadge(
-                label: isBroken ? 'Cảnh báo SHA-256' : 'Bất biến • SHA-256',
+                label: isBroken
+                    ? 'Cảnh báo SHA-256'
+                    : (isVerified
+                          ? 'Bất biến • SHA-256'
+                          : 'Chưa xác minh SHA-256'),
                 tone: isBroken
                     ? HeritageBadgeTone.danger
-                    : HeritageBadgeTone.emerald,
+                    : (isVerified
+                          ? HeritageBadgeTone.emerald
+                          : HeritageBadgeTone.amber),
                 icon: isBroken
                     ? Icons.warning_amber_rounded
-                    : Icons.verified_user_outlined,
+                    : (isVerified
+                          ? Icons.verified_user_outlined
+                          : Icons.help_outline_rounded),
               ),
             ],
           ),
@@ -606,12 +663,13 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
   }
 
   Widget _buildDesktopLedgerCard(ImmutableLedgerState state) {
-    final verifiedCount =
-        state.integrityReport?.verifiedEntries ?? state.totalElements;
+    final verifiedCount = state.integrityReport?.verifiedEntries ?? 0;
     final totalCount =
         state.integrityReport?.totalEntries ?? state.totalElements;
     final isBroken =
         state.integrityReport != null && !state.integrityReport!.valid;
+    final isVerified =
+        state.integrityReport != null && state.integrityReport!.valid;
 
     return HeritageCard(
       padding: EdgeInsets.zero,
@@ -747,11 +805,17 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 Text(
                   isBroken
                       ? 'Cảnh báo • ${state.integrityReport!.brokenLinks.length} sai lệch SHA-256'
-                      : 'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256',
+                      : (isVerified
+                            ? 'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256'
+                            : 'Chưa xác minh SHA-256'),
                   style: AppTypography.mono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: isBroken ? AppColors.danger : AppColors.inkMuted,
+                    color: isBroken
+                        ? AppColors.danger
+                        : (isVerified
+                              ? AppColors.inkMuted
+                              : const Color(0xFFB45309)),
                   ),
                 ),
               ],

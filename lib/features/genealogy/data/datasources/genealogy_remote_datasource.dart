@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/branch_models.dart';
 import '../models/member_import_models.dart';
@@ -92,13 +93,15 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
     }
   }
 
-  DemographicsException _memberWriteError(DioException error) {
-    final body = error.response?.data;
+  DemographicsException _memberWriteError(
+    DioException error, {
+    String fallback = 'Không thể lưu hồ sơ. Vui lòng thử lại.',
+  }) {
+    final status = error.response?.statusCode;
+    final body = status != null && status < 500 ? error.response?.data : null;
     final message = body is Map ? body['message'] : null;
     return DemographicsException(
-      message is String
-          ? message
-          : 'Không thể lưu hồ sơ. Vui lòng kiểm tra kết nối và thử lại.',
+      message is String && message.trim().isNotEmpty ? message : fallback,
       const {},
     );
   }
@@ -380,16 +383,15 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       );
       final data = response.data;
       if (data is! Map || data['success'] != true || data['data'] is! Map) {
-        throw Exception(
-          'Không nhận được xác nhận cập nhật tình trạng thành viên',
+        throw const DemographicsException(
+          'Chưa nhận được xác nhận lưu tình trạng thành viên. Hãy tải lại hồ sơ để kiểm tra.',
         );
       }
     } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          e.message ??
-          'Lỗi khi cập nhật tình trạng sinh/tử của thành viên';
-      throw Exception(msg);
+      throw _memberWriteError(
+        e,
+        fallback: 'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
+      );
     }
   }
 
@@ -441,11 +443,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       }
       throw Exception('Không nhận được kết quả xem trước từ máy chủ');
     } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          e.message ??
-          'Lỗi khi đọc và kiểm tra file nhập thành viên';
-      throw Exception(msg);
+      throw _memberImportFailure(e, 'Không đọc được tệp thành viên.');
     }
   }
 
@@ -468,12 +466,35 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       }
       throw Exception('Không nhận được phản hồi xác nhận nhập thành viên');
     } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          e.message ??
-          'Lỗi khi xác nhận nhập thành viên';
-      throw Exception(msg);
+      throw _memberImportFailure(e, 'Không thể nhập thành viên.');
     }
+  }
+
+  Failure _memberImportFailure(DioException error, String fallback) {
+    final response = error.response;
+    if (response == null) return const NetworkFailure();
+    final status = response.statusCode;
+    if (status == 401) {
+      return const UnauthorizedFailure(
+        message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      );
+    }
+    if (status == 403) {
+      return const ForbiddenFailure(
+        message: 'Bạn không có quyền nhập thành viên.',
+      );
+    }
+    if (status == 400 || status == 409 || status == 422) {
+      final body = response.data;
+      final message = body is Map ? body['message'] : null;
+      return BusinessInvariantFailure(
+        message: message is String && message.trim().isNotEmpty
+            ? message
+            : fallback,
+        statusCode: status,
+      );
+    }
+    return ServerFailure(message: fallback, statusCode: status);
   }
 }
 

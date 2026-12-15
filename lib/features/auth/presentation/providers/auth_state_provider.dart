@@ -38,7 +38,21 @@ class AuthNotifier extends Notifier<AuthState> {
 
   @override
   AuthState build() {
+    ref.listen<int>(sessionExpirySignalProvider, (prev, next) {
+      if (next > 0 && prev != next) {
+        handleSessionExpired();
+      }
+    });
     return const AuthState(status: AuthStatus.initial);
+  }
+
+  void handleSessionExpired() {
+    if (state.status == AuthStatus.unauthenticated) return;
+    ref.invalidate(dualRbacSessionProvider);
+    state = const AuthState(
+      status: AuthStatus.unauthenticated,
+      errorMessage: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    );
   }
 
   AuthTokenResponseDto _userFromProfile(String token, UserProfileDto profile) {
@@ -80,8 +94,11 @@ class AuthNotifier extends Notifier<AuthState> {
             .getMyProfile();
         _setLoggedInUser(_userFromProfile(token, profile), profile);
       } catch (_) {
+        await ref.read(secureTokenStorageProvider).clearAll();
         ref.invalidate(dualRbacSessionProvider);
-        state = const AuthState(status: AuthStatus.unauthenticated);
+        if (state.status != AuthStatus.unauthenticated) {
+          state = const AuthState(status: AuthStatus.unauthenticated);
+        }
       }
     } finally {
       _isRestoringSession = false;
@@ -116,6 +133,7 @@ class AuthNotifier extends Notifier<AuthState> {
     String loginIdentifier,
     String password, {
     bool enableBiometrics = false,
+    bool persistSession = true,
   }) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
     try {
@@ -134,7 +152,10 @@ class AuthNotifier extends Notifier<AuthState> {
           // Keep the password session usable if enrollment is cancelled or unsupported.
         }
       }
-      await _startSession(response, persistAccess: !shouldEnable);
+      await _startSession(
+        response,
+        persistAccess: persistSession && !shouldEnable,
+      );
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
@@ -174,8 +195,14 @@ class AuthNotifier extends Notifier<AuthState> {
     await storage.clearAll();
     if (persistAccess) {
       await storage.saveAccessToken(response.accessToken);
+      if (response.refreshToken.trim().isNotEmpty) {
+        await storage.saveRefreshToken(response.refreshToken);
+      }
     } else {
       storage.saveMemoryAccessToken(response.accessToken);
+      if (response.refreshToken.trim().isNotEmpty) {
+        storage.saveMemoryRefreshToken(response.refreshToken);
+      }
     }
     if (response.clanId != null)
       await storage.saveActiveClanId(response.clanId!);
@@ -219,11 +246,16 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    try {
+      await ref.read(authRemoteDataSourceProvider).logout();
+    } catch (_) {
+      // Best-effort server revocation; always clear local credentials below.
+    }
+    state = const AuthState(status: AuthStatus.unauthenticated);
+    ref.invalidate(dualRbacSessionProvider);
     final storage = ref.read(secureTokenStorageProvider);
     await ref.read(biometricSessionStorageProvider).forget();
     await storage.clearAll();
-    ref.invalidate(dualRbacSessionProvider);
-    state = const AuthState(status: AuthStatus.unauthenticated);
   }
 }
 

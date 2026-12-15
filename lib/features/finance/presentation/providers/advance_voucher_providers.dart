@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/error_message_box.dart';
+
 import '../../data/models/advance_voucher_models.dart';
 import '../../data/repositories/advance_voucher_repository_impl.dart';
 import '../../domain/repositories/advance_voucher_repository.dart';
@@ -72,7 +74,10 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
         clearError: true,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: formatErrorMessage(e),
+      );
     }
   }
 
@@ -89,7 +94,10 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
       );
       return created;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: formatErrorMessage(e),
+      );
       rethrow;
     }
   }
@@ -115,7 +123,10 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
       );
       return updated;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: formatErrorMessage(e),
+      );
       rethrow;
     }
   }

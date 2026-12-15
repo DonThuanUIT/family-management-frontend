@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -81,7 +82,7 @@ class _EventRegistrationSectionState
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
-                  'Đăng Ký Tham Dự Của Hộ Gia Đình',
+                  'Đăng ký tham dự của gia đình',
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13,
@@ -125,8 +126,10 @@ class _EventRegistrationSectionState
                 ),
               ),
             ),
-            error: (e, _) => Text(
-              'Không thể tải trạng thái đăng ký: $e',
+            error: (error, _) => Text(
+              error is Failure && error is! ServerFailure
+                  ? error.message
+                  : 'Không tải được trạng thái đăng ký. Vui lòng thử lại.',
               style: const TextStyle(fontSize: 12, color: AppColors.danger),
             ),
             data: (registration) {
@@ -321,8 +324,8 @@ class _EventRegistrationSectionState
           Expanded(
             child: Text(
               isRegistrationClosed
-                  ? 'Danh sách tham dự đã được Ban tổ chức chốt. Vui lòng liên hệ trực tiếp Ban tổ chức (BTC) nếu cần thay đổi hoặc hủy đăng ký.'
-                  : 'Sự kiện hiện không ở trạng thái mở đăng ký. Vui lòng liên hệ trực tiếp Ban tổ chức (BTC) để được hỗ trợ.',
+                  ? 'Danh sách tham dự đã chốt. Nếu cần sửa hoặc hủy đăng ký, hãy liên hệ Ban tổ chức.'
+                  : 'Hiện chưa thể đăng ký cho sự kiện này. Hãy liên hệ Ban tổ chức nếu cần hỗ trợ.',
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 11.5,
@@ -362,7 +365,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Đăng ký tham dự sự kiện thành công',
+      successMessage: 'Đã đăng ký tham dự.',
     );
   }
 
@@ -402,7 +405,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Cập nhật thông tin đăng ký thành công',
+      successMessage: 'Đã lưu thay đổi đăng ký.',
     );
   }
 
@@ -416,7 +419,7 @@ class _EventRegistrationSectionState
       builder: (ctx) => AlertDialog(
         title: const Text('Xác nhận hủy đăng ký'),
         content: const Text(
-          'Bạn có chắc chắn muốn hủy lượt đăng ký tham dự sự kiện này của hộ gia đình không?',
+          'Nếu hủy, gia đình bạn sẽ được gỡ khỏi danh sách tham dự sự kiện này.',
         ),
         actions: [
           TextButton(
@@ -429,7 +432,7 @@ class _EventRegistrationSectionState
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xác nhận hủy'),
+            child: const Text('Hủy đăng ký'),
           ),
         ],
       ),
@@ -446,7 +449,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Đã hủy đăng ký tham dự thành công',
+      successMessage: 'Đã hủy đăng ký tham dự.',
     );
   }
 
@@ -580,7 +583,7 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
                 validator: (v) {
                   final n = int.tryParse(v?.trim() ?? '');
                   if (n == null || n < 1) {
-                    return 'Vui lòng nhập số nguyên >= 1';
+                    return 'Nhập số người tham dự, ít nhất 1 người.';
                   }
                   return null;
                 },
@@ -633,7 +636,7 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
               TextFormField(
                 controller: _dietaryCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'Ghi chú khẩu phần / dị ứng',
+                  labelText: 'Ghi chú về suất ăn hoặc dị ứng',
                   border: OutlineInputBorder(),
                 ),
               ),

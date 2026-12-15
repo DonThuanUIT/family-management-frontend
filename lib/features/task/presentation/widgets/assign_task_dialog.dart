@@ -1,7 +1,10 @@
+import '../../../../core/error/failures.dart';
+import 'task_planning.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/failures.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/task_models.dart';
@@ -69,7 +72,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
   }
 
   Future<void> _submitAssignment() async {
-    if (!_canSubmit) return;
+    if (!_canSubmit || !canPlanTasks(widget.event, DateTime.now())) return;
 
     setState(() {
       _isSubmitting = true;
@@ -77,6 +80,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
     });
 
     try {
+      await verifyPlanningWindow(ref, widget.event);
+      if (!mounted) return;
       final request = AssignTaskRequestDto(
         assignedBranchId: _selection?.branchId,
         assignedMemberId: _selection?.memberId,
@@ -95,7 +100,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text('Phân công công việc thành công!'),
+                Text('Đã phân công công việc.'),
               ],
             ),
             backgroundColor: Color(0xFF047857),
@@ -106,9 +111,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = e is Failure
-              ? e.message
-              : 'Không thể lưu phân công. Vui lòng thử lại.';
+          _errorMessage = formatErrorMessage(e is Failure ? e.message : e);
         });
       }
     }
@@ -116,6 +119,10 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final planning = canPlanTasks(
+      widget.event,
+      ref.watch(taskClockProvider(widget.event.eventDatetime)),
+    );
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
@@ -125,6 +132,11 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!planning)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text(planningClosedMessage),
+              ),
             // Header
             Row(
               children: [
@@ -147,7 +159,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phân Công / Điều Chuyển Việc',
+                        'Phân công công việc',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -155,7 +167,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                         ),
                       ),
                       Text(
-                        'Chuyển trạng thái sang Đang thực hiện & gửi thông báo',
+                        'Công việc sẽ chuyển sang Đang thực hiện và người được giao sẽ nhận thông báo.',
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF6B5E55),
@@ -209,7 +221,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
 
             // Target Assignee Preview Box
             const Text(
-              'Đối tượng nhận việc mới *',
+              'Người hoặc nhánh nhận việc *',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
@@ -257,7 +269,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                             ],
                           )
                         : const Text(
-                            'Chưa chọn người hoặc chi nhánh',
+                            'Chưa chọn người hoặc nhánh',
                             style: TextStyle(
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
@@ -311,11 +323,11 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   onPressed: _isSubmitting
                       ? null
                       : () => Navigator.pop(context),
-                  child: const Text('Hủy bỏ'),
+                  child: const Text('Hủy'),
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
-                  onPressed: _canSubmit ? _submitAssignment : null,
+                  onPressed: planning && _canSubmit ? _submitAssignment : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryCrimson,
                     foregroundColor: Colors.white,
@@ -337,7 +349,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                           ),
                         )
                       : const Text(
-                          'Lưu Phân Công',
+                          'Lưu phân công',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

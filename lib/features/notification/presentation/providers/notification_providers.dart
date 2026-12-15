@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/notification_models.dart';
 import '../../data/repositories/notification_repository_impl.dart';
 import '../../domain/repositories/notification_repository.dart';
@@ -58,11 +60,16 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
 
   @override
   NotificationListState build() {
-    Future.microtask(() => loadInitial());
+    ref.watch(privateSessionRevisionProvider);
+    if (ref.read(authStateProvider).status != AuthStatus.unauthenticated) {
+      Future.microtask(() => loadInitial());
+    }
     return const NotificationListState();
   }
 
   Future<void> loadInitial() async {
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated)
+      return;
     await Future.wait([fetchNotifications(), fetchUnreadCount()]);
   }
 
@@ -104,17 +111,24 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
   Future<bool> markAsRead(String notificationId) async {
     try {
       final updated = await _repo.markAsRead(notificationId);
-      final updatedList = state.notifications.map((n) {
-        if (n.notificationId == notificationId) {
-          return updated;
-        }
-        return n;
-      }).toList();
+      final updatedList = state.unreadOnly
+          ? state.notifications
+                .where((n) => n.notificationId != notificationId)
+                .toList()
+          : state.notifications.map((n) {
+              if (n.notificationId == notificationId) {
+                return updated;
+              }
+              return n;
+            }).toList();
 
-      state = state.copyWith(notifications: updatedList);
+      state = state.copyWith(notifications: updatedList, errorMessage: null);
       await fetchUnreadCount();
       return true;
-    } catch (_) {
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Không thể đánh dấu đã đọc: ${e.toString()}',
+      );
       return false;
     }
   }
