@@ -13,11 +13,16 @@ class _FakeEventRepository implements EventRepository {
   bool updateCalled = false;
   bool cancelCalled = false;
 
-  _FakeEventRepository({this.myRegistration});
+  final Object? registrationLoadError;
+
+  _FakeEventRepository({this.myRegistration, this.registrationLoadError});
 
   @override
-  Future<RegistrationModel?> getMyRegistration(String eventId) async =>
-      myRegistration;
+  Future<RegistrationModel?> getMyRegistration(String eventId) async {
+    final error = registrationLoadError;
+    if (error != null) throw error;
+    return myRegistration;
+  }
 
   @override
   Future<RegistrationModel> updateRegistration(
@@ -122,6 +127,33 @@ EventModel _buildEvent(String status) {
 }
 
 void main() {
+  testWidgets('Registration load errors use a readable message', (
+    tester,
+  ) async {
+    final repository = _FakeEventRepository(
+      registrationLoadError: StateError('Synthetic request detail'),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [eventRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: EventRegistrationSection(
+              event: _buildEvent('RegistrationOpen'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Không tải được trạng thái đăng ký. Vui lòng thử lại.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Synthetic request detail'), findsNothing);
+  });
+
   testWidgets(
     'US-41: RegistrationOpen cho phép bấm Chỉnh sửa đăng ký & Hủy đăng ký',
     (tester) async {
@@ -163,7 +195,7 @@ void main() {
 
       await tester.tap(find.text('Hủy đăng ký'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận hủy'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Hủy đăng ký'));
       await tester.pumpAndSettle();
       expect(fakeRepo.cancelCalled, isTrue);
     },
@@ -199,10 +231,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('liên hệ trực tiếp Ban tổ chức (BTC)'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('liên hệ Ban tổ chức'), findsOneWidget);
 
       final editBtn = tester.widget<OutlinedButton>(
         find.widgetWithText(OutlinedButton, 'Chỉnh sửa đăng ký'),

@@ -239,7 +239,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Chín Báo Cáo'), findsOneWidget);
+      expect(find.text('Báo cáo'), findsOneWidget);
       expect(find.text('Cây Phả Hệ'), findsNothing);
 
       await tester.pumpWidget(
@@ -402,11 +402,11 @@ void main() {
       expect(find.text('Kho Bảo Vật'), findsOneWidget);
       expect(find.text('Sổ Cái & Tiếp Nhận'), findsNothing);
 
-      // QUỸ CHUNG & BÁO CÁO: Sổ Cái Quỹ Chung and unified Chín Báo Cáo hub
+      // QUỸ CHUNG & BÁO CÁO: Sổ Cái Quỹ Chung and unified Báo cáo hub
       await tester.tap(find.text('QUỸ CHUNG & BÁO CÁO'));
       await tester.pumpAndSettle();
       expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
-      expect(find.text('Chín Báo Cáo'), findsOneWidget);
+      expect(find.text('Báo cáo'), findsOneWidget);
       expect(find.text('Bảng Kê Công Đức'), findsNothing);
       expect(find.text('Đóng Góp Theo Nhánh'), findsNothing);
       expect(find.text('Chứng Từ Sự Kiện'), findsNothing);

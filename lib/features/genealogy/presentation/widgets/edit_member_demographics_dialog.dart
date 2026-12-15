@@ -99,7 +99,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = 'Đã lưu, chưa tải lại được dữ liệu. Vui lòng tải lại.',
+          () => _error = 'Đã lưu thông tin. Hãy tải lại để xem thay đổi.',
         );
       }
     } finally {
@@ -145,7 +145,9 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error = error.toString();
+          _error = error is DemographicsException
+              ? error.message
+              : 'Không thể lưu thông tin thành viên. Vui lòng thử lại.';
           if (error is DemographicsException) _fields = error.fields;
           _busy = false;
         });
@@ -305,7 +307,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
             enabled: !_busy && !_saved,
             keyboardType: TextInputType.datetime,
             decoration: InputDecoration(
-              labelText: 'Ngày sinh (dd/MM/yyyy, có thể để trống)',
+              labelText: 'Ngày sinh (không bắt buộc)',
               errorText: _fields['dateOfBirth'],
             ),
             validator: (v) {

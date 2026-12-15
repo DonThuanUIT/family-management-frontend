@@ -151,8 +151,8 @@ void main() {
         find.byKey(const Key('create_event_max_capacity_input')),
         findsOneWidget,
       );
-      expect(find.text('Hạn Chót Đăng Ký'), findsOneWidget);
-      expect(find.text('Sức Chứa Tối Đa'), findsOneWidget);
+      expect(find.text('Hạn đăng ký'), findsOneWidget);
+      expect(find.text('Số người tối đa'), findsOneWidget);
     },
   );
 

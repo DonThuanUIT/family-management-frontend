@@ -112,7 +112,11 @@ class _AddMemberToBranchDialogState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Lỗi: $e'),
+          content: Text(
+            e is DemographicsException
+                ? e.message
+                : 'Không thể thêm thành viên. Vui lòng thử lại.',
+          ),
           backgroundColor: const Color(0xFFBA1A1A),
         ),
       );

@@ -140,16 +140,16 @@ String resolveHeritageRouteTitle(String route) {
     return 'Báo Cáo Thu Chi Minh Bạch';
   }
   if (route.startsWith('/reports/genealogy')) {
-    return 'Báo Cáo Cây Phả Hệ';
+    return 'Báo cáo cây gia phả';
   }
   if (route.startsWith('/reports/members')) {
-    return 'Báo Cáo Danh Sách Thành Viên';
+    return 'Báo cáo danh sách thành viên';
   }
   if (route.startsWith('/reports/task-progress')) {
-    return 'Báo Cáo Tiến Độ Công Việc';
+    return 'Báo cáo tiến độ công việc';
   }
   if (route.startsWith('/reports/attendance')) {
-    return 'Báo Cáo Tham Dự Sự Kiện';
+    return 'Báo cáo đăng ký tham dự';
   }
   if (route.contains('/contributions-report') ||
       route.startsWith('/reports/contributions-list')) {
@@ -167,7 +167,7 @@ String resolveHeritageRouteTitle(String route) {
     return 'Sức Khỏe Tài Chính Nhiều Năm';
   }
   if (route == '/reports' || route.startsWith('/reports/')) {
-    return 'Trung Tâm Báo Cáo';
+    return 'Báo cáo';
   }
   if (route.startsWith('/finance/ledger/annual-audit')) {
     return 'Kiểm Kê Quỹ Hằng Năm';

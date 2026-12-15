@@ -42,7 +42,7 @@ class _AttendanceReportScreenState
     final events = ref.watch(attendanceReportEventsProvider);
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
-      appBar: AppBar(title: const Text('Báo cáo người / hộ đăng ký')),
+      appBar: AppBar(title: const Text('Danh sách đăng ký tham dự')),
       body: events.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
@@ -58,7 +58,9 @@ class _AttendanceReportScreenState
           ),
         ),
         data: (list) => list.isEmpty
-            ? const Center(child: Text('Chưa có sự kiện để báo cáo.'))
+            ? const Center(
+                child: Text('Chưa có sự kiện để xem đăng ký tham dự.'),
+              )
             : Column(
                 children: [
                   Padding(

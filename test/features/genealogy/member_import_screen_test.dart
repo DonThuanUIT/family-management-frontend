@@ -206,7 +206,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final confirmButton = find.text('Xác nhận nhập các dòng hợp lệ (1)');
+    final confirmButton = find.text('Nhập 1 thành viên');
     expect(confirmButton, findsOneWidget);
 
     await tester.ensureVisible(confirmButton);
@@ -214,9 +214,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fakeRepo.confirmCalled, isTrue);
-    expect(
-      find.textContaining('Đã nhập thành công 1 thành viên vào cơ sở dữ liệu'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Đã nhập 1 thành viên'), findsOneWidget);
   });
 }

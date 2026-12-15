@@ -15,6 +15,7 @@ import 'package:familyfund_app/features/genealogy/presentation/providers/member_
 import 'package:familyfund_app/features/genealogy/presentation/screens/member_import_screen.dart';
 import 'package:familyfund_app/features/genealogy/presentation/widgets/member_life_status_section.dart';
 import 'package:familyfund_app/features/genealogy/presentation/widgets/update_life_status_dialog.dart';
+import 'package:familyfund_app/core/error/failures.dart';
 import 'package:familyfund_app/core/utils/vietnamese_lunar_calendar.dart';
 
 BranchMemberItem member({bool dead = true}) => BranchMemberItem(
@@ -76,7 +77,9 @@ class Repo implements GenealogyRepository {
     required String fileName,
   }) async {
     previews++;
-    if (failPreview) throw Exception('Không đọc được file');
+    if (failPreview) {
+      throw const BusinessInvariantFailure(message: 'Không đọc được tệp');
+    }
     return preview;
   }
 
@@ -85,7 +88,9 @@ class Repo implements GenealogyRepository {
     ConfirmMemberImportRequestDto request,
   ) async {
     confirms++;
-    if (failConfirm) throw Exception('Không nhập được');
+    if (failConfirm) {
+      throw const BusinessInvariantFailure(message: 'Không nhập được');
+    }
     return confirming?.future ??
         Future.value(
           const ImportMembersConfirmResponseDto(
@@ -307,7 +312,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Dòng 2: Mã đã tồn tại'), findsOneWidget);
-      expect(find.textContaining('Đã nhập thành công'), findsNothing);
+      expect(find.textContaining('Đã nhập'), findsNothing);
     },
   );
   test(
@@ -366,10 +371,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(
-        find.text('Nhập Hàng Loạt Thành Viên (Excel / CSV)'),
-        findsOneWidget,
-      );
+      expect(find.text('Nhập danh sách thành viên'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }

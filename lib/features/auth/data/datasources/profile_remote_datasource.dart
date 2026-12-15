@@ -113,9 +113,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||
         e.response == null) {
-      return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng.';
+      return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
     }
-    return e.message ?? fallback;
+    return fallback;
   }
 }
 

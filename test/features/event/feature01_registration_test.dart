@@ -67,7 +67,9 @@ class RegistrationFixture implements EventRepository {
     String id,
     RegisterAttendeesRequestDto request,
   ) async {
-    if (fail) throw const ServerFailure(message: 'Đã hết hạn đăng ký.');
+    if (fail) {
+      throw const BusinessInvariantFailure(message: 'Đã hết hạn đăng ký.');
+    }
     return registration = result(
       request.totalAttendees,
       request.vegetarianMeals,

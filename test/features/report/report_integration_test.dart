@@ -260,7 +260,7 @@ void main() {
     repo.pendingEvents!.completeError(Exception('Synthetic'));
     await t.pumpAndSettle();
     expect(
-      find.textContaining('Không tải được dữ liệu sự kiện'),
+      find.textContaining('Không tải được danh sách sự kiện'),
       findsOneWidget,
     );
     repo.pendingEvents = null;
@@ -292,7 +292,7 @@ void main() {
       find.text('Bạn chưa có quyền truy cập báo cáo này.'),
       findsOneWidget,
     );
-    await t.tap(find.text('Về danh mục báo cáo'));
+    await t.tap(find.text('Về trang Báo cáo'));
     await t.pumpAndSettle();
     expect(find.byType(ReportHubScreen), findsOneWidget);
   });

@@ -97,7 +97,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       clearPreview: true,
       clearConfirmResult: true,
       errorMessage:
-          'Không đọc hoặc lưu được file. Vui lòng chọn lại hoặc thử lại.',
+          'Không đọc hoặc lưu được tệp. Hãy chọn lại tệp hoặc thử lại.',
     );
   }
 
@@ -129,12 +129,12 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       clearError: true,
     );
     if (sizeBytes <= 0) {
-      state = state.copyWith(errorMessage: 'File được chọn không có dữ liệu.');
+      state = state.copyWith(errorMessage: 'Tệp đã chọn không có dữ liệu.');
       return;
     }
     if (sizeBytes > maxFileSizeBytes) {
       state = state.copyWith(
-        errorMessage: 'Dung lượng file vượt quá giới hạn tối đa 5 MB.',
+        errorMessage: 'Tệp lớn hơn 5 MB. Hãy chọn tệp nhỏ hơn.',
       );
       return;
     }
@@ -173,9 +173,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
         .toList();
 
     if (validRows.isEmpty) {
-      state = state.copyWith(
-        errorMessage: 'Không có dòng hợp lệ nào để xác nhận nhập.',
-      );
+      state = state.copyWith(errorMessage: 'Chưa có dòng hợp lệ để nhập.');
       return false;
     }
 
@@ -209,9 +207,8 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
   }
 
   static String _cleanError(Object error) {
-    if (error is Failure) return error.message;
-    final raw = error.toString();
-    return raw.startsWith('Exception: ') ? raw.substring(11) : raw;
+    if (error is Failure && error is! ServerFailure) return error.message;
+    return 'Không thể xử lý tệp thành viên. Vui lòng thử lại.';
   }
 }
 

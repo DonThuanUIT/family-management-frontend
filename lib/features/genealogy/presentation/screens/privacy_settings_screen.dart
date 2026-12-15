@@ -70,7 +70,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
         context,
         const HeritageNavBar(
           currentRoute: '/privacy-settings',
-          customTitle: 'Quyền Riêng Tư Cá Nhân',
+          customTitle: 'Quyền riêng tư',
         ),
       ),
       bottomNavigationBar: const HeritageBottomNavBar(
@@ -161,7 +161,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Quy tắc Bảo mật Dữ liệu Dòng họ',
+                  'Ai có thể xem thông tin của bạn?',
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 14.5,
@@ -171,7 +171,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Mặc định, ngày sinh, số điện thoại và email của bạn được giữ kín đối với các thành viên khác. Nếu bật chia sẻ, toàn thể người trong họ có thể tra cứu thông tin này. Riêng Trưởng tộc và Trưởng nhánh vẫn có quyền xem để phục vụ điều hành phả hệ.',
+                  'Ngày sinh, số điện thoại và email được giữ riêng theo mặc định. Khi bật chia sẻ, các thành viên trong dòng họ có thể xem mục đó. Trưởng tộc, Trưởng nhánh và người được cấp quyền vẫn có thể xem theo phạm vi phụ trách.',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,
@@ -218,8 +218,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
             ),
             const Divider(height: 1, color: AppColors.surfaceSubtle),
             _buildSwitchItem(
-              title: 'Chia sẻ ngày sinh & tuổi tác',
-              subtitle: 'Cho phép các thành viên khác xem ngày, tháng, năm sinh trên cây phả hệ.',
+              title: 'Chia sẻ ngày sinh',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem ngày sinh của bạn.',
               icon: Icons.cake_outlined,
               value: state.draftShareDateOfBirth,
               onChanged: notifier.toggleShareDateOfBirth,
@@ -230,8 +231,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: 'Chia sẻ số điện thoại liên lạc',
-              subtitle: 'Cho phép hiển thị số điện thoại trên danh bạ liên lạc họ tộc.',
+              title: 'Chia sẻ số điện thoại',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem số điện thoại của bạn.',
               icon: Icons.phone_outlined,
               value: state.draftSharePhoneNumber,
               onChanged: notifier.toggleSharePhoneNumber,
@@ -242,8 +244,9 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: 'Chia sẻ hòm thư điện tử (Email)',
-              subtitle: 'Cho phép thành viên gửi email trao đổi hoặc nhận thông báo việc họ.',
+              title: 'Chia sẻ email',
+              subtitle:
+                  'Thành viên trong dòng họ có thể xem địa chỉ email của bạn.',
               icon: Icons.email_outlined,
               value: state.draftShareEmail,
               onChanged: notifier.toggleShareEmail,
@@ -328,7 +331,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Xem trước: Hiển thị với thành viên thông thường',
+                  'Thành viên khác sẽ thấy gì?',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -404,7 +407,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 _buildPreviewRow(
                   icon: Icons.email_outlined,
-                  label: 'Hòm thư email',
+                  label: 'Email',
                   isVisible: state.draftShareEmail,
                   visibleText: display(profile.email),
                   restrictedText: 'Email riêng tư',

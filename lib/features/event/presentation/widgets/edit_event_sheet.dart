@@ -378,7 +378,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: 'Hạn Chót Đăng Ký',
+                          labelText: 'Hạn đăng ký',
                           prefixIcon: const Icon(
                             Icons.timer_outlined,
                             size: 18,
@@ -415,7 +415,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       controller: _maxCapacityController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Sức Chứa Tối Đa',
+                        labelText: 'Số người tối đa',
                         hintText: 'VD: 150',
                         prefixIcon: Icon(Icons.groups_outlined, size: 18),
                       ),
@@ -423,7 +423,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                         if (val == null || val.trim().isEmpty) return null;
                         final parsed = int.tryParse(val.trim());
                         if (parsed == null || parsed < 1) {
-                          return 'Phải >= 1';
+                          return 'Nhập ít nhất 1 người.';
                         }
                         return null;
                       },

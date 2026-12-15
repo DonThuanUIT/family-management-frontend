@@ -21,7 +21,7 @@ class MemberImportPreviewTable extends StatelessWidget {
           border: Border.all(color: const Color(0xFFDAC1BA)),
         ),
         child: const Text(
-          'Không có dòng dữ liệu nào phù hợp với bộ lọc hiện tại.',
+          'Không có dòng nào khớp với bộ lọc.',
           style: TextStyle(color: Color(0xFF54433E)),
         ),
       );
@@ -56,7 +56,7 @@ class MemberImportPreviewTable extends StatelessWidget {
             ),
             DataColumn(
               label: Text(
-                'Mã TV',
+                'Mã thành viên',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -95,7 +95,7 @@ class MemberImportPreviewTable extends StatelessWidget {
             ),
             DataColumn(
               label: Text(
-                'Ngày mất / Giỗ ÂL',
+                'Ngày mất và giỗ âm lịch',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -166,7 +166,7 @@ class MemberImportPreviewTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                DataCell(Text(row.memberId ?? '(Tự sinh)')),
+                DataCell(Text(row.memberId ?? 'Tự cấp')),
                 DataCell(
                   Text(
                     row.fullName ?? '—',

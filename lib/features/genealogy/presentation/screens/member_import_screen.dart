@@ -50,7 +50,7 @@ class MemberImportScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Đã tải file mẫu Excel (mau-nhap-thanh-vien.xlsx)'),
+            content: Text('Đã tải tệp mẫu Excel.'),
             backgroundColor: Colors.green,
           ),
         );
@@ -95,7 +95,7 @@ class MemberImportScreen extends ConsumerWidget {
     final confirmResult = state.confirmResult;
     final resultMessage = confirmResult == null
         ? ''
-        : '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập thành công ${confirmResult.insertedCount} thành viên vào cơ sở dữ liệu'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}';
+        : '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập ${confirmResult.insertedCount} thành viên'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}';
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
@@ -128,7 +128,7 @@ class MemberImportScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Nhập Hàng Loạt Thành Viên (Excel / CSV)',
+                          'Nhập danh sách thành viên',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -137,7 +137,7 @@ class MemberImportScreen extends ConsumerWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Tải file mẫu, tải lên danh sách thành viên để kiểm tra lỗi từng dòng và xác nhận nhập dữ liệu hợp lệ.',
+                          'Tải tệp mẫu và điền thông tin. Sau khi chọn tệp, bạn có thể xem và sửa các dòng có lỗi trước khi nhập.',
                           style: TextStyle(
                             color: Color(0xFF54433E),
                             fontSize: 13,
@@ -159,7 +159,7 @@ class MemberImportScreen extends ConsumerWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.download_outlined),
-                      label: const Text('Tải file mẫu Excel (.xlsx)'),
+                      label: const Text('Tải tệp mẫu Excel'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _primaryColor,
                         side: const BorderSide(color: _primaryColor),
@@ -209,7 +209,7 @@ class MemberImportScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   state.selectedFileName ??
-                                      'Chưa chọn file (.xlsx hoặc .csv)',
+                                      'Chưa chọn tệp Excel hoặc CSV.',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15,
@@ -220,7 +220,7 @@ class MemberImportScreen extends ConsumerWidget {
                                 Text(
                                   state.selectedFileSizeBytes != null
                                       ? 'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng'
-                                      : 'Hỗ trợ định dạng .xlsx và .csv (UTF-8), tối đa 5 MB / 1.000 dòng',
+                                      : 'Tệp Excel (.xlsx) hoặc CSV (UTF-8), tối đa 5 MB và 1.000 dòng.',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Color(0xFF54433E),
@@ -250,8 +250,8 @@ class MemberImportScreen extends ConsumerWidget {
                             : const Icon(Icons.folder_open),
                         label: Text(
                           state.isUploadingPreview
-                              ? 'Đang kiểm tra file...'
-                              : 'Chọn file Excel / CSV',
+                              ? 'Đang kiểm tra tệp...'
+                              : 'Chọn tệp Excel hoặc CSV',
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
@@ -439,9 +439,7 @@ class MemberImportScreen extends ConsumerWidget {
                                 ),
                               )
                             : const Icon(Icons.playlist_add_check),
-                        label: Text(
-                          'Xác nhận nhập các dòng hợp lệ (${preview.validCount})',
-                        ),
+                        label: Text('Nhập ${preview.validCount} thành viên'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green.shade700,
                           foregroundColor: Colors.white,

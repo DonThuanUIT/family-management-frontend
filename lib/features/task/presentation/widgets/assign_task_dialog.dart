@@ -100,7 +100,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text('Phân công công việc thành công!'),
+                Text('Đã phân công công việc.'),
               ],
             ),
             backgroundColor: Color(0xFF047857),
@@ -159,7 +159,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phân Công / Điều Chuyển Việc',
+                        'Phân công công việc',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -167,7 +167,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                         ),
                       ),
                       Text(
-                        'Chuyển trạng thái sang Đang thực hiện & gửi thông báo',
+                        'Công việc sẽ chuyển sang Đang thực hiện và người được giao sẽ nhận thông báo.',
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF6B5E55),
@@ -221,7 +221,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
 
             // Target Assignee Preview Box
             const Text(
-              'Đối tượng nhận việc mới *',
+              'Người hoặc nhánh nhận việc *',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
@@ -269,7 +269,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                             ],
                           )
                         : const Text(
-                            'Chưa chọn người hoặc chi nhánh',
+                            'Chưa chọn người hoặc nhánh',
                             style: TextStyle(
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
@@ -323,7 +323,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   onPressed: _isSubmitting
                       ? null
                       : () => Navigator.pop(context),
-                  child: const Text('Hủy bỏ'),
+                  child: const Text('Hủy'),
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
@@ -349,7 +349,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                           ),
                         )
                       : const Text(
-                          'Lưu Phân Công',
+                          'Lưu phân công',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

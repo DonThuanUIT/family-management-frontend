@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,14 @@ class ReportRepo implements EventRepository {
     branch = branchId;
     selectedEvent = eventId;
     if (pending != null) return pending!.future;
-    if (failSummary) throw Exception('Không có quyền xem báo cáo');
+    if (failSummary) {
+      final request = RequestOptions(path: 'registration-summary');
+      throw DioException.badResponse(
+        statusCode: 403,
+        requestOptions: request,
+        response: Response<void>(requestOptions: request, statusCode: 403),
+      );
+    }
     return EventLogisticsSummaryModel(
       eventId: eventId,
       eventName: 'Sự kiện $eventId',
@@ -198,7 +206,10 @@ void main() {
     final repo = ReportRepo()..failSummary = true;
     await mount(t, repo);
     await t.pumpAndSettle();
-    expect(find.text('Không có quyền xem báo cáo'), findsOneWidget);
+    expect(
+      find.text('Bạn không có quyền xem đăng ký của sự kiện này.'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('export_logistics_csv_button')), findsNothing);
     repo
       ..failSummary = false
@@ -223,7 +234,7 @@ void main() {
     await t.tap(find.byKey(const Key('export_logistics_csv_button')));
     await t.pumpAndSettle();
     expect(saved, 0);
-    expect(find.text('Xuất thất bại'), findsOneWidget);
+    expect(find.text('Không thể tải báo cáo về máy.'), findsOneWidget);
     expect(find.textContaining('Đã xuất'), findsNothing);
     repo.failExport = false;
     await t.tap(find.byKey(const Key('export_logistics_csv_button')));

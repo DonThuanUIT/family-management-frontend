@@ -423,7 +423,7 @@ void main() {
 
       // 1. Kiểm tra màn hình PrivacySettingsScreen được hiển thị
       expect(find.byType(PrivacySettingsScreen), findsOneWidget);
-      expect(find.text('Quy tắc Bảo mật Dữ liệu Dòng họ'), findsOneWidget);
+      expect(find.text('Ai có thể xem thông tin của bạn?'), findsOneWidget);
       expect(find.text('Tùy chọn chia sẻ thông tin'), findsOneWidget);
 
       // 2. Mặc định các thông tin đều ở trạng thái "Riêng tư"

@@ -204,22 +204,22 @@ void main() {
   testWidgets(
     'HeritageNavBar handles whitespace fullName safely and resolves /reports/* titles (#271)',
     (WidgetTester tester) async {
-      expect(resolveHeritageRouteTitle('/reports'), 'Trung Tâm Báo Cáo');
+      expect(resolveHeritageRouteTitle('/reports'), 'Báo cáo');
       expect(
         resolveHeritageRouteTitle('/reports/genealogy'),
-        'Báo Cáo Cây Phả Hệ',
+        'Báo cáo cây gia phả',
       );
       expect(
         resolveHeritageRouteTitle('/reports/members'),
-        'Báo Cáo Danh Sách Thành Viên',
+        'Báo cáo danh sách thành viên',
       );
       expect(
         resolveHeritageRouteTitle('/reports/task-progress'),
-        'Báo Cáo Tiến Độ Công Việc',
+        'Báo cáo tiến độ công việc',
       );
       expect(
         resolveHeritageRouteTitle('/reports/attendance'),
-        'Báo Cáo Tham Dự Sự Kiện',
+        'Báo cáo đăng ký tham dự',
       );
 
       await tester.pumpWidget(

@@ -56,7 +56,7 @@ class _OperationalReportScreenState
     status: _status,
   );
   String get _title => switch (widget.kind) {
-    'genealogy' => 'Báo cáo cây phả hệ',
+    'genealogy' => 'Báo cáo cây gia phả',
     'members' => 'Báo cáo thành viên',
     _ => 'Báo cáo tiến độ công việc',
   };
@@ -126,9 +126,7 @@ class _OperationalReportScreenState
   Widget _error(VoidCallback retry) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Text(
-        'Không tải được báo cáo. Vui lòng kiểm tra quyền truy cập và thử lại.',
-      ),
+      const Text('Không tải được báo cáo.'),
       TextButton(onPressed: retry, child: const Text('Thử lại')),
     ],
   );
@@ -156,7 +154,7 @@ class _OperationalReportScreenState
     final result = <DropdownMenuItem<String>>[
       const DropdownMenuItem(
         value: '',
-        child: Text('Toàn bộ phạm vi được phép'),
+        child: Text('Tất cả các nhánh bạn được xem'),
       ),
     ];
     void add(ReportBranch b, String path) {
@@ -263,10 +261,8 @@ class _OperationalReportScreenState
               if (r.total > 0 && r.living + r.deceased == r.total)
                 _MemberBreakdown(living: r.living, deceased: r.deceased),
               _actions(),
-              if (widget.kind == 'genealogy'
-                  ? r.branches.isEmpty
-                  : r.groups.isEmpty)
-                const Text('Chưa có dữ liệu trong phạm vi đã chọn.'),
+              if (widget.kind == 'genealogy' && r.branches.isEmpty)
+                const Text('Chưa có dữ liệu gia phả cho lựa chọn này.'),
               if (widget.kind != 'genealogy' &&
                   r.groups.length > 1 &&
                   r.total > 0)
@@ -314,7 +310,7 @@ class _OperationalReportScreenState
         for (final format in ['pdf', 'xlsx', 'csv'])
           OutlinedButton(
             onPressed: _busy ? null : () => _export(format),
-            child: Text('Xuất ${format.toUpperCase()}'),
+            child: Text('Tải ${format.toUpperCase()}'),
           ),
         OutlinedButton.icon(
           onPressed: _busy ? null : () => _export('pdf', print: true),
@@ -385,7 +381,7 @@ class _OperationalReportScreenState
                         if (t.note.isNotEmpty) Text(t.note),
                         Text('Hoàn thành lúc: ${_date(t.completedAt)}'),
                         Text(
-                          'Mức trễ: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
+                          'Trễ hạn: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
                         ),
                       ],
                     ),
@@ -440,7 +436,7 @@ class _OperationalReportScreenState
                     () => ref.invalidate(attendanceReportEventsProvider),
                   ),
                   data: (events) => events.isEmpty
-                      ? const Text('Chưa có sự kiện để báo cáo.')
+                      ? const Text('Chưa có sự kiện để xem tiến độ công việc.')
                       : _dropdown(
                           'Chọn sự kiện',
                           _event,

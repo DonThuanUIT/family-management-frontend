@@ -612,7 +612,7 @@ class _TaskCardView extends StatelessWidget {
                           ),
                           SizedBox(width: 4),
                           Text(
-                            'Đã nghiệm thu',
+                            'Đã hoàn thành',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
