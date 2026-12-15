@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/vietnamese_lunar_calendar.dart';
 import '../../data/models/branch_models.dart';
+import '../../data/models/member_demographics_models.dart';
 import '../providers/genealogy_providers.dart';
 
 /// Hộp thoại cập nhật tình trạng sinh/tử, tính ngày giỗ âm lịch (US-27).
@@ -419,7 +420,7 @@ class _UpdateLifeStatusDialogState
                   TextFormField(
                     controller: _burialPlaceController,
                     decoration: InputDecoration(
-                      labelText: 'Nơi an táng / Phần mộ (Tùy chọn)',
+                      labelText: 'Nơi an táng (không bắt buộc)',
                       hintText: 'Ví dụ: Khu lăng mộ tổ họ Nguyễn, nghĩa trang quê nhà...',
                       prefixIcon: const Icon(
                         Icons.location_on_outlined,
@@ -579,7 +580,7 @@ class _UpdateLifeStatusDialogState
                                           SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              'Cập nhật tình trạng thành viên thành công',
+                                              'Đã cập nhật tình trạng thành viên.',
                                             ),
                                           ),
                                         ],
@@ -604,11 +605,9 @@ class _UpdateLifeStatusDialogState
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              error?.toString().replaceFirst(
-                                                    'Exception: ',
-                                                    '',
-                                                  ) ??
-                                                  'Lỗi khi cập nhật tình trạng',
+                                              error is DemographicsException
+                                                  ? error.message
+                                                  : 'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
                                             ),
                                           ),
                                         ],

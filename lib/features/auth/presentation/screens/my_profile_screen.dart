@@ -828,7 +828,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'Vui lòng nhập số điện thoại liên lạc';
+                  return 'Nhập số điện thoại liên lạc.';
                 }
                 final cleaned = val.trim();
                 final phoneRegex = RegExp(r'^0[35789][0-9]{8}$');
@@ -844,7 +844,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
-                labelText: 'Địa chỉ Email (Tùy chọn)',
+                labelText: 'Email (không bắt buộc)',
                 hintText: 'thanhvien@dongho.vn',
                 prefixIcon: const Icon(
                   Icons.email_outlined,
@@ -886,7 +886,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               controller: _addressController,
               maxLines: 2,
               decoration: InputDecoration(
-                labelText: 'Địa chỉ thường trú (Tùy chọn)',
+                labelText: 'Địa chỉ thường trú (không bắt buộc)',
                 hintText:
                     'Số nhà, ngõ/xóm, xã/phường, quận/huyện, tỉnh/thành phố...',
                 prefixIcon: const Padding(
@@ -1150,7 +1150,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               controller: _confirmPasswordController,
               obscureText: _obscureConfirmPassword,
               decoration: InputDecoration(
-                labelText: 'Xác nhận lại mật khẩu mới *',
+                labelText: 'Nhập lại mật khẩu mới *',
                 hintText: 'Nhập lại chính xác mật khẩu mới',
                 prefixIcon: const Icon(
                   Icons.check_circle_outline,

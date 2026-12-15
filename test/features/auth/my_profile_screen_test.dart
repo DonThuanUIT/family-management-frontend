@@ -202,7 +202,7 @@ void main() {
         expect(find.text('Đổi Mật Khẩu Đăng Nhập'), findsOneWidget);
         expect(find.text('Mật khẩu hiện tại *'), findsOneWidget);
         expect(find.text('Mật khẩu mới * (Tối thiểu 6 ký tự)'), findsOneWidget);
-        expect(find.text('Xác nhận lại mật khẩu mới *'), findsOneWidget);
+        expect(find.text('Nhập lại mật khẩu mới *'), findsOneWidget);
         expect(find.text('Cập Nhật Mật Khẩu'), findsOneWidget);
       },
     );
@@ -279,7 +279,7 @@ void main() {
         );
         final confirmPassField = find.widgetWithText(
           TextFormField,
-          'Xác nhận lại mật khẩu mới *',
+          'Nhập lại mật khẩu mới *',
         );
         final changePassBtn = find.text('Cập Nhật Mật Khẩu');
 

@@ -90,8 +90,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
           LinearProgressIndicator(
             value: task.progressPercent.clamp(0, 100) / 100,
           ),
-          if (task.assignmentResponse == 'Pending')
-            const Text('Chờ phản hồi nhận việc'),
+          if (task.assignmentResponse == 'Pending') const Text('Chờ nhận việc'),
           if (task.acceptedAt != null)
             Text('Đã nhận: ${AppFormatters.formatDateTime(task.acceptedAt!)}'),
           if (task.rejectionReason != null)
@@ -227,7 +226,7 @@ class _InputState extends State<_WorkInputDialog> {
             ));
           }
         },
-        child: const Text('Lưu'),
+        child: Text(widget.reject ? 'Từ chối công việc' : 'Lưu tiến độ'),
       ),
     ],
   );

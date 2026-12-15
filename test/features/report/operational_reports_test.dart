@@ -159,7 +159,7 @@ void main() {
     await choose(t, 'Phạm vi nhánh', 'Nhánh gốc → Nhánh con');
     expect(repo.last?.branchId, 'B2');
     expect(repo.last?.groupBy, 'branch');
-    await t.tap(find.text('Xuất XLSX'));
+    await t.tap(find.text('Tải XLSX'));
     await t.pumpAndSettle();
     expect(repo.exported, repo.last);
     expect(repo.format, 'xlsx');
@@ -171,14 +171,17 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     repo.pending!.complete(const GenealogyReportModel(0, 0, 0, [], []));
     await t.pumpAndSettle();
-    expect(find.text('Chưa có dữ liệu trong phạm vi đã chọn.'), findsOneWidget);
+    expect(
+      find.text('Chưa có dữ liệu gia phả cho lựa chọn này.'),
+      findsOneWidget,
+    );
   });
   testWidgets('failed query retry then refresh', (t) async {
     final repo = FakeOperationalRepo()..fail = true;
     await showReport(t, repo);
     await t.pumpAndSettle();
     expect(find.textContaining('Không tải được báo cáo'), findsWidgets);
-    expect(find.text('Xuất PDF'), findsNothing);
+    expect(find.text('Tải PDF'), findsNothing);
     repo.fail = false;
     await t.tap(find.text('Thử lại').first);
     await t.pumpAndSettle();
@@ -192,7 +195,7 @@ void main() {
     final repo = FakeOperationalRepo()..failExport = true;
     await showReport(t, repo);
     await t.pumpAndSettle();
-    await t.tap(find.text('Xuất PDF'));
+    await t.tap(find.text('Tải PDF'));
     await t.pumpAndSettle();
     expect(find.textContaining('Không thể xuất'), findsOneWidget);
     expect(find.textContaining('Đã lưu báo cáo'), findsNothing);
@@ -205,7 +208,7 @@ void main() {
       print: (_, _) async => false,
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('Xuất CSV'));
+    await t.tap(find.text('Tải CSV'));
     await t.pumpAndSettle();
     expect(find.textContaining('Đã lưu báo cáo'), findsNothing);
     await t.tap(find.text('In báo cáo'));
@@ -236,12 +239,12 @@ void main() {
       await t.pumpAndSettle();
       await choose(t, 'Chọn sự kiện', 'Sự kiện thử');
       expect(find.text('Hoàn thành lúc: Chưa xác định'), findsOneWidget);
-      expect(find.text('Mức trễ: Chưa xác định'), findsOneWidget);
+      expect(find.text('Trễ hạn: Chưa xác định'), findsOneWidget);
       expect(t.takeException(), isNull);
       await choose(t, 'Trạng thái công việc', 'Đã hoàn thành');
       expect(repo.last?.status, 'Completed');
-      await t.ensureVisible(find.text('Xuất CSV'));
-      await t.tap(find.text('Xuất CSV'));
+      await t.ensureVisible(find.text('Tải CSV'));
+      await t.tap(find.text('Tải CSV'));
       await t.pumpAndSettle();
       expect(repo.exported, repo.last);
       expect(repo.exported?.eventId, 'E1');

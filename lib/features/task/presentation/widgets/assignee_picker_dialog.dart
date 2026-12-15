@@ -310,7 +310,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                       Navigator.pop(context, const AssigneeSelection());
                     },
                     icon: const Icon(Icons.clear, size: 16),
-                    label: const Text('Bỏ chọn (Chưa giao)'),
+                    label: const Text('Bỏ chọn người phụ trách'),
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.grey.shade700,
                     ),
@@ -373,7 +373,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Tìm theo họ tên thành viên...',
+              hintText: 'Tìm theo tên thành viên',
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(

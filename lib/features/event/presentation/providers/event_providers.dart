@@ -301,9 +301,8 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
   }
 
   static String _cleanError(Object error) {
-    if (error is Failure) return error.message;
-    final raw = error.toString();
-    return raw.startsWith('Exception: ') ? raw.substring(11) : raw;
+    if (error is Failure && error is! ServerFailure) return error.message;
+    return 'Không thể thực hiện thay đổi đăng ký. Vui lòng thử lại.';
   }
 }
 

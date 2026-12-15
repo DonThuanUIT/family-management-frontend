@@ -109,7 +109,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Xác nhận'),
+              child: const Text('Hoàn thành'),
             ),
           ],
         ),
@@ -119,9 +119,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           .read(taskListProvider(widget.eventId).notifier)
           .completeTask(task.taskId);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã đánh dấu công việc hoàn thành')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Đã hoàn thành công việc.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -646,7 +646,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             : AppColors.amber,
       ),
       HeritageKpiCard(
-        label: 'Đã nghiệm thu',
+        label: 'Đã hoàn thành',
         value: '${state.completedCount} việc',
         subtitle: state.totalCount > 0
             ? '${((state.completedCount / state.totalCount) * 100).round()}% hoàn tất'
@@ -793,7 +793,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildViewModeButton(
-            label: 'Bảng Kanban',
+            label: 'Bảng công việc',
             icon: Icons.view_column_outlined,
             isSelected: _useKanbanView,
             onTap: () => setState(() => _useKanbanView = true),
@@ -831,7 +831,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Tìm theo tên việc hoặc người nhận...',
+              hintText: 'Tìm theo tên công việc hoặc người phụ trách',
               prefixIcon: const Icon(
                 Icons.search,
                 size: 20,
@@ -1047,7 +1047,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ElevatedButton.icon(
               onPressed: () => _openCreateTask(event),
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Tạo Công Việc Đầu Tiên'),
+              label: const Text('Tạo công việc'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

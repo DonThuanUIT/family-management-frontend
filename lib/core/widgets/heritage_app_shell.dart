@@ -258,7 +258,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             activePrefixes: ['/finance/'],
           ),
           _SidebarEntry(
-            label: 'Chín Báo Cáo',
+            label: 'Báo cáo',
             route: '/reports',
             icon: Icons.assessment_outlined,
             activePrefixes: ['/reports/'],

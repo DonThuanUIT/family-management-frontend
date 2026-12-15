@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,7 +124,10 @@ class _EventLogisticsDashboardScreenState
       }
     } catch (e) {
       if (mounted) {
-        final msg = e.toString().replaceFirst('Exception: ', '');
+        final msg = _errorMessage(
+          e,
+          print ? 'Không thể in báo cáo.' : 'Không thể tải báo cáo về máy.',
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
         );
@@ -133,6 +137,20 @@ class _EventLogisticsDashboardScreenState
         setState(() => _isExporting = false);
       }
     }
+  }
+
+  String _errorMessage(Object error, String fallback) {
+    if (error is DioException) {
+      switch (error.response?.statusCode) {
+        case null:
+          return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
+        case 401:
+          return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+        case 403:
+          return 'Bạn không có quyền xem đăng ký của sự kiện này.';
+      }
+    }
+    return fallback;
   }
 
   @override
@@ -149,7 +167,7 @@ class _EventLogisticsDashboardScreenState
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               title: const Text(
-                'Dashboard Hậu Cần Sự Kiện (BTC)',
+                'Tổng hợp đăng ký tham dự',
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontWeight: FontWeight.bold,
@@ -158,7 +176,7 @@ class _EventLogisticsDashboardScreenState
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Làm mới số liệu tức thời',
+                  tooltip: 'Cập nhật số liệu',
                   onPressed: () =>
                       ref.invalidate(eventLogisticsSummaryProvider(query)),
                   icon: const Icon(Icons.refresh_rounded),
@@ -184,7 +202,7 @@ class _EventLogisticsDashboardScreenState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    err.toString().replaceFirst('Exception: ', ''),
+                    _errorMessage(err, 'Không tải được số liệu đăng ký.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
@@ -238,7 +256,7 @@ class _EventLogisticsDashboardScreenState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Làm mới số liệu tức thời',
+                          tooltip: 'Cập nhật số liệu',
                           onPressed: () => ref.invalidate(
                             eventLogisticsSummaryProvider(query),
                           ),
@@ -420,7 +438,7 @@ class _EventLogisticsDashboardScreenState
                   initialValue: _selectedBranchId,
                   isExpanded: true,
                   decoration: InputDecoration(
-                    labelText: 'Lọc theo chi / nhánh gia đình',
+                    labelText: 'Lọc theo nhánh gia đình',
                     prefixIcon: const Icon(
                       Icons.account_tree_outlined,
                       size: 18,
