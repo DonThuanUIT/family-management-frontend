@@ -44,7 +44,8 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final statusCode = err.response?.statusCode;
-    final alreadyRetried = err.requestOptions.extra['_retriedAfterRefresh'] == true;
+    final alreadyRetried =
+        err.requestOptions.extra['_retriedAfterRefresh'] == true;
     final hasAuthHeader =
         err.requestOptions.headers['Authorization']?.toString().isNotEmpty ==
         true;

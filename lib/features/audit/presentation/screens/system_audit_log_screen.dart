@@ -227,7 +227,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
   }
 
   String _csvCell(String? value) {
-    final normalized = (value ?? '').replaceAll('\r', ' ').replaceAll('\n', ' ');
+    final normalized = (value ?? '')
+        .replaceAll('\r', ' ')
+        .replaceAll('\n', ' ');
     final escaped = normalized.replaceAll('"', '""');
     return '"$escaped"';
   }

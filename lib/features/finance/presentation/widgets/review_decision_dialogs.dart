@@ -77,8 +77,7 @@ class _ApproveLedgerAdjustmentDialogState
     final password = _passwordController.text;
     if (password.trim().isEmpty) {
       setState(() {
-        _errorMessage =
-            'Vui lòng nhập mật khẩu xác thực của Trưởng tộc để phê duyệt & ghi Sổ cái.';
+        _errorMessage = 'Vui lòng nhập mật khẩu xác thực của Trưởng tộc để phê duyệt & ghi Sổ cái.';
       });
       return;
     }
@@ -336,8 +335,8 @@ class _ApproveLedgerAdjustmentDialogState
                     onPressed: _submitting
                         ? null
                         : () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined

@@ -91,15 +91,13 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
 
     if (_otpChannel == 'PHONE' && destination.length < 8) {
       setState(() {
-        _errorMessage =
-            'Vui lòng nhập số điện thoại hợp lệ (8-15 chữ số) trước khi nhận mã OTP.';
+        _errorMessage = 'Vui lòng nhập số điện thoại hợp lệ (8-15 chữ số) trước khi nhận mã OTP.';
       });
       return;
     }
     if (_otpChannel == 'EMAIL' && !destination.contains('@')) {
       setState(() {
-        _errorMessage =
-            'Vui lòng nhập địa chỉ email hợp lệ trước khi nhận mã OTP qua Email.';
+        _errorMessage = 'Vui lòng nhập địa chỉ email hợp lệ trước khi nhận mã OTP qua Email.';
       });
       return;
     }
@@ -143,10 +141,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       final cleanError = formatErrorMessage(e);
       setState(() => _errorMessage = cleanError);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(cleanError),
-          backgroundColor: AppColors.danger,
-        ),
+        SnackBar(content: Text(cleanError), backgroundColor: AppColors.danger),
       );
     } finally {
       if (mounted) {
@@ -162,10 +157,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       const msg = 'Vui lòng đồng ý với cam kết trách nhiệm gia tộc';
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(msg),
-          backgroundColor: Color(0xFF9B1C1C),
-        ),
+        const SnackBar(content: Text(msg), backgroundColor: Color(0xFF9B1C1C)),
       );
       return;
     }
@@ -174,10 +166,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       const msg = 'Vui lòng gửi và xác nhận mã OTP trước khi khởi lập dòng họ.';
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(msg),
-          backgroundColor: Color(0xFF9B1C1C),
-        ),
+        const SnackBar(content: Text(msg), backgroundColor: Color(0xFF9B1C1C)),
       );
       return;
     }
@@ -219,10 +208,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       final cleanError = formatErrorMessage(e);
       setState(() => _errorMessage = cleanError);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(cleanError),
-          backgroundColor: AppColors.danger,
-        ),
+        SnackBar(content: Text(cleanError), backgroundColor: AppColors.danger),
       );
     }
   }
@@ -236,223 +222,226 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       opacity: 0.14,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: const Text(
-          'Khởi Lập Dòng Họ',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF7A1518),
+        appBar: AppBar(
+          title: const Text(
+            'Khởi Lập Dòng Họ',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF7A1518),
+            ),
+          ),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Color(0xFF7A1518),
+            ),
+            tooltip: 'Quay lại',
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                context.pop();
+              } else {
+                context.go('/login');
+              }
+            },
           ),
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF7A1518)),
-          tooltip: 'Quay lại',
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              context.pop();
-            } else {
-              context.go('/login');
-            }
-          },
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 32 : 20,
-            vertical: isDesktop ? 20 : 12,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: isDesktop ? 1080 : 580),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header card
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF7A1518),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF7A1518).withAlpha(50),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.workspace_premium_outlined,
-                            color: Color(0xFFE2AA36),
-                            size: 36,
-                          ),
-                          SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Quyền Hạn Trưởng Tộc (Clan Head)',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Khởi tạo cây phả hệ gốc, phát hành mã mời và quản trị toàn bộ dòng họ.',
-                                  style: TextStyle(
-                                    color: Color(0xFFE5D5D0),
-                                    fontSize: 12.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Section 1 & Section 2: 2 cột song song trên Desktop, xếp dọc trên Mobile
-                    if (isDesktop)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildClanInfoCard()),
-                          const SizedBox(width: 20),
-                          Expanded(child: _buildCreatorInfoCard()),
-                        ],
-                      )
-                    else ...[
-                      _buildClanInfoCard(),
-                      const SizedBox(height: 16),
-                      _buildCreatorInfoCard(),
-                    ],
-                    const SizedBox(height: 14),
-
-                    // Agreement
-                    CheckboxListTile(
-                      value: _agreedToTerms,
-                      activeColor: const Color(0xFF7A1518),
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: const Text(
-                        'Tôi cam kết là đại diện có thẩm quyền của dòng họ và chịu trách nhiệm về tính trung thực của gia phả.',
-                        style: TextStyle(fontSize: 12.5),
-                      ),
-                      onChanged: (val) =>
-                          setState(() => _agreedToTerms = val ?? true),
-                    ),
-                    if (_errorMessage != null) ...[
-                      const SizedBox(height: 8),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 32 : 20,
+              vertical: isDesktop ? 20 : 12,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: isDesktop ? 1080 : 580),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Header card
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
-                          color: AppColors.dangerSoft,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.error_outline_rounded,
-                              color: AppColors.danger,
-                              size: 20,
+                          color: const Color(0xFF7A1518),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF7A1518).withAlpha(50),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
                             ),
-                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(
+                              Icons.workspace_premium_outlined,
+                              color: Color(0xFFE2AA36),
+                              size: 36,
+                            ),
+                            SizedBox(width: 14),
                             Expanded(
-                              child: Text(
-                                _errorMessage!,
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Quyền Hạn Trưởng Tộc (Clan Head)',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Khởi tạo cây phả hệ gốc, phát hành mã mời và quản trị toàn bộ dòng họ.',
+                                    style: TextStyle(
+                                      color: Color(0xFFE5D5D0),
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 20),
 
-                    // Submit button
-                    ElevatedButton(
-                      onPressed: authState.isLoading ? null : _submitRegister,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7A1518),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                      // Section 1 & Section 2: 2 cột song song trên Desktop, xếp dọc trên Mobile
+                      if (isDesktop)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _buildClanInfoCard()),
+                            const SizedBox(width: 20),
+                            Expanded(child: _buildCreatorInfoCard()),
+                          ],
+                        )
+                      else ...[
+                        _buildClanInfoCard(),
+                        const SizedBox(height: 16),
+                        _buildCreatorInfoCard(),
+                      ],
+                      const SizedBox(height: 14),
+
+                      // Agreement
+                      CheckboxListTile(
+                        value: _agreedToTerms,
+                        activeColor: const Color(0xFF7A1518),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: const Text(
+                          'Tôi cam kết là đại diện có thẩm quyền của dòng họ và chịu trách nhiệm về tính trung thực của gia phả.',
+                          style: TextStyle(fontSize: 12.5),
                         ),
+                        onChanged: (val) =>
+                            setState(() => _agreedToTerms = val ?? true),
                       ),
-                      child: authState.isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Khởi Lập Dòng Họ & Mở Cây Gia Phả',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.dangerSoft,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.danger.withValues(alpha: 0.45),
                             ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Đã có tài khoản? Đăng nhập ngay
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text(
-                          'Đã có tài khoản gia tộc? ',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF2B1810),
                           ),
-                        ),
-                        GestureDetector(
-                          onTap: () => context.go('/login'),
-                          child: const Text(
-                            'Đăng nhập ngay',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF7A1518),
-                              decoration: TextDecoration.underline,
-                              decorationColor: Color(0xFF7A1518),
-                            ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: AppColors.danger,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: const TextStyle(
+                                    color: AppColors.danger,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 16),
+
+                      // Submit button
+                      ElevatedButton(
+                        onPressed: authState.isLoading ? null : _submitRegister,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF7A1518),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: authState.isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Khởi Lập Dòng Họ & Mở Cây Gia Phả',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Đã có tài khoản? Đăng nhập ngay
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'Đã có tài khoản gia tộc? ',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF2B1810),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => context.go('/login'),
+                            child: const Text(
+                              'Đăng nhập ngay',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF7A1518),
+                                decoration: TextDecoration.underline,
+                                decorationColor: Color(0xFF7A1518),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 

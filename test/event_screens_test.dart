@@ -235,10 +235,7 @@ void main() {
         find.text('Mã sự kiện: EVT_2026_GIOTO • Trạng thái: Đang mở đăng ký'),
         findsOneWidget,
       );
-      expect(
-        find.text('Ban Tổ Chức & Thủ Quỹ'),
-        findsOneWidget,
-      );
+      expect(find.text('Ban Tổ Chức & Thủ Quỹ'), findsOneWidget);
       expect(
         find.text('Ban Tổ Chức & Thủ Quỹ (Contextual RBAC)'),
         findsNothing,

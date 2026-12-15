@@ -143,7 +143,9 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     if (_registrationDeadline != null) {
       if (_registrationDeadline != widget.event.registrationDeadline &&
           _registrationDeadline!.isBefore(now)) {
-        _showValidationError('Hạn chót đăng ký mới không được ở trong quá khứ.');
+        _showValidationError(
+          'Hạn chót đăng ký mới không được ở trong quá khứ.',
+        );
         return;
       }
       if (!_registrationDeadline!.isBefore(eventDateTime)) {

@@ -109,19 +109,13 @@ String? resolveAppRouteRedirect({
     return session.canApproveLedgerAdjustment ? null : '/finance/ledger';
   }
   if (path == '/finance/ledger/propose-adjustment') {
-    return session.canAccessLedgerAdjustmentProposal
-        ? null
-        : '/finance/ledger';
+    return session.canAccessLedgerAdjustmentProposal ? null : '/finance/ledger';
   }
   if (path == '/finance/disbursements/propose') {
-    return session.canProposeCommonFundDisbursement
-        ? null
-        : '/finance/ledger';
+    return session.canProposeCommonFundDisbursement ? null : '/finance/ledger';
   }
   if (path == '/finance/disbursements/review') {
-    return session.canReviewCommonFundDisbursement
-        ? null
-        : '/finance/ledger';
+    return session.canReviewCommonFundDisbursement ? null : '/finance/ledger';
   }
   return null;
 }

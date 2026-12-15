@@ -486,7 +486,6 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
                     // Notification Bell Button (US-08 & US-39)
                     IconButton(
                       tooltip: 'Trung tâm thông báo & Cảnh báo tiến độ',

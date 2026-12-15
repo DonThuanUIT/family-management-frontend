@@ -363,9 +363,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.amberSoft,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFFFDE68A),
-                            ),
+                            border: Border.all(color: const Color(0xFFFDE68A)),
                           ),
                           child: Row(
                             children: [
@@ -377,8 +375,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  state.auditErrorMessage ??
-                                      'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
+                                  state.auditErrorMessage ?? 'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,

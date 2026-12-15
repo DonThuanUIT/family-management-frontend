@@ -78,7 +78,8 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Không thể tải dữ liệu phân quyền: ${formatErrorMessage(e)}',
+        errorMessage:
+            'Không thể tải dữ liệu phân quyền: ${formatErrorMessage(e)}',
       );
     }
   }

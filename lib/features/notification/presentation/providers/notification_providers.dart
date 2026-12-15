@@ -68,7 +68,8 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
   }
 
   Future<void> loadInitial() async {
-    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) return;
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated)
+      return;
     await Future.wait([fetchNotifications(), fetchUnreadCount()]);
   }
 

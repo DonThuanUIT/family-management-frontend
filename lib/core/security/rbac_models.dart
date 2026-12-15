@@ -659,7 +659,8 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
         eventId = (ev.eventId as String?) ?? '';
         rawStatus = ev.status?.toString();
         personnel = ev.personnel as List<dynamic>?;
-        isClosed = (ev.isClosed as bool?) ?? (rawStatus?.toLowerCase() == 'closed');
+        isClosed =
+            (ev.isClosed as bool?) ?? (rawStatus?.toLowerCase() == 'closed');
       }
       if (eventId.isEmpty || personnel == null) continue;
 

@@ -145,8 +145,7 @@ class LedgerAnnualAuditState {
           pendingAdjustmentCount ?? this.pendingAdjustmentCount,
       pendingDisbursementCount:
           pendingDisbursementCount ?? this.pendingDisbursementCount,
-      preFlightCheckFailed:
-          preFlightCheckFailed ?? this.preFlightCheckFailed,
+      preFlightCheckFailed: preFlightCheckFailed ?? this.preFlightCheckFailed,
       preFlightErrorMessage: preFlightErrorMessage != null
           ? preFlightErrorMessage()
           : this.preFlightErrorMessage,

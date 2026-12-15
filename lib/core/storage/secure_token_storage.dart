@@ -111,5 +111,6 @@ class SessionExpirySignal extends Notifier<int> {
   void notifyExpired() => state++;
 }
 
-final sessionExpirySignalProvider =
-    NotifierProvider<SessionExpirySignal, int>(SessionExpirySignal.new);
+final sessionExpirySignalProvider = NotifierProvider<SessionExpirySignal, int>(
+  SessionExpirySignal.new,
+);

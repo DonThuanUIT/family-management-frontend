@@ -68,7 +68,8 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
 
   /// Tải thông tin nhánh gốc từ Backend
   Future<void> loadRootBranch({bool silent = false}) async {
-    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) return;
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated)
+      return;
     final version = _loadVersion;
     if (!silent) {
       state = state.copyWith(isLoading: true, errorMessage: null);

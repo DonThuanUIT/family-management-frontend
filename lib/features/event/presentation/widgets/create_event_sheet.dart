@@ -143,7 +143,10 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
 
   void _showValidationError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: const Color(0xFFB71C1C)),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: const Color(0xFFB71C1C),
+      ),
     );
   }
 
@@ -243,9 +246,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
         final errMsg = ref.read(eventListProvider.notifier).lastMutationError;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              errMsg ?? 'Không thể tạo sự kiện. Vui lòng thử lại!',
-            ),
+            content: Text(errMsg ?? 'Không thể tạo sự kiện. Vui lòng thử lại!'),
             backgroundColor: const Color(0xFFB71C1C),
           ),
         );

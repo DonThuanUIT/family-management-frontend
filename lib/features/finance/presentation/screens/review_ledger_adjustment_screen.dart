@@ -62,18 +62,19 @@ class _ReviewLedgerAdjustmentScreenState
       context,
       request: req,
       currentFundBalance: currentFundBalance,
-      onConfirm: ({
-        String? description,
-        String? rejectionReason,
-        String? confirmPassword,
-      }) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: true,
-          description: description,
-          confirmPassword: confirmPassword,
-        );
-      },
+      onConfirm:
+          ({
+            String? description,
+            String? rejectionReason,
+            String? confirmPassword,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: true,
+              description: description,
+              confirmPassword: confirmPassword,
+            );
+          },
     );
 
     if (result != null && mounted) {
@@ -97,17 +98,18 @@ class _ReviewLedgerAdjustmentScreenState
     final result = await RejectLedgerAdjustmentDialog.show(
       context,
       request: req,
-      onConfirm: ({
-        String? description,
-        String? rejectionReason,
-        String? confirmPassword,
-      }) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: false,
-          rejectionReason: rejectionReason,
-        );
-      },
+      onConfirm:
+          ({
+            String? description,
+            String? rejectionReason,
+            String? confirmPassword,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: false,
+              rejectionReason: rejectionReason,
+            );
+          },
     );
 
     if (result != null && mounted) {

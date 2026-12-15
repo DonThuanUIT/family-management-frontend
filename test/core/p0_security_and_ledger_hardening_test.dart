@@ -31,10 +31,8 @@ class _InMemoryTokenStorage extends SecureTokenStorage {
   int clearCount = 0;
   int sessionChangeCount = 0;
 
-  _InMemoryTokenStorage({
-    this.accessToken,
-    this.refreshToken,
-  }) : super(const FlutterSecureStorage());
+  _InMemoryTokenStorage({this.accessToken, this.refreshToken})
+    : super(const FlutterSecureStorage());
 
   @override
   Future<String?> getAccessToken() async => accessToken;
@@ -132,7 +130,9 @@ class _MakerCheckerLedgerRepository implements LedgerRepository {
   }
 
   @override
-  Future<LedgerHistoryItemModel> getTransactionDetail(String transactionId) async {
+  Future<LedgerHistoryItemModel> getTransactionDetail(
+    String transactionId,
+  ) async {
     return ledgerItems.firstWhere((e) => e.transactionId == transactionId);
   }
 
@@ -145,7 +145,9 @@ class _MakerCheckerLedgerRepository implements LedgerRepository {
   }
 
   @override
-  Future<LedgerAdjustmentRequestModel> getAdjustmentRequestById(String requestId) {
+  Future<LedgerAdjustmentRequestModel> getAdjustmentRequestById(
+    String requestId,
+  ) {
     throw UnimplementedError();
   }
 
@@ -213,17 +215,20 @@ void main() {
       );
     });
 
-    test('formatErrorMessage parses UTF-8 List<int> JSON payload on DioException', () {
-      final err = DioException(
-        requestOptions: RequestOptions(path: '/ledger/review-adjustment'),
-        response: Response(
+    test(
+      'formatErrorMessage parses UTF-8 List<int> JSON payload on DioException',
+      () {
+        final err = DioException(
           requestOptions: RequestOptions(path: '/ledger/review-adjustment'),
-          statusCode: 400,
-          data: utf8.encode('{"message":"Mật khẩu xác nhận không đúng"}'),
-        ),
-      );
-      expect(formatErrorMessage(err), 'Mật khẩu xác nhận không đúng');
-    });
+          response: Response(
+            requestOptions: RequestOptions(path: '/ledger/review-adjustment'),
+            statusCode: 400,
+            data: utf8.encode('{"message":"Mật khẩu xác nhận không đúng"}'),
+          ),
+        );
+        expect(formatErrorMessage(err), 'Mật khẩu xác nhận không đúng');
+      },
+    );
   });
 
   group('#268 AuthInterceptor coalesced 401 refresh & session expiry', () {
@@ -301,50 +306,58 @@ void main() {
       expect(responses[1].data?['path'], 'members');
     });
 
-    test('Clears storage and triggers session expiry when refresh fails', () async {
-      final storage = _InMemoryTokenStorage(
-        accessToken: 'expired-jwt',
-        refreshToken: 'revoked-refresh',
-      );
-      var expiredCallbacks = 0;
-
-      final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1/'));
-      refreshDio.httpClientAdapter = _FakeHttpAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Refresh token expired'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+    test(
+      'Clears storage and triggers session expiry when refresh fails',
+      () async {
+        final storage = _InMemoryTokenStorage(
+          accessToken: 'expired-jwt',
+          refreshToken: 'revoked-refresh',
         );
-      });
+        var expiredCallbacks = 0;
 
-      final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1/'));
-      dio.httpClientAdapter = _FakeHttpAdapter((options) async {
-        return ResponseBody.fromString(
-          jsonEncode({'message': 'Unauthorized'}),
-          401,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
+        final refreshDio = Dio(
+          BaseOptions(baseUrl: 'http://localhost/api/v1/'),
         );
-      });
-      dio.interceptors.add(
-        AuthInterceptor(
-          dio,
-          storage,
-          refreshDio: refreshDio,
-          onSessionExpired: () async {
-            expiredCallbacks++;
-          },
-        ),
-      );
+        refreshDio.httpClientAdapter = _FakeHttpAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Refresh token expired'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
 
-      await expectLater(dio.get<dynamic>('ledger'), throwsA(isA<DioException>()));
-      expect(storage.clearCount, 1);
-      expect(storage.accessToken, isNull);
-      expect(expiredCallbacks, 1);
-    });
+        final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1/'));
+        dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Unauthorized'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+        dio.interceptors.add(
+          AuthInterceptor(
+            dio,
+            storage,
+            refreshDio: refreshDio,
+            onSessionExpired: () async {
+              expiredCallbacks++;
+            },
+          ),
+        );
+
+        await expectLater(
+          dio.get<dynamic>('ledger'),
+          throwsA(isA<DioException>()),
+        );
+        expect(storage.clearCount, 1);
+        expect(storage.accessToken, isNull);
+        expect(expiredCallbacks, 1);
+      },
+    );
 
     test('Public login 401 skips refresh and session expiry', () async {
       final storage = _InMemoryTokenStorage(refreshToken: 'valid-refresh');
@@ -561,30 +574,34 @@ void main() {
   });
 
   group('#269 Fail-closed SHA-256 & Maker-Checker + Password Confirm', () {
-    test('LedgerAnnualAuditState fails closed when integrityReport is null', () {
-      const state = LedgerAnnualAuditState(selectedYear: 2026);
-      expect(state.isShaValid, isFalse);
-      expect(state.isPreFlightBlocked, isTrue);
-    });
+    test(
+      'LedgerAnnualAuditState fails closed when integrityReport is null',
+      () {
+        const state = LedgerAnnualAuditState(selectedYear: 2026);
+        expect(state.isShaValid, isFalse);
+        expect(state.isPreFlightBlocked, isTrue);
+      },
+    );
 
-    testWidgets('ImmutableLedgerHeritageBanner displays unverified state when report is null', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ImmutableLedgerHeritageBanner(
-              report: null,
-              totalElements: 5,
-              isAuditing: false,
-              onRunAudit: () {},
+    testWidgets(
+      'ImmutableLedgerHeritageBanner displays unverified state when report is null',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ImmutableLedgerHeritageBanner(
+                report: null,
+                totalElements: 5,
+                isAuditing: false,
+                onRunAudit: () {},
+              ),
             ),
           ),
-        ),
-      );
-      expect(find.text('Chưa xác minh SHA-256'), findsOneWidget);
-      expect(find.textContaining('Bất biến'), findsNothing);
-    });
+        );
+        expect(find.text('Chưa xác minh SHA-256'), findsOneWidget);
+        expect(find.textContaining('Bất biến'), findsNothing);
+      },
+    );
 
     testWidgets(
       'Maker-Checker disables Approve and Reject when session account matches proposer',
@@ -611,7 +628,8 @@ void main() {
               requestId: 'LAR_SELF_01',
               originalTransactionId: 'LDG_1',
               clanId: 'CLAN_01',
-              originalTransactionType: LedgerTransactionTypeEnum.surplusTransfer,
+              originalTransactionType:
+                  LedgerTransactionTypeEnum.surplusTransfer,
               originalTransactionAmount: 100000000,
               proposedAdjustmentAmount: 5000000,
               adjustmentReason: 'Tự lập đề xuất để kiểm thử Maker-Checker.',
@@ -681,10 +699,11 @@ void main() {
               body: ApproveLedgerAdjustmentDialog(
                 request: request,
                 currentFundBalance: 100000000,
-                onConfirm: ({description, rejectionReason, confirmPassword}) async {
-                  confirmed = true;
-                  throw UnimplementedError();
-                },
+                onConfirm:
+                    ({description, rejectionReason, confirmPassword}) async {
+                      confirmed = true;
+                      throw UnimplementedError();
+                    },
               ),
             ),
           ),
