@@ -29,8 +29,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(dualRbacSessionProvider);
     final voucherEventId = voucher.eventId ?? eventId;
-    final event =
-        voucherEventId == null || session.isAdmin || session.isClanHead
+    final event = voucherEventId == null
         ? null
         : ref.watch(eventDetailsProvider(voucherEventId)).value;
     final managedBranchId = session.managedBranchId;

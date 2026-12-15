@@ -284,6 +284,9 @@ class AdvanceVoucherCard extends ConsumerWidget {
 
           // 7. Action: Nộp quyết toán thực chi (US-54) dành cho khoản đã giải ngân / quá hạn
           if (!isClosed &&
+              (session.isAdmin ||
+                  session.isClanHead ||
+                  session.memberId == voucher.recipientMemberId) &&
               (voucher.status == AdvanceVoucherStatusEnum.chuaTatToan ||
                   voucher.status == AdvanceVoucherStatusEnum.quaHan)) ...[
             const SizedBox(height: 10),
