@@ -8,6 +8,45 @@ import '../../../invitation/presentation/widgets/position_link_quick_claim_card.
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 
+/// Extracts and normalizes an invite code from raw user input or a pasted invite URL.
+/// Returns `null` when the input is a URL without a `code`/`inviteCode` parameter.
+String? extractInviteCodeFromInput(String rawInput) {
+  final trimmed = rawInput.trim();
+  if (trimmed.isEmpty) return null;
+
+  final lower = trimmed.toLowerCase();
+  final looksLikeUrl =
+      lower.startsWith('http://') ||
+      lower.startsWith('https://') ||
+      lower.contains('code=') ||
+      lower.contains('invitecode=');
+
+  if (looksLikeUrl) {
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null) {
+      final directCode =
+          uri.queryParameters['code'] ?? uri.queryParameters['inviteCode'];
+      if (directCode != null && directCode.trim().isNotEmpty) {
+        return directCode.trim();
+      }
+      if (uri.fragment.isNotEmpty) {
+        final fragmentUri = Uri.tryParse(uri.fragment);
+        final fragmentCode =
+            fragmentUri?.queryParameters['code'] ??
+            fragmentUri?.queryParameters['inviteCode'];
+        if (fragmentCode != null && fragmentCode.trim().isNotEmpty) {
+          return fragmentCode.trim();
+        }
+      }
+    }
+    return null;
+  }
+
+  return trimmed;
+}
+
+final RegExp _validInviteCodePattern = RegExp(r'^[A-Za-z0-9_-]{4,64}$');
+
 class InviteCodeScreen extends ConsumerStatefulWidget {
   final String? initialCode;
 
@@ -40,10 +79,39 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
   }
 
   Future<void> _checkInviteCode() async {
-    final code = _codeController.text.trim();
-    if (code.isEmpty) {
+    final rawInput = _codeController.text.trim();
+    if (rawInput.isEmpty) {
       setState(() => _errorMessage = 'Vui lòng nhập mã thư mời gia tộc');
       return;
+    }
+
+    final extractedCode = extractInviteCodeFromInput(rawInput);
+    if (extractedCode == null) {
+      setState(() {
+        _isLoading = false;
+        _previewData = null;
+        _positionLinkPreview = null;
+        _errorMessage = 'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).';
+      });
+      return;
+    }
+
+    if (!_validInviteCodePattern.hasMatch(extractedCode)) {
+      setState(() {
+        _isLoading = false;
+        _previewData = null;
+        _positionLinkPreview = null;
+        _errorMessage = 'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.';
+      });
+      return;
+    }
+
+    final code = extractedCode;
+    if (_codeController.text.trim() != code) {
+      _codeController.text = code;
+      _codeController.selection = TextSelection.fromPosition(
+        TextPosition(offset: code.length),
+      );
     }
 
     setState(() {
