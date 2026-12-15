@@ -63,8 +63,8 @@ void main() {
       expect(find.text('Cây Phả Hệ'), findsOneWidget);
       expect(find.text('Cấp Mã Mời'), findsOneWidget);
 
-      // Verify Niêm Phong 2026 is visible
-      expect(find.text('Niêm Phong 2026'), findsOneWidget);
+      // Static Niêm Phong 2026 badge removed (#271)
+      expect(find.text('Niêm Phong 2026'), findsNothing);
     },
   );
 
@@ -107,8 +107,8 @@ void main() {
       expect(find.text('Phả Hệ'), findsOneWidget);
       expect(find.text('Mã Mời'), findsOneWidget);
 
-      // Verify compact verified badge
-      expect(find.text('2026'), findsOneWidget);
+      // Static 2026 badge removed (#271)
+      expect(find.text('2026'), findsNothing);
 
       // Verify no RenderFlex overflow
       expect(tester.takeException(), isNull);
@@ -197,6 +197,46 @@ void main() {
       expect(find.text('Đóng Góp'), findsOneWidget);
       expect(find.text('Mã Mời'), findsNothing);
       expect(find.text('Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageNavBar handles whitespace fullName safely and resolves /reports/* titles (#271)',
+    (WidgetTester tester) async {
+      expect(resolveHeritageRouteTitle('/reports'), 'Trung Tâm Báo Cáo');
+      expect(
+        resolveHeritageRouteTitle('/reports/genealogy'),
+        'Báo Cáo Cây Phả Hệ',
+      );
+      expect(
+        resolveHeritageRouteTitle('/reports/members'),
+        'Báo Cáo Danh Sách Thành Viên',
+      );
+      expect(
+        resolveHeritageRouteTitle('/reports/task-progress'),
+        'Báo Cáo Tiến Độ Công Việc',
+      );
+      expect(
+        resolveHeritageRouteTitle('/reports/attendance'),
+        'Báo Cáo Tham Dự Sự Kiện',
+      );
+
+      await tester.pumpWidget(
+        buildNavBar(
+          currentRoute: '/reports/members',
+          session: const DualRbacSession(
+            accountId: 'ACC_WS',
+            memberId: 'MEM_WS',
+            fullName: '   ',
+            branchName: 'Chi Gốc',
+            globalRoles: {SystemRole.roleMember},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('T'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

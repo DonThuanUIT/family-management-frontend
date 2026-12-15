@@ -150,7 +150,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                         ),
                       ),
                       Text(
-                        'Contextual RBAC: Gắn quyền theo từng sự kiện',
+                        'Phân công nhân sự phụ trách theo từng sự kiện',
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF8A7A70),

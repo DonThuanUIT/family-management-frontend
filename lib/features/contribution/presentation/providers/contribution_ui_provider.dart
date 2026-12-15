@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/contribution_models.dart';
@@ -114,6 +115,7 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
 
   @override
   ContributionUiState build() {
+    ref.watch(privateSessionRevisionProvider);
     final initial = _createInitialData();
     // Tự động gọi API backend ở nền (nếu backend đang chạy và có mạng)
     Future.microtask(() => fetchFromBackend());

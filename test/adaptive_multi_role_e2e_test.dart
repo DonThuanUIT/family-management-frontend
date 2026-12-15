@@ -63,7 +63,37 @@ class InMemorySecureTokenStorage extends SecureTokenStorage {
   }
 
   @override
+  void saveMemoryAccessToken(String token) {
+    _store['access_token'] = token;
+    onSessionChanged?.call();
+  }
+
+  @override
   Future<String?> getAccessToken() async => _store['access_token'];
+
+  @override
+  Future<void> saveRefreshToken(String token) async {
+    _store['refresh_token'] = token;
+  }
+
+  @override
+  void saveMemoryRefreshToken(String token) {
+    _store['refresh_token'] = token;
+  }
+
+  @override
+  Future<String?> getRefreshToken() async => _store['refresh_token'];
+
+  @override
+  Future<void> saveRefreshedTokens({
+    required String accessToken,
+    String? refreshToken,
+  }) async {
+    _store['access_token'] = accessToken;
+    if (refreshToken != null && refreshToken.trim().isNotEmpty) {
+      _store['refresh_token'] = refreshToken;
+    }
+  }
 
   @override
   Future<void> saveActiveClanId(String clanId) async {
@@ -934,6 +964,21 @@ void main() {
           ProviderScope(
             overrides: [
               initialLocationProvider.overrideWithValue('/roles'),
+              dualRbacSessionProvider.overrideWith(
+                () => _FixedDualRbacNotifier(
+                  const DualRbacSession(
+                    accountId: 'ACC_TRUONG_TOC',
+                    memberId: 'MEM_TRUONG_TOC',
+                    fullName: 'Nguyễn Trọng Hoàng',
+                    branchName: 'Đại Tôn',
+                    managedBranchId: 'BR_ROOT',
+                    globalRoles: {
+                      SystemRole.roleClanHead,
+                      SystemRole.roleMember,
+                    },
+                  ),
+                ),
+              ),
               roleRepositoryProvider.overrideWithValue(_E2eRoleRepository()),
               eventRepositoryProvider.overrideWithValue(_E2eEventRepository()),
             ],
@@ -1070,6 +1115,21 @@ void main() {
           ProviderScope(
             overrides: [
               initialLocationProvider.overrideWithValue('/audit-logs'),
+              dualRbacSessionProvider.overrideWith(
+                () => _FixedDualRbacNotifier(
+                  const DualRbacSession(
+                    accountId: 'ACC_TRUONG_TOC',
+                    memberId: 'MEM_TRUONG_TOC',
+                    fullName: 'Nguyễn Trọng Hoàng',
+                    branchName: 'Chi Gốc (Đại Tôn)',
+                    managedBranchId: 'BR_ROOT',
+                    globalRoles: {
+                      SystemRole.roleClanHead,
+                      SystemRole.roleMember,
+                    },
+                  ),
+                ),
+              ),
               auditRepositoryProvider.overrideWithValue(_E2eAuditRepository()),
             ],
             child: const FamilyFundApp(),

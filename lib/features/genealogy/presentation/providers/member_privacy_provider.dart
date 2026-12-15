@@ -2,6 +2,7 @@ import 'genealogy_providers.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/privacy_setting_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 
@@ -66,6 +67,7 @@ class MemberPrivacyState {
 class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
   @override
   MemberPrivacyState build() {
+    ref.watch(privateSessionRevisionProvider);
     // Tự động tải cài đặt khi khởi tạo provider
     Future.microtask(() => loadSettings());
     return const MemberPrivacyState(isLoading: true);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../data/models/join_request_management_models.dart';
@@ -89,11 +90,12 @@ class JoinRequestsState {
 }
 
 class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
-  late final JoinRequestRepository _repository;
+  JoinRequestRepository get _repository =>
+      ref.watch(joinRequestRepositoryProvider);
 
   @override
   JoinRequestsState build() {
-    _repository = ref.watch(joinRequestRepositoryProvider);
+    ref.watch(privateSessionRevisionProvider);
     return const JoinRequestsState();
   }
 

@@ -216,6 +216,58 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
               ),
             ),
 
+            // Inline error banner (#273)
+            if (roleState.errorMessage != null &&
+                roleState.errorMessage!.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isNarrow ? 12 : 20,
+                  vertical: 10,
+                ),
+                color: AppColors.dangerSoft,
+                child: Center(
+                  heightFactor: 1.0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: AppColors.danger,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            roleState.errorMessage!,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 12.5,
+                              color: AppColors.danger,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () {
+                            ref
+                                .read(roleManagementProvider.notifier)
+                                .loadData();
+                            ref.read(eventListProvider.notifier).loadEvents();
+                          },
+                          icon: const Icon(Icons.refresh, size: 16),
+                          label: const Text('Thử lại'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
             // Tab body
             Expanded(
               child: RefreshIndicator(

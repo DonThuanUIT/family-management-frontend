@@ -166,9 +166,9 @@ class AppTheme {
         dividerColor: AppColors.border,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.sidebarBg,
+        backgroundColor: AppColors.snackbarBg,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.sidebarText,
+          color: const Color(0xFFF8F3EC),
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(

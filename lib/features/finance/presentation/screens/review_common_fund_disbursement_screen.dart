@@ -195,6 +195,11 @@ class _ReviewCommonFundDisbursementScreenState
     final isPendingSelected =
         selected != null &&
         selected.approvalStatus == CommonFundDisbursementStatusEnum.pending;
+    final isSelfProposal =
+        isPendingSelected &&
+        session.accountId.trim().isNotEmpty &&
+        selected.proposedByAccountId.trim().toLowerCase() ==
+            session.accountId.trim().toLowerCase();
     final isOverdraftSelected =
         isPendingSelected && (selected.amount > state.availableBalance);
 
@@ -431,6 +436,7 @@ class _ReviewCommonFundDisbursementScreenState
                                       selected: selected,
                                       availableBalance: state.availableBalance,
                                       canReview: canReview,
+                                      isSelfProposal: isSelfProposal,
                                       isOverdraft: isOverdraftSelected,
                                       isSubmitting: state.isSubmittingReview,
                                     ),
@@ -493,6 +499,7 @@ class _ReviewCommonFundDisbursementScreenState
                   selected: selected,
                   availableBalance: state.availableBalance,
                   canReview: canReview,
+                  isSelfProposal: isSelfProposal,
                   isOverdraft: isOverdraftSelected,
                   isSubmitting: state.isSubmittingReview,
                   useBottomSafeArea: !isInsideShell,
@@ -844,11 +851,15 @@ class _ReviewCommonFundDisbursementScreenState
     required CommonFundDisbursementModel selected,
     required double availableBalance,
     required bool canReview,
+    required bool isSelfProposal,
     required bool isOverdraft,
     required bool isSubmitting,
   }) {
+    final canAct = canReview && !isSelfProposal;
     final helperText = !canReview
         ? 'Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.'
+        : isSelfProposal
+        ? 'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.'
         : isOverdraft
         ? 'Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.'
         : 'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.';
@@ -875,13 +886,15 @@ class _ReviewCommonFundDisbursementScreenState
         runSpacing: 10,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
+            constraints: const BoxConstraints(maxWidth: 380),
             child: Text(
               helperText,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isOverdraft ? FontWeight.bold : FontWeight.normal,
-                color: isOverdraft
+                fontWeight: (isOverdraft || isSelfProposal)
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+                color: (isOverdraft || isSelfProposal)
                     ? const Color(0xFFBA1A1A)
                     : const Color(0xFF58413F),
               ),
@@ -893,14 +906,14 @@ class _ReviewCommonFundDisbursementScreenState
             children: [
               OutlinedButton.icon(
                 key: const Key('reject_disbursement_button'),
-                onPressed: (canReview && !isSubmitting)
+                onPressed: (canAct && !isSubmitting)
                     ? () => _openRejectDialog(selected)
                     : null,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   foregroundColor: const Color(0xFFBA1A1A),
                   side: BorderSide(
-                    color: canReview
+                    color: canAct
                         ? const Color(0xFFBA1A1A)
                         : const Color(0xFFDFD8D0),
                     width: 1.8,
@@ -921,7 +934,7 @@ class _ReviewCommonFundDisbursementScreenState
               ),
               ElevatedButton.icon(
                 key: const Key('approve_disbursement_button'),
-                onPressed: (canReview && !isOverdraft && !isSubmitting)
+                onPressed: (canAct && !isOverdraft && !isSubmitting)
                     ? () => _openApproveDialog(selected, availableBalance)
                     : null,
                 style: ElevatedButton.styleFrom(
@@ -956,10 +969,12 @@ class _ReviewCommonFundDisbursementScreenState
     required CommonFundDisbursementModel selected,
     required double availableBalance,
     required bool canReview,
+    required bool isSelfProposal,
     required bool isOverdraft,
     required bool isSubmitting,
     bool useBottomSafeArea = true,
   }) {
+    final canAct = canReview && !isSelfProposal;
     return Container(
       key: const Key('disbursement_mobile_decision_bar'),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -971,57 +986,80 @@ class _ReviewCommonFundDisbursementScreenState
       child: SafeArea(
         top: false,
         bottom: useBottomSafeArea,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            OutlinedButton(
-              key: const Key('reject_disbursement_button'),
-              onPressed: (canReview && !isSubmitting)
-                  ? () => _openRejectDialog(selected)
-                  : null,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: AppColors.danger,
-                side: BorderSide(
-                  color: canReview ? AppColors.danger : AppColors.borderStrong,
-                  width: 1.8,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Từ Chối',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElevatedButton.icon(
-                key: const Key('approve_disbursement_button'),
-                onPressed: (canReview && !isOverdraft && !isSubmitting)
-                    ? () => _openApproveDialog(selected, availableBalance)
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.surfaceHover,
-                  disabledForegroundColor: AppColors.inkMuted,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            if (isSelfProposal) ...[
+              const Padding(
+                key: Key('disbursement_maker_checker_notice'),
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Maker-Checker: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.danger,
                   ),
                 ),
-                icon: const Icon(Icons.lock_outline_rounded, size: 17),
-                label: const Text(
-                  'Ký Duyệt (Mật Khẩu)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                ),
               ),
+            ],
+            Row(
+              children: [
+                OutlinedButton(
+                  key: const Key('reject_disbursement_button'),
+                  onPressed: (canAct && !isSubmitting)
+                      ? () => _openRejectDialog(selected)
+                      : null,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: AppColors.danger,
+                    side: BorderSide(
+                      color: canAct ? AppColors.danger : AppColors.borderStrong,
+                      width: 1.8,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Từ Chối',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    key: const Key('approve_disbursement_button'),
+                    onPressed: (canAct && !isOverdraft && !isSubmitting)
+                        ? () => _openApproveDialog(selected, availableBalance)
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.surfaceHover,
+                      disabledForegroundColor: AppColors.inkMuted,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(Icons.lock_outline_rounded, size: 17),
+                    label: const Text(
+                      'Ký Duyệt (Mật Khẩu)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

@@ -62,13 +62,19 @@ class _ReviewLedgerAdjustmentScreenState
       context,
       request: req,
       currentFundBalance: currentFundBalance,
-      onConfirm: ({String? description, String? rejectionReason}) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: true,
-          description: description,
-        );
-      },
+      onConfirm:
+          ({
+            String? description,
+            String? rejectionReason,
+            String? confirmPassword,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: true,
+              description: description,
+              confirmPassword: confirmPassword,
+            );
+          },
     );
 
     if (result != null && mounted) {
@@ -92,13 +98,18 @@ class _ReviewLedgerAdjustmentScreenState
     final result = await RejectLedgerAdjustmentDialog.show(
       context,
       request: req,
-      onConfirm: ({String? description, String? rejectionReason}) {
-        return notifier.submitReview(
-          requestId: req.requestId,
-          approved: false,
-          rejectionReason: rejectionReason,
-        );
-      },
+      onConfirm:
+          ({
+            String? description,
+            String? rejectionReason,
+            String? confirmPassword,
+          }) {
+            return notifier.submitReview(
+              requestId: req.requestId,
+              approved: false,
+              rejectionReason: rejectionReason,
+            );
+          },
     );
 
     if (result != null && mounted) {
@@ -185,6 +196,11 @@ class _ReviewLedgerAdjustmentScreenState
     final isPendingSelected =
         selected != null &&
         selected.approvalStatus == LedgerAdjustmentStatusEnum.pending;
+    final isSelfProposal =
+        isPendingSelected &&
+        session.accountId.trim().isNotEmpty &&
+        selected.proposedByAccountId.trim().toLowerCase() ==
+            session.accountId.trim().toLowerCase();
     final isOverdraftSelected =
         isPendingSelected &&
         (state.currentFundBalance + selected.proposedAdjustmentAmount < 0);
@@ -425,6 +441,7 @@ class _ReviewLedgerAdjustmentScreenState
                                       currentFundBalance:
                                           state.currentFundBalance,
                                       canApprove: canApprove,
+                                      isSelfProposal: isSelfProposal,
                                       isOverdraft: isOverdraftSelected,
                                       isSubmitting: state.isSubmittingReview,
                                     ),
@@ -490,6 +507,7 @@ class _ReviewLedgerAdjustmentScreenState
                   selected: selected,
                   currentFundBalance: state.currentFundBalance,
                   canApprove: canApprove,
+                  isSelfProposal: isSelfProposal,
                   isOverdraft: isOverdraftSelected,
                   isSubmitting: state.isSubmittingReview,
                   useBottomSafeArea: !isInsideShell,
@@ -802,11 +820,15 @@ class _ReviewLedgerAdjustmentScreenState
     required LedgerAdjustmentRequestModel selected,
     required double currentFundBalance,
     required bool canApprove,
+    required bool isSelfProposal,
     required bool isOverdraft,
     required bool isSubmitting,
   }) {
+    final canAct = canApprove && !isSelfProposal;
     final helperText = !canApprove
         ? 'Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.'
+        : isSelfProposal
+        ? 'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.'
         : isOverdraft
         ? 'Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.'
         : 'Chọn quyết định thẩm định để mở hộp thoại xác nhận & ghi ý kiến.';
@@ -833,13 +855,15 @@ class _ReviewLedgerAdjustmentScreenState
         runSpacing: 10,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
+            constraints: const BoxConstraints(maxWidth: 380),
             child: Text(
               helperText,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isOverdraft ? FontWeight.bold : FontWeight.normal,
-                color: isOverdraft
+                fontWeight: (isOverdraft || isSelfProposal)
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+                color: (isOverdraft || isSelfProposal)
                     ? const Color(0xFFBA1A1A)
                     : const Color(0xFF58413F),
               ),
@@ -851,14 +875,14 @@ class _ReviewLedgerAdjustmentScreenState
             children: [
               OutlinedButton.icon(
                 key: const Key('reject_adjustment_button'),
-                onPressed: (canApprove && !isSubmitting)
+                onPressed: (canAct && !isSubmitting)
                     ? () => _openRejectDialog(selected)
                     : null,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   foregroundColor: const Color(0xFFBA1A1A),
                   side: BorderSide(
-                    color: canApprove
+                    color: canAct
                         ? const Color(0xFFBA1A1A)
                         : const Color(0xFFDFD8D0),
                     width: 1.8,
@@ -879,7 +903,7 @@ class _ReviewLedgerAdjustmentScreenState
               ),
               ElevatedButton.icon(
                 key: const Key('approve_adjustment_button'),
-                onPressed: (canApprove && !isOverdraft && !isSubmitting)
+                onPressed: (canAct && !isOverdraft && !isSubmitting)
                     ? () => _openApproveDialog(selected, currentFundBalance)
                     : null,
                 style: ElevatedButton.styleFrom(
@@ -914,10 +938,12 @@ class _ReviewLedgerAdjustmentScreenState
     required LedgerAdjustmentRequestModel selected,
     required double currentFundBalance,
     required bool canApprove,
+    required bool isSelfProposal,
     required bool isOverdraft,
     required bool isSubmitting,
     bool useBottomSafeArea = true,
   }) {
+    final canAct = canApprove && !isSelfProposal;
     return Container(
       key: const Key('mobile_decision_action_bar'),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -929,56 +955,79 @@ class _ReviewLedgerAdjustmentScreenState
       child: SafeArea(
         top: false,
         bottom: useBottomSafeArea,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            OutlinedButton(
-              key: const Key('reject_adjustment_button'),
-              onPressed: (canApprove && !isSubmitting)
-                  ? () => _openRejectDialog(selected)
-                  : null,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: AppColors.danger,
-                side: BorderSide(
-                  color: canApprove ? AppColors.danger : AppColors.borderStrong,
-                  width: 1.8,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Từ Chối',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElevatedButton(
-                key: const Key('approve_adjustment_button'),
-                onPressed: (canApprove && !isOverdraft && !isSubmitting)
-                    ? () => _openApproveDialog(selected, currentFundBalance)
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.surfaceHover,
-                  disabledForegroundColor: AppColors.inkMuted,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            if (isSelfProposal) ...[
+              const Padding(
+                key: Key('maker_checker_self_proposal_notice'),
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Maker-Checker: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.danger,
                   ),
                 ),
-                child: const Text(
-                  'Phê Duyệt & Ghi Sổ Cái',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                ),
               ),
+            ],
+            Row(
+              children: [
+                OutlinedButton(
+                  key: const Key('reject_adjustment_button'),
+                  onPressed: (canAct && !isSubmitting)
+                      ? () => _openRejectDialog(selected)
+                      : null,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: AppColors.danger,
+                    side: BorderSide(
+                      color: canAct ? AppColors.danger : AppColors.borderStrong,
+                      width: 1.8,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Từ Chối',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    key: const Key('approve_adjustment_button'),
+                    onPressed: (canAct && !isOverdraft && !isSubmitting)
+                        ? () => _openApproveDialog(selected, currentFundBalance)
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.surfaceHover,
+                      disabledForegroundColor: AppColors.inkMuted,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Phê Duyệt & Ghi Sổ Cái',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

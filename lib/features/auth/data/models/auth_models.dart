@@ -27,6 +27,8 @@ class RegisterCreatorRequestDto {
   final String? email;
   final String? dateOfBirth; // YYYY-MM-DD
   final int generation;
+  final String? otpChallengeId;
+  final String? otpCode;
 
   const RegisterCreatorRequestDto({
     required this.clanName,
@@ -41,6 +43,8 @@ class RegisterCreatorRequestDto {
     this.email,
     this.dateOfBirth,
     this.generation = 1,
+    this.otpChallengeId,
+    this.otpCode,
   });
 
   Map<String, dynamic> toJson() {
@@ -70,7 +74,54 @@ class RegisterCreatorRequestDto {
     if (dateOfBirth != null && dateOfBirth!.trim().isNotEmpty) {
       map['dateOfBirth'] = dateOfBirth!.trim();
     }
+    if (otpChallengeId != null && otpChallengeId!.trim().isNotEmpty) {
+      map['otpChallengeId'] = otpChallengeId!.trim();
+    }
+    if (otpCode != null && otpCode!.trim().isNotEmpty) {
+      map['otpCode'] = otpCode!.trim();
+    }
     return map;
+  }
+}
+
+class SendRegistrationOtpRequestDto {
+  final String destination;
+  final String channel; // 'PHONE' or 'EMAIL'
+
+  const SendRegistrationOtpRequestDto({
+    required this.destination,
+    this.channel = 'PHONE',
+  });
+
+  Map<String, dynamic> toJson() => {
+    'destination': destination.trim(),
+    'channel': channel.trim().toUpperCase(),
+  };
+}
+
+class SendRegistrationOtpResponseDto {
+  final String challengeId;
+  final String maskedDestination;
+  final String channel;
+  final int expiresInSeconds;
+  final String? debugOtpCode;
+
+  const SendRegistrationOtpResponseDto({
+    required this.challengeId,
+    required this.maskedDestination,
+    required this.channel,
+    required this.expiresInSeconds,
+    this.debugOtpCode,
+  });
+
+  factory SendRegistrationOtpResponseDto.fromJson(Map<String, dynamic> json) {
+    return SendRegistrationOtpResponseDto(
+      challengeId: (json['challengeId'] as String?) ?? '',
+      maskedDestination: (json['maskedDestination'] as String?) ?? '',
+      channel: (json['channel'] as String?) ?? 'PHONE',
+      expiresInSeconds: (json['expiresInSeconds'] as num?)?.toInt() ?? 300,
+      debugOtpCode: (json['debugOtp'] ?? json['debugOtpCode']) as String?,
+    );
   }
 }
 

@@ -533,59 +533,6 @@ class _MahoganySidebarState extends State<_MahoganySidebar> {
                 ),
               ),
             ),
-
-            // Sealed SHA-256 Footer
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.sidebarSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.sidebarBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(
-                          Icons.verified_outlined,
-                          size: 14,
-                          color: Color(0xFF6EE7A0),
-                        ),
-                        SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Niêm Phong 2026',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF6EE7A0),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'SHA-256 Ledger Active',
-                      style: AppTypography.mono(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.sidebarMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),

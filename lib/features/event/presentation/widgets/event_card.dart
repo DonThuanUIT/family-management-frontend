@@ -28,6 +28,10 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isClosed = event.status == 'Closed' || event.status == 'Ended';
     final isRegistrationOpen = event.status == 'RegistrationOpen';
+    final isRegistrationExpired =
+        isRegistrationOpen &&
+        event.registrationDeadline != null &&
+        DateTime.now().isAfter(event.registrationDeadline!);
     final accentColor = isClosed
         ? AppColors.borderStrong
         : (isRegistrationOpen ? AppColors.primary : AppColors.gold);
@@ -71,7 +75,11 @@ class EventCard extends StatelessWidget {
                               runSpacing: 4,
                               children: [
                                 _buildCategoryTag(),
-                                _buildStatusBadge(isRegistrationOpen, isClosed),
+                                _buildStatusBadge(
+                                  isRegistrationOpen,
+                                  isClosed,
+                                  isRegistrationExpired,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -154,14 +162,20 @@ class EventCard extends StatelessWidget {
                               'Tham Gia',
                               event.registeredHouseholds > 0
                                   ? '${event.registeredHouseholds} Hộ'
-                                  : 'Đang mở',
+                                  : ((isRegistrationOpen &&
+                                            !isRegistrationExpired)
+                                        ? 'Đang mở'
+                                        : '—'),
                             ),
                             _buildVerticalDivider(),
                             _buildMetricColumn(
                               'Quy Mô',
                               event.banquetTables > 0
                                   ? '${event.banquetTables} Mâm'
-                                  : '300 Khách',
+                                  : (event.maxCapacity != null &&
+                                            event.maxCapacity! > 0
+                                        ? '${event.maxCapacity} Khách'
+                                        : '—'),
                             ),
                             _buildVerticalDivider(),
                             _buildMetricColumn(
@@ -396,7 +410,8 @@ class EventCard extends StatelessWidget {
                           ),
                       ];
 
-                      final statusBtn = (canChangeStatus || isClosed)
+                      final isStrictlyClosed = event.status == 'Closed';
+                      final statusBtn = (canChangeStatus && !isStrictlyClosed)
                           ? ElevatedButton(
                               onPressed: onChangeStatus,
                               style: ElevatedButton.styleFrom(
@@ -411,12 +426,12 @@ class EventCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              child: Text(
-                                isClosed ? 'Xem Sổ Bộ' : 'Chuyển Bước →',
+                              child: const Text(
+                                'Chuyển Bước →',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 softWrap: false,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -497,13 +512,22 @@ class EventCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(bool isOpen, bool isClosed) {
+  Widget _buildStatusBadge(
+    bool isOpen,
+    bool isClosed,
+    bool isRegistrationExpired,
+  ) {
     Color bg = AppColors.emeraldSoft;
     Color text = AppColors.emerald;
     Color? borderColor;
     String label = event.lifecycleStatus.displayName;
 
-    if (isOpen) {
+    if (isRegistrationExpired) {
+      bg = AppColors.dangerSoft;
+      text = AppColors.danger;
+      borderColor = AppColors.danger.withAlpha(80);
+      label = 'Hết Hạn Ghi Danh';
+    } else if (isOpen) {
       bg = AppColors.emeraldSoft;
       text = AppColors.emerald;
       label = 'Đang Mở Ghi Danh';
@@ -512,10 +536,15 @@ class EventCard extends StatelessWidget {
       text = AppColors.goldText;
       borderColor = AppColors.gold.withAlpha(90);
       label = 'Đang Diễn Ra';
-    } else if (isClosed) {
+    } else if (event.status == 'Ended') {
+      bg = AppColors.amberSoft;
+      text = AppColors.amber;
+      borderColor = AppColors.amber.withAlpha(80);
+      label = 'Đã Bế Mạc';
+    } else if (event.status == 'Closed' || isClosed) {
       bg = AppColors.surfaceSubtle;
       text = AppColors.inkMuted;
-      label = 'Đã Đóng Sổ';
+      label = 'Đã Khóa Sổ';
     }
 
     return Container(
@@ -528,7 +557,7 @@ class EventCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (isOpen) ...[
+          if (isOpen && !isRegistrationExpired) ...[
             Container(
               width: 5,
               height: 5,

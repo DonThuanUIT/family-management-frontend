@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,6 +37,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _enableBiometrics = false;
   late int _selectedTab;
 
+  static const String _rememberedIdentifierKey =
+      'familyfund_remembered_identifier';
+
   @override
   void initState() {
     super.initState();
@@ -42,9 +48,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ? 0
         : widget.initialTabIndex;
 
-    // Mặc định điền sẵn thông tin tài khoản đăng nhập (0901234567 / 123456)
-    _identifierController = TextEditingController(text: '0901234567');
-    _passwordController = TextEditingController(text: '123456');
+    _identifierController = TextEditingController();
+    _passwordController = TextEditingController();
+    _loadRememberedIdentifier();
+  }
+
+  Future<void> _loadRememberedIdentifier() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_rememberedIdentifierKey);
+      if (mounted &&
+          saved != null &&
+          saved.isNotEmpty &&
+          _identifierController.text.isEmpty) {
+        setState(() => _identifierController.text = saved);
+      }
+    } catch (_) {
+      // Ignore storage read errors in headless widget tests.
+    }
+  }
+
+  Future<void> _syncRememberedIdentifier(String identifier) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_rememberMe && identifier.isNotEmpty) {
+        await prefs.setString(_rememberedIdentifierKey, identifier);
+      } else {
+        await prefs.remove(_rememberedIdentifierKey);
+      }
+    } catch (_) {
+      // Ignore storage write errors in headless widget tests.
+    }
   }
 
   @override
@@ -57,14 +91,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submitLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final cleanIdentifier = _identifierController.text.trim();
     try {
       await ref
           .read(authStateProvider.notifier)
           .login(
-            _identifierController.text.trim(),
+            cleanIdentifier,
             _passwordController.text.trim(),
             enableBiometrics: _enableBiometrics,
+            persistSession: _rememberMe,
           );
+      unawaited(_syncRememberedIdentifier(cleanIdentifier));
       if (!mounted) return;
       final biometricsEnabled =
           !_enableBiometrics ||

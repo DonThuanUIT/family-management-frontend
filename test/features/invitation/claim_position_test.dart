@@ -118,6 +118,7 @@ class _FakeAuthNotifier extends AuthNotifier {
     String loginIdentifier,
     String password, {
     bool enableBiometrics = false,
+    bool persistSession = true,
   }) async {
     loginCalled = true;
     await loginCompleter.future;

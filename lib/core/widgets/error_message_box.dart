@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../error/failures.dart';
 
-/// Chuyển đổi các ngoại lệ hệ thống (DioException, Failure, Exception, Socket...) thành thông điệp thân thiện với người dùng
+/// Chuyển đổi các ngoại lệ hệ thống (Failure, DioException, Exception, Socket...) thành thông điệp thân thiện với người dùng
 String formatErrorMessage(dynamic error) {
   if (error == null) return 'Đã có lỗi không xác định xảy ra.';
   if (error is String) return error;
@@ -11,7 +13,15 @@ String formatErrorMessage(dynamic error) {
 
   if (error is DioException) {
     final response = error.response;
-    final body = response?.data;
+    final dynamic rawBody = response?.data;
+    dynamic body = rawBody;
+    if (rawBody is List<int>) {
+      try {
+        body = jsonDecode(utf8.decode(rawBody));
+      } catch (_) {
+        body = null;
+      }
+    }
     final message = body is Map ? body['message'] : null;
     if (message is String && message.trim().isNotEmpty) return message.trim();
 

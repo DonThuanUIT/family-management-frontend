@@ -241,6 +241,7 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(() => _ClanHeadSession()),
             genealogyRepositoryProvider.overrideWithValue(
               FakeGenealogyRepository(),
             ),
@@ -325,6 +326,7 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(() => _ClanHeadSession()),
             genealogyRepositoryProvider.overrideWithValue(
               FakeGenealogyRepository(),
             ),
@@ -468,6 +470,7 @@ void main() {
         ProviderScope(
           overrides: [
             initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(() => _ClanHeadSession()),
             genealogyRepositoryProvider.overrideWithValue(
               FakeGenealogyRepository(),
             ),

@@ -13,14 +13,15 @@ class AppColors {
   static const Color border = Color(0xFFE8E1D7);
   static const Color borderStrong = Color(0xFFD6CBC0);
 
-  // Sidebar (Mahogany Lacquer)
-  static const Color sidebarBg = Color(0xFF1F1312);
-  static const Color sidebarSurface = Color(0xFF2B1B19);
-  static const Color sidebarText = Color(0xFFF8F3EC);
-  static const Color sidebarMuted = Color(0xFFBCAEA5);
-  static const Color sidebarActiveBg = Color(0x808B1E1E);
-  static const Color sidebarActiveText = Color(0xFFFFF8EE);
-  static const Color sidebarBorder = Color(0x1AFFFFFF);
+  // Sidebar (Bright Crimson Lacquer) & Snackbar
+  static const Color sidebarBg = Color(0xFFA31D22);
+  static const Color sidebarSurface = Color(0xFF8B161B);
+  static const Color sidebarText = Color(0xFFFFFAF4);
+  static const Color sidebarMuted = Color(0xFFF3D7D2);
+  static const Color sidebarActiveBg = Color(0x40FFFFFF);
+  static const Color sidebarActiveText = Color(0xFFFFFFFF);
+  static const Color sidebarBorder = Color(0x29FFFFFF);
+  static const Color snackbarBg = Color(0xFF1F1312);
 
   // Brand & Semantic
   static const Color primary = Color(0xFF8B1E1E);

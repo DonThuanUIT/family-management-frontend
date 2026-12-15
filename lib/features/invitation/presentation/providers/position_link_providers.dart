@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/invitation_management_models.dart';
@@ -180,6 +181,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
   @override
   ClanInvitesState build() {
+    ref.watch(privateSessionRevisionProvider);
     return const ClanInvitesState();
   }
 

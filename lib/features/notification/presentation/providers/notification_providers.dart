@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/notification_models.dart';
 import '../../data/repositories/notification_repository_impl.dart';
 import '../../domain/repositories/notification_repository.dart';
@@ -58,11 +60,16 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
 
   @override
   NotificationListState build() {
-    Future.microtask(() => loadInitial());
+    ref.watch(privateSessionRevisionProvider);
+    if (ref.read(authStateProvider).status != AuthStatus.unauthenticated) {
+      Future.microtask(() => loadInitial());
+    }
     return const NotificationListState();
   }
 
   Future<void> loadInitial() async {
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated)
+      return;
     await Future.wait([fetchNotifications(), fetchUnreadCount()]);
   }
 
