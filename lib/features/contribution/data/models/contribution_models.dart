@@ -143,7 +143,7 @@ class ElectronicReceiptDto {
 
     DateTime? date;
     if (json['contributionDate'] != null) {
-      date = DateTime.tryParse(json['contributionDate'].toString());
+      date = DateTime.tryParse(json['contributionDate'].toString())?.toLocal();
     }
 
     return ElectronicReceiptDto(
@@ -233,7 +233,7 @@ class InKindElectronicReceiptDto {
 
     DateTime? date;
     if (json['contributionDate'] != null) {
-      date = DateTime.tryParse(json['contributionDate'].toString());
+      date = DateTime.tryParse(json['contributionDate'].toString())?.toLocal();
     }
 
     return InKindElectronicReceiptDto(
@@ -337,7 +337,9 @@ class ClanAssetDto {
   factory ClanAssetDto.fromJson(Map<String, dynamic> json) {
     DateTime date = DateTime.now();
     if (json['createdAt'] != null) {
-      date = DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now();
+      date =
+          DateTime.tryParse(json['createdAt'].toString())?.toLocal() ??
+          DateTime.now();
     }
 
     return ClanAssetDto(
@@ -453,7 +455,7 @@ class MemberContributionHistoryItemDto {
   factory MemberContributionHistoryItemDto.fromJson(Map<String, dynamic> json) {
     DateTime? date;
     if (json['contributionDate'] != null) {
-      date = DateTime.tryParse(json['contributionDate'].toString());
+      date = DateTime.tryParse(json['contributionDate'].toString())?.toLocal();
     }
 
     return MemberContributionHistoryItemDto(
@@ -511,7 +513,7 @@ class UnreconciledContributionDto {
   factory UnreconciledContributionDto.fromJson(Map<String, dynamic> json) {
     DateTime? date;
     if (json['contributionDate'] != null) {
-      date = DateTime.tryParse(json['contributionDate'].toString());
+      date = DateTime.tryParse(json['contributionDate'].toString())?.toLocal();
     }
 
     return UnreconciledContributionDto(
@@ -619,11 +621,11 @@ class ClanAssetAuditResponseDto {
   factory ClanAssetAuditResponseDto.fromJson(Map<String, dynamic> json) {
     DateTime? aDate;
     if (json['auditDate'] != null) {
-      aDate = DateTime.tryParse(json['auditDate'].toString());
+      aDate = DateTime.tryParse(json['auditDate'].toString())?.toLocal();
     }
     DateTime? cDate;
     if (json['createdAt'] != null) {
-      cDate = DateTime.tryParse(json['createdAt'].toString());
+      cDate = DateTime.tryParse(json['createdAt'].toString())?.toLocal();
     }
 
     return ClanAssetAuditResponseDto(
@@ -884,7 +886,7 @@ class EventItemBenchmarkDto {
   factory EventItemBenchmarkDto.fromJson(Map<String, dynamic> json) {
     DateTime? date;
     if (json['createdAt'] != null) {
-      date = DateTime.tryParse(json['createdAt'].toString());
+      date = DateTime.tryParse(json['createdAt'].toString())?.toLocal();
     }
     return EventItemBenchmarkDto(
       benchmarkId: (json['benchmarkId'] ?? '') as String,

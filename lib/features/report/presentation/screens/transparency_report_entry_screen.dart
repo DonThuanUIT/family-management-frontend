@@ -5,6 +5,8 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../providers/report_integration_providers.dart';
 import 'event_transparency_report_screen.dart';
 import 'report_hub_screen.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// US-20 supplies event selection; the US-14 report is reused unchanged.
 class TransparencyReportEntryScreen extends ConsumerStatefulWidget {
@@ -54,6 +56,11 @@ class _TransparencyReportEntryScreenState
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: DropdownButtonFormField<String>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    style: AppTheme.dropdownTextStyle,
+                    icon: AppTheme.dropdownIcon,
                     key: ValueKey(selected),
                     initialValue: selected,
                     isExpanded: true,

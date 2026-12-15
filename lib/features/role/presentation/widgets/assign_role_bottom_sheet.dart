@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class AssignRoleBottomSheet extends ConsumerStatefulWidget {
   final RoleScopeType initialScope;
@@ -290,6 +291,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   ),
                   const SizedBox(height: 4),
                   DropdownButtonFormField<String>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    icon: AppTheme.dropdownIcon,
                     initialValue: _selectedBranchId,
                     isExpanded: true,
                     style: const TextStyle(fontSize: 12, color: AppColors.ink),
@@ -324,6 +329,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   ),
                   const SizedBox(height: 4),
                   DropdownButtonFormField<String>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    icon: AppTheme.dropdownIcon,
                     initialValue: _selectedEventId,
                     isExpanded: true,
                     style: const TextStyle(fontSize: 12, color: AppColors.ink),

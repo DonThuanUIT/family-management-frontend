@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/position_link_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class InvitationGeneratorCard extends ConsumerStatefulWidget {
   const InvitationGeneratorCard({super.key});
@@ -218,6 +220,9 @@ class _InvitationGeneratorCardState
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
+              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+              borderRadius: AppTheme.dropdownBorderRadius,
+              dropdownColor: AppColors.surface,
               isExpanded: true,
               value: state.selectedBranchId.isEmpty
                   ? null
@@ -357,6 +362,9 @@ class _InvitationGeneratorCardState
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<int>(
+              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+              borderRadius: AppTheme.dropdownBorderRadius,
+              dropdownColor: AppColors.surface,
               isExpanded: true,
               value: state.generation,
               icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF54433E)),

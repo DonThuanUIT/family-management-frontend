@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../task/data/models/task_models.dart';
 import '../../data/models/advance_voucher_models.dart';
@@ -56,7 +57,7 @@ class _CreateAdvanceVoucherSheetState
 
     _amountInt = task.advanceBudget > 0 ? task.advanceBudget : 1000000;
     _amountController = TextEditingController(
-      text: AppFormatters.formatVnd(_amountInt),
+      text: formatVndInput(_amountInt),
     );
 
     _receivedDate = DateTime.now();
@@ -340,6 +341,11 @@ class _CreateAdvanceVoucherSheetState
                           ? _recipientMemberId
                           : null,
                       isExpanded: true,
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      style: AppTheme.dropdownTextStyle,
+                      icon: AppTheme.dropdownIcon,
                       decoration: const InputDecoration(
                         hintText: 'Chọn người nhận kinh phí',
                         prefixIcon: Icon(Icons.person_outline, size: 20),
@@ -379,13 +385,11 @@ class _CreateAdvanceVoucherSheetState
               TextFormField(
                 controller: _amountController,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [VndAmountFormatter()],
                 onChanged: _onAmountChanged,
                 decoration: InputDecoration(
                   hintText: 'Nhập số tiền tạm ứng',
                   prefixIcon: const Icon(Icons.payments_outlined, size: 20),
-                  suffixText: '₫',
-                  suffixStyle: const TextStyle(fontWeight: FontWeight.bold),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(

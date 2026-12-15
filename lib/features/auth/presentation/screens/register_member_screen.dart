@@ -5,6 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/error_message_box.dart';
+import '../widgets/email_otp_section.dart';
 
 class RegisterMemberScreen extends ConsumerStatefulWidget {
   final String? initialInviteCode;
@@ -23,6 +27,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  final _emailOtpController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _generationController = TextEditingController(text: '1');
@@ -33,6 +38,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   DateTime _dateOfBirth = DateTime(1996, 8, 15);
   bool _obscurePassword = true;
   bool _agreedToTerms = true;
+  bool _isEmailOtpVerified = false;
 
   bool _isInitLoading = false;
   String? _initError;
@@ -63,6 +69,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     _fullNameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
+    _emailOtpController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _generationController.dispose();
@@ -201,6 +208,16 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       return;
     }
 
+    if (!_isEmailOtpVerified) {
+      await showWarningMessageBox(
+        context: context,
+        title: 'Chưa xác thực Email OTP',
+        message:
+            'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi gửi yêu cầu gia nhập.',
+      );
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     final dobStr =
@@ -222,9 +239,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
           ? _relationshipNoteController.text.trim()
           : null,
       dateOfBirth: dobStr,
-      email: _emailController.text.trim().isNotEmpty
-          ? _emailController.text.trim()
-          : null,
+      email: _emailController.text.trim(),
+      emailOtp: _emailOtpController.text.trim(),
     );
 
     try {
@@ -236,12 +252,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceFirst('Exception: ', '')),
-            backgroundColor: const Color(0xFF9B1C1C),
-            duration: const Duration(seconds: 4),
-          ),
+        await showErrorMessageBox(
+          context: context,
+          title: 'Không thể gửi yêu cầu đăng ký',
+          error: e,
         );
       }
     } finally {
@@ -726,6 +740,11 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
               if (_flattenedBranches.isNotEmpty) ...[
                 DropdownButtonFormField<String>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   initialValue: _selectedTargetBranchId,
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -1028,9 +1047,9 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Email
+            // Email *
             const Text(
-              'Email nhận tin dòng họ (tùy chọn)',
+              'Email xác thực & nhận tin dòng họ *',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1044,6 +1063,23 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
+              validator: (v) {
+                final val = v?.trim() ?? '';
+                if (val.isEmpty) return 'Vui lòng nhập email để nhận mã OTP';
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(val)) {
+                  return 'Địa chỉ email không đúng định dạng';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
+            EmailOtpVerificationSection(
+              emailController: _emailController,
+              otpController: _emailOtpController,
+              purpose: 'REGISTER_MEMBER',
+              isVerified: _isEmailOtpVerified,
+              onVerifiedChanged: (verified) =>
+                  setState(() => _isEmailOtpVerified = verified),
             ),
             const SizedBox(height: 14),
 

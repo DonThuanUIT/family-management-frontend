@@ -17,9 +17,17 @@ class ContributionPdfService {
     String assetName,
     List<String> codes,
   ) async {
-    final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/BeVietnamPro-Regular.ttf'),
-    );
+    if (codes.isEmpty) {
+      throw Exception('Không có mã tem QR nào để in.');
+    }
+    pw.Font font;
+    try {
+      font = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/BeVietnamPro-Regular.ttf'),
+      );
+    } catch (_) {
+      font = await PdfGoogleFonts.robotoRegular();
+    }
     final document = pw.Document(theme: pw.ThemeData.withFont(base: font));
     for (final code in codes) {
       document.addPage(
@@ -57,10 +65,11 @@ class ContributionPdfService {
         ),
       );
     }
+    final pdfBytes = await document.save();
     await Printing.layoutPdf(
       name: 'Tem_kho_bao_vat.pdf',
       format: _assetLabelFormat,
-      onLayout: (_) => document.save(),
+      onLayout: (_) async => pdfBytes,
     );
   }
 
@@ -974,7 +983,7 @@ class ContributionPdfService {
                         ),
                         child: pw.Center(
                           child: pw.Text(
-                            'NGUYỄN TỘC\nĐẠI TÔN\n★ DẤU ĐỎ ★',
+                            '${cName.toUpperCase()}\n★ DẤU ĐỎ ★',
                             textAlign: pw.TextAlign.center,
                             style: pw.TextStyle(
                               font: boldFont,

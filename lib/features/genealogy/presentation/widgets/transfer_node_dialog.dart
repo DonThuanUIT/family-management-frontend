@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/branch_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 import '../providers/genealogy_providers.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Hộp thoại điều chuyển chi nhánh hoặc thành viên kèm cảnh báo lỗi đệ quy trực quan (US-28, Task #108).
 class TransferNodeDialog extends ConsumerStatefulWidget {
@@ -329,6 +331,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   isExpanded: true,
                   value: _selectedSourceBranchId,
                   decoration: InputDecoration(
@@ -377,6 +384,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   isExpanded: true,
                   value: _selectedTargetParentBranchId,
                   hint: const Text('-- Chọn nhánh cha muốn kết nối vào --'),
@@ -445,6 +457,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                             );
 
                         return DropdownButtonFormField<String>(
+                          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                          borderRadius: AppTheme.dropdownBorderRadius,
+                          dropdownColor: AppColors.surface,
+                          style: AppTheme.dropdownTextStyle,
+                          icon: AppTheme.dropdownIcon,
                           isExpanded: true,
                           value: isSelectedValueValid
                               ? _selectedMember!.memberId
@@ -492,6 +509,11 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   isExpanded: true,
                   value: _selectedTargetBranchForMember,
                   hint: const Text('-- Chọn chi nhánh chuyển tới --'),

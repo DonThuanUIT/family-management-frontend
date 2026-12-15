@@ -6,6 +6,8 @@ import '../../data/models/branch_models.dart';
 import '../../data/models/member_demographics_models.dart';
 import '../providers/genealogy_providers.dart';
 import '../providers/member_demographics_provider.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class EditMemberDemographicsDialog extends ConsumerStatefulWidget {
   final bool contactOnly;
@@ -326,6 +328,11 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
             },
           ),
           DropdownButtonFormField<String>(
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             initialValue: _gender,
             decoration: InputDecoration(
               labelText: 'Giới tính',

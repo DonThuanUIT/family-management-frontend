@@ -5,6 +5,8 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
 import '../../../event/presentation/screens/event_logistics_dashboard_screen.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 final attendanceReportEventsProvider =
     FutureProvider.autoDispose<List<EventModel>>(
@@ -64,6 +66,11 @@ class _AttendanceReportScreenState
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: DropdownButtonFormField<String>(
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      style: AppTheme.dropdownTextStyle,
+                      icon: AppTheme.dropdownIcon,
                       key: const Key('attendance_event_filter'),
                       initialValue: list.any((e) => e.eventId == _eventId)
                           ? _eventId

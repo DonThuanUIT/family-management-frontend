@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/vnd_amount_input.dart';
 import '../../../../core/widgets/error_message_box.dart';
@@ -24,6 +26,7 @@ import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
+import '../providers/active_vietqr_payment_provider.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
 
@@ -78,11 +81,15 @@ class _OnlineContributionScreenState
   late String _selectedEventId;
   bool _isGenerating = false;
   String? _errorMessage;
-  VietQrResponseDto? _generatedQr;
 
   ContributionScope _scope = ContributionScope.individual;
   final List<AllocationItemState> _groupAllocations = [];
-  List<MemberAllocationDto> _committedAllocations = [];
+
+  VietQrResponseDto? get _generatedQr =>
+      ref.read(activeVietQrPaymentProvider).activeQr;
+
+  List<MemberAllocationDto> get _committedAllocations =>
+      ref.read(activeVietQrPaymentProvider).committedAllocations;
 
   double get _totalGroupAmount =>
       _groupAllocations.fold(0.0, (sum, item) => sum + item.amount);
@@ -106,20 +113,23 @@ class _OnlineContributionScreenState
     10000000,
   ];
 
-  Timer? _paymentCheckTimer;
-
   @override
   void initState() {
     super.initState();
     _selectedEventId = widget.initialEventId ?? '';
     Future.microtask(() {
-      if (mounted) ref.read(eventListProvider.notifier).loadEvents();
+      if (!mounted) return;
+      ref.read(eventListProvider.notifier).loadEvents();
+      final pendingReceipt =
+          ref.read(activeVietQrPaymentProvider).completedReceipt;
+      if (pendingReceipt != null) {
+        _presentCompletedReceipt(pendingReceipt);
+      }
     });
   }
 
   @override
   void dispose() {
-    _paymentCheckTimer?.cancel();
     _amountCtrl.dispose();
     _noteCtrl.dispose();
     for (final item in _groupAllocations) {
@@ -128,46 +138,13 @@ class _OnlineContributionScreenState
     super.dispose();
   }
 
-  void _stopAutoPaymentListener() {
-    _paymentCheckTimer?.cancel();
-    _paymentCheckTimer = null;
-  }
-
-  void _startAutoPaymentListener(String paymentId) {
-    _stopAutoPaymentListener();
-    var checking = false;
-    _paymentCheckTimer = Timer.periodic(const Duration(seconds: 4), (
-      timer,
-    ) async {
-      if (!mounted || _generatedQr?.paymentId != paymentId) {
-        timer.cancel();
-        return;
-      }
-      if (checking) return;
-      checking = true;
-      try {
-        final receipt = await ref
-            .read(contributionRepositoryProvider)
-            .getVietQrPaymentReceipt(paymentId);
-        if (receipt == null ||
-            !mounted ||
-            !timer.isActive ||
-            _generatedQr?.paymentId != paymentId)
-          return;
-
-        _stopAutoPaymentListener();
-        setState(() => _generatedQr = null);
-        ref.invalidate(contributionUiProvider);
-        await showDialog(
-          context: context,
-          builder: (_) => ElectronicReceiptDialog(cashReceipt: receipt),
-        );
-      } catch (_) {
-        // A temporary status request failure can be retried on the next poll.
-      } finally {
-        checking = false;
-      }
-    });
+  Future<void> _presentCompletedReceipt(ElectronicReceiptDto receipt) async {
+    ref.read(activeVietQrPaymentProvider.notifier).consumeCompletedReceipt();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => ElectronicReceiptDialog(cashReceipt: receipt),
+    );
   }
 
   void _initializeDefaultGroupAllocations(List<BranchMemberItem> members) {
@@ -371,19 +348,25 @@ class _OnlineContributionScreenState
         throw StateError('Máy chủ chưa trả về mã lượt VietQR.');
       }
       if (mounted) {
+        ref
+            .read(activeVietQrPaymentProvider.notifier)
+            .startSession(qrResponse, allocationsToCommit);
         setState(() {
-          _generatedQr = qrResponse;
-          _committedAllocations = allocationsToCommit;
           _isGenerating = false;
         });
-        _startAutoPaymentListener(qrResponse.paymentId);
       }
     } catch (e) {
       if (mounted) {
+        final message = formatErrorMessage(e);
         setState(() {
-          _errorMessage = formatErrorMessage(e);
+          _errorMessage = message;
           _isGenerating = false;
         });
+        await showErrorMessageBox(
+          context: context,
+          title: 'Không thể tạo mã VietQR',
+          error: message,
+        );
       }
     }
   }
@@ -401,20 +384,23 @@ class _OnlineContributionScreenState
 
   /// Xây dựng chuỗi VietQR EMVCo tiêu chuẩn Napas 247 cho ứng dụng ngân hàng quét trực tiếp
   String _buildVietQrPayload(VietQrResponseDto qr) {
-    if (qr.bankBin.isEmpty || qr.accountNumber.isEmpty) {
+    final cleanBin = qr.bankBin.replaceAll(RegExp(r'[^0-9]'), '');
+    final cleanAccount = qr.accountNumber.replaceAll(RegExp(r'\s+'), '');
+    if (cleanBin.length != 6 || cleanAccount.isEmpty) {
       return qr.qrPayload.isNotEmpty ? qr.qrPayload : qr.qrCodeUrl;
     }
 
     String tlv(String tag, String value) {
-      final len = value.length.toString().padLeft(2, '0');
+      final byteLen = utf8.encode(value).length;
+      final len = byteLen.toString().padLeft(2, '0');
       return '$tag$len$value';
     }
 
     String calcCrc16(String str) {
+      final bytes = utf8.encode(str);
       int crc = 0xFFFF;
-      for (int i = 0; i < str.length; i++) {
-        int c = str.codeUnitAt(i);
-        crc ^= (c << 8);
+      for (final b in bytes) {
+        crc ^= (b << 8);
         for (int j = 0; j < 8; j++) {
           if ((crc & 0x8000) != 0) {
             crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
@@ -426,24 +412,26 @@ class _OnlineContributionScreenState
       return crc.toRadixString(16).toUpperCase().padLeft(4, '0');
     }
 
-    // Tiêu chuẩn VietQR Napas EMVCo
+    final amountInt = qr.amount.round();
     final f00 = tlv('00', '01');
-    final f01 = tlv('01', '12'); // 12 = Dynamic QR (có số tiền)
+    final f01 = tlv('01', amountInt > 0 ? '12' : '11');
 
-    // Tag 38: Thông tin ngân hàng thụ hưởng (Merchant Info)
+    // Tag 38: Thông tin ngân hàng thụ hưởng (Napas 247 VietQR)
     final guid = tlv('00', 'A000000727');
-    final beneficiary = tlv('00', qr.bankBin) + tlv('01', qr.accountNumber);
+    final beneficiary = tlv('00', cleanBin) + tlv('01', cleanAccount);
     final sub38_01 = tlv('01', beneficiary);
     final serviceCode = tlv('02', 'QRIBFTTA');
     final f38 = tlv('38', guid + sub38_01 + serviceCode);
 
     final f53 = tlv('53', '704'); // VND
-    final f54 = tlv('54', qr.amount.toInt().toString());
+    final f54 = amountInt > 0 ? tlv('54', amountInt.toString()) : '';
     final f58 = tlv('58', 'VN');
 
-    // Tag 62: Nội dung chuyển khoản
-    final sub62_08 = tlv('08', qr.transferContent);
-    final f62 = tlv('62', sub62_08);
+    // Tag 62: Nội dung chuyển khoản (ASCII không dấu)
+    final cleanContent = qr.transferContent.trim();
+    final f62 = cleanContent.isNotEmpty
+        ? tlv('62', tlv('08', cleanContent))
+        : '';
 
     final rawWithoutCrc =
         '$f00$f01$f38$f53$f54$f58$f62'
@@ -454,6 +442,16 @@ class _OnlineContributionScreenState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ActiveVietQrPaymentState>(activeVietQrPaymentProvider, (
+      prev,
+      next,
+    ) {
+      if (next.completedReceipt != null &&
+          next.completedReceipt != prev?.completedReceipt) {
+        _presentCompletedReceipt(next.completedReceipt!);
+      }
+    });
+    final activePayment = ref.watch(activeVietQrPaymentProvider);
     final membersAsync = ref.watch(genealogyMemberListProvider);
     final memberList = membersAsync.value ?? const <BranchMemberItem>[];
 
@@ -510,7 +508,7 @@ class _OnlineContributionScreenState
                     ),
                     const SizedBox(height: 20),
 
-                    if (_generatedQr == null) ...[
+                    if (activePayment.activeQr == null) ...[
                       if (bankingAsync.hasError)
                         Text(
                           'Không thể lấy cấu hình ngân hàng. ${formatErrorMessage(bankingAsync.error)}',
@@ -709,6 +707,11 @@ class _OnlineContributionScreenState
                 key: ValueKey('online_event_$selectedEventValue'),
                 initialValue: selectedEventValue,
                 isExpanded: true,
+                menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                borderRadius: AppTheme.dropdownBorderRadius,
+                dropdownColor: AppColors.surface,
+                style: AppTheme.dropdownTextStyle,
+                icon: AppTheme.dropdownIcon,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: AppColors.surfaceSubtle,
@@ -1372,7 +1375,7 @@ class _OnlineContributionScreenState
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Cổng Webhook đang tự động chờ tín hiệu từ ngân hàng... Khi chuyển khoản thành công, phiếu thu sẽ tự động bật lên!',
+                    'Cổng Webhook đang tự động chờ tín hiệu từ ngân hàng... Bạn có thể chuyển tab khác, hệ thống vẫn tiếp tục lắng nghe và tự cập nhật khi nhận được tiền.',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -1383,6 +1386,35 @@ class _OnlineContributionScreenState
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: ref.watch(activeVietQrPaymentProvider).isCheckingNow
+                  ? null
+                  : () async {
+                      final confirmed = await ref
+                          .read(activeVietQrPaymentProvider.notifier)
+                          .checkNow();
+                      if (!mounted || confirmed) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Chưa nhận được xác nhận từ ngân hàng. Hệ thống sẽ tiếp tục tự động kiểm tra.',
+                          ),
+                          duration: Duration(seconds: 3),
+                        ),
+                      );
+                    },
+              icon: const Icon(Icons.sync_rounded, size: 16),
+              label: Text(
+                ref.watch(activeVietQrPaymentProvider).isCheckingNow
+                    ? 'Đang kiểm tra...'
+                    : 'Tôi đã chuyển khoản · Kiểm tra ngay',
+                style: const TextStyle(fontSize: 12.5),
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -1478,19 +1510,20 @@ class _OnlineContributionScreenState
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(14),
                     child: QrImageView(
                       data: _buildVietQrPayload(_generatedQr!),
                       version: QrVersions.auto,
-                      size: 210,
+                      size: 224,
+                      padding: const EdgeInsets.all(12),
                       backgroundColor: Colors.white,
                       eyeStyle: const QrEyeStyle(
                         eyeShape: QrEyeShape.square,
-                        color: AppColors.primary,
+                        color: Colors.black,
                       ),
                       dataModuleStyle: const QrDataModuleStyle(
                         dataModuleShape: QrDataModuleShape.square,
-                        color: AppColors.ink,
+                        color: Colors.black,
                       ),
                       errorCorrectionLevel: QrErrorCorrectLevel.M,
                     ),
@@ -1527,8 +1560,7 @@ class _OnlineContributionScreenState
             builder: (context, box) {
               final resetBtn = OutlinedButton(
                 onPressed: () {
-                  _stopAutoPaymentListener();
-                  setState(() => _generatedQr = null);
+                  ref.read(activeVietQrPaymentProvider.notifier).clearSession();
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
@@ -1787,6 +1819,11 @@ class _OnlineContributionScreenState
     final memberField = DropdownButtonFormField<String>(
       key: ValueKey('alloc_${index}_${selectedMember ?? "none"}'),
       isExpanded: true,
+      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+      borderRadius: AppTheme.dropdownBorderRadius,
+      dropdownColor: AppColors.surface,
+      style: AppTheme.dropdownTextStyle,
+      icon: AppTheme.dropdownIcon,
       initialValue: selectedMember,
       decoration: InputDecoration(
         labelText: 'Chọn con cháu / thành viên *',

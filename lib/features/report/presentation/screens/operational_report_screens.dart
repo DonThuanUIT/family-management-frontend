@@ -15,6 +15,7 @@ import '../../data/models/operational_report_models.dart';
 import '../../data/repositories/operational_report_repository_impl.dart';
 import '../providers/operational_report_providers.dart';
 import 'attendance_report_screen.dart';
+import '../../../../core/theme/app_theme.dart';
 
 typedef SaveOperationalReport = Future<bool> Function(
   Uint8List bytes,
@@ -141,6 +142,11 @@ class _OperationalReportScreenState
   }) => SizedBox(
     width: 280,
     child: DropdownButtonFormField<String>(
+      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+      borderRadius: AppTheme.dropdownBorderRadius,
+      dropdownColor: AppColors.surface,
+      style: AppTheme.dropdownTextStyle,
+      icon: AppTheme.dropdownIcon,
       key: ValueKey(key ?? label),
       initialValue: value,
       isExpanded: true,

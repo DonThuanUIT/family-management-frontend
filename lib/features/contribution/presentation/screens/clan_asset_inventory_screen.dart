@@ -20,6 +20,7 @@ import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../services/contribution_pdf_service.dart';
 import '../widgets/electronic_receipt_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Task #74: Màn hình Quản lý Kho Bảo Vật – Di Sản Dòng Họ và Vòng Đời Hiện Vật Sự Kiện.
 /// Chuẩn hóa theo phong cách Warm Editorial Heritage & UI/UX Pro Max:
@@ -2972,6 +2973,11 @@ class _ClanAssetInventoryScreenState
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
+                        menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                        borderRadius: AppTheme.dropdownBorderRadius,
+                        dropdownColor: AppColors.surface,
+                        style: AppTheme.dropdownTextStyle,
+                        icon: AppTheme.dropdownIcon,
                         isExpanded: true,
                         initialValue: condition,
                         decoration: InputDecoration(
@@ -3578,6 +3584,11 @@ class _ClanAssetInventoryScreenState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
+                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                    borderRadius: AppTheme.dropdownBorderRadius,
+                    dropdownColor: AppColors.surface,
+                    style: AppTheme.dropdownTextStyle,
+                    icon: AppTheme.dropdownIcon,
                     initialValue: eventId,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Sự kiện'),

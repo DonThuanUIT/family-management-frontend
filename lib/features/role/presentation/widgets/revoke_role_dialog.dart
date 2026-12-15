@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class RevokeRoleDialog extends ConsumerStatefulWidget {
   final String memberId;
@@ -199,6 +200,10 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      icon: AppTheme.dropdownIcon,
                       initialValue: _selectedReason,
                       isExpanded: true,
                       style: const TextStyle(

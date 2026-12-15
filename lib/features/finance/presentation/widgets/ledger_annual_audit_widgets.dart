@@ -7,6 +7,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/models/ledger_annual_audit_models.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Định dạng chuỗi chữ số nguyên sang dạng ngăn cách dấu chấm kiểu Việt Nam (`99800000` -> `99.800.000`).
 String formatVndDigitsWithDots(int value) {
@@ -581,11 +582,6 @@ class _AnnualAuditQuickCalculatorAccordionState
                     ),
                     decoration: InputDecoration(
                       hintText: 'Nhập số dư tài khoản ngân hàng...',
-                      suffixText: '₫',
-                      suffixStyle: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF8B1E1E),
-                      ),
                       filled: true,
                       fillColor: Colors.white,
                       contentPadding: const EdgeInsets.symmetric(
@@ -2497,6 +2493,10 @@ class _DropdownFilterBox<T> extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
+          icon: AppTheme.dropdownIcon,
           value: value,
           isDense: true,
           style: const TextStyle(

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,8 +16,10 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
+import '../../data/datasources/contribution_remote_data_source.dart';
 import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Màn hình Đối soát Chuyển khoản cho Thủ quỹ (US-50, Task #178).
 /// Cho phép tải ảnh chụp màn hình chuyển khoản/sao kê, nhập mã giao dịch ngân hàng và bấm xác nhận khớp số liệu.
@@ -40,17 +45,25 @@ class _BankReconciliationScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(eventListProvider.notifier).loadEvents();
+      if (!mounted) return;
+      ref.read(eventListProvider.notifier).loadEvents();
+      ref.invalidate(unreconciledContributionsProvider);
     });
   }
 
   Future<void> _showReconcileDialog(UnreconciledContributionDto item) async {
-    final codeCtrl = TextEditingController(
-      text: item.bankTransactionCode ?? '',
-    );
+    final defaultCode =
+        (item.bankTransactionCode != null &&
+            item.bankTransactionCode!.trim().isNotEmpty)
+        ? item.bankTransactionCode!.trim()
+        : item.receiptNumber.trim();
+    final codeCtrl = TextEditingController(text: defaultCode);
     final proofCtrl = TextEditingController(text: item.transferProofUrl ?? '');
     final noteCtrl = TextEditingController();
     bool isSubmitting = false;
+    bool isUploadingProof = false;
+    Uint8List? pickedImageBytes;
+    String? pickedFileName;
 
     await showTextEditingDialog<void>(
       context: context,
@@ -198,7 +211,7 @@ class _BankReconciliationScreenState
                     const SizedBox(height: 14),
 
                     const Text(
-                      'Đường dẫn ảnh sao kê / ảnh chụp màn hình biên lai',
+                      'Ảnh sao kê / ảnh chụp màn hình biên lai',
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.w700,
@@ -206,11 +219,160 @@ class _BankReconciliationScreenState
                         color: AppColors.ink,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: (isSubmitting || isUploadingProof)
+                            ? null
+                            : () async {
+                                final picked = await FilePicker.pickFiles(
+                                  type: FileType.custom,
+                                  allowedExtensions: [
+                                    'jpg',
+                                    'jpeg',
+                                    'png',
+                                    'pdf',
+                                  ],
+                                );
+                                if (picked.isEmpty) {
+                                  return;
+                                }
+                                final file = picked.first;
+                                final bytes = await file.readAsBytes();
+                                setDialogState(() {
+                                  isUploadingProof = true;
+                                });
+                                try {
+                                  final uploaded = await ref
+                                      .read(
+                                        contributionRemoteDataSourceProvider,
+                                      )
+                                      .uploadTransferProof(
+                                        item.contributionId,
+                                        bytes,
+                                        file.name,
+                                      );
+                                  if (!ctx.mounted) return;
+                                  final lower = file.name.toLowerCase();
+                                  setDialogState(() {
+                                    proofCtrl.text =
+                                        uploaded['proofUrl'] ?? '';
+                                    pickedFileName =
+                                        uploaded['fileName'] ?? file.name;
+                                    pickedImageBytes =
+                                        lower.endsWith('.pdf') ? null : bytes;
+                                  });
+                                } catch (e) {
+                                  if (!ctx.mounted) return;
+                                  await showErrorMessageBox(
+                                    context: ctx,
+                                    title: 'Không thể tải ảnh sao kê',
+                                    error: e,
+                                  );
+                                } finally {
+                                  if (ctx.mounted) {
+                                    setDialogState(() {
+                                      isUploadingProof = false;
+                                    });
+                                  }
+                                }
+                              },
+                        icon: isUploadingProof
+                            ? const SizedBox(
+                                width: 15,
+                                height: 15,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.upload_file_rounded, size: 18),
+                        label: Text(
+                          isUploadingProof
+                              ? 'Đang tải ảnh sao kê...'
+                              : 'Chọn ảnh chụp màn hình (PNG, JPG) hoặc PDF',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(42),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (pickedFileName != null) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.emeraldSoft.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: AppColors.emerald.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            if (pickedImageBytes != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.memory(
+                                  pickedImageBytes!,
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            else
+                              const Icon(
+                                Icons.picture_as_pdf_rounded,
+                                color: AppColors.primary,
+                                size: 28,
+                              ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Đã đính kèm: $pickedFileName',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.emerald,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                setDialogState(() {
+                                  pickedImageBytes = null;
+                                  pickedFileName = null;
+                                  proofCtrl.clear();
+                                });
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: AppColors.inkMuted,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Gỡ tệp',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     TextField(
                       controller: proofCtrl,
                       decoration: InputDecoration(
-                        hintText: 'https://... hoặc link ảnh sao kê đối soát',
+                        hintText: 'Hoặc dán đường dẫn ảnh sao kê (https://...)',
                         prefixIcon: const Icon(Icons.image, size: 20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -285,6 +447,8 @@ class _BankReconciliationScreenState
                           ref.invalidate(
                             unreconciledContributionsProvider(item.eventId),
                           );
+                          ref.invalidate(contributionUiProvider);
+                          ref.invalidate(myContributionHistoryProvider);
 
                           if (mounted && ctx.mounted) {
                             Navigator.of(ctx).pop();
@@ -391,6 +555,11 @@ class _BankReconciliationScreenState
                           vertical: 10,
                         ),
                         child: DropdownButtonFormField<String>(
+                          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                          borderRadius: AppTheme.dropdownBorderRadius,
+                          dropdownColor: AppColors.surface,
+                          style: AppTheme.dropdownTextStyle,
+                          icon: AppTheme.dropdownIcon,
                           key: ValueKey(eventId),
                           initialValue: eventId,
                           isExpanded: true,

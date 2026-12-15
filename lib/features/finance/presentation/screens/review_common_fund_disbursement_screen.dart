@@ -11,6 +11,7 @@ import '../../data/models/common_fund_disbursement_models.dart';
 import '../providers/common_fund_disbursement_providers.dart';
 import '../widgets/disbursement_review_detail_panel.dart';
 import '../widgets/disbursement_review_dialogs.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Màn hình Ký Duyệt Chi Quỹ Chung dành cho Trưởng tộc / Admin kèm xác thực Mật khẩu (US-60).
 class ReviewCommonFundDisbursementScreen extends ConsumerStatefulWidget {
@@ -701,6 +702,11 @@ class _ReviewCommonFundDisbursementScreenState
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<CommonFundExpenseCategoryEnum?>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   key: const Key('disbursement_queue_category_dropdown'),
                   initialValue: state.categoryFilter,
                   isExpanded: true,

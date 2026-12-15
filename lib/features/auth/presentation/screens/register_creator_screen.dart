@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/auth_models.dart';
 import '../providers/auth_state_provider.dart';
+import '../widgets/email_otp_section.dart';
 
 class RegisterCreatorScreen extends ConsumerStatefulWidget {
   const RegisterCreatorScreen({super.key});
@@ -27,6 +29,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
+  final _emailOtpController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -34,6 +37,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
   DateTime? _selectedDob;
   bool _obscurePassword = true;
   bool _agreedToTerms = true;
+  bool _isEmailOtpVerified = false;
 
   @override
   void dispose() {
@@ -45,6 +49,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
     _fullNameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
+    _emailOtpController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -58,6 +63,16 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
           content: Text('Vui lòng đồng ý với cam kết trách nhiệm gia tộc'),
           backgroundColor: Color(0xFF9B1C1C),
         ),
+      );
+      return;
+    }
+
+    if (!_isEmailOtpVerified) {
+      await showWarningMessageBox(
+        context: context,
+        title: 'Chưa xác thực Email OTP',
+        message:
+            'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi khởi lập dòng họ.',
       );
       return;
     }
@@ -80,6 +95,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       gender: _gender,
       dateOfBirth: dobStr,
       generation: 1,
+      emailOtp: _emailOtpController.text.trim(),
     );
 
     try {
@@ -438,9 +454,26 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                labelText: 'Email nhận thông báo',
+                labelText: 'Email xác thực & nhận thông báo *',
                 hintText: 'truongtoc@example.com',
               ),
+              validator: (v) {
+                final val = v?.trim() ?? '';
+                if (val.isEmpty) return 'Vui lòng nhập email để nhận mã OTP';
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(val)) {
+                  return 'Địa chỉ email không đúng định dạng';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
+            EmailOtpVerificationSection(
+              emailController: _emailController,
+              otpController: _emailOtpController,
+              purpose: 'REGISTER_CREATOR',
+              isVerified: _isEmailOtpVerified,
+              onVerifiedChanged: (verified) =>
+                  setState(() => _isEmailOtpVerified = verified),
             ),
             const SizedBox(height: 14),
             // Gender Selection

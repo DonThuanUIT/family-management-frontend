@@ -17,6 +17,7 @@ import '../../../contribution/data/models/contribution_models.dart';
 import '../../../contribution/presentation/providers/contribution_ui_provider.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Mục Thông Tin & Cấu Hình Dòng Họ (Clan Settings & Information)
 /// Tách rời tài khoản ngân hàng thụ hưởng dòng họ khỏi hồ sơ cá nhân.
@@ -663,6 +664,11 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           )
         : DropdownButtonHideUnderline(
             child: DropdownButton<String?>(
+              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+              borderRadius: AppTheme.dropdownBorderRadius,
+              dropdownColor: AppColors.surface,
+              style: AppTheme.dropdownTextStyle,
+              icon: AppTheme.dropdownIcon,
               value: _selectedEventId,
               isDense: true,
               isExpanded: true,
@@ -1421,13 +1427,48 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     );
   }
 
+  static const List<(String bin, String name)> _vietnamBanks = [
+    ('970436', 'Vietcombank'),
+    ('970422', 'MBBank'),
+    ('970407', 'Techcombank'),
+    ('970415', 'VietinBank'),
+    ('970418', 'BIDV'),
+    ('970405', 'Agribank'),
+    ('970416', 'ACB'),
+    ('970432', 'VPBank'),
+    ('970423', 'TPBank'),
+    ('970403', 'Sacombank'),
+    ('970437', 'HDBank'),
+    ('970441', 'VIB'),
+    ('970426', 'MSB'),
+    ('970448', 'OCB'),
+    ('970443', 'SHB'),
+    ('970440', 'SeABank'),
+    ('970431', 'Eximbank'),
+    ('970449', 'LPBank'),
+    ('970428', 'NamABank'),
+    ('970409', 'BacABank'),
+    ('970454', 'VietCapitalBank (BVBank)'),
+    ('970427', 'VietABank'),
+    ('970425', 'ABBank'),
+    ('970438', 'BaoVietBank'),
+    ('970452', 'KienLongBank'),
+    ('970412', 'PVcomBank'),
+    ('970424', 'ShinhanBank'),
+    ('970457', 'WooriBank'),
+    ('546034', 'Cake by VPBank'),
+    ('963388', 'Timo by BVBank'),
+  ];
+
   // DIALOG 1: Cập nhật tài khoản ngân hàng & thông tin dòng họ (Trưởng tộc only)
   void _showEditClanBankingDialog(
     BuildContext context,
     ClanBankingInfoDto current, {
     bool editProfile = false,
   }) {
-    final binCtrl = TextEditingController(text: current.bankBin);
+    String selectedBankBin = current.bankBin.trim().isNotEmpty
+        ? current.bankBin.trim()
+        : _vietnamBanks.first.$1;
     final accNumCtrl = TextEditingController(text: current.bankAccountNumber);
     final accNameCtrl = TextEditingController(text: current.bankAccountName);
     final clanNameCtrl = TextEditingController(text: current.clanName ?? '');
@@ -1448,7 +1489,6 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
     showTextEditingDialog<void>(
       context: context,
       controllers: [
-        binCtrl,
         accNumCtrl,
         accNameCtrl,
         clanNameCtrl,
@@ -1513,18 +1553,54 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
-                      controller: binCtrl,
-                      keyboardType: TextInputType.number,
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedBankBin,
+                      isExpanded: true,
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      style: AppTheme.dropdownTextStyle,
+                      icon: AppTheme.dropdownIcon,
                       decoration: const InputDecoration(
-                        labelText: 'Mã BIN ngân hàng (6 chữ số chuẩn Napas) *',
-                        hintText: 'Ví dụ: 970415 (VietinBank), 970436 (VCB)...',
+                        labelText: 'Ngân hàng thụ hưởng (chuẩn VietQR) *',
+                        prefixIcon: Icon(
+                          Icons.account_balance_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
                         ),
                       ),
+                      items: [
+                        if (!_vietnamBanks.any(
+                          (b) => b.$1 == selectedBankBin,
+                        ))
+                          DropdownMenuItem(
+                            value: selectedBankBin,
+                            child: Text(
+                              'Ngân hàng khác ($selectedBankBin)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        for (final bank in _vietnamBanks)
+                          DropdownMenuItem(
+                            value: bank.$1,
+                            child: Text(
+                              '${bank.$2} (${bank.$1})',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: isSubmitting
+                          ? null
+                          : (val) {
+                              if (val != null) {
+                                setDialogState(() => selectedBankBin = val);
+                              }
+                            },
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -1638,15 +1714,15 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               onPressed: isSubmitting
                   ? null
                   : () async {
-                      final bin = binCtrl.text.trim();
+                      final bin = selectedBankBin.trim();
                       final accNum = accNumCtrl.text.trim();
                       final accName = accNameCtrl.text.trim();
 
                       if (bin.length != 6 || int.tryParse(bin) == null) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Mã BIN Chưa Hợp Lệ',
-                          message: 'Mã BIN ngân hàng phải gồm đúng 6 chữ số theo chuẩn Napas (Ví dụ: 970436 cho Vietcombank)!',
+                          title: 'Chưa Chọn Ngân Hàng',
+                          message: 'Vui lòng chọn ngân hàng thụ hưởng chuẩn VietQR!',
                         );
                         return;
                       }

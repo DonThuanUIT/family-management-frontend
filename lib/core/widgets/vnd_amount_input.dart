@@ -8,6 +8,8 @@ final _vndFormat = NumberFormat('#,##0', 'vi_VN');
 double? parseVndAmount(String input) =>
     double.tryParse(input.replaceAll(_nonDigits, ''));
 
+String formatVndInput(num amount) => _vndFormat.format(amount);
+
 class VndAmountFormatter extends TextInputFormatter {
   const VndAmountFormatter();
 
@@ -60,9 +62,5 @@ class VndAmountSuffix extends StatelessWidget {
   const VndAmountSuffix({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const ExcludeSemantics(
-      child: Center(widthFactor: 1, heightFactor: 1, child: Text('₫')),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

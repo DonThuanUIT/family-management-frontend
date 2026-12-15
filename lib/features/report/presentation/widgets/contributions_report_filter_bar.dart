@@ -6,6 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../data/models/contributions_list_report_models.dart';
+import '../../../../core/theme/app_theme.dart';
 
 class BranchFilterOption {
   final String branchId;
@@ -334,6 +335,10 @@ class _LabeledDropdownField<T> extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
+          icon: AppTheme.dropdownIcon,
           isExpanded: true,
           value: value,
           items: items,

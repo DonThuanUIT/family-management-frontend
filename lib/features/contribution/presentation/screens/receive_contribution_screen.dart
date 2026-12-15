@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../../../core/widgets/error_message_box.dart';
@@ -336,6 +337,11 @@ class _ReceiveContributionScreenState
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String?>(
+                        menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                        borderRadius: AppTheme.dropdownBorderRadius,
+                        dropdownColor: AppColors.surface,
+                        style: AppTheme.dropdownTextStyle,
+                        icon: AppTheme.dropdownIcon,
                         isExpanded: true,
                         value: _selectedEventId,
                         hint: const Text(
@@ -2338,12 +2344,10 @@ class _ReceiveContributionScreenState
                         } catch (error) {
                           if (!ctx.mounted) return;
                           setDialogState(() => isSaving = false);
-                          ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Không thể cập nhật hiện vật: $error',
-                              ),
-                            ),
+                          await showErrorMessageBox(
+                            context: ctx,
+                            title: 'Không thể cập nhật hiện vật',
+                            error: error,
                           );
                         }
                       },
@@ -2620,6 +2624,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             value: events.any((e) => e.eventId == effectiveEventId)
                 ? effectiveEventId
                 : (events.isNotEmpty ? events.first.eventId : null),
@@ -2649,6 +2658,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
           DropdownButtonFormField<String>(
             isExpanded: true,
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             value: effectiveSelectedId,
             decoration: const InputDecoration(
               labelText: 'Họ và tên con cháu đóng góp (Cây phả hệ) *',
@@ -2891,6 +2905,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             value: events.any((e) => e.eventId == effectiveEventId)
                 ? effectiveEventId
                 : (events.isNotEmpty ? events.first.eventId : null),
@@ -2920,6 +2939,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
           DropdownButtonFormField<String>(
             isExpanded: true,
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             value: effectiveSelectedId,
             decoration: const InputDecoration(
               labelText: 'Họ và tên con cháu cúng tiến (Cây phả hệ) *',
@@ -3003,6 +3027,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 14),
 
           DropdownButtonFormField<ConversionMethod>(
+            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+            borderRadius: AppTheme.dropdownBorderRadius,
+            dropdownColor: AppColors.surface,
+            style: AppTheme.dropdownTextStyle,
+            icon: AppTheme.dropdownIcon,
             isExpanded: true,
             value: _conversionMethod,
             decoration: const InputDecoration(

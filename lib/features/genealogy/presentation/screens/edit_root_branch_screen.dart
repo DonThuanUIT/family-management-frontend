@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/branch_models.dart';
 import '../providers/genealogy_providers.dart';
+import '../widgets/representative_handover_dialog.dart';
 
 /// Màn hình biểu mẫu chỉnh sửa thông tin Nhánh Gốc (Root Branch)
 /// Đáp ứng yêu cầu Task #16 & Tuân thủ thiết kế Stitch Warm Editorial Heritage.
@@ -57,12 +60,63 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
     }
 
     final notifier = ref.read(rootBranchProvider.notifier);
+    final currentBranch = ref.read(rootBranchProvider).branch;
+    final branchTree = ref.read(branchTreeProvider).value;
+    final clanMembers =
+        ref.read(clanMembersProvider).value ?? const <BranchMemberItem>[];
+
+    bool? transferRepresentative;
+    String? replacementMemberId;
+
+    if (_representativeId != null && _representativeId!.trim().isNotEmpty) {
+      final selectedMember = clanMembers
+          .where((m) => m.memberId == _representativeId)
+          .firstOrNull;
+      final highestGen = findHighestEligibleGeneration(clanMembers);
+      final previousBranch = findBranchRepresentedByMember(
+        branchTree,
+        _representativeId,
+        excludeBranchId: currentBranch?.branchId,
+      );
+      if (previousBranch != null && selectedMember != null) {
+        final handover = await showRepresentativeHandoverDialog(
+          context: context,
+          selectedMember: selectedMember,
+          previousBranch: previousBranch,
+          targetBranchName: _branchNameController.text.trim(),
+          clanMembers: clanMembers,
+          branchTree: branchTree,
+          highestAvailableGeneration: highestGen,
+        );
+        if (!mounted || handover == null || !handover.confirmed) {
+          return;
+        }
+        transferRepresentative = true;
+        replacementMemberId = handover.replacementMemberId;
+      } else if (selectedMember != null &&
+          selectedMember.memberId != currentBranch?.representativeId &&
+          highestGen != null &&
+          selectedMember.generation > highestGen) {
+        final confirmed = await showLowerGenerationConfirmDialog(
+          context: context,
+          selectedMember: selectedMember,
+          highestAvailableGeneration: highestGen,
+          targetBranchName: _branchNameController.text.trim(),
+        );
+        if (!mounted || !confirmed) {
+          return;
+        }
+      }
+    }
+
     final request = UpdateRootBranchRequestDto(
       branchName: _branchNameController.text.trim(),
       representativeId: _representativeId,
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
+      transferRepresentative: transferRepresentative,
+      previousBranchReplacementRepresentativeId: replacementMemberId,
     );
 
     final success = await notifier.updateRootBranch(request);
@@ -97,27 +151,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
       );
     } else {
       final error = ref.read(rootBranchProvider).errorMessage;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.info_outline, color: Colors.white),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  error ?? 'Không thể cập nhật nhánh gốc. Vui lòng thử lại.',
-                  style: const TextStyle(fontFamily: AppTypography.sans),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.danger,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          margin: const EdgeInsets.all(16),
-        ),
+      await showErrorMessageBox(
+        context: context,
+        title: 'Không thể cập nhật nhánh gốc',
+        error: error ?? 'Không thể cập nhật nhánh gốc. Vui lòng thử lại.',
       );
     }
   }
@@ -128,8 +165,13 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
     _syncControllersWithData(branchState);
     final isInsideShell = HeritageShellScope.isInside(context);
     final branch = branchState.branch;
-    final members =
+    final rawMembers =
         ref.watch(clanMembersProvider).value ?? const <BranchMemberItem>[];
+    final members = filterEligibleRepresentatives(
+      rawMembers,
+      currentRepresentativeId: _representativeId,
+    );
+    final branchTree = ref.watch(branchTreeProvider).value;
 
     final clanSubtitle = branch?.clanName.isNotEmpty == true
         ? branch!.clanName
@@ -206,7 +248,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                   CircularProgressIndicator(color: AppColors.primary),
                   SizedBox(height: 16),
                   Text(
-                    'Đang kết nối API và đồng bộ nhánh gốc...',
+                    'Đang tải dữ liệu nhánh gốc...',
                     style: TextStyle(
                       color: AppColors.inkSecondary,
                       fontFamily: AppTypography.sans,
@@ -642,6 +684,11 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               const SizedBox(height: 6),
                               DropdownButtonFormField<String>(
                                 isExpanded: true,
+                                menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                                borderRadius: AppTheme.dropdownBorderRadius,
+                                dropdownColor: AppColors.surface,
+                                style: AppTheme.dropdownTextStyle,
+                                icon: AppTheme.dropdownIcon,
                                 initialValue: _representativeId ?? '',
                                 items: [
                                   const DropdownMenuItem(
@@ -666,7 +713,16 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     DropdownMenuItem(
                                       value: member.memberId,
                                       child: Text(
-                                        member.fullName,
+                                        formatRepresentativeOptionLabel(
+                                          member,
+                                          representedBranch:
+                                              findBranchRepresentedByMember(
+                                                branchTree,
+                                                member.memberId,
+                                                excludeBranchId:
+                                                    branch.branchId,
+                                              ),
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),

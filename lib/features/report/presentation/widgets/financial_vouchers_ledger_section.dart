@@ -5,6 +5,7 @@ import '../../../../core/theme/app_typography.dart';
 
 import '../../data/models/financial_vouchers_report_models.dart';
 import 'invoice_preview_dialog.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Bảng kê chi tiết chứng từ tài chính sự kiện (US-70):
 /// - Desktop: Bảng nhiều cột (Loại, Mã phiếu, Ngày lập, Người liên quan, Số tiền, Trạng thái tất toán)
@@ -305,6 +306,11 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           DropdownButton<int>(
+                            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                            borderRadius: AppTheme.dropdownBorderRadius,
+                            dropdownColor: AppColors.surface,
+                            style: AppTheme.dropdownTextStyle,
+                            icon: AppTheme.dropdownIcon,
                             value: [20, 50, 100, 200].contains(pageMeta.size)
                                 ? pageMeta.size
                                 : 50,

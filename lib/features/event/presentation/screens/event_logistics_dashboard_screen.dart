@@ -16,6 +16,7 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../data/models/event_models.dart';
 import '../../data/repositories/event_repository_impl.dart';
 import '../providers/event_providers.dart';
+import '../../../../core/theme/app_theme.dart';
 
 typedef SaveExportedFileCallback = Future<void> Function(
   Uint8List bytes,
@@ -409,6 +410,11 @@ class _EventLogisticsDashboardScreenState
               SizedBox(
                 width: isNarrow ? constraints.maxWidth : 280,
                 child: DropdownButtonFormField<String?>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  style: AppTheme.dropdownTextStyle,
+                  icon: AppTheme.dropdownIcon,
                   key: const Key('logistics_branch_filter'),
                   initialValue: _selectedBranchId,
                   isExpanded: true,

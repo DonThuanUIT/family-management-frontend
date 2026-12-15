@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 import 'contributions_report_filter_bar.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Thanh bộ lọc cho Báo cáo Đóng góp theo Nhánh: Sự kiện, Năm, và Phạm vi Chi/Nhánh.
 class BranchContributionsFilterBar extends StatelessWidget {
@@ -270,6 +271,10 @@ class _FilterDropdownField<T> extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
+          icon: AppTheme.dropdownIcon,
           isExpanded: true,
           value: value,
           items: items,

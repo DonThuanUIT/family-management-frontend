@@ -16,6 +16,7 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_annual_audit_providers.dart';
 import '../widgets/adjustment_evidence_section.dart';
 import '../widgets/ledger_annual_audit_widgets.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Màn hình Biên Bản Kiểm Kê Quỹ Hằng Năm (`AnnualAuditUI`):
 /// - Nhập số tiền thực tế đếm được (+ Bảng tính nhanh tùy chọn), đối chiếu trực tiếp với `running_balance`.
@@ -422,6 +423,10 @@ class _AnnualLedgerAuditScreenState
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
+          menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+          borderRadius: AppTheme.dropdownBorderRadius,
+          dropdownColor: AppColors.surface,
+          icon: AppTheme.dropdownIcon,
           key: const Key('annual_audit_year_dropdown'),
           value: state.selectedYear,
           isDense: true,
@@ -714,12 +719,6 @@ class _AnnualLedgerAuditScreenState
                     fontWeight: FontWeight.w500,
                     color: AppColors.inkMuted,
                   ),
-                  suffixText: '₫',
-                  suffixStyle: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
                   filled: true,
                   fillColor: AppColors.canvas,
                   contentPadding: const EdgeInsets.symmetric(
@@ -834,6 +833,10 @@ class _AnnualLedgerAuditScreenState
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String?>(
+                  menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                  borderRadius: AppTheme.dropdownBorderRadius,
+                  dropdownColor: AppColors.surface,
+                  icon: AppTheme.dropdownIcon,
                   key: const Key('annual_audit_ref_tx_dropdown'),
                   initialValue: _selectedReferenceTxId,
                   isExpanded: true,

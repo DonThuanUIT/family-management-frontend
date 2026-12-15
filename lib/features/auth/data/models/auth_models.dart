@@ -27,6 +27,7 @@ class RegisterCreatorRequestDto {
   final String? email;
   final String? dateOfBirth; // YYYY-MM-DD
   final int generation;
+  final String? emailOtp;
 
   const RegisterCreatorRequestDto({
     required this.clanName,
@@ -41,6 +42,7 @@ class RegisterCreatorRequestDto {
     this.email,
     this.dateOfBirth,
     this.generation = 1,
+    this.emailOtp,
   });
 
   Map<String, dynamic> toJson() {
@@ -69,6 +71,9 @@ class RegisterCreatorRequestDto {
     }
     if (dateOfBirth != null && dateOfBirth!.trim().isNotEmpty) {
       map['dateOfBirth'] = dateOfBirth!.trim();
+    }
+    if (emailOtp != null && emailOtp!.trim().isNotEmpty) {
+      map['emailOtp'] = emailOtp!.trim();
     }
     return map;
   }
@@ -163,6 +168,7 @@ class RegisterMemberRequestDto {
   final String? relationshipNote;
   final String? dateOfBirth;
   final String? email;
+  final String? emailOtp;
 
   const RegisterMemberRequestDto({
     required this.inviteCode,
@@ -177,6 +183,7 @@ class RegisterMemberRequestDto {
     this.relationshipNote,
     this.dateOfBirth,
     this.email,
+    this.emailOtp,
   });
 
   Map<String, dynamic> toJson() {
@@ -201,6 +208,9 @@ class RegisterMemberRequestDto {
     }
     if (email != null && email!.trim().isNotEmpty) {
       map['email'] = email!.trim();
+    }
+    if (emailOtp != null && emailOtp!.trim().isNotEmpty) {
+      map['emailOtp'] = emailOtp!.trim();
     }
     return map;
   }

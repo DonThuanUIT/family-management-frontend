@@ -22,6 +22,7 @@ import '../../../genealogy/data/repositories/genealogy_repository_impl.dart';
 import '../../../contribution/presentation/providers/branch_recursive_contribution_providers.dart';
 import '../../../contribution/presentation/widgets/branch_contribution_pill.dart';
 import '../../../event/presentation/providers/event_providers.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Họa sĩ vẽ nhánh phả hệ bằng đường cong Cubic Bezier mềm mại chuẩn Sơn Mài & Hoàng Kim.
 class TreeForkPainter extends CustomPainter {
@@ -1233,10 +1234,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: search,
                         ),
                         SizedBox(
-                          width: 146,
+                          width: 172,
                           child: DropdownButtonFormField<int?>(
+                            menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                            borderRadius: AppTheme.dropdownBorderRadius,
+                            dropdownColor: AppColors.surface,
+                            style: AppTheme.dropdownTextStyle,
+                            icon: AppTheme.dropdownIcon,
                             initialValue: _selectedGenerationFilter,
-                            hint: const Text('Tất cả đời'),
+                            hint: const Text(
+                              'Tất cả đời',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             decoration: fieldDecoration(
                               'Thế hệ',
                               Icons.filter_list,
@@ -1245,7 +1255,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             items: [
                               const DropdownMenuItem(
                                 value: null,
-                                child: Text('Tất cả đời'),
+                                child: Text(
+                                  'Tất cả đời',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               for (int g = 1; g <= 10; g++)
                                 DropdownMenuItem(
@@ -1270,6 +1284,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           SizedBox(
                             width: 220,
                             child: DropdownButtonFormField<String?>(
+                              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                              borderRadius: AppTheme.dropdownBorderRadius,
+                              dropdownColor: AppColors.surface,
+                              style: AppTheme.dropdownTextStyle,
+                              icon: AppTheme.dropdownIcon,
                               key: ValueKey(selectedEvent?.eventId),
                               initialValue: selectedEvent?.eventId,
                               hint: const Text('Tất cả sự kiện'),

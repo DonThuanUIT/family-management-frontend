@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../providers/join_requests_provider.dart';
 import 'reject_join_request_dialog.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Modal xem chi tiết đơn gia nhập dòng họ & điều chỉnh vị trí nhánh trước khi phê duyệt (US-33 & AC-08).
 class JoinRequestDetailDialog extends ConsumerStatefulWidget {
@@ -345,6 +347,11 @@ class _JoinRequestDetailDialogState
 
                                 if (_isPending)
                                   DropdownButtonFormField<String>(
+                                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                                    borderRadius: AppTheme.dropdownBorderRadius,
+                                    dropdownColor: AppColors.surface,
+                                    style: AppTheme.dropdownTextStyle,
+                                    icon: AppTheme.dropdownIcon,
                                     key: const ValueKey(
                                       'branch_override_dropdown',
                                     ),
