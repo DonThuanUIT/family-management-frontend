@@ -111,17 +111,24 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
   Future<bool> markAsRead(String notificationId) async {
     try {
       final updated = await _repo.markAsRead(notificationId);
-      final updatedList = state.notifications.map((n) {
-        if (n.notificationId == notificationId) {
-          return updated;
-        }
-        return n;
-      }).toList();
+      final updatedList = state.unreadOnly
+          ? state.notifications
+                .where((n) => n.notificationId != notificationId)
+                .toList()
+          : state.notifications.map((n) {
+              if (n.notificationId == notificationId) {
+                return updated;
+              }
+              return n;
+            }).toList();
 
-      state = state.copyWith(notifications: updatedList);
+      state = state.copyWith(notifications: updatedList, errorMessage: null);
       await fetchUnreadCount();
       return true;
-    } catch (_) {
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Không thể đánh dấu đã đọc: ${e.toString()}',
+      );
       return false;
     }
   }

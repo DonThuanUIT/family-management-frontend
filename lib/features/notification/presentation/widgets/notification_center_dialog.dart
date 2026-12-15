@@ -123,26 +123,34 @@ class _NotificationCenterDialogState
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           color: AppColors.surfaceSubtle,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final summary = state.unreadSummary;
+                  final allCount = state.unreadOnly
+                      ? summary.total
+                      : summary.totalAll;
+                  final taskCount = state.unreadOnly
+                      ? summary.taskCount
+                      : summary.totalTaskCount;
+                  final eventCount = state.unreadOnly
+                      ? summary.eventCount
+                      : summary.totalEventCount;
+                  final financeCount = state.unreadOnly
+                      ? summary.financeCount
+                      : summary.totalFinanceCount;
+
+                  final chips = [
                     _buildCategoryChip(
                       label: 'Tất cả',
-                      count: state.notifications.length,
+                      count: allCount,
                       isSelected: state.selectedCategory == null,
                       onTap: () => notifier.setCategory(null),
                     ),
-                    const SizedBox(width: 8),
                     _buildCategoryChip(
                       label: 'Công việc (Task)',
-                      count: state.notifications
-                          .where(
-                            (n) => n.category == NotificationCategoryEnum.task,
-                          )
-                          .length,
+                      count: taskCount,
                       isSelected:
                           state.selectedCategory ==
                           NotificationCategoryEnum.task,
@@ -150,14 +158,9 @@ class _NotificationCenterDialogState
                       onTap: () =>
                           notifier.setCategory(NotificationCategoryEnum.task),
                     ),
-                    const SizedBox(width: 8),
                     _buildCategoryChip(
                       label: 'Sự kiện',
-                      count: state.notifications
-                          .where(
-                            (n) => n.category == NotificationCategoryEnum.event,
-                          )
-                          .length,
+                      count: eventCount,
                       isSelected:
                           state.selectedCategory ==
                           NotificationCategoryEnum.event,
@@ -165,15 +168,9 @@ class _NotificationCenterDialogState
                       onTap: () =>
                           notifier.setCategory(NotificationCategoryEnum.event),
                     ),
-                    const SizedBox(width: 8),
                     _buildCategoryChip(
                       label: 'Tài chính',
-                      count: state.notifications
-                          .where(
-                            (n) =>
-                                n.category == NotificationCategoryEnum.finance,
-                          )
-                          .length,
+                      count: financeCount,
                       isSelected:
                           state.selectedCategory ==
                           NotificationCategoryEnum.finance,
@@ -182,53 +179,79 @@ class _NotificationCenterDialogState
                         NotificationCategoryEnum.finance,
                       ),
                     ),
-                  ],
-                ),
+                  ];
+
+                  if (constraints.maxWidth >= 600) {
+                    return Row(
+                      children: [
+                        for (int i = 0; i < chips.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: chips[i]),
+                        ],
+                      ],
+                    );
+                  }
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < chips.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          chips[i],
+                        ],
+                      ],
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bolt, size: 13, color: AppColors.amber),
-                      SizedBox(width: 4),
-                      Text(
-                        'Tự động nhắc nhở trước hạn chót 24h',
-                        style: TextStyle(
-                          fontFamily: AppTypography.sans,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.amber,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bolt, size: 13, color: AppColors.amber),
+                        SizedBox(width: 4),
+                        Text(
+                          'Tự động nhắc nhở trước hạn chót 24h',
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.amber,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Chỉ chưa đọc:',
-                        style: TextStyle(
-                          fontFamily: AppTypography.sans,
-                          fontSize: 11.5,
-                          color: AppColors.inkSecondary,
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Chỉ chưa đọc:',
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      Switch(
-                        value: state.unreadOnly,
-                        onChanged: (val) => notifier.setUnreadOnly(val),
-                        activeThumbColor: AppColors.primary,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 4),
+                        Switch(
+                          value: state.unreadOnly,
+                          onChanged: (val) => notifier.setUnreadOnly(val),
+                          activeThumbColor: AppColors.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -240,6 +263,44 @@ class _NotificationCenterDialogState
           child: state.isLoading && state.notifications.isEmpty
               ? const Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
+                )
+              : state.errorMessage != null && state.notifications.isEmpty
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 36,
+                    horizontal: 24,
+                  ),
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 44,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        state.errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 13,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        onPressed: () => notifier.loadInitial(),
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Thử lại'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
                 )
               : state.notifications.isEmpty
               ? Container(
@@ -348,14 +409,18 @@ class _NotificationCenterDialogState
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: AppTypography.sans,
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.inkSecondary,
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: AppTypography.sans,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? Colors.white : AppColors.inkSecondary,
+                ),
               ),
             ),
             const SizedBox(width: 6),
@@ -632,32 +697,35 @@ class _NotificationCenterDialogState
           const SizedBox(height: 10),
 
           // Action row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              if (isAnniversary && canCreateEvent) ...[
+              if (isAnniversary && canCreateEvent)
                 ElevatedButton.icon(
                   key: const Key('quick_create_anniversary_event_btn'),
                   onPressed: () {
+                    final rootContext = Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    ).context;
                     if (!widget.embedded) {
                       Navigator.of(context).pop();
                     }
                     showModalBottomSheet(
-                      context: context,
+                      context: rootContext,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (ctx) => CreateEventSheet(
                         initialEventName: 'Lễ Đám Giỗ ${item.deceasedName}',
                         initialLunarDate: item.deathDateLunar,
                         initialSolarDate: item.deathDateSolar,
-                        initialLocation:
-                            item.suggestedLocation ??
-                            'Từ đường Chi 2, Xã Kim Liên',
+                        initialLocation: item.suggestedLocation,
                         initialDescription:
                             item.suggestedDescription ??
                             'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức tiền nhân.',
-                        initialEstimatedBudget:
-                            item.suggestedBudget ?? 35000000.0,
+                        initialEstimatedBudget: item.suggestedBudget,
                         fromAnniversaryReminder: true,
                       ),
                     );
@@ -683,15 +751,19 @@ class _NotificationCenterDialogState
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-              ],
-              if (item.category == NotificationCategoryEnum.task) ...[
+              if (item.category == NotificationCategoryEnum.task)
                 ElevatedButton.icon(
                   onPressed: () {
+                    final router = GoRouter.of(context);
                     if (!widget.embedded) {
                       Navigator.of(context).pop();
                     }
-                    context.go('/events');
+                    final eventId = item.referenceId;
+                    if (eventId != null && eventId.isNotEmpty) {
+                      router.go('/events/$eventId/tasks');
+                    } else {
+                      router.go('/events');
+                    }
                   },
                   icon: const Icon(Icons.arrow_forward, size: 14),
                   label: const Text(
@@ -716,11 +788,20 @@ class _NotificationCenterDialogState
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-              ],
               if (!item.isRead)
                 OutlinedButton(
-                  onPressed: () => notifier.markAsRead(item.notificationId),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final ok = await notifier.markAsRead(item.notificationId);
+                    if (!ok) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Không thể đánh dấu đã đọc.'),
+                          backgroundColor: AppColors.danger,
+                        ),
+                      );
+                    }
+                  },
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.borderStrong),
                     padding: const EdgeInsets.symmetric(
