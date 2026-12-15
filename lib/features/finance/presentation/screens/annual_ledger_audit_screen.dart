@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/datasources/ledger_remote_datasource.dart';
@@ -172,15 +173,24 @@ class _AnnualLedgerAuditScreenState
           : (fileName.toLowerCase().endsWith('.png')
                 ? 'image/png'
                 : 'image/jpeg');
-      await ref.read(memberFileActionsProvider).save(bytes, fileName, mime);
+      final saved = await ref
+          .read(memberFileActionsProvider)
+          .save(bytes, fileName, mime);
       if (!mounted) return;
-      _showSnackBar('Đã tải tệp chứng từ $fileName.');
+      if (saved) {
+        _showSnackBar('Đã tải tệp chứng từ $fileName.');
+      } else {
+        _showSnackBar(
+          'Không thể lưu tệp chứng từ $fileName trên thiết bị.',
+          isError: true,
+        );
+      }
     } on Failure catch (e) {
       if (!mounted) return;
       _showSnackBar(e.message, isError: true);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Không thể tải tệp chứng từ.', isError: true);
+      _showSnackBar(formatErrorMessage(e), isError: true);
     }
   }
 
@@ -300,51 +310,83 @@ class _AnnualLedgerAuditScreenState
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 2,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        if (isInsideShell) ...[
+                          IconButton(
+                            key: const Key('annual_audit_back_button'),
+                            tooltip: 'Quay lại Sổ cái',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 18,
+                              color: AppColors.ink,
+                            ),
+                            onPressed: () {
+                              if (context.canPop()) {
+                                context.pop();
+                              } else {
+                                context.go('/finance/ledger');
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            InkWell(
-                              onTap: () => context.push('/finance/ledger'),
-                              child: const Text(
-                                'Sổ Cái Quỹ Chung (SHA-256)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.inkMuted,
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 2,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    if (context.canPop()) {
+                                      context.pop();
+                                    } else {
+                                      context.go('/finance/ledger');
+                                    }
+                                  },
+                                  child: const Text(
+                                    'Sổ Cái Quỹ Chung (SHA-256)',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.inkMuted,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const Text(
+                                  '/',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.inkMuted,
+                                  ),
+                                ),
+                                const Text(
+                                  'Kiểm Kê Quỹ Hằng Năm',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const Text(
-                              '/',
+                            const SizedBox(height: 3),
+                            Text(
+                              'Biên Bản Kiểm Kê Quỹ Hằng Năm',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.inkMuted,
-                              ),
-                            ),
-                            const Text(
-                              'Kiểm Kê Quỹ Hằng Năm',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                fontFamily: AppTypography.serif,
+                                fontSize: isDesktop ? 20 : 17.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.ink,
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Biên Bản Kiểm Kê Quỹ Hằng Năm',
-                          style: TextStyle(
-                            fontFamily: AppTypography.serif,
-                            fontSize: isDesktop ? 20 : 17.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
                         ),
                       ],
                     ),
@@ -446,12 +488,14 @@ class _AnnualLedgerAuditScreenState
   Widget _buildPreFlightStrip(LedgerAnnualAuditState state) {
     final totalEntries =
         state.integrityReport?.totalEntries ?? state.totalLedgerEntries;
-    final verifiedEntries =
-        state.integrityReport?.verifiedEntries ?? state.totalLedgerEntries;
+    final verifiedEntries = state.integrityReport?.verifiedEntries ?? 0;
     final brokenCount = state.integrityReport?.brokenLinks.length ?? 0;
 
     return AnnualAuditPreFlightStrip(
       isShaValid: state.isShaValid,
+      isShaUnverified: state.integrityReport == null,
+      preFlightCheckFailed: state.preFlightCheckFailed,
+      preFlightErrorMessage: state.preFlightErrorMessage,
       verifiedEntries: verifiedEntries,
       totalEntries: totalEntries,
       brokenLinksCount: brokenCount,

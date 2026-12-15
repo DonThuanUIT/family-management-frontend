@@ -20,6 +20,7 @@ typedef ReviewSubmitCallback =
     Future<ReviewLedgerAdjustmentResponseModel> Function({
       String? description,
       String? rejectionReason,
+      String? confirmPassword,
     });
 
 /// Hộp thoại Xác nhận Phê duyệt & Ghi bút toán Sổ cái bất biến (US-59).
@@ -60,16 +61,28 @@ class ApproveLedgerAdjustmentDialog extends StatefulWidget {
 class _ApproveLedgerAdjustmentDialogState
     extends State<ApproveLedgerAdjustmentDialog> {
   final TextEditingController _descController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
   bool _submitting = false;
   String? _errorMessage;
 
   @override
   void dispose() {
     _descController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    final password = _passwordController.text;
+    if (password.trim().isEmpty) {
+      setState(() {
+        _errorMessage =
+            'Vui lòng nhập mật khẩu xác thực của Trưởng tộc để phê duyệt & ghi Sổ cái.';
+      });
+      return;
+    }
+
     setState(() {
       _submitting = true;
       _errorMessage = null;
@@ -78,6 +91,7 @@ class _ApproveLedgerAdjustmentDialogState
       final desc = _descController.text.trim();
       final result = await widget.onConfirm(
         description: desc.isEmpty ? null : desc,
+        confirmPassword: password,
       );
       if (mounted) {
         Navigator.of(context).pop(result);
@@ -278,6 +292,65 @@ class _ApproveLedgerAdjustmentDialogState
                   fillColor: Colors.white,
                   counterText: '',
                   contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFDFD8D0)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Mật khẩu xác nhận (Trưởng tộc / Admin) *',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1C1A),
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                key: const Key('approve_adjustment_password_input'),
+                controller: _passwordController,
+                enabled: !_submitting,
+                obscureText: _obscurePassword,
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  } else {
+                    setState(() {});
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: 'Nhập mật khẩu tài khoản để niêm phong SHA-256...',
+                  hintStyle: const TextStyle(
+                    fontSize: 13.5,
+                    color: Color(0xFF8B716E),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 19,
+                    color: Color(0xFF58413F),
+                  ),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    onPressed: _submitting
+                        ? null
+                        : () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      size: 19,
+                    ),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: Color(0xFFDFD8D0)),

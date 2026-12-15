@@ -592,17 +592,20 @@ class ReviewLedgerAdjustmentRequestDto {
   final bool approved;
   final String? rejectionReason;
   final String? description;
+  final String? confirmPassword;
 
   const ReviewLedgerAdjustmentRequestDto({
     required this.requestId,
     required this.approved,
     this.rejectionReason,
     this.description,
+    this.confirmPassword,
   });
 
   Map<String, dynamic> toJson() {
     final trimmedReason = rejectionReason?.trim();
     final trimmedDesc = description?.trim();
+    final trimmedPassword = confirmPassword?.trim();
     return {
       'requestId': requestId.trim(),
       'approved': approved,
@@ -610,6 +613,8 @@ class ReviewLedgerAdjustmentRequestDto {
         'rejectionReason': trimmedReason,
       if (trimmedDesc != null && trimmedDesc.isNotEmpty)
         'description': trimmedDesc,
+      if (trimmedPassword != null && trimmedPassword.isNotEmpty)
+        'confirmPassword': trimmedPassword,
     };
   }
 }

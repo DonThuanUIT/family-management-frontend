@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../../domain/repositories/ledger_repository.dart';
@@ -184,6 +185,7 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
 
   @override
   LedgerReviewQueueState build() {
+    ref.watch(privateSessionRevisionProvider);
     return const LedgerReviewQueueState(isLoading: true);
   }
 
@@ -363,6 +365,7 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
     required bool approved,
     String? rejectionReason,
     String? description,
+    String? confirmPassword,
   }) async {
     state = state.copyWith(isSubmittingReview: true);
     try {
@@ -372,6 +375,7 @@ class LedgerReviewQueueNotifier extends Notifier<LedgerReviewQueueState> {
           approved: approved,
           rejectionReason: rejectionReason,
           description: description,
+          confirmPassword: confirmPassword,
         ),
       );
 

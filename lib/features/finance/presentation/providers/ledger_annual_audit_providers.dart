@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/storage/secure_token_storage.dart';
+import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/common_fund_disbursement_models.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -28,6 +30,8 @@ class LedgerAnnualAuditState {
 
   final int pendingAdjustmentCount;
   final int pendingDisbursementCount;
+  final bool preFlightCheckFailed;
+  final String? preFlightErrorMessage;
 
   final List<LedgerAnnualAuditModel> audits;
   final int? historyFilterYear;
@@ -48,6 +52,8 @@ class LedgerAnnualAuditState {
     this.integrityReport,
     this.pendingAdjustmentCount = 0,
     this.pendingDisbursementCount = 0,
+    this.preFlightCheckFailed = false,
+    this.preFlightErrorMessage,
     this.audits = const [],
     this.historyFilterYear,
     this.historyFilterStatus,
@@ -63,12 +69,13 @@ class LedgerAnnualAuditState {
     return null;
   }
 
-  bool get isShaValid => integrityReport == null || integrityReport!.valid;
+  bool get isShaValid => integrityReport != null && integrityReport!.valid;
 
   int get totalPendingCount =>
       pendingAdjustmentCount + pendingDisbursementCount;
 
-  bool get isPreFlightBlocked => !isShaValid || totalPendingCount > 0;
+  bool get isPreFlightBlocked =>
+      preFlightCheckFailed || !isShaValid || totalPendingCount > 0;
 
   List<LedgerAnnualAuditModel> get filteredAudits {
     return audits.where((item) {
@@ -109,6 +116,8 @@ class LedgerAnnualAuditState {
     LedgerIntegrityReportModel? Function()? integrityReport,
     int? pendingAdjustmentCount,
     int? pendingDisbursementCount,
+    bool? preFlightCheckFailed,
+    String? Function()? preFlightErrorMessage,
     List<LedgerAnnualAuditModel>? audits,
     int? Function()? historyFilterYear,
     LedgerAnnualAuditStatusEnum? Function()? historyFilterStatus,
@@ -136,6 +145,11 @@ class LedgerAnnualAuditState {
           pendingAdjustmentCount ?? this.pendingAdjustmentCount,
       pendingDisbursementCount:
           pendingDisbursementCount ?? this.pendingDisbursementCount,
+      preFlightCheckFailed:
+          preFlightCheckFailed ?? this.preFlightCheckFailed,
+      preFlightErrorMessage: preFlightErrorMessage != null
+          ? preFlightErrorMessage()
+          : this.preFlightErrorMessage,
       audits: audits ?? this.audits,
       historyFilterYear: historyFilterYear != null
           ? historyFilterYear()
@@ -155,6 +169,7 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
 
   @override
   LedgerAnnualAuditState build() {
+    ref.watch(privateSessionRevisionProvider);
     return LedgerAnnualAuditState(selectedYear: DateTime.now().year);
   }
 
@@ -168,6 +183,8 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
       isLoadingInitial: true,
       errorMessage: () => null,
       submitErrorMessage: () => null,
+      preFlightCheckFailed: false,
+      preFlightErrorMessage: () => null,
     );
 
     try {
@@ -176,20 +193,51 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
         size: 20,
         sortDirection: 'DESC',
       );
-      final integrityFuture = _safeVerifyIntegrity();
       final auditsFuture = _ledgerRepository.searchAnnualAudits();
+
+      String? preFlightError;
+      LedgerIntegrityReportModel? report;
+      int pendingAdj = 0;
+      int pendingDisb = 0;
+
+      final integrityFuture = _ledgerRepository
+          .verifyLedgerIntegrity()
+          .then<LedgerIntegrityReportModel?>((value) => value)
+          .catchError((Object e) {
+            preFlightError ??= formatErrorMessage(e);
+            return null;
+          });
+
       final pendingAdjFuture = canPerformAudit
-          ? _safeCountPendingAdjustments()
+          ? _ledgerRepository
+                .searchAdjustmentRequests(
+                  status: LedgerAdjustmentStatusEnum.pending,
+                )
+                .then((list) => list.length)
+                .catchError((Object e) {
+                  preFlightError ??= formatErrorMessage(e);
+                  return 0;
+                })
           : Future.value(0);
+
       final pendingDisbFuture = canPerformAudit
-          ? _safeCountPendingDisbursements()
+          ? ref
+                .read(commonFundDisbursementRepositoryProvider)
+                .searchDisbursements(
+                  status: CommonFundDisbursementStatusEnum.pending,
+                )
+                .then((list) => list.length)
+                .catchError((Object e) {
+                  preFlightError ??= formatErrorMessage(e);
+                  return 0;
+                })
           : Future.value(0);
 
       final pageResult = await ledgerFuture;
-      final report = await integrityFuture;
+      report = await integrityFuture;
       final audits = await auditsFuture;
-      final pendingAdj = await pendingAdjFuture;
-      final pendingDisb = await pendingDisbFuture;
+      pendingAdj = await pendingAdjFuture;
+      pendingDisb = await pendingDisbFuture;
       if (!ref.mounted) return;
 
       final latestTx = pageResult.items.isNotEmpty
@@ -208,6 +256,8 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
         audits: audits,
         pendingAdjustmentCount: pendingAdj,
         pendingDisbursementCount: pendingDisb,
+        preFlightCheckFailed: preFlightError != null,
+        preFlightErrorMessage: () => preFlightError,
       );
     } on Failure catch (e) {
       if (!ref.mounted) return;
@@ -351,12 +401,36 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
         size: 20,
         sortDirection: 'DESC',
       );
-      final report = await _safeVerifyIntegrity();
+      String? preFlightError;
+      final report = await _ledgerRepository
+          .verifyLedgerIntegrity()
+          .then<LedgerIntegrityReportModel?>((value) => value)
+          .catchError((Object e) {
+            preFlightError ??= formatErrorMessage(e);
+            return null;
+          });
       final pendingAdj = canPerformAudit
-          ? await _safeCountPendingAdjustments()
+          ? await _ledgerRepository
+                .searchAdjustmentRequests(
+                  status: LedgerAdjustmentStatusEnum.pending,
+                )
+                .then((list) => list.length)
+                .catchError((Object e) {
+                  preFlightError ??= formatErrorMessage(e);
+                  return state.pendingAdjustmentCount;
+                })
           : state.pendingAdjustmentCount;
       final pendingDisb = canPerformAudit
-          ? await _safeCountPendingDisbursements()
+          ? await ref
+                .read(commonFundDisbursementRepositoryProvider)
+                .searchDisbursements(
+                  status: CommonFundDisbursementStatusEnum.pending,
+                )
+                .then((list) => list.length)
+                .catchError((Object e) {
+                  preFlightError ??= formatErrorMessage(e);
+                  return state.pendingDisbursementCount;
+                })
           : state.pendingDisbursementCount;
       if (!ref.mounted) return;
 
@@ -374,40 +448,11 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
         integrityReport: () => report,
         pendingAdjustmentCount: pendingAdj,
         pendingDisbursementCount: pendingDisb,
+        preFlightCheckFailed: preFlightError != null,
+        preFlightErrorMessage: () => preFlightError,
       );
     } catch (_) {
       // Giữ kết quả vừa submit; không ghi đè lỗi phụ sau khi đã 201 Created.
-    }
-  }
-
-  Future<LedgerIntegrityReportModel?> _safeVerifyIntegrity() async {
-    try {
-      return await _ledgerRepository.verifyLedgerIntegrity();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<int> _safeCountPendingAdjustments() async {
-    try {
-      final list = await _ledgerRepository.searchAdjustmentRequests(
-        status: LedgerAdjustmentStatusEnum.pending,
-      );
-      return list.length;
-    } catch (_) {
-      return 0;
-    }
-  }
-
-  Future<int> _safeCountPendingDisbursements() async {
-    try {
-      final repo = ref.read(commonFundDisbursementRepositoryProvider);
-      final list = await repo.searchDisbursements(
-        status: CommonFundDisbursementStatusEnum.pending,
-      );
-      return list.length;
-    } catch (_) {
-      return 0;
     }
   }
 }
