@@ -136,12 +136,24 @@ class _OperationalReportScreenState
     List<DropdownMenuItem<String>> items,
     ValueChanged<String?> change, {
     String? key,
+    bool wrapItems = false,
   }) => SizedBox(
-    width: 280,
+    width: wrapItems ? 360 : 280,
     child: DropdownButtonFormField<String>(
       key: ValueKey(key ?? label),
       initialValue: value,
       isExpanded: true,
+      isDense: !wrapItems,
+      itemHeight: wrapItems ? null : kMinInteractiveDimension,
+      selectedItemBuilder: wrapItems
+          ? (_) => [
+              for (final item in items)
+                if (item.value == value)
+                  item.child
+                else
+                  const SizedBox.shrink(),
+            ]
+          : null,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),
@@ -154,7 +166,10 @@ class _OperationalReportScreenState
     final result = <DropdownMenuItem<String>>[
       const DropdownMenuItem(
         value: '',
-        child: Text('Tất cả các nhánh bạn được xem'),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('Tất cả các nhánh bạn được xem'),
+        ),
       ),
     ];
     void add(ReportBranch b, String path) {
@@ -162,7 +177,10 @@ class _OperationalReportScreenState
       result.add(
         DropdownMenuItem(
           value: b.id,
-          child: Text(name, overflow: TextOverflow.ellipsis),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(name),
+          ),
         ),
       );
       for (final c in b.children) {
@@ -247,6 +265,7 @@ class _OperationalReportScreenState
                   _branch ?? '',
                   _branches(s.branches),
                   (v) => setState(() => _branch = v == '' ? null : v),
+                  wrapItems: true,
                 ),
                 loading: () => const LinearProgressIndicator(),
                 error: (_, _) => _error(

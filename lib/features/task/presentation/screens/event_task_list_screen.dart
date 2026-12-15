@@ -635,7 +635,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
         accentColor: AppColors.ink,
       ),
       HeritageKpiCard(
-        label: 'Đang làm',
+        label: TaskStatusEnum.inProgress.displayName,
         value: '${state.inProgressCount} việc',
         subtitle: state.overdueCount > 0
             ? '${state.overdueCount} việc quá hạn'
@@ -735,52 +735,57 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
 
   /// Thanh công cụ lọc & tìm kiếm
   Widget _buildFilterToolbar(TaskListState state, bool isDesktop) {
-    final filterChipsRow = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _filterChip(
-            label: 'Tất cả (${state.totalCount})',
-            isSelected: state.selectedStatus == null,
-            onSelected: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .setStatusFilter(null),
-          ),
-          const SizedBox(width: 6),
-          _filterChip(
-            label: 'Chưa giao (${state.unassignedCount})',
-            isSelected: state.selectedStatus == TaskStatusEnum.unassigned,
-            onSelected: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .setStatusFilter(TaskStatusEnum.unassigned),
-          ),
-          const SizedBox(width: 6),
-          _filterChip(
-            label: 'Đang làm (${state.inProgressCount})',
-            isSelected: state.selectedStatus == TaskStatusEnum.inProgress,
-            onSelected: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .setStatusFilter(TaskStatusEnum.inProgress),
-          ),
-          const SizedBox(width: 6),
-          _filterChip(
-            label: 'Đã xong (${state.completedCount})',
-            isSelected: state.selectedStatus == TaskStatusEnum.completed,
-            onSelected: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .setStatusFilter(TaskStatusEnum.completed),
-          ),
-          const SizedBox(width: 6),
-          _filterChip(
-            label: 'Quá hạn (${state.overdueCount})',
-            isSelected: state.selectedStatus == TaskStatusEnum.overdue,
-            onSelected: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .setStatusFilter(TaskStatusEnum.overdue),
-          ),
-        ],
+    final filters = [
+      _filterChip(
+        label: 'Tất cả (${state.totalCount})',
+        isSelected: state.selectedStatus == null,
+        onSelected: () => ref
+            .read(taskListProvider(widget.eventId).notifier)
+            .setStatusFilter(null),
       ),
-    );
+      _filterChip(
+        label: 'Chưa giao (${state.unassignedCount})',
+        isSelected: state.selectedStatus == TaskStatusEnum.unassigned,
+        onSelected: () => ref
+            .read(taskListProvider(widget.eventId).notifier)
+            .setStatusFilter(TaskStatusEnum.unassigned),
+      ),
+      _filterChip(
+        label:
+            '${TaskStatusEnum.inProgress.displayName} (${state.inProgressCount})',
+        isSelected: state.selectedStatus == TaskStatusEnum.inProgress,
+        onSelected: () => ref
+            .read(taskListProvider(widget.eventId).notifier)
+            .setStatusFilter(TaskStatusEnum.inProgress),
+      ),
+      _filterChip(
+        label: 'Đã xong (${state.completedCount})',
+        isSelected: state.selectedStatus == TaskStatusEnum.completed,
+        onSelected: () => ref
+            .read(taskListProvider(widget.eventId).notifier)
+            .setStatusFilter(TaskStatusEnum.completed),
+      ),
+      _filterChip(
+        label: 'Quá hạn (${state.overdueCount})',
+        isSelected: state.selectedStatus == TaskStatusEnum.overdue,
+        onSelected: () => ref
+            .read(taskListProvider(widget.eventId).notifier)
+            .setStatusFilter(TaskStatusEnum.overdue),
+      ),
+    ];
+    final filterChipsRow = isDesktop
+        ? Wrap(spacing: 6, runSpacing: 6, children: filters)
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (index, filter) in filters.indexed) ...[
+                  if (index > 0) const SizedBox(width: 6),
+                  filter,
+                ],
+              ],
+            ),
+          );
 
     final viewModeSwitch = Container(
       padding: const EdgeInsets.all(3),
@@ -1146,7 +1151,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: _buildKanbanLane(
-                  title: 'Đang thực hiện',
+                  title: inProgressTasks.any((task) => task.isOverdue)
+                      ? '${TaskStatusEnum.inProgress.displayName} và quá hạn'
+                      : TaskStatusEnum.inProgress.displayName,
                   dotColor: AppColors.primary,
                   badgeTone: HeritageBadgeTone.amber,
                   tasks: inProgressTasks,
@@ -1231,8 +1238,6 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 Expanded(
                   child: Text(
                     title.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
