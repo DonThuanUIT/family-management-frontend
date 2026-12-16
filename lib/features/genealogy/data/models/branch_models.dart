@@ -190,6 +190,7 @@ class BranchMemberItem {
   final String? burialPlace;
   final String? branchId;
   final String? branchName;
+  final String? parentMemberId;
 
   bool get isDeceased => status.toLowerCase() == 'deceased';
 
@@ -214,6 +215,7 @@ class BranchMemberItem {
     this.burialPlace,
     this.branchId,
     this.branchName,
+    this.parentMemberId,
   });
 
   factory BranchMemberItem.fromJson(Map<String, dynamic> json) {
@@ -277,8 +279,23 @@ class BranchMemberItem {
       burialPlace: burialPlace,
       branchId: json['branchId']?.toString(),
       branchName: json['branchName']?.toString(),
+      parentMemberId: () {
+        final raw = json['parentMemberId']?.toString().trim();
+        return (raw == null || raw.isEmpty) ? null : raw;
+      }(),
     );
   }
+}
+
+/// Quy tắc đời tối thiểu khi thêm hậu duệ / cấp mã mời vào chi nhánh:
+/// - Nếu nhánh đã có người đại diện (VD: Chi 2 đời 2), con cháu bắt buộc từ đời `branchLevel + 1` trở xuống.
+/// - Nếu nhánh chưa có người đại diện, có thể bổ sung từ `branchLevel`.
+int computeMinGenerationForBranch({
+  required int branchGenerationLevel,
+  required bool hasRepresentative,
+}) {
+  final safeLevel = branchGenerationLevel < 1 ? 1 : branchGenerationLevel;
+  return hasRepresentative ? safeLevel + 1 : safeLevel;
 }
 
 /// Model hiển thị thông tin chi tiết một chi/nhánh trên Sidebar / BottomSheet
@@ -298,6 +315,7 @@ class BranchUiDetail {
   final List<String> successionChain;
   final List<BranchMemberItem> members;
   final bool isRoot;
+  final int generationLevel;
 
   const BranchUiDetail({
     required this.id,
@@ -315,6 +333,7 @@ class BranchUiDetail {
     this.successionChain = const [],
     this.members = const [],
     this.isRoot = false,
+    this.generationLevel = 1,
   });
 
   BranchUiDetail copyWith({
@@ -333,6 +352,7 @@ class BranchUiDetail {
     List<String>? successionChain,
     List<BranchMemberItem>? members,
     bool? isRoot,
+    int? generationLevel,
   }) {
     return BranchUiDetail(
       id: id ?? this.id,
@@ -351,6 +371,7 @@ class BranchUiDetail {
       successionChain: successionChain ?? this.successionChain,
       members: members ?? this.members,
       isRoot: isRoot ?? this.isRoot,
+      generationLevel: generationLevel ?? this.generationLevel,
     );
   }
 
@@ -384,6 +405,7 @@ class BranchUiDetail {
       successionChain: [repName],
       members: members,
       isRoot: isRoot,
+      generationLevel: node.generationLevel,
     );
   }
 }

@@ -56,6 +56,9 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
           _dob.text = member.dateOfBirth == null
               ? ''
               : DateFormat('dd/MM/yyyy').format(member.dateOfBirth!);
+          _selectedParentMemberId = member.parentMemberId;
+          _parentChanged = false;
+          _branchMembers = list;
           _gender = {
             'male': 'Male',
             'female': 'Female',
@@ -71,7 +74,10 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
   final _generation = TextEditingController();
   final _dob = TextEditingController();
   BranchMemberItem? _member;
+  List<BranchMemberItem> _branchMembers = const [];
   String? _gender;
+  String? _selectedParentMemberId;
+  bool _parentChanged = false;
   String? _error;
   bool _busy = false;
   bool _saved = false;
@@ -136,6 +142,8 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                     : DateFormat('dd/MM/yyyy').parseStrict(_dob.text.trim()),
                 gender: _gender!,
                 generation: int.parse(_generation.text),
+                parentMemberId: _selectedParentMemberId,
+                includeParentMemberId: _parentChanged,
               ),
               branchId: widget.branchId,
             );
@@ -386,6 +394,70 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               return generation < minimum
                   ? 'Đời không được nhỏ hơn đời nhánh ($minimum)'
                   : null;
+            },
+          ),
+          const SizedBox(height: 14),
+          Builder(
+            builder: (context) {
+              final parentOptions =
+                  _branchMembers
+                      .where((m) => m.memberId != widget.memberId)
+                      .toList()
+                    ..sort((a, b) {
+                      final genCmp = a.generation.compareTo(b.generation);
+                      return genCmp != 0
+                          ? genCmp
+                          : a.fullName.compareTo(b.fullName);
+                    });
+              final effectiveValue =
+                  parentOptions.any(
+                    (m) => m.memberId == _selectedParentMemberId,
+                  )
+                  ? _selectedParentMemberId
+                  : null;
+              return DropdownButtonFormField<String?>(
+                menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                borderRadius: AppTheme.dropdownBorderRadius,
+                dropdownColor: AppColors.surface,
+                style: AppTheme.dropdownTextStyle,
+                icon: AppTheme.dropdownIcon,
+                isExpanded: true,
+                initialValue: effectiveValue,
+                decoration: InputDecoration(
+                  labelText: 'Cha / Mẹ trực tiếp (tùy chọn)',
+                  errorText: _fields['parentMemberId'],
+                ),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('Chưa gắn cha/mẹ'),
+                  ),
+                  ...parentOptions.map(
+                    (m) => DropdownMenuItem<String?>(
+                      value: m.memberId,
+                      child: Text(
+                        '${m.fullName} (Đời ${m.generation})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: _busy || _saved
+                    ? null
+                    : (val) {
+                        setState(() {
+                          _selectedParentMemberId = val;
+                          _parentChanged = true;
+                          if (val != null) {
+                            final parent = parentOptions.firstWhere(
+                              (m) => m.memberId == val,
+                              orElse: () => parentOptions.first,
+                            );
+                            _generation.text = '${parent.generation + 1}';
+                          }
+                        });
+                      },
+              );
             },
           ),
         ],

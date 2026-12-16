@@ -11,6 +11,7 @@ class CreateVirtualMemberRequestDto {
   final String? status; // 'Living', 'Deceased'
   final String? deathDateLunar;
   final int? validityDays; // 1..365
+  final String? parentMemberId;
 
   const CreateVirtualMemberRequestDto({
     required this.fullName,
@@ -20,6 +21,7 @@ class CreateVirtualMemberRequestDto {
     this.status = 'Living',
     this.deathDateLunar,
     this.validityDays = 14,
+    this.parentMemberId,
   });
 
   Map<String, dynamic> toJson() {
@@ -37,6 +39,9 @@ class CreateVirtualMemberRequestDto {
     }
     if (validityDays != null) {
       map['validityDays'] = validityDays;
+    }
+    if (parentMemberId != null && parentMemberId!.trim().isNotEmpty) {
+      map['parentMemberId'] = parentMemberId!.trim();
     }
     return map;
   }
@@ -56,6 +61,7 @@ class VirtualMemberDto {
   final String clanId;
   final bool isPlaceholder;
   final String? createdAt;
+  final String? parentMemberId;
 
   const VirtualMemberDto({
     required this.memberId,
@@ -70,6 +76,7 @@ class VirtualMemberDto {
     required this.clanId,
     required this.isPlaceholder,
     this.createdAt,
+    this.parentMemberId,
   });
 
   factory VirtualMemberDto.fromJson(Map<String, dynamic> json) {
@@ -86,6 +93,7 @@ class VirtualMemberDto {
       clanId: (json['clanId'] as String?) ?? '',
       isPlaceholder: (json['isPlaceholder'] as bool?) ?? true,
       createdAt: json['createdAt'] as String?,
+      parentMemberId: json['parentMemberId'] as String?,
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/position_link_providers.dart';
+import '../../../genealogy/data/models/branch_models.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -149,6 +151,8 @@ class _InvitationGeneratorCardState
                     Expanded(child: _buildGenerationField(state, notifier)),
                   ],
                 ),
+              const SizedBox(height: 14),
+              _buildParentMemberField(state, notifier),
               const SizedBox(height: 18),
 
               // 3. Action Row & Generated Link Container
@@ -373,8 +377,7 @@ class _InvitationGeneratorCardState
                 fontWeight: FontWeight.w500,
               ),
               items: () {
-                final base = state.selectedBranch.baseGeneration;
-                final startGen = base > 2 ? base : 2;
+                final startGen = state.selectedBranch.minAllowedGeneration;
                 final generations = List.generate(7, (i) => startGen + i);
                 return generations
                     .map(
@@ -386,8 +389,7 @@ class _InvitationGeneratorCardState
                     .toList();
               }(),
               value: () {
-                final base = state.selectedBranch.baseGeneration;
-                final startGen = base > 2 ? base : 2;
+                final startGen = state.selectedBranch.minAllowedGeneration;
                 if (state.generation < startGen) return startGen;
                 if (state.generation > startGen + 6) return startGen + 6;
                 return state.generation;
@@ -401,8 +403,105 @@ class _InvitationGeneratorCardState
           ),
         ),
         const SizedBox(height: 3),
+        Text(
+          state.selectedBranch.baseGeneration > 0
+              ? 'Từ Đời ${state.selectedBranch.minAllowedGeneration} trở xuống (Nhánh Đời ${state.selectedBranch.baseGeneration})'
+              : 'Bậc thứ tính từ thủy tổ',
+          style: const TextStyle(fontSize: 11, color: Color(0xFF756864)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildParentMemberField(
+    ClanInvitesState state,
+    ClanInvitesNotifier notifier,
+  ) {
+    final membersAsync = state.selectedBranchId.isEmpty
+        ? const AsyncValue<List<BranchMemberItem>>.data([])
+        : ref.watch(branchMembersProvider(state.selectedBranchId));
+    final candidates =
+        (membersAsync.value ?? const <BranchMemberItem>[])
+            .where((m) => m.generation >= state.selectedBranch.baseGeneration)
+            .toList()
+          ..sort((a, b) {
+            final genCmp = a.generation.compareTo(b.generation);
+            return genCmp != 0 ? genCmp : a.fullName.compareTo(b.fullName);
+          });
+    final selectedParentValue =
+        candidates.any((m) => m.memberId == state.selectedParentMemberId)
+        ? state.selectedParentMemberId
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         const Text(
-          'Bậc thứ tính từ thủy tổ',
+          'Cha / Mẹ trực tiếp (tùy chọn)',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1C1C1A),
+            fontFamily: 'Plus Jakarta Sans',
+          ),
+        ),
+        const SizedBox(height: 5),
+        Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF6F3F1),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE5E0DA)),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String?>(
+              menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+              borderRadius: AppTheme.dropdownBorderRadius,
+              dropdownColor: AppColors.surface,
+              isExpanded: true,
+              value: selectedParentValue,
+              icon: const Icon(Icons.arrow_drop_down, color: Color(0xFF54433E)),
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF1C1C1A),
+                fontWeight: FontWeight.w500,
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Chưa gắn cha/mẹ (Tự xếp theo Đời)'),
+                ),
+                ...candidates.map(
+                  (m) => DropdownMenuItem<String?>(
+                    value: m.memberId,
+                    child: Text(
+                      '${m.fullName} (Đời ${m.generation})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                if (val == null) {
+                  notifier.setSelectedParentMember(null);
+                  return;
+                }
+                final parent = candidates.firstWhere(
+                  (m) => m.memberId == val,
+                  orElse: () => candidates.first,
+                );
+                notifier.setSelectedParentMember(
+                  val,
+                  parentGeneration: parent.generation,
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        const Text(
+          'Nếu chọn cha/mẹ, Đời của thành viên tự động khớp Đời Cha/Mẹ + 1',
           style: TextStyle(fontSize: 11, color: Color(0xFF756864)),
         ),
       ],

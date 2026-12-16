@@ -47,13 +47,23 @@ class _AddMemberToBranchDialogState
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   String _gender = 'male';
+  String? _selectedParentMemberId;
   bool _isSubmitting = false;
+
+  int get _minAllowedGeneration => computeMinGenerationForBranch(
+    branchGenerationLevel: widget.branch.generationLevel,
+    hasRepresentative:
+        widget.branch.representativeId != null &&
+        widget.branch.representativeId!.trim().isNotEmpty,
+  );
 
   @override
   void initState() {
     super.initState();
     _fullNameController = TextEditingController();
-    _generationController = TextEditingController(text: '2');
+    _generationController = TextEditingController(
+      text: '$_minAllowedGeneration',
+    );
     _birthYearController = TextEditingController();
   }
 
@@ -88,6 +98,7 @@ class _AddMemberToBranchDialogState
               dateOfBirth: birthDate.isEmpty ? null : birthDate,
               phoneNumber: _phoneController.text,
               email: _emailController.text,
+              parentMemberId: _selectedParentMemberId,
             ),
           );
       if (!mounted) return;
@@ -267,14 +278,65 @@ class _AddMemberToBranchDialogState
                             ),
                             validator: (val) {
                               final numVal = int.tryParse(val ?? '');
-                              if (numVal == null || numVal < 1) {
-                                return 'Đời >= 1';
+                              final minGen = _minAllowedGeneration;
+                              if (numVal == null || numVal < minGen) {
+                                return 'Từ Đời $minGen trở xuống';
                               }
                               return null;
                             },
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 14),
+                    DropdownButtonFormField<String?>(
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      style: AppTheme.dropdownTextStyle,
+                      icon: AppTheme.dropdownIcon,
+                      isExpanded: true,
+                      initialValue: _selectedParentMemberId,
+                      decoration: const InputDecoration(
+                        labelText: 'Cha / Mẹ trực tiếp (tùy chọn)',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('Chưa gắn cha/mẹ (Tự xếp theo Đời)'),
+                        ),
+                        ...widget.branch.members.map(
+                          (m) => DropdownMenuItem<String?>(
+                            value: m.memberId,
+                            child: Text(
+                              '${m.fullName} (Đời ${m.generation})',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                      onChanged: _isSubmitting
+                          ? null
+                          : (val) {
+                              setState(() {
+                                _selectedParentMemberId = val;
+                                if (val != null) {
+                                  final parent = widget.branch.members
+                                      .firstWhere(
+                                        (m) => m.memberId == val,
+                                        orElse: () =>
+                                            widget.branch.members.first,
+                                      );
+                                  final nextGen = parent.generation + 1;
+                                  _generationController.text =
+                                      (nextGen < _minAllowedGeneration
+                                              ? _minAllowedGeneration
+                                              : nextGen)
+                                          .toString();
+                                }
+                              });
+                            },
                     ),
                     const SizedBox(height: 14),
 

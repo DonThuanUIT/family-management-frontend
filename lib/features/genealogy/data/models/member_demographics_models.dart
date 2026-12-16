@@ -3,12 +3,16 @@ class MemberDemographicsRequest {
   final DateTime? dateOfBirth;
   final String gender;
   final int generation;
+  final String? parentMemberId;
+  final bool includeParentMemberId;
 
   const MemberDemographicsRequest({
     required this.fullName,
     required this.dateOfBirth,
     required this.gender,
     required this.generation,
+    this.parentMemberId,
+    this.includeParentMemberId = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -18,6 +22,11 @@ class MemberDemographicsRequest {
         : '${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}',
     'gender': gender,
     'generation': generation,
+    if (includeParentMemberId)
+      'parentMemberId':
+          (parentMemberId == null || parentMemberId!.trim().isEmpty)
+          ? null
+          : parentMemberId!.trim(),
   };
 }
 
@@ -48,6 +57,7 @@ class CreateMemberProfileRequest {
   final String? dateOfBirth;
   final String? phoneNumber;
   final String? email;
+  final String? parentMemberId;
   const CreateMemberProfileRequest({
     required this.fullName,
     required this.gender,
@@ -55,6 +65,7 @@ class CreateMemberProfileRequest {
     this.dateOfBirth,
     this.phoneNumber,
     this.email,
+    this.parentMemberId,
   });
   Map<String, dynamic> toJson() => {
     'fullName': fullName.trim(),
@@ -62,6 +73,8 @@ class CreateMemberProfileRequest {
     'generation': generation,
     if (dateOfBirth != null && dateOfBirth!.isNotEmpty)
       'dateOfBirth': dateOfBirth,
+    if (parentMemberId != null && parentMemberId!.trim().isNotEmpty)
+      'parentMemberId': parentMemberId!.trim(),
     ...MemberContactRequest(phoneNumber: phoneNumber, email: email).toJson(),
   };
 }
