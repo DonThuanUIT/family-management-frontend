@@ -691,13 +691,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
     final event = session.accountId.isNotEmpty
         ? ref.watch(eventDetailsProvider(widget.eventId)).value
         : null;
-    final canReview =
+    final isSelfAdvance =
+        session.memberId.isNotEmpty &&
+        session.memberId == adv.recipientMemberId;
+    final hasTreasurerPermission =
         event != null &&
         session.canDisburseAdvanceVoucher(
           isClosed: event.isClosed,
           eventId: widget.eventId,
           personnel: event.personnel,
         );
+    final canReview = hasTreasurerPermission && !isSelfAdvance;
+    final isSelfTreasurer = hasTreasurerPermission && isSelfAdvance;
     final canSubmit =
         event != null &&
         !event.isClosed &&
@@ -1164,6 +1169,44 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
+                        ),
+                      ),
+
+                    if (isSelfTreasurer &&
+                        (isPendingReview || item.isAwaitingBalance))
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: amberColor.withAlpha(140),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 14,
+                              color: Color(0xFF92400E),
+                            ),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Không thể tự đối soát khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc duyệt)',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF92400E),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 

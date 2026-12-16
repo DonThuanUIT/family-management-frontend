@@ -5,6 +5,8 @@ import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/advance_voucher_models.dart';
+import '../../data/models/settlement_models.dart';
+import '../providers/settlement_providers.dart';
 import 'confirm_disbursement_dialog.dart';
 import 'submit_settlement_dialog.dart';
 
@@ -29,11 +31,31 @@ class AdvanceVoucherCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(dualRbacSessionProvider);
-    final canDisburse = session.canDisburseAdvanceVoucher(
+    final isSelfAdvance =
+        session.memberId.isNotEmpty &&
+        session.memberId == voucher.recipientMemberId;
+    final hasTreasurerPermission = session.canDisburseAdvanceVoucher(
       isClosed: isClosed,
       personnel: personnel,
       eventId: eventId,
     );
+    final canDisburse = hasTreasurerPermission && !isSelfAdvance;
+    final canSubmitSettlement =
+        !isClosed &&
+        (session.isAdmin ||
+            session.isClanHead ||
+            isSelfAdvance ||
+            session.canCreateAdvanceVoucher(
+              isClosed: isClosed,
+              personnel: personnel,
+              eventId: eventId,
+            ));
+    final settlement = voucher.status == AdvanceVoucherStatusEnum.choDoiSoat
+        ? ref.watch(settlementByAdvanceProvider(voucher.advanceVoucherId)).value
+        : null;
+    final isNeedsExplanation =
+        settlement?.settlementStatus ==
+        ExpenseSettlementStatusEnum.needsExplanation;
 
     final status = voucher.status;
     final recipientName =
@@ -264,14 +286,20 @@ class AdvanceVoucherCard extends ConsumerWidget {
                 ),
               )
             else
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.hourglass_empty, size: 13, color: AppColors.amber),
-                  SizedBox(width: 5),
+                  const Icon(
+                    Icons.hourglass_empty,
+                    size: 13,
+                    color: AppColors.amber,
+                  ),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: Text(
-                      'Đang chờ Thủ quỹ xác nhận giao tiền...',
-                      style: TextStyle(
+                      hasTreasurerPermission && isSelfAdvance
+                          ? 'Không thể tự xác nhận giải ngân cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).'
+                          : 'Đang chờ Thủ quỹ xác nhận giao tiền...',
+                      style: const TextStyle(
                         fontSize: 11,
                         fontStyle: FontStyle.italic,
                         color: AppColors.amber,
@@ -283,10 +311,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
           ],
 
           // 7. Action: Nộp quyết toán thực chi (US-54) dành cho khoản đã giải ngân / quá hạn
-          if (!isClosed &&
-              (session.isAdmin ||
-                  session.isClanHead ||
-                  session.memberId == voucher.recipientMemberId) &&
+          if (canSubmitSettlement &&
               (voucher.status == AdvanceVoucherStatusEnum.chuaTatToan ||
                   voucher.status == AdvanceVoucherStatusEnum.quaHan)) ...[
             const SizedBox(height: 10),
@@ -299,6 +324,9 @@ class AdvanceVoucherCard extends ConsumerWidget {
                     voucher: voucher,
                   );
                   if (ok == true) {
+                    ref.invalidate(
+                      settlementByAdvanceProvider(voucher.advanceVoucherId),
+                    );
                     onDisbursed?.call();
                   }
                 },
@@ -320,37 +348,118 @@ class AdvanceVoucherCard extends ConsumerWidget {
             ),
           ],
 
-          // 8. Trạng thái Chờ đối soát
+          // 8. Trạng thái Chờ đối soát / Cần giải trình (bị từ chối)
           if (voucher.status == AdvanceVoucherStatusEnum.choDoiSoat) ...[
             const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF9C3),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFEAB308), width: 0.8),
+            if (isNeedsExplanation) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFDAD6),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.danger, width: 0.9),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 15,
+                      color: AppColors.danger,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        (settlement?.rejectionReason != null &&
+                                settlement!.rejectionReason!.trim().isNotEmpty)
+                            ? 'Chứng từ bị từ chối: ${settlement.rejectionReason!.trim()}'
+                            : 'Chứng từ bị từ chối — Vui lòng gửi lại minh chứng hợp lệ.',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.hourglass_top_rounded,
-                    size: 14,
-                    color: Color(0xFF854D0E),
-                  ),
-                  SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Đã nộp hồ sơ quyết toán — Đang chờ Thủ quỹ đối soát chứng từ.',
+              if (canSubmitSettlement) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      final ok = await SubmitSettlementDialog.show(
+                        context,
+                        voucher: voucher,
+                        initialSettlement: settlement,
+                      );
+                      if (ok == true) {
+                        ref.invalidate(
+                          settlementByAdvanceProvider(voucher.advanceVoucherId),
+                        );
+                        onDisbursed?.call();
+                      }
+                    },
+                    icon: const Icon(Icons.upload_file_outlined, size: 15),
+                    label: const Text(
+                      'Gửi Lại Chứng Từ Quyết Toán',
                       style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF854D0E),
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                   ),
-                ],
+                ),
+              ],
+            ] else
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF9C3),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: const Color(0xFFEAB308),
+                    width: 0.8,
+                  ),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.hourglass_top_rounded,
+                      size: 14,
+                      color: Color(0xFF854D0E),
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Đã nộp hồ sơ quyết toán — Đang chờ Thủ quỹ đối soát chứng từ.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF854D0E),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ],
       ),
