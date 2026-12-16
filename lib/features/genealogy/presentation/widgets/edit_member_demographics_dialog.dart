@@ -265,6 +265,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
           const Text(
             'Với hồ sơ đã có tài khoản, thay đổi liên lạc cũng thay đổi số điện thoại/email đăng nhập.',
           ),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _phone,
             enabled: !_busy && !_saved,
@@ -277,6 +278,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 ? null
                 : 'Nhập số điện thoại Việt Nam hợp lệ',
           ),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _email,
             enabled: !_busy && !_saved,
@@ -304,6 +306,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 ? 'Nhập họ tên từ 1 đến 100 ký tự'
                 : null,
           ),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _dob,
             enabled: !_busy && !_saved,
@@ -329,6 +332,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               }
             },
           ),
+          const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
             borderRadius: AppTheme.dropdownBorderRadius,
@@ -350,6 +354,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 : (v) => setState(() => _gender = v),
             validator: (v) => v == null ? 'Chọn giới tính' : null,
           ),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _generation,
             enabled: !_busy && !_saved,

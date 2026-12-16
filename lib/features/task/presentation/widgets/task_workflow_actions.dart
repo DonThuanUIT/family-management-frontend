@@ -76,40 +76,143 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
         !widget.isClosed &&
         task.status != TaskStatusEnum.completed &&
         task.status != TaskStatusEnum.unassigned;
+    final progress = task.progressPercent.clamp(0, 100) / 100;
+    final isDone =
+        task.status == TaskStatusEnum.completed || task.progressPercent >= 100;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Tiến độ: ${task.progressPercent}%'),
-          LinearProgressIndicator(
-            value: task.progressPercent.clamp(0, 100) / 100,
+          Row(
+            children: [
+              Text(
+                'Tiến độ: ${task.progressPercent}%',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
+              ),
+              const Spacer(),
+              if (task.assignmentResponse == 'Pending')
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.amberSoft,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: AppColors.amber.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: const Text(
+                    'Chờ nhận việc',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.amber,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          if (task.assignmentResponse == 'Pending') const Text('Chờ nhận việc'),
-          if (task.acceptedAt != null)
-            Text('Đã nhận: ${AppFormatters.formatDateTime(task.acceptedAt!)}'),
-          if (task.rejectionReason != null)
-            Text('Lý do từ chối: ${task.rejectionReason}'),
-          if (task.progressNote != null && task.progressNote!.isNotEmpty)
-            Text('Ghi chú: ${task.progressNote}'),
-          if (task.completedAt != null)
-            Text(
-              'Hoàn thành lúc: ${AppFormatters.formatDateTime(task.completedAt!)}',
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: AppColors.surfaceSubtle,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isDone ? AppColors.emerald : AppColors.primary,
+              ),
             ),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: AppColors.danger)),
-          if (active && (task.canRespond || task.canUpdateProgress))
+          ),
+          if (task.acceptedAt != null ||
+              task.rejectionReason != null ||
+              (task.progressNote != null && task.progressNote!.isNotEmpty) ||
+              task.completedAt != null) ...[
+            const SizedBox(height: 10),
+            if (task.acceptedAt != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  'Đã nhận: ${AppFormatters.formatDateTime(task.acceptedAt!)}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+              ),
+            if (task.rejectionReason != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  'Lý do từ chối: ${task.rejectionReason}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.danger,
+                  ),
+                ),
+              ),
+            if (task.progressNote != null && task.progressNote!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  'Ghi chú: ${task.progressNote}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+              ),
+            if (task.completedAt != null)
+              Text(
+                'Hoàn thành lúc: ${AppFormatters.formatDateTime(task.completedAt!)}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.emerald,
+                ),
+              ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.dangerSoft,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.danger.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                _error!,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.danger),
+              ),
+            ),
+          ],
+          if (active && (task.canRespond || task.canUpdateProgress)) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.border),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
+              alignment: WrapAlignment.start,
               children: [
                 if (task.canRespond && task.assignmentResponse != 'Accepted')
-                  TextButton(
+                  TextButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _run(
@@ -118,20 +221,66 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                                 .respond(task.taskId),
                             'Đã nhận công việc',
                           ),
-                    child: const Text('Nhận việc'),
+                    icon: const Icon(Icons.check_circle_outline, size: 16),
+                    label: const Text('Nhận việc'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.emerald,
+                      backgroundColor: AppColors.emeraldSoft,
+                      side: BorderSide(
+                        color: AppColors.emerald.withValues(alpha: 0.45),
+                      ),
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 if (task.canRespond)
-                  TextButton(
+                  TextButton.icon(
                     onPressed: _busy ? null : () => _edit(reject: true),
-                    child: const Text('Từ chối'),
+                    icon: const Icon(Icons.cancel_outlined, size: 16),
+                    label: const Text('Từ chối'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      backgroundColor: AppColors.dangerSoft,
+                      side: BorderSide(
+                        color: AppColors.danger.withValues(alpha: 0.4),
+                      ),
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 if (task.canUpdateProgress)
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     onPressed: _busy ? null : () => _edit(reject: false),
-                    child: const Text('Cập nhật tiến độ'),
+                    icon: const Icon(Icons.trending_up_rounded, size: 16),
+                    label: const Text('Cập nhật tiến độ'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.ink,
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.borderStrong),
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 if (task.canUpdateProgress && widget.showComplete)
-                  FilledButton(
+                  FilledButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _run(
@@ -140,11 +289,28 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                                 .completeTask(task.taskId),
                             'Đã hoàn thành công việc',
                           ),
-                    child: const Text('Hoàn thành công việc'),
+                    icon: const Icon(Icons.task_alt_rounded, size: 16),
+                    label: const Text('Hoàn thành công việc'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
               ],
             ),
-          if (_busy) const LinearProgressIndicator(),
+          ],
+          if (_busy) ...[
+            const SizedBox(height: 10),
+            const LinearProgressIndicator(),
+          ],
         ],
       ),
     );
@@ -176,39 +342,81 @@ class _InputState extends State<_WorkInputDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.reject ? 'Từ chối công việc' : 'Cập nhật tiến độ'),
-    content: SingleChildScrollView(
-      child: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!widget.reject)
-              TextFormField(
-                controller: _percent,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Tiến độ (%)'),
-                validator: (v) {
-                  final n = int.tryParse(v ?? '');
-                  return n == null || n < 0 || n > 100
-                      ? 'Nhập số nguyên từ 0 đến 100'
-                      : null;
-                },
-              ),
-            TextFormField(
-              controller: _text,
-              maxLines: 3,
-              maxLength: widget.reject ? 1000 : 2000,
-              decoration: InputDecoration(
-                labelText: widget.reject
-                    ? 'Lý do từ chối *'
-                    : 'Ghi chú tiến độ',
-              ),
-              validator: (v) => widget.reject && (v?.trim().isEmpty ?? true)
-                  ? 'Vui lòng nhập lý do từ chối'
-                  : null,
+    backgroundColor: AppColors.surface,
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: AppColors.border),
+    ),
+    titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
+    contentPadding: const EdgeInsets.fromLTRB(22, 10, 22, 8),
+    actionsPadding: const EdgeInsets.fromLTRB(16, 8, 20, 16),
+    title: Row(
+      children: [
+        Icon(
+          widget.reject ? Icons.cancel_outlined : Icons.trending_up_rounded,
+          color: widget.reject ? AppColors.danger : AppColors.primary,
+          size: 22,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            widget.reject ? 'Từ chối công việc' : 'Cập nhật tiến độ',
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
-          ],
+          ),
+        ),
+      ],
+    ),
+    content: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 320, maxWidth: 440),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!widget.reject) ...[
+                TextFormField(
+                  controller: _percent,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Tiến độ (%)',
+                    hintText: 'Nhập từ 0 đến 100',
+                    prefixIcon: Icon(Icons.percent_rounded, size: 18),
+                  ),
+                  validator: (v) {
+                    final n = int.tryParse(v ?? '');
+                    return n == null || n < 0 || n > 100
+                        ? 'Nhập số nguyên từ 0 đến 100'
+                        : null;
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
+              TextFormField(
+                controller: _text,
+                maxLines: 3,
+                maxLength: widget.reject ? 1000 : 2000,
+                decoration: InputDecoration(
+                  labelText: widget.reject
+                      ? 'Lý do từ chối *'
+                      : 'Ghi chú tiến độ',
+                  hintText: widget.reject
+                      ? 'Nhập lý do không thể nhận công việc...'
+                      : 'Mô tả các hạng mục đã hoàn thành hoặc vướng mắc...',
+                  alignLabelWithHint: true,
+                ),
+                validator: (v) => widget.reject && (v?.trim().isEmpty ?? true)
+                    ? 'Vui lòng nhập lý do từ chối'
+                    : null,
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -226,6 +434,13 @@ class _InputState extends State<_WorkInputDialog> {
             ));
           }
         },
+        style: FilledButton.styleFrom(
+          backgroundColor: widget.reject ? AppColors.danger : AppColors.primary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
         child: Text(widget.reject ? 'Từ chối công việc' : 'Lưu tiến độ'),
       ),
     ],
