@@ -268,8 +268,8 @@ void main() {
       expect(find.text('Chi Gốc (Đại Tôn)'), findsWidgets);
       expect(find.text('Chi 2 - Nhánh Giáp'), findsWidgets);
 
-      // 3. Kiểm tra số lượng thành viên thực tế (1 người ở Chi Gốc, 2 người ở Chi 2)
-      expect(find.text('1 Thành viên'), findsWidgets);
+      // 3. Kiểm tra số lượng con cháu trực thuộc trên thẻ Chi (Chi 2 có 1 con cháu ngoài trưởng chi)
+      expect(find.text('1 con cháu'), findsWidgets);
       final collapseButton = find.text('Thu Gọn Sơ Đồ');
       expect(collapseButton, findsOneWidget);
       await tester.tap(collapseButton);
@@ -537,6 +537,141 @@ void main() {
         find.text('Đang tải cấu trúc cây phả hệ dòng họ...'),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HomeScreen places deceased Gen-1 Thuy To on golden Root card and incumbent Truong Toc in Dai Ton branch',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      addTearDown(() => tester.view.resetDevicePixelRatio());
+
+      final rootMembersWithAncestor = [
+        BranchMemberItem(
+          memberId: 'MEM_KHOI_TO',
+          fullName: 'Cụ Nguyễn Đức Minh',
+          generation: 1,
+          roleInBranch: 'Khởi Tổ / Trưởng Tộc',
+          status: 'Deceased',
+          dateOfBirth: DateTime(1845, 2, 14),
+          deathDate: DateTime(1912, 4, 26),
+          deathDateLunar: '10/03',
+          isActivated: false,
+        ),
+        BranchMemberItem(
+          memberId: 'MEM_TRUONG_TOC',
+          fullName: 'Nguyễn Trọng Hoàng',
+          generation: 1,
+          roleInBranch: 'Trưởng Tộc',
+          status: 'Living',
+          dateOfBirth: DateTime(1965, 1, 15),
+          birthDeathInfo: 'Sinh 1965',
+          isActivated: true,
+        ),
+        BranchMemberItem(
+          memberId: 'MEM_ADMIN',
+          fullName: 'Nguyễn Minh Quân',
+          generation: 2,
+          roleInBranch: 'Thành viên Chi Gốc',
+          status: 'Living',
+          dateOfBirth: DateTime(1982, 8, 19),
+          birthDeathInfo: 'Sinh 1982',
+          isActivated: true,
+        ),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(() => _ClanHeadSession()),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(kTestBranchTree),
+            ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(rootMembersWithAncestor)),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => Future.value(kTestChi2Members)),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Thủy Tổ'), findsOneWidget);
+      expect(find.text('Cụ Nguyễn Đức Minh'), findsOneWidget);
+      expect(find.text('1845 – 1912'), findsOneWidget);
+      expect(find.text('Đời Thứ 1 • Đại Tôn'), findsOneWidget);
+      expect(find.text('Nguyễn Minh Quân'), findsOneWidget);
+      expect(find.text('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HomeScreen aligns different generations onto strictly separated vertical tiers',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      addTearDown(() => tester.view.resetDevicePixelRatio());
+
+      final mixedGenMembers = [
+        ...kTestChi2Members,
+        const BranchMemberItem(
+          memberId: 'MEM_G4',
+          fullName: 'Huỳnh đơn thuần',
+          generation: 4,
+          roleInBranch: 'Đời 4',
+          birthDeathInfo: 'Đương sống',
+          isActivated: false,
+        ),
+        const BranchMemberItem(
+          memberId: 'MEM_G5',
+          fullName: 'Lê Hữu Trung',
+          generation: 5,
+          roleInBranch: 'Đời 5',
+          birthDeathInfo: 'Đương sống',
+          isActivated: true,
+        ),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/home'),
+            dualRbacSessionProvider.overrideWith(() => _ClanHeadSession()),
+            genealogyRepositoryProvider.overrideWithValue(
+              FakeGenealogyRepository(),
+            ),
+            branchTreeProvider.overrideWith(
+              (ref) => Future.value(kTestBranchTree),
+            ),
+            branchMembersProvider('BR_ROOT')
+                .overrideWith((ref) => Future.value(const [])),
+            branchMembersProvider('BR_CHI_2')
+                .overrideWith((ref) => Future.value(mixedGenMembers)),
+          ],
+          child: const FamilyFundApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final chi2Y = tester.getTopLeft(find.text('Nguyễn Văn An')).dy;
+      final gen3Y = tester.getTopLeft(find.text('Nguyễn Thị Mai Anh')).dy;
+      final gen4Y = tester.getTopLeft(find.text('Huỳnh đơn thuần')).dy;
+      final gen5Y = tester.getTopLeft(find.text('Lê Hữu Trung')).dy;
+
+      // Every deeper generation must sit strictly lower than the previous tier!
+      expect(gen3Y, greaterThan(chi2Y + 80));
+      expect(gen4Y, greaterThan(gen3Y + 80));
+      expect(gen5Y, greaterThan(gen4Y + 80));
       expect(tester.takeException(), isNull);
     },
   );
