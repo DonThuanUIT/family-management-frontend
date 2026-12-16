@@ -19,6 +19,7 @@ class BranchSelectItem {
   final String leaderName;
   final int baseGeneration;
   final String rootAncestor;
+  final bool hasRepresentative;
 
   const BranchSelectItem({
     required this.id,
@@ -26,12 +27,19 @@ class BranchSelectItem {
     required this.leaderName,
     required this.baseGeneration,
     required this.rootAncestor,
+    this.hasRepresentative = true,
   });
+
+  int get minAllowedGeneration => computeMinGenerationForBranch(
+    branchGenerationLevel: baseGeneration,
+    hasRepresentative: hasRepresentative,
+  );
 }
 
 class ClanInvitesState {
   final List<BranchSelectItem> availableBranches;
   final String selectedBranchId;
+  final String? selectedParentMemberId;
   final String memberName;
   final int generation;
   final String gender;
@@ -53,6 +61,7 @@ class ClanInvitesState {
   const ClanInvitesState({
     this.availableBranches = const [],
     this.selectedBranchId = '',
+    this.selectedParentMemberId,
     this.memberName = '',
     this.generation = 2,
     this.gender = 'Male',
@@ -132,6 +141,7 @@ class ClanInvitesState {
   ClanInvitesState copyWith({
     List<BranchSelectItem>? availableBranches,
     String? selectedBranchId,
+    String? Function()? selectedParentMemberId,
     String? memberName,
     int? generation,
     String? gender,
@@ -152,6 +162,9 @@ class ClanInvitesState {
     return ClanInvitesState(
       availableBranches: availableBranches ?? this.availableBranches,
       selectedBranchId: selectedBranchId ?? this.selectedBranchId,
+      selectedParentMemberId: selectedParentMemberId != null
+          ? selectedParentMemberId()
+          : this.selectedParentMemberId,
       memberName: memberName ?? this.memberName,
       generation: generation ?? this.generation,
       gender: gender ?? this.gender,
@@ -199,6 +212,11 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       final tree = await ref.read(branchTreeProvider.future);
       if (!ref.mounted) return;
       void addBranch(BranchTreeNodeDto branch) {
+        final hasRep =
+            (branch.representativeId != null &&
+                branch.representativeId!.trim().isNotEmpty) ||
+            (branch.representativeName != null &&
+                branch.representativeName!.trim().isNotEmpty);
         branches.add(
           BranchSelectItem(
             id: branch.branchId,
@@ -206,6 +224,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
             leaderName: branch.representativeName ?? 'Chưa có đại diện',
             baseGeneration: branch.generationLevel,
             rootAncestor: branch.branchName,
+            hasRepresentative: hasRep,
           ),
         );
         for (final child in branch.children) {
@@ -215,11 +234,19 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
 
       addBranch(tree);
       final preferred = initialBranchId ?? state.selectedBranchId;
+      final resolvedBranchId = branches.any((branch) => branch.id == preferred)
+          ? preferred
+          : branches.first.id;
+      final resolvedBranch = branches.firstWhere(
+        (b) => b.id == resolvedBranchId,
+        orElse: () => branches.first,
+      );
+      final minGen = resolvedBranch.minAllowedGeneration;
       state = state.copyWith(
         availableBranches: branches,
-        selectedBranchId: branches.any((branch) => branch.id == preferred)
-            ? preferred
-            : branches.first.id,
+        selectedBranchId: resolvedBranchId,
+        selectedParentMemberId: () => null,
+        generation: minGen,
       );
     } catch (_) {
       if (ref.mounted) {
@@ -265,7 +292,31 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   }
 
   void setSelectedBranch(String branchId) {
-    state = state.copyWith(selectedBranchId: branchId);
+    final target = state.availableBranches.firstWhere(
+      (b) => b.id == branchId,
+      orElse: () => state.selectedBranch,
+    );
+    state = state.copyWith(
+      selectedBranchId: branchId,
+      selectedParentMemberId: () => null,
+      generation: target.minAllowedGeneration,
+    );
+  }
+
+  void setSelectedParentMember(String? memberId, {int? parentGeneration}) {
+    final normalized = (memberId == null || memberId.trim().isEmpty)
+        ? null
+        : memberId.trim();
+    final minAllowed = state.selectedBranch.minAllowedGeneration;
+    final nextGen = (parentGeneration != null)
+        ? (parentGeneration + 1 < minAllowed
+              ? minAllowed
+              : parentGeneration + 1)
+        : state.generation;
+    state = state.copyWith(
+      selectedParentMemberId: () => normalized,
+      generation: nextGen,
+    );
   }
 
   void setMemberName(String name) {
@@ -273,7 +324,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   }
 
   void setGeneration(int gen) {
-    state = state.copyWith(generation: gen);
+    state = state.copyWith(generation: gen, selectedParentMemberId: () => null);
   }
 
   void setGender(String gender) {
@@ -524,6 +575,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         gender: state.gender,
         generation: state.generation,
         validityDays: state.validityDays,
+        parentMemberId: state.selectedParentMemberId,
       );
 
       final result = await _repository.createVirtualMember(

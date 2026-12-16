@@ -121,9 +121,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
       );
 
-      final suggestedGen = (initialBranch.generationLevel != null)
-          ? initialBranch.generationLevel! + 1
-          : 1;
+      final suggestedGen = _minAllowedGenerationFor(
+        initialBranch,
+        proposalType: _proposalType,
+      );
 
       if (mounted) {
         setState(() {
@@ -165,6 +166,31 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     return '${dt.day} tháng ${dt.month}, ${dt.year}';
   }
 
+  int _minAllowedGenerationFor(
+    _BranchOption? branch, {
+    required ProposalType proposalType,
+  }) {
+    if (branch == null || branch.generationLevel == null) return 1;
+    final level = branch.generationLevel!;
+    if (proposalType == ProposalType.newChildBranch) {
+      return level + 1;
+    }
+    final hasRep =
+        branch.representativeName != null &&
+        branch.representativeName!.trim().isNotEmpty;
+    return hasRep ? level + 1 : level;
+  }
+
+  int _currentMinAllowedGeneration() {
+    if (_flattenedBranches.isEmpty) return 1;
+    final currentId = _selectedTargetBranchId ?? _invitePreview?.targetBranchId;
+    final branch = _flattenedBranches.firstWhere(
+      (b) => b.branchId == currentId,
+      orElse: () => _flattenedBranches.first,
+    );
+    return _minAllowedGenerationFor(branch, proposalType: _proposalType);
+  }
+
   Future<void> _submitRegistration() async {
     if (_isSubmitting) return;
 
@@ -197,13 +223,16 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     }
 
     final generation = int.tryParse(_generationController.text.trim());
-    if (generation == null || generation < 1) {
+    final minAllowedGen = _currentMinAllowedGeneration();
+    if (generation == null || generation < minAllowedGen) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Đời thứ đề xuất phải là số nguyên lớn hơn hoặc bằng 1',
+            minAllowedGen > 1
+                ? 'Nhánh đã chọn yêu cầu đời thứ từ $minAllowedGen trở xuống'
+                : 'Đời thứ đề xuất phải là số nguyên lớn hơn hoặc bằng 1',
           ),
-          backgroundColor: Color(0xFF9B1C1C),
+          backgroundColor: const Color(0xFF9B1C1C),
         ),
       );
       return;
@@ -704,6 +733,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                         onTap: () {
                           setState(() {
                             _proposalType = ProposalType.existingBranchLeaf;
+                            _generationController.text =
+                                _currentMinAllowedGeneration().toString();
                           });
                         },
                         borderRadius: BorderRadius.circular(10),
@@ -738,6 +769,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                         onTap: () {
                           setState(() {
                             _proposalType = ProposalType.newChildBranch;
+                            _generationController.text =
+                                _currentMinAllowedGeneration().toString();
                           });
                         },
                         borderRadius: BorderRadius.circular(10),
@@ -831,10 +864,11 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                           (b) => b.branchId == val,
                           orElse: () => _flattenedBranches.first,
                         );
-                        if (branch.generationLevel != null) {
-                          _generationController.text =
-                              (branch.generationLevel! + 1).toString();
-                        }
+                        final nextMin = _minAllowedGenerationFor(
+                          branch,
+                          proposalType: _proposalType,
+                        );
+                        _generationController.text = nextMin.toString();
                       });
                     }
                   },
@@ -904,8 +938,12 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                   return 'Vui lòng nhập đời thứ đề xuất';
                 }
                 final num = int.tryParse(v.trim());
+                final minGen = _currentMinAllowedGeneration();
                 if (num == null || num < 1) {
                   return 'Đời thứ phải lớn hơn hoặc bằng 1';
+                }
+                if (num < minGen) {
+                  return 'Nhánh này yêu cầu từ Đời $minGen trở xuống';
                 }
                 return null;
               },

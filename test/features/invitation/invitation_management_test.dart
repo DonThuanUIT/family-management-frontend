@@ -1,3 +1,4 @@
+import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
 import 'package:familyfund_app/features/genealogy/presentation/providers/genealogy_providers.dart';
 import 'package:familyfund_app/features/invitation/data/models/invitation_management_models.dart';
 import 'package:familyfund_app/features/invitation/data/models/position_link_models.dart';
@@ -381,6 +382,86 @@ void main() {
       expect(state.issuedCodes.length, 5);
       expect(state.issuedCodes.first.maxUses, 20);
       expect(state.issuedCodes.first.inviteType, 'GeneralInviteCode');
+    });
+
+    test('setSelectedBranch syncs generation to branch + 1 and resets selectedParentMemberId', () async {
+      const realisticTree = BranchTreeNodeDto(
+        branchId: 'BR_ROOT',
+        clanId: 'CLAN_1',
+        branchName: 'Chi Gốc (Đại Tôn)',
+        clanName: 'Nguyễn Tộc',
+        generationLevel: 1,
+        representativeId: 'MEM_HOANG',
+        representativeName: 'Nguyễn Trọng Hoàng',
+        memberCount: 3,
+        children: [
+          BranchTreeNodeDto(
+            branchId: 'BR_CHI_2',
+            clanId: 'CLAN_1',
+            branchName: 'Chi 2 - Nhánh Giáp',
+            clanName: 'Nguyễn Tộc',
+            generationLevel: 2,
+            parentBranchId: 'BR_ROOT',
+            representativeId: 'MEM_AN',
+            representativeName: 'Nguyễn Văn An',
+            memberCount: 5,
+            children: [
+              BranchTreeNodeDto(
+                branchId: 'BR_2A',
+                clanId: 'CLAN_1',
+                branchName: 'Phân Chi 2A - Nhánh Nam',
+                clanName: 'Nguyễn Tộc',
+                generationLevel: 3,
+                parentBranchId: 'BR_CHI_2',
+                representativeId: 'MEM_NAM',
+                representativeName: 'Nguyễn Hoàng Nam',
+                memberCount: 2,
+              ),
+              BranchTreeNodeDto(
+                branchId: 'BR_NEW',
+                clanId: 'CLAN_1',
+                branchName: 'Phân Chi Mới (Chưa đại diện)',
+                clanName: 'Nguyễn Tộc',
+                generationLevel: 3,
+                parentBranchId: 'BR_CHI_2',
+                memberCount: 0,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final localContainer = ProviderContainer(
+        overrides: [
+          positionLinkRepositoryProvider.overrideWithValue(mockRepo),
+          branchTreeProvider.overrideWith((ref) async => realisticTree),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+
+      final notifier = localContainer.read(clanInvitesProvider.notifier);
+      await notifier.loadInitialData();
+
+      final initialState = localContainer.read(clanInvitesProvider);
+      expect(initialState.selectedBranchId, 'BR_ROOT');
+      expect(initialState.generation, 2);
+
+      notifier.setSelectedBranch('BR_CHI_2');
+      final chi2State = localContainer.read(clanInvitesProvider);
+      expect(chi2State.selectedBranchId, 'BR_CHI_2');
+      expect(chi2State.generation, 3);
+      expect(chi2State.selectedParentMemberId, isNull);
+
+      notifier.setSelectedBranch('BR_2A');
+      expect(localContainer.read(clanInvitesProvider).generation, 4);
+
+      notifier.setSelectedBranch('BR_NEW');
+      expect(localContainer.read(clanInvitesProvider).generation, 3);
+
+      notifier.setSelectedParentMember('MEM_AN', parentGeneration: 3);
+      final withParentState = localContainer.read(clanInvitesProvider);
+      expect(withParentState.selectedParentMemberId, 'MEM_AN');
+      expect(withParentState.generation, 4);
     });
 
     test(

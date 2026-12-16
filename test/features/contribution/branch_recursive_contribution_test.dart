@@ -219,6 +219,81 @@ void main() {
       expect(find.text('∑ Tổng cúng tiến:'), findsOneWidget);
       expect(find.text('Cơ cấu'), findsOneWidget);
     });
+
+    testWidgets(
+      'Renders without overflow inside compact Branch (170px) and Root (280px) widths',
+      (tester) async {
+        const summaryDto = BranchRecursiveContributionDto(
+          branchId: 'BR_PHUC',
+          branchName: 'Chi 2 - Nhánh Giáp',
+          directTotalAmount: 40500000.0,
+          descendantsTotalAmount: 87905000.0,
+          totalRecursiveAmount: 128405000.0,
+          directMemberCount: 5,
+        );
+        const zeroDto = BranchRecursiveContributionDto(
+          branchId: 'BR_EMPTY',
+          branchName: 'Chi Chưa Đóng',
+          totalRecursiveAmount: 0.0,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              treeContributionFilterProvider.overrideWith(
+                () => _MockFilterNotifier(
+                  const TreeContributionFilterState(
+                    isContributionViewEnabled: true,
+                    selectedEventName: 'Toàn bộ niên khóa',
+                  ),
+                ),
+              ),
+              branchRecursiveContributionProvider.overrideWith(
+                (ref, param) async =>
+                    param.branchId == 'BR_EMPTY' ? zeroDto : summaryDto,
+              ),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: 170,
+                        child: BranchContributionPill(
+                          branchId: 'BR_PHUC',
+                          branchName: 'Chi 2 - Nhánh Giáp',
+                        ),
+                      ),
+                      SizedBox(
+                        width: 280,
+                        child: BranchContributionPill(
+                          branchId: 'BR_PHUC',
+                          branchName: 'Dòng họ Nguyễn Tộc',
+                          isRootBranch: true,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 170,
+                        child: BranchContributionPill(
+                          branchId: 'BR_EMPTY',
+                          branchName: 'Chi Chưa Đóng',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('∑ Tổng cúng tiến:'), findsNWidgets(2));
+        expect(find.text('Chưa ghi nhận cúng tiến'), findsOneWidget);
+      },
+    );
   });
 
   group('BranchContributionBreakdownBottomSheet Tests', () {
