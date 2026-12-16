@@ -132,10 +132,11 @@ void main() {
   DualRbacSession createTestSession({
     required Set<SystemRole> globalRoles,
     Map<String, EventPermissionContext> eventRoles = const {},
+    String memberId = 'MEM_001',
   }) {
     return DualRbacSession(
       accountId: 'ACC_001',
-      memberId: 'MEM_001',
+      memberId: memberId,
       fullName: 'Nguyễn Văn Tuấn',
       branchName: 'Chi 1',
       globalRoles: globalRoles,
@@ -277,6 +278,7 @@ void main() {
         ..vouchers.add(samplePendingVoucher);
       final treasurerSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
+        memberId: 'MEM_TREASURER',
         eventRoles: {
           eventId: const EventPermissionContext(
             eventId: eventId,
