@@ -70,12 +70,16 @@ class BranchContributionPill extends ConsumerWidget {
               ),
             ),
             SizedBox(width: 8),
-            Text(
-              'Đang tải công đức đệ quy...',
-              style: TextStyle(
-                fontFamily: 'Be Vietnam Pro',
-                fontSize: 11,
-                color: Color(0xFF58413F),
+            Flexible(
+              child: Text(
+                'Đang tải công đức đệ quy...',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Be Vietnam Pro',
+                  fontSize: 11,
+                  color: Color(0xFF58413F),
+                ),
               ),
             ),
           ],
@@ -99,25 +103,32 @@ class BranchContributionPill extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 13,
-                      color: Color(0xFF8B716E),
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      'Chưa ghi nhận cúng tiến',
-                      style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
-                        fontSize: 11,
+                Expanded(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        size: 13,
                         color: Color(0xFF8B716E),
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Chưa ghi nhận cúng tiến',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Be Vietnam Pro',
+                            fontSize: 11,
+                            color: Color(0xFF8B716E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                SizedBox(width: 6),
                 Text(
                   '0đ',
                   style: TextStyle(
@@ -157,187 +168,239 @@ class BranchContributionPill extends ConsumerWidget {
                 );
               },
               borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFAF9F6),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: kBorderColor),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isCompact = constraints.maxWidth < 230;
+                  return Container(
+                    padding: EdgeInsets.all(isCompact ? 9 : 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFAF9F6),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: kBorderColor),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header của widget
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.stars,
-                                size: 14,
-                                color: kSecondaryGold,
+                        // Header của widget
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.stars,
+                                    size: 14,
+                                    color: kSecondaryGold,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
+                                      style: const TextStyle(
+                                        fontFamily: 'Be Vietnam Pro',
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: kPrimaryMaroon,
+                                        letterSpacing: 0.3,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
-                                  style: const TextStyle(
+                            ),
+                            const SizedBox(width: 4),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Text(
+                                  'Cơ cấu',
+                                  style: TextStyle(
                                     fontFamily: 'Be Vietnam Pro',
-                                    fontSize: 10,
+                                    fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
                                     color: kPrimaryMaroon,
-                                    letterSpacing: 0.3,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 9,
+                                  color: kPrimaryMaroon,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+
+                        // Số tiền tổng cộng
+                        if (isCompact)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                '∑ Tổng cúng tiến:',
+                                style: TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 10.5,
+                                  color: Color(0xFF58413F),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  _currencyFormatter.format(
+                                    summary.totalRecursiveAmount,
+                                  ),
+                                  style: const TextStyle(
+                                    fontFamily: 'JetBrains Mono',
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: kPrimaryMaroon,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              const Text(
+                                '∑ Tổng cúng tiến:',
+                                style: TextStyle(
+                                  fontFamily: 'Be Vietnam Pro',
+                                  fontSize: 11.5,
+                                  color: Color(0xFF58413F),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    _currencyFormatter.format(
+                                      summary.totalRecursiveAmount,
+                                    ),
+                                    style: const TextStyle(
+                                      fontFamily: 'JetBrains Mono',
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: kPrimaryMaroon,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Text(
-                              'Cơ cấu',
-                              style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                                color: kPrimaryMaroon,
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 9,
-                              color: kPrimaryMaroon,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+                        const SizedBox(height: 6),
 
-                    // Số tiền tổng cộng
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        const Text(
-                          '∑ Tổng cúng tiến:',
-                          style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
-                            fontSize: 11.5,
-                            color: Color(0xFF58413F),
+                        // Thanh mini split bar: Tự thân (Đỏ) vs Nhánh con (Vàng)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: SizedBox(
+                            height: 5,
+                            child: Row(
+                              children: [
+                                if (directPercent > 0)
+                                  Expanded(
+                                    flex: (directPercent * 10).round().clamp(
+                                      1,
+                                      1000,
+                                    ),
+                                    child: Container(color: kPrimaryMaroon),
+                                  ),
+                                if (descendantsPercent > 0)
+                                  Expanded(
+                                    flex: (descendantsPercent * 10)
+                                        .round()
+                                        .clamp(1, 1000),
+                                    child: Container(color: kSecondaryGold),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
-                        Text(
-                          _currencyFormatter.format(
-                            summary.totalRecursiveAmount,
-                          ),
-                          style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.bold,
-                            color: kPrimaryMaroon,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+                        const SizedBox(height: 6),
 
-                    // Thanh mini split bar: Tự thân (Đỏ) vs Nhánh con (Vàng)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: SizedBox(
-                        height: 5,
-                        child: Row(
+                        // Chi tiết 2 thành phần (tự xuống dòng khi bề ngang hẹp)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.spaceBetween,
                           children: [
-                            if (directPercent > 0)
-                              Expanded(
-                                flex: (directPercent * 10).round().clamp(
-                                  1,
-                                  1000,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    color: kPrimaryMaroon,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
-                                child: Container(color: kPrimaryMaroon),
-                              ),
-                            if (descendantsPercent > 0)
-                              Expanded(
-                                flex: (descendantsPercent * 10).round().clamp(
-                                  1,
-                                  1000,
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Tự thân: ${_formatCompact(summary.directTotalAmount)} (${directPercent.toStringAsFixed(0)}%)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Be Vietnam Pro',
+                                      fontSize: 10,
+                                      color: Color(0xFF1A1C1A),
+                                    ),
+                                  ),
                                 ),
-                                child: Container(color: kSecondaryGold),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-
-                    // Chi tiết 2 thành phần
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: kPrimaryMaroon,
-                                shape: BoxShape.circle,
-                              ),
+                              ],
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Tự thân: ${_formatCompact(summary.directTotalAmount)} (${directPercent.toStringAsFixed(0)}%)',
-                              style: const TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
-                                fontSize: 10,
-                                color: Color(0xFF1A1C1A),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: kSecondaryGold,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Nhánh con: ${_formatCompact(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(0)}%)',
-                              style: const TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
-                                fontSize: 10,
-                                color: Color(0xFF1A1C1A),
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    color: kSecondaryGold,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Nhánh con: ${_formatCompact(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(0)}%)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Be Vietnam Pro',
+                                      fontSize: 10,
+                                      color: Color(0xFF1A1C1A),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),

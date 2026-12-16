@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import 'genealogy_tree_connectors.dart';
 
 /// Khung xương tải dữ liệu (Skeleton Loading) cho Cây Phả Hệ Trực Quan
 /// chuẩn "Sơn Mài & Hoàng Kim", ngăn hiển thị nhầm cây mặc định khi mới đăng nhập.
@@ -39,16 +40,9 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
     double? width,
     required double height,
     double radius = 8,
-    bool dark = false,
   }) {
     final shift = -1.6 + t * 3.2;
-    final colors = dark
-        ? [
-            Colors.white.withValues(alpha: 0.14),
-            Colors.white.withValues(alpha: 0.28),
-            Colors.white.withValues(alpha: 0.14),
-          ]
-        : const [Color(0xFFEFE7DC), Color(0xFFFAF5EE), Color(0xFFEFE7DC)];
+    const colors = [Color(0xFFEFE7DC), Color(0xFFFAF5EE), Color(0xFFEFE7DC)];
 
     return Container(
       width: width,
@@ -77,7 +71,7 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
             _buildToolbarSkeleton(t),
             Expanded(
               child: ColoredBox(
-                color: AppColors.canvas,
+                color: Colors.transparent,
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -241,67 +235,43 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
 
   Widget _buildRootCardSkeleton(double t) {
     return Container(
-      width: widget.isWide ? 360 : 320,
-      padding: const EdgeInsets.all(16),
+      width: widget.isWide ? 312 : 300,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.primaryDeep,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.45),
+          color: const Color(0xFFE6B84D).withValues(alpha: 0.65),
           width: 1.5,
         ),
         boxShadow: AppShadows.elevatedShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _bone(t, width: 170, height: 22, radius: 8, dark: true),
-              _bone(t, width: 22, height: 22, radius: 11, dark: true),
-            ],
+          _bone(t, width: 54, height: 54, radius: 27),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _bone(t, width: 72, height: 20, radius: 6),
+                const SizedBox(height: 6),
+                _bone(t, width: 146, height: 16, radius: 5),
+                const SizedBox(height: 6),
+                _bone(t, width: 92, height: 12, radius: 4),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _bone(t, width: 44, height: 44, radius: 22, dark: true),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _bone(t, width: 165, height: 18, radius: 6, dark: true),
-                    const SizedBox(height: 8),
-                    _bone(t, width: 118, height: 13, radius: 5, dark: true),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _bone(t, width: 84, height: 16, radius: 6, dark: true),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _bone(t, width: 64, height: 28, radius: 8, dark: true),
-                  const SizedBox(width: 8),
-                  _bone(t, width: 84, height: 28, radius: 8, dark: true),
-                ],
-              ),
-            ],
-          ),
+          const SizedBox(width: 8),
+          _bone(t, width: 34, height: 34, radius: 17),
         ],
       ),
     );
   }
 
   Widget _buildDesktopBranchesSkeleton(double t) {
-    const colWidth = 280.0;
-    const spacing = 24.0;
+    const colWidth = 198.0;
+    const spacing = 20.0;
     const totalWidth = colWidth * 3 + spacing * 2;
     const dropXs = [
       colWidth / 2,
@@ -318,9 +288,12 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
           children: [
             SizedBox(
               width: totalWidth,
-              height: 44,
+              height: 40,
               child: CustomPaint(
-                painter: const _SkeletonForkPainter(dropXs: dropXs),
+                painter: OrthogonalTreeConnectorPainter(
+                  childCenterXs: dropXs,
+                  color: AppColors.primary.withValues(alpha: 0.24),
+                ),
               ),
             ),
             Row(
@@ -343,11 +316,11 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 2,
+          width: 1.6,
           height: 28,
-          color: AppColors.primary.withValues(alpha: 0.2),
+          color: AppColors.primary.withValues(alpha: 0.22),
         ),
-        _buildBranchColumnSkeleton(t, width: 300),
+        _buildBranchColumnSkeleton(t, width: 198),
       ],
     );
   }
@@ -358,8 +331,11 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          _bone(t, width: 132, height: 24, radius: 12),
+          const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(14),
+            width: width,
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
@@ -367,68 +343,48 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
               boxShadow: AppShadows.cardShadow,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _bone(t, width: 52, height: 52, radius: 26),
+                const SizedBox(height: 10),
+                _bone(t, width: 126, height: 15, radius: 5),
+                const SizedBox(height: 6),
+                _bone(t, width: 88, height: 12, radius: 4),
+                const SizedBox(height: 12),
+                const Divider(color: AppColors.border, height: 1),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _bone(t, width: 128, height: 18, radius: 6),
-                    _bone(t, width: 64, height: 22, radius: 11),
+                    _bone(t, width: 72, height: 13, radius: 4),
+                    _bone(t, width: 30, height: 30, radius: 15),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    _bone(t, width: 36, height: 36, radius: 18),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _bone(t, width: 132, height: 15, radius: 5),
-                          const SizedBox(height: 7),
-                          _bone(t, width: 92, height: 12, radius: 4),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                const Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 10),
-                _bone(t, width: 88, height: 12, radius: 4),
-                const SizedBox(height: 10),
-                _bone(t, width: double.infinity, height: 14, radius: 5),
               ],
             ),
           ),
           Container(
-            width: 2,
-            height: 16,
-            color: AppColors.primary.withValues(alpha: 0.18),
+            width: 1.6,
+            height: 20,
+            color: AppColors.primary.withValues(alpha: 0.2),
           ),
+          _bone(t, width: 74, height: 22, radius: 11),
+          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.all(12),
+            width: 180,
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.border),
               boxShadow: AppShadows.cardShadow,
             ),
-            child: Row(
+            child: Column(
               children: [
-                _bone(t, width: 42, height: 22, radius: 6),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _bone(t, width: 140, height: 14, radius: 5),
-                      const SizedBox(height: 6),
-                      _bone(t, width: 76, height: 11, radius: 4),
-                    ],
-                  ),
-                ),
+                _bone(t, width: 46, height: 46, radius: 23),
+                const SizedBox(height: 9),
+                _bone(t, width: 116, height: 13, radius: 4),
+                const SizedBox(height: 5),
+                _bone(t, width: 68, height: 11, radius: 4),
               ],
             ),
           ),
@@ -436,45 +392,6 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
       ),
     );
   }
-}
-
-class _SkeletonForkPainter extends CustomPainter {
-  final List<double> dropXs;
-
-  const _SkeletonForkPainter({required this.dropXs});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.18)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final centerX = size.width / 2;
-    for (final targetX in dropXs) {
-      final path = Path()
-        ..moveTo(centerX, 0)
-        ..cubicTo(
-          centerX,
-          size.height * 0.56,
-          targetX,
-          size.height * 0.44,
-          targetX,
-          size.height,
-        );
-      canvas.drawPath(path, paint);
-    }
-
-    final dotPaint = Paint()
-      ..color = AppColors.gold.withValues(alpha: 0.45)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(centerX, size.height * 0.24), 4.0, dotPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SkeletonForkPainter oldDelegate) =>
-      oldDelegate.dropXs != dropXs;
 }
 
 class _SkeletonDotGridPainter extends CustomPainter {
