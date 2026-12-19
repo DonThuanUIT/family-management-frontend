@@ -70,7 +70,54 @@ void main() {
         format: 'xlsx',
       );
       expect(xlsx.take(2), [0x50, 0x4b]);
-      await repo.cancelRegistration(first.registrationId);
+
+      // Exercise the request DTOs and Spring Page response using the live HTTP fixture.
+      final id = again.registrationId;
+      final proposal = await repo.submitRegistrationChange(
+        event,
+        id,
+        RegistrationChange.modify(
+          const UpdateRegistrationRequestDto(
+            totalAttendees: 3,
+            vegetarianMeals: 1,
+            savoryMeals: 2,
+          ),
+          'Synthetic change',
+        ),
+      );
+      expect(proposal.status, 'PendingModification');
+      final pending = (await repo.pendingRegistrations(event)).single;
+      expect(pending.registrationId, id);
+      expect(pending.proposedTotalAttendees, 3);
+      expect(pending.modificationReason, 'Synthetic change');
+      expect(pending.totalAttendees, 4);
+      final approved = await repo.submitRegistrationChange(
+        event,
+        id,
+        RegistrationChange.review(true, ''),
+      );
+      expect(approved.totalAttendees, 3);
+      expect(approved.reviewedAt, isNotNull);
+      await repo.submitRegistrationChange(
+        event,
+        id,
+        RegistrationChange.cancel('Synthetic cancellation'),
+      );
+      expect(
+        (await repo.pendingRegistrations(event)).single.status,
+        'PendingCancellation',
+      );
+      await repo.submitRegistrationChange(
+        event,
+        id,
+        RegistrationChange.review(false, 'Synthetic rejection'),
+      );
+      expect(
+        (await repo.getMyRegistration(event))?.rejectionReason,
+        'Synthetic rejection',
+      );
+      expect(await repo.pendingRegistrations(event), isEmpty);
+      await repo.cancelRegistration(id);
     },
     skip: url == null
         ? 'Requires the isolated Feature01 backend HTTP fixture.'

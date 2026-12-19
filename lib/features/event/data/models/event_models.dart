@@ -43,8 +43,45 @@ class EventPersonnelModel {
   };
 }
 
-/// Thông tin đăng ký tham dự sự kiện của hộ gia đình (US-06 / US-41).
+/// Registration request and review payloads (US-06 / US-41).
+class RegistrationChange {
+  final String action;
+  final Map<String, dynamic> body;
+  const RegistrationChange._(this.action, this.body);
+
+  RegistrationChange.modify(
+    UpdateRegistrationRequestDto proposal,
+    String reason,
+  ) : this._('request-modification', {
+        'proposedTotalAttendees': proposal.totalAttendees,
+        'proposedVegetarianMeals': proposal.vegetarianMeals,
+        'proposedSavoryMeals': proposal.savoryMeals,
+        'proposedDietaryRequirements': proposal.dietaryRequirements,
+        'proposedTransportationNotes': proposal.transportationNotes,
+        'modificationReason': reason.trim(),
+      });
+
+  RegistrationChange.cancel(String reason)
+    : this._('request-cancellation', {'cancellationReason': reason.trim()});
+
+  RegistrationChange.review(bool approved, String reason)
+    : this._('review', {
+        'approved': approved,
+        if (!approved) 'rejectionReason': reason.trim(),
+      });
+}
+
+/// Thông tin đăng ký tham dự sự kiện của hộ gia đình.
 class RegistrationModel {
+  final int? proposedTotalAttendees;
+  final int? proposedVegetarianMeals;
+  final int? proposedSavoryMeals;
+  final String? proposedDietaryRequirements;
+  final String? proposedTransportationNotes;
+  final String? modificationReason;
+  final String? rejectionReason;
+  final String? reviewedAt;
+
   final String registrationId;
   final String eventId;
   final String representativeMemberId;
@@ -57,6 +94,15 @@ class RegistrationModel {
   final String status;
 
   const RegistrationModel({
+    this.proposedTotalAttendees,
+    this.proposedVegetarianMeals,
+    this.proposedSavoryMeals,
+    this.proposedDietaryRequirements,
+    this.proposedTransportationNotes,
+    this.modificationReason,
+    this.rejectionReason,
+    this.reviewedAt,
+
     required this.registrationId,
     required this.eventId,
     required this.representativeMemberId,
@@ -69,10 +115,24 @@ class RegistrationModel {
     required this.status,
   });
 
+  bool get pending =>
+      status == 'PendingCancellation' || status == 'PendingModification';
   bool get isCancelled => status == 'Cancelled';
 
   factory RegistrationModel.fromJson(Map<String, dynamic> json) {
     return RegistrationModel(
+      proposedTotalAttendees: (json['proposedTotalAttendees'] as num?)?.toInt(),
+      proposedVegetarianMeals: (json['proposedVegetarianMeals'] as num?)
+          ?.toInt(),
+      proposedSavoryMeals: (json['proposedSavoryMeals'] as num?)?.toInt(),
+      proposedDietaryRequirements: json['proposedDietaryRequirements']
+          ?.toString(),
+      proposedTransportationNotes: json['proposedTransportationNotes']
+          ?.toString(),
+      modificationReason: json['modificationReason']?.toString(),
+      rejectionReason: json['rejectionReason']?.toString(),
+      reviewedAt: json['reviewedAt']?.toString(),
+
       registrationId: json['registrationId']?.toString() ?? '',
       eventId: json['eventId']?.toString() ?? '',
       representativeMemberId: json['representativeMemberId']?.toString() ?? '',

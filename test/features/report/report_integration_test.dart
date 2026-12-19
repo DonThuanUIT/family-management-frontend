@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:familyfund_app/core/network/dio_client.dart';
+import 'package:familyfund_app/core/widgets/heritage_shell_scope.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
@@ -129,6 +130,38 @@ class TestSession extends DualRbacSessionNotifier {
 }
 
 void main() {
+  for (final screen in <Widget>[
+    const ReportHubScreen(),
+    const AttendanceReportScreen(),
+    const OperationalReportScreen(kind: 'task-progress'),
+    const TransparencyReportEntryScreen(),
+  ]) {
+    testWidgets('mobile shell has one app bar for ${screen.runtimeType}', (
+      t,
+    ) async {
+      await mount(
+        t,
+        IntegrationEvents(),
+        width: 390,
+        screen: HeritageShellScope(
+          isInsideShell: true,
+          child: Scaffold(
+            appBar: AppBar(title: const Text('Shell')),
+            body: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(390, 1100),
+                textScaler: TextScaler.linear(1.3),
+              ),
+              child: screen,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
   for (final role in [
     SystemRole.roleMember,
     SystemRole.roleBranchHead,
