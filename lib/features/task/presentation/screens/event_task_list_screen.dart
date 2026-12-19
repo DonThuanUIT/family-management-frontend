@@ -41,6 +41,7 @@ class EventTaskListScreen extends ConsumerStatefulWidget {
 class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
   final TextEditingController _searchController = TextEditingController();
   EventModel? _cachedEvent;
+  bool _hasEventDetail = false;
   bool _isLoadingEvent = false;
   bool _useKanbanView = true;
   final _completingTaskIds = <String>{};
@@ -68,13 +69,17 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     }
 
     // 2. Tải chi tiết sự kiện từ repository để đảm bảo có đầy đủ mảng personnel
-    setState(() => _isLoadingEvent = _cachedEvent == null);
+    setState(() {
+      _hasEventDetail = false;
+      _isLoadingEvent = _cachedEvent == null;
+    });
     try {
       final repo = ref.read(eventRepositoryProvider);
       final detailed = await repo.getEventDetail(widget.eventId);
       if (mounted) {
         setState(() {
           _cachedEvent = detailed;
+          _hasEventDetail = true;
           _isLoadingEvent = false;
         });
       }
@@ -1088,7 +1093,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
     }
 
     Widget buildCard(TaskModel task) => TaskCard(
-      personnel: event?.personnel ?? const [],
+      event: _hasEventDetail ? event : null,
       allowAssignment: event != null && canPlanTasks(event, DateTime.now()),
       task: task,
       canManage: canManage,

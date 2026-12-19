@@ -20,7 +20,7 @@ import '../../../event/data/models/event_models.dart';
 /// Hỗ trợ cả môi trường có ProviderScope (Riverpod toàn phần) lẫn môi trường widget test thuần túy.
 class TaskCard extends StatelessWidget {
   final TaskModel task;
-  final List<EventPersonnelModel> personnel;
+  final EventModel? event;
   final bool allowAssignment;
   final bool canManage;
   final bool isClosed;
@@ -31,7 +31,7 @@ class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
     required this.task,
-    this.personnel = const [],
+    this.event,
     this.allowAssignment = true,
     required this.canManage,
     required this.isClosed,
@@ -60,7 +60,6 @@ class TaskCard extends StatelessWidget {
         isCompleting: isCompleting,
         advanceState: const TaskAdvanceVouchersState(),
         canCreateAdvance: false,
-        canDisburseAdvance: false,
       );
     }
 
@@ -70,16 +69,23 @@ class TaskCard extends StatelessWidget {
           taskAdvanceVouchersProvider(task.taskId),
         );
         final session = ref.watch(dualRbacSessionProvider);
+        final taskEvent = event?.eventId == task.eventId ? event : null;
+        final locked = isClosed || (taskEvent?.isClosed ?? true);
         final canCreateAdvance = session.canCreateAdvanceVoucher(
-          isClosed: isClosed,
+          isClosed: locked,
           eventId: task.eventId,
-          personnel: personnel,
+          personnel: taskEvent?.personnel,
         );
-        final canDisburseAdvance = session.canDisburseAdvanceVoucher(
-          isClosed: isClosed,
-          eventId: task.eventId,
-          personnel: personnel,
-        );
+        bool mayDisburse(DualRbacSession actor, AdvanceVoucherModel voucher) =>
+            actor.memberId.isNotEmpty &&
+            voucher.recipientMemberId.isNotEmpty &&
+            actor.memberId != voucher.recipientMemberId &&
+            actor.canDisburseAdvanceVoucher(
+              isClosed: locked,
+              eventId: task.eventId,
+              personnel: taskEvent?.personnel,
+            );
+        final pending = advanceState.latestPendingVoucher;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,12 +98,28 @@ class TaskCard extends StatelessWidget {
               onReassign: onReassign,
               onComplete: onComplete,
               isCompleting: isCompleting,
+              event: isClosed && taskEvent?.isClosed == false
+                  ? null
+                  : taskEvent,
               advanceState: advanceState,
               canCreateAdvance: canCreateAdvance,
-              canDisburseAdvance: canDisburseAdvance,
-              onDisburse: (voucher) {
-                ConfirmDisbursementDialog.show(context, voucher: voucher);
-              },
+              onDisburse: pending == null || !mayDisburse(session, pending)
+                  ? null
+                  : () {
+                      final current = ref
+                          .read(taskAdvanceVouchersProvider(task.taskId))
+                          .latestPendingVoucher;
+                      if (current == null ||
+                          current.advanceVoucherId !=
+                              pending.advanceVoucherId ||
+                          !mayDisburse(
+                            ref.read(dualRbacSessionProvider),
+                            current,
+                          )) {
+                        return;
+                      }
+                      ConfirmDisbursementDialog.show(context, voucher: current);
+                    },
             ),
             TaskWorkflowActions(
               key: ValueKey('workflow-${task.taskId}'),
@@ -121,9 +143,9 @@ class _TaskCardView extends StatelessWidget {
   final bool isCompleting;
   final TaskAdvanceVouchersState advanceState;
   final bool canCreateAdvance;
-  final bool canDisburseAdvance;
+  final EventModel? event;
   final bool allowAssignment;
-  final ValueChanged<AdvanceVoucherModel>? onDisburse;
+  final VoidCallback? onDisburse;
 
   const _TaskCardView({
     required this.task,
@@ -134,7 +156,7 @@ class _TaskCardView extends StatelessWidget {
     required this.isCompleting,
     required this.advanceState,
     required this.canCreateAdvance,
-    required this.canDisburseAdvance,
+    this.event,
     required this.allowAssignment,
     this.onDisburse,
   });
@@ -357,6 +379,7 @@ class _TaskCardView extends StatelessWidget {
                             onTap: () {
                               TaskAdvanceVouchersSheet.show(
                                 context,
+                                event: event,
                                 task: task,
                               );
                             },
@@ -631,16 +654,10 @@ class _TaskCardView extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             // Nút Giải ngân (dành riêng cho Thủ quỹ khi có phiếu tạm ứng chờ giải ngân)
-                            if (advanceState.hasPendingDisbursement &&
-                                canDisburseAdvance &&
-                                !isClosed)
+                            if (onDisburse != null)
                               ElevatedButton.icon(
                                 key: const Key('task_disburse_button'),
-                                onPressed: () {
-                                  onDisburse?.call(
-                                    advanceState.latestPendingVoucher!,
-                                  );
-                                },
+                                onPressed: onDisburse,
                                 icon: const Icon(
                                   Icons.payments_outlined,
                                   size: 13,
