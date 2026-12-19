@@ -10,7 +10,7 @@ import 'package:familyfund_app/features/report/data/datasources/operational_repo
 import 'package:familyfund_app/features/report/data/repositories/operational_report_repository_impl.dart';
 import 'package:familyfund_app/features/report/domain/repositories/operational_report_repository.dart';
 import 'package:familyfund_app/features/report/presentation/screens/operational_report_screens.dart';
-import 'package:familyfund_app/features/report/presentation/screens/attendance_report_screen.dart';
+import 'package:familyfund_app/features/report/presentation/providers/report_integration_providers.dart';
 import 'package:familyfund_app/features/event/data/models/event_models.dart';
 
 const person = ReportPerson(
@@ -42,6 +42,7 @@ const query = (
 class FakeOperationalRepo implements OperationalReportRepository {
   bool fail = false, failExport = false, empty = false;
   int reads = 0;
+  bool revoked = false;
   Completer<GenealogyReportModel>? pending;
   ReportQuery? last, exported;
   String? format;
@@ -56,6 +57,7 @@ class FakeOperationalRepo implements OperationalReportRepository {
 
   @override
   Future<TaskProgressReportModel> tasks(ReportQuery q) async {
+    reads++;
     last = q;
     if (fail) throw Exception('Synthetic denied');
     return TaskProgressReportModel(
@@ -107,18 +109,23 @@ Future<void> showReport(
     ProviderScope(
       overrides: [
         operationalReportRepositoryProvider.overrideWithValue(repo),
-        attendanceReportEventsProvider.overrideWith(
-          (ref) async => [
-            EventModel(
-              eventId: 'E1',
-              eventName: 'Sự kiện thử',
-              eventDatetime: DateTime(2026),
-              location: 'Synthetic',
-              status: 'RegistrationOpen',
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-            ),
-          ],
+        taskProgressReportEventsProvider.overrideWith(
+          (ref) => ref.watch(reportEventsProvider.future),
+        ),
+        reportEventsProvider.overrideWith(
+          (ref) async => repo.revoked
+              ? []
+              : [
+                  EventModel(
+                    eventId: 'E1',
+                    eventName: 'Sự kiện thử',
+                    eventDatetime: DateTime(2026),
+                    location: 'Synthetic',
+                    status: 'RegistrationOpen',
+                    createdAt: DateTime(2026),
+                    updatedAt: DateTime(2026),
+                  ),
+                ],
         ),
       ],
       child: MaterialApp(
@@ -250,6 +257,22 @@ void main() {
       expect(repo.exported?.eventId, 'E1');
     });
   }
+  testWidgets('refresh checks permission before reloading progress', (t) async {
+    final repo = FakeOperationalRepo();
+    await showReport(t, repo, kind: 'task-progress');
+    await t.pumpAndSettle();
+    await choose(t, 'Chọn sự kiện', 'Sự kiện thử');
+    expect(repo.reads, 1);
+    await t.tap(find.byTooltip('Làm mới báo cáo'));
+    await t.pumpAndSettle();
+    expect(repo.reads, 2);
+    repo.revoked = true;
+    await t.tap(find.byTooltip('Làm mới báo cáo'));
+    await t.pumpAndSettle();
+    expect(repo.reads, 2);
+    expect(find.text('Tải CSV'), findsNothing);
+    expect(find.text('Sự kiện thử'), findsNothing);
+  });
   testWidgets('empty task report', (t) async {
     await showReport(
       t,

@@ -12,6 +12,7 @@ import 'package:familyfund_app/features/event/data/repositories/event_repository
 import 'package:familyfund_app/features/event/presentation/screens/event_logistics_dashboard_screen.dart';
 import 'package:familyfund_app/features/report/presentation/models/report_catalog.dart';
 import 'package:familyfund_app/features/report/presentation/routes/report_routes.dart';
+import 'package:familyfund_app/features/report/presentation/providers/report_integration_providers.dart';
 import 'package:familyfund_app/features/report/presentation/screens/report_hub_screen.dart';
 import 'package:familyfund_app/features/report/presentation/screens/transparency_report_entry_screen.dart';
 import 'package:familyfund_app/features/report/presentation/screens/event_transparency_report_screen.dart';
@@ -65,7 +66,11 @@ class IntegrationEvents extends ReportRepo {
   @override
   Future<EventModel> getEventDetail(String id) async {
     details++;
-    return event(id, role: 'OrganizerMember');
+    return event(
+      id,
+      role: 'OrganizerMember',
+      status: id == 'E1' ? 'Closed' : 'RegistrationOpen',
+    );
   }
 }
 
@@ -124,6 +129,89 @@ class TestSession extends DualRbacSessionNotifier {
 }
 
 void main() {
+  for (final role in [
+    SystemRole.roleMember,
+    SystemRole.roleBranchHead,
+    SystemRole.roleAdmin,
+    SystemRole.roleClanHead,
+  ]) {
+    test('Registration and progress scopes for ${role.name}', () async {
+      final events = [
+        event('A', role: 'OrganizerMember'),
+        event('B', role: 'EventTreasurer'),
+        event('C'),
+        event('D', role: 'HeadOfOrganizer'),
+      ];
+      final container = ProviderContainer(
+        overrides: [
+          dualRbacSessionProvider.overrideWith(
+            () => TestSession(session(role)),
+          ),
+          reportEventsProvider.overrideWith((_) async => events),
+          reportPermissionsProvider.overrideWith((_) async => events),
+        ],
+      );
+      addTearDown(container.dispose);
+      final registrations = await container.read(
+        attendanceReportEventsProvider.future,
+      );
+      final tasks = await container.read(
+        taskProgressReportEventsProvider.future,
+      );
+      final manager =
+          role == SystemRole.roleAdmin || role == SystemRole.roleClanHead;
+      expect(
+        registrations.map((e) => e.eventId),
+        manager ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'D'],
+      );
+      expect(
+        tasks.map((e) => e.eventId),
+        role == SystemRole.roleMember ? ['A', 'D'] : ['A', 'B', 'C', 'D'],
+      );
+    });
+  }
+
+  testWidgets('Unavailable initial event never loads registration details', (
+    t,
+  ) async {
+    final repo = IntegrationEvents();
+    await mount(
+      t,
+      repo,
+      role: SystemRole.roleMember,
+      screen: const AttendanceReportScreen(initialEventId: 'OTHER'),
+    );
+    await t.pumpAndSettle();
+    expect(repo.summaryReads, 0);
+    expect(find.byType(EventLogisticsDashboardScreen), findsNothing);
+  });
+
+  testWidgets('Revoked permission removes selection and report', (t) async {
+    final repo = IntegrationEvents();
+    await mount(
+      t,
+      repo,
+      role: SystemRole.roleMember,
+      screen: const AttendanceReportScreen(initialEventId: 'E1'),
+    );
+    await t.pumpAndSettle();
+    expect(repo.selectedEvent, 'E1');
+    final container = ProviderScope.containerOf(
+      t.element(find.byType(AttendanceReportScreen)),
+      listen: false,
+    );
+    repo.emptyEvents = true;
+    container.invalidate(reportEventsProvider);
+    await t.pumpAndSettle();
+    expect(find.byType(EventLogisticsDashboardScreen), findsNothing);
+    final reads = repo.summaryReads;
+    repo.emptyEvents = false;
+    container.invalidate(reportEventsProvider);
+    await t.pumpAndSettle();
+    expect(repo.summaryReads, reads);
+    expect(find.byType(EventLogisticsDashboardScreen), findsNothing);
+  });
+
   test('nine original reports have unique routes and correct order', () {
     expect(reportCatalog.map((r) => r.us), [
       'US-64',
@@ -164,6 +252,13 @@ void main() {
     });
     expect(
       allowed(SystemRole.roleMember, [event('E1', role: 'OrganizerMember')]),
+      {'US-64', 'US-66', 'US-67', 'US-14'},
+    );
+    expect(
+      allowed(SystemRole.roleMember, [
+        event('E1', role: 'OrganizerMember'),
+        event('E2', role: 'HeadOfOrganizer', status: 'RegistrationOpen'),
+      ]),
       {'US-64', 'US-65', 'US-66', 'US-67', 'US-14'},
     );
     expect(
