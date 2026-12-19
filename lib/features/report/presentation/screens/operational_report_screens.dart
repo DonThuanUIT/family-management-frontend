@@ -14,7 +14,7 @@ import '../../../task/data/models/task_models.dart';
 import '../../data/models/operational_report_models.dart';
 import '../../data/repositories/operational_report_repository_impl.dart';
 import '../providers/operational_report_providers.dart';
-import 'attendance_report_screen.dart';
+import '../providers/report_integration_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
 typedef SaveOperationalReport = Future<bool> Function(
@@ -354,17 +354,28 @@ class _OperationalReportScreenState
   String _date(DateTime? value) => value == null
       ? 'Chưa xác định'
       : AppFormatters.formatDateTime(value.toLocal());
-  Widget _taskReport() {
-    if (_event == null) {
-      return const Text('Chọn sự kiện để xem báo cáo công việc.');
+  Future<void> _refreshTasks() async {
+    final query = _query;
+    ref.invalidate(reportEventsProvider);
+    try {
+      final events = await ref.refresh(taskProgressReportEventsProvider.future);
+      if (mounted &&
+          _query == query &&
+          events.any((e) => e.eventId == query.eventId)) {
+        ref.invalidate(taskProgressReportProvider(query));
+      }
+    } catch (_) {
+      // The events provider renders its own error and retry state.
     }
+  }
+
+  Widget _taskReport() {
     final query = _query;
     return ref
         .watch(taskProgressReportProvider(query))
         .when(
           loading: () => const CircularProgressIndicator(),
-          error: (_, _) =>
-              _error(() => ref.invalidate(taskProgressReportProvider(query))),
+          error: (_, _) => _error(_refreshTasks),
           data: (r) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -418,81 +429,123 @@ class _OperationalReportScreenState
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
-    appBar: AppBar(
-      title: Text(_title),
-      actions: [
-        IconButton(
-          tooltip: 'Làm mới báo cáo',
-          onPressed: _busy
-              ? null
-              : () {
-                  if (_tasks) {
-                    ref.invalidate(taskProgressReportProvider(_query));
-                    ref.invalidate(attendanceReportEventsProvider);
-                  } else {
-                    ref.invalidate(genealogyReportProvider);
-                  }
-                },
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.kind == 'members')
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _dropdown('Nhóm thành viên', _group, const [
-                DropdownMenuItem(value: 'generation', child: Text('Theo đời')),
-                DropdownMenuItem(value: 'branch', child: Text('Theo nhánh')),
-              ], (v) => setState(() => _group = v!)),
-            ),
-          if (_tasks) ...[
-            ref
-                .watch(attendanceReportEventsProvider)
-                .when(
-                  loading: () => const CircularProgressIndicator(),
-                  error: (_, _) => _error(
-                    () => ref.invalidate(attendanceReportEventsProvider),
-                  ),
-                  data: (events) => events.isEmpty
-                      ? const Text('Chưa có sự kiện để xem tiến độ công việc.')
-                      : _dropdown(
-                          'Chọn sự kiện',
-                          _event,
-                          events
-                              .map(
-                                (e) => DropdownMenuItem(
-                                  value: e.eventId,
-                                  child: Text(
-                                    e.eventName,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          (v) => setState(() => _event = v),
-                        ),
-                ),
-            const SizedBox(height: 12),
-            _dropdown('Trạng thái công việc', _status ?? '', [
-              const DropdownMenuItem(value: '', child: Text('Tất cả')),
-              for (final s in TaskStatusEnum.values)
-                DropdownMenuItem(value: s.code, child: Text(s.displayName)),
-            ], (v) => setState(() => _status = v == '' ? null : v)),
-            const SizedBox(height: 16),
-            _taskReport(),
-          ] else
-            _genealogy(),
+  Widget build(BuildContext context) {
+    if (_tasks) {
+      ref.listen(taskProgressReportEventsProvider, (_, next) {
+        final allowed = next.asData?.value;
+        if (allowed != null && !allowed.any((e) => e.eventId == _event)) {
+          _event = null;
+        }
+      });
+    }
+    return Scaffold(
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
+      appBar: AppBar(
+        title: Text(_title),
+        actions: [
+          IconButton(
+            tooltip: 'Làm mới báo cáo',
+            onPressed: _busy
+                ? null
+                : () {
+                    if (_tasks) {
+                      _refreshTasks();
+                    } else {
+                      ref.invalidate(genealogyReportProvider);
+                    }
+                  },
+            icon: const Icon(Icons.refresh),
+          ),
         ],
       ),
-    ),
-  );
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.kind == 'members')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _dropdown('Nhóm thành viên', _group, const [
+                  DropdownMenuItem(
+                    value: 'generation',
+                    child: Text('Theo đời'),
+                  ),
+                  DropdownMenuItem(value: 'branch', child: Text('Theo nhánh')),
+                ], (v) => setState(() => _group = v!)),
+              ),
+            if (_tasks) ...[
+              ref
+                  .watch(taskProgressReportEventsProvider)
+                  .when(
+                    skipLoadingOnRefresh: false,
+                    loading: () => const CircularProgressIndicator(),
+                    error: (_, _) =>
+                        _error(() => ref.invalidate(reportEventsProvider)),
+                    data: (events) {
+                      final selected = events.any((e) => e.eventId == _event)
+                          ? _event
+                          : null;
+                      return events.isEmpty
+                          ? const Text(
+                              'Chưa có sự kiện để xem tiến độ công việc.',
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _dropdown(
+                                  'Chọn sự kiện',
+                                  selected,
+                                  events
+                                      .map(
+                                        (e) => DropdownMenuItem(
+                                          value: e.eventId,
+                                          child: Text(
+                                            e.eventName,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  (v) => setState(() => _event = v),
+                                ),
+                                const SizedBox(height: 12),
+                                _dropdown(
+                                  'Trạng thái công việc',
+                                  _status ?? '',
+                                  [
+                                    const DropdownMenuItem(
+                                      value: '',
+                                      child: Text('Tất cả'),
+                                    ),
+                                    for (final s in TaskStatusEnum.values)
+                                      DropdownMenuItem(
+                                        value: s.code,
+                                        child: Text(s.displayName),
+                                      ),
+                                  ],
+                                  (v) => setState(
+                                    () => _status = v == '' ? null : v,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                if (selected != null)
+                                  _taskReport()
+                                else
+                                  const Text(
+                                    'Chọn sự kiện để xem báo cáo công việc.',
+                                  ),
+                              ],
+                            );
+                    },
+                  ),
+            ] else
+              _genealogy(),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ReportBar extends StatelessWidget {
