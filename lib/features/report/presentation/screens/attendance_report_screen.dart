@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/widgets/heritage_shell_scope.dart';
+import 'report_scaffold.dart';
 import '../providers/report_integration_providers.dart';
 import '../../../event/presentation/screens/event_logistics_dashboard_screen.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -41,9 +41,8 @@ class _AttendanceReportScreenState
       }
     });
     final events = ref.watch(attendanceReportEventsProvider);
-    return Scaffold(
-      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
-      appBar: AppBar(title: const Text('Danh sách đăng ký tham dự')),
+    return ReportScaffold(
+      title: const Text('Danh sách đăng ký tham dự'),
       body: events.when(
         skipLoadingOnRefresh: false,
         loading: () => const Center(child: CircularProgressIndicator()),

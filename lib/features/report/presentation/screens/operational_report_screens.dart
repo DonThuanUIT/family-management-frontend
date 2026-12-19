@@ -9,7 +9,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/heritage_card.dart';
-import '../../../../core/widgets/heritage_shell_scope.dart';
+import 'report_scaffold.dart';
 import '../../../task/data/models/task_models.dart';
 import '../../data/models/operational_report_models.dart';
 import '../../data/repositories/operational_report_repository_impl.dart';
@@ -438,26 +438,23 @@ class _OperationalReportScreenState
         }
       });
     }
-    return Scaffold(
-      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
-      appBar: AppBar(
-        title: Text(_title),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới báo cáo',
-            onPressed: _busy
-                ? null
-                : () {
-                    if (_tasks) {
-                      _refreshTasks();
-                    } else {
-                      ref.invalidate(genealogyReportProvider);
-                    }
-                  },
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+    return ReportScaffold(
+      title: Text(_title),
+      actions: [
+        IconButton(
+          tooltip: 'Làm mới báo cáo',
+          onPressed: _busy
+              ? null
+              : () {
+                  if (_tasks) {
+                    _refreshTasks();
+                  } else {
+                    ref.invalidate(genealogyReportProvider);
+                  }
+                },
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

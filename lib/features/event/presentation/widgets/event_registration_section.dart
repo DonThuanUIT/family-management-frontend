@@ -9,6 +9,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
+import '../../../../core/security/rbac_models.dart';
+import 'registration_change_form.dart';
+import 'registration_review_dialog.dart';
 
 /// Khu vực hiển thị, chỉnh sửa và hủy đăng ký tham dự của hộ gia đình (US-41).
 /// Tự động khóa nút 'Chỉnh sửa đăng ký' & 'Hủy đăng ký' và hiển thị hướng dẫn
@@ -56,6 +59,7 @@ class _EventRegistrationSectionState
     final currentEvent = currentEventAsync.asData?.value ?? event;
     _scheduleDeadlineTimer(currentEvent.registrationDeadline);
     final registrationAsync = ref.watch(myRegistrationProvider(event.eventId));
+    final session = ref.watch(dualRbacSessionProvider);
     final actionState = ref.watch(registrationActionProvider);
     final isSubmitting = actionState.isLoading;
     final isRegistrationOpen = currentEvent.status == 'RegistrationOpen';
@@ -183,6 +187,14 @@ class _EventRegistrationSectionState
                 );
               }
 
+              final canRequest =
+                  currentEventAsync.asData != null &&
+                  (isRegistrationClosed ||
+                      (isRegistrationOpen && isDeadlinePassed)) &&
+                  registration.status == 'Confirmed' &&
+                  session.accountId.isNotEmpty &&
+                  session.memberId.isNotEmpty &&
+                  registration.representativeMemberId == session.memberId;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -208,7 +220,42 @@ class _EventRegistrationSectionState
                       ),
                     ),
                   ],
-                  if (!isRegistrationOpen) ...[
+                  if (registration.rejectionReason?.isNotEmpty == true)
+                    Text('Yêu cầu bị từ chối: ${registration.rejectionReason}')
+                  else if (registration.reviewedAt != null &&
+                      !registration.pending)
+                    const Text('Yêu cầu đã được phê duyệt.'),
+                  if (registration.pending)
+                    Text(
+                      registration.status == 'PendingCancellation'
+                          ? 'Đang chờ duyệt hủy đăng ký'
+                          : 'Đang chờ duyệt chỉnh sửa',
+                    )
+                  else if (canRequest) ...[
+                    const Text(
+                      'Đã chốt đăng ký. Mọi thay đổi cần được Ban tổ chức xét duyệt.',
+                    ),
+                    OutlinedButton(
+                      onPressed: isSubmitting
+                          ? null
+                          : () => showChangeForm(
+                              context,
+                              registration,
+                              RegistrationAction.modify,
+                            ),
+                      child: const Text('Yêu cầu chỉnh sửa'),
+                    ),
+                    TextButton(
+                      onPressed: isSubmitting
+                          ? null
+                          : () => showChangeForm(
+                              context,
+                              registration,
+                              RegistrationAction.cancel,
+                            ),
+                      child: const Text('Yêu cầu hủy đăng ký'),
+                    ),
+                  ] else if (!isRegistrationOpen) ...[
                     const SizedBox(height: 8),
                     _buildClosedNotice(isRegistrationClosed),
                   ] else if (isDeadlinePassed) ...[
@@ -217,59 +264,75 @@ class _EventRegistrationSectionState
                       'Đã hết hạn chỉnh sửa hoặc hủy đăng ký. Vui lòng liên hệ Ban tổ chức.',
                     ),
                   ],
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: (canModifyExisting && !isSubmitting)
-                              ? () =>
-                                    _openEditDialog(context, ref, registration)
-                              : null,
-                          icon: const Icon(Icons.edit_outlined, size: 15),
-                          label: const Text(
-                            'Chỉnh sửa đăng ký',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: BorderSide(
-                              color: canModifyExisting
-                                  ? AppColors.primary
-                                  : AppColors.borderStrong,
+                  if (!canRequest && !registration.pending) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: (canModifyExisting && !isSubmitting)
+                                ? () => _openEditDialog(
+                                    context,
+                                    ref,
+                                    registration,
+                                  )
+                                : null,
+                            icon: const Icon(Icons.edit_outlined, size: 15),
+                            label: const Text(
+                              'Chỉnh sửa đăng ký',
+                              style: TextStyle(fontSize: 12),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              side: BorderSide(
+                                color: canModifyExisting
+                                    ? AppColors.primary
+                                    : AppColors.borderStrong,
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: (canModifyExisting && !isSubmitting)
-                              ? () => _confirmCancel(context, ref, registration)
-                              : null,
-                          icon: const Icon(Icons.cancel_outlined, size: 15),
-                          label: const Text(
-                            'Hủy đăng ký',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.danger,
-                            side: BorderSide(
-                              color: canModifyExisting
-                                  ? AppColors.danger
-                                  : AppColors.borderStrong,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: (canModifyExisting && !isSubmitting)
+                                ? () =>
+                                      _confirmCancel(context, ref, registration)
+                                : null,
+                            icon: const Icon(Icons.cancel_outlined, size: 15),
+                            label: const Text(
+                              'Hủy đăng ký',
+                              style: TextStyle(fontSize: 12),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.danger,
+                              side: BorderSide(
+                                color: canModifyExisting
+                                    ? AppColors.danger
+                                    : AppColors.borderStrong,
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               );
             },
           ),
+          if (currentEventAsync.asData != null &&
+              canReviewRegistration(session, currentEvent))
+            OutlinedButton.icon(
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Yêu cầu thay đổi đăng ký'),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => RegistrationReviewDialog(currentEvent.eventId),
+              ),
+            ),
         ],
       ),
     );
