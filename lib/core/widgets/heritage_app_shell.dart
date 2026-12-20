@@ -68,18 +68,52 @@ class HeritageAppShell extends ConsumerStatefulWidget {
 }
 
 class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
+  String? _preloadedEventRolesSessionKey;
+
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      if (mounted) {
-        ref.read(authStateProvider.notifier).restoreSessionIfStored();
-      }
+    Future.microtask(() async {
+      if (!mounted) return;
+      await ref.read(authStateProvider.notifier).restoreSessionIfStored();
+      if (!mounted) return;
+      _maybePreloadEventRoles();
     });
+  }
+
+  void _maybePreloadEventRoles() {
+    final authState = ref.read(authStateProvider);
+    if (!authState.isAuthenticated) {
+      _preloadedEventRolesSessionKey = null;
+      return;
+    }
+    final accountId = authState.user?.accountId.trim() ?? '';
+    final memberId = authState.user?.memberId?.trim() ?? '';
+    if (accountId.isEmpty || memberId.isEmpty) return;
+
+    final sessionKey = '$accountId:$memberId';
+    if (_preloadedEventRolesSessionKey == sessionKey) return;
+
+    final eventState = ref.read(eventListProvider);
+    if (eventState.isLoading) {
+      _preloadedEventRolesSessionKey = sessionKey;
+      return;
+    }
+    _preloadedEventRolesSessionKey = sessionKey;
+    ref.read(eventListProvider.notifier).loadEvents();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AuthState>(authStateProvider, (_, next) {
+      if (next.isAuthenticated) {
+        Future.microtask(() {
+          if (mounted) _maybePreloadEventRoles();
+        });
+      } else {
+        _preloadedEventRolesSessionKey = null;
+      }
+    });
     final session = ref.watch(dualRbacSessionProvider);
     final authState = ref.watch(authStateProvider);
     final fullName = authState.user?.fullName.isNotEmpty == true
