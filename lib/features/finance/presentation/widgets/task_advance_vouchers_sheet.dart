@@ -35,7 +35,8 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(taskAdvanceVouchersProvider(task.taskId));
     final session = ref.watch(dualRbacSessionProvider);
-    final isClosed = event?.isClosed ?? false;
+    final isClosed =
+        event?.eventId != task.eventId || (event?.isClosed ?? true);
     final canCreate = session.canCreateAdvanceVoucher(
       isClosed: isClosed,
       personnel: event?.personnel,
@@ -268,7 +269,10 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
                       final voucher = state.vouchers[index];
                       return AdvanceVoucherCard(
                         voucher: voucher,
-                        isClosed: isClosed,
+                        isClosed:
+                            isClosed ||
+                            session.memberId.isEmpty ||
+                            voucher.recipientMemberId.isEmpty,
                         personnel: event?.personnel,
                         eventId: task.eventId,
                         onDisbursed: () {

@@ -239,9 +239,16 @@ final eventNotificationsProvider =
       return repo.getEventNotifications(eventId);
     });
 
+final pendingRegistrationsProvider = FutureProvider.autoDispose
+    .family<List<RegistrationModel>, String>((ref, id) {
+      ref.watch(dualRbacSessionProvider);
+      return ref.watch(eventRepositoryProvider).pendingRegistrations(id);
+    }, retry: (_, _) => null);
+
 final myRegistrationProvider =
     FutureProvider.family<RegistrationModel?, String>((ref, eventId) async {
       final repo = ref.watch(eventRepositoryProvider);
+      ref.watch(dualRbacSessionProvider);
       return repo.getMyRegistration(eventId);
     });
 
@@ -307,7 +314,32 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
     }
   }
 
+  Future<String?> submitChange(
+    RegistrationModel registration,
+    RegistrationChange change,
+  ) async {
+    if (state.isLoading) return 'Vui lòng đợi thao tác trước hoàn tất.';
+    state = const AsyncValue.loading();
+    try {
+      await ref
+          .read(eventRepositoryProvider)
+          .submitRegistrationChange(
+            registration.eventId,
+            registration.registrationId,
+            change,
+          );
+      state = const AsyncValue.data(null);
+      return null;
+    } catch (error, stack) {
+      state = AsyncValue.error(error, stack);
+      return _cleanError(error);
+    } finally {
+      _refreshRegistrationData(registration.eventId);
+    }
+  }
+
   void _refreshRegistrationData(String eventId) {
+    ref.invalidate(pendingRegistrationsProvider(eventId));
     ref.invalidate(myRegistrationProvider(eventId));
     ref.invalidate(eventDetailsProvider(eventId));
     ref.invalidate(eventLogisticsSummaryProvider);

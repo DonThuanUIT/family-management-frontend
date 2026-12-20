@@ -14,6 +14,12 @@ abstract class EventRepository {
     AssignPersonnelRequestDto request,
   );
   Future<List<EventNotificationModel>> getEventNotifications(String eventId);
+  Future<RegistrationModel> submitRegistrationChange(
+    String eventId,
+    String registrationId,
+    RegistrationChange change,
+  );
+  Future<List<RegistrationModel>> pendingRegistrations(String eventId);
   Future<RegistrationModel?> getMyRegistration(String eventId);
   Future<RegistrationModel> registerAttendees(
     String eventId,

@@ -10,6 +10,7 @@ import 'package:familyfund_app/features/event/data/repositories/event_repository
 import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
 import 'package:familyfund_app/features/event/presentation/screens/event_logistics_dashboard_screen.dart';
 import 'package:familyfund_app/features/report/presentation/screens/attendance_report_screen.dart';
+import 'package:familyfund_app/features/report/presentation/providers/report_integration_providers.dart';
 
 class ReportRepo implements EventRepository {
   bool failSummary = false,
@@ -120,7 +121,12 @@ Future<void> mount(
   addTearDown(t.view.resetDevicePixelRatio);
   await t.pumpWidget(
     ProviderScope(
-      overrides: [eventRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        eventRepositoryProvider.overrideWithValue(repo),
+        attendanceReportEventsProvider.overrideWith(
+          (ref) => ref.watch(reportEventsProvider.future),
+        ),
+      ],
       child: MaterialApp(
         home: report
             ? AttendanceReportScreen(onSaveFile: save)

@@ -26,6 +26,7 @@ class _SidebarEntry {
 
   bool matches(String location) {
     if (location == route) return true;
+    if (location == '/members/import' && route == '/home') return false;
     for (final prefix in activePrefixes) {
       if (location.startsWith(prefix)) return true;
     }
@@ -220,6 +221,12 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             icon: Icons.account_tree_outlined,
             activePrefixes: ['/members/', '/branches/', '/genealogy/'],
           ),
+          if (session.canReviewBranchJoinRequests)
+            const _SidebarEntry(
+              label: 'Nhập Excel/CSV',
+              route: '/members/import',
+              icon: Icons.upload_file_outlined,
+            ),
           if (session.canManageInvitations)
             const _SidebarEntry(
               label: 'Cấp Mã Mời',

@@ -27,7 +27,13 @@ class ReportDefinition {
     );
     return switch (us) {
       'US-64' || 'US-14' => true,
-      'US-65' || 'US-67' => manager || s.isBranchHead || organizer,
+      'US-65' =>
+        manager ||
+            s.isBranchHead ||
+            events.any(
+              (e) => !e.isClosed && hasEventRole(s, e, includeTreasurer: false),
+            ),
+      'US-67' => manager || s.isBranchHead || organizer,
       'US-66' =>
         manager ||
             events.any((e) => hasEventRole(s, e, includeTreasurer: true)),

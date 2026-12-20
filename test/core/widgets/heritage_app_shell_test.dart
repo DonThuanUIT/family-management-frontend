@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:familyfund_app/core/security/rbac_models.dart';
+import 'package:familyfund_app/features/report/presentation/screens/report_scaffold.dart';
 import 'package:familyfund_app/core/storage/secure_token_storage.dart';
 import 'package:familyfund_app/core/widgets/heritage_app_shell.dart';
 import 'package:familyfund_app/core/widgets/heritage_card.dart';
@@ -200,6 +201,80 @@ void main() {
         home: HeritageAppShell(location: location, child: child),
       ),
     );
+  }
+
+  for (final width in [390, 840, 899, 900, 1280]) {
+    testWidgets('report shell preserves controls at $width', (tester) async {
+      tester.view.physicalSize = Size(width.toDouble(), 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var refreshed = false;
+      await tester.pumpWidget(
+        buildShell(
+          location: '/reports/attendance',
+          child: ReportScaffold(
+            title: const Text('Standalone title'),
+            actions: [
+              IconButton(
+                tooltip: 'Refresh test',
+                onPressed: () => refreshed = true,
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+            body: const Text('Report body'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Standalone title'),
+        width < 900 ? findsNothing : findsOneWidget,
+      );
+      expect(find.byType(HeritageNavBar), findsOneWidget);
+      expect(find.text('Report body'), findsOneWidget);
+      await tester.tap(find.byTooltip('Refresh test'));
+      expect(refreshed, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final role in [
+    SystemRole.roleClanHead,
+    SystemRole.roleBranchHead,
+    SystemRole.roleAdmin,
+    SystemRole.roleMember,
+  ]) {
+    testWidgets('member import menu for ${role.name}', (tester) async {
+      final mobile =
+          role == SystemRole.roleBranchHead || role == SystemRole.roleMember;
+      tester.view.physicalSize = Size(mobile ? 390 : 1280, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        buildShell(
+          location: '/home',
+          child: const Text('Content'),
+          session: DualRbacSession(
+            accountId: 'A',
+            memberId: 'M',
+            fullName: 'Test',
+            branchName: 'Test',
+            globalRoles: {role},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (mobile) {
+        tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.text('Nhập Excel/CSV'),
+        role == SystemRole.roleMember ? findsNothing : findsOneWidget,
+      );
+    });
   }
 
   testWidgets(

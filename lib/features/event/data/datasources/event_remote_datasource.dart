@@ -101,6 +101,50 @@ class EventRemoteDataSource {
     );
   }
 
+  Future<RegistrationModel> submitRegistrationChange(
+    String eventId,
+    String registrationId,
+    RegistrationChange change,
+  ) async {
+    final response = await _dio.post(
+      'events/$eventId/registrations/$registrationId/${change.action}',
+      data: change.body,
+    );
+    return _readData(
+      response,
+      (data) => RegistrationModel.fromJson(data as Map<String, dynamic>),
+    );
+  }
+
+  Future<List<RegistrationModel>> pendingRegistrations(String eventId) async {
+    final pending = <String, RegistrationModel>{};
+    for (var page = 0; ; page++) {
+      final response = await _dio.get(
+        'events/$eventId/registrations',
+        queryParameters: {
+          'page': page,
+          'size': 50,
+          'sort': 'registrationId,asc',
+        },
+      );
+      final data = _readData(response, (raw) => raw as Map<String, dynamic>);
+      final meta = data['page'] as Map? ?? data;
+      final pages = meta['totalPages'] as int;
+      if (meta['number'] != page) {
+        throw const FormatException('Sai trang đăng ký');
+      }
+      for (final row in _readList(
+        data['content'],
+        RegistrationModel.fromJson,
+      )) {
+        if (row.pending && row.eventId == eventId) {
+          pending[row.registrationId] = row;
+        }
+      }
+      if (page + 1 >= pages) return pending.values.toList();
+    }
+  }
+
   Future<RegistrationModel?> getMyRegistration(String eventId) async {
     try {
       final response = await _dio.get('events/$eventId/registrations/me');
