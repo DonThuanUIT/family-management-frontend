@@ -450,11 +450,13 @@ void main() {
             session: createTestSession(
               globalRoles: {role},
               eventRoles: {
-                eventId: const EventPermissionContext(
-                  eventId: eventId,
-                  role: EventContextualRole.eventTreasurer,
-                  eventStatus: EventLifecycleStatus.ongoing,
-                ),
+                eventId: const [
+                  EventPermissionContext(
+                    eventId: eventId,
+                    role: EventContextualRole.eventTreasurer,
+                    eventStatus: EventLifecycleStatus.ongoing,
+                  ),
+                ],
               },
             ),
             child: TaskCard(

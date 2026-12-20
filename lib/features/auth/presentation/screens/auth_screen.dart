@@ -88,18 +88,18 @@ class AuthScreen extends ConsumerWidget {
                         ...session.eventRolesByEventId.values
                             .expand((ctxs) => ctxs)
                             .map(
-                          (ctx) => ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.event_available),
-                            title: Text(
-                              'Sự kiện: ${ctx.eventId} • ${ctx.role.displayName}',
+                              (ctx) => ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.event_available),
+                                title: Text(
+                                  'Sự kiện: ${ctx.eventId} • ${ctx.role.displayName}',
+                                ),
+                                subtitle: Text(
+                                  'Trạng thái: ${ctx.eventStatus.displayName} | '
+                                  'Chế độ chỉ đọc (is_read_only): ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
+                                ),
+                              ),
                             ),
-                            subtitle: Text(
-                              'Trạng thái: ${ctx.eventStatus.displayName} | '
-                              'Chế độ chỉ đọc (is_read_only): ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),

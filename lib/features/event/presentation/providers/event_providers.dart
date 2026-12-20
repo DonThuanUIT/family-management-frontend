@@ -161,7 +161,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvent(updated);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -189,11 +191,7 @@ class EventListNotifier extends Notifier<EventListState> {
           .read(dualRbacSessionProvider.notifier)
           .syncEventRolesFromEvent(
             updatedEvent ??
-                {
-                  'eventId': eventId,
-                  'status': 'Draft',
-                  'personnel': personnel,
-                },
+                {'eventId': eventId, 'status': 'Draft', 'personnel': personnel},
           );
       ref.invalidate(eventDetailsProvider(eventId));
       state = state.copyWith(events: list);
@@ -214,7 +212,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvent(updated);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {

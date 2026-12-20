@@ -218,10 +218,7 @@ class DualRbacSession {
 
   /// Kiểm tra người dùng có quyền truy cập Phân hệ Quản trị / Trưởng tộc / BTC hay không.
   bool get canAccessManagementPortal =>
-      isAdmin ||
-      isClanHead ||
-      isBranchHead ||
-      _allEventRoleContexts.isNotEmpty;
+      isAdmin || isClanHead || isBranchHead || _allEventRoleContexts.isNotEmpty;
 
   /// Quy tắc D / US-59: Trưởng tộc (`ROLE_CLAN_HEAD`) hoặc Quản trị viên (`ROLE_ADMIN`)
   /// có quyền phê duyệt / từ chối bút toán bù trừ Sổ cái bất biến
