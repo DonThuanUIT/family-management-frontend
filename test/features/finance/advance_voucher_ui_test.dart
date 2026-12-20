@@ -57,7 +57,7 @@ class FakeAdvanceVoucherRepository implements AdvanceVoucherRepository {
       recipientMemberId: request.recipientMemberId,
       recipientMemberName: 'Người Nhận Test',
       advanceAmount: request.advanceAmount,
-      status: AdvanceVoucherStatusEnum.choGiaoTien,
+      status: AdvanceVoucherStatusEnum.pendingDisbursement,
       receivedDate: request.receivedDate,
       settlementDeadline: request.settlementDeadline,
       commitmentNotes: request.commitmentNotes,
@@ -77,7 +77,7 @@ class FakeAdvanceVoucherRepository implements AdvanceVoucherRepository {
     final index = vouchers.indexWhere((v) => v.advanceVoucherId == id);
     final current = vouchers[index];
     final updated = current.copyWith(
-      status: AdvanceVoucherStatusEnum.chuaTatToan,
+      status: AdvanceVoucherStatusEnum.unsettled,
       disbursementNotes: request.notes,
       disbursedAt: DateTime.now(),
       treasurerAccountId: 'ACC_TREASURER',
@@ -135,7 +135,7 @@ void main() {
     recipientMemberId: 'MEM_001',
     recipientMemberName: 'Nguyễn Văn Tuấn',
     advanceAmount: 3500000,
-    status: AdvanceVoucherStatusEnum.choGiaoTien,
+    status: AdvanceVoucherStatusEnum.pendingDisbursement,
     receivedDate: DateTime.now(),
     settlementDeadline: DateTime.now().add(const Duration(days: 3)),
     commitmentNotes: 'Dùng cho mâm cúng chính',
@@ -145,7 +145,7 @@ void main() {
 
   DualRbacSession createTestSession({
     required Set<SystemRole> globalRoles,
-    Map<String, EventPermissionContext> eventRoles = const {},
+    Map<String, List<EventPermissionContext>> eventRoles = const {},
     String memberId = 'MEM_001',
   }) {
     return DualRbacSession(
@@ -187,7 +187,7 @@ void main() {
     );
   }
 
-  group('CreateAdvanceVoucherSheet (LapTamUngUI - AC-01)', () {
+  group('CreateAdvanceVoucherSheet (AC-01)', () {
     testWidgets('pre-fills task information and budget suggestion', (
       tester,
     ) async {
@@ -276,7 +276,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.disburseCalled, isTrue);
-      expect(repo.vouchers.first.status, AdvanceVoucherStatusEnum.chuaTatToan);
+      expect(repo.vouchers.first.status, AdvanceVoucherStatusEnum.unsettled);
     });
   });
 
@@ -294,11 +294,13 @@ void main() {
         globalRoles: {SystemRole.roleMember},
         memberId: 'MEM_TREASURER',
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -448,11 +450,13 @@ void main() {
             session: createTestSession(
               globalRoles: {role},
               eventRoles: {
-                eventId: const EventPermissionContext(
-                  eventId: eventId,
-                  role: EventContextualRole.eventTreasurer,
-                  eventStatus: EventLifecycleStatus.ongoing,
-                ),
+                eventId: const [
+                  EventPermissionContext(
+                    eventId: eventId,
+                    role: EventContextualRole.eventTreasurer,
+                    eventStatus: EventLifecycleStatus.ongoing,
+                  ),
+                ],
               },
             ),
             child: TaskCard(
@@ -516,11 +520,13 @@ void main() {
           globalRoles: {SystemRole.roleMember},
           memberId: 'MEM_TREASURER',
           eventRoles: {
-            eventId: const EventPermissionContext(
-              eventId: eventId,
-              role: EventContextualRole.eventTreasurer,
-              eventStatus: EventLifecycleStatus.ongoing,
-            ),
+            eventId: const [
+              EventPermissionContext(
+                eventId: eventId,
+                role: EventContextualRole.eventTreasurer,
+                eventStatus: EventLifecycleStatus.ongoing,
+              ),
+            ],
           },
         );
 

@@ -50,7 +50,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
               personnel: personnel,
               eventId: eventId,
             ));
-    final settlement = voucher.status == AdvanceVoucherStatusEnum.choDoiSoat
+    final settlement = voucher.status == AdvanceVoucherStatusEnum.pendingReview
         ? ref.watch(settlementByAdvanceProvider(voucher.advanceVoucherId)).value
         : null;
     final isNeedsExplanation =
@@ -312,8 +312,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
 
           // 7. Action: Nộp quyết toán thực chi (US-54) dành cho khoản đã giải ngân / quá hạn
           if (canSubmitSettlement &&
-              (voucher.status == AdvanceVoucherStatusEnum.chuaTatToan ||
-                  voucher.status == AdvanceVoucherStatusEnum.quaHan)) ...[
+              (voucher.status == AdvanceVoucherStatusEnum.unsettled ||
+                  voucher.status == AdvanceVoucherStatusEnum.overdue)) ...[
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
@@ -349,7 +349,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
           ],
 
           // 8. Trạng thái Chờ đối soát / Cần giải trình (bị từ chối)
-          if (voucher.status == AdvanceVoucherStatusEnum.choDoiSoat) ...[
+          if (voucher.status == AdvanceVoucherStatusEnum.pendingReview) ...[
             const SizedBox(height: 10),
             if (isNeedsExplanation) ...[
               Container(

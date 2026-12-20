@@ -83,7 +83,7 @@ void main() {
     recipientMemberId: 'MEM_001',
     recipientMemberName: 'Nguyễn Văn Tuấn',
     advanceAmount: 3500000,
-    status: AdvanceVoucherStatusEnum.quaHan,
+    status: AdvanceVoucherStatusEnum.overdue,
     receivedDate: DateTime.now().subtract(const Duration(days: 10)),
     settlementDeadline: DateTime.now().subtract(const Duration(days: 5)),
     commitmentNotes: 'Dùng cho mâm cúng chính',
@@ -99,7 +99,7 @@ void main() {
     recipientMemberId: 'MEM_002',
     recipientMemberName: 'Trần Văn Hoàng',
     advanceAmount: 5000000,
-    status: AdvanceVoucherStatusEnum.chuaTatToan,
+    status: AdvanceVoucherStatusEnum.unsettled,
     receivedDate: DateTime.now().subtract(const Duration(days: 6)),
     settlementDeadline: DateTime.now().subtract(const Duration(days: 2)),
     commitmentNotes: 'Rạp chính nhà từ đường',
@@ -108,7 +108,7 @@ void main() {
 
   DualRbacSession createTestSession({
     required Set<SystemRole> globalRoles,
-    Map<String, EventPermissionContext> eventRoles = const {},
+    Map<String, List<EventPermissionContext>> eventRoles = const {},
   }) {
     return DualRbacSession(
       accountId: 'ACC_001',
@@ -153,11 +153,13 @@ void main() {
       final treasurerSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -241,11 +243,13 @@ void main() {
       final treasurerSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -292,11 +296,13 @@ void main() {
       final treasurerSession = createTestSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 

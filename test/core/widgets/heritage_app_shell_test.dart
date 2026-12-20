@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/report/presentation/screens/report_scaffold.dart';
 import 'package:familyfund_app/core/storage/secure_token_storage.dart';
@@ -9,7 +11,13 @@ import 'package:familyfund_app/core/widgets/heritage_page_header.dart';
 import 'package:familyfund_app/core/widgets/heritage_shell_scope.dart';
 import 'package:familyfund_app/core/widgets/heritage_status_badge.dart';
 import 'package:familyfund_app/features/auth/data/datasources/profile_remote_datasource.dart';
+import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
 import 'package:familyfund_app/features/auth/data/models/profile_models.dart';
+import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:familyfund_app/features/event/data/models/event_budget_models.dart';
+import 'package:familyfund_app/features/event/data/models/event_models.dart';
+import 'package:familyfund_app/features/event/data/repositories/event_repository_impl.dart';
+import 'package:familyfund_app/features/event/domain/repositories/event_repository.dart';
 import 'package:familyfund_app/features/shared/presentation/widgets/heritage_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +69,114 @@ class _FixedSessionNotifier extends DualRbacSessionNotifier {
   @override
   DualRbacSession build() => _fixed;
 }
+
+class _FixedAuthNotifier extends AuthNotifier {
+  final AuthState _fixed;
+  _FixedAuthNotifier(this._fixed);
+
+  @override
+  AuthState build() => _fixed;
+}
+
+class _StubEventRepository implements EventRepository {
+  final List<EventModel> events;
+  _StubEventRepository(this.events);
+
+  @override
+  Future<List<EventModel>> getEvents() async => events;
+
+  @override
+  Future<EventModel> getEventDetail(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<EventModel> createEvent(CreateEventRequestDto request) =>
+      throw UnimplementedError();
+
+  @override
+  Future<EventModel> updateEvent(
+    String eventId,
+    UpdateEventRequestDto request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<EventModel> updateEventStatus(String eventId, String newStatus) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<EventPersonnelModel>> assignPersonnel(
+    String eventId,
+    AssignPersonnelRequestDto request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<EventNotificationModel>> getEventNotifications(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RegistrationModel> submitRegistrationChange(
+    String eventId,
+    String registrationId,
+    RegistrationChange change,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<RegistrationModel>> pendingRegistrations(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RegistrationModel?> getMyRegistration(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RegistrationModel> registerAttendees(
+    String eventId,
+    RegisterAttendeesRequestDto request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<RegistrationModel> updateRegistration(
+    String registrationId,
+    UpdateRegistrationRequestDto request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<RegistrationModel> cancelRegistration(String registrationId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<EventLogisticsSummaryModel> getEventRegistrationSummary(
+    String eventId, {
+    String? branchId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> exportEventRegistrationSummary(
+    String eventId, {
+    String? branchId,
+    String format = 'xlsx',
+  }) => throw UnimplementedError();
+
+  @override
+  Future<EventBudgetSummaryModel> getEventBudgetSummary(String eventId) =>
+      throw UnimplementedError();
+}
+
+const _kMemberAuthState = AuthState(
+  status: AuthStatus.authenticated,
+  user: AuthTokenResponseDto(
+    accessToken: 'jwt-member',
+    refreshToken: 'ref-member',
+    tokenType: 'Bearer',
+    expiresIn: 3600,
+    accountId: 'ACC_MAI_ANH',
+    memberId: 'MEM_MAI_ANH',
+    phoneNumber: '0903888999',
+    fullName: 'Nguyễn Thị Mai Anh',
+    clanId: 'CLAN_NGUYEN',
+    roles: ['ROLE_MEMBER'],
+  ),
+);
 
 const _kClanHeadSession = DualRbacSession(
   accountId: 'ACC_TRUONG_TOC',
@@ -419,6 +535,9 @@ void main() {
             profileRemoteDataSourceProvider.overrideWithValue(
               _StubProfileDataSource(),
             ),
+            eventRepositoryProvider.overrideWithValue(
+              _StubEventRepository(const []),
+            ),
           ],
           child: const MaterialApp(
             home: HeritageAppShell(
@@ -538,6 +657,134 @@ void main() {
       expect(find.text('Quản Lý Đơn Gia Nhập'), findsNothing);
       expect(find.text('Nhật Ký Thao Tác (Audit Log)'), findsNothing);
       expect(find.text('Cấp Mã Mời'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageAppShell preloads EventTreasurer role on /home cold login (1280px desktop)',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 4, 26, 8);
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(
+            () => _FixedAuthNotifier(_kMemberAuthState),
+          ),
+          dualRbacSessionProvider.overrideWith(
+            () => _FixedSessionNotifier(_kMemberSession),
+          ),
+          eventRepositoryProvider.overrideWithValue(
+            _StubEventRepository([
+              EventModel(
+                eventId: 'EVT_TREASURER',
+                eventName: 'Lễ Khuyến Học 2027',
+                eventDatetime: now,
+                location: 'Từ đường',
+                status: 'RegistrationOpen',
+                createdAt: now,
+                updatedAt: now,
+                personnel: const [
+                  EventPersonnelModel(
+                    memberId: 'MEM_MAI_ANH',
+                    memberName: 'Nguyễn Thị Mai Anh',
+                    eventRole: 'EventTreasurer',
+                  ),
+                ],
+              ),
+            ]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: HeritageAppShell(
+              location: '/home',
+              child: Center(child: Text('Member Home')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('SỰ KIỆN & ĐÓNG GÓP'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sổ Cái & Tiếp Nhận'), findsOneWidget);
+      final session = container.read(dualRbacSessionProvider);
+      expect(session.canAccessContributionDesk, isTrue);
+      expect(session.canProposeCommonFundDisbursement, isTrue);
+      expect(session.canAccessLedgerAdjustmentProposal, isTrue);
+      expect(
+        session.rolesForEvent('EVT_TREASURER').map((r) => r.role).toList(),
+        [EventContextualRole.eventTreasurer],
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HeritageAppShell preloads HeadOfOrganizer role on /home cold login (390px mobile)',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final now = DateTime(2026, 4, 26, 8);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authStateProvider.overrideWith(
+              () => _FixedAuthNotifier(_kMemberAuthState),
+            ),
+            dualRbacSessionProvider.overrideWith(
+              () => _FixedSessionNotifier(_kMemberSession),
+            ),
+            eventRepositoryProvider.overrideWithValue(
+              _StubEventRepository([
+                EventModel(
+                  eventId: 'EVT_HEAD',
+                  eventName: 'Đại Lễ 2027',
+                  eventDatetime: now,
+                  location: 'Từ đường',
+                  status: 'RegistrationOpen',
+                  createdAt: now,
+                  updatedAt: now,
+                  personnel: const [
+                    EventPersonnelModel(
+                      memberId: 'MEM_MAI_ANH',
+                      memberName: 'Nguyễn Thị Mai Anh',
+                      eventRole: 'HeadOfOrganizer',
+                    ),
+                  ],
+                ),
+              ]),
+            ),
+          ],
+          child: const MaterialApp(
+            home: HeritageAppShell(
+              location: '/home',
+              child: Center(child: Text('Member Mobile Home')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.text('Sổ Cái'), findsOneWidget);
+      expect(find.text('Lịch Sử'), findsNothing);
+      expect(find.text('Đóng Góp'), findsOneWidget);
+      expect(find.text('Mã Mời'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

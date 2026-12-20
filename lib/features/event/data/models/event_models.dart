@@ -31,8 +31,10 @@ class EventPersonnelModel {
       memberName: json['memberName'] as String?,
       eventRole: (json['eventRole'] as String?) ?? '',
       isReadOnly: (json['isReadOnly'] as bool?) ?? false,
-      assignedAt: json['assignedAt'] != null
-          ? DateTime.tryParse(json['assignedAt'].toString())
+      assignedAt: (json['assignedDate'] ?? json['assignedAt']) != null
+          ? DateTime.tryParse(
+              (json['assignedDate'] ?? json['assignedAt']).toString(),
+            )
           : null,
     );
   }

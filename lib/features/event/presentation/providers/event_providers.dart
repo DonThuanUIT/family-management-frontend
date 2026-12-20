@@ -114,7 +114,9 @@ class EventListNotifier extends Notifier<EventListState> {
     }
     try {
       final list = await _repository.getEvents();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvents(list, pruneMissingEvents: true);
       state = state.copyWith(isLoading: false, events: list);
     } catch (e) {
       state = state.copyWith(
@@ -159,7 +161,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -175,13 +179,21 @@ class EventListNotifier extends Notifier<EventListState> {
     _lastMutationError = null;
     try {
       final personnel = await _repository.assignPersonnel(eventId, request);
+      EventModel? updatedEvent;
       final list = state.events.map((e) {
         if (e.eventId == eventId) {
-          return e.copyWith(personnel: personnel);
+          updatedEvent = e.copyWith(personnel: personnel);
+          return updatedEvent!;
         }
         return e;
       }).toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(
+            updatedEvent ??
+                {'eventId': eventId, 'status': 'Draft', 'personnel': personnel},
+          );
+      ref.invalidate(eventDetailsProvider(eventId));
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -200,7 +212,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -357,11 +371,17 @@ final eventLogisticsSummaryProvider = FutureProvider.autoDispose
     });
 
 final eventDetailsProvider = FutureProvider.autoDispose
-    .family<EventModel, String>(
-      (ref, eventId) =>
-          ref.watch(eventRepositoryProvider).getEventDetail(eventId),
-      retry: (_, _) => null,
-    );
+    .family<EventModel, String>((ref, eventId) async {
+      final detail = await ref
+          .watch(eventRepositoryProvider)
+          .getEventDetail(eventId);
+      if (ref.mounted) {
+        ref
+            .read(dualRbacSessionProvider.notifier)
+            .syncEventRolesFromEvent(detail);
+      }
+      return detail;
+    }, retry: (_, _) => null);
 
 /// [US-37] Bộ lọc danh mục công việc trên Bảng điều khiển Ngân sách
 enum TaskBudgetFilterCategory { all, warning, safe }

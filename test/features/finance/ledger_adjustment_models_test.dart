@@ -148,11 +148,13 @@ void main() {
         branchName: 'Chi 2',
         globalRoles: {SystemRole.roleMember},
         eventRolesByEventId: {
-          'EVT_CLOSED': EventPermissionContext(
-            eventId: 'EVT_CLOSED',
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.closed,
-          ),
+          'EVT_CLOSED': [
+            EventPermissionContext(
+              eventId: 'EVT_CLOSED',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.closed,
+            ),
+          ],
         },
       );
       expect(

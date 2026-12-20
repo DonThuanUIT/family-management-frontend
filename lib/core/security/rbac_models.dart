@@ -101,6 +101,19 @@ class EventPermissionContext {
       !isEffectiveReadOnly &&
       (role == EventContextualRole.headOfOrganizer ||
           role == EventContextualRole.organizerMember);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is EventPermissionContext &&
+        other.eventId == eventId &&
+        other.role == role &&
+        other.eventStatus == eventStatus &&
+        other.isReadOnlyFlag == isReadOnlyFlag;
+  }
+
+  @override
+  int get hashCode => Object.hash(eventId, role, eventStatus, isReadOnlyFlag);
 }
 
 /// Trạng thái phiên làm việc Dual-RBAC của người dùng hiện tại.
@@ -111,7 +124,7 @@ class DualRbacSession {
   final String branchName;
   final String? managedBranchId;
   final Set<SystemRole> globalRoles;
-  final Map<String, EventPermissionContext> eventRolesByEventId;
+  final Map<String, List<EventPermissionContext>> eventRolesByEventId;
   final PortalWorkspaceMode activePortalMode;
 
   const DualRbacSession({
@@ -196,9 +209,16 @@ class DualRbacSession {
     return 'Bạn cần quyền Trưởng tộc hoặc Trưởng chi nhánh để $actionName.';
   }
 
+  /// Danh sách toàn bộ vai trò ngữ cảnh bất biến của người dùng trong một sự kiện.
+  List<EventPermissionContext> rolesForEvent(String eventId) =>
+      eventRolesByEventId[eventId] ?? const [];
+
+  Iterable<EventPermissionContext> get _allEventRoleContexts =>
+      eventRolesByEventId.values.expand((ctxs) => ctxs);
+
   /// Kiểm tra người dùng có quyền truy cập Phân hệ Quản trị / Trưởng tộc / BTC hay không.
   bool get canAccessManagementPortal =>
-      isAdmin || isClanHead || isBranchHead || eventRolesByEventId.isNotEmpty;
+      isAdmin || isClanHead || isBranchHead || _allEventRoleContexts.isNotEmpty;
 
   /// Quy tắc D / US-59: Trưởng tộc (`ROLE_CLAN_HEAD`) hoặc Quản trị viên (`ROLE_ADMIN`)
   /// có quyền phê duyệt / từ chối bút toán bù trừ Sổ cái bất biến
@@ -213,7 +233,7 @@ class DualRbacSession {
   /// ADMIN, CLAN_HEAD, BRANCH_HEAD hoặc thành viên giữ vai trò EventTreasurer).
   bool get canProposeCommonFundDisbursement {
     if (isAdmin || isClanHead || isBranchHead) return true;
-    return eventRolesByEventId.values.any(
+    return _allEventRoleContexts.any(
       (ctx) => ctx.role == EventContextualRole.eventTreasurer,
     );
   }
@@ -228,12 +248,13 @@ class DualRbacSession {
   ///   (kể cả khi sự kiện đã Closed, vì quyết toán/bù trừ diễn ra sau bế mạc).
   bool canProposeLedgerAdjustment({String? eventId}) {
     if (isAdmin || isClanHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (ctx.role == EventContextualRole.eventTreasurer ||
-          ctx.role == EventContextualRole.headOfOrganizer) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              ctx.role == EventContextualRole.eventTreasurer ||
+              ctx.role == EventContextualRole.headOfOrganizer,
+        )) {
+      return true;
     }
     return false;
   }
@@ -241,7 +262,7 @@ class DualRbacSession {
   /// Kiểm tra người dùng có vai trò tối thiểu để truy cập màn hình Lập Đề Xuất Bù Trừ Sổ Cái hay không.
   bool get canAccessLedgerAdjustmentProposal {
     if (isAdmin || isClanHead) return true;
-    return eventRolesByEventId.values.any(
+    return _allEventRoleContexts.any(
       (ctx) =>
           ctx.role == EventContextualRole.eventTreasurer ||
           ctx.role == EventContextualRole.headOfOrganizer,
@@ -260,9 +281,9 @@ class DualRbacSession {
   }) {
     if (isClosed) return false;
     if (isAdmin || isClanHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (ctx.canManageEventTasks) return true;
+    if (eventId != null &&
+        rolesForEvent(eventId).any((ctx) => ctx.canManageEventTasks)) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -289,12 +310,13 @@ class DualRbacSession {
   /// Ràng buộc: Trưởng tộc (`ROLE_CLAN_HEAD`), Quản trị hệ thống (`ROLE_ADMIN`), hoặc Trưởng BTC (`HeadOfOrganizer`).
   bool canOperateEvent({List<dynamic>? personnel, String? eventId}) {
     if (isAdmin || isClanHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (!ctx.isEffectiveReadOnly &&
-          ctx.role == EventContextualRole.headOfOrganizer) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              !ctx.isEffectiveReadOnly &&
+              ctx.role == EventContextualRole.headOfOrganizer,
+        )) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -311,7 +333,7 @@ class DualRbacSession {
     return false;
   }
 
-  /// [US-46] Kiểm tra quyền lập phiếu tạm ứng sự kiện (LapTamUngUI).
+  /// [US-46] Kiểm tra quyền lập phiếu tạm ứng sự kiện (CreateAdvanceVoucherSheet).
   /// Ràng buộc: Sự kiện chưa Closed VÀ (là Quản trị viên, Trưởng tộc, hoặc giữ vai trò BTC: HeadOfOrganizer, OrganizerMember, EventTreasurer).
   bool canCreateAdvanceVoucher({
     required bool isClosed,
@@ -320,14 +342,15 @@ class DualRbacSession {
   }) {
     if (isClosed) return false;
     if (isAdmin || isClanHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (!ctx.isEffectiveReadOnly &&
-          (ctx.role == EventContextualRole.headOfOrganizer ||
-              ctx.role == EventContextualRole.organizerMember ||
-              ctx.role == EventContextualRole.eventTreasurer)) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              !ctx.isEffectiveReadOnly &&
+              (ctx.role == EventContextualRole.headOfOrganizer ||
+                  ctx.role == EventContextualRole.organizerMember ||
+                  ctx.role == EventContextualRole.eventTreasurer),
+        )) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -357,12 +380,13 @@ class DualRbacSession {
   }) {
     if (isClosed) return false;
     if (isAdmin || isClanHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (!ctx.isEffectiveReadOnly &&
-          ctx.role == EventContextualRole.eventTreasurer) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              !ctx.isEffectiveReadOnly &&
+              ctx.role == EventContextualRole.eventTreasurer,
+        )) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -387,13 +411,14 @@ class DualRbacSession {
     String? eventId,
   }) {
     if (isAdmin || isClanHead || isBranchHead) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (ctx.role == EventContextualRole.headOfOrganizer ||
-          ctx.role == EventContextualRole.organizerMember ||
-          ctx.role == EventContextualRole.eventTreasurer) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              ctx.role == EventContextualRole.headOfOrganizer ||
+              ctx.role == EventContextualRole.organizerMember ||
+              ctx.role == EventContextualRole.eventTreasurer,
+        )) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -421,14 +446,15 @@ class DualRbacSession {
   }) {
     if (isClosed) return false;
     if (isAdmin || isClanHead || (isBranchHead && inManagedBranch)) return true;
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (!ctx.isEffectiveReadOnly &&
-          (ctx.role == EventContextualRole.headOfOrganizer ||
-              ctx.role == EventContextualRole.organizerMember ||
-              ctx.role == EventContextualRole.eventTreasurer)) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              !ctx.isEffectiveReadOnly &&
+              (ctx.role == EventContextualRole.headOfOrganizer ||
+                  ctx.role == EventContextualRole.organizerMember ||
+                  ctx.role == EventContextualRole.eventTreasurer),
+        )) {
+      return true;
     }
     if (personnel != null) {
       for (final p in personnel) {
@@ -504,7 +530,7 @@ class DualRbacSession {
   /// `ROLE_ADMIN`, `ROLE_CLAN_HEAD`, `ROLE_BRANCH_HEAD` hoặc nhân sự sự kiện (`EventTreasurer`, `HeadOfOrganizer`).
   bool get canAccessContributionDesk {
     if (isAdmin || isClanHead || isBranchHead) return true;
-    return eventRolesByEventId.values.any(
+    return _allEventRoleContexts.any(
       (ctx) =>
           ctx.role == EventContextualRole.eventTreasurer ||
           ctx.role == EventContextualRole.headOfOrganizer,
@@ -527,11 +553,9 @@ class DualRbacSession {
     List<dynamic>? personnel,
     String? eventId,
   }) {
-    if (eventId != null && eventRolesByEventId.containsKey(eventId)) {
-      final ctx = eventRolesByEventId[eventId]!;
-      if (allowedRoles.contains(ctx.role)) {
-        return true;
-      }
+    if (eventId != null &&
+        rolesForEvent(eventId).any((ctx) => allowedRoles.contains(ctx.role))) {
+      return true;
     }
     if (personnel != null && memberId.trim().isNotEmpty) {
       final allowedCodes = allowedRoles.map((r) => r.code).toSet();
@@ -599,7 +623,7 @@ class DualRbacSession {
     String? branchName,
     String? managedBranchId,
     Set<SystemRole>? globalRoles,
-    Map<String, EventPermissionContext>? eventRolesByEventId,
+    Map<String, List<EventPermissionContext>>? eventRolesByEventId,
     PortalWorkspaceMode? activePortalMode,
   }) {
     return DualRbacSession(
@@ -633,40 +657,65 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
     state = state.copyWith(managedBranchId: branchId);
   }
 
+  /// Đồng bộ vai trò ngữ cảnh cho một sự kiện đơn lẻ (chỉ dọn vai trò bị thu hồi
+  /// trên đúng `eventId` đó, không xóa vai trò của các sự kiện khác).
+  void syncEventRolesFromEvent(dynamic event) {
+    syncEventRolesFromEvents([event], pruneMissingEvents: false);
+  }
+
   /// Đồng bộ vai trò ngữ cảnh sự kiện (`eventRolesByEventId`) từ danh sách sự kiện trả về.
-  void syncEventRolesFromEvents(List<dynamic> events) {
+  /// - Hỗ trợ đa vai trò (`List<EventPermissionContext>`) trên cùng một `eventId`.
+  /// - Dọn sạch vai trò bị thu hồi trên từng sự kiện khi `personnel` được cung cấp.
+  /// - Khi `pruneMissingEvents == true` (mặc định khi tải full danh sách sự kiện),
+  ///   xóa luôn các `eventId` không còn xuất hiện trong danh sách trả về.
+  /// - Tự động hạ `activePortalMode` về `memberPortal` nếu người dùng mất hết quyền quản trị.
+  void syncEventRolesFromEvents(
+    List<dynamic> events, {
+    bool pruneMissingEvents = true,
+  }) {
     final currentMemberId = state.memberId.trim();
     if (currentMemberId.isEmpty) return;
 
-    final nextMap = Map<String, EventPermissionContext>.from(
-      state.eventRolesByEventId,
-    );
-    var changed = false;
+    final nextMap = pruneMissingEvents
+        ? <String, List<EventPermissionContext>>{}
+        : Map<String, List<EventPermissionContext>>.from(
+            state.eventRolesByEventId,
+          );
 
     for (final ev in events) {
-      final String eventId;
+      final String rawEventId;
       final String? rawStatus;
       final List<dynamic>? personnel;
       final bool isClosed;
 
       if (ev is Map) {
-        eventId = (ev['eventId'] as String?) ?? '';
+        rawEventId = (ev['eventId'] as String?) ?? '';
         rawStatus = ev['status']?.toString();
         personnel = ev['personnel'] as List<dynamic>?;
         isClosed = rawStatus?.toLowerCase() == 'closed';
       } else {
-        eventId = (ev.eventId as String?) ?? '';
+        rawEventId = (ev.eventId as String?) ?? '';
         rawStatus = ev.status?.toString();
         personnel = ev.personnel as List<dynamic>?;
         isClosed =
             (ev.isClosed as bool?) ?? (rawStatus?.toLowerCase() == 'closed');
       }
-      if (eventId.isEmpty || personnel == null) continue;
+      final eventId = rawEventId.trim();
+      if (eventId.isEmpty) continue;
+
+      if (personnel == null) {
+        if (pruneMissingEvents &&
+            state.eventRolesByEventId.containsKey(eventId)) {
+          nextMap[eventId] = state.eventRolesByEventId[eventId]!;
+        }
+        continue;
+      }
 
       final lifecycle = isClosed
           ? EventLifecycleStatus.closed
           : EventLifecycleStatus.fromCode(rawStatus);
 
+      final roleMap = <EventContextualRole, EventPermissionContext>{};
       for (final p in personnel) {
         final String pMemberId;
         final String? pRoleCode;
@@ -684,26 +733,56 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
         final parsedRole = EventContextualRole.fromCode(pRoleCode);
         if (parsedRole == null) continue;
 
-        final prev = nextMap[eventId];
-        if (prev == null ||
-            prev.role != parsedRole ||
-            prev.eventStatus != lifecycle ||
-            prev.isReadOnlyFlag != pReadOnly) {
-          nextMap[eventId] = EventPermissionContext(
-            eventId: eventId,
-            role: parsedRole,
-            eventStatus: lifecycle,
-            isReadOnlyFlag: pReadOnly,
-          );
-          changed = true;
-        }
-        break;
+        final existing = roleMap[parsedRole];
+        roleMap[parsedRole] = EventPermissionContext(
+          eventId: eventId,
+          role: parsedRole,
+          eventStatus: lifecycle,
+          isReadOnlyFlag: (existing?.isReadOnlyFlag ?? false) || pReadOnly,
+        );
+      }
+
+      final roles = roleMap.values.toList()
+        ..sort((a, b) => a.role.index.compareTo(b.role.index));
+
+      if (roles.isEmpty) {
+        nextMap.remove(eventId);
+      } else {
+        nextMap[eventId] = List<EventPermissionContext>.unmodifiable(roles);
       }
     }
 
-    if (changed) {
-      state = state.copyWith(eventRolesByEventId: nextMap);
+    final immutableNextMap =
+        Map<String, List<EventPermissionContext>>.unmodifiable(nextMap);
+    final candidate = state.copyWith(eventRolesByEventId: immutableNextMap);
+    final nextMode =
+        (!candidate.canAccessManagementPortal &&
+            candidate.activePortalMode == PortalWorkspaceMode.managementPortal)
+        ? PortalWorkspaceMode.memberPortal
+        : candidate.activePortalMode;
+
+    if (!_eventRoleMapsEqual(state.eventRolesByEventId, immutableNextMap) ||
+        nextMode != state.activePortalMode) {
+      state = candidate.copyWith(activePortalMode: nextMode);
     }
+  }
+
+  static bool _eventRoleMapsEqual(
+    Map<String, List<EventPermissionContext>> a,
+    Map<String, List<EventPermissionContext>> b,
+  ) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      final otherList = b[entry.key];
+      if (otherList == null || otherList.length != entry.value.length) {
+        return false;
+      }
+      for (var i = 0; i < entry.value.length; i++) {
+        if (entry.value[i] != otherList[i]) return false;
+      }
+    }
+    return true;
   }
 
   void switchPortalMode(PortalWorkspaceMode mode) {

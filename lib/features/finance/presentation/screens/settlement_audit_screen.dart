@@ -715,8 +715,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               eventId: widget.eventId,
               personnel: event.personnel,
             )) &&
-        adv.status != AdvanceVoucherStatusEnum.choGiaoTien &&
-        adv.status != AdvanceVoucherStatusEnum.daHuy;
+        adv.status != AdvanceVoucherStatusEnum.pendingDisbursement &&
+        adv.status != AdvanceVoucherStatusEnum.cancelled;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
