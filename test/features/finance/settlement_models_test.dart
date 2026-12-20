@@ -7,7 +7,7 @@ void main() {
     test('fromCode maps correct statuses', () {
       expect(
         ExpenseSettlementStatusEnum.fromCode('ChoDoiSoat'),
-        equals(ExpenseSettlementStatusEnum.choDoiSoat),
+        equals(ExpenseSettlementStatusEnum.awaitingVerification),
       );
       expect(
         ExpenseSettlementStatusEnum.fromCode('PendingReview'),
@@ -30,11 +30,11 @@ void main() {
     test('default fallback is ChoDoiSoat for null or unknown code', () {
       expect(
         ExpenseSettlementStatusEnum.fromCode(null),
-        equals(ExpenseSettlementStatusEnum.choDoiSoat),
+        equals(ExpenseSettlementStatusEnum.awaitingVerification),
       );
       expect(
         ExpenseSettlementStatusEnum.fromCode('unknown_code'),
-        equals(ExpenseSettlementStatusEnum.choDoiSoat),
+        equals(ExpenseSettlementStatusEnum.awaitingVerification),
       );
     });
   });
@@ -47,8 +47,8 @@ void main() {
         advanceAmount: 10000000,
         actualExpenseAmount: 12500000,
         differenceAmount: 2500000,
-        advanceVoucherStatus: AdvanceVoucherStatusEnum.choDoiSoat,
-        settlementStatus: ExpenseSettlementStatusEnum.choDoiSoat,
+        advanceVoucherStatus: AdvanceVoucherStatusEnum.pendingReview,
+        settlementStatus: ExpenseSettlementStatusEnum.awaitingVerification,
       );
 
       expect(model.isDeficit, isTrue);
@@ -66,8 +66,8 @@ void main() {
         advanceAmount: 10000000,
         actualExpenseAmount: 8500000,
         differenceAmount: -1500000,
-        advanceVoucherStatus: AdvanceVoucherStatusEnum.choDoiSoat,
-        settlementStatus: ExpenseSettlementStatusEnum.choDoiSoat,
+        advanceVoucherStatus: AdvanceVoucherStatusEnum.pendingReview,
+        settlementStatus: ExpenseSettlementStatusEnum.awaitingVerification,
       );
 
       expect(model.isDeficit, isFalse);
@@ -87,7 +87,7 @@ void main() {
           advanceAmount: 5000000,
           actualExpenseAmount: 5000000,
           differenceAmount: 0,
-          advanceVoucherStatus: AdvanceVoucherStatusEnum.daTatToan,
+          advanceVoucherStatus: AdvanceVoucherStatusEnum.settled,
           settlementStatus: ExpenseSettlementStatusEnum.settled,
         );
 
@@ -106,8 +106,8 @@ void main() {
         actualExpenseAmount: 1000000,
         differenceAmount: 0,
         invoiceAttachmentUrl: 'https://example.com/inv1.jpg; https://example.com/inv2.png,https://example.com/inv3.pdf',
-        advanceVoucherStatus: AdvanceVoucherStatusEnum.choDoiSoat,
-        settlementStatus: ExpenseSettlementStatusEnum.choDoiSoat,
+        advanceVoucherStatus: AdvanceVoucherStatusEnum.pendingReview,
+        settlementStatus: ExpenseSettlementStatusEnum.awaitingVerification,
       );
 
       expect(model.invoiceAttachmentUrls.length, equals(3));

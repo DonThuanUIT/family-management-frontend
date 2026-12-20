@@ -4,12 +4,12 @@ import '../../../../core/utils/formatters.dart';
 
 /// Trạng thái phiếu tạm ứng sự kiện theo backend Flyway V25, V26 và enum `AdvanceVoucherStatus`.
 enum AdvanceVoucherStatusEnum {
-  choGiaoTien('ChoGiaoTien', 'Chờ giao tiền'),
-  chuaTatToan('ChuaTatToan', 'Chưa tất toán'),
-  choDoiSoat('ChoDoiSoat', 'Chờ đối soát'),
-  daTatToan('DaTatToan', 'Đã tất toán'),
-  daHuy('DaHuy', 'Đã hủy'),
-  quaHan('QuaHan', 'Quá hạn quyết toán');
+  pendingDisbursement('ChoGiaoTien', 'Chờ giao tiền'),
+  unsettled('ChuaTatToan', 'Chưa tất toán'),
+  pendingReview('ChoDoiSoat', 'Chờ đối soát'),
+  settled('DaTatToan', 'Đã tất toán'),
+  cancelled('DaHuy', 'Đã hủy'),
+  overdue('QuaHan', 'Quá hạn quyết toán');
 
   final String code;
   final String displayName;
@@ -17,88 +17,88 @@ enum AdvanceVoucherStatusEnum {
   const AdvanceVoucherStatusEnum(this.code, this.displayName);
 
   static AdvanceVoucherStatusEnum fromCode(String? code) {
-    if (code == null) return AdvanceVoucherStatusEnum.choGiaoTien;
+    if (code == null) return AdvanceVoucherStatusEnum.pendingDisbursement;
     final lower = code.toLowerCase();
     if (lower == 'pendingdisbursement')
-      return AdvanceVoucherStatusEnum.choGiaoTien;
-    if (lower == 'undisbursed') return AdvanceVoucherStatusEnum.chuaTatToan;
+      return AdvanceVoucherStatusEnum.pendingDisbursement;
+    if (lower == 'undisbursed') return AdvanceVoucherStatusEnum.unsettled;
     if (lower == 'chodoisoat' || lower == 'pendingreview')
-      return AdvanceVoucherStatusEnum.choDoiSoat;
-    if (lower == 'settled') return AdvanceVoucherStatusEnum.daTatToan;
-    if (lower == 'cancelled') return AdvanceVoucherStatusEnum.daHuy;
+      return AdvanceVoucherStatusEnum.pendingReview;
+    if (lower == 'settled') return AdvanceVoucherStatusEnum.settled;
+    if (lower == 'cancelled') return AdvanceVoucherStatusEnum.cancelled;
     if (lower == 'overdue' || lower == 'quahan')
-      return AdvanceVoucherStatusEnum.quaHan;
+      return AdvanceVoucherStatusEnum.overdue;
 
     return AdvanceVoucherStatusEnum.values.firstWhere(
       (e) => e.code.toLowerCase() == lower,
-      orElse: () => AdvanceVoucherStatusEnum.choGiaoTien,
+      orElse: () => AdvanceVoucherStatusEnum.pendingDisbursement,
     );
   }
 
   Color get badgeBackgroundColor {
     switch (this) {
-      case AdvanceVoucherStatusEnum.choGiaoTien:
+      case AdvanceVoucherStatusEnum.pendingDisbursement:
         return const Color(0xFFFEF3C7); // Hổ phách nhạt
-      case AdvanceVoucherStatusEnum.chuaTatToan:
+      case AdvanceVoucherStatusEnum.unsettled:
         return const Color(0xFFE0F2FE); // Xanh dương nhạt
-      case AdvanceVoucherStatusEnum.choDoiSoat:
+      case AdvanceVoucherStatusEnum.pendingReview:
         return const Color(0xFFFEF9C3); // Vàng chanh nhạt
-      case AdvanceVoucherStatusEnum.daTatToan:
+      case AdvanceVoucherStatusEnum.settled:
         return const Color(0xFFDCFCE7); // Xanh lá nhạt
-      case AdvanceVoucherStatusEnum.daHuy:
+      case AdvanceVoucherStatusEnum.cancelled:
         return const Color(0xFFF3F4F6); // Xám
-      case AdvanceVoucherStatusEnum.quaHan:
+      case AdvanceVoucherStatusEnum.overdue:
         return const Color(0xFFFFDAD6); // Đỏ hồng nhạt
     }
   }
 
   Color get badgeTextColor {
     switch (this) {
-      case AdvanceVoucherStatusEnum.choGiaoTien:
+      case AdvanceVoucherStatusEnum.pendingDisbursement:
         return const Color(0xFFB45309);
-      case AdvanceVoucherStatusEnum.chuaTatToan:
+      case AdvanceVoucherStatusEnum.unsettled:
         return const Color(0xFF0369A1);
-      case AdvanceVoucherStatusEnum.choDoiSoat:
+      case AdvanceVoucherStatusEnum.pendingReview:
         return const Color(0xFF854D0E);
-      case AdvanceVoucherStatusEnum.daTatToan:
+      case AdvanceVoucherStatusEnum.settled:
         return const Color(0xFF15803D);
-      case AdvanceVoucherStatusEnum.daHuy:
+      case AdvanceVoucherStatusEnum.cancelled:
         return const Color(0xFF4B5563);
-      case AdvanceVoucherStatusEnum.quaHan:
+      case AdvanceVoucherStatusEnum.overdue:
         return const Color(0xFFBA1A1A);
     }
   }
 
   Color get badgeBorderColor {
     switch (this) {
-      case AdvanceVoucherStatusEnum.choGiaoTien:
+      case AdvanceVoucherStatusEnum.pendingDisbursement:
         return const Color(0xFFF59E0B);
-      case AdvanceVoucherStatusEnum.chuaTatToan:
+      case AdvanceVoucherStatusEnum.unsettled:
         return const Color(0xFF38BDF8);
-      case AdvanceVoucherStatusEnum.choDoiSoat:
+      case AdvanceVoucherStatusEnum.pendingReview:
         return const Color(0xFFEAB308);
-      case AdvanceVoucherStatusEnum.daTatToan:
+      case AdvanceVoucherStatusEnum.settled:
         return const Color(0xFF4ADE80);
-      case AdvanceVoucherStatusEnum.daHuy:
+      case AdvanceVoucherStatusEnum.cancelled:
         return const Color(0xFF9CA3AF);
-      case AdvanceVoucherStatusEnum.quaHan:
+      case AdvanceVoucherStatusEnum.overdue:
         return const Color(0xFFFCA5A5);
     }
   }
 
   IconData get icon {
     switch (this) {
-      case AdvanceVoucherStatusEnum.choGiaoTien:
+      case AdvanceVoucherStatusEnum.pendingDisbursement:
         return Icons.hourglass_top_rounded;
-      case AdvanceVoucherStatusEnum.chuaTatToan:
+      case AdvanceVoucherStatusEnum.unsettled:
         return Icons.paid_outlined;
-      case AdvanceVoucherStatusEnum.choDoiSoat:
+      case AdvanceVoucherStatusEnum.pendingReview:
         return Icons.receipt_long_outlined;
-      case AdvanceVoucherStatusEnum.daTatToan:
+      case AdvanceVoucherStatusEnum.settled:
         return Icons.check_circle_outline_rounded;
-      case AdvanceVoucherStatusEnum.daHuy:
+      case AdvanceVoucherStatusEnum.cancelled:
         return Icons.cancel_outlined;
-      case AdvanceVoucherStatusEnum.quaHan:
+      case AdvanceVoucherStatusEnum.overdue:
         return Icons.warning_amber_rounded;
     }
   }
@@ -161,22 +161,22 @@ class AdvanceVoucherModel {
       overdueAt != null ? AppFormatters.formatDateTime(overdueAt!) : null;
 
   bool get isPendingDisbursement =>
-      status == AdvanceVoucherStatusEnum.choGiaoTien;
+      status == AdvanceVoucherStatusEnum.pendingDisbursement;
 
-  bool get isDisbursed => status == AdvanceVoucherStatusEnum.chuaTatToan;
+  bool get isDisbursed => status == AdvanceVoucherStatusEnum.unsettled;
 
   bool get isPendingReconciliation =>
-      status == AdvanceVoucherStatusEnum.choDoiSoat;
+      status == AdvanceVoucherStatusEnum.pendingReview;
 
-  bool get isSettled => status == AdvanceVoucherStatusEnum.daTatToan;
+  bool get isSettled => status == AdvanceVoucherStatusEnum.settled;
 
-  bool get isCancelled => status == AdvanceVoucherStatusEnum.daHuy;
+  bool get isCancelled => status == AdvanceVoucherStatusEnum.cancelled;
 
   /// Khoản tạm ứng bị xem là quá hạn nộp chứng từ nếu đã được chuyển sang `QuaHan`
   /// HOẶC đang ở `ChuaTatToan` nhưng thời gian hiện tại đã vượt qua `settlementDeadline`.
   bool get isOverdue =>
-      status == AdvanceVoucherStatusEnum.quaHan ||
-      (status == AdvanceVoucherStatusEnum.chuaTatToan &&
+      status == AdvanceVoucherStatusEnum.overdue ||
+      (status == AdvanceVoucherStatusEnum.unsettled &&
           settlementDeadline.isBefore(DateTime.now()));
 
   /// Số ngày trễ hạn nộp chứng từ.

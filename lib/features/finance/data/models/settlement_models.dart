@@ -5,7 +5,7 @@ import 'advance_voucher_models.dart';
 
 /// Trạng thái của Phiếu quyết toán chi tiêu thực tế (US-54, US-55, US-56, US-12).
 enum ExpenseSettlementStatusEnum {
-  choDoiSoat('ChoDoiSoat', 'Chờ đối soát'),
+  awaitingVerification('ChoDoiSoat', 'Chờ đối soát'),
   pendingReview('PendingReview', 'Chờ duyệt'),
   valid('Valid', 'Hợp lệ'),
   needsExplanation('NeedsExplanation', 'Cần giải trình'),
@@ -17,7 +17,7 @@ enum ExpenseSettlementStatusEnum {
   const ExpenseSettlementStatusEnum(this.code, this.displayName);
 
   static ExpenseSettlementStatusEnum fromCode(String? code) {
-    if (code == null) return ExpenseSettlementStatusEnum.choDoiSoat;
+    if (code == null) return ExpenseSettlementStatusEnum.awaitingVerification;
     final lower = code.toLowerCase();
     if (lower == 'pendingreview' || lower == 'cho_duyet') {
       return ExpenseSettlementStatusEnum.pendingReview;
@@ -33,13 +33,13 @@ enum ExpenseSettlementStatusEnum {
     }
     return ExpenseSettlementStatusEnum.values.firstWhere(
       (e) => e.code.toLowerCase() == lower,
-      orElse: () => ExpenseSettlementStatusEnum.choDoiSoat,
+      orElse: () => ExpenseSettlementStatusEnum.awaitingVerification,
     );
   }
 
   Color get badgeBackgroundColor {
     switch (this) {
-      case ExpenseSettlementStatusEnum.choDoiSoat:
+      case ExpenseSettlementStatusEnum.awaitingVerification:
       case ExpenseSettlementStatusEnum.pendingReview:
         return const Color(0xFFFEF3C7); // Hổ phách nhạt
       case ExpenseSettlementStatusEnum.valid:
@@ -53,7 +53,7 @@ enum ExpenseSettlementStatusEnum {
 
   Color get badgeTextColor {
     switch (this) {
-      case ExpenseSettlementStatusEnum.choDoiSoat:
+      case ExpenseSettlementStatusEnum.awaitingVerification:
       case ExpenseSettlementStatusEnum.pendingReview:
         return const Color(0xFFB45309);
       case ExpenseSettlementStatusEnum.valid:
@@ -67,7 +67,7 @@ enum ExpenseSettlementStatusEnum {
 
   Color get badgeBorderColor {
     switch (this) {
-      case ExpenseSettlementStatusEnum.choDoiSoat:
+      case ExpenseSettlementStatusEnum.awaitingVerification:
       case ExpenseSettlementStatusEnum.pendingReview:
         return const Color(0xFFF59E0B);
       case ExpenseSettlementStatusEnum.valid:
@@ -81,7 +81,7 @@ enum ExpenseSettlementStatusEnum {
 
   IconData get icon {
     switch (this) {
-      case ExpenseSettlementStatusEnum.choDoiSoat:
+      case ExpenseSettlementStatusEnum.awaitingVerification:
       case ExpenseSettlementStatusEnum.pendingReview:
         return Icons.hourglass_top_rounded;
       case ExpenseSettlementStatusEnum.valid:

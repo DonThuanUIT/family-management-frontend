@@ -20,7 +20,7 @@ import '../widgets/immutable_ledger_detail_panel.dart';
 import '../widgets/immutable_ledger_widgets.dart';
 import '../../../../core/theme/app_theme.dart';
 
-/// Màn hình Sổ Cái Quỹ Chung Bất Biến (`SoLedgerUI`, US-61 / US-62):
+/// Màn hình Sổ Cái Quỹ Chung Bất Biến (`ImmutableLedgerScreen`, US-61 / US-62):
 /// - Bảng lịch sử dòng tiền kèm cột `Biến động` & `Số dư lũy kế` tức thời.
 /// - Tag liên kết nhảy nhanh giữa bút toán gốc ↔ bút toán bù trừ (tự cuộn + highlight).
 /// - Lọc khoảng ngày (`from`/`to`), đảo chiều sắp xếp (`DESC`/`ASC`), lịch Dương + Âm lịch.

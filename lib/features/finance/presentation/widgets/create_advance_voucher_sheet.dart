@@ -13,7 +13,7 @@ import '../../../task/data/models/task_models.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/advance_voucher_providers.dart';
 
-/// Giao diện Lập phiếu tạm ứng (LapTamUngUI - US-46).
+/// Giao diện Lập phiếu tạm ứng (CreateAdvanceVoucherSheet - US-46).
 /// Gắn trực tiếp với hạng mục công việc (TaskModel) và tự động điền sẵn
 /// các thông số định mức ngân sách, người phụ trách, thời hạn đối soát.
 class CreateAdvanceVoucherSheet extends ConsumerStatefulWidget {

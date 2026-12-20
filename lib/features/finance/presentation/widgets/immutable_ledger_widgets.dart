@@ -955,7 +955,7 @@ class _DesktopKpiCard extends StatelessWidget {
   }
 }
 
-/// Bảng Desktop Sổ Cái Quỹ Chung (`SoLedgerUI`: Biến động + Số dư lũy kế tức thời + Tag nhảy nhanh + SHA-256).
+/// Bảng Desktop Sổ Cái Quỹ Chung (`ImmutableLedgerScreen`: Biến động + Số dư lũy kế tức thời + Tag nhảy nhanh + SHA-256).
 class ImmutableLedgerDesktopTable extends StatelessWidget {
   final List<LedgerHistoryItemModel> items;
   final Map<String, int> blockNumbersByTxId;

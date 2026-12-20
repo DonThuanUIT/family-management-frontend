@@ -7,34 +7,37 @@ void main() {
     test('fromCode parses all standard backend statuses', () {
       expect(
         AdvanceVoucherStatusEnum.fromCode('ChoGiaoTien'),
-        AdvanceVoucherStatusEnum.choGiaoTien,
+        AdvanceVoucherStatusEnum.pendingDisbursement,
       );
       expect(
         AdvanceVoucherStatusEnum.fromCode('ChuaTatToan'),
-        AdvanceVoucherStatusEnum.chuaTatToan,
+        AdvanceVoucherStatusEnum.unsettled,
       );
       expect(
         AdvanceVoucherStatusEnum.fromCode('DaTatToan'),
-        AdvanceVoucherStatusEnum.daTatToan,
+        AdvanceVoucherStatusEnum.settled,
       );
       expect(
         AdvanceVoucherStatusEnum.fromCode('DaHuy'),
-        AdvanceVoucherStatusEnum.daHuy,
+        AdvanceVoucherStatusEnum.cancelled,
       );
     });
 
-    test('fromCode defaults to choGiaoTien for unknown string', () {
+    test('fromCode defaults to pendingDisbursement for unknown string', () {
       expect(
         AdvanceVoucherStatusEnum.fromCode('UNKNOWN_STATUS'),
-        AdvanceVoucherStatusEnum.choGiaoTien,
+        AdvanceVoucherStatusEnum.pendingDisbursement,
       );
     });
 
     test('displayName returns Vietnamese text', () {
-      expect(AdvanceVoucherStatusEnum.choGiaoTien.displayName, 'Chờ giao tiền');
-      expect(AdvanceVoucherStatusEnum.chuaTatToan.displayName, 'Chưa tất toán');
-      expect(AdvanceVoucherStatusEnum.daTatToan.displayName, 'Đã tất toán');
-      expect(AdvanceVoucherStatusEnum.daHuy.displayName, 'Đã hủy');
+      expect(
+        AdvanceVoucherStatusEnum.pendingDisbursement.displayName,
+        'Chờ giao tiền',
+      );
+      expect(AdvanceVoucherStatusEnum.unsettled.displayName, 'Chưa tất toán');
+      expect(AdvanceVoucherStatusEnum.settled.displayName, 'Đã tất toán');
+      expect(AdvanceVoucherStatusEnum.cancelled.displayName, 'Đã hủy');
     });
 
     test('badge styling colors and icons are provided', () {
@@ -71,7 +74,7 @@ void main() {
       expect(model.advanceVoucherId, 'ADV_001');
       expect(model.taskId, 'TASK_001');
       expect(model.advanceAmount, 3500000);
-      expect(model.status, AdvanceVoucherStatusEnum.choGiaoTien);
+      expect(model.status, AdvanceVoucherStatusEnum.pendingDisbursement);
       expect(model.recipientMemberName, 'Nguyễn Văn A');
       expect(model.formattedAdvanceAmount, contains('3.500.000'));
       expect(model.isPendingDisbursement, isTrue);
@@ -97,7 +100,7 @@ void main() {
 
       final model = AdvanceVoucherModel.fromJson(disbursedJson);
 
-      expect(model.status, AdvanceVoucherStatusEnum.chuaTatToan);
+      expect(model.status, AdvanceVoucherStatusEnum.unsettled);
       expect(model.isPendingDisbursement, isFalse);
       expect(model.isDisbursed, isTrue);
       expect(model.treasurerAccountId, 'ACC_TREASURER');

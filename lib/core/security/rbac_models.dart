@@ -333,7 +333,7 @@ class DualRbacSession {
     return false;
   }
 
-  /// [US-46] Kiểm tra quyền lập phiếu tạm ứng sự kiện (LapTamUngUI).
+  /// [US-46] Kiểm tra quyền lập phiếu tạm ứng sự kiện (CreateAdvanceVoucherSheet).
   /// Ràng buộc: Sự kiện chưa Closed VÀ (là Quản trị viên, Trưởng tộc, hoặc giữ vai trò BTC: HeadOfOrganizer, OrganizerMember, EventTreasurer).
   bool canCreateAdvanceVoucher({
     required bool isClosed,
