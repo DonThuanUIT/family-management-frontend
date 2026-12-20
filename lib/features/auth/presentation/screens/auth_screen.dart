@@ -85,7 +85,9 @@ class AuthScreen extends ConsumerWidget {
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
-                        ...session.eventRolesByEventId.values.map(
+                        ...session.eventRolesByEventId.values
+                            .expand((ctxs) => ctxs)
+                            .map(
                           (ctx) => ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.event_available),
