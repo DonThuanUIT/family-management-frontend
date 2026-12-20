@@ -114,6 +114,17 @@ class _StubEventRepository implements EventRepository {
       throw UnimplementedError();
 
   @override
+  Future<RegistrationModel> submitRegistrationChange(
+    String eventId,
+    String registrationId,
+    RegistrationChange change,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<RegistrationModel>> pendingRegistrations(String eventId) =>
+      throw UnimplementedError();
+
+  @override
   Future<RegistrationModel?> getMyRegistration(String eventId) =>
       throw UnimplementedError();
 
