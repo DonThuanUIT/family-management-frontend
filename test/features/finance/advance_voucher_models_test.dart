@@ -151,7 +151,7 @@ void main() {
 
     DualRbacSession createSession({
       required Set<SystemRole> globalRoles,
-      Map<String, EventPermissionContext> eventRoles = const {},
+      Map<String, List<EventPermissionContext>> eventRoles = const {},
       String memberId = 'MEM_001',
     }) {
       return DualRbacSession(
@@ -201,11 +201,13 @@ void main() {
       final treasurerSession = createSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -231,11 +233,13 @@ void main() {
         final headOfOrganizerSession = createSession(
           globalRoles: {SystemRole.roleMember},
           eventRoles: {
-            eventId: const EventPermissionContext(
-              eventId: eventId,
-              role: EventContextualRole.headOfOrganizer,
-              eventStatus: EventLifecycleStatus.ongoing,
-            ),
+            eventId: const [
+              EventPermissionContext(
+                eventId: eventId,
+                role: EventContextualRole.headOfOrganizer,
+                eventStatus: EventLifecycleStatus.ongoing,
+              ),
+            ],
           },
         );
         expect(
@@ -256,11 +260,13 @@ void main() {
         final organizerMemberSession = createSession(
           globalRoles: {SystemRole.roleMember},
           eventRoles: {
-            eventId: const EventPermissionContext(
-              eventId: eventId,
-              role: EventContextualRole.organizerMember,
-              eventStatus: EventLifecycleStatus.ongoing,
-            ),
+            eventId: const [
+              EventPermissionContext(
+                eventId: eventId,
+                role: EventContextualRole.organizerMember,
+                eventStatus: EventLifecycleStatus.ongoing,
+              ),
+            ],
           },
         );
         expect(
@@ -304,11 +310,13 @@ void main() {
       final treasurerSession = createSession(
         globalRoles: {SystemRole.roleClanHead},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.closed,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.closed,
+            ),
+          ],
         },
       );
 

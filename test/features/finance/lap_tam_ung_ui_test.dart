@@ -131,7 +131,7 @@ void main() {
 
   DualRbacSession createTestSession({
     required Set<SystemRole> globalRoles,
-    Map<String, EventPermissionContext> eventRoles = const {},
+    Map<String, List<EventPermissionContext>> eventRoles = const {},
     String memberId = 'MEM_001',
   }) {
     return DualRbacSession(
@@ -280,11 +280,13 @@ void main() {
         globalRoles: {SystemRole.roleMember},
         memberId: 'MEM_TREASURER',
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -344,11 +346,13 @@ void main() {
         final treasurerSession = createTestSession(
           globalRoles: {SystemRole.roleMember},
           eventRoles: {
-            eventId: const EventPermissionContext(
-              eventId: eventId,
-              role: EventContextualRole.eventTreasurer,
-              eventStatus: EventLifecycleStatus.ongoing,
-            ),
+            eventId: const [
+              EventPermissionContext(
+                eventId: eventId,
+                role: EventContextualRole.eventTreasurer,
+                eventStatus: EventLifecycleStatus.ongoing,
+              ),
+            ],
           },
         );
 

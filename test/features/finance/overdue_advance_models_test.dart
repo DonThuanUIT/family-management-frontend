@@ -137,7 +137,7 @@ void main() {
 
     DualRbacSession createSession({
       required Set<SystemRole> globalRoles,
-      Map<String, EventPermissionContext> eventRoles = const {},
+      Map<String, List<EventPermissionContext>> eventRoles = const {},
     }) {
       return DualRbacSession(
         accountId: 'ACC_001',
@@ -161,11 +161,13 @@ void main() {
       final treasurerSession = createSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -182,11 +184,13 @@ void main() {
       final organizerMemberSession = createSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.organizerMember,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.organizerMember,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
