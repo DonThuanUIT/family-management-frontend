@@ -1,0 +1,507 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/error_message_box.dart';
+import '../../../../core/widgets/heritage_card.dart';
+import '../../../../core/widgets/heritage_empty_state.dart';
+import '../../../../core/widgets/heritage_filter_bar.dart';
+import '../../../../core/widgets/heritage_page_header.dart';
+import '../../../../core/widgets/heritage_shell_scope.dart';
+import '../../../../core/widgets/heritage_status_badge.dart';
+import '../../data/models/admin_portal_models.dart';
+import '../providers/admin_portal_providers.dart';
+
+class AdminClansScreen extends ConsumerStatefulWidget {
+  const AdminClansScreen({super.key});
+
+  @override
+  ConsumerState<AdminClansScreen> createState() => _AdminClansScreenState();
+}
+
+class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  bool _isMutating = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleClanStatus(AdminClanSummaryModel clan) async {
+    if (_isMutating) return;
+    final nextStatus = clan.isActive ? 'Suspended' : 'Active';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          clan.isActive
+              ? 'Xác nhận tạm ngưng dòng họ?'
+              : 'Xác nhận kích hoạt dòng họ?',
+        ),
+        content: Text(
+          clan.isActive
+              ? 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái Suspended.'
+              : 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại (Active).',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: clan.isActive
+                  ? AppColors.danger
+                  : AppColors.emerald,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(clan.isActive ? 'Tạm ngưng' : 'Kích hoạt'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isMutating = true);
+    try {
+      await ref
+          .read(adminPortalControllerProvider)
+          .updateClanStatus(clan.clanId, nextStatus);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Đã cập nhật trạng thái dòng họ ${clan.clanId} sang $nextStatus.',
+            ),
+            backgroundColor: AppColors.emerald,
+          ),
+        );
+      }
+    } catch (err) {
+      if (mounted) {
+        await showErrorMessageBox(
+          context: context,
+          title: 'Cập nhật trạng thái thất bại',
+          error: err,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isMutating = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = ref.watch(adminClansQueryProvider);
+    final pageAsync = ref.watch(adminClansPageProvider);
+    final selectedClanId = ref.watch(adminSelectedClanIdProvider);
+
+    return Scaffold(
+      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 900;
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 28 : 16,
+              vertical: isDesktop ? 24 : 16,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1320),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HeritagePageHeader(
+                      title: 'Quản Lý Đa Dòng Họ',
+                      subtitle: 'Giám sát trạng thái hoạt động, số lượng thành viên và số dư quỹ chung của từng dòng họ.',
+                      actions: [
+                        if (selectedClanId != null && selectedClanId.isNotEmpty)
+                          OutlinedButton.icon(
+                            onPressed: () => ref
+                                .read(adminPortalControllerProvider)
+                                .selectTargetClan(null),
+                            icon: const Icon(Icons.public, size: 16),
+                            label: const Text('Chế độ toàn hệ thống'),
+                          ),
+                      ],
+                    ),
+                    if (selectedClanId != null &&
+                        selectedClanId.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primary.withAlpha(80),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline,
+                              color: AppColors.primary,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Ngữ cảnh X-Clan-Id hiện tại: $selectedClanId',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    HeritageFilterBar(
+                      searchController: _searchController,
+                      onSearchChanged: (value) {
+                        ref
+                            .read(adminClansQueryProvider.notifier)
+                            .setQuery(
+                              query.copyWith(
+                                keyword: value.trim().isEmpty ? null : value,
+                                clearKeyword: value.trim().isEmpty,
+                                page: 0,
+                              ),
+                            );
+                      },
+                      filters: [
+                        for (final option in const [
+                          (label: 'Tất cả', value: null),
+                          (label: 'Active', value: 'Active'),
+                          (label: 'Suspended', value: 'Suspended'),
+                        ])
+                          ChoiceChip(
+                            label: Text(option.label),
+                            selected: query.status == option.value,
+                            onSelected: (_) {
+                              ref
+                                  .read(adminClansQueryProvider.notifier)
+                                  .setQuery(
+                                    query.copyWith(
+                                      status: option.value,
+                                      clearStatus: option.value == null,
+                                      page: 0,
+                                    ),
+                                  );
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    pageAsync.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(48),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      error: (err, _) => HeritageCard(
+                        child: Text(
+                          formatErrorMessage(err),
+                          style: const TextStyle(color: AppColors.danger),
+                        ),
+                      ),
+                      data: (pageData) {
+                        if (pageData.items.isEmpty) {
+                          return const HeritageEmptyState(
+                            icon: Icons.assured_workload_outlined,
+                            title: 'Không tìm thấy dòng họ phù hợp',
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (constraints.maxWidth >= 1000)
+                              HeritageCard(
+                                padding: EdgeInsets.zero,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: DataTable(
+                                    horizontalMargin: 12,
+                                    columnSpacing: 12,
+                                    dataRowMaxHeight: double.infinity,
+                                    columns: const [
+                                      DataColumn(label: Text('Mã dòng họ')),
+                                      DataColumn(
+                                        columnWidth: FlexColumnWidth(),
+                                        label: Flexible(
+                                          child: Text(
+                                            'Tên dòng họ',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      DataColumn(label: Text('Thành viên')),
+                                      DataColumn(label: Text('Tài khoản')),
+                                      DataColumn(label: Text('Sự kiện')),
+                                      DataColumn(
+                                        columnWidth: FlexColumnWidth(),
+                                        label: Flexible(
+                                          child: Text(
+                                            'Quỹ chung',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      DataColumn(label: Text('Trạng thái')),
+                                      DataColumn(label: Text('Thao tác')),
+                                    ],
+                                    rows: pageData.items
+                                        .map(
+                                          (clan) => DataRow(
+                                            cells: [
+                                              DataCell(Text(clan.clanId)),
+                                              DataCell(Text(clan.clanName)),
+                                              DataCell(
+                                                Text('${clan.memberCount}'),
+                                              ),
+                                              DataCell(
+                                                Text('${clan.accountCount}'),
+                                              ),
+                                              DataCell(
+                                                Text('${clan.eventCount}'),
+                                              ),
+                                              DataCell(
+                                                Text(
+                                                  AppFormatters.formatVnd(
+                                                    clan.currentFundBalance,
+                                                  ),
+                                                ),
+                                              ),
+                                              DataCell(
+                                                HeritageStatusBadge(
+                                                  label: clan.isActive
+                                                      ? 'Active'
+                                                      : 'Suspended',
+                                                  tone: clan.isActive
+                                                      ? HeritageBadgeTone
+                                                            .emerald
+                                                      : HeritageBadgeTone
+                                                            .danger,
+                                                ),
+                                              ),
+                                              DataCell(
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    TextButton(
+                                                      onPressed: () => ref
+                                                          .read(
+                                                            adminPortalControllerProvider,
+                                                          )
+                                                          .selectTargetClan(
+                                                            clan.clanId,
+                                                          ),
+                                                      child: Text(
+                                                        selectedClanId ==
+                                                                clan.clanId
+                                                            ? 'Đang chọn'
+                                                            : 'Chọn ngữ cảnh',
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    OutlinedButton(
+                                                      onPressed: _isMutating
+                                                          ? null
+                                                          : () =>
+                                                                _toggleClanStatus(
+                                                                  clan,
+                                                                ),
+                                                      child: Text(
+                                                        clan.isActive
+                                                            ? 'Tạm ngưng'
+                                                            : 'Kích hoạt',
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                ),
+                              )
+                            else
+                              Column(
+                                children: [
+                                  for (final clan in pageData.items) ...[
+                                    HeritageCard(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  clan.clanName,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.ink,
+                                                  ),
+                                                ),
+                                              ),
+                                              HeritageStatusBadge(
+                                                label: clan.isActive
+                                                    ? 'Active'
+                                                    : 'Suspended',
+                                                tone: clan.isActive
+                                                    ? HeritageBadgeTone.emerald
+                                                    : HeritageBadgeTone.danger,
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${clan.clanId} • ${clan.memberCount} thành viên • ${clan.accountCount} tài khoản • ${clan.eventCount} sự kiện',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.inkSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'Quỹ chung: ${AppFormatters.formatVnd(clan.currentFundBalance)}',
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: [
+                                              OutlinedButton(
+                                                onPressed: () => ref
+                                                    .read(
+                                                      adminPortalControllerProvider,
+                                                    )
+                                                    .selectTargetClan(
+                                                      clan.clanId,
+                                                    ),
+                                                child: Text(
+                                                  selectedClanId == clan.clanId
+                                                      ? 'Đang chọn'
+                                                      : 'Chọn ngữ cảnh',
+                                                ),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: _isMutating
+                                                    ? null
+                                                    : () => _toggleClanStatus(
+                                                        clan,
+                                                      ),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: clan.isActive
+                                                      ? AppColors.danger
+                                                      : AppColors.emerald,
+                                                  foregroundColor: Colors.white,
+                                                ),
+                                                child: Text(
+                                                  clan.isActive
+                                                      ? 'Tạm ngưng'
+                                                      : 'Kích hoạt',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ],
+                              ),
+                            const SizedBox(height: 12),
+                            _PaginationRow(
+                              page: pageData.page,
+                              totalPages: pageData.totalPages,
+                              totalElements: pageData.totalElements,
+                              onPageChanged: (nextPage) {
+                                ref
+                                    .read(adminClansQueryProvider.notifier)
+                                    .setQuery(query.copyWith(page: nextPage));
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PaginationRow extends StatelessWidget {
+  final int page;
+  final int totalPages;
+  final int totalElements;
+  final ValueChanged<int> onPageChanged;
+
+  const _PaginationRow({
+    required this.page,
+    required this.totalPages,
+    required this.totalElements,
+    required this.onPageChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final safeTotalPages = totalPages <= 0 ? 1 : totalPages;
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          'Tổng cộng: $totalElements bản ghi (Trang ${page + 1}/$safeTotalPages)',
+          style: const TextStyle(fontSize: 12, color: AppColors.inkSecondary),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: page > 0 ? () => onPageChanged(page - 1) : null,
+              icon: const Icon(Icons.chevron_left),
+            ),
+            IconButton(
+              onPressed: page + 1 < safeTotalPages
+                  ? () => onPageChanged(page + 1)
+                  : null,
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
