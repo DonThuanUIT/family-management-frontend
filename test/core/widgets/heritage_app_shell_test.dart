@@ -866,4 +866,56 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'S4-06: Global ROLE_ADMIN sees dedicated System Admin sidebar section on Desktop and Mobile Drawer',
+    (WidgetTester tester) async {
+      const globalAdminSession = DualRbacSession(
+        accountId: 'ACC_GLOBAL_ADMIN',
+        memberId: '',
+        fullName: 'Quản trị viên Hệ thống',
+        branchName: '',
+        globalRoles: {SystemRole.roleAdmin},
+      );
+
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/admin/dashboard',
+          session: globalAdminSession,
+          child: const Center(child: Text('Admin Dashboard')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('CỔNG QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('Tổng Quan Hệ Thống'), findsAtLeastNWidgets(1));
+      expect(find.text('Quản Lý Dòng Họ'), findsOneWidget);
+      expect(find.text('Quản Lý Tài Khoản'), findsOneWidget);
+      expect(find.text('Sao Lưu CSDL'), findsOneWidget);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        buildShell(
+          location: '/admin/dashboard',
+          session: globalAdminSession,
+          child: const Center(child: Text('Admin Mobile')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('Quản Lý Dòng Họ'), findsOneWidget);
+      expect(find.text('Quản Lý Tài Khoản'), findsOneWidget);
+      expect(find.text('Sao Lưu CSDL'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

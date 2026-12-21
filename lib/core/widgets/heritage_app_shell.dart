@@ -120,11 +120,13 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
         : session.fullName;
-    final clanSubtitle = fullName.startsWith('Nguyễn')
-        ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
-        : (fullName.startsWith('Lê')
-              ? 'DÒNG HỌ LÊ VIỆT NAM'
-              : 'GIA TỘC VIỆT NAM');
+    final clanSubtitle = (session.isAdmin && session.memberId.isEmpty)
+        ? 'CỔNG QUẢN TRỊ HỆ THỐNG'
+        : (fullName.startsWith('Nguyễn')
+              ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+              : (fullName.startsWith('Lê')
+                    ? 'DÒNG HỌ LÊ VIỆT NAM'
+                    : 'GIA TỘC VIỆT NAM'));
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final eventState = ref.watch(eventListProvider);
@@ -220,6 +222,34 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     required bool canProposeCommonFundDisbursement,
   }) {
     return [
+      if (session.isAdmin)
+        const _SidebarSection(
+          id: 'system_admin',
+          title: 'QUẢN TRỊ HỆ THỐNG',
+          icon: Icons.admin_panel_settings_outlined,
+          entries: [
+            _SidebarEntry(
+              label: 'Tổng Quan Hệ Thống',
+              route: '/admin/dashboard',
+              icon: Icons.dashboard_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Quản Lý Dòng Họ',
+              route: '/admin/clans',
+              icon: Icons.assured_workload_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Quản Lý Tài Khoản',
+              route: '/admin/accounts',
+              icon: Icons.manage_accounts_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Sao Lưu CSDL',
+              route: '/admin/backups',
+              icon: Icons.backup_outlined,
+            ),
+          ],
+        ),
       _SidebarSection(
         id: 'genealogy',
         title: 'GIA PHẢ',
@@ -360,12 +390,6 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               label: 'Nhật Ký Audit Log',
               route: '/audit-logs',
               icon: Icons.history_edu_outlined,
-            ),
-          if (session.canManageDatabaseBackups)
-            const _SidebarEntry(
-              label: 'Sao Lưu CSDL',
-              route: '/admin/backups',
-              icon: Icons.backup_outlined,
             ),
           const _SidebarEntry(
             label: 'Hồ Sơ Cá Nhân',

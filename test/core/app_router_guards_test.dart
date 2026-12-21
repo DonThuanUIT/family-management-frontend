@@ -203,4 +203,28 @@ void main() {
       }
     });
   });
+
+  group('S4-06: Admin Portal route guards', () {
+    const globalAdminSession = DualRbacSession(
+      accountId: 'ACC_GLOBAL_ADMIN',
+      memberId: '',
+      fullName: 'Quản trị viên Hệ thống',
+      branchName: '',
+      globalRoles: {SystemRole.roleAdmin},
+    );
+
+    test('Allows ROLE_ADMIN on all /admin/* routes and redirects non-admins to /home', () {
+      for (final path in [
+        '/admin/dashboard',
+        '/admin/clans',
+        '/admin/accounts',
+        '/admin/backups',
+      ]) {
+        expect(redirectFor(path, globalAdminSession), isNull);
+        expect(redirectFor(path, clanHeadSession), '/home');
+        expect(redirectFor(path, branchHeadSession), '/home');
+        expect(redirectFor(path, memberSession), '/home');
+      }
+    });
+  });
 }

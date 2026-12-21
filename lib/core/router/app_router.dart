@@ -20,6 +20,9 @@ import '../../features/auth/presentation/screens/register_creator_screen.dart';
 import '../../features/auth/presentation/screens/register_member_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/admin/presentation/screens/admin_accounts_screen.dart';
+import '../../features/admin/presentation/screens/admin_clans_screen.dart';
+import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/audit/presentation/screens/system_audit_log_screen.dart';
 import '../../features/backup/presentation/screens/backup_admin_screen.dart';
 import '../../features/contribution/presentation/screens/clan_asset_inventory_screen.dart';
@@ -99,8 +102,8 @@ String? resolveAppRouteRedirect({
   if (path == '/roles' || path == '/audit-logs') {
     return (session.isClanHead || session.isAdmin) ? null : '/home';
   }
-  if (path == '/admin/backups') {
-    return session.canManageDatabaseBackups ? null : '/home';
+  if (path == '/admin' || path.startsWith('/admin/')) {
+    return session.isAdmin ? null : '/home';
   }
   if (path == '/clan-invites' ||
       path == '/join-requests' ||
@@ -683,7 +686,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const SystemAuditLogScreen(),
           ),
 
-          // 15b. Quản Trị Sao Lưu & Phục Hồi CSDL Cho Admin (US-74)
+          // 15b. Cổng Quản Trị Hệ Thống Toàn Cục (S4-06) & Sao Lưu CSDL (US-74)
+          GoRoute(
+            path: '/admin/dashboard',
+            name: 'admin-dashboard',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/clans',
+            name: 'admin-clans',
+            builder: (context, state) => const AdminClansScreen(),
+          ),
+          GoRoute(
+            path: '/admin/accounts',
+            name: 'admin-accounts',
+            builder: (context, state) => const AdminAccountsScreen(),
+          ),
           GoRoute(
             path: '/admin/backups',
             name: 'admin-backups',

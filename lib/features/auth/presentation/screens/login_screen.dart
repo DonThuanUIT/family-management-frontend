@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -118,7 +119,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             duration: const Duration(seconds: 2),
           ),
         );
-        context.go('/home');
+        final session = ref.read(dualRbacSessionProvider);
+        context.go(
+          session.isAdmin && session.memberId.trim().isEmpty
+              ? '/admin/dashboard'
+              : '/home',
+        );
       }
     } catch (_) {
       // Error is stored in authStateProvider and displayed on UI
@@ -128,7 +134,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submitBiometrics() async {
     try {
       await ref.read(authStateProvider.notifier).loginWithBiometrics();
-      if (mounted) context.go('/home');
+      if (mounted) {
+        final session = ref.read(dualRbacSessionProvider);
+        context.go(
+          session.isAdmin && session.memberId.trim().isEmpty
+              ? '/admin/dashboard'
+              : '/home',
+        );
+      }
     } catch (_) {
       // Auth state shows the error and password login remains available.
     }
