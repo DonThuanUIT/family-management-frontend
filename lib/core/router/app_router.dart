@@ -119,6 +119,41 @@ String? resolveAppRouteRedirect({
   if (path == '/finance/disbursements/review') {
     return session.canReviewCommonFundDisbursement ? null : '/finance/ledger';
   }
+
+  final eventRouteMatch = RegExp(
+    r'^/events/([^/]+)/(logistics|lock|close|settlements|advances/overdue)$',
+  ).firstMatch(path);
+  if (eventRouteMatch != null) {
+    final eventId = eventRouteMatch.group(1)!;
+    final section = eventRouteMatch.group(2)!;
+    switch (section) {
+      case 'logistics':
+        return session.canViewEventLogistics(eventId: eventId)
+            ? null
+            : '/events';
+      case 'lock':
+      case 'close':
+        return session.canAccessEventLock(eventId: eventId) ? null : '/events';
+      case 'settlements':
+        return session.canAccessEventSettlements(eventId: eventId)
+            ? null
+            : '/events';
+      case 'advances/overdue':
+        return session.canViewOverdueAdvanceList(eventId: eventId)
+            ? null
+            : '/events';
+    }
+  }
+  if (path == '/contributions') {
+    return session.canAccessContributionDesk
+        ? null
+        : '/contributions/my-history';
+  }
+  if (path == '/contributions/reconcile' || path == '/bank-reconciliation') {
+    return session.canReconcileBankContributions
+        ? null
+        : '/contributions/my-history';
+  }
   return null;
 }
 

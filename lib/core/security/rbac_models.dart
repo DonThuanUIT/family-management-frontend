@@ -537,6 +537,17 @@ class DualRbacSession {
     );
   }
 
+  /// Kiểm tra quyền đối soát giao dịch chuyển khoản ngân hàng (`CashContributionController`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN') or @eventSecurity.hasContextualReadRole(#eventId, 'EventTreasurer', 'HeadOfOrganizer')")`.
+  bool get canReconcileBankContributions {
+    if (isAdmin || isClanHead) return true;
+    return _allEventRoleContexts.any(
+      (ctx) =>
+          ctx.role == EventContextualRole.eventTreasurer ||
+          ctx.role == EventContextualRole.headOfOrganizer,
+    );
+  }
+
   /// Kiểm tra người dùng có quyền xem ít nhất một báo cáo tài chính hay không.
   bool get canViewAnyFinancialReport =>
       canViewContributionsListReport ||
