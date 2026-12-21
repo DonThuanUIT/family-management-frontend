@@ -82,6 +82,20 @@ bool _hasEventContributionDeskRole(DualRbacSession session, WidgetRef ref) {
       );
 }
 
+bool _hasEventTreasurerRole(DualRbacSession session, WidgetRef ref) {
+  if (session.memberId.isEmpty) return false;
+  return ref
+      .watch(eventListProvider)
+      .events
+      .any(
+        (event) => event.personnel.any(
+          (p) =>
+              p.memberId == session.memberId &&
+              p.roleEnum == EventContextualRole.eventTreasurer,
+        ),
+      );
+}
+
 /// Trả về 5 mục điều hướng chính phù hợp theo quyền của tài khoản hiện tại.
 List<HeritageNavItem> resolveHeritageNavItems(
   DualRbacSession session, {
@@ -246,6 +260,9 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
       session,
       hasEventContributionRole: _hasEventContributionDeskRole(session, ref),
     );
+    final canProposeDisbursement =
+        session.canProposeCommonFundDisbursement ||
+        _hasEventTreasurerRole(session, ref);
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
@@ -560,6 +577,44 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                               ),
                             ),
                           ),
+                          if (canProposeDisbursement ||
+                              session.canReviewCommonFundDisbursement ||
+                              session.canApproveLedgerAdjustment) ...[
+                            const PopupMenuDivider(),
+                            if (canProposeDisbursement)
+                              PopupMenuItem(
+                                value: '/finance/disbursements/propose',
+                                child: _NavPopupRow(
+                                  icon: Icons.outbox_outlined,
+                                  label: 'Đề Xuất Chi Quỹ Chung',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/disbursements/propose',
+                                ),
+                              ),
+                            if (session.canReviewCommonFundDisbursement)
+                              PopupMenuItem(
+                                value: '/finance/disbursements/review',
+                                child: _NavPopupRow(
+                                  icon: Icons.approval_outlined,
+                                  label: 'Duyệt Chi Quỹ Chung',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/disbursements/review',
+                                ),
+                              ),
+                            if (session.canApproveLedgerAdjustment)
+                              PopupMenuItem(
+                                value: '/finance/ledger/review-adjustments',
+                                child: _NavPopupRow(
+                                  icon: Icons.fact_check_outlined,
+                                  label: 'Duyệt Bù Trừ Sổ Cái',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/ledger/review-adjustments',
+                                ),
+                              ),
+                          ],
                           const PopupMenuDivider(),
                           PopupMenuItem(
                             value: '/clan-info',

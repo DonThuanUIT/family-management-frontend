@@ -127,23 +127,32 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               : 'GIA TỘC VIỆT NAM');
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final eventState = ref.watch(eventListProvider);
     final hasEventContributionRole =
         session.memberId.isNotEmpty &&
-        ref
-            .watch(eventListProvider)
-            .events
-            .any(
-              (event) => event.personnel.any(
-                (p) =>
-                    p.memberId == session.memberId &&
-                    (p.roleEnum == EventContextualRole.eventTreasurer ||
-                        p.roleEnum == EventContextualRole.headOfOrganizer),
-              ),
-            );
+        eventState.events.any(
+          (event) => event.personnel.any(
+            (p) =>
+                p.memberId == session.memberId &&
+                (p.roleEnum == EventContextualRole.eventTreasurer ||
+                    p.roleEnum == EventContextualRole.headOfOrganizer),
+          ),
+        );
+    final hasEventTreasurerRole =
+        session.memberId.isNotEmpty &&
+        eventState.events.any(
+          (event) => event.personnel.any(
+            (p) =>
+                p.memberId == session.memberId &&
+                p.roleEnum == EventContextualRole.eventTreasurer,
+          ),
+        );
     final sections = _buildSections(
       session,
       canAccessContributionDesk:
           session.canAccessContributionDesk || hasEventContributionRole,
+      canProposeCommonFundDisbursement:
+          session.canProposeCommonFundDisbursement || hasEventTreasurerRole,
     );
     final themedChild = HeritageBronzeDrumBackground.forRoute(
       route: widget.location,
@@ -208,6 +217,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
   List<_SidebarSection> _buildSections(
     DualRbacSession session, {
     required bool canAccessContributionDesk,
+    required bool canProposeCommonFundDisbursement,
   }) {
     return [
       _SidebarSection(
@@ -287,18 +297,39 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
         ],
       ),
-      const _SidebarSection(
+      _SidebarSection(
         id: 'finance',
         title: 'QUỸ CHUNG & BÁO CÁO',
         icon: Icons.account_balance_wallet_outlined,
         entries: [
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Sổ Cái Quỹ Chung',
             route: '/finance/ledger',
             icon: Icons.verified_user_outlined,
-            activePrefixes: ['/finance/'],
+            activePrefixes: [
+              '/finance/ledger/annual-audit',
+              '/finance/ledger/propose-adjustment',
+            ],
           ),
-          _SidebarEntry(
+          if (canProposeCommonFundDisbursement)
+            const _SidebarEntry(
+              label: 'Đề Xuất Chi Quỹ Chung',
+              route: '/finance/disbursements/propose',
+              icon: Icons.outbox_outlined,
+            ),
+          if (session.canReviewCommonFundDisbursement)
+            const _SidebarEntry(
+              label: 'Duyệt Chi Quỹ Chung',
+              route: '/finance/disbursements/review',
+              icon: Icons.approval_outlined,
+            ),
+          if (session.canApproveLedgerAdjustment)
+            const _SidebarEntry(
+              label: 'Duyệt Bù Trừ Sổ Cái',
+              route: '/finance/ledger/review-adjustments',
+              icon: Icons.fact_check_outlined,
+            ),
+          const _SidebarEntry(
             label: 'Báo cáo',
             route: '/reports',
             icon: Icons.assessment_outlined,
