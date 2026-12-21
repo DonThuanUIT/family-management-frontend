@@ -75,6 +75,11 @@ class SecureTokenStorage {
     return _storage.read(key: _activeClanIdKey);
   }
 
+  Future<void> clearActiveClanId() async {
+    await _storage.delete(key: _activeClanIdKey);
+    onSessionChanged?.call();
+  }
+
   Future<void> clearAll() async {
     _memoryAccessToken = null;
     _memoryRefreshToken = null;
