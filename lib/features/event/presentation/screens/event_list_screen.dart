@@ -90,9 +90,6 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       case 'Ongoing':
         nextStatus = 'Ended';
         break;
-      case 'Ended':
-        nextStatus = 'Closed';
-        break;
       default:
         nextStatus = null;
     }
@@ -791,7 +788,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     }
 
     Widget buildCard(EventModel event) {
-      final canAssign = rbacSession.canManageEventLifecycleAndPersonnel;
+      final canAssign =
+          rbacSession.canManageEventLifecycleAndPersonnel && !event.isClosed;
       final canOperate = rbacSession.canOperateEvent(
         personnel: event.personnel,
         eventId: event.eventId,
@@ -803,6 +801,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         onChangeStatus: () => _showStatusTransitionDialog(event),
         canAssignPersonnel: canAssign,
         canChangeStatus: canOperate,
+        canCloseEvent: rbacSession.canCloseEvent(
+          personnel: event.personnel,
+          eventId: event.eventId,
+        ),
       );
     }
 

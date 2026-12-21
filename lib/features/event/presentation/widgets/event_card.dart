@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -13,6 +14,7 @@ class EventCard extends StatelessWidget {
   final VoidCallback onChangeStatus;
   final bool canAssignPersonnel;
   final bool canChangeStatus;
+  final bool canCloseEvent;
 
   const EventCard({
     super.key,
@@ -22,11 +24,13 @@ class EventCard extends StatelessWidget {
     required this.onChangeStatus,
     this.canAssignPersonnel = true,
     this.canChangeStatus = true,
+    this.canCloseEvent = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isClosed = event.status == 'Closed' || event.status == 'Ended';
+    final ended = event.lifecycleStatus == EventLifecycleStatus.ended;
+    final isClosed = event.isClosed || ended;
     final isRegistrationOpen = event.status == 'RegistrationOpen';
     final isRegistrationExpired =
         isRegistrationOpen &&
@@ -387,7 +391,7 @@ class EventCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (canAssignPersonnel)
+                        if (canAssignPersonnel && !event.isClosed)
                           IconButton(
                             tooltip: 'Chỉ định nhân sự BTC',
                             onPressed: onAssignPersonnel,
@@ -410,10 +414,16 @@ class EventCard extends StatelessWidget {
                           ),
                       ];
 
-                      final isStrictlyClosed = event.status == 'Closed';
-                      final statusBtn = (canChangeStatus && !isStrictlyClosed)
+                      final showAction = ended
+                          ? canCloseEvent
+                          : canChangeStatus && !event.isClosed;
+                      final statusBtn = showAction
                           ? ElevatedButton(
-                              onPressed: onChangeStatus,
+                              onPressed: ended
+                                  ? () => context.push(
+                                      '/events/${event.eventId}/lock',
+                                    )
+                                  : onChangeStatus,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
@@ -426,12 +436,12 @@ class EventCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              child: const Text(
-                                'Chuyển Bước →',
+                              child: Text(
+                                ended ? 'Khóa sổ' : 'Chuyển Bước →',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 softWrap: false,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
