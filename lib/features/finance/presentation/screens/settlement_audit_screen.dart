@@ -346,6 +346,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
 
   @override
   Widget build(BuildContext context) {
+    final currentSession = ref.watch(dualRbacSessionProvider);
+    final canOpenLedger = currentSession
+        .rolesForEvent(widget.eventId)
+        .any(
+          (ctx) =>
+              ctx.role == EventContextualRole.eventTreasurer ||
+              ctx.role == EventContextualRole.headOfOrganizer,
+        );
     final auditListAsync = ref.watch(eventSettlementsProvider(widget.eventId));
     final isInsideShell = HeritageShellScope.isInside(context);
 
@@ -497,16 +505,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 ],
               ),
               actions: [
-                IconButton(
-                  tooltip: 'Làm mới dữ liệu',
-                  icon: const Icon(
-                    Icons.refresh,
-                    size: 20,
-                    color: AppColors.inkSecondary,
+                if (canOpenLedger)
+                  IconButton(
+                    tooltip: 'Làm mới dữ liệu',
+                    icon: const Icon(
+                      Icons.refresh,
+                      size: 20,
+                      color: AppColors.inkSecondary,
+                    ),
+                    onPressed: () => ref.invalidate(
+                      eventSettlementsProvider(widget.eventId),
+                    ),
                   ),
-                  onPressed: () =>
-                      ref.invalidate(eventSettlementsProvider(widget.eventId)),
-                ),
                 IconButton(
                   tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
                   icon: const Icon(
@@ -539,16 +549,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                         child: Row(
                           children: [
-                            IconButton(
-                              tooltip: 'Quay lại',
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(
-                                Icons.arrow_back_ios_new,
-                                size: 18,
-                                color: AppColors.ink,
+                            if (canOpenLedger)
+                              IconButton(
+                                tooltip: 'Quay lại',
+                                visualDensity: VisualDensity.compact,
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new,
+                                  size: 18,
+                                  color: AppColors.ink,
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
                               ),
-                              onPressed: () => Navigator.of(context).maybePop(),
-                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Column(
