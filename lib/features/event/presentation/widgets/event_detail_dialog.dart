@@ -146,7 +146,40 @@ class EventDetailDialog extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (session.canManageEventLifecycleAndPersonnel) ...[
+                  if (event.isClosed) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      key: const Key('event_detail_closed_readonly_badge'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderStrong),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.lock_outline,
+                            size: 12,
+                            color: AppColors.inkSecondary,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Đã khóa sổ • Chỉ đọc',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else if (session.canManageEventLifecycleAndPersonnel) ...[
                     const SizedBox(width: 8),
                     TextButton.icon(
                       onPressed: () {
