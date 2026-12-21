@@ -9,9 +9,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../finance/data/models/advance_voucher_models.dart';
+import '../../../finance/data/models/settlement_models.dart';
 import '../../../finance/presentation/providers/advance_voucher_providers.dart';
+import '../../../finance/presentation/providers/settlement_providers.dart';
 import '../../../finance/presentation/widgets/confirm_disbursement_dialog.dart';
 import '../../../finance/presentation/widgets/create_advance_voucher_sheet.dart';
+import '../../../finance/presentation/widgets/submit_settlement_dialog.dart';
 import '../../../finance/presentation/widgets/task_advance_vouchers_sheet.dart';
 import '../../data/models/task_models.dart';
 import '../../../event/data/models/event_models.dart';
@@ -80,6 +83,36 @@ class TaskCard extends StatelessWidget {
           eventId: task.eventId,
           personnel: personnel,
         );
+        final submittableVoucher = advanceState.latestSubmittableVoucher;
+        final pendingReviewVoucher = advanceState.latestPendingReviewVoucher;
+        final pendingReviewSettlement = pendingReviewVoucher != null
+            ? ref
+                  .watch(
+                    settlementByAdvanceProvider(
+                      pendingReviewVoucher.advanceVoucherId,
+                    ),
+                  )
+                  .value
+            : null;
+        final rejectedVoucher =
+            pendingReviewSettlement?.settlementStatus ==
+                ExpenseSettlementStatusEnum.needsExplanation
+            ? pendingReviewVoucher
+            : null;
+        final settlementTargetVoucher = submittableVoucher ?? rejectedVoucher;
+        final isResubmitSettlement =
+            submittableVoucher == null && rejectedVoucher != null;
+        final isSelfRecipient =
+            settlementTargetVoucher != null &&
+            session.memberId.isNotEmpty &&
+            session.memberId == settlementTargetVoucher.recipientMemberId;
+        final canSubmitSettlement =
+            !isClosed &&
+            settlementTargetVoucher != null &&
+            (session.isAdmin ||
+                session.isClanHead ||
+                isSelfRecipient ||
+                canCreateAdvance);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,9 +128,34 @@ class TaskCard extends StatelessWidget {
               advanceState: advanceState,
               canCreateAdvance: canCreateAdvance,
               canDisburseAdvance: canDisburseAdvance,
+              canSubmitSettlement: canSubmitSettlement,
+              isResubmitSettlement: isResubmitSettlement,
               onDisburse: (voucher) {
                 ConfirmDisbursementDialog.show(context, voucher: voucher);
               },
+              onSubmitSettlement: settlementTargetVoucher == null
+                  ? null
+                  : () async {
+                      final ok = await SubmitSettlementDialog.show(
+                        context,
+                        voucher: settlementTargetVoucher,
+                        initialSettlement: isResubmitSettlement
+                            ? pendingReviewSettlement
+                            : null,
+                      );
+                      if (ok == true) {
+                        ref.invalidate(
+                          settlementByAdvanceProvider(
+                            settlementTargetVoucher.advanceVoucherId,
+                          ),
+                        );
+                        ref
+                            .read(
+                              taskAdvanceVouchersProvider(task.taskId).notifier,
+                            )
+                            .loadVouchers();
+                      }
+                    },
             ),
             TaskWorkflowActions(
               key: ValueKey('workflow-${task.taskId}'),
@@ -122,8 +180,11 @@ class _TaskCardView extends StatelessWidget {
   final TaskAdvanceVouchersState advanceState;
   final bool canCreateAdvance;
   final bool canDisburseAdvance;
+  final bool canSubmitSettlement;
+  final bool isResubmitSettlement;
   final bool allowAssignment;
   final ValueChanged<AdvanceVoucherModel>? onDisburse;
+  final VoidCallback? onSubmitSettlement;
 
   const _TaskCardView({
     required this.task,
@@ -135,8 +196,11 @@ class _TaskCardView extends StatelessWidget {
     required this.advanceState,
     required this.canCreateAdvance,
     required this.canDisburseAdvance,
+    this.canSubmitSettlement = false,
+    this.isResubmitSettlement = false,
     required this.allowAssignment,
     this.onDisburse,
+    this.onSubmitSettlement,
   });
 
   @override
@@ -412,29 +476,48 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
-                                  child: Text(
-                                    advanceState.totalDisbursedAmount > 0
-                                        ? AppFormatters.formatVnd(
-                                            advanceState.totalDisbursedAmount,
-                                          )
-                                        : (advanceState.hasPendingDisbursement
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          advanceState.totalDisbursedAmount > 0
                                               ? AppFormatters.formatVnd(
                                                   advanceState
-                                                      .latestPendingVoucher!
-                                                      .advanceAmount,
+                                                      .totalDisbursedAmount,
                                                 )
-                                              : task.formattedAdvanceBudget),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.mono(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color:
-                                          advanceState.totalDisbursedAmount > 0
-                                          ? AppColors.emerald
-                                          : (advanceState.hasPendingDisbursement
-                                                ? AppColors.amber
-                                                : AppColors.primary),
-                                    ),
+                                              : (advanceState
+                                                        .hasPendingDisbursement
+                                                    ? AppFormatters.formatVnd(
+                                                        advanceState
+                                                            .latestPendingVoucher!
+                                                            .advanceAmount,
+                                                      )
+                                                    : task
+                                                          .formattedAdvanceBudget),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.mono(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color:
+                                                advanceState
+                                                        .totalDisbursedAmount >
+                                                    0
+                                                ? AppColors.emerald
+                                                : (advanceState
+                                                          .hasPendingDisbursement
+                                                      ? AppColors.amber
+                                                      : AppColors.primary),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 14,
+                                        color: AppColors.inkMuted,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -603,24 +686,69 @@ class _TaskCardView extends StatelessWidget {
 
                     // Action buttons
                     if (isCompleted)
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: AppColors.emerald,
-                            size: 15,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Đã hoàn thành',
-                            style: TextStyle(
-                              fontFamily: AppTypography.sans,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.emerald,
+                      Flexible(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (canSubmitSettlement &&
+                                onSubmitSettlement != null)
+                              ElevatedButton.icon(
+                                key: const Key('task_submit_settlement_button'),
+                                onPressed: onSubmitSettlement,
+                                icon: const Icon(
+                                  Icons.receipt_long_rounded,
+                                  size: 13,
+                                ),
+                                label: Text(
+                                  isResubmitSettlement
+                                      ? 'Gửi lại chứng từ'
+                                      : 'Nộp quyết toán',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 5,
+                                  ),
+                                  minimumSize: const Size(0, 32),
+                                  elevation: 0.5,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_circle,
+                                  color: AppColors.emerald,
+                                  size: 15,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Đã hoàn thành',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.emerald,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       )
                     else
                       Flexible(
@@ -630,6 +758,41 @@ class _TaskCardView extends StatelessWidget {
                           alignment: WrapAlignment.end,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
+                            // Nút Nộp quyết toán (US-54) dành cho người nhận tạm ứng / BTC khi đã giải ngân hoặc cần gửi lại
+                            if (canSubmitSettlement &&
+                                onSubmitSettlement != null)
+                              ElevatedButton.icon(
+                                key: const Key('task_submit_settlement_button'),
+                                onPressed: onSubmitSettlement,
+                                icon: const Icon(
+                                  Icons.receipt_long_rounded,
+                                  size: 13,
+                                ),
+                                label: Text(
+                                  isResubmitSettlement
+                                      ? 'Gửi lại chứng từ'
+                                      : 'Nộp quyết toán',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 5,
+                                  ),
+                                  minimumSize: const Size(0, 32),
+                                  elevation: 0.5,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             // Nút Giải ngân (dành riêng cho Thủ quỹ khi có phiếu tạm ứng chờ giải ngân)
                             if (advanceState.hasPendingDisbursement &&
                                 canDisburseAdvance &&

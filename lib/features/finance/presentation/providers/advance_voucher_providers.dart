@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/widgets/error_message_box.dart';
 
 import '../../data/models/advance_voucher_models.dart';
@@ -36,6 +37,25 @@ class TaskAdvanceVouchersState {
     return list.isNotEmpty ? list.first : null;
   }
 
+  AdvanceVoucherModel? get latestSubmittableVoucher {
+    for (final v in vouchers) {
+      if (v.status == AdvanceVoucherStatusEnum.chuaTatToan ||
+          v.status == AdvanceVoucherStatusEnum.quaHan) {
+        return v;
+      }
+    }
+    return null;
+  }
+
+  AdvanceVoucherModel? get latestPendingReviewVoucher {
+    for (final v in vouchers) {
+      if (v.status == AdvanceVoucherStatusEnum.choDoiSoat) {
+        return v;
+      }
+    }
+    return null;
+  }
+
   TaskAdvanceVouchersState copyWith({
     bool? isLoading,
     String? errorMessage,
@@ -55,25 +75,38 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
 
   TaskAdvanceVouchersNotifier(this.taskId);
 
+  int _loadSequence = 0;
+
   AdvanceVoucherRepository get _repository =>
       ref.read(advanceVoucherRepositoryProvider);
 
   @override
   TaskAdvanceVouchersState build() {
-    Future.microtask(() => loadVouchers());
+    ref.watch(
+      dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)),
+    );
+    Future.microtask(() {
+      if (ref.mounted) {
+        loadVouchers();
+      }
+    });
     return const TaskAdvanceVouchersState(isLoading: true);
   }
 
   Future<void> loadVouchers() async {
+    final sequence = ++_loadSequence;
+    if (!ref.mounted) return;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final list = await _repository.getAdvanceVouchers(taskId: taskId);
+      if (!ref.mounted || sequence != _loadSequence) return;
       state = state.copyWith(
         isLoading: false,
         vouchers: list,
         clearError: true,
       );
     } catch (e) {
+      if (!ref.mounted || sequence != _loadSequence) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: formatErrorMessage(e),
@@ -87,17 +120,21 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final created = await _repository.createAdvanceVoucher(request);
-      state = state.copyWith(
-        isLoading: false,
-        vouchers: [created, ...state.vouchers],
-        clearError: true,
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          isLoading: false,
+          vouchers: [created, ...state.vouchers],
+          clearError: true,
+        );
+      }
       return created;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: formatErrorMessage(e),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: formatErrorMessage(e),
+        );
+      }
       rethrow;
     }
   }
@@ -112,29 +149,33 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
         voucherId,
         ConfirmDisbursementRequestDto(notes: notes),
       );
-      final updatedList = state.vouchers.map((v) {
-        return v.advanceVoucherId == voucherId ? updated : v;
-      }).toList();
+      if (ref.mounted) {
+        final updatedList = state.vouchers.map((v) {
+          return v.advanceVoucherId == voucherId ? updated : v;
+        }).toList();
 
-      state = state.copyWith(
-        isLoading: false,
-        vouchers: updatedList,
-        clearError: true,
-      );
+        state = state.copyWith(
+          isLoading: false,
+          vouchers: updatedList,
+          clearError: true,
+        );
+      }
       return updated;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: formatErrorMessage(e),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: formatErrorMessage(e),
+        );
+      }
       rethrow;
     }
   }
 }
 
 final taskAdvanceVouchersProvider =
-    NotifierProvider.family<
+    NotifierProvider.autoDispose.family<
       TaskAdvanceVouchersNotifier,
       TaskAdvanceVouchersState,
       String
-    >((taskId) => TaskAdvanceVouchersNotifier(taskId));
+    >(TaskAdvanceVouchersNotifier.new);

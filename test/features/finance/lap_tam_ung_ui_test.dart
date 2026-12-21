@@ -400,5 +400,85 @@ void main() {
 
       expect(find.byKey(const Key('task_disburse_button')), findsNothing);
     });
+
+    testWidgets(
+      'Assigned member (recipient) sees "Nộp quyết toán" button on TaskCard when voucher is disbursed',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final disbursedVoucher = samplePendingVoucher.copyWith(
+          status: AdvanceVoucherStatusEnum.chuaTatToan,
+          advanceAmount: 800000,
+        );
+        final repo = FakeAdvanceVoucherRepository()
+          ..vouchers.add(disbursedVoucher);
+        final memberSession = createTestSession(
+          globalRoles: {SystemRole.roleMember},
+          memberId: 'MEM_001',
+        );
+
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: repo,
+            session: memberSession,
+            child: TaskCard(
+              task: sampleTask,
+              canManage: false,
+              isClosed: false,
+              onReassign: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Đã tạm ứng:'), findsOneWidget);
+        expect(
+          find.byKey(const Key('task_submit_settlement_button')),
+          findsOneWidget,
+        );
+        expect(find.text('Nộp quyết toán'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Other regular member does NOT see "Nộp quyết toán" button on TaskCard',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final disbursedVoucher = samplePendingVoucher.copyWith(
+          status: AdvanceVoucherStatusEnum.chuaTatToan,
+          advanceAmount: 800000,
+        );
+        final repo = FakeAdvanceVoucherRepository()
+          ..vouchers.add(disbursedVoucher);
+        final otherMemberSession = createTestSession(
+          globalRoles: {SystemRole.roleMember},
+          memberId: 'MEM_OTHER',
+        );
+
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: repo,
+            session: otherMemberSession,
+            child: TaskCard(
+              task: sampleTask,
+              canManage: false,
+              isClosed: false,
+              onReassign: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('task_submit_settlement_button')),
+          findsNothing,
+        );
+      },
+    );
   });
 }

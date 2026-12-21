@@ -17,6 +17,7 @@ import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../event/data/repositories/event_repository_impl.dart';
 import '../../../event/presentation/providers/event_providers.dart';
+import '../../../finance/presentation/providers/advance_voucher_providers.dart';
 import '../../../finance/presentation/widgets/overdue_advance_alert_banner.dart';
 import '../../data/models/task_models.dart';
 import '../providers/task_providers.dart';
@@ -82,6 +83,17 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       if (mounted) {
         setState(() => _isLoadingEvent = false);
       }
+    }
+  }
+
+  Future<void> _reloadTasksAndVouchers({required bool showLoading}) async {
+    await ref
+        .read(taskListProvider(widget.eventId).notifier)
+        .loadTasks(showLoading: showLoading);
+    if (!mounted) return;
+    final tasks = ref.read(taskListProvider(widget.eventId)).tasks;
+    for (final task in tasks) {
+      ref.invalidate(taskAdvanceVouchersProvider(task.taskId));
     }
   }
 
@@ -228,9 +240,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 IconButton(
                   tooltip: 'Tải lại danh sách',
                   icon: const Icon(Icons.refresh),
-                  onPressed: () => ref
-                      .read(taskListProvider(widget.eventId).notifier)
-                      .loadTasks(showLoading: true),
+                  onPressed: () => _reloadTasksAndVouchers(showLoading: true),
                 ),
                 if (canManage && planning && isDesktop)
                   Padding(
@@ -270,9 +280,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       body: RefreshIndicator(
         color: AppColors.primary,
         onRefresh: () async {
-          await ref
-              .read(taskListProvider(widget.eventId).notifier)
-              .loadTasks(showLoading: false);
+          await _reloadTasksAndVouchers(showLoading: false);
           await _fetchEventDetail();
         },
         child: Center(
@@ -317,9 +325,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                         : 'Phân công chấp sự và theo dõi tiến độ chuẩn bị sự kiện',
                     actions: [
                       OutlinedButton.icon(
-                        onPressed: () => ref
-                            .read(taskListProvider(widget.eventId).notifier)
-                            .loadTasks(showLoading: true),
+                        onPressed: () =>
+                            _reloadTasksAndVouchers(showLoading: true),
                         icon: const Icon(Icons.refresh, size: 16),
                         label: const Text('Tải lại'),
                         style: OutlinedButton.styleFrom(
@@ -994,9 +1001,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () => ref
-                .read(taskListProvider(widget.eventId).notifier)
-                .loadTasks(showLoading: true),
+            onPressed: () => _reloadTasksAndVouchers(showLoading: true),
             icon: const Icon(Icons.refresh, size: 16),
             label: const Text('Thử lại'),
             style: ElevatedButton.styleFrom(
