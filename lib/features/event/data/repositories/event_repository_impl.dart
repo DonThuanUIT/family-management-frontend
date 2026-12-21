@@ -48,6 +48,25 @@ class EventRepositoryImpl implements EventRepository {
       _remoteDataSource.getEventNotifications(eventId);
 
   @override
+  Future<RegistrationModel> submitRegistrationChange(
+    String eventId,
+    String registrationId,
+    RegistrationChange change,
+  ) => _registrationAction(
+    () => _remoteDataSource.submitRegistrationChange(
+      eventId,
+      registrationId,
+      change,
+    ),
+  );
+
+  @override
+  Future<List<RegistrationModel>> pendingRegistrations(String eventId) =>
+      _registrationAction(
+        () => _remoteDataSource.pendingRegistrations(eventId),
+      );
+
+  @override
   Future<RegistrationModel?> getMyRegistration(String eventId) =>
       _remoteDataSource.getMyRegistration(eventId);
 
@@ -73,9 +92,7 @@ class EventRepositoryImpl implements EventRepository {
         () => _remoteDataSource.cancelRegistration(registrationId),
       );
 
-  Future<RegistrationModel> _registrationAction(
-    Future<RegistrationModel> Function() action,
-  ) async {
+  Future<T> _registrationAction<T>(Future<T> Function() action) async {
     try {
       return await action();
     } on DioException catch (error) {

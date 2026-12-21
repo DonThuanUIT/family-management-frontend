@@ -40,9 +40,9 @@ class AdvanceSettlementAuditItem {
   bool get isExactMatch => differenceAmount == 0;
 
   bool get isPendingReview => switch (settlement?.settlementStatus) {
-    ExpenseSettlementStatusEnum.choDoiSoat ||
+    ExpenseSettlementStatusEnum.awaitingVerification ||
     ExpenseSettlementStatusEnum.pendingReview => true,
-    null => advance.status == AdvanceVoucherStatusEnum.choDoiSoat,
+    null => advance.status == AdvanceVoucherStatusEnum.pendingReview,
     _ => false,
   };
 
@@ -56,7 +56,7 @@ class AdvanceSettlementAuditItem {
 
   bool get isSettled =>
       settlement?.settlementStatus == ExpenseSettlementStatusEnum.settled ||
-      (advance.status == AdvanceVoucherStatusEnum.daTatToan &&
+      (advance.status == AdvanceVoucherStatusEnum.settled &&
           !isAwaitingBalance);
 }
 

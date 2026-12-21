@@ -1,3 +1,5 @@
+import 'report_scaffold.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,21 +19,19 @@ class ReportHubScreen extends ConsumerWidget {
     final session = ref.watch(dualRbacSessionProvider);
     final permissions = ref.watch(reportPermissionsProvider);
     final events = permissions.asData?.value ?? const <EventModel>[];
-    return Scaffold(
-      backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
-      appBar: AppBar(
-        title: const Text('Báo cáo dòng họ'),
-        actions: [
-          IconButton(
-            tooltip: 'Làm mới danh sách báo cáo',
-            onPressed: () {
-              ref.invalidate(reportEventsProvider);
-              ref.invalidate(reportPermissionsProvider);
-            },
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+    return ReportScaffold(
+      hub: true,
+      title: const Text('Báo cáo dòng họ'),
+      actions: [
+        IconButton(
+          tooltip: 'Làm mới danh sách báo cáo',
+          onPressed: () {
+            ref.invalidate(reportEventsProvider);
+            ref.invalidate(reportPermissionsProvider);
+          },
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(
@@ -193,7 +193,10 @@ class ReportEntryGuard extends ConsumerWidget {
   }
 
   Widget _denied(BuildContext context, ReportDefinition report) => Scaffold(
-    appBar: AppBar(title: Text(report.title)),
+    appBar: HeritageShellScope.appBarOrNull(
+      context,
+      AppBar(title: Text(report.title)),
+    ),
     body: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(

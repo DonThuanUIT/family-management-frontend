@@ -35,7 +35,7 @@ void main() {
     'uses the settlement status to classify approval and rejected receipts',
     () {
       final pendingBalance = AdvanceSettlementAuditItem(
-        advance: advance.copyWith(status: AdvanceVoucherStatusEnum.daTatToan),
+        advance: advance.copyWith(status: AdvanceVoucherStatusEnum.settled),
         settlement: settlement('Valid'),
       );
       expect(pendingBalance.isAwaitingBalance, isTrue);

@@ -82,6 +82,20 @@ bool _hasEventContributionDeskRole(DualRbacSession session, WidgetRef ref) {
       );
 }
 
+bool _hasEventTreasurerRole(DualRbacSession session, WidgetRef ref) {
+  if (session.memberId.isEmpty) return false;
+  return ref
+      .watch(eventListProvider)
+      .events
+      .any(
+        (event) => event.personnel.any(
+          (p) =>
+              p.memberId == session.memberId &&
+              p.roleEnum == EventContextualRole.eventTreasurer,
+        ),
+      );
+}
+
 /// Trả về 5 mục điều hướng chính phù hợp theo quyền của tài khoản hiện tại.
 List<HeritageNavItem> resolveHeritageNavItems(
   DualRbacSession session, {
@@ -207,6 +221,9 @@ String resolveHeritageRouteTitle(String route) {
   if (route.startsWith('/roles')) return 'Phân Quyền & Chức Sự';
   if (route.startsWith('/notifications')) return 'Trung Tâm Thông Báo';
   if (route.startsWith('/audit-logs')) return 'Nhật Ký Thao Tác (Audit Log)';
+  if (route.startsWith('/admin/dashboard')) return 'Tổng Quan Hệ Thống';
+  if (route.startsWith('/admin/clans')) return 'Quản Lý Đa Dòng Họ';
+  if (route.startsWith('/admin/accounts')) return 'Quản Lý Tài Khoản';
   if (route.startsWith('/admin/backups')) return 'Sao Lưu & Phục Hồi CSDL';
   if (route.startsWith('/clan-info') ||
       route.startsWith('/clan-settings') ||
@@ -246,17 +263,24 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
       session,
       hasEventContributionRole: _hasEventContributionDeskRole(session, ref),
     );
+    final canProposeDisbursement =
+        session.canProposeCommonFundDisbursement ||
+        _hasEventTreasurerRole(session, ref);
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
         : (session.fullName.isNotEmpty
               ? session.fullName
               : (authState.isLoading ? 'Đang tải...' : 'Thành viên'));
-    final branchRole = authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
-        ? 'Trưởng Tộc • Chi Gốc'
-        : (session.branchName.isNotEmpty
-              ? session.branchName
-              : (authState.isLoading ? 'Đang đồng bộ...' : 'Gia Tộc Việt Nam'));
+    final branchRole = (session.isAdmin && session.memberId.isEmpty)
+        ? 'Quản Trị Viên Toàn Cục'
+        : (authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
+              ? 'Trưởng Tộc • Chi Gốc'
+              : (session.branchName.isNotEmpty
+                    ? session.branchName
+                    : (authState.isLoading
+                          ? 'Đang đồng bộ...'
+                          : 'Gia Tộc Việt Nam')));
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= 900;
@@ -560,6 +584,79 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                               ),
                             ),
                           ),
+                          if (canProposeDisbursement ||
+                              session.canReviewCommonFundDisbursement ||
+                              session.canApproveLedgerAdjustment) ...[
+                            const PopupMenuDivider(),
+                            if (canProposeDisbursement)
+                              PopupMenuItem(
+                                value: '/finance/disbursements/propose',
+                                child: _NavPopupRow(
+                                  icon: Icons.outbox_outlined,
+                                  label: 'Đề Xuất Chi Quỹ Chung',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/disbursements/propose',
+                                ),
+                              ),
+                            if (session.canReviewCommonFundDisbursement)
+                              PopupMenuItem(
+                                value: '/finance/disbursements/review',
+                                child: _NavPopupRow(
+                                  icon: Icons.approval_outlined,
+                                  label: 'Duyệt Chi Quỹ Chung',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/disbursements/review',
+                                ),
+                              ),
+                            if (session.canApproveLedgerAdjustment)
+                              PopupMenuItem(
+                                value: '/finance/ledger/review-adjustments',
+                                child: _NavPopupRow(
+                                  icon: Icons.fact_check_outlined,
+                                  label: 'Duyệt Bù Trừ Sổ Cái',
+                                  isActive:
+                                      currentRoute ==
+                                      '/finance/ledger/review-adjustments',
+                                ),
+                              ),
+                          ],
+                          if (session.isAdmin) ...[
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: '/admin/dashboard',
+                              child: _NavPopupRow(
+                                icon: Icons.dashboard_outlined,
+                                label: 'Tổng Quan Hệ Thống',
+                                isActive: currentRoute == '/admin/dashboard',
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: '/admin/clans',
+                              child: _NavPopupRow(
+                                icon: Icons.assured_workload_outlined,
+                                label: 'Quản Lý Dòng Họ',
+                                isActive: currentRoute == '/admin/clans',
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: '/admin/accounts',
+                              child: _NavPopupRow(
+                                icon: Icons.manage_accounts_outlined,
+                                label: 'Quản Lý Tài Khoản',
+                                isActive: currentRoute == '/admin/accounts',
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: '/admin/backups',
+                              child: _NavPopupRow(
+                                icon: Icons.backup_outlined,
+                                label: 'Sao Lưu CSDL',
+                                isActive: currentRoute == '/admin/backups',
+                              ),
+                            ),
+                          ],
                           const PopupMenuDivider(),
                           PopupMenuItem(
                             value: '/clan-info',

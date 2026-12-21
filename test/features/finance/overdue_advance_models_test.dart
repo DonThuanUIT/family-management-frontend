@@ -7,20 +7,23 @@ void main() {
     test('fromCode parses QuaHan and Overdue correctly', () {
       expect(
         AdvanceVoucherStatusEnum.fromCode('QuaHan'),
-        AdvanceVoucherStatusEnum.quaHan,
+        AdvanceVoucherStatusEnum.overdue,
       );
       expect(
         AdvanceVoucherStatusEnum.fromCode('Overdue'),
-        AdvanceVoucherStatusEnum.quaHan,
+        AdvanceVoucherStatusEnum.overdue,
       );
     });
 
     test('displayName returns Quá hạn quyết toán', () {
-      expect(AdvanceVoucherStatusEnum.quaHan.displayName, 'Quá hạn quyết toán');
+      expect(
+        AdvanceVoucherStatusEnum.overdue.displayName,
+        'Quá hạn quyết toán',
+      );
     });
 
     test('badge styling provides warning alert styling for QuaHan', () {
-      final status = AdvanceVoucherStatusEnum.quaHan;
+      final status = AdvanceVoucherStatusEnum.overdue;
       expect(status.badgeBackgroundColor, isNotNull);
       expect(status.badgeTextColor, isNotNull);
       expect(status.badgeBorderColor, isNotNull);
@@ -38,7 +41,7 @@ void main() {
         taskId: 'TASK_01',
         recipientMemberId: 'MEM_01',
         advanceAmount: 2000000,
-        status: AdvanceVoucherStatusEnum.quaHan,
+        status: AdvanceVoucherStatusEnum.overdue,
         receivedDate: DateTime.now().subtract(const Duration(days: 10)),
         settlementDeadline: pastDeadline,
         overdueAt: DateTime.now().subtract(const Duration(days: 5)),
@@ -57,7 +60,7 @@ void main() {
         taskId: 'TASK_02',
         recipientMemberId: 'MEM_02',
         advanceAmount: 1500000,
-        status: AdvanceVoucherStatusEnum.chuaTatToan,
+        status: AdvanceVoucherStatusEnum.unsettled,
         receivedDate: DateTime.now().subtract(const Duration(days: 7)),
         settlementDeadline: pastDeadline,
         createdAt: DateTime.now(),
@@ -73,7 +76,7 @@ void main() {
         taskId: 'TASK_03',
         recipientMemberId: 'MEM_03',
         advanceAmount: 1000000,
-        status: AdvanceVoucherStatusEnum.chuaTatToan,
+        status: AdvanceVoucherStatusEnum.unsettled,
         receivedDate: DateTime.now(),
         settlementDeadline: futureDeadline,
         createdAt: DateTime.now(),
@@ -90,7 +93,7 @@ void main() {
         taskId: 'TASK_04',
         recipientMemberId: 'MEM_04',
         advanceAmount: 500000,
-        status: AdvanceVoucherStatusEnum.daTatToan,
+        status: AdvanceVoucherStatusEnum.settled,
         receivedDate: DateTime.now().subtract(const Duration(days: 15)),
         settlementDeadline: pastDeadline,
         createdAt: DateTime.now(),
@@ -137,7 +140,7 @@ void main() {
 
     DualRbacSession createSession({
       required Set<SystemRole> globalRoles,
-      Map<String, EventPermissionContext> eventRoles = const {},
+      Map<String, List<EventPermissionContext>> eventRoles = const {},
     }) {
       return DualRbacSession(
         accountId: 'ACC_001',
@@ -161,11 +164,13 @@ void main() {
       final treasurerSession = createSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -182,11 +187,13 @@ void main() {
       final organizerMemberSession = createSession(
         globalRoles: {SystemRole.roleMember},
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.organizerMember,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.organizerMember,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 

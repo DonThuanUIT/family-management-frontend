@@ -114,7 +114,9 @@ class EventListNotifier extends Notifier<EventListState> {
     }
     try {
       final list = await _repository.getEvents();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvents(list, pruneMissingEvents: true);
       state = state.copyWith(isLoading: false, events: list);
     } catch (e) {
       state = state.copyWith(
@@ -159,7 +161,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -175,13 +179,21 @@ class EventListNotifier extends Notifier<EventListState> {
     _lastMutationError = null;
     try {
       final personnel = await _repository.assignPersonnel(eventId, request);
+      EventModel? updatedEvent;
       final list = state.events.map((e) {
         if (e.eventId == eventId) {
-          return e.copyWith(personnel: personnel);
+          updatedEvent = e.copyWith(personnel: personnel);
+          return updatedEvent!;
         }
         return e;
       }).toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(
+            updatedEvent ??
+                {'eventId': eventId, 'status': 'Draft', 'personnel': personnel},
+          );
+      ref.invalidate(eventDetailsProvider(eventId));
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -200,7 +212,9 @@ class EventListNotifier extends Notifier<EventListState> {
       final list = state.events
           .map((e) => e.eventId == eventId ? updated : e)
           .toList();
-      ref.read(dualRbacSessionProvider.notifier).syncEventRolesFromEvents(list);
+      ref
+          .read(dualRbacSessionProvider.notifier)
+          .syncEventRolesFromEvent(updated);
       state = state.copyWith(events: list);
       return true;
     } catch (e) {
@@ -225,9 +239,16 @@ final eventNotificationsProvider =
       return repo.getEventNotifications(eventId);
     });
 
+final pendingRegistrationsProvider = FutureProvider.autoDispose
+    .family<List<RegistrationModel>, String>((ref, id) {
+      ref.watch(dualRbacSessionProvider);
+      return ref.watch(eventRepositoryProvider).pendingRegistrations(id);
+    }, retry: (_, _) => null);
+
 final myRegistrationProvider =
     FutureProvider.family<RegistrationModel?, String>((ref, eventId) async {
       final repo = ref.watch(eventRepositoryProvider);
+      ref.watch(dualRbacSessionProvider);
       return repo.getMyRegistration(eventId);
     });
 
@@ -293,7 +314,32 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
     }
   }
 
+  Future<String?> submitChange(
+    RegistrationModel registration,
+    RegistrationChange change,
+  ) async {
+    if (state.isLoading) return 'Vui lòng đợi thao tác trước hoàn tất.';
+    state = const AsyncValue.loading();
+    try {
+      await ref
+          .read(eventRepositoryProvider)
+          .submitRegistrationChange(
+            registration.eventId,
+            registration.registrationId,
+            change,
+          );
+      state = const AsyncValue.data(null);
+      return null;
+    } catch (error, stack) {
+      state = AsyncValue.error(error, stack);
+      return _cleanError(error);
+    } finally {
+      _refreshRegistrationData(registration.eventId);
+    }
+  }
+
   void _refreshRegistrationData(String eventId) {
+    ref.invalidate(pendingRegistrationsProvider(eventId));
     ref.invalidate(myRegistrationProvider(eventId));
     ref.invalidate(eventDetailsProvider(eventId));
     ref.invalidate(eventLogisticsSummaryProvider);
@@ -325,11 +371,17 @@ final eventLogisticsSummaryProvider = FutureProvider.autoDispose
     });
 
 final eventDetailsProvider = FutureProvider.autoDispose
-    .family<EventModel, String>(
-      (ref, eventId) =>
-          ref.watch(eventRepositoryProvider).getEventDetail(eventId),
-      retry: (_, _) => null,
-    );
+    .family<EventModel, String>((ref, eventId) async {
+      final detail = await ref
+          .watch(eventRepositoryProvider)
+          .getEventDetail(eventId);
+      if (ref.mounted) {
+        ref
+            .read(dualRbacSessionProvider.notifier)
+            .syncEventRolesFromEvent(detail);
+      }
+      return detail;
+    }, retry: (_, _) => null);
 
 /// [US-37] Bộ lọc danh mục công việc trên Bảng điều khiển Ngân sách
 enum TaskBudgetFilterCategory { all, warning, safe }

@@ -187,42 +187,41 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
 
   // 1. Breadcrumb
   Widget _buildBreadcrumb(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: const [
-          Text(
-            'Trang chủ',
-            style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
+    return const Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 4,
+      children: [
+        Text(
+          'Trang chủ',
+          style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            '/',
+            style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              '/',
-              style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
-            ),
+        ),
+        Text(
+          'Quản trị hệ thống',
+          style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            '/',
+            style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
           ),
-          Text(
-            'Quản trị hệ thống',
-            style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
+        ),
+        Text(
+          'Nhật ký thao tác (Audit Log)',
+          style: TextStyle(
+            color: AppColors.ink,
+            fontWeight: FontWeight.bold,
+            fontSize: 13.5,
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              '/',
-              style: TextStyle(color: AppColors.inkSecondary, fontSize: 12),
-            ),
-          ),
-          Text(
-            'Nhật ký thao tác (Audit Log)',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontWeight: FontWeight.bold,
-              fontSize: 13.5,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -633,59 +632,57 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           const SizedBox(height: 14),
 
           // Quick Filter Pills
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: AuditCategory.values.map((cat) {
-                final isSelected = filter.category == cat;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    checkmarkColor: Colors.white,
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          cat.icon,
-                          size: 16,
-                          color: isSelected
-                              ? Colors.white
-                              : AppColors.inkSecondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(cat.label),
-                      ],
-                    ),
-                    selected: isSelected,
-                    onSelected: (_) {
-                      ref
-                          .read(auditFilterProvider.notifier)
-                          .setFilter(filter.copyWith(category: cat, page: 0));
-                    },
-                    selectedColor: AppColors.primary,
-                    backgroundColor: AppColors.canvas,
-                    labelStyle: TextStyle(
-                      fontSize: 13,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      color: isSelected ? Colors.white : AppColors.inkSecondary,
-                    ),
-                    side: BorderSide(
-                      color: isSelected ? AppColors.primary : AppColors.border,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+          Wrap(
+            runSpacing: 6,
+            children: AuditCategory.values.map((cat) {
+              final isSelected = filter.category == cat;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  showCheckmark: false,
+                  checkmarkColor: Colors.white,
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        cat.icon,
+                        size: 16,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.inkSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(cat.label, maxLines: 2)),
+                    ],
                   ),
-                );
-              }).toList(),
-            ),
+                  selected: isSelected,
+                  onSelected: (_) {
+                    ref
+                        .read(auditFilterProvider.notifier)
+                        .setFilter(filter.copyWith(category: cat, page: 0));
+                  },
+                  selectedColor: AppColors.primary,
+                  backgroundColor: AppColors.canvas,
+                  labelStyle: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: isSelected ? Colors.white : AppColors.inkSecondary,
+                  ),
+                  side: BorderSide(
+                    color: isSelected ? AppColors.primary : AppColors.border,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -693,6 +690,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
   }
 
   // Header của khối danh sách
+
   Widget _buildListHeader(
     AsyncValue<AuditLogPageResponse> asyncValue,
     bool isDesktop,
@@ -1281,7 +1279,8 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
   // 7. Phân trang
   Widget _buildPaginationBar(AsyncValue<AuditLogPageResponse> asyncValue) {
     final page = asyncValue.value?.page ?? 0;
-    final totalPages = asyncValue.value?.totalPages ?? 1;
+    final totalPages = asyncValue.value?.totalPages ?? 0;
+    if (totalPages <= 0) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

@@ -109,6 +109,11 @@ class AuditLogItemModel {
         return 'XÓA BỎ';
       case 'EVENT_STATUS_CHANGE':
       case 'STATUS_CHANGE':
+        if (entityType == 'CLAN') return 'TRẠNG THÁI DÒNG HỌ';
+        if (entityType == 'SECURITY') return 'TRẠNG THÁI TÀI KHOẢN';
+        if (entityType != 'EVENT' && actionType != 'EVENT_STATUS_CHANGE') {
+          return 'TRẠNG THÁI';
+        }
         return 'TRẠNG THÁI SK';
       case 'EVENT_PERSONNEL_ASSIGN':
         return 'PHÂN CÔNG SK';
@@ -258,8 +263,17 @@ class DiffFieldComparison {
   bool get isUnchanged => oldValue.toString() == newValue.toString();
 
   /// Tên nhãn tiếng Việt dễ hiểu cho các bô lão
+  String displayValue(dynamic value) {
+    if (fieldKey == 'ROLE_ADMIN' && value is bool) {
+      return value ? 'Có quyền' : 'Không có quyền';
+    }
+    return value.toString();
+  }
+
   String get labelDisplayName {
     switch (fieldKey) {
+      case 'ROLE_ADMIN':
+        return 'Quyền quản trị hệ thống';
       case 'roleCode':
         return 'Mã vai trò (roleCode)';
       case 'roleName':

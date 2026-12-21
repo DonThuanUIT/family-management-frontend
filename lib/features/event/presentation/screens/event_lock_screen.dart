@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -362,6 +363,15 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
           ],
         ),
         data: (precheck) {
+          final session = ref.watch(dualRbacSessionProvider);
+          final eventDetail = ref
+              .watch(eventDetailsProvider(widget.eventId))
+              .asData
+              ?.value;
+          final hasClosePermission = session.canCloseEvent(
+            personnel: eventDetail?.personnel,
+            eventId: widget.eventId,
+          );
           final isAlreadyClosed =
               precheck.status.toLowerCase() == 'closed' || _justClosed;
           final hasEnded = precheck.status.toLowerCase() == 'ended';
@@ -471,107 +481,162 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
                     const SizedBox(height: 24),
 
-                    // 3. Nút Khóa Sổ Sự Kiện với xác thực 2 lớp (Task #205 - US-13)
+                    // 3. Nút Khóa Sổ Sự Kiện (Task #205 - US-13, S4-03)
                     if (!isAlreadyClosed) ...[
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFEADBCE)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(5),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  canClose
-                                      ? Icons.lock_open_rounded
-                                      : Icons.lock_clock_rounded,
-                                  color: canClose ? emeraldColor : dangerColor,
-                                  size: 24,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        canClose ? 'Sẵn sàng khóa sổ sự kiện' : 'Chưa đủ điều kiện khóa sổ sự kiện',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: canClose
-                                              ? emeraldColor
-                                              : dangerColor,
-                                        ),
+                      if (!hasClosePermission)
+                        Container(
+                          key: const Key('event_lock_readonly_notice'),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceSubtle,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.borderStrong),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.visibility_outlined,
+                                color: AppColors.inkSecondary,
+                                size: 22,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Chế độ chỉ xem checklist thẩm định (US-57)',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.ink,
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        canClose
-                                            ? 'Tất cả các điều kiện đều đã thỏa mãn. Trưởng ban tổ chức hoặc Trưởng tộc có thể bấm khóa sổ.'
-                                            : 'Vui lòng xử lý toàn bộ các điểm nghẽn màu đỏ phía trên để kích hoạt quyền khóa sổ.',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF6B5E55),
-                                        ),
+                                    ),
+                                    SizedBox(height: 3),
+                                    Text(
+                                      'Chỉ Thủ quỹ sự kiện, Trưởng tộc hoặc Quản trị hệ thống mới có quyền thực hiện khóa sổ sự kiện qua /close.',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.inkSecondary,
+                                        height: 1.4,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: canClose && !_isClosing
-                                    ? _handleCloseEvent
-                                    : null,
-                                icon: _isClosing
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFEADBCE)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withAlpha(5),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    canClose
+                                        ? Icons.lock_open_rounded
+                                        : Icons.lock_clock_rounded,
+                                    color: canClose
+                                        ? emeraldColor
+                                        : dangerColor,
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          canClose
+                                              ? 'Sẵn sàng khóa sổ sự kiện'
+                                              : 'Chưa đủ điều kiện khóa sổ sự kiện',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: canClose
+                                                ? emeraldColor
+                                                : dangerColor,
+                                          ),
                                         ),
-                                      )
-                                    : const Icon(Icons.lock_rounded, size: 18),
-                                label: Text(
-                                  _isClosing
-                                      ? 'Đang khóa sổ và kết chuyển thặng dư...'
-                                      : 'Khóa Sổ Sự Kiện (Chuyển Sang Read-Only)',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          canClose
+                                              ? 'Tất cả các điều kiện đều đã thỏa mãn. Thủ quỹ sự kiện hoặc Trưởng tộc có thể bấm khóa sổ.'
+                                              : 'Vui lòng xử lý toàn bộ các điểm nghẽn màu đỏ phía trên để kích hoạt quyền khóa sổ.',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF6B5E55),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: primaryColor,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor: Colors.grey.shade300,
-                                  disabledForegroundColor: Colors.grey.shade600,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  key: const Key('event_lock_close_button'),
+                                  onPressed: canClose && !_isClosing
+                                      ? _handleCloseEvent
+                                      : null,
+                                  icon: _isClosing
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.lock_rounded,
+                                          size: 18,
+                                        ),
+                                  label: Text(
+                                    _isClosing
+                                        ? 'Đang khóa sổ và kết chuyển thặng dư...'
+                                        : 'Khóa Sổ Sự Kiện (Chuyển Sang Read-Only)',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: primaryColor,
+                                    foregroundColor: Colors.white,
+                                    disabledBackgroundColor:
+                                        Colors.grey.shade300,
+                                    disabledForegroundColor:
+                                        Colors.grey.shade600,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                     ],
 
                     const SizedBox(height: 20),

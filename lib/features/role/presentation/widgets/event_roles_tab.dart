@@ -169,13 +169,45 @@ class EventRolesTab extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
+              if (currentEvent.isClosed) ...[
+                Container(
+                  key: const Key('event_roles_closed_banner'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.borderStrong),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: AppColors.inkSecondary,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Sự kiện đã khóa sổ — danh sách nhân sự Ban Tổ Chức đang ở chế độ Chỉ đọc (không thể gán hoặc thu hồi).',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               // 1. Trưởng Ban Tổ Chức (HeadOfOrganizer)
               _buildSectionCard(
                 context: context,
                 title: 'Trưởng Ban Tổ Chức (Head)',
                 icon: Icons.gavel,
                 iconColor: AppColors.primary,
-                actionWidget: headOfOrg == null
+                actionWidget: (!currentEvent.isClosed && headOfOrg == null)
                     ? TextButton.icon(
                         onPressed: () => _openAssign(
                           context,
@@ -199,7 +231,10 @@ class EventRolesTab extends ConsumerWidget {
                         headOfOrg,
                         'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
                         AppColors.primary,
-                        () => _openRevoke(context, headOfOrg, currentEvent),
+                        currentEvent.isClosed
+                            ? null
+                            : () =>
+                                  _openRevoke(context, headOfOrg, currentEvent),
                       )
                     : const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
@@ -221,29 +256,34 @@ class EventRolesTab extends ConsumerWidget {
                 title: 'Thủ Quỹ Sự Kiện (Treasurer)',
                 icon: Icons.account_balance_wallet_outlined,
                 iconColor: AppColors.goldText,
-                actionWidget: TextButton.icon(
-                  onPressed: () => _openAssign(
-                    context,
-                    currentEvent.eventId,
-                    AssignableRoleCode.eventTreasurer,
-                  ),
-                  icon: const Icon(Icons.add, size: 14),
-                  label: const Text('Thêm Thủ Quỹ'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                actionWidget: currentEvent.isClosed
+                    ? null
+                    : TextButton.icon(
+                        onPressed: () => _openAssign(
+                          context,
+                          currentEvent.eventId,
+                          AssignableRoleCode.eventTreasurer,
+                        ),
+                        icon: const Icon(Icons.add, size: 14),
+                        label: const Text('Thêm Thủ Quỹ'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          textStyle: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                 child: treasurer != null
                     ? _buildPersonnelItem(
                         context,
                         treasurer,
                         'Thu cúng tiến, ghi sổ công đức, giải ngân mâm cỗ',
                         AppColors.goldText,
-                        () => _openRevoke(context, treasurer, currentEvent),
+                        currentEvent.isClosed
+                            ? null
+                            : () =>
+                                  _openRevoke(context, treasurer, currentEvent),
                       )
                     : const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
@@ -265,22 +305,24 @@ class EventRolesTab extends ConsumerWidget {
                 title: 'Thành Viên Ban Tổ Chức',
                 icon: Icons.group_outlined,
                 iconColor: AppColors.primary,
-                actionWidget: TextButton.icon(
-                  onPressed: () => _openAssign(
-                    context,
-                    currentEvent.eventId,
-                    AssignableRoleCode.organizerMember,
-                  ),
-                  icon: const Icon(Icons.add, size: 14),
-                  label: const Text('Thêm Thành Viên'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                actionWidget: currentEvent.isClosed
+                    ? null
+                    : TextButton.icon(
+                        onPressed: () => _openAssign(
+                          context,
+                          currentEvent.eventId,
+                          AssignableRoleCode.organizerMember,
+                        ),
+                        icon: const Icon(Icons.add, size: 14),
+                        label: const Text('Thêm Thành Viên'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          textStyle: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                 child: otherMembers.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
@@ -305,7 +347,13 @@ class EventRolesTab extends ConsumerWidget {
                             member,
                             'Phụ trách điều phối & hậu cần sự kiện',
                             AppColors.inkSecondary,
-                            () => _openRevoke(context, member, currentEvent),
+                            currentEvent.isClosed
+                                ? null
+                                : () => _openRevoke(
+                                    context,
+                                    member,
+                                    currentEvent,
+                                  ),
                           );
                         },
                       ),
@@ -373,7 +421,7 @@ class EventRolesTab extends ConsumerWidget {
     EventPersonnelModel personnel,
     String dutyDescription,
     Color avatarColor,
-    VoidCallback onRevoke,
+    VoidCallback? onRevoke,
   ) {
     final name = personnel.memberName ?? 'Thành viên';
     return Container(
@@ -416,20 +464,33 @@ class EventRolesTab extends ConsumerWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Thu hồi quyền hạn',
-            onPressed: onRevoke,
-            icon: const Icon(Icons.remove_moderator, size: 16),
-            color: AppColors.danger,
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.primarySoft,
-              padding: const EdgeInsets.all(6),
-              minimumSize: const Size(28, 28),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+          if (onRevoke != null)
+            IconButton(
+              tooltip: 'Thu hồi quyền hạn',
+              onPressed: onRevoke,
+              icon: const Icon(Icons.remove_moderator, size: 16),
+              color: AppColors.danger,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.primarySoft,
+                padding: const EdgeInsets.all(6),
+                minimumSize: const Size(28, 28),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            )
+          else
+            const Tooltip(
+              message: 'Sự kiện đã khóa sổ — Chỉ đọc',
+              child: Padding(
+                padding: EdgeInsets.all(6),
+                child: Icon(
+                  Icons.lock_outline,
+                  size: 16,
+                  color: AppColors.inkMuted,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

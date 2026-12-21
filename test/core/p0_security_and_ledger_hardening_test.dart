@@ -436,11 +436,13 @@ void main() {
       branchName: 'Chi 2',
       globalRoles: {SystemRole.roleMember},
       eventRolesByEventId: {
-        'EVT_1': EventPermissionContext(
-          eventId: 'EVT_1',
-          role: EventContextualRole.eventTreasurer,
-          eventStatus: EventLifecycleStatus.ended,
-        ),
+        'EVT_1': [
+          EventPermissionContext(
+            eventId: 'EVT_1',
+            role: EventContextualRole.eventTreasurer,
+            eventStatus: EventLifecycleStatus.ended,
+          ),
+        ],
       },
     );
     const unauth = AuthState(status: AuthStatus.unauthenticated);

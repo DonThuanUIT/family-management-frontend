@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:familyfund_app/core/security/rbac_models.dart';
+import 'package:familyfund_app/features/event/data/models/event_models.dart';
 import 'package:familyfund_app/features/finance/data/models/advance_voucher_models.dart';
 import 'package:familyfund_app/features/finance/data/repositories/advance_voucher_repository_impl.dart';
 import 'package:familyfund_app/features/finance/domain/repositories/advance_voucher_repository.dart';
@@ -56,7 +57,7 @@ class FakeAdvanceVoucherRepository implements AdvanceVoucherRepository {
       recipientMemberId: request.recipientMemberId,
       recipientMemberName: 'Người Nhận Test',
       advanceAmount: request.advanceAmount,
-      status: AdvanceVoucherStatusEnum.choGiaoTien,
+      status: AdvanceVoucherStatusEnum.pendingDisbursement,
       receivedDate: request.receivedDate,
       settlementDeadline: request.settlementDeadline,
       commitmentNotes: request.commitmentNotes,
@@ -76,7 +77,7 @@ class FakeAdvanceVoucherRepository implements AdvanceVoucherRepository {
     final index = vouchers.indexWhere((v) => v.advanceVoucherId == id);
     final current = vouchers[index];
     final updated = current.copyWith(
-      status: AdvanceVoucherStatusEnum.chuaTatToan,
+      status: AdvanceVoucherStatusEnum.unsettled,
       disbursementNotes: request.notes,
       disbursedAt: DateTime.now(),
       treasurerAccountId: 'ACC_TREASURER',
@@ -103,6 +104,19 @@ class FakeAdvanceVoucherRepository implements AdvanceVoucherRepository {
 
 void main() {
   const eventId = 'EVT_001';
+  EventModel eventForTest({
+    bool closed = false,
+    List<EventPersonnelModel> personnel = const [],
+  }) => EventModel(
+    eventId: eventId,
+    eventName: 'Event',
+    eventDatetime: DateTime(2030),
+    location: 'Hall',
+    status: closed ? 'Closed' : 'Ongoing',
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    personnel: personnel,
+  );
   final sampleTask = TaskModel(
     taskId: 'TASK_001',
     eventId: eventId,
@@ -121,7 +135,7 @@ void main() {
     recipientMemberId: 'MEM_001',
     recipientMemberName: 'Nguyễn Văn Tuấn',
     advanceAmount: 3500000,
-    status: AdvanceVoucherStatusEnum.choGiaoTien,
+    status: AdvanceVoucherStatusEnum.pendingDisbursement,
     receivedDate: DateTime.now(),
     settlementDeadline: DateTime.now().add(const Duration(days: 3)),
     commitmentNotes: 'Dùng cho mâm cúng chính',
@@ -131,7 +145,7 @@ void main() {
 
   DualRbacSession createTestSession({
     required Set<SystemRole> globalRoles,
-    Map<String, EventPermissionContext> eventRoles = const {},
+    Map<String, List<EventPermissionContext>> eventRoles = const {},
     String memberId = 'MEM_001',
   }) {
     return DualRbacSession(
@@ -173,7 +187,7 @@ void main() {
     );
   }
 
-  group('CreateAdvanceVoucherSheet (LapTamUngUI - AC-01)', () {
+  group('CreateAdvanceVoucherSheet (AC-01)', () {
     testWidgets('pre-fills task information and budget suggestion', (
       tester,
     ) async {
@@ -262,7 +276,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.disburseCalled, isTrue);
-      expect(repo.vouchers.first.status, AdvanceVoucherStatusEnum.chuaTatToan);
+      expect(repo.vouchers.first.status, AdvanceVoucherStatusEnum.unsettled);
     });
   });
 
@@ -280,11 +294,13 @@ void main() {
         globalRoles: {SystemRole.roleMember},
         memberId: 'MEM_TREASURER',
         eventRoles: {
-          eventId: const EventPermissionContext(
-            eventId: eventId,
-            role: EventContextualRole.eventTreasurer,
-            eventStatus: EventLifecycleStatus.ongoing,
-          ),
+          eventId: const [
+            EventPermissionContext(
+              eventId: eventId,
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
         },
       );
 
@@ -292,7 +308,10 @@ void main() {
         createWidgetForTesting(
           repository: repo,
           session: treasurerSession,
-          child: TaskAdvanceVouchersSheet(task: sampleTask),
+          child: TaskAdvanceVouchersSheet(
+            task: sampleTask,
+            event: eventForTest(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -319,7 +338,10 @@ void main() {
           createWidgetForTesting(
             repository: repo,
             session: memberSession,
-            child: TaskAdvanceVouchersSheet(task: sampleTask),
+            child: TaskAdvanceVouchersSheet(
+              task: sampleTask,
+              event: eventForTest(),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -332,6 +354,159 @@ void main() {
   });
 
   group('TaskCard integration tests', () {
+    for (final width in [390.0, 840.0, 1280.0]) {
+      testWidgets('Organizer permissions reach the sheet at $width px', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final event = eventForTest(
+          personnel: const [
+            EventPersonnelModel(
+              memberId: 'ORGANIZER',
+              eventRole: 'OrganizerMember',
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: FakeAdvanceVoucherRepository(),
+            session: createTestSession(
+              globalRoles: {SystemRole.roleMember},
+              memberId: 'ORGANIZER',
+            ),
+            child: TaskCard(
+              task: sampleTask,
+              event: event,
+              canManage: true,
+              isClosed: false,
+              onReassign: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('task_create_advance_button')),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Tạm ứng:'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<TaskAdvanceVouchersSheet>(
+                find.byType(TaskAdvanceVouchersSheet),
+              )
+              .event,
+          same(event),
+        );
+        expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('Missing event locks both paths even for admin', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidgetForTesting(
+          repository: FakeAdvanceVoucherRepository()
+            ..vouchers.add(samplePendingVoucher),
+          session: createTestSession(
+            globalRoles: {SystemRole.roleAdmin},
+            memberId: 'OTHER',
+          ),
+          child: TaskCard(
+            task: sampleTask,
+            canManage: true,
+            isClosed: false,
+            onReassign: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('task_disburse_button')), findsNothing);
+      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
+      expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
+      expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
+    });
+
+    for (final role in [
+      SystemRole.roleMember,
+      SystemRole.roleAdmin,
+      SystemRole.roleClanHead,
+    ]) {
+      testWidgets('TaskCard blocks self-disbursement for ${role.name}', (
+        tester,
+      ) async {
+        final repo = FakeAdvanceVoucherRepository()
+          ..vouchers.add(samplePendingVoucher);
+        await tester.pumpWidget(
+          createWidgetForTesting(
+            repository: repo,
+            session: createTestSession(
+              globalRoles: {role},
+              eventRoles: {
+                eventId: const [
+                  EventPermissionContext(
+                    eventId: eventId,
+                    role: EventContextualRole.eventTreasurer,
+                    eventStatus: EventLifecycleStatus.ongoing,
+                  ),
+                ],
+              },
+            ),
+            child: TaskCard(
+              task: sampleTask,
+              event: eventForTest(),
+              canManage: true,
+              isClosed: false,
+              onReassign: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Chờ giải ngân:'), findsOneWidget);
+        expect(find.byKey(const Key('task_disburse_button')), findsNothing);
+        await tester.tap(find.text('Chờ giải ngân:'));
+        await tester.pumpAndSettle();
+        expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
+        expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
+        expect(repo.disburseCalled, isFalse);
+      });
+    }
+
+    testWidgets('Closed task opens a read-only voucher sheet', (tester) async {
+      final repo = FakeAdvanceVoucherRepository()
+        ..vouchers.add(samplePendingVoucher);
+      await tester.pumpWidget(
+        createWidgetForTesting(
+          repository: repo,
+          session: createTestSession(
+            globalRoles: {SystemRole.roleAdmin},
+            memberId: 'OTHER',
+          ),
+          child: TaskCard(
+            task: sampleTask,
+            event: eventForTest(closed: true),
+            canManage: true,
+            isClosed: true,
+            onReassign: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('task_disburse_button')), findsNothing);
+      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
+      expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
+      expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
+    });
+
     testWidgets(
       'Treasurer sees "Giải ngân" button when task has pending disbursement',
       (tester) async {
@@ -343,12 +518,15 @@ void main() {
           ..vouchers.add(samplePendingVoucher);
         final treasurerSession = createTestSession(
           globalRoles: {SystemRole.roleMember},
+          memberId: 'MEM_TREASURER',
           eventRoles: {
-            eventId: const EventPermissionContext(
-              eventId: eventId,
-              role: EventContextualRole.eventTreasurer,
-              eventStatus: EventLifecycleStatus.ongoing,
-            ),
+            eventId: const [
+              EventPermissionContext(
+                eventId: eventId,
+                role: EventContextualRole.eventTreasurer,
+                eventStatus: EventLifecycleStatus.ongoing,
+              ),
+            ],
           },
         );
 
@@ -358,6 +536,7 @@ void main() {
             session: treasurerSession,
             child: TaskCard(
               task: sampleTask,
+              event: eventForTest(),
               canManage: true,
               isClosed: false,
               onReassign: () {},
@@ -370,6 +549,100 @@ void main() {
         expect(find.text('Giải ngân'), findsOneWidget);
       },
     );
+
+    for (final selfFirst in [true, false]) {
+      testWidgets(
+        'Disbursement follows the selected recipient, self first: $selfFirst',
+        (tester) async {
+          final other = samplePendingVoucher.copyWith(
+            advanceVoucherId: 'ADV_OTHER',
+            recipientMemberId: 'OTHER',
+          );
+          final repo = FakeAdvanceVoucherRepository()
+            ..vouchers.addAll(
+              selfFirst
+                  ? [samplePendingVoucher, other]
+                  : [other, samplePendingVoucher],
+            );
+          final event = eventForTest(
+            personnel: const [
+              EventPersonnelModel(
+                memberId: 'MEM_001',
+                eventRole: 'EventTreasurer',
+              ),
+            ],
+          );
+          await tester.pumpWidget(
+            createWidgetForTesting(
+              repository: repo,
+              session: createTestSession(globalRoles: {SystemRole.roleMember}),
+              child: TaskCard(
+                task: sampleTask,
+                event: event,
+                canManage: true,
+                isClosed: false,
+                onReassign: () {},
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final button = find.byKey(const Key('task_disburse_button'));
+          expect(button, selfFirst ? findsNothing : findsOneWidget);
+          if (!selfFirst) {
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(
+              tester
+                  .widget<ConfirmDisbursementDialog>(
+                    find.byType(ConfirmDisbursementDialog),
+                  )
+                  .voucher
+                  .advanceVoucherId,
+              'ADV_OTHER',
+            );
+            expect(repo.disburseCalled, isFalse);
+          }
+        },
+      );
+    }
+
+    testWidgets('Read-only treasurer cannot act on an open event', (
+      tester,
+    ) async {
+      final event = eventForTest(
+        personnel: const [
+          EventPersonnelModel(
+            memberId: 'TREASURER',
+            eventRole: 'EventTreasurer',
+            isReadOnly: true,
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        createWidgetForTesting(
+          repository: FakeAdvanceVoucherRepository()
+            ..vouchers.add(samplePendingVoucher),
+          session: createTestSession(
+            globalRoles: {SystemRole.roleMember},
+            memberId: 'TREASURER',
+          ),
+          child: TaskCard(
+            task: sampleTask,
+            event: event,
+            canManage: false,
+            isClosed: false,
+            onReassign: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('task_disburse_button')), findsNothing);
+      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
+      expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
+      expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
+    });
 
     testWidgets('Regular member does NOT see "Giải ngân" button on TaskCard', (
       tester,
@@ -390,6 +663,7 @@ void main() {
           session: memberSession,
           child: TaskCard(
             task: sampleTask,
+            event: eventForTest(),
             canManage: false,
             isClosed: false,
             onReassign: () {},
