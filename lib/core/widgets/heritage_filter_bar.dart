@@ -10,6 +10,7 @@ class HeritageFilterBar extends StatelessWidget {
   final String searchHint;
   final ValueChanged<String>? onSearchChanged;
   final List<Widget> filters;
+  final bool wrapFilters;
 
   const HeritageFilterBar({
     super.key,
@@ -17,11 +18,13 @@ class HeritageFilterBar extends StatelessWidget {
     this.searchHint = 'Tìm kiếm...',
     this.onSearchChanged,
     this.filters = const [],
+    this.wrapFilters = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 760;
+    final isWide =
+        MediaQuery.sizeOf(context).width >= (wrapFilters ? 1370 : 760);
 
     final searchField = searchController == null && onSearchChanged == null
         ? null
@@ -62,6 +65,8 @@ class HeritageFilterBar extends StatelessWidget {
 
     final filterStrip = filters.isEmpty
         ? null
+        : wrapFilters && !isWide
+        ? Wrap(spacing: 8, runSpacing: 6, children: filters)
         : SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(

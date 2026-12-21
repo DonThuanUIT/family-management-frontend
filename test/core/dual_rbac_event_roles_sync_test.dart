@@ -460,5 +460,78 @@ void main() {
       expect(session.eventRolesByEventId.containsKey('EVT_1'), isFalse);
       expect(session.eventRolesByEventId.containsKey('EVT_2'), isTrue);
     });
+
+    test('S4-03: canCloseEvent allows active EventTreasurer/ClanHead/Admin and denies HeadOfOrganizer', () {
+      const headOfOrgSession = DualRbacSession(
+        accountId: 'ACC_BTC',
+        memberId: 'MEM_BTC',
+        fullName: 'Trưởng BTC',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.headOfOrganizer,
+              eventStatus: EventLifecycleStatus.ended,
+            ),
+          ],
+        },
+      );
+      const activeTreasurerSession = DualRbacSession(
+        accountId: 'ACC_TR',
+        memberId: 'MEM_TR',
+        fullName: 'Thủ quỹ',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ended,
+            ),
+          ],
+        },
+      );
+      const readOnlyTreasurerSession = DualRbacSession(
+        accountId: 'ACC_TR',
+        memberId: 'MEM_TR',
+        fullName: 'Thủ quỹ',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.closed,
+              isReadOnlyFlag: true,
+            ),
+          ],
+        },
+      );
+      const clanHeadSession = DualRbacSession(
+        accountId: 'ACC_CH',
+        memberId: 'MEM_CH',
+        fullName: 'Trưởng tộc',
+        branchName: 'Chi Gốc',
+        globalRoles: {SystemRole.roleClanHead},
+      );
+      const adminSession = DualRbacSession(
+        accountId: 'ACC_AD',
+        memberId: '',
+        fullName: 'Admin',
+        branchName: '',
+        globalRoles: {SystemRole.roleAdmin},
+      );
+
+      expect(headOfOrgSession.canCloseEvent(eventId: 'EVT_1'), isFalse);
+      expect(headOfOrgSession.canAccessEventLock(eventId: 'EVT_1'), isTrue);
+      expect(activeTreasurerSession.canCloseEvent(eventId: 'EVT_1'), isTrue);
+      expect(readOnlyTreasurerSession.canCloseEvent(eventId: 'EVT_1'), isFalse);
+      expect(clanHeadSession.canCloseEvent(eventId: 'EVT_1'), isTrue);
+      expect(adminSession.canCloseEvent(eventId: 'EVT_1'), isTrue);
+    });
   });
 }

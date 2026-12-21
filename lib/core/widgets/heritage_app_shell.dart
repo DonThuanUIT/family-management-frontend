@@ -120,30 +120,41 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
         : session.fullName;
-    final clanSubtitle = fullName.startsWith('Nguyễn')
-        ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
-        : (fullName.startsWith('Lê')
-              ? 'DÒNG HỌ LÊ VIỆT NAM'
-              : 'GIA TỘC VIỆT NAM');
+    final clanSubtitle = (session.isAdmin && session.memberId.isEmpty)
+        ? 'CỔNG QUẢN TRỊ HỆ THỐNG'
+        : (fullName.startsWith('Nguyễn')
+              ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+              : (fullName.startsWith('Lê')
+                    ? 'DÒNG HỌ LÊ VIỆT NAM'
+                    : 'GIA TỘC VIỆT NAM'));
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final eventState = ref.watch(eventListProvider);
     final hasEventContributionRole =
         session.memberId.isNotEmpty &&
-        ref
-            .watch(eventListProvider)
-            .events
-            .any(
-              (event) => event.personnel.any(
-                (p) =>
-                    p.memberId == session.memberId &&
-                    (p.roleEnum == EventContextualRole.eventTreasurer ||
-                        p.roleEnum == EventContextualRole.headOfOrganizer),
-              ),
-            );
+        eventState.events.any(
+          (event) => event.personnel.any(
+            (p) =>
+                p.memberId == session.memberId &&
+                (p.roleEnum == EventContextualRole.eventTreasurer ||
+                    p.roleEnum == EventContextualRole.headOfOrganizer),
+          ),
+        );
+    final hasEventTreasurerRole =
+        session.memberId.isNotEmpty &&
+        eventState.events.any(
+          (event) => event.personnel.any(
+            (p) =>
+                p.memberId == session.memberId &&
+                p.roleEnum == EventContextualRole.eventTreasurer,
+          ),
+        );
     final sections = _buildSections(
       session,
       canAccessContributionDesk:
           session.canAccessContributionDesk || hasEventContributionRole,
+      canProposeCommonFundDisbursement:
+          session.canProposeCommonFundDisbursement || hasEventTreasurerRole,
     );
     final themedChild = HeritageBronzeDrumBackground.forRoute(
       route: widget.location,
@@ -208,8 +219,37 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
   List<_SidebarSection> _buildSections(
     DualRbacSession session, {
     required bool canAccessContributionDesk,
+    required bool canProposeCommonFundDisbursement,
   }) {
     return [
+      if (session.isAdmin)
+        const _SidebarSection(
+          id: 'system_admin',
+          title: 'QUẢN TRỊ HỆ THỐNG',
+          icon: Icons.admin_panel_settings_outlined,
+          entries: [
+            _SidebarEntry(
+              label: 'Tổng Quan Hệ Thống',
+              route: '/admin/dashboard',
+              icon: Icons.dashboard_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Quản Lý Dòng Họ',
+              route: '/admin/clans',
+              icon: Icons.assured_workload_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Quản Lý Tài Khoản',
+              route: '/admin/accounts',
+              icon: Icons.manage_accounts_outlined,
+            ),
+            _SidebarEntry(
+              label: 'Sao Lưu CSDL',
+              route: '/admin/backups',
+              icon: Icons.backup_outlined,
+            ),
+          ],
+        ),
       _SidebarSection(
         id: 'genealogy',
         title: 'GIA PHẢ',
@@ -287,18 +327,39 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
         ],
       ),
-      const _SidebarSection(
+      _SidebarSection(
         id: 'finance',
         title: 'QUỸ CHUNG & BÁO CÁO',
         icon: Icons.account_balance_wallet_outlined,
         entries: [
-          _SidebarEntry(
+          const _SidebarEntry(
             label: 'Sổ Cái Quỹ Chung',
             route: '/finance/ledger',
             icon: Icons.verified_user_outlined,
-            activePrefixes: ['/finance/'],
+            activePrefixes: [
+              '/finance/ledger/annual-audit',
+              '/finance/ledger/propose-adjustment',
+            ],
           ),
-          _SidebarEntry(
+          if (canProposeCommonFundDisbursement)
+            const _SidebarEntry(
+              label: 'Đề Xuất Chi Quỹ Chung',
+              route: '/finance/disbursements/propose',
+              icon: Icons.outbox_outlined,
+            ),
+          if (session.canReviewCommonFundDisbursement)
+            const _SidebarEntry(
+              label: 'Duyệt Chi Quỹ Chung',
+              route: '/finance/disbursements/review',
+              icon: Icons.approval_outlined,
+            ),
+          if (session.canApproveLedgerAdjustment)
+            const _SidebarEntry(
+              label: 'Duyệt Bù Trừ Sổ Cái',
+              route: '/finance/ledger/review-adjustments',
+              icon: Icons.fact_check_outlined,
+            ),
+          const _SidebarEntry(
             label: 'Báo cáo',
             route: '/reports',
             icon: Icons.assessment_outlined,
@@ -329,12 +390,6 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               label: 'Nhật Ký Audit Log',
               route: '/audit-logs',
               icon: Icons.history_edu_outlined,
-            ),
-          if (session.canManageDatabaseBackups)
-            const _SidebarEntry(
-              label: 'Sao Lưu CSDL',
-              route: '/admin/backups',
-              icon: Icons.backup_outlined,
             ),
           const _SidebarEntry(
             label: 'Hồ Sơ Cá Nhân',

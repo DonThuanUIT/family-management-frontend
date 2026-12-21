@@ -87,10 +87,19 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
       finalRoleCode = AssignableRoleCode.roleBranchHead.code;
       finalScopeId = _selectedBranchId!;
     } else {
-      if (_selectedEventId == null || _selectedEventId!.isEmpty) {
+      final openEvents = ref
+          .read(eventListProvider)
+          .events
+          .where((e) => !e.isClosed)
+          .toList();
+      if (_selectedEventId == null ||
+          _selectedEventId!.isEmpty ||
+          !openEvents.any((e) => e.eventId == _selectedEventId)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Vui lòng chọn sự kiện cụ thể!'),
+            content: Text(
+              'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định chức sự!',
+            ),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -140,14 +149,21 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
     final branches = roleState.overview?.branches ?? [];
     final members = roleState.overview?.members ?? [];
-    final events = eventState.events;
+    final openEvents = eventState.events.where((e) => !e.isClosed).toList();
+    final hasClosedOnlySelection =
+        _selectedScope == RoleScopeType.event && openEvents.isEmpty;
 
-    // Default branch and event if not selected yet
+    // Default branch and open event if not selected yet (never select a closed event)
     if (_selectedBranchId == null && branches.isNotEmpty) {
       _selectedBranchId = branches.first.branchId;
     }
-    if (_selectedEventId == null && events.isNotEmpty) {
-      _selectedEventId = events.first.eventId;
+    if (_selectedEventId == null && openEvents.isNotEmpty) {
+      _selectedEventId = openEvents.first.eventId;
+    } else if (_selectedEventId != null &&
+        !openEvents.any((e) => e.eventId == _selectedEventId)) {
+      _selectedEventId = openEvents.isNotEmpty
+          ? openEvents.first.eventId
+          : null;
     }
 
     final query = _searchController.text.toLowerCase().trim();
@@ -328,30 +344,51 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  DropdownButtonFormField<String>(
-                    menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
-                    borderRadius: AppTheme.dropdownBorderRadius,
-                    dropdownColor: AppColors.surface,
-                    icon: AppTheme.dropdownIcon,
-                    initialValue: _selectedEventId,
-                    isExpanded: true,
-                    style: const TextStyle(fontSize: 12, color: AppColors.ink),
-                    decoration: _inputDecoration(),
-                    items: events
-                        .map(
-                          (e) => DropdownMenuItem(
-                            value: e.eventId,
-                            child: Text(
-                              e.eventName,
-                              overflow: TextOverflow.ellipsis,
+                  if (openEvents.isEmpty)
+                    Container(
+                      key: const Key('assign_role_no_open_events_notice'),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.borderStrong),
+                      ),
+                      child: const Text(
+                        'Không có sự kiện đang mở để chỉ định chức sự (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.inkSecondary,
+                        ),
+                      ),
+                    )
+                  else
+                    DropdownButtonFormField<String>(
+                      menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                      borderRadius: AppTheme.dropdownBorderRadius,
+                      dropdownColor: AppColors.surface,
+                      icon: AppTheme.dropdownIcon,
+                      initialValue: _selectedEventId,
+                      isExpanded: true,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.ink,
+                      ),
+                      decoration: _inputDecoration(),
+                      items: openEvents
+                          .map(
+                            (e) => DropdownMenuItem(
+                              value: e.eventId,
+                              child: Text(
+                                e.eventName,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedEventId = val);
-                    },
-                  ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedEventId = val);
+                      },
+                    ),
                   const SizedBox(height: 10),
                   const Text(
                     'Chọn Vai Trò Sự Kiện (Role):',
@@ -667,7 +704,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: _isSubmitting ? null : _submitAssignment,
+                        onPressed: (_isSubmitting || hasClosedOnlySelection)
+                            ? null
+                            : _submitAssignment,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,

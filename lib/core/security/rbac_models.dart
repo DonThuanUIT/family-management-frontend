@@ -537,6 +537,17 @@ class DualRbacSession {
     );
   }
 
+  /// Kiểm tra quyền đối soát giao dịch chuyển khoản ngân hàng (`CashContributionController`).
+  /// Khớp `@PreAuthorize("hasAnyRole('CLAN_HEAD', 'ADMIN') or @eventSecurity.hasContextualReadRole(#eventId, 'EventTreasurer', 'HeadOfOrganizer')")`.
+  bool get canReconcileBankContributions {
+    if (isAdmin || isClanHead) return true;
+    return _allEventRoleContexts.any(
+      (ctx) =>
+          ctx.role == EventContextualRole.eventTreasurer ||
+          ctx.role == EventContextualRole.headOfOrganizer,
+    );
+  }
+
   /// Kiểm tra người dùng có quyền xem ít nhất một báo cáo tài chính hay không.
   bool get canViewAnyFinancialReport =>
       canViewContributionsListReport ||
@@ -614,6 +625,34 @@ class DualRbacSession {
       personnel: personnel,
       eventId: eventId,
     );
+  }
+
+  /// S4-03: Kiểm tra quyền thực thi khóa sổ sự kiện (`PUT/POST /events/{id}/close`).
+  /// Chỉ cho phép `ROLE_CLAN_HEAD`, `ROLE_ADMIN`, hoặc `EventTreasurer` đang hoạt động (chưa Read-Only).
+  /// `HeadOfOrganizer` chỉ có quyền xem checklist US-57, không có quyền bấm khóa sổ.
+  bool canCloseEvent({List<dynamic>? personnel, String? eventId}) {
+    if (isAdmin || isClanHead) return true;
+    if (eventId != null &&
+        rolesForEvent(eventId).any(
+          (ctx) =>
+              !ctx.isEffectiveReadOnly &&
+              ctx.role == EventContextualRole.eventTreasurer,
+        )) {
+      return true;
+    }
+    if (personnel != null && memberId.trim().isNotEmpty) {
+      for (final p in personnel) {
+        final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
+        final pRole = p is Map ? p['eventRole'] : (p.eventRole as String?);
+        final pReadOnly = p is Map
+            ? p['isReadOnly'] == true
+            : (p.isReadOnly == true);
+        if (pMemberId == memberId && !pReadOnly && pRole == 'EventTreasurer') {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   DualRbacSession copyWith({

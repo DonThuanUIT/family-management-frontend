@@ -568,7 +568,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
     if (diffFields.isEmpty) {
       return const Center(
         child: Text(
-          'Không có trường dữ liệu khác biệt.',
+          'Bản ghi này không có dữ liệu trước và sau để so sánh.',
           style: TextStyle(color: AppColors.inkSecondary),
         ),
       );
@@ -688,7 +688,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         ),
                         child: Text(
                           field.oldValue != null
-                              ? field.oldValue.toString()
+                              ? field.displayValue(field.oldValue)
                               : '(Trống / Chưa có)',
                           style: TextStyle(
                             fontSize: 13,
@@ -720,7 +720,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         ),
                         child: Text(
                           field.newValue != null
-                              ? field.newValue.toString()
+                              ? field.displayValue(field.newValue)
                               : '(Đã xóa)',
                           style: const TextStyle(
                             fontSize: 13,
@@ -781,7 +781,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     ),
                   ),
                   child: Text(
-                    'Cũ: ${field.oldValue != null ? field.oldValue.toString() : "(Trống)"}',
+                    'Cũ: ${field.oldValue != null ? field.displayValue(field.oldValue) : "(Trống)"}',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontFamily: AppTypography.monoFamily,
@@ -802,7 +802,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     ),
                   ),
                   child: Text(
-                    'Mới: ${field.newValue != null ? field.newValue.toString() : "(Đã xóa)"}',
+                    'Mới: ${field.newValue != null ? field.displayValue(field.newValue) : "(Đã xóa)"}',
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,

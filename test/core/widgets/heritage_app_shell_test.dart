@@ -788,4 +788,134 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'S4-05: US-59/US-60 finance entries respect RBAC on Desktop Sidebar and Mobile Navigation',
+    (WidgetTester tester) async {
+      // 1. ROLE_CLAN_HEAD on Desktop (1280px)
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/finance/ledger',
+          session: _kClanHeadSession,
+          child: const Center(child: Text('Ledger')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsOneWidget);
+
+      // 2. ROLE_MEMBER + EventTreasurer on Desktop (1280px)
+      const treasurerSession = DualRbacSession(
+        accountId: 'ACC_TR',
+        memberId: 'MEM_TR',
+        fullName: 'Thủ quỹ sự kiện',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
+        },
+      );
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s405_treasurer'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: treasurerSession,
+            child: const Center(child: Text('Ledger')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+
+      // 3. ROLE_CLAN_HEAD on Mobile (390px) — Drawer and PopupMenu both expose US-59/US-60
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s405_clan_head_mobile'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: _kClanHeadSession,
+            child: const Center(child: Text('Ledger Mobile')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S4-06: Global ROLE_ADMIN sees dedicated System Admin sidebar section on Desktop and Mobile Drawer',
+    (WidgetTester tester) async {
+      const globalAdminSession = DualRbacSession(
+        accountId: 'ACC_GLOBAL_ADMIN',
+        memberId: '',
+        fullName: 'Quản trị viên Hệ thống',
+        branchName: '',
+        globalRoles: {SystemRole.roleAdmin},
+      );
+
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/admin/dashboard',
+          session: globalAdminSession,
+          child: const Center(child: Text('Admin Dashboard')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('CỔNG QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('Tổng Quan Hệ Thống'), findsAtLeastNWidgets(1));
+      expect(find.text('Quản Lý Dòng Họ'), findsOneWidget);
+      expect(find.text('Quản Lý Tài Khoản'), findsOneWidget);
+      expect(find.text('Sao Lưu CSDL'), findsOneWidget);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        buildShell(
+          location: '/admin/dashboard',
+          session: globalAdminSession,
+          child: const Center(child: Text('Admin Mobile')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('QUẢN TRỊ HỆ THỐNG'), findsOneWidget);
+      expect(find.text('Quản Lý Dòng Họ'), findsOneWidget);
+      expect(find.text('Quản Lý Tài Khoản'), findsOneWidget);
+      expect(find.text('Sao Lưu CSDL'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

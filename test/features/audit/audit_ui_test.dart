@@ -49,7 +49,68 @@ class MockAuditRepository implements AuditRepository {
   }
 }
 
+class _EmptyAudit extends MockAuditRepository {
+  @override
+  Future<AuditLogPageResponse> getAuditLogs(AuditLogFilter filter) async =>
+      AuditLogPageResponse(
+        items: [],
+        page: 0,
+        size: 20,
+        totalElements: 0,
+        totalPages: 0,
+      );
+}
+
 void main() {
+  test('ADMIN-03: status labels follow the entity', () {
+    for (final e in {
+      'CLAN': 'TRẠNG THÁI DÒNG HỌ',
+      'SECURITY': 'TRẠNG THÁI TÀI KHOẢN',
+      'EVENT': 'TRẠNG THÁI SK',
+    }.entries) {
+      final item = AuditLogItemModel(
+        auditId: 'A',
+        actionType: 'STATUS_CHANGE',
+        entityType: e.key,
+        createdAt: DateTime(2026),
+        hasDiff: false,
+      );
+      expect(item.actionDisplayName, e.value);
+    }
+  });
+  test('ADMIN-05: role snapshots retain false as a known value', () {
+    final detail = AuditLogDetailModel(
+      auditId: 'A',
+      actionType: 'REVOKE',
+      entityType: 'ROLE',
+      createdAt: DateTime(2026),
+      oldValue: {'ROLE_ADMIN': true},
+      newValue: {'ROLE_ADMIN': false},
+    );
+    final field = detail.diffFields.single;
+    expect(field.displayValue(field.oldValue), 'Có quyền');
+    expect(field.displayValue(field.newValue), 'Không có quyền');
+  });
+  testWidgets('ADMIN-04/06: empty journal and mobile breadcrumb', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [auditRepositoryProvider.overrideWithValue(_EmptyAudit())],
+        child: const MaterialApp(home: SystemAuditLogScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Trang 1 / 0'), findsNothing);
+    expect(
+      tester.getRect(find.text('Nhật ký thao tác (Audit Log)')).right,
+      lessThanOrEqualTo(390),
+    );
+    expect(tester.takeException(), isNull);
+  });
   group('System Audit Log UI Tests', () {
     testWidgets(
       'Renders SystemAuditLogScreen in Desktop mode with Data Table',
