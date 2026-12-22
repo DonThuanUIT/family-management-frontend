@@ -699,6 +699,7 @@ void main() {
             session: memberSession,
             child: TaskCard(
               task: sampleTask,
+              event: eventForTest(),
               canManage: false,
               isClosed: false,
               onReassign: () {},
@@ -740,6 +741,7 @@ void main() {
             session: otherMemberSession,
             child: TaskCard(
               task: sampleTask,
+              event: eventForTest(),
               canManage: false,
               isClosed: false,
               onReassign: () {},
