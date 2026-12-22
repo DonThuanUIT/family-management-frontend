@@ -354,6 +354,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               ctx.role == EventContextualRole.eventTreasurer ||
               ctx.role == EventContextualRole.headOfOrganizer,
         );
+    final canOpenSettlementLock = currentSession.canAccessEventLock(
+      eventId: widget.eventId,
+    );
     final auditListAsync = ref.watch(eventSettlementsProvider(widget.eventId));
     final isInsideShell = HeritageShellScope.isInside(context);
 
@@ -517,17 +520,18 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       eventSettlementsProvider(widget.eventId),
                     ),
                   ),
-                IconButton(
-                  tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
-                  icon: const Icon(
-                    Icons.lock_clock_outlined,
-                    size: 20,
-                    color: primaryColor,
+                if (canOpenSettlementLock)
+                  IconButton(
+                    tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                    icon: const Icon(
+                      Icons.lock_clock_outlined,
+                      size: 20,
+                      color: primaryColor,
+                    ),
+                    onPressed: () {
+                      context.push('/events/${widget.eventId}/lock');
+                    },
                   ),
-                  onPressed: () {
-                    context.push('/events/${widget.eventId}/lock');
-                  },
-                ),
                 const SizedBox(width: 4),
               ],
               bottom: tabBar,
@@ -602,17 +606,20 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                 eventSettlementsProvider(widget.eventId),
                               ),
                             ),
-                            IconButton(
-                              tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
-                              icon: const Icon(
-                                Icons.lock_clock_outlined,
-                                size: 20,
-                                color: primaryColor,
+                            if (canOpenSettlementLock)
+                              IconButton(
+                                tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                                icon: const Icon(
+                                  Icons.lock_clock_outlined,
+                                  size: 20,
+                                  color: primaryColor,
+                                ),
+                                onPressed: () {
+                                  context.push(
+                                    '/events/${widget.eventId}/lock',
+                                  );
+                                },
                               ),
-                              onPressed: () {
-                                context.push('/events/${widget.eventId}/lock');
-                              },
-                            ),
                           ],
                         ),
                       ),
