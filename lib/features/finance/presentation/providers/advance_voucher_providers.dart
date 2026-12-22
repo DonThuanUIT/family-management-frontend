@@ -39,8 +39,8 @@ class TaskAdvanceVouchersState {
 
   AdvanceVoucherModel? get latestSubmittableVoucher {
     for (final v in vouchers) {
-      if (v.status == AdvanceVoucherStatusEnum.chuaTatToan ||
-          v.status == AdvanceVoucherStatusEnum.quaHan) {
+      if (v.status == AdvanceVoucherStatusEnum.unsettled ||
+          v.status == AdvanceVoucherStatusEnum.overdue) {
         return v;
       }
     }
@@ -49,7 +49,7 @@ class TaskAdvanceVouchersState {
 
   AdvanceVoucherModel? get latestPendingReviewVoucher {
     for (final v in vouchers) {
-      if (v.status == AdvanceVoucherStatusEnum.choDoiSoat) {
+      if (v.status == AdvanceVoucherStatusEnum.pendingReview) {
         return v;
       }
     }
