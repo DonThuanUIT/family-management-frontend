@@ -8,9 +8,12 @@ fi
 export PATH="${FLUTTER_DIR}/bin:${PATH}"
 flutter config --enable-web
 flutter pub get
-API_ORIGIN="${API_BASE_URL:?Render must provide the backend host}"
-if [[ "${API_ORIGIN}" != http* ]]; then
-  API_ORIGIN="https://${API_ORIGIN}"
+API_BASE="${API_BASE_URL:?Render must provide the backend host}"
+if [[ "${API_BASE}" != http* ]]; then
+  API_BASE="https://${API_BASE}"
 fi
-API_ORIGIN="${API_ORIGIN%/}"
-flutter build web --release --dart-define="API_BASE_URL=${API_ORIGIN}/api/v1/"
+API_BASE="${API_BASE%/}"
+if [[ "${API_BASE}" != */api/v1 ]]; then
+  API_BASE="${API_BASE}/api/v1"
+fi
+flutter build web --release --dart-define="API_BASE_URL=${API_BASE}/"
