@@ -683,7 +683,7 @@ void main() {
         addTearDown(() => tester.view.resetPhysicalSize());
 
         final disbursedVoucher = samplePendingVoucher.copyWith(
-          status: AdvanceVoucherStatusEnum.chuaTatToan,
+          status: AdvanceVoucherStatusEnum.unsettled,
           advanceAmount: 800000,
         );
         final repo = FakeAdvanceVoucherRepository()
@@ -724,7 +724,7 @@ void main() {
         addTearDown(() => tester.view.resetPhysicalSize());
 
         final disbursedVoucher = samplePendingVoucher.copyWith(
-          status: AdvanceVoucherStatusEnum.chuaTatToan,
+          status: AdvanceVoucherStatusEnum.unsettled,
           advanceAmount: 800000,
         );
         final repo = FakeAdvanceVoucherRepository()

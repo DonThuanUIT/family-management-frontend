@@ -17,6 +17,15 @@ import 'package:familyfund_app/features/genealogy/presentation/widgets/member_im
 
 class _FakeGenealogyRepository implements GenealogyRepository {
   @override
+  Future<BranchDetailDto> createChildBranch(
+    CreateChildBranchRequestDto request,
+  ) => throw UnimplementedError('Branch creation not used by this fixture');
+
+  @override
+  Future<void> deleteBranch(String branchId) =>
+      throw UnimplementedError('Branch deletion not used by this fixture');
+
+  @override
   Future<void> updateContact(String id, MemberContactRequest request) async =>
       throw UnimplementedError('Contact writes not used by this fixture');
   @override
