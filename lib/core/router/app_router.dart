@@ -123,6 +123,9 @@ String? resolveAppRouteRedirect({
   if (path == '/finance/disbursements/review') {
     return session.canReviewCommonFundDisbursement ? null : '/finance/ledger';
   }
+  if (path == '/finance/overdue-advances') {
+    return session.canAccessOverdueAdvancesMenu ? null : '/finance/ledger';
+  }
 
   final eventRouteMatch = RegExp(
     r'^/events/([^/]+)/(logistics|lock|close|settlements|advances/overdue)$',
