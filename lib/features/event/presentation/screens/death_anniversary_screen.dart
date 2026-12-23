@@ -9,6 +9,7 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../data/models/death_anniversary_models.dart';
 import '../providers/death_anniversary_providers.dart';
+import '../widgets/create_event_sheet.dart';
 
 class DeathAnniversaryScreen extends ConsumerStatefulWidget {
   const DeathAnniversaryScreen({super.key});
@@ -52,6 +53,7 @@ class _DeathAnniversaryScreenState
     final session = ref.watch(dualRbacSessionProvider);
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final canTriggerScan = session.isClanHead || session.isAdmin;
+    final canCreateEvent = session.canManageEventLifecycleAndPersonnel;
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -107,6 +109,7 @@ class _DeathAnniversaryScreenState
                       for (final item in state.anniversaries) ...[
                         _AnniversaryCard(
                           item: item,
+                          canCreateEvent: canCreateEvent,
                           isExpanded: _expandedMemberIds.contains(
                             item.memberId,
                           ),
@@ -115,6 +118,15 @@ class _DeathAnniversaryScreenState
                           reminders: state.remindersByMemberId[item.memberId],
                           onToggleReminders: () =>
                               _toggleReminderHistory(item.memberId),
+                          onCreateEvent: () {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (_) =>
+                                  CreateEventSheet.fromDeathAnniversary(item),
+                            );
+                          },
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -455,17 +467,21 @@ class _SummaryKpiCard extends StatelessWidget {
 
 class _AnniversaryCard extends StatelessWidget {
   final DeathAnniversaryDto item;
+  final bool canCreateEvent;
   final bool isExpanded;
   final bool isLoadingReminders;
   final List<DeathAnniversaryReminderDto>? reminders;
   final VoidCallback onToggleReminders;
+  final VoidCallback onCreateEvent;
 
   const _AnniversaryCard({
     required this.item,
+    required this.canCreateEvent,
     required this.isExpanded,
     required this.isLoadingReminders,
     required this.reminders,
     required this.onToggleReminders,
+    required this.onCreateEvent,
   });
 
   @override
@@ -608,6 +624,17 @@ class _AnniversaryCard extends StatelessWidget {
                 ),
                 label: const Text('Lịch sử nhắc giỗ'),
               ),
+              if (canCreateEvent)
+                ElevatedButton.icon(
+                  key: Key('create_anniversary_event_${item.memberId}'),
+                  onPressed: onCreateEvent,
+                  icon: const Icon(Icons.celebration_outlined, size: 17),
+                  label: const Text('Tạo sự kiện Đám giỗ'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
             ],
           ),
           if (isExpanded) ...[
