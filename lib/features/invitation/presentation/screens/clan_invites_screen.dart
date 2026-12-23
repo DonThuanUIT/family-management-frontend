@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
@@ -257,10 +258,45 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
   }
 
   Widget _noticeBadges() {
+    final state = ref.watch(clanInvitesProvider);
+    final session = ref.watch(dualRbacSessionProvider);
+    final scopedBranchLabel = state.availableBranches.isNotEmpty
+        ? state.availableBranches.first.name
+        : (session.branchName.isNotEmpty ? session.branchName : 'Chi quản lý');
+
     return Wrap(
       spacing: 8,
       runSpacing: 6,
       children: [
+        if (session.isBranchScopedForInvitations)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3E0),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE0B472)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.account_tree_rounded,
+                  size: 14,
+                  color: Color(0xFF8C5312),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Phạm vi nhánh: $scopedBranchLabel',
+                  style: const TextStyle(
+                    fontFamily: AppTypography.monoFamily,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF8C5312),
+                  ),
+                ),
+              ],
+            ),
+          ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(

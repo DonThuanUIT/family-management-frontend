@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/position_link_providers.dart';
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -34,12 +35,12 @@ class _CreateGeneralInviteDialogState
   final List<int> _maxUsesOptions = [5, 10, 20, 50, 100];
   final List<int> _validityDaysOptions = [7, 14, 30, 90];
 
-  Future<void> _handleCreate() async {
+  Future<void> _handleCreate(String? targetBranchId) async {
     setState(() => _isLoading = true);
     final success = await ref
         .read(clanInvitesProvider.notifier)
         .createGeneralInvite(
-          targetBranchId: _selectedBranchId,
+          targetBranchId: targetBranchId,
           maxUses: _selectedMaxUses,
           validityDays: _selectedValidityDays,
         );
@@ -56,6 +57,25 @@ class _CreateGeneralInviteDialogState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(clanInvitesProvider);
+    final session = ref.watch(dualRbacSessionProvider);
+    final canCreateClanWide = !session.isBranchScopedForInvitations;
+    final hasSelectedInAvailable =
+        _selectedBranchId != null &&
+        state.availableBranches.any((b) => b.id == _selectedBranchId);
+    final String? effectiveBranchId = canCreateClanWide
+        ? (hasSelectedInAvailable || _selectedBranchId == null
+              ? _selectedBranchId
+              : null)
+        : (hasSelectedInAvailable
+              ? _selectedBranchId
+              : (state.selectedBranchId.isNotEmpty &&
+                        state.availableBranches.any(
+                          (b) => b.id == state.selectedBranchId,
+                        )
+                    ? state.selectedBranchId
+                    : (state.availableBranches.isNotEmpty
+                          ? state.availableBranches.first.id
+                          : null)));
 
     return Dialog(
       backgroundColor: const Color(0xFFFCF9F6),
@@ -145,23 +165,24 @@ class _CreateGeneralInviteDialogState
                     borderRadius: AppTheme.dropdownBorderRadius,
                     dropdownColor: AppColors.surface,
                     style: AppTheme.dropdownTextStyle,
-                    value: _selectedBranchId,
+                    value: effectiveBranchId,
                     isExpanded: true,
                     icon: const Icon(
                       Icons.arrow_drop_down,
                       color: Color(0xFF8F482F),
                     ),
                     items: [
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text(
-                          '🏛️ Toàn Tộc (Chi Gốc / Tất cả các nhánh)',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                      if (canCreateClanWide)
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(
+                            '🏛️ Toàn Tộc (Chi Gốc / Tất cả các nhánh)',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
                       ...state.availableBranches.map((b) {
                         return DropdownMenuItem<String?>(
                           value: b.id,
@@ -332,7 +353,11 @@ class _CreateGeneralInviteDialogState
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
-                    onPressed: _isLoading ? null : _handleCreate,
+                    onPressed:
+                        (_isLoading ||
+                            (!canCreateClanWide && effectiveBranchId == null))
+                        ? null
+                        : () => _handleCreate(effectiveBranchId),
                     icon: _isLoading
                         ? const SizedBox(
                             width: 16,
