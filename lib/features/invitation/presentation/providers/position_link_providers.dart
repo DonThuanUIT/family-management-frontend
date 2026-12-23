@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/rbac_models.dart';
 import '../../../../core/storage/secure_token_storage.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
@@ -34,6 +35,62 @@ class BranchSelectItem {
     branchGenerationLevel: baseGeneration,
     hasRepresentative: hasRepresentative,
   );
+}
+
+/// Lọc cây chi nhánh theo phạm vi subtree mà [session] được phép quản lý mã mời.
+/// - Trưởng tộc / Admin: toàn bộ cây chi nhánh.
+/// - Trưởng chi (`ROLE_BRANCH_HEAD`): chỉ giữ lại các chi mình đại diện và các chi con cháu bên dưới.
+List<BranchSelectItem> filterBranchTreeForSession(
+  BranchTreeNodeDto root,
+  DualRbacSession session,
+) {
+  final branches = <BranchSelectItem>[];
+  final seenIds = <String>{};
+
+  void addSubtree(BranchTreeNodeDto branch) {
+    if (seenIds.add(branch.branchId)) {
+      final hasRep =
+          (branch.representativeId != null &&
+              branch.representativeId!.trim().isNotEmpty) ||
+          (branch.representativeName != null &&
+              branch.representativeName!.trim().isNotEmpty);
+      branches.add(
+        BranchSelectItem(
+          id: branch.branchId,
+          name: branch.branchName,
+          leaderName: branch.representativeName ?? 'Chưa có đại diện',
+          baseGeneration: branch.generationLevel,
+          rootAncestor: branch.branchName,
+          hasRepresentative: hasRep,
+        ),
+      );
+    }
+    for (final child in branch.children) {
+      addSubtree(child);
+    }
+  }
+
+  if (!session.isBranchScopedForInvitations) {
+    addSubtree(root);
+    return branches;
+  }
+
+  void collectManagedSubtrees(BranchTreeNodeDto node) {
+    if (session.canManageBranch(
+      branchId: node.branchId,
+      representativeId: node.representativeId,
+      representativeName: node.representativeName,
+    )) {
+      addSubtree(node);
+      return;
+    }
+    for (final child in node.children) {
+      collectManagedSubtrees(child);
+    }
+  }
+
+  collectManagedSubtrees(root);
+  return branches;
 }
 
 class ClanInvitesState {
@@ -203,36 +260,26 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
   }
 
   Future<void> loadInitialData([String? initialBranchId]) async {
-    await Future.wait([_loadBranches(initialBranchId), _loadIssuedCodes()]);
+    await _loadBranches(initialBranchId);
+    await _loadIssuedCodes();
   }
 
   Future<void> _loadBranches(String? initialBranchId) async {
-    final branches = <BranchSelectItem>[];
     try {
       final tree = await ref.read(branchTreeProvider.future);
       if (!ref.mounted) return;
-      void addBranch(BranchTreeNodeDto branch) {
-        final hasRep =
-            (branch.representativeId != null &&
-                branch.representativeId!.trim().isNotEmpty) ||
-            (branch.representativeName != null &&
-                branch.representativeName!.trim().isNotEmpty);
-        branches.add(
-          BranchSelectItem(
-            id: branch.branchId,
-            name: branch.branchName,
-            leaderName: branch.representativeName ?? 'Chưa có đại diện',
-            baseGeneration: branch.generationLevel,
-            rootAncestor: branch.branchName,
-            hasRepresentative: hasRep,
-          ),
+      final session = ref.read(dualRbacSessionProvider);
+      final branches = filterBranchTreeForSession(tree, session);
+
+      if (branches.isEmpty) {
+        state = state.copyWith(
+          availableBranches: const [],
+          selectedBranchId: '',
+          selectedParentMemberId: () => null,
         );
-        for (final child in branch.children) {
-          addBranch(child);
-        }
+        return;
       }
 
-      addBranch(tree);
       final preferred = initialBranchId ?? state.selectedBranchId;
       final resolvedBranchId = branches.any((branch) => branch.id == preferred)
           ? preferred
@@ -270,7 +317,19 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     try {
       final codes = await _repository.getIssuedPositionLinks();
       if (!ref.mounted) return;
-      final normalizedCodes = codes
+      final session = ref.read(dualRbacSessionProvider);
+      final allowedBranchIds = state.availableBranches
+          .map((b) => b.id.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+      final scopedCodes = session.isBranchScopedForInvitations
+          ? codes
+                .where(
+                  (item) => allowedBranchIds.contains(item.branchId.trim()),
+                )
+                .toList()
+          : codes;
+      final normalizedCodes = scopedCodes
           .map(
             (item) => item.copyWith(
               shareableUrl: _normalizeShareableUrl(
@@ -443,6 +502,21 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     int maxUses = 10,
     int validityDays = 30,
   }) async {
+    final session = ref.read(dualRbacSessionProvider);
+    final normalizedBranchId = targetBranchId?.trim();
+    if (session.isBranchScopedForInvitations) {
+      final isAllowedBranch =
+          normalizedBranchId != null &&
+          normalizedBranchId.isNotEmpty &&
+          state.availableBranches.any((b) => b.id == normalizedBranchId);
+      if (!isAllowedBranch) {
+        state = state.copyWith(
+          errorMessage: 'Trưởng chi chỉ được tạo mã mời chung trong phạm vi chi nhánh mình quản lý.',
+        );
+        return false;
+      }
+    }
+
     state = state.copyWith(
       isSubmitting: true,
       errorMessage: null,
@@ -450,7 +524,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     );
     try {
       final req = CreateGeneralInviteRequestDto(
-        targetBranchId: targetBranchId,
+        targetBranchId: normalizedBranchId,
         maxUses: maxUses,
         validityDays: validityDays,
       );
