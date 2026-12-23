@@ -162,6 +162,9 @@ String resolveHeritageRouteTitle(String route) {
   if (route.startsWith('/reports/task-progress')) {
     return 'Báo cáo tiến độ công việc';
   }
+  if (route.startsWith('/death-anniversaries')) {
+    return 'Lịch Ngày Giỗ Âm Lịch';
+  }
   if (route.startsWith('/reports/attendance')) {
     return 'Báo cáo đăng ký tham dự';
   }

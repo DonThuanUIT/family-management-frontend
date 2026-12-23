@@ -298,6 +298,11 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             icon: Icons.celebration_outlined,
             activePrefixes: ['/events/'],
           ),
+          const _SidebarEntry(
+            label: 'Lịch Ngày Giỗ Âm Lịch',
+            route: '/death-anniversaries',
+            icon: Icons.event_note_outlined,
+          ),
           if (canAccessContributionDesk)
             const _SidebarEntry(
               label: 'Sổ Cái & Tiếp Nhận',
