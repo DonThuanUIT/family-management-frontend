@@ -96,6 +96,22 @@ bool _hasEventTreasurerRole(DualRbacSession session, WidgetRef ref) {
       );
 }
 
+bool _hasEventOverdueAdvanceRole(DualRbacSession session, WidgetRef ref) {
+  if (session.memberId.isEmpty) return false;
+  return ref
+      .watch(eventListProvider)
+      .events
+      .any(
+        (event) => event.personnel.any(
+          (p) =>
+              p.memberId == session.memberId &&
+              (p.roleEnum == EventContextualRole.eventTreasurer ||
+                  p.roleEnum == EventContextualRole.headOfOrganizer ||
+                  p.roleEnum == EventContextualRole.organizerMember),
+        ),
+      );
+}
+
 /// Trả về 5 mục điều hướng chính phù hợp theo quyền của tài khoản hiện tại.
 List<HeritageNavItem> resolveHeritageNavItems(
   DualRbacSession session, {
@@ -269,6 +285,9 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
     final canProposeDisbursement =
         session.canProposeCommonFundDisbursement ||
         _hasEventTreasurerRole(session, ref);
+    final canAccessOverdueAdvances =
+        session.canAccessOverdueAdvancesMenu ||
+        _hasEventOverdueAdvanceRole(session, ref);
 
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
@@ -589,7 +608,8 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                           ),
                           if (canProposeDisbursement ||
                               session.canReviewCommonFundDisbursement ||
-                              session.canApproveLedgerAdjustment) ...[
+                              session.canApproveLedgerAdjustment ||
+                              canAccessOverdueAdvances) ...[
                             const PopupMenuDivider(),
                             if (canProposeDisbursement)
                               PopupMenuItem(
@@ -622,6 +642,17 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                   isActive:
                                       currentRoute ==
                                       '/finance/ledger/review-adjustments',
+                                ),
+                              ),
+                            if (canAccessOverdueAdvances)
+                              PopupMenuItem(
+                                value: '/finance/overdue-advances',
+                                child: _NavPopupRow(
+                                  icon: Icons.assignment_late_outlined,
+                                  label: 'Tạm Ứng Quá Hạn',
+                                  isActive: currentRoute.startsWith(
+                                    '/finance/overdue-advances',
+                                  ),
                                 ),
                               ),
                           ],
