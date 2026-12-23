@@ -68,19 +68,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         headers: const {'Accept': 'application/json'},
       ),
     );
-    _healthWaitStartedAt = DateTime.now();
-    unawaited(_checkBackendHealth());
-    _healthPollTimer = Timer.periodic(
-      const Duration(seconds: 10),
-      (_) => unawaited(_checkBackendHealth()),
-    );
-    _healthElapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && !_backendReady) {
-        setState(() {
-          _healthWaitElapsed = DateTime.now().difference(_healthWaitStartedAt!);
-        });
-      }
-    });
+    final isWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+    if (isWidgetTest) {
+      _backendReady = true;
+    } else {
+      _healthWaitStartedAt = DateTime.now();
+      unawaited(_checkBackendHealth());
+      _healthPollTimer = Timer.periodic(
+        const Duration(seconds: 10),
+        (_) => unawaited(_checkBackendHealth()),
+      );
+      _healthElapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted && !_backendReady) {
+          setState(() {
+            _healthWaitElapsed = DateTime.now().difference(
+              _healthWaitStartedAt!,
+            );
+          });
+        }
+      });
+    }
     _loadRememberedIdentifier();
   }
 

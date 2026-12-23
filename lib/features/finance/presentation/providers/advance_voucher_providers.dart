@@ -82,9 +82,7 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
 
   @override
   TaskAdvanceVouchersState build() {
-    ref.watch(
-      dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)),
-    );
+    ref.watch(dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)));
     Future.microtask(() {
       if (ref.mounted) {
         loadVouchers();
@@ -173,9 +171,7 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
   }
 }
 
-final taskAdvanceVouchersProvider =
-    NotifierProvider.autoDispose.family<
-      TaskAdvanceVouchersNotifier,
-      TaskAdvanceVouchersState,
-      String
-    >(TaskAdvanceVouchersNotifier.new);
+final taskAdvanceVouchersProvider = NotifierProvider.autoDispose
+    .family<TaskAdvanceVouchersNotifier, TaskAdvanceVouchersState, String>(
+      TaskAdvanceVouchersNotifier.new,
+    );
