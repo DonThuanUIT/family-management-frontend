@@ -149,12 +149,25 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
                 p.roleEnum == EventContextualRole.eventTreasurer,
           ),
         );
+    final hasEventOverdueAdvanceRole =
+        session.memberId.isNotEmpty &&
+        eventState.events.any(
+          (event) => event.personnel.any(
+            (p) =>
+                p.memberId == session.memberId &&
+                (p.roleEnum == EventContextualRole.eventTreasurer ||
+                    p.roleEnum == EventContextualRole.headOfOrganizer ||
+                    p.roleEnum == EventContextualRole.organizerMember),
+          ),
+        );
     final sections = _buildSections(
       session,
       canAccessContributionDesk:
           session.canAccessContributionDesk || hasEventContributionRole,
       canProposeCommonFundDisbursement:
           session.canProposeCommonFundDisbursement || hasEventTreasurerRole,
+      canAccessOverdueAdvances:
+          session.canAccessOverdueAdvancesMenu || hasEventOverdueAdvanceRole,
     );
     final themedChild = HeritageBronzeDrumBackground.forRoute(
       route: widget.location,
@@ -220,6 +233,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     DualRbacSession session, {
     required bool canAccessContributionDesk,
     required bool canProposeCommonFundDisbursement,
+    required bool canAccessOverdueAdvances,
   }) {
     return [
       if (session.isAdmin)
@@ -298,6 +312,11 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             icon: Icons.celebration_outlined,
             activePrefixes: ['/events/'],
           ),
+          const _SidebarEntry(
+            label: 'Lịch Ngày Giỗ Âm Lịch',
+            route: '/death-anniversaries',
+            icon: Icons.event_note_outlined,
+          ),
           if (canAccessContributionDesk)
             const _SidebarEntry(
               label: 'Sổ Cái & Tiếp Nhận',
@@ -358,6 +377,12 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               label: 'Duyệt Bù Trừ Sổ Cái',
               route: '/finance/ledger/review-adjustments',
               icon: Icons.fact_check_outlined,
+            ),
+          if (canAccessOverdueAdvances)
+            const _SidebarEntry(
+              label: 'Tạm Ứng Quá Hạn',
+              route: '/finance/overdue-advances',
+              icon: Icons.assignment_late_outlined,
             ),
           const _SidebarEntry(
             label: 'Báo cáo',

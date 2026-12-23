@@ -235,6 +235,32 @@ void main() {
     });
   });
 
+  group('S4-18 (#358): Overdue advances menu & route guard', () {
+    test('Allows CLAN_HEAD, BRANCH_HEAD and BTC roles on /finance/overdue-advances and redirects plain MEMBER', () {
+      expect(redirectFor('/finance/overdue-advances', clanHeadSession), isNull);
+      expect(
+        redirectFor('/finance/overdue-advances', branchHeadSession),
+        isNull,
+      );
+      expect(
+        redirectFor('/finance/overdue-advances', treasurerSession),
+        isNull,
+      );
+      expect(
+        redirectFor('/finance/overdue-advances', headOfOrgSession),
+        isNull,
+      );
+      expect(
+        redirectFor('/finance/overdue-advances', organizerSession),
+        isNull,
+      );
+      expect(
+        redirectFor('/finance/overdue-advances', memberSession),
+        '/finance/ledger',
+      );
+    });
+  });
+
   group('S4-16 (#349): Public /position-link deep link', () {
     const unauth = AuthState(status: AuthStatus.unauthenticated);
     const emptySession = DualRbacSession(

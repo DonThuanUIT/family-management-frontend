@@ -920,6 +920,92 @@ void main() {
   );
 
   testWidgets(
+    'S4-18 (#356/#358): Desktop Sidebar & Mobile Drawer show Lịch Ngày Giỗ Âm Lịch and RBAC-scoped Tạm Ứng Quá Hạn',
+    (WidgetTester tester) async {
+      const organizerSession = DualRbacSession(
+        accountId: 'ACC_ORG_358',
+        memberId: 'MEM_ORG_358',
+        fullName: 'Thành Viên BTC',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.organizerMember,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
+        },
+      );
+
+      // 1. Desktop (1280x800) with ROLE_CLAN_HEAD
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/finance/overdue-advances',
+          session: _kClanHeadSession,
+          child: const Center(child: Text('Overdue Advances')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tạm Ứng Quá Hạn'), findsAtLeastNWidgets(1));
+      await tester.tap(find.text('SỰ KIỆN & ĐÓNG GÓP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch Ngày Giỗ Âm Lịch'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 2. Desktop (1280x800) with OrganizerMember
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: buildShell(
+            location: '/events',
+            session: organizerSession,
+            child: const Center(child: Text('Events')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lịch Ngày Giỗ Âm Lịch'), findsOneWidget);
+      await tester.tap(find.text('QUỸ CHUNG & BÁO CÁO'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạm Ứng Quá Hạn'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 3. Mobile (390x844) with plain ROLE_MEMBER hides Tạm Ứng Quá Hạn
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: buildShell(
+            location: '/home',
+            session: _kMemberSession,
+            child: const Center(child: Text('Home')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SỰ KIỆN & ĐÓNG GÓP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch Ngày Giỗ Âm Lịch'), findsOneWidget);
+      await tester.tap(find.text('QUỸ CHUNG & BÁO CÁO'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạm Ứng Quá Hạn'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'S4-05 (#312): Desktop Sidebar and Mobile Drawer/PopupMenu enforce RBAC and zero overflow for ROLE_CLAN_HEAD, EventTreasurer, and ROLE_MEMBER',
     (WidgetTester tester) async {
       const treasurerSession = DualRbacSession(

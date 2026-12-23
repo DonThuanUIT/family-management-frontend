@@ -229,6 +229,37 @@ class _NotificationCenterDialogState
                         ),
                       ],
                     ),
+                    TextButton.icon(
+                      onPressed: () {
+                        final rootContext = Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).context;
+                        if (!widget.embedded) {
+                          Navigator.of(context).pop();
+                        }
+                        GoRouter.maybeOf(rootContext)
+                            ?.go('/death-anniversaries');
+                      },
+                      icon: const Icon(Icons.event_note_outlined, size: 14),
+                      label: const Text(
+                        'Lịch giỗ Âm lịch',
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

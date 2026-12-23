@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../data/models/death_anniversary_models.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 import 'event_personnel_fields.dart';
@@ -25,6 +26,41 @@ class CreateEventSheet extends ConsumerStatefulWidget {
     this.initialEstimatedBudget,
     this.fromAnniversaryReminder = false,
   });
+
+  factory CreateEventSheet.fromDeathAnniversary(
+    DeathAnniversaryDto anniversary, {
+    Key? key,
+  }) {
+    final suggestion = anniversary.suggestion;
+    final proposedName =
+        (suggestion != null && suggestion.eventName.trim().isNotEmpty)
+        ? suggestion.eventName.trim()
+        : 'Lễ Đám Giỗ ${anniversary.memberFullName}';
+    final proposedLunar =
+        (suggestion?.eventDateLunar?.trim().isNotEmpty == true)
+        ? suggestion!.eventDateLunar!.trim()
+        : anniversary.deathDateLunar;
+    final proposedSolar =
+        suggestion?.eventDatetime?.toLocal() ?? anniversary.anniversaryDate;
+    final proposedLocation = (suggestion?.location?.trim().isNotEmpty == true)
+        ? suggestion!.location!.trim()
+        : anniversary.branchName;
+    final proposedDescription =
+        (suggestion?.description?.trim().isNotEmpty == true)
+        ? suggestion!.description!.trim()
+        : 'Lễ tưởng niệm và cúng giỗ ${anniversary.memberFullName} (${anniversary.deathDateLunar ?? ''}).';
+
+    return CreateEventSheet(
+      key: key,
+      initialEventName: proposedName,
+      initialLunarDate: proposedLunar,
+      initialSolarDate: proposedSolar,
+      initialLocation: proposedLocation,
+      initialDescription: proposedDescription,
+      initialEstimatedBudget: suggestion?.estimatedBudget,
+      fromAnniversaryReminder: true,
+    );
+  }
 
   @override
   ConsumerState<CreateEventSheet> createState() => _CreateEventSheetState();
@@ -89,11 +125,19 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDay = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+    final firstDate = today.isBefore(selectedDay) ? today : selectedDay;
     final picked = await showDatePicker(
       context: context,
       locale: const Locale('vi', 'VN'),
       initialDate: _selectedDate,
-      firstDate: DateTime.now(),
+      firstDate: firstDate,
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
     );
     if (picked != null) {

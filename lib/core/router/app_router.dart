@@ -30,6 +30,7 @@ import '../../features/contribution/presentation/screens/receive_contribution_sc
 import '../../features/contribution/presentation/screens/my_contribution_history_screen.dart';
 import '../../features/contribution/presentation/screens/bank_reconciliation_screen.dart';
 import '../../features/contribution/presentation/screens/online_contribution_screen.dart';
+import '../../features/event/presentation/screens/death_anniversary_screen.dart';
 import '../../features/event/presentation/screens/event_budget_dashboard_screen.dart';
 import '../../features/event/presentation/screens/event_list_screen.dart';
 import '../../features/event/presentation/screens/event_lock_screen.dart';
@@ -122,6 +123,9 @@ String? resolveAppRouteRedirect({
   }
   if (path == '/finance/disbursements/review') {
     return session.canReviewCommonFundDisbursement ? null : '/finance/ledger';
+  }
+  if (path == '/finance/overdue-advances') {
+    return session.canAccessOverdueAdvancesMenu ? null : '/finance/ledger';
   }
 
   final eventRouteMatch = RegExp(
@@ -380,6 +384,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
 
           // 10. Phân hệ Quản lý & Khởi tạo Sự Kiện Dòng Họ (US-21 & US-22)
+          GoRoute(
+            path: '/death-anniversaries',
+            name: 'death-anniversaries',
+            builder: (context, state) => const DeathAnniversaryScreen(),
+          ),
           GoRoute(
             path: '/events',
             name: 'events',

@@ -436,6 +436,19 @@ class DualRbacSession {
     return false;
   }
 
+  /// [US-48 / S4-18] Kiểm tra quyền thấy mục menu "Tạm Ứng Quá Hạn" (`/finance/overdue-advances`).
+  /// Cho phép: `ROLE_ADMIN`, `ROLE_CLAN_HEAD`, `ROLE_BRANCH_HEAD`, hoặc nhân sự sự kiện
+  /// giữ vai trò `EventTreasurer`, `HeadOfOrganizer`, `OrganizerMember`.
+  bool get canAccessOverdueAdvancesMenu {
+    if (isAdmin || isClanHead || isBranchHead) return true;
+    return _allEventRoleContexts.any(
+      (ctx) =>
+          ctx.role == EventContextualRole.eventTreasurer ||
+          ctx.role == EventContextualRole.headOfOrganizer ||
+          ctx.role == EventContextualRole.organizerMember,
+    );
+  }
+
   /// [US-48] Kiểm tra quyền gửi thông báo "Đôn đốc thu hồi" khoản tạm ứng quá hạn.
   /// Ràng buộc: Sự kiện chưa Closed VÀ (là Quản trị viên, Trưởng tộc, Trưởng chi, hoặc nhân sự BTC: HeadOfOrganizer, OrganizerMember, EventTreasurer).
   bool canUrgeAdvanceSettlement({
