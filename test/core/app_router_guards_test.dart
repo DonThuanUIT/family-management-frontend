@@ -141,12 +141,15 @@ void main() {
     test(
       'Enforces scoped permissions for ROLE_BRANCH_HEAD and OrganizerMember',
       () {
-        // Branch Head can access overdue advances and contribution desk, not event lock/settlements/reconcile
+        // Branch Head can access overdue advances, not contribution desk/event lock/settlements/reconcile
         expect(
           redirectFor('/events/EVT_1/advances/overdue', branchHeadSession),
           isNull,
         );
-        expect(redirectFor('/contributions', branchHeadSession), isNull);
+        expect(
+          redirectFor('/contributions', branchHeadSession),
+          '/contributions/my-history',
+        );
         expect(
           redirectFor('/contributions/reconcile', branchHeadSession),
           '/contributions/my-history',

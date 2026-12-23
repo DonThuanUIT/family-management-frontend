@@ -13,9 +13,14 @@ class EnvConfig {
   /// hoặc Android Emulator (`10.0.2.2:8080`).
   static String get apiBaseUrl {
     if (_definedBaseUrl.isNotEmpty) {
-      return _definedBaseUrl.endsWith('/')
-          ? _definedBaseUrl
-          : '$_definedBaseUrl/';
+      if (_definedBaseUrl.endsWith('/api/v1/')) {
+        return _definedBaseUrl;
+      }
+      final baseUrl = _definedBaseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+      final versionedBaseUrl = baseUrl.endsWith('/api/v1')
+          ? baseUrl
+          : '$baseUrl/api/v1';
+      return '$versionedBaseUrl/';
     }
     if (kIsWeb) {
       return 'http://localhost:8080/api/v1/';
