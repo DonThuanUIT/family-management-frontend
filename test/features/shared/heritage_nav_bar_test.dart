@@ -240,4 +240,105 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'S4-05 (#312): HeritageNavBar PopupMenu exposes US-59/US-60 finance routes by role on Desktop (1280px) and Mobile (390px)',
+    (WidgetTester tester) async {
+      const treasurerSession = DualRbacSession(
+        accountId: 'ACC_TR_NAV',
+        memberId: 'MEM_TR_NAV',
+        fullName: 'Thủ quỹ sự kiện',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
+        },
+      );
+
+      // 1. Desktop (1280x800) with ROLE_CLAN_HEAD renders top nav cleanly without overflow
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildNavBar(
+          currentRoute: '/finance/disbursements/review?requestId=REQ_1',
+          session: _kClanHeadNavSession,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sổ Cái Tài Chính'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 2. Mobile (390x844) with ROLE_CLAN_HEAD on /finance/disbursements/review?requestId=REQ_1
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        buildNavBar(
+          currentRoute: '/finance/disbursements/review?requestId=REQ_1',
+          session: _kClanHeadNavSession,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Close popup menu
+      Navigator.of(tester.element(find.text('Đề Xuất Chi Quỹ Chung'))).pop();
+      await tester.pumpAndSettle();
+
+      // 3. Mobile (390x844) with EventTreasurer
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: buildNavBar(
+            currentRoute: '/finance/disbursements/propose',
+            session: treasurerSession,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      Navigator.of(tester.element(find.text('Đề Xuất Chi Quỹ Chung'))).pop();
+      await tester.pumpAndSettle();
+
+      // 4. Mobile (390x844) with plain ROLE_MEMBER
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: buildNavBar(
+            currentRoute: '/finance/ledger',
+            session: _kMemberNavSession,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
