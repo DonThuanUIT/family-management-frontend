@@ -29,6 +29,10 @@ abstract class GenealogyRepository {
     String branchId,
     UpdateBranchRequestDto request,
   );
+  Future<BranchDetailDto> createChildBranch(
+    CreateChildBranchRequestDto request,
+  );
+  Future<void> deleteBranch(String branchId);
   Future<void> assignMemberToBranch(String memberId, String branchId);
   Future<List<MemberSearchDto>> searchMembers({
     String? keyword,

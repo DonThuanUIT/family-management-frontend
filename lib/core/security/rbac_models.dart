@@ -542,7 +542,7 @@ class DualRbacSession {
   /// Khớp `CashContributionController` / `InKindContributionController`:
   /// `ROLE_ADMIN`, `ROLE_CLAN_HEAD`, `ROLE_BRANCH_HEAD` hoặc nhân sự sự kiện (`EventTreasurer`, `HeadOfOrganizer`).
   bool get canAccessContributionDesk {
-    if (isAdmin || isClanHead || isBranchHead) return true;
+    if (isAdmin || isClanHead) return true;
     return _allEventRoleContexts.any(
       (ctx) =>
           ctx.role == EventContextualRole.eventTreasurer ||
