@@ -83,6 +83,22 @@ class BranchDetailDto {
   }
 }
 
+class CreateChildBranchRequestDto {
+  final String parentBranchId;
+  final String branchName;
+  final String? description;
+  const CreateChildBranchRequestDto({
+    required this.parentBranchId,
+    required this.branchName,
+    this.description,
+  });
+  Map<String, dynamic> toJson() => {
+    'parentBranchId': parentBranchId,
+    'branchName': branchName.trim(),
+    'description': description,
+  };
+}
+
 /// Request DTO cập nhật thông tin nhánh gốc (`UpdateRootBranchRequest`).
 class UpdateRootBranchRequestDto {
   final String branchName;

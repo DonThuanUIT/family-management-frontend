@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/config/env_config.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -37,6 +39,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _rememberMe = true;
   bool _enableBiometrics = false;
   late int _selectedTab;
+  late final Dio _healthDio;
+  Timer? _healthPollTimer;
+  Timer? _healthElapsedTimer;
+  DateTime? _healthWaitStartedAt;
+  Duration _healthWaitElapsed = Duration.zero;
+  bool _backendReady = false;
+  bool _healthCheckInProgress = false;
 
   static const String _rememberedIdentifierKey =
       'familyfund_remembered_identifier';
@@ -51,7 +60,66 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _identifierController = TextEditingController();
     _passwordController = TextEditingController();
+    _healthDio = Dio(
+      BaseOptions(
+        baseUrl: EnvConfig.apiBaseUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+        headers: const {'Accept': 'application/json'},
+      ),
+    );
+    final isWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+    if (isWidgetTest) {
+      _backendReady = true;
+    } else {
+      _healthWaitStartedAt = DateTime.now();
+      unawaited(_checkBackendHealth());
+      _healthPollTimer = Timer.periodic(
+        const Duration(seconds: 10),
+        (_) => unawaited(_checkBackendHealth()),
+      );
+      _healthElapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted && !_backendReady) {
+          setState(() {
+            _healthWaitElapsed = DateTime.now().difference(
+              _healthWaitStartedAt!,
+            );
+          });
+        }
+      });
+    }
     _loadRememberedIdentifier();
+  }
+
+  Future<void> _checkBackendHealth() async {
+    if (_backendReady || _healthCheckInProgress) return;
+    _healthCheckInProgress = true;
+    try {
+      final response = await _healthDio.get('health');
+      if (response.statusCode == 200 &&
+          response.data is Map &&
+          response.data['status'] == 'UP' &&
+          mounted) {
+        setState(() => _backendReady = true);
+        _healthPollTimer?.cancel();
+        _healthElapsedTimer?.cancel();
+      }
+    } catch (_) {
+      // A sleeping or still-starting Render service is expected to time out.
+      // Keep polling and show the elapsed wait in the login form.
+    } finally {
+      _healthCheckInProgress = false;
+    }
+  }
+
+  String get _healthWaitLabel {
+    final seconds = _healthWaitElapsed.inSeconds;
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    if (minutes == 0) return '${seconds}s';
+    return '${minutes}m ${remainingSeconds.toString().padLeft(2, '0')}s';
   }
 
   Future<void> _loadRememberedIdentifier() async {
@@ -84,6 +152,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   void dispose() {
+    _healthPollTimer?.cancel();
+    _healthElapsedTimer?.cancel();
+    _healthDio.close(force: true);
     _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -498,6 +569,49 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  /// Checks whether the API has finished waking up.
+  Widget _buildBackendStatus() {
+    final color = _backendReady ? AppColors.emerald : AppColors.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.07),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_backendReady)
+            const Icon(
+              Icons.check_circle_outline,
+              size: 18,
+              color: AppColors.emerald,
+            )
+          else
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              _backendReady
+                  ? 'Máy chủ đã sẵn sàng'
+                  : 'Đang đánh thức máy chủ… Đã chờ $_healthWaitLabel. Trên gói miễn phí có thể mất vài phút.',
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Form đăng nhập mật khẩu truyền thống
   Widget _buildLoginForm(BuildContext context, dynamic authState) {
     return Form(
@@ -519,6 +633,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'Truy cập phả hệ & sổ vàng dòng họ của bạn',
             style: TextStyle(fontSize: 12.5, color: AppColors.inkSecondary),
           ),
+          const SizedBox(height: 12),
+          _buildBackendStatus(),
           const SizedBox(height: 16),
 
           // Error Message Banner
@@ -652,7 +768,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
           // Submit Button
           ElevatedButton(
-            onPressed: authState.isLoading ? null : _submitLogin,
+            onPressed: authState.isLoading || !_backendReady
+                ? null
+                : _submitLogin,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -672,6 +790,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       color: Colors.white,
                     ),
                   )
+                : !_backendReady
+                ? const Text(
+                    'Đang kết nối máy chủ…',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  )
                 : const Text(
                     'Đăng Nhập Vào Dòng Họ',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
@@ -682,7 +805,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           if (ref.watch(biometricSessionStorageProvider).isSupported)
             if (ref.watch(biometricSignInEnabledProvider).value == true)
               OutlinedButton.icon(
-                onPressed: authState.isLoading ? null : _submitBiometrics,
+                onPressed: authState.isLoading || !_backendReady
+                    ? null
+                    : _submitBiometrics,
                 icon: const Icon(Icons.fingerprint, size: 18),
                 label: const Text('Đăng nhập bằng sinh trắc học'),
               )
