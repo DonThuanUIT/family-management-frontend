@@ -271,6 +271,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           representativeId: detail.representativeId,
           representativeName: detail.representative,
         );
+    final session = ref.read(dualRbacSessionProvider);
+    final canEditTree =
+        session.isAdmin ||
+        session.isClanHead ||
+        (session.isBranchHead &&
+            _isBranchInSubtree(rootTree, session.managedBranchId, detail.id));
+    final canTransferThisBranch =
+        canManageThisBranch ||
+        (session.isBranchHead &&
+            _isBranchInSubtree(rootTree, session.managedBranchId, detail.id));
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -339,7 +349,86 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         actions: [
-          if (canManageThisBranch)
+          if (canEditTree && !detail.isRoot)
+            TextButton.icon(
+              onPressed:
+                  detail.memberCount == 0 && _hasNoChildren(rootTree, detail.id)
+                  ? () async {
+                      Navigator.of(ctx).pop();
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (d) => AlertDialog(
+                          title: const Text('Xóa nhánh'),
+                          content: Text(
+                            'Xóa nhánh “${detail.name}”? Thao tác này không thể hoàn tác.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(d, false),
+                              child: const Text('Hủy'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(d, true),
+                              child: const Text('Xóa'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) {
+                        try {
+                          await ref
+                              .read(genealogyRepositoryProvider)
+                              .deleteBranch(detail.id);
+                          ref.invalidate(branchTreeProvider);
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Không thể xóa nhánh: $e'),
+                              ),
+                            );
+                          }
+                        }
+                      }
+                    }
+                  : null,
+              icon: const Icon(Icons.delete_outline),
+              label: Text(
+                detail.memberCount == 0 && _hasNoChildren(rootTree, detail.id)
+                    ? 'Xóa nhánh'
+                    : 'Nhánh còn dữ liệu',
+              ),
+            ),
+          if (canEditTree)
+            TextButton.icon(
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                final name = await _askChildBranchName(context);
+                if (name == null || name.trim().isEmpty) {
+                  return;
+                }
+                try {
+                  await ref
+                      .read(genealogyRepositoryProvider)
+                      .createChildBranch(
+                        CreateChildBranchRequestDto(
+                          parentBranchId: detail.id,
+                          branchName: name.trim(),
+                        ),
+                      );
+                  ref.invalidate(branchTreeProvider);
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Không thể tạo nhánh con: $e')),
+                    );
+                  }
+                }
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo nhánh con'),
+            ),
+          if (canTransferThisBranch)
             OutlinedButton.icon(
               onPressed: () {
                 Navigator.of(ctx).pop();
@@ -370,6 +459,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
     );
+  }
+
+  bool _hasNoChildren(BranchTreeNodeDto root, String branchId) {
+    BranchTreeNodeDto? find(BranchTreeNodeDto node) {
+      if (node.branchId == branchId) return node;
+      for (final child in node.children) {
+        final match = find(child);
+        if (match != null) return match;
+      }
+      return null;
+    }
+
+    return find(root)?.children.isEmpty ?? false;
+  }
+
+  bool _isBranchInSubtree(
+    BranchTreeNodeDto root,
+    String? managedBranchId,
+    String targetBranchId,
+  ) {
+    if (managedBranchId == null || managedBranchId.isEmpty) return false;
+    BranchTreeNodeDto? find(BranchTreeNodeDto node) {
+      if (node.branchId == managedBranchId) return node;
+      for (final child in node.children) {
+        final match = find(child);
+        if (match != null) return match;
+      }
+      return null;
+    }
+
+    bool contains(BranchTreeNodeDto node) =>
+        node.branchId == targetBranchId || node.children.any(contains);
+    final managedRoot = find(root);
+    return managedRoot != null && contains(managedRoot);
+  }
+
+  Future<String?> _askChildBranchName(BuildContext context) async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Tạo nhánh con'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Tên nhánh'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(d, controller.text),
+            child: const Text('Tạo'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return value;
   }
 
   Widget _popoverRow(IconData icon, String label, String value) {

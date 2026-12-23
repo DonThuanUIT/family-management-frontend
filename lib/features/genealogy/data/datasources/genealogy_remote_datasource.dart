@@ -31,6 +31,10 @@ abstract class GenealogyRemoteDataSource {
     String branchId,
     UpdateBranchRequestDto request,
   );
+  Future<BranchDetailDto> createChildBranch(
+    CreateChildBranchRequestDto request,
+  );
+  Future<void> deleteBranch(String branchId);
   Future<void> assignMemberToBranch(String memberId, String branchId);
   Future<List<MemberSearchDto>> searchMembers({
     String? keyword,
@@ -62,6 +66,21 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
   final Dio _dio;
 
   GenealogyRemoteDataSourceImpl(this._dio);
+
+  @override
+  Future<BranchDetailDto> createChildBranch(
+    CreateChildBranchRequestDto request,
+  ) async {
+    final response = await _dio.post('branches', data: request.toJson());
+    return BranchDetailDto.fromJson(
+      response.data['data'] as Map<String, dynamic>,
+    );
+  }
+
+  @override
+  Future<void> deleteBranch(String branchId) async {
+    await _dio.delete('branches/${Uri.encodeComponent(branchId)}');
+  }
 
   @override
   Future<void> updateContact(

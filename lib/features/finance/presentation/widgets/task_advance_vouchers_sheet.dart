@@ -12,7 +12,7 @@ import 'advance_voucher_card.dart';
 import 'create_advance_voucher_sheet.dart';
 
 /// Trang / Bottom Sheet hiển thị danh sách các phiếu tạm ứng của một công việc (US-46).
-class TaskAdvanceVouchersSheet extends ConsumerWidget {
+class TaskAdvanceVouchersSheet extends ConsumerStatefulWidget {
   final TaskModel task;
   final EventModel? event;
 
@@ -32,7 +32,27 @@ class TaskAdvanceVouchersSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TaskAdvanceVouchersSheet> createState() =>
+      _TaskAdvanceVouchersSheetState();
+}
+
+class _TaskAdvanceVouchersSheetState
+    extends ConsumerState<TaskAdvanceVouchersSheet> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (!mounted) return;
+      ref
+          .read(taskAdvanceVouchersProvider(widget.task.taskId).notifier)
+          .loadVouchers();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final task = widget.task;
+    final event = widget.event;
     final state = ref.watch(taskAdvanceVouchersProvider(task.taskId));
     final session = ref.watch(dualRbacSessionProvider);
     final isClosed =
