@@ -68,6 +68,15 @@ class GenealogyRepositoryImpl implements GenealogyRepository {
   }
 
   @override
+  Future<BranchDetailDto> createChildBranch(
+    CreateChildBranchRequestDto request,
+  ) => _remoteDataSource.createChildBranch(request);
+
+  @override
+  Future<void> deleteBranch(String branchId) =>
+      _remoteDataSource.deleteBranch(branchId);
+
+  @override
   Future<void> assignMemberToBranch(String memberId, String branchId) {
     return _remoteDataSource.assignMemberToBranch(memberId, branchId);
   }
