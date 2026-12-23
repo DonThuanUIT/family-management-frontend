@@ -617,9 +617,9 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 child: _NavPopupRow(
                                   icon: Icons.outbox_outlined,
                                   label: 'Đề Xuất Chi Quỹ Chung',
-                                  isActive:
-                                      currentRoute ==
-                                      '/finance/disbursements/propose',
+                                  isActive: currentRoute.startsWith(
+                                    '/finance/disbursements/propose',
+                                  ),
                                 ),
                               ),
                             if (session.canReviewCommonFundDisbursement)
@@ -628,9 +628,9 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 child: _NavPopupRow(
                                   icon: Icons.approval_outlined,
                                   label: 'Duyệt Chi Quỹ Chung',
-                                  isActive:
-                                      currentRoute ==
-                                      '/finance/disbursements/review',
+                                  isActive: currentRoute.startsWith(
+                                    '/finance/disbursements/review',
+                                  ),
                                 ),
                               ),
                             if (session.canApproveLedgerAdjustment)
@@ -639,9 +639,9 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 child: _NavPopupRow(
                                   icon: Icons.fact_check_outlined,
                                   label: 'Duyệt Bù Trừ Sổ Cái',
-                                  isActive:
-                                      currentRoute ==
-                                      '/finance/ledger/review-adjustments',
+                                  isActive: currentRoute.startsWith(
+                                    '/finance/ledger/review-adjustments',
+                                  ),
                                 ),
                               ),
                             if (canAccessOverdueAdvances)

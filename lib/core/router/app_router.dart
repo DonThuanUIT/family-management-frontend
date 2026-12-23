@@ -82,6 +82,7 @@ String? resolveAppRouteRedirect({
     '/login',
     '/claim-position',
     '/join',
+    '/position-link',
     '/register-creator',
     '/register-creator/verify-otp',
     '/invite-code',

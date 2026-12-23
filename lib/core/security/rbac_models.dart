@@ -535,6 +535,15 @@ class DualRbacSession {
   /// Kiểm tra quyền quản lý và cấp mã mời gia phả (`ROLE_CLAN_HEAD` / `ROLE_BRANCH_HEAD` / `ROLE_ADMIN`).
   bool get canManageInvitations => isAdmin || isClanHead || isBranchHead;
 
+  /// [US-16 / S4-16] Trưởng chi (không phải Trưởng tộc / Admin) chỉ được quản lý mã mời
+  /// và chọn nhánh đích trong phạm vi subtree mình đại diện quản lý.
+  bool get isBranchScopedForInvitations =>
+      isBranchHead && !isClanHead && !isAdmin;
+
+  /// [US-16 / S4-16] Kiểm tra quyền tạo mã mời chung toàn dòng họ (không gắn phân nhánh đích).
+  /// Chỉ Trưởng tộc (`ROLE_CLAN_HEAD`) hoặc Quản trị viên (`ROLE_ADMIN`).
+  bool get canCreateClanWideGeneralInvite => isAdmin || isClanHead;
+
   /// Kiểm tra quyền điều chuyển chi nhánh / thành viên trên cây phả hệ.
   bool get canTransferGenealogyNodes => isAdmin || isClanHead;
 

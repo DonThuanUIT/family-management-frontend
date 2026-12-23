@@ -2,7 +2,11 @@ import 'package:familyfund_app/core/router/app_router.dart';
 import 'package:familyfund_app/core/security/rbac_models.dart';
 import 'package:familyfund_app/features/auth/data/models/auth_models.dart';
 import 'package:familyfund_app/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:familyfund_app/features/auth/presentation/screens/invite_code_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   const authed = AuthState(
@@ -255,5 +259,78 @@ void main() {
         '/finance/ledger',
       );
     });
+  });
+
+  group('S4-16 (#349): Public /position-link deep link', () {
+    const unauth = AuthState(status: AuthStatus.unauthenticated);
+    const emptySession = DualRbacSession(
+      accountId: '',
+      memberId: '',
+      fullName: '',
+      branchName: '',
+      globalRoles: {},
+    );
+
+    test('Allows unauthenticated /position-link while redirecting protected routes to /login', () {
+      expect(
+        resolveAppRouteRedirect(
+          path: '/position-link',
+          isDebugMode: false,
+          auth: unauth,
+          session: emptySession,
+        ),
+        isNull,
+      );
+      expect(
+        resolveAppRouteRedirect(
+          path: '/home',
+          isDebugMode: false,
+          auth: unauth,
+          session: emptySession,
+        ),
+        '/login',
+      );
+    });
+
+    testWidgets(
+      'Opening /position-link?code=XYZ unauthenticated preserves query params on InviteCodeScreen',
+      (WidgetTester tester) async {
+        late GoRouter router;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialLocationProvider.overrideWithValue(
+                '/position-link?code=XYZ',
+              ),
+            ],
+            child: Consumer(
+              builder: (context, ref, _) {
+                router = ref.watch(appRouterProvider);
+                return MaterialApp.router(routerConfig: router);
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final screenFinder = find.byType(InviteCodeScreen);
+        expect(screenFinder, findsOneWidget);
+        expect(
+          tester.widget<InviteCodeScreen>(screenFinder).initialCode,
+          'XYZ',
+        );
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          '/position-link',
+        );
+        expect(
+          router.routeInformationProvider.value.uri.queryParameters['code'],
+          'XYZ',
+        );
+        expect(find.text('XYZ'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

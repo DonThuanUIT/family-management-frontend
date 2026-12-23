@@ -1004,4 +1004,124 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'S4-05 (#312): Desktop Sidebar and Mobile Drawer/PopupMenu enforce RBAC and zero overflow for ROLE_CLAN_HEAD, EventTreasurer, and ROLE_MEMBER',
+    (WidgetTester tester) async {
+      const treasurerSession = DualRbacSession(
+        accountId: 'ACC_TR_312',
+        memberId: 'MEM_TR_312',
+        fullName: 'Thủ quỹ sự kiện',
+        branchName: 'Chi 1',
+        globalRoles: {SystemRole.roleMember},
+        eventRolesByEventId: {
+          'EVT_1': [
+            EventPermissionContext(
+              eventId: 'EVT_1',
+              role: EventContextualRole.eventTreasurer,
+              eventStatus: EventLifecycleStatus.ongoing,
+            ),
+          ],
+        },
+      );
+
+      // 1. ROLE_CLAN_HEAD on Mobile (390px) Drawer shows all 5 Finance entries
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s312_clan_head_drawer'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: _kClanHeadSession,
+            child: const Center(child: Text('Ledger Mobile')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('QUỸ CHUNG & BÁO CÁO'), findsOneWidget);
+      expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(find.text('Báo cáo'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 2. ROLE_MEMBER + EventTreasurer on Mobile (390px) Drawer & PopupMenu
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s312_treasurer_mobile'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: treasurerSession,
+            child: const Center(child: Text('Treasurer Mobile')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+
+      // Close drawer by tapping outside, then open PopupMenu
+      await tester.tapAt(const Offset(360, 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      // 3. Plain ROLE_MEMBER on Desktop (1280px) and Mobile (390px) sees none of the 3 restricted entries
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s312_member_desktop'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: _kMemberSession,
+            child: const Center(child: Text('Member Desktop')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Báo cáo'), findsOneWidget);
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        KeyedSubtree(
+          key: const ValueKey('s312_member_mobile'),
+          child: buildShell(
+            location: '/finance/ledger',
+            session: _kMemberSession,
+            child: const Center(child: Text('Member Mobile')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
+      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
