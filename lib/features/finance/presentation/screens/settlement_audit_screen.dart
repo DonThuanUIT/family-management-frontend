@@ -390,7 +390,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           auditListAsync.value?.where((i) => i.isAwaitingBalance).length,
           emeraldColor,
         ),
-        const Tab(text: 'Đã tất toán'),
+        const Tab(text: 'Đã hoàn tất'),
       ],
     );
 
@@ -522,7 +522,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   ),
                 if (canOpenSettlementLock)
                   IconButton(
-                    tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                    tooltip: 'Kiểm tra Khóa Sổ Sự Kiện',
                     icon: const Icon(
                       Icons.lock_clock_outlined,
                       size: 20,
@@ -608,7 +608,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             ),
                             if (canOpenSettlementLock)
                               IconButton(
-                                tooltip: 'Thẩm định Khóa Sổ Sự Kiện',
+                                tooltip: 'Kiểm tra Khóa Sổ Sự Kiện',
                                 icon: const Icon(
                                   Icons.lock_clock_outlined,
                                   size: 20,
@@ -1420,7 +1420,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             Icon(Icons.check_circle_outline, color: emeraldColor, size: 12),
             SizedBox(width: 4),
             Text(
-              'Đã tất toán',
+              'Đã hoàn tất',
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,

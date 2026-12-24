@@ -67,7 +67,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                errorMessage ?? 'Không tải được chi tiết bút toán.',
+                errorMessage ?? 'Không tải được chi tiết giao dịch.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -212,7 +212,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Số dư lũy kế: ${AppFormatters.formatVnd(current.runningBalance)}',
+                      'Số dư sau giao dịch: ${AppFormatters.formatVnd(current.runningBalance)}',
                       style: const TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
@@ -286,7 +286,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: const Text(
-                    'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành bút toán bù trừ mới.',
+                    'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành giao dịch điều chỉnh mới.',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -323,7 +323,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        child: const Text('Đề xuất bù trừ'),
+        child: const Text('Đề xuất điều chỉnh'),
       );
     }
 
@@ -336,7 +336,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
           border: Border.all(color: AppColors.gold),
         ),
         child: const Text(
-          'Đang chờ duyệt bù trừ',
+          'Đang chờ duyệt điều chỉnh',
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 11,
@@ -636,7 +636,7 @@ class _AccountingInfoCard extends StatelessWidget {
               item.adjustmentReason!.trim().isNotEmpty) ...[
             const Divider(height: 20, color: AppColors.border),
             _InfoCell(
-              label: 'Lý do giải trình bù trừ',
+              label: 'Lý do giải trình điều chỉnh',
               value: item.adjustmentReason!,
             ),
           ],

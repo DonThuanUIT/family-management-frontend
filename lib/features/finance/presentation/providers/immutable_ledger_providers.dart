@@ -17,10 +17,10 @@ String formatLedgerFailure(Object error) {
 /// Bộ lọc nhanh theo loại bút toán trên Sổ cái Quỹ chung (US-61 / US-62).
 enum ImmutableLedgerFilter {
   all('Tất cả'),
-  surplusTransfer('Chuyển thặng dư'),
+  surplusTransfer('Chuyển tiền dư sự kiện'),
   commonFundDisbursement('Chi quỹ chung'),
-  adjustmentTransaction('Bút toán bù trừ'),
-  hasAdjustments('Có bù trừ');
+  adjustmentTransaction('Phiếu điều chỉnh chênh lệch'),
+  hasAdjustments('Có điều chỉnh');
 
   final String label;
   const ImmutableLedgerFilter(this.label);

@@ -113,7 +113,7 @@ class _AnnualLedgerAuditScreenState
     final effectiveRefId =
         _selectedReferenceTxId ??
         state.latestTransaction?.transactionId ??
-        'bút toán mới nhất';
+        'giao dịch mới nhất';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -147,7 +147,7 @@ class _AnnualLedgerAuditScreenState
 
     if (created.isMatched) {
       _showSnackBar(
-        'Đã chốt kiểm kê năm ${created.auditYear} khớp số dư & niêm phong đầu kỳ ${created.nextPeriodYear}.',
+        'Đã chốt kiểm kê năm ${created.auditYear} khớp số dư & chốt số dư đầu kỳ ${created.nextPeriodYear}.',
       );
     } else {
       _showSnackBar(
@@ -368,7 +368,7 @@ class _AnnualLedgerAuditScreenState
                                   ),
                                 ),
                                 const Text(
-                                  'Kiểm Kê Quỹ Hằng Năm',
+                                  'Kiểm kê quỹ hằng năm',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -863,7 +863,7 @@ class _AnnualLedgerAuditScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Bút toán gốc đối chiếu cho Đề xuất bù trừ US-15',
+                  'Giao dịch gốc đối chiếu cho Đề xuất điều chỉnh',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -872,7 +872,7 @@ class _AnnualLedgerAuditScreenState
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Khi có độ lệch, hệ thống mặc định gắn đề xuất bù trừ vào bút toán mới nhất hoặc bút toán bạn chỉ định:',
+                  'Khi có độ lệch, hệ thống mặc định gắn đề xuất điều chỉnh vào giao dịch mới nhất hoặc giao dịch bạn chỉ định:',
                   style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 10),
@@ -913,7 +913,7 @@ class _AnnualLedgerAuditScreenState
                     DropdownMenuItem<String?>(
                       value: null,
                       child: Text(
-                        'Tự động — Bút toán mới nhất (${state.latestTransaction?.transactionId ?? '—'})',
+                        'Tự động — Giao dịch mới nhất (${state.latestTransaction?.transactionId ?? '—'})',
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

@@ -152,7 +152,7 @@ class _ProposeCommonFundDisbursementScreenState
       }
     } else {
       if (_findSelectedMember(members) == null) {
-        return 'Cần chọn thành viên thụ hưởng trong Gia phả';
+        return 'Cần chọn thành viên được giao quyền trong Gia phả';
       }
     }
     final purpose = _purposeController.text.trim();
@@ -285,7 +285,7 @@ class _ProposeCommonFundDisbursementScreenState
                           child: Text(
                             created.requestId,
                             style: const TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,
@@ -309,7 +309,7 @@ class _ProposeCommonFundDisbursementScreenState
                         Text(
                           '−${AppFormatters.formatVnd(created.amount)}',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFFBA1A1A),
@@ -492,7 +492,7 @@ class _ProposeCommonFundDisbursementScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đề Xuất Chi Quỹ Chung',
+                    'Đề xuất chi quỹ chung',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -589,7 +589,7 @@ class _ProposeCommonFundDisbursementScreenState
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    'Đề Xuất Chi Quỹ Chung',
+                                                    'Đề xuất chi quỹ chung',
                                                     style: TextStyle(
                                                       fontFamily:
                                                           AppTypography.serif,
@@ -906,7 +906,7 @@ class _ProposeCommonFundDisbursementScreenState
               Text(
                 '${_titleController.text.length} / 255',
                 style: const TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   color: Color(0xFF58413F),
                 ),
@@ -1013,7 +1013,7 @@ class _ProposeCommonFundDisbursementScreenState
             onChanged: _onAmountChanged,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1A1C1A),
@@ -1021,7 +1021,7 @@ class _ProposeCommonFundDisbursementScreenState
             decoration: InputDecoration(
               hintText: '0',
               hintStyle: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 22,
                 color: Color(0xFFB5A9A2),
               ),
@@ -1030,7 +1030,7 @@ class _ProposeCommonFundDisbursementScreenState
                 child: Text(
                   '−',
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFBA1A1A),
@@ -1142,7 +1142,7 @@ class _ProposeCommonFundDisbursementScreenState
                     Text(
                       '${ratioPercent.toStringAsFixed(1)}%',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                         color: isOver
@@ -1355,7 +1355,7 @@ class _ProposeCommonFundDisbursementScreenState
               Text(
                 '${_purposeController.text.length} / 2000',
                 style: const TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   color: Color(0xFF58413F),
                 ),
@@ -1427,7 +1427,7 @@ class _ProposeCommonFundDisbursementScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quy trình kiểm soát chi Quỹ chung (US-60)',
+            'Quy trình kiểm soát chi Quỹ chung',
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
@@ -1438,7 +1438,7 @@ class _ProposeCommonFundDisbursementScreenState
           Text(
             '1. Khoản chi phải nhỏ hơn hoặc bằng Số dư khả dụng hiện tại.\n'
             '2. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền ký duyệt kèm xác thực mật khẩu tài khoản.\n'
-            '3. Sau khi ký duyệt, Sổ cái bất biến (SHA-256) sẽ tự động ghi nhận bút toán chi.',
+            '3. Sau khi ký duyệt, Sổ cái bất biến (SHA-256) sẽ tự động ghi nhận giao dịch chi.',
             style: TextStyle(
               fontSize: 12.5,
               color: Color(0xFF58413F),
@@ -1631,7 +1631,7 @@ class _QuickIncrementChip extends StatelessWidget {
       label: Text(
         label,
         style: TextStyle(
-          fontFamily: isDanger ? null : 'monospace',
+          fontFamily: isDanger ? null : AppTypography.monoFamily,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: isDanger ? const Color(0xFFBA1A1A) : const Color(0xFF1A1C1A),

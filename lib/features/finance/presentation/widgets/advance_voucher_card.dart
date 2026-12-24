@@ -271,7 +271,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   },
                   icon: const Icon(Icons.paid_outlined, size: 15),
                   label: const Text(
-                    'Xác Nhận Đã Giải Ngân',
+                    'Xác nhận đã chi tiền',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(

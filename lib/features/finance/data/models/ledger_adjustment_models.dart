@@ -7,10 +7,10 @@ import '../../../../core/utils/vietnamese_lunar_calendar.dart';
 
 /// Loại giao dịch trong Sổ cái Quỹ chung bất biến (NFR-01 / US-15 / US-60 / US-62).
 enum LedgerTransactionTypeEnum {
-  surplusTransfer('SurplusTransfer', 'Chuyển thặng dư'),
+  surplusTransfer('SurplusTransfer', 'Chuyển tiền dư sự kiện'),
   commonFundDisbursement('CommonFundDisbursement', 'Chi quỹ chung'),
-  adjustmentTransaction('AdjustmentTransaction', 'Bút toán bù trừ'),
-  openingBalanceCarryForward('OpeningBalanceCarryForward', 'Kết chuyển đầu kỳ');
+  adjustmentTransaction('AdjustmentTransaction', 'Phiếu điều chỉnh chênh lệch'),
+  openingBalanceCarryForward('OpeningBalanceCarryForward', 'Chốt số dư đầu kỳ');
 
   final String code;
   final String displayName;

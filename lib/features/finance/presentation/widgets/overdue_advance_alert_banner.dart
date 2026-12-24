@@ -120,7 +120,7 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Xem danh sách & Đôn đốc thu hồi',
+                          'Xem danh sách & Nhắc nhở thu hồi',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

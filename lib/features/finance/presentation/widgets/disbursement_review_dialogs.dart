@@ -4,9 +4,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/common_fund_disbursement_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 const List<String> _kApproveDisbursementChips = [
-  'Phê duyệt chi Quỹ chung theo đúng dự toán và biên bản thẩm định.',
+  'Phê duyệt chi Quỹ chung theo đúng dự toán và biên bản kiểm tra.',
   'Đồng ý xuất quỹ thực hiện việc lớn của dòng họ.',
 ];
 
@@ -203,7 +204,7 @@ class _ApproveDisbursementPasswordDialogState
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: const Text(
-                  'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi bút toán chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.',
+                  'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi giao dịch chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF58413F),
@@ -282,7 +283,7 @@ class _ApproveDisbursementPasswordDialogState
                 children: [
                   const Expanded(
                     child: Text(
-                      'Diễn giải bút toán Sổ cái (Tùy chọn)',
+                      'Diễn giải giao dịch Sổ cái (Tùy chọn)',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -293,7 +294,7 @@ class _ApproveDisbursementPasswordDialogState
                   Text(
                     '${_descController.text.length} / 2000',
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       color: Color(0xFF58413F),
                     ),
@@ -614,7 +615,7 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                   Text(
                     '${_reasonController.text.length} / 2000',
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       color: Color(0xFF58413F),
                     ),
@@ -814,7 +815,7 @@ class _DialogSummaryLine extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: isMonospace ? 'monospace' : null,
+              fontFamily: isMonospace ? AppTypography.monoFamily : null,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
               color: valueColor,

@@ -83,7 +83,7 @@ class _ReviewLedgerAdjustmentScreenState
         SnackBar(
           content: Text(
             newTxId.isNotEmpty
-                ? 'Đã phê duyệt ${req.requestId} và ghi bút toán $newTxId vào Sổ cái!'
+                ? 'Đã phê duyệt ${req.requestId} và ghi giao dịch $newTxId vào Sổ cái!'
                 : 'Đã phê duyệt đề xuất ${req.requestId} thành công!',
           ),
           backgroundColor: AppColors.tealLedger,
@@ -206,8 +206,8 @@ class _ReviewLedgerAdjustmentScreenState
         (state.currentFundBalance + selected.proposedAdjustmentAmount < 0);
 
     final mobileSubtitle = _mobileShowingDetail
-        ? 'Thẩm định & niêm phong Sổ cái'
-        : 'Chọn đề xuất cần thẩm định';
+        ? 'Kiểm tra & khóa dữ liệu Sổ quỹ'
+        : 'Chọn đề xuất cần kiểm tra';
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -239,7 +239,7 @@ class _ReviewLedgerAdjustmentScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Duyệt Bù Trừ Sổ Cái',
+                    'Duyệt điều chỉnh sổ quỹ',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -251,7 +251,7 @@ class _ReviewLedgerAdjustmentScreenState
                   ),
                   Text(
                     isStandaloneDesktop
-                        ? 'Trưởng tộc thẩm định & niêm phong Sổ cái'
+                        ? 'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ'
                         : mobileSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -319,7 +319,7 @@ class _ReviewLedgerAdjustmentScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Duyệt Bù Trừ Sổ Cái',
+                              'Duyệt điều chỉnh sổ quỹ',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -331,7 +331,7 @@ class _ReviewLedgerAdjustmentScreenState
                             ),
                             Text(
                               desktopLayout
-                                  ? 'Trưởng tộc thẩm định & niêm phong Sổ cái'
+                                  ? 'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ'
                                   : mobileSubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -535,7 +535,7 @@ class _ReviewLedgerAdjustmentScreenState
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất bù trừ Sổ cái.',
+              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.',
               style: TextStyle(
                 fontSize: 13.5,
                 color: AppColors.inkSecondary,
@@ -571,7 +571,7 @@ class _ReviewLedgerAdjustmentScreenState
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Không thể tải danh sách đề xuất bù trừ',
+                  'Không thể tải danh sách đề xuất điều chỉnh',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -641,7 +641,7 @@ class _ReviewLedgerAdjustmentScreenState
                   children: [
                     const Expanded(
                       child: Text(
-                        'Hàng Chờ Thẩm Định',
+                        'Hàng Chờ Kiểm tra',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -663,7 +663,7 @@ class _ReviewLedgerAdjustmentScreenState
                         child: Text(
                           'Quỹ: ${AppFormatters.formatVnd(state.currentFundBalance)}',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.tealLedger,
@@ -808,7 +808,7 @@ class _ReviewLedgerAdjustmentScreenState
       ),
       child: const Center(
         child: Text(
-          'Chọn một đề xuất trong hàng chờ để bắt đầu thẩm định.',
+          'Chọn một đề xuất trong hàng chờ để bắt đầu kiểm tra.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5, color: Color(0xFF58413F)),
         ),
@@ -831,7 +831,7 @@ class _ReviewLedgerAdjustmentScreenState
         ? 'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.'
         : isOverdraft
         ? 'Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.'
-        : 'Chọn quyết định thẩm định để mở hộp thoại xác nhận & ghi ý kiến.';
+        : 'Chọn quyết định kiểm tra để mở hộp thoại xác nhận & ghi ý kiến.';
 
     return Container(
       key: const Key('desktop_decision_action_bar'),
@@ -1085,7 +1085,7 @@ class _QueueItemCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A1C1A),
@@ -1125,7 +1125,7 @@ class _QueueItemCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       color: Color(0xFF58413F),
                     ),
@@ -1138,7 +1138,7 @@ class _QueueItemCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
                       color: amtColor,

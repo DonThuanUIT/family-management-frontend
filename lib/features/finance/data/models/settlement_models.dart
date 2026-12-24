@@ -9,7 +9,7 @@ enum ExpenseSettlementStatusEnum {
   pendingReview('PendingReview', 'Chờ duyệt'),
   valid('Valid', 'Hợp lệ'),
   needsExplanation('NeedsExplanation', 'Cần giải trình'),
-  settled('Settled', 'Đã tất toán');
+  settled('Settled', 'Đã hoàn tất');
 
   final String code;
   final String displayName;

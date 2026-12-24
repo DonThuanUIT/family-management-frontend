@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../data/models/ledger_adjustment_models.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Khối Bước 2: Chọn chiều Cộng/Trừ Quỹ chung, nhập số tiền và đọc bằng chữ tiếng Việt.
 class AdjustmentAmountInputCard extends StatefulWidget {
@@ -203,7 +204,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
             onChanged: _onTextChanged,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1A1C1A),
@@ -211,7 +212,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
             decoration: InputDecoration(
               hintText: '0',
               hintStyle: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 22,
                 color: Color(0xFFB5A9A2),
               ),
@@ -220,7 +221,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                 child: Text(
                   isPlus ? '+' : '−',
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: activeBorderColor,
@@ -355,7 +356,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Số tiền đề xuất bù trừ phải lớn hơn 0 ₫.',
+                      'Số tiền đề xuất điều chỉnh phải lớn hơn 0 ₫.',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -455,7 +456,7 @@ class LedgerImpactPreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _MetricRow(
-            label: 'Khoản bù trừ đề xuất:',
+            label: 'Khoản điều chỉnh đề xuất:',
             value: formatSignedLedgerVnd(signedAdjustmentAmount),
             valueColor: adjColor,
           ),
@@ -493,7 +494,7 @@ class LedgerImpactPreviewCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 15.5,
                       fontWeight: FontWeight.bold,
                       color: projColor,
@@ -527,7 +528,7 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             _MetricRow(
-              label: 'Sau bút toán lần này:',
+              label: 'Sau giao dịch lần này:',
               value: formatSignedLedgerVnd(
                 selectedTransaction!.netAdjustedAmount + signedAdjustmentAmount,
               ),
@@ -535,7 +536,7 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             ),
           ] else
             const Text(
-              'Chọn giao dịch gốc ở Bước 1 để xem hiệu lực ròng trên bút toán.',
+              'Chọn giao dịch gốc ở Bước 1 để xem hiệu lực ròng trên giao dịch.',
               style: TextStyle(
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
@@ -701,7 +702,7 @@ class _QuickAmountChip extends StatelessWidget {
       label: Text(
         label,
         style: TextStyle(
-          fontFamily: isDanger ? null : 'monospace',
+          fontFamily: isDanger ? null : AppTypography.monoFamily,
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: isDanger ? const Color(0xFFBA1A1A) : const Color(0xFF1A1C1A),
@@ -743,7 +744,7 @@ class _MetricRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: valueColor,

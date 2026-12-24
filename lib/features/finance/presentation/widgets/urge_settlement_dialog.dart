@@ -84,7 +84,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã gửi thông báo đôn đốc thu hồi tới ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId} thành công!',
+              'Đã gửi thông báo nhắc nhở thu hồi tới ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId} thành công!',
             ),
             backgroundColor: const Color(0xFF047857),
             behavior: SnackBarBehavior.floating,
@@ -99,7 +99,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
         setState(() => _isSending = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể gửi đôn đốc: $e'),
+            content: Text('Không thể gửi nhắc nhở: $e'),
             backgroundColor: const Color(0xFFBA1A1A),
           ),
         );
@@ -283,7 +283,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
 
               // Nội dung tin nhắn đôn đốc
               const Text(
-                'Nội dung thông điệp đôn đốc:',
+                'Nội dung thông điệp nhắc nhở:',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,

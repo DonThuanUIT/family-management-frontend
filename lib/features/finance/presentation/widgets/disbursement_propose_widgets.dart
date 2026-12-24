@@ -13,6 +13,7 @@ import '../../data/repositories/common_fund_disbursement_repository_impl.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/common_fund_disbursement_providers.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Thẻ đối chiếu Số dư Quỹ chung theo thời gian thực (`GET /api/v1/ledger/balance`, US-60).
 class DisbursementBalanceImpactCard extends StatelessWidget {
@@ -142,7 +143,7 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
                     AppFormatters.formatVnd(projected),
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 15.5,
                       fontWeight: FontWeight.bold,
                       color: isOverAvailable
@@ -910,7 +911,7 @@ class _DisbursementHistoryCardState
                     child: Text(
                       item.requestId,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -982,7 +983,7 @@ class _DisbursementHistoryCardState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFBA1A1A),
@@ -1085,7 +1086,7 @@ class _MetricLine extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: isMonospace ? 'monospace' : null,
+              fontFamily: isMonospace ? AppTypography.monoFamily : null,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
               color: valueColor,

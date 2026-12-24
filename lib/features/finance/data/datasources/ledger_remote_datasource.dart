@@ -161,7 +161,7 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi tạo đề xuất bù trừ không hợp lệ',
+        fallbackMessage: 'Dữ liệu phản hồi tạo đề xuất điều chỉnh không hợp lệ',
       );
       return LedgerAdjustmentRequestModel.fromJson(data);
     } on DioException catch (e) {
@@ -234,7 +234,7 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi thẩm định đề xuất không hợp lệ',
+        fallbackMessage: 'Dữ liệu phản hồi kiểm tra đề xuất không hợp lệ',
       );
       return ReviewLedgerAdjustmentResponseModel.fromJson(data);
     } on DioException catch (e) {

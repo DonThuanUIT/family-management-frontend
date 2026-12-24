@@ -236,7 +236,7 @@ class _RejectSettlementDialogState
                                   ),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Khi từ chối, khoản chi sẽ chuyển trạng thái "NeedsExplanation". Theo điều phối của dòng họ (US-55, US-57), sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
+                                    'Khi từ chối, khoản chi sẽ chuyển trạng thái "Cần giải trình". sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: Color(0xFF1F1610),

@@ -4,10 +4,11 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 const List<String> _kApproveDescriptionChips = [
   'Phê duyệt theo biên bản đối soát thực tế của Ban Tổ Chức.',
-  'Đồng ý ghi nhận bút toán bù trừ vào Sổ cái Quỹ chung.',
+  'Đồng ý ghi nhận giao dịch điều chỉnh vào Sổ cái Quỹ chung.',
 ];
 
 const List<String> _kRejectReasonChips = [
@@ -147,7 +148,7 @@ class _ApproveLedgerAdjustmentDialogState
                   ),
                 ),
                 Text(
-                  'Bút toán sau khi ghi vào Sổ cái bất biến không thể sửa hay xóa',
+                  'Giao dịch sau khi ghi vào Sổ cái bất biến không thể sửa hay xóa',
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -178,7 +179,7 @@ class _ApproveLedgerAdjustmentDialogState
                     ),
                     const SizedBox(height: 6),
                     _DialogSummaryRow(
-                      label: 'Khoản bù trừ:',
+                      label: 'Khoản điều chỉnh:',
                       value: formatSignedLedgerVnd(
                         widget.request.proposedAdjustmentAmount,
                       ),
@@ -206,7 +207,7 @@ class _ApproveLedgerAdjustmentDialogState
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: const Text(
-                  'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một bút toán mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.',
+                  'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một giao dịch mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF58413F),
@@ -220,7 +221,7 @@ class _ApproveLedgerAdjustmentDialogState
                 children: [
                   const Expanded(
                     child: Text(
-                      'Diễn giải bút toán Sổ cái (Tùy chọn)',
+                      'Diễn giải giao dịch Sổ cái (Tùy chọn)',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -231,7 +232,7 @@ class _ApproveLedgerAdjustmentDialogState
                   Text(
                     '${_descController.text.length} / 2000',
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       color: Color(0xFF58413F),
                     ),
@@ -320,7 +321,8 @@ class _ApproveLedgerAdjustmentDialogState
                   }
                 },
                 decoration: InputDecoration(
-                  hintText: 'Nhập mật khẩu tài khoản để niêm phong SHA-256...',
+                  hintText:
+                      'Nhập mật khẩu tài khoản để khóa cố định SHA-256...',
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -430,7 +432,7 @@ class _ApproveLedgerAdjustmentDialogState
                   : const Icon(Icons.check_rounded, size: 18),
               label: Text(
                 _submitting
-                    ? 'Đang niêm phong...'
+                    ? 'Đang khóa cố định...'
                     : 'Xác Nhận Phê Duyệt & Ghi Sổ Cái',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
@@ -611,7 +613,7 @@ class _RejectLedgerAdjustmentDialogState
                   Text(
                     '${_reasonController.text.length} / 2000',
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       color: Color(0xFF58413F),
                     ),
@@ -811,7 +813,7 @@ class _DialogSummaryRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: isMonospace ? 'monospace' : null,
+              fontFamily: isMonospace ? AppTypography.monoFamily : null,
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
               color: valueColor,

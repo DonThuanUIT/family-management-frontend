@@ -193,7 +193,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Đã nhảy tới bút toán $targetTxId'),
+            content: Text('Đã nhảy tới giao dịch $targetTxId'),
             backgroundColor: AppColors.ink,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -209,7 +209,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'Bút toán $targetTxId nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
+            'Giao dịch $targetTxId nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
           ),
           backgroundColor: AppColors.ink,
           behavior: SnackBarBehavior.floating,
@@ -547,7 +547,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(
-                'Sổ Cái Quỹ Chung',
+                'Sổ quỹ chung',
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 17,
@@ -559,7 +559,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 label: isBroken
                     ? 'Cảnh báo SHA-256'
                     : (isVerified
-                          ? 'Bất biến • SHA-256'
+                          ? 'Không thể sửa/xóa • SHA-256'
                           : 'Chưa xác minh SHA-256'),
                 tone: isBroken
                     ? HeritageBadgeTone.danger
@@ -636,7 +636,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                   onPressed: () =>
                       context.push('/finance/ledger/propose-adjustment'),
                   icon: const Icon(Icons.balance_outlined, size: 15),
-                  label: const Text('Đề xuất bù trừ'),
+                  label: const Text('Đề xuất điều chỉnh'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     backgroundColor: AppColors.goldSoft,
@@ -693,7 +693,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'Lịch sử dòng tiền niêm phong',
+                          'Lịch sử dòng tiền khóa cố định',
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 15.5,
@@ -712,7 +712,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
-                            '${state.totalElements} bút toán',
+                            '${state.totalElements} giao dịch',
                             style: AppTypography.mono(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -1164,7 +1164,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           const SizedBox(height: 10),
           Text(
             hasFilter
-                ? 'Không tìm thấy bút toán phù hợp bộ lọc'
+                ? 'Không tìm thấy giao dịch phù hợp bộ lọc'
                 : 'Sổ cái Quỹ chung chưa có giao dịch nào',
             textAlign: TextAlign.center,
             style: const TextStyle(
