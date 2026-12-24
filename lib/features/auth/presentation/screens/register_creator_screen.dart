@@ -96,7 +96,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: const Text(
-            'Khởi Lập Dòng Họ',
+            'Tạo dòng họ',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: Color(0xFF7A1518),

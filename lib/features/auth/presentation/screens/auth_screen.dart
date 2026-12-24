@@ -12,9 +12,7 @@ class AuthScreen extends ConsumerWidget {
     final session = ref.watch(dualRbacSessionProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Định danh Tài khoản & Phân quyền Kép (Dual-RBAC)'),
-      ),
+      appBar: AppBar(title: const Text('Quản lý tài khoản & phân quyền')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Center(
@@ -53,7 +51,7 @@ class AuthScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '1. Phân quyền Tĩnh Toàn cục (SYSTEM_ROLE & ACCOUNT_ROLE)',
+                          '1. Phân quyền vai trò chính trong dòng họ',
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),

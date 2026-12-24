@@ -522,7 +522,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Đặc Tính Cấu Trúc Bất Biến',
+                                      'Thông tin cố định của chi gốc',
                                       style: TextStyle(
                                         fontFamily: AppTypography.serif,
                                         fontSize: 14,
@@ -624,7 +624,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 controller: _branchNameController,
                                 maxLength: 100,
                                 decoration: InputDecoration(
-                                  hintText: 'Nhập tên nhánh gốc, ví dụ: Chi Gốc Đại Tôn Nam Trung',
+                                  hintText: 'Nhập tên nhánh gốc, ví dụ: Chi Gốc Chi gốc Nam Trung',
                                   hintStyle: const TextStyle(
                                     color: AppColors.inkMuted,
                                     fontSize: 13.5,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/claim_position_provider.dart';
+import '../../../../core/theme/app_typography.dart';
 
 class PositionLinkQuickClaimCard extends ConsumerStatefulWidget {
   final String? initialCode;
@@ -132,7 +133,7 @@ class _PositionLinkQuickClaimCardState
                     child: const Text(
                       'BẮT BUỘC',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF8F482F),
@@ -166,7 +167,7 @@ class _PositionLinkQuickClaimCardState
                       child: TextFormField(
                         controller: _codeController,
                         style: const TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF8F482F),
@@ -175,7 +176,7 @@ class _PositionLinkQuickClaimCardState
                         decoration: const InputDecoration(
                           hintText: 'NHẬP-MÃ-VỊ-TRÍ',
                           hintStyle: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 13,
                             color: Color(0xFF9E8E87),
                             letterSpacing: 0.5,
@@ -227,7 +228,7 @@ class _PositionLinkQuickClaimCardState
                             Text(
                               'Khớp ${state.preview!.branchName}',
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF00531E),

@@ -20,6 +20,7 @@ import 'update_life_status_dialog.dart';
 import '../../../member_media/presentation/widgets/private_media_image.dart';
 import '../../../contribution/presentation/providers/branch_recursive_contribution_providers.dart';
 import '../../../contribution/presentation/widgets/branch_contribution_breakdown_bottom_sheet.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Bảng hiển thị thông tin chi tiết và danh sách thành viên của một Chi/Nhánh.
 /// Có thể hiển thị ở dạng Sidebar bên phải (trên Web/Tablet) hoặc Modal Bottom Sheet (trên Mobile).
@@ -109,7 +110,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   child: Text(
                     widget.branch.code,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
@@ -121,7 +122,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   child: Text(
                     widget.branch.name,
                     style: const TextStyle(
-                      fontFamily: 'Merriweather',
+                      fontFamily: AppTypography.sans,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: textColor,
@@ -225,7 +226,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   color: isSelected ? activeColor : const Color(0xFF6B584E),
@@ -284,7 +285,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     child: Text(
                       'Phạm vi chỉ đọc: Bạn đang xem chi nhánh ngoài phạm vi phụ trách. Các nút Thêm, Sửa, Điều chuyển đã tự động bị khóa theo phân quyền.',
                       style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
                         color: Color(0xFF5D4037),
                         height: 1.4,
@@ -338,7 +339,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         child: Text(
                           widget.branch.badge,
                           style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: primaryColor,
@@ -349,7 +350,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       Text(
                         widget.branch.representative,
                         style: const TextStyle(
-                          fontFamily: 'Merriweather',
+                          fontFamily: AppTypography.sans,
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color: textColor,
@@ -358,7 +359,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       Text(
                         widget.branch.representativeSubtext,
                         style: const TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
                           color: subtextColor,
                         ),
@@ -391,7 +392,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         const Text(
                           'Thành viên',
                           style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
                             color: subtextColor,
                           ),
@@ -402,7 +403,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             Text(
                               '${widget.branch.memberCount}',
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: textColor,
@@ -423,7 +424,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             Text(
                               'Xem danh sách',
                               style: TextStyle(
-                                fontFamily: 'JetBrains Mono',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF006E2A),
@@ -457,7 +458,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       const Text(
                         'Quỹ tích lũy chi',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
                           color: subtextColor,
                         ),
@@ -472,7 +473,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           error: (_, _) => 'Không tải được',
                         ),
                         style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF006E2A),
@@ -487,7 +488,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           'Đã kích hoạt',
                         ),
                         style: const TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10,
                           color: Color(0xFF006E2A),
                           fontWeight: FontWeight.w600,
@@ -515,7 +516,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   const Text(
                     'CHUỖI KẾ THỪA TRỰC HỆ:',
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
@@ -538,7 +539,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             child: Text(
                               item,
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 12,
                                 color: textColor,
                               ),
@@ -575,7 +576,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     Text(
                       'Lược Sử & Phả Ký',
                       style: TextStyle(
-                        fontFamily: 'Merriweather',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: textColor,
@@ -589,7 +590,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       ? widget.branch.description
                       : 'Hồ sơ nhánh chi phái được số hóa. Mọi con cháu thuộc chi phái đều được liên kết trực tiếp trên cây gia phả số.',
                   style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     color: subtextColor,
                     height: 1.5,
@@ -605,7 +606,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             Text(
               'QUẢN TRỊ CHI NHÁNH:',
               style: TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
                 color: canManage ? primaryColor : const Color(0xFF8C7E77),
@@ -650,7 +651,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             _buildActionButton(
               context: context,
               label: widget.branch.isRoot
-                  ? 'Chỉnh Sửa Nhánh Gốc'
+                  ? 'Chỉnh sửa chi gốc'
                   : 'Chỉnh Sửa Thông Tin Chi',
               icon: Icons.edit_note,
               isEnabled: canManage,
@@ -702,7 +703,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               label: const Text(
                 'Xuất Mã Mời Gia Phả Cho Chi Này',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                   color: primaryColor,
@@ -733,7 +734,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               label: const Text(
                 'Duyệt Đơn Xin Gia Nhập',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                   color: Color(0xFF006E2A),
@@ -780,7 +781,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               Text(
                 'Đang tổng hợp công đức đệ quy...',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 13,
                   color: subtextColor,
                 ),
@@ -805,7 +806,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 formatErrorMessage(err),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12,
                   color: Color(0xFFBA1A1A),
                 ),
@@ -852,7 +853,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         const Text(
                           'TỔNG CÔNG ĐỨC ĐỆ QUY',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF8B1E1E),
@@ -872,7 +873,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           child: Text(
                             eventLabel,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF735C00),
@@ -885,7 +886,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     Text(
                       currencyFormatter.format(summary.totalRecursiveAmount),
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF8B1E1E),
@@ -896,7 +897,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       Text(
                         '(${summary.totalRecursiveAmountInWords})',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
                           fontStyle: FontStyle.italic,
                           color: subtextColor,
@@ -942,7 +943,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         Text(
                           'Tự thân: ${currencyFormatter.format(summary.directTotalAmount)} (${directPercent.toStringAsFixed(1)}%)',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
                             color: textColor,
                           ),
@@ -950,7 +951,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         Text(
                           'Nhánh con: ${currencyFormatter.format(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(1)}%)',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
                             color: textColor,
                           ),
@@ -975,9 +976,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 },
                 icon: const Icon(Icons.analytics_outlined, size: 18),
                 label: const Text(
-                  'Mở Bảng Phân Rã Cơ Cấu Đệ Quy',
+                  'Mở Bảng Phân Rã Tổng hợp theo chi',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -999,7 +1000,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 const Text(
                   'CÁC NHÁNH CON TRỰC THUỘC:',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: subtextColor,
@@ -1026,7 +1027,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               Text(
                                 child.branchName,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
                                   color: textColor,
@@ -1035,7 +1036,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               Text(
                                 'Đại diện: ${child.representativeName ?? 'Chưa chỉ định'} • Đời ${child.generationLevel ?? '?'}',
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11,
                                   color: subtextColor,
                                 ),
@@ -1046,7 +1047,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         Text(
                           currencyFormatter.format(child.totalRecursiveAmount),
                           style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF8B1E1E),
@@ -1082,7 +1083,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           label: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontWeight: FontWeight.bold,
               fontSize: 13,
               color: Colors.white,
@@ -1104,7 +1105,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           label: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontWeight: FontWeight.bold,
               fontSize: 13,
               color: primaryColor,
@@ -1131,7 +1132,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
         borderRadius: BorderRadius.circular(8),
       ),
       textStyle: const TextStyle(
-        fontFamily: 'Plus Jakarta Sans',
+        fontFamily: AppTypography.sans,
         fontSize: 11.5,
         color: Colors.white,
       ),
@@ -1174,7 +1175,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: Color(0xFFA89F91),
@@ -1342,7 +1343,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                       child: Text(
                                         member.fullName,
                                         style: TextStyle(
-                                          fontFamily: 'Plus Jakarta Sans',
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 13,
                                           fontWeight: FontWeight.bold,
                                           color: isDeceased
@@ -1375,7 +1376,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                       child: Text(
                                         'Đời ${member.generation}',
                                         style: const TextStyle(
-                                          fontFamily: 'JetBrains Mono',
+                                          fontFamily: AppTypography.monoFamily,
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
                                           color: primaryColor,
@@ -1484,7 +1485,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                         ? 'Đã kích hoạt'
                                         : 'Chờ liên kết'),
                               style: TextStyle(
-                                fontFamily: 'JetBrains Mono',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                                 color: isDeceased
@@ -1517,7 +1518,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             representativeId: widget.branch.representativeId,
                           ))
                             IconButton(
-                              tooltip: 'Chỉnh sửa nhân khẩu',
+                              tooltip: 'Sửa thông tin thành viên',
                               icon: const Icon(Icons.edit_outlined, size: 18),
                               onPressed: () async {
                                 ref.invalidate(
@@ -1538,7 +1539,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 if (context.mounted && saved == true) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Đã lưu nhân khẩu'),
+                                      content: Text('Đã lưu thành viên'),
                                     ),
                                   );
                                 }
@@ -1670,7 +1671,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     Text(
                       'Hiển thị: ${members.length} / ${widget.branch.memberCount} thành viên',
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         color: Color(0xFF6B584E),
                       ),
@@ -1678,7 +1679,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     Text(
                       '${widget.branch.activatedMemberCount} đã kích hoạt',
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF006E2A),
@@ -1712,7 +1713,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             label: const Text(
                               'Thêm Thành Viên Vào Chi',
                               style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -1781,7 +1782,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     Text(
                                       'Thêm Thành Viên',
                                       style: TextStyle(
-                                        fontFamily: 'Plus Jakarta Sans',
+                                        fontFamily: AppTypography.sans,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                         color: Color(0xFFA89F91),
@@ -1819,7 +1820,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       label: const Text(
                         'Cấp Mã Mời Thành Viên',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: AppTypography.sans,
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           color: primaryColor,

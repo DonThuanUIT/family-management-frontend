@@ -9,6 +9,7 @@ import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
 import 'extend_invite_dialog.dart';
 import 'revoke_invite_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Danh sách mã mời dạng thẻ trên thiết bị di động (US-34 & AC-06)
 class IssuedCodesMobileList extends ConsumerWidget {
@@ -89,7 +90,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                         child: Text(
                           item.code,
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF8F482F),
@@ -148,7 +149,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                             Text(
                               status.label,
                               style: TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 color: status.textColor,
@@ -160,7 +161,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       Text(
                         item.isActivated ? '✓ Đã Kích Hoạt' : 'Chờ Kích Hoạt',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                           color: item.isActivated
@@ -203,7 +204,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                     child: Text(
                       isGeneral ? 'Mã Chung' : 'Đích Danh',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,
                         color: isGeneral
@@ -267,7 +268,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                         Text(
                           '${item.usedCount} / ${item.maxUses} lượt',
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             color: item.isUsedUp
@@ -317,7 +318,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                             ? 'Hạn: ${dateFormat.format(item.expiresAt!)}'
                             : 'Không thời hạn',
                         style: const TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           color: Color(0xFF54433E),
                         ),
@@ -487,7 +488,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
         child: const Text(
           'Đã hết hạn',
           style: TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,
             fontWeight: FontWeight.bold,
             color: Color(0xFFBA1A1A),
@@ -504,7 +505,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
         child: const Text(
           'Hết hạn hôm nay',
           style: TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,
             fontWeight: FontWeight.bold,
             color: Color(0xFFE65100),
@@ -521,7 +522,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
         child: Text(
           'Còn $diff ngày',
           style: const TextStyle(
-            fontFamily: 'monospace',
+            fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,
             fontWeight: FontWeight.bold,
             color: Color(0xFF006E2A),

@@ -152,7 +152,7 @@ class _JoinRequestsManagementScreenState
             child: Text(
               message,
               style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: textColor,
@@ -199,7 +199,7 @@ class _JoinRequestsManagementScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'HỆ THỐNG PHÊ CHUẨN GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
+                  'HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
                   style: TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
@@ -246,7 +246,7 @@ class _JoinRequestsManagementScreenState
               ),
               SizedBox(height: 4),
               Text(
-                'Tiếp nhận, thẩm định và phê duyệt thành viên mới vào cây gia phả dòng họ',
+                'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ',
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -397,7 +397,7 @@ class _JoinRequestsManagementScreenState
                   Text(
                     item.label,
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: item.isSelected
                           ? FontWeight.bold
@@ -411,7 +411,7 @@ class _JoinRequestsManagementScreenState
                   Text(
                     '${item.count}',
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: item.color,
@@ -613,7 +613,7 @@ class _JoinRequestsManagementScreenState
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppTypography.sans,
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected ? activeColor : const Color(0xFF54433E),

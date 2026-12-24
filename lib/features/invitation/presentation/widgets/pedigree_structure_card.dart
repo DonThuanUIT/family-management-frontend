@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/position_link_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 class PedigreeStructureCard extends ConsumerWidget {
   const PedigreeStructureCard({super.key});
@@ -54,7 +55,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                     Text(
                       'CƠ CẤU VỊ TRÍ CÂY',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
@@ -64,7 +65,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                     Text(
                       '100% Khớp Mã',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF006E2A),
@@ -123,7 +124,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF54433E),
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                               ),
                               children: [
                                 const TextSpan(
@@ -158,7 +159,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF54433E),
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontFamily: AppTypography.sans,
                                 ),
                                 children: [
                                   const TextSpan(
@@ -197,7 +198,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                                   fontSize: 12,
                                   color: Color(0xFF8F482F),
                                   fontWeight: FontWeight.w600,
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontFamily: AppTypography.sans,
                                 ),
                                 children: [
                                   const TextSpan(
@@ -208,7 +209,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                                   ),
                                   TextSpan(
                                     text:
-                                        '$memberName (Đời ${state.generation} - Hậu duệ)',
+                                        '$memberName (Đời ${state.generation} - Thành viên)',
                                   ),
                                 ],
                               ),
@@ -224,7 +225,7 @@ class PedigreeStructureCard extends ConsumerWidget {
 
               // 3. Explanatory text
               const Text(
-                'Mã mời có thời hạn bảo mật trong 14 ngày. Sau khi hoàn tất xác minh danh tính qua CCCD/Sinh trắc học họ tộc, hồ sơ sẽ tự động ghi danh vào sổ bộ hương ước số #2026-DK.',
+                'Mã mời có thời hạn bảo mật trong 14 ngày. Sau khi hoàn tất xác minh danh tính qua CCCD/Sinh trắc học họ tộc, hồ sơ sẽ tự động ghi danh vào lịch sử hương ước số #2026-DK.',
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.5,
@@ -260,7 +261,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                     Text(
                       'Mã hóa SHA-256',
                       style: TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         color: Color(0xFF54433E),
                         fontWeight: FontWeight.w500,
@@ -271,7 +272,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                 Text(
                   'Ký số: ${selectedBranch.id.toUpperCase().replaceAll('-', '_')}',
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
                     color: Color(0xFF54433E),
                     fontWeight: FontWeight.w500,

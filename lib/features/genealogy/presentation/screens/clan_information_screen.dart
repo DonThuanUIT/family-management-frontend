@@ -286,7 +286,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật cúng tiến của toàn Dòng họ.',
+                        'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.sidebarMuted,
@@ -324,7 +324,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 badge,
                 const SizedBox(height: 10),
                 const Text(
-                  'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật cúng tiến của toàn Dòng họ.',
+                  'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.sidebarMuted,
@@ -734,7 +734,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bảng Định Mức Giá Tham Chiếu Quy Đổi Hiện Vật (US-10)',
+                      'Bảng Định Mức Giá Tham Chiếu Quy Đổi Hiện Vật',
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 16,
@@ -744,7 +744,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Định mức do Ban Tổ Chức & Hội Đồng Gia Tộc ban hành để quy đổi hiện vật cúng tiến thành giá trị tương đương.',
+                      'Định mức do Ban Tổ Chức & Hội Đồng Gia Tộc ban hành để quy đổi hiện vật đóng góp thành giá trị tương đương.',
                       style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
@@ -865,7 +865,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Các hiện vật cúng tiến chưa có trong định mức có thể quy đổi theo phương thức Hóa đơn thực tế (Invoice) hoặc Thỏa thuận (Agreement).',
+                        'Các hiện vật đóng góp chưa có trong định mức có thể quy đổi theo phương thức Hóa đơn thực tế (Invoice) hoặc Thỏa thuận (Agreement).',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -1046,7 +1046,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 Expanded(
                                   flex: 4,
                                   child: Text(
-                                    'TÊN HIỆN VẬT CÚNG TIẾN',
+                                    'TÊN HIỆN VẬT ĐÓNG GÓP',
                                     style: AppTypography.mono(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1305,7 +1305,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Thông tin khởi tổ, từ đường tổ, niên hiệu thành lập và tộc ước truyền đời.',
+                          'Thông tin người lập họ, nhà thờ họ, năm thành lập và quy ước dòng họ.',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.inkMuted,
@@ -1353,7 +1353,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.menu_book_outlined,
-                label: 'Lược sử & Tộc ước dòng họ',
+                label: 'Lược sử & quy ước dòng họ',
                 value: clan.description?.isNotEmpty == true
                     ? clan.description!
                     : 'Chưa có lược sử dòng họ.',
@@ -1693,7 +1693,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       controller: descCtrl,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        labelText: 'Lược sử & Tộc ước dòng họ',
+                        labelText: 'Lược sử & quy ước dòng họ',
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.all(10),
                       ),
@@ -1843,7 +1843,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
-                  'Ban Hành Định Mức Hiện Vật Cúng Tiến',
+                  'Ban Hành Định Mức Hiện Vật Đóng góp',
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -1862,7 +1862,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Định mức này sẽ được hệ thống áp dụng tự động khi tiếp nhận hiện vật cúng tiến theo chuẩn BTC (US-10).',
+                    'Định mức này sẽ được hệ thống áp dụng tự động khi tiếp nhận hiện vật đóng góp theo chuẩn BTC.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.inkSecondary,
@@ -1934,7 +1934,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Quy chuẩn & Ghi chú định mức',
-                      hintText: 'Ví dụ: Heo quay từ 15-20kg loại 1 dâng cúng tế tổ...',
+                      hintText:
+                          'Ví dụ: Heo quay từ 15-20kg loại 1 đóng góp tế tổ...',
                       border: OutlineInputBorder(),
                       contentPadding: EdgeInsets.all(10),
                     ),
@@ -1963,7 +1964,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           context: ctx,
                           title: 'Thiếu Tên Hiện Vật',
                           message:
-                              'Vui lòng nhập tên hiện vật / đồ lễ cúng tiến!',
+                              'Vui lòng nhập tên hiện vật / đồ lễ đóng góp!',
                         );
                         return;
                       }

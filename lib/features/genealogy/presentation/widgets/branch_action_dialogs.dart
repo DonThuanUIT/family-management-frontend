@@ -12,6 +12,7 @@ import '../providers/genealogy_providers.dart';
 import '../providers/member_demographics_provider.dart';
 import '../../data/models/member_demographics_models.dart';
 import 'representative_handover_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Màu sắc chủ đạo theo phong cách Stitch Warm Editorial Heritage
 const Color _kPrimaryColor = Color(0xFF8F482F);
@@ -182,7 +183,7 @@ class _AddMemberToBranchDialogState
                               const Text(
                                 'Thêm Thành Viên Vào Chi',
                                 style: TextStyle(
-                                  fontFamily: 'Merriweather',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: _kTextColor,
@@ -191,7 +192,7 @@ class _AddMemberToBranchDialogState
                               Text(
                                 widget.branch.name,
                                 style: const TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12,
                                   color: _kSubtextColor,
                                 ),
@@ -632,7 +633,7 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                           Text(
                             'Chỉnh Sửa Thông Tin Chi',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.sans,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: _kTextColor,
@@ -641,7 +642,7 @@ class _EditBranchInfoDialogState extends ConsumerState<EditBranchInfoDialog> {
                           Text(
                             'Cập nhật tên chi, người đại diện và phả ký',
                             style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
+                              fontFamily: AppTypography.sans,
                               fontSize: 12,
                               color: _kSubtextColor,
                             ),
@@ -933,7 +934,7 @@ class _TransferBranchMemberDialogState
                           const Text(
                             'Điều Chuyển Thành Viên / Chi',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.sans,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: _kTextColor,
@@ -942,7 +943,7 @@ class _TransferBranchMemberDialogState
                           Text(
                             'Từ: ${widget.currentBranch.name}',
                             style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
+                              fontFamily: AppTypography.sans,
                               fontSize: 12,
                               color: _kSubtextColor,
                             ),

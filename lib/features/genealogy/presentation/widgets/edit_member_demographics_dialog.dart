@@ -190,7 +190,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
           final member = matches.first;
           if (!widget.contactOnly && member.isDateOfBirthRestricted) {
             return const Text(
-              'Không đủ quyền đọc dữ liệu nhân khẩu để chỉnh sửa.',
+              'Không đủ quyền đọc dữ liệu thành viên để chỉnh sửa.',
             );
           }
           return _fieldsForm();
@@ -218,7 +218,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 Text(
                   widget.contactOnly
                       ? 'Chỉnh sửa liên lạc'
-                      : 'Chỉnh sửa nhân khẩu',
+                      : 'Sửa thông tin thành viên',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),

@@ -6,6 +6,7 @@ import '../providers/join_requests_provider.dart';
 import 'reject_join_request_dialog.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal xem chi tiết đơn gia nhập dòng họ & điều chỉnh vị trí nhánh trước khi phê duyệt (US-33 & AC-08).
 class JoinRequestDetailDialog extends ConsumerStatefulWidget {
@@ -155,7 +156,7 @@ class _JoinRequestDetailDialogState
                             Text(
                               'Đơn Xin Gia Nhập: ${widget.request.requestId}',
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF1C1C1A),
@@ -168,7 +169,7 @@ class _JoinRequestDetailDialogState
                         Text(
                           'Mã mời: ${widget.request.inviteCode} • Nộp ngày: ${_formatDateTime(widget.request.createdAt)}',
                           style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
                             color: Color(0xFF54433E),
                           ),
@@ -308,7 +309,7 @@ class _JoinRequestDetailDialogState
                                       child: Text(
                                         'Chi nhánh tiếp nhận chính thức (Trưởng tộc/nhánh có thể điều chỉnh):',
                                         style: TextStyle(
-                                          fontFamily: 'Plus Jakarta Sans',
+                                          fontFamily: AppTypography.sans,
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.bold,
                                           color: Color(0xFF1C1C1A),
@@ -334,7 +335,7 @@ class _JoinRequestDetailDialogState
                                         child: const Text(
                                           'Đã đổi nhánh',
                                           style: TextStyle(
-                                            fontFamily: 'Plus Jakarta Sans',
+                                            fontFamily: AppTypography.sans,
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
                                             color: Color(0xFF006E2A),
@@ -386,7 +387,7 @@ class _JoinRequestDetailDialogState
                                         child: Text(
                                           b.displayName,
                                           style: TextStyle(
-                                            fontFamily: 'Plus Jakarta Sans',
+                                            fontFamily: AppTypography.sans,
                                             fontSize: 13,
                                             fontWeight:
                                                 b.branchId ==
@@ -411,7 +412,7 @@ class _JoinRequestDetailDialogState
                                   Text(
                                     '${widget.request.targetBranchName ?? widget.request.targetBranchId} (Mã: ${widget.request.targetBranchId})',
                                     style: const TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       color: Color(0xFF1C1C1A),
@@ -599,7 +600,7 @@ class _JoinRequestDetailDialogState
                           ? 'Đơn này đã được phê duyệt'
                           : 'Đơn này đã bị từ chối',
                       style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color:
@@ -649,7 +650,7 @@ class _JoinRequestDetailDialogState
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF1C1C1A),
@@ -681,7 +682,7 @@ class _JoinRequestDetailDialogState
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppTypography.sans,
             fontSize: 12.5,
             color: Color(0xFF54433E),
           ),
@@ -691,7 +692,9 @@ class _JoinRequestDetailDialogState
           child: Text(
             value,
             style: TextStyle(
-              fontFamily: isMono ? 'JetBrains Mono' : 'Plus Jakarta Sans',
+              fontFamily: isMono
+                  ? AppTypography.monoFamily
+                  : AppTypography.sans,
               fontSize: 12.5,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
               color: valueColor ?? const Color(0xFF1C1C1A),
@@ -744,7 +747,7 @@ class _JoinRequestDetailDialogState
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: fg,
@@ -783,10 +786,10 @@ class _JoinRequestDetailDialogState
               const SizedBox(width: 8),
               Text(
                 isApproved
-                    ? 'Đơn Đã Được Phê Chuẩn Chính Thức'
+                    ? 'Đơn Đã Được Phê duyệt'
                     : 'Đơn Bị Từ Chối Gia Nhập',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: AppTypography.sans,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: isApproved
@@ -808,7 +811,7 @@ class _JoinRequestDetailDialogState
             Text(
               'Lý do từ chối: "${widget.request.rejectionReason}"',
               style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
+                fontFamily: AppTypography.sans,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF93000A),

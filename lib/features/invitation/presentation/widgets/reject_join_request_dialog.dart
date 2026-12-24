@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/data/models/auth_models.dart';
 import '../providers/join_requests_provider.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal nhập lý do Từ chối đơn xin gia nhập (US-17 & US-33).
 /// Tuân thủ quy chuẩn AC-06: Bắt buộc cung cấp lý do từ chối (1-500 ký tự).
@@ -116,7 +117,7 @@ class _RejectJoinRequestDialogState
                           const Text(
                             'Từ Chối Đơn Xin Gia Nhập',
                             style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
+                              fontFamily: AppTypography.sans,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF1C1C1A),
@@ -126,7 +127,7 @@ class _RejectJoinRequestDialogState
                           Text(
                             'Mã đơn: ${widget.request.requestId} • Ứng viên: ${widget.request.fullName}',
                             style: const TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 12,
                               color: Color(0xFF54433E),
                             ),
@@ -181,7 +182,7 @@ class _RejectJoinRequestDialogState
                 const Text(
                   'Gợi ý lý do từ chối thường gặp:',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF54433E),
@@ -234,7 +235,7 @@ class _RejectJoinRequestDialogState
                 const Text(
                   'Lý do từ chối cụ thể (Bắt buộc) *',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: AppTypography.sans,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF1C1C1A),

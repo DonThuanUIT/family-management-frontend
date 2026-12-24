@@ -416,7 +416,7 @@ class BranchUiDetail {
       description:
           description ??
           (isRoot
-              ? 'Chi nhánh gốc khởi lập gia phả dòng họ.'
+              ? 'Chi nhánh gốc lập gia phả dòng họ.'
               : 'Chi nhánh trực thuộc phả hệ dòng họ.'),
       successionChain: [repName],
       members: members,

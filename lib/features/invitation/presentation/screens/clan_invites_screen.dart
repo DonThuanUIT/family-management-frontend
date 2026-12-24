@@ -246,7 +246,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         ),
         SizedBox(height: 4),
         Text(
-          'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ niên khóa 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
+          'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ năm 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
           style: TextStyle(
             fontSize: 12,
             height: 1.4,
@@ -489,7 +489,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 Text(
                   'Hiển thị ${state.paginatedCodes.length} trong tổng số ${state.filteredCodes.length} mã đã cấp phát',
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
                     color: Color(0xFF756864),
                   ),
@@ -532,7 +532,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                             child: Text(
                               '$p',
                               style: TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
                                 color: p == state.currentPage
@@ -575,7 +575,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         const Text(
           'Danh Sách Mã Liên Kết Đã Phát Hành',
           style: TextStyle(
-            fontFamily: 'Merriweather',
+            fontFamily: AppTypography.sans,
             fontSize: 15,
             fontWeight: FontWeight.bold,
             color: Color(0xFF1C1C1A),
@@ -590,7 +590,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           child: Text(
             '${state.issuedCodes.length} mã',
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: Color(0xFF54433E),
@@ -648,7 +648,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 child: Text(
                   '$count',
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: isSelected ? Colors.white : const Color(0xFF54433E),

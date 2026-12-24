@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/models/auth_models.dart';
 import 'join_request_detail_dialog.dart';
 import 'reject_join_request_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Danh sách thẻ hiển thị yêu cầu gia nhập tối ưu cho màn hình Mobile (US-33).
 class JoinRequestsMobileList extends ConsumerWidget {
@@ -55,7 +56,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
                         Text(
                           item.fullName,
                           style: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontWeight: FontWeight.bold,
                             fontSize: 14.5,
                             color: Color(0xFF1C1C1A),
@@ -70,7 +71,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
                             Text(
                               item.phoneNumber ?? '---',
                               style: const TextStyle(
-                                fontFamily: 'JetBrains Mono',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 12,
                                 color: Color(0xFF54433E),
                               ),
@@ -123,7 +124,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     child: Text(
                       '${item.targetBranchName ?? item.targetBranchId} (Đời ${item.proposedGeneration})',
                       style: const TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                         color: Color(0xFF1C1C1A),
@@ -156,7 +157,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       Text(
                         item.requestId,
                         style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF8F482F),
@@ -349,7 +350,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontSize: 10.5,
               fontWeight: FontWeight.bold,
               color: fg,
@@ -376,7 +377,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
           Text(
             'Không có yêu cầu gia nhập nào',
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: Color(0xFF2B1810),

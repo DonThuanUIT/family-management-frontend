@@ -6,6 +6,7 @@ import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_typography.dart';
 
 class InvitationGeneratorCard extends ConsumerStatefulWidget {
   const InvitationGeneratorCard({super.key});
@@ -94,7 +95,7 @@ class _InvitationGeneratorCardState
                           child: Text(
                             'Tạo Mã Liên Kết Thành Viên Mới',
                             style: TextStyle(
-                              fontFamily: 'Merriweather',
+                              fontFamily: AppTypography.sans,
                               fontSize: 14.5,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF1C1C1A),
@@ -115,7 +116,7 @@ class _InvitationGeneratorCardState
                       child: const Text(
                         'CHUẨN HÓA CHI PHÁI',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
@@ -202,7 +203,7 @@ class _InvitationGeneratorCardState
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: Color(0xFF1C1C1A),
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
             ),
             children: [
               TextSpan(text: 'Nhánh Gia Đình Tiếp Nhận '),
@@ -270,7 +271,7 @@ class _InvitationGeneratorCardState
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: Color(0xFF1C1C1A),
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
             ),
             children: [
               TextSpan(text: 'Tên Thành Viên Dự Kiến '),
@@ -344,7 +345,7 @@ class _InvitationGeneratorCardState
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: Color(0xFF1C1C1A),
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
             ),
             children: [
               TextSpan(text: 'Thế Hệ (Đời thứ) '),
@@ -442,7 +443,7 @@ class _InvitationGeneratorCardState
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: Color(0xFF1C1C1A),
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppTypography.sans,
           ),
         ),
         const SizedBox(height: 5),
@@ -569,7 +570,7 @@ class _InvitationGeneratorCardState
                   ? state.currentInviteCode
                   : state.currentShareableUrl,
               style: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF8F482F),

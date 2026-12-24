@@ -99,7 +99,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   String _formatRole(String role) =>
       switch (role.trim().toUpperCase().replaceFirst(RegExp('^ROLE_'), '')) {
         'CLAN_HEAD' || 'TRUONG_TOC' => 'Trưởng tộc',
-        'BRANCH_HEAD' || 'TRUONG_NHANH' => 'Trưởng nhánh',
+        'BRANCH_HEAD' || 'TRUONG_NHANH' => 'Trưởng chi',
         'MEMBER' || 'THANH_VIEN' => 'Thành viên',
         'TREASURER' || 'THU_QUY' => 'Thủ quỹ',
         'ADMIN' => 'Quản trị viên',
@@ -171,7 +171,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
         context,
         const HeritageNavBar(
           currentRoute: '/profile',
-          customTitle: 'Hồ Sơ Cá Nhân',
+          customTitle: 'Hồ sơ cá nhân',
         ),
       ),
       bottomNavigationBar: isInsideShell
@@ -451,7 +451,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                       alignment: WrapAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Thông Tin Phả Hệ Nhân Khẩu',
+                          'Thông tin trong gia phả',
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -493,7 +493,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     ),
                     const SizedBox(height: 2),
                     const Text(
-                      'Thông tin do Trưởng tộc hoặc Trưởng nhánh quản lý',
+                      'Thông tin do Trưởng tộc hoặc Trưởng chi quản lý',
                       style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
@@ -517,7 +517,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Để sửa thông tin gia phả, vui lòng liên hệ Trưởng tộc hoặc Trưởng nhánh.',
+                    'Để sửa thông tin gia phả, vui lòng liên hệ Trưởng tộc hoặc Trưởng chi.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.inkSecondary,

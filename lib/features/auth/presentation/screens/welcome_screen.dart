@@ -14,7 +14,7 @@ class WelcomeScreen extends ConsumerWidget {
       body: SafeArea(
         child: HeritageAuthSplitShell(
           maxMobileWidth: 460,
-          badgeLabel: 'KHỞI NGUỒN GIA TỘC',
+          badgeLabel: 'GIA PHẢ & QUỸ DÒNG HỌ',
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -52,7 +52,7 @@ class WelcomeScreen extends ConsumerWidget {
 
               // Brand Titles
               const Text(
-                'Gia Tộc Việt Nam',
+                'Dòng họ Việt Nam',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -270,7 +270,7 @@ class WelcomeScreen extends ConsumerWidget {
 
               // Footer Quote
               const Text(
-                'Trang nghiêm • Kế thừa • Muôn đời thịnh vượng',
+                'Gắn kết con cháu • Minh bạch quỹ dòng họ',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

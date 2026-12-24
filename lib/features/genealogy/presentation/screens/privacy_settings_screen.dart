@@ -171,7 +171,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Ngày sinh, số điện thoại và email được giữ riêng theo mặc định. Khi bật chia sẻ, các thành viên trong dòng họ có thể xem mục đó. Trưởng tộc, Trưởng nhánh và người được cấp quyền vẫn có thể xem theo phạm vi phụ trách.',
+                  'Ngày sinh, số điện thoại và email được giữ riêng theo mặc định. Khi bật chia sẻ, các thành viên trong dòng họ có thể xem mục đó. Trưởng tộc, Trưởng chi và người được cấp quyền vẫn có thể xem theo phạm vi phụ trách.',
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,

@@ -358,28 +358,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text(
-                            'FamilyFund',
-                            style: TextStyle(
-                              fontFamily: AppTypography.serif,
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                          const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'FamilyFund',
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontFamily: AppTypography.serif,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              'SỔ CÁI & TỘC PHẢ SỐ',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.mono(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.goldBright,
-                              ),
+                          const Text(
+                            'GIA PHẢ & QUỸ DÒNG HỌ',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                              color: AppColors.goldBright,
                             ),
                           ),
                         ],
@@ -630,7 +637,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Truy cập phả hệ & sổ vàng dòng họ của bạn',
+            'Truy cập phả hệ & sổ quỹ dòng họ của bạn',
             style: TextStyle(fontSize: 12.5, color: AppColors.inkSecondary),
           ),
           const SizedBox(height: 12),
@@ -884,7 +891,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           label: const FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)',
+              'Đăng ký tạo dòng họ mới (Trưởng tộc)',
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 13,
