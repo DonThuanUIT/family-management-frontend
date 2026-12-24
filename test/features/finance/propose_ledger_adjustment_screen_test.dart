@@ -330,7 +330,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(find.text('Đề xuất điều chỉnh sổ quỹ'), findsOneWidget);
       expect(
         find.byKey(const Key('open_ledger_picker_button')),
         findsOneWidget,

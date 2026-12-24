@@ -264,7 +264,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 2. Verify Initial Screen State
-      expect(find.text('Phân Quyền & Chức Sự'), findsOneWidget);
+      expect(find.text('Phân quyền & vai trò'), findsOneWidget);
       expect(find.text('Chi 1 (Trưởng Nam)'), findsOneWidget);
       expect(find.text('Đã Bổ Nhiệm'), findsOneWidget);
       expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
@@ -278,7 +278,7 @@ void main() {
 
       // 4. Verify AssignRoleBottomSheet is open
       expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-      expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
+      expect(find.text('Chỉ Định Quyền & Vai trò'), findsOneWidget);
 
       // 5. Test Negative Constraint: Try to select Inactive member (Nguyễn Văn Đức)
       final inactiveMemberTile = find.text('Nguyễn Văn Đức');
@@ -346,7 +346,7 @@ void main() {
       await tester.tap(find.text('Nhật Ký'));
       await tester.pumpAndSettle();
 
-      expect(find.text('SỔ BỘ KIỂM TOÁN TÁC NGHIỆP'), findsOneWidget);
+      expect(find.text('LỊCH SỬ PHÂN QUYỀN'), findsOneWidget);
       expect(find.text('Chỉ Định Vai Trò'), findsNWidgets(2));
       expect(
         find.text('“Lý do: Bổ nhiệm Trưởng chi 2 theo biểu quyết đại hội”'),
@@ -386,7 +386,7 @@ void main() {
 
       expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
       expect(
-        find.text('“Lý do: Đã hoàn thành kỳ hạn phân công tế lễ”'),
+        find.text('“Lý do: Đã hoàn thành kỳ hạn phân công sự kiện”'),
         findsOneWidget,
       );
     },

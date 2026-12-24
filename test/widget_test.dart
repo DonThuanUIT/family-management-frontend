@@ -31,12 +31,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Gia Tộc Việt Nam'), findsOneWidget);
+      expect(find.text('Dòng họ Việt Nam'), findsOneWidget);
       expect(find.text('Tạo cây gia phả mới'), findsOneWidget);
       expect(find.text('Nhập mã gia phả dòng họ'), findsOneWidget);
       expect(find.text('Đăng nhập ngay'), findsOneWidget);
       expect(
-        find.text('Trang nghiêm • Kế thừa • Muôn đời thịnh vượng'),
+        find.text('Gắn kết con cháu • Minh bạch quỹ dòng họ'),
         findsOneWidget,
       );
     },
@@ -76,8 +76,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Sổ Cái'), findsWidgets);
-      expect(find.text('Bảo Vật'), findsWidgets);
+      expect(find.text('Thu quỹ'), findsWidgets);
+      expect(find.text('Tài sản'), findsWidgets);
     },
   );
 }

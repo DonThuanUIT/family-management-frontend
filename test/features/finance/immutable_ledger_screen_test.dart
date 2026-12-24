@@ -398,7 +398,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Sổ Cái Quỹ Chung Bất Biến'), findsOneWidget);
+        expect(find.text('Sổ quỹ chung'), findsWidgets);
         expect(find.text('BIẾN ĐỘNG'), findsOneWidget);
         expect(find.text('SỐ DƯ LŨY KẾ'), findsOneWidget);
         expect(find.text('NIÊM PHONG SHA-256'), findsOneWidget);
@@ -415,8 +415,8 @@ void main() {
         expect(find.text('8092d8…90d8'), findsOneWidget);
         expect(find.text('← GENESIS'), findsOneWidget);
         expect(find.textContaining('ÂL'), findsWidgets);
-        expect(find.textContaining('Ròng sau bù trừ:'), findsOneWidget);
-        expect(find.text('Đề xuất bù trừ'), findsOneWidget);
+        expect(find.textContaining('Ròng sau điều chỉnh:'), findsOneWidget);
+        expect(find.text('Đề xuất điều chỉnh'), findsOneWidget);
 
         expectNoEditOrDeleteButtons();
         expect(tester.takeException(), isNull);
@@ -459,9 +459,9 @@ void main() {
         expectNoEditOrDeleteButtons();
 
         if (session == clanHeadSession || session == adminSession) {
-          expect(find.text('Đề xuất bù trừ'), findsOneWidget);
+          expect(find.text('Đề xuất điều chỉnh'), findsOneWidget);
         } else {
-          expect(find.text('Đề xuất bù trừ'), findsNothing);
+          expect(find.text('Đề xuất điều chỉnh'), findsNothing);
         }
 
         // Also verify inside the inspection drawer
@@ -505,7 +505,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(
-        find.text('Đã nhảy tới bút toán LDG00DEMO20260002'),
+        find.text('Đã nhảy tới giao dịch LDG00DEMO20260002'),
         findsOneWidget,
       );
 
@@ -517,7 +517,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Click Quick-Jump tag on original row (#2 -> hidden #3) -> opens detail drawer directly
-      final jumpToAdj = find.text('⇄ Bù trừ (1): LDGMWYGB7CX9V7NQZ ↑');
+      final jumpToAdj = find.text('⇄ Điều chỉnh (1): LDGMWYGB7CX9V7NQZ ↑');
       expect(jumpToAdj, findsOneWidget);
       await tester.tap(jumpToAdj);
       await tester.pumpAndSettle();
@@ -525,7 +525,7 @@ void main() {
       expect(find.text('LIÊN KẾT GIAO DỊCH GỐC'), findsOneWidget);
       expect(
         find.text(
-          'Bút toán LDGMWYGB7CX9V7NQZ nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
+          'Giao dịch LDGMWYGB7CX9V7NQZ nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
         ),
         findsOneWidget,
       );
@@ -662,7 +662,7 @@ void main() {
       expect(find.text(hash1), findsOneWidget);
       expect(find.text('BÚT TOÁN BÙ TRỪ LIÊN QUAN (1)'), findsOneWidget);
       // Expect 2 buttons with text 'Đề xuất bù trừ' (banner + drawer footer)
-      expect(find.text('Đề xuất bù trừ'), findsNWidgets(2));
+      expect(find.text('Đề xuất điều chỉnh'), findsNWidgets(2));
 
       // Jump to adjustment transaction inside drawer
       final adjFinder = find.text(
@@ -694,7 +694,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Chỉ đọc'), findsOneWidget);
-      expect(find.text('Đề xuất bù trừ'), findsNothing);
+      expect(find.text('Đề xuất điều chỉnh'), findsNothing);
       expectNoEditOrDeleteButtons();
     },
   );
@@ -723,7 +723,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Filter by 'Có bù trừ' -> onlyWithAdjustments = true
-      await tester.tap(find.widgetWithText(FilterChip, 'Có bù trừ'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Có điều chỉnh'));
       await tester.pumpAndSettle();
       expect(repo.lastOnlyWithAdjustments, isTrue);
       expect(repo.lastTransactionType, isNull);
@@ -771,9 +771,9 @@ void main() {
       await tester.pumpWidget(buildTestApp(repo: repo, session: memberSession));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sổ Cái Quỹ Chung'), findsOneWidget);
+      expect(find.text('Sổ quỹ chung'), findsWidgets);
       expect(find.text('Biến động'), findsWidgets);
-      expect(find.text('Số dư lũy kế'), findsWidgets);
+      expect(find.text('Số dư sau giao dịch'), findsWidgets);
       expect(find.text('8092d8…90d8'), findsOneWidget);
       expect(find.text('↳ Gốc: LDG00DEMO20260002 ↓'), findsOneWidget);
       expectNoEditOrDeleteButtons();

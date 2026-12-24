@@ -242,8 +242,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Cổng Quản Trị Hệ Thống'), findsOneWidget);
-      expect(find.text('GLOBAL ROLE_ADMIN'), findsOneWidget);
-      expect(find.text('Sao Lưu & Phục Hồi (US-74)'), findsOneWidget);
+      expect(find.text('Quản trị hệ thống'), findsOneWidget);
+      expect(find.text('Sao lưu & khôi phục dữ liệu'), findsOneWidget);
       expect(find.text('Dòng họ Nguyễn'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

@@ -513,10 +513,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Closed warning banner must be shown
-      expect(
-        find.text('Sự kiện đã kết thúc và khóa sổ (Closed)'),
-        findsOneWidget,
-      );
+      expect(find.text('Sự kiện đã kết thúc và khóa sổ'), findsOneWidget);
 
       // 2. Create task floating button must NOT be rendered
       expect(find.text('Tạo việc'), findsNothing);

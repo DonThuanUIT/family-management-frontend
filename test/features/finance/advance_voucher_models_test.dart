@@ -35,8 +35,8 @@ void main() {
         AdvanceVoucherStatusEnum.pendingDisbursement.displayName,
         'Chờ giao tiền',
       );
-      expect(AdvanceVoucherStatusEnum.unsettled.displayName, 'Chưa tất toán');
-      expect(AdvanceVoucherStatusEnum.settled.displayName, 'Đã tất toán');
+      expect(AdvanceVoucherStatusEnum.unsettled.displayName, 'Chưa hoàn ứng');
+      expect(AdvanceVoucherStatusEnum.settled.displayName, 'Đã hoàn tất');
       expect(AdvanceVoucherStatusEnum.cancelled.displayName, 'Đã hủy');
     });
 

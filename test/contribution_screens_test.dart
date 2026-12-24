@@ -340,7 +340,7 @@ void main() {
 
     // Verify Stat Cards
     expect(find.text('TỔNG THU TIỀN MẶT / CK'), findsOneWidget);
-    expect(find.text('HIỆN VẬT CÚNG TIẾN (QUY ĐỔI)'), findsOneWidget);
+    expect(find.text('HIỆN VẬT ĐÓNG GÓP (QUY ĐỔI)'), findsOneWidget);
 
     // Verify real seeded transactions
     expect(find.text('PT-20260328-09482'), findsOneWidget);
@@ -378,8 +378,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Title
-    expect(find.text('Kho Bảo Vật & Di Sản Dòng Họ'), findsOneWidget);
-    expect(find.text('TỔNG SỐ BẢO VẬT'), findsOneWidget);
+    expect(find.text('Tài sản chung của dòng họ'), findsOneWidget);
+    expect(find.text('TỔNG SỐ TÀI SẢN'), findsOneWidget);
     expect(find.text('TỔNG GIÁ TRỊ QUY ĐỔI ƯỚC TÍNH'), findsOneWidget);
 
     // Verify real asset in the list
@@ -417,10 +417,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify 4 overview cards
-      expect(find.text('ĐÃ TIÊU HAO & HOÀN TRẢ'), findsOneWidget);
+      expect(find.text('ĐÃ SỬ DỤNG & HOÀN TRẢ'), findsOneWidget);
 
       // Verify Tab 3 exists
-      final tab3Finder = find.textContaining('Nhật Ký Đã Tiêu Hao & Hoàn Trả');
+      final tab3Finder = find.textContaining('Lịch sử đã sử dụng & hoàn trả');
       expect(tab3Finder, findsOneWidget);
 
       // Switch to Tab 3
@@ -435,7 +435,7 @@ void main() {
         find.textContaining('10 Mâm xôi gấc & gà trống thiến tế tổ'),
         findsOneWidget,
       );
-      expect(find.text('ĐÃ TIÊU HAO CHO CỖ BÀN'), findsOneWidget);
+      expect(find.text('ĐÃ DÙNG CHO SỰ KIỆN'), findsOneWidget);
 
       expect(find.text('ĐÃ HOÀN TRẢ GIA CHỦ'), findsOneWidget);
     },

@@ -57,11 +57,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify all 5 nav items are visible and rendered
-      expect(find.text('Sổ Cái Tài Chính'), findsOneWidget);
-      expect(find.text('Kho Bảo Vật'), findsOneWidget);
-      expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
-      expect(find.text('Cây Phả Hệ'), findsOneWidget);
-      expect(find.text('Cấp Mã Mời'), findsOneWidget);
+      expect(find.text('Tiếp nhận đóng góp'), findsOneWidget);
+      expect(find.text('Tài sản chung'), findsOneWidget);
+      expect(find.text('Sự kiện dòng họ'), findsOneWidget);
+      expect(find.text('Cây gia phả'), findsOneWidget);
+      expect(find.text('Cấp mã mời'), findsOneWidget);
 
       // Static Niêm Phong 2026 badge removed (#271)
       expect(find.text('Niêm Phong 2026'), findsNothing);
@@ -79,11 +79,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // All 5 options are present
-      expect(find.text('Sổ Cái Tài Chính'), findsOneWidget);
-      expect(find.text('Kho Bảo Vật'), findsOneWidget);
-      expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
-      expect(find.text('Cây Phả Hệ'), findsOneWidget);
-      expect(find.text('Cấp Mã Mời'), findsOneWidget);
+      expect(find.text('Tiếp nhận đóng góp'), findsOneWidget);
+      expect(find.text('Tài sản chung'), findsOneWidget);
+      expect(find.text('Sự kiện dòng họ'), findsOneWidget);
+      expect(find.text('Cây gia phả'), findsOneWidget);
+      expect(find.text('Cấp mã mời'), findsOneWidget);
 
       // Verify no RenderFlex overflow
       expect(tester.takeException(), isNull);
@@ -101,11 +101,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Uses short labels on < 1100px
-      expect(find.text('Sổ Cái'), findsOneWidget);
-      expect(find.text('Bảo Vật'), findsOneWidget);
-      expect(find.text('Sự Kiện'), findsOneWidget);
-      expect(find.text('Phả Hệ'), findsOneWidget);
-      expect(find.text('Mã Mời'), findsOneWidget);
+      expect(find.text('Thu quỹ'), findsOneWidget);
+      expect(find.text('Tài sản'), findsOneWidget);
+      expect(find.text('Sự kiện'), findsOneWidget);
+      expect(find.text('Gia phả'), findsOneWidget);
+      expect(find.text('Mã mời'), findsOneWidget);
 
       // Static 2026 badge removed (#271)
       expect(find.text('2026'), findsNothing);
@@ -145,7 +145,7 @@ void main() {
       // On mobile top bar: Brand + Profile avatar only
       expect(find.text('FamilyFund'), findsOneWidget);
       // Bottom bar has Mã Mời
-      expect(find.text('Mã Mời'), findsOneWidget);
+      expect(find.text('Mã mời'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -165,10 +165,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Lịch Sử Đóng Góp'), findsOneWidget);
-      expect(find.text('Đóng Góp VietQR'), findsOneWidget);
-      expect(find.text('Sổ Cái Tài Chính'), findsNothing);
-      expect(find.text('Cấp Mã Mời'), findsNothing);
+      expect(find.text('Lịch sử đóng góp'), findsOneWidget);
+      expect(find.text('Đóng góp VietQR'), findsOneWidget);
+      expect(find.text('Tiếp nhận đóng góp'), findsNothing);
+      expect(find.text('Cấp mã mời'), findsNothing);
 
       tester.view.physicalSize = const Size(390, 844);
       await tester.pumpWidget(
@@ -193,10 +193,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Lịch Sử'), findsOneWidget);
-      expect(find.text('Đóng Góp'), findsOneWidget);
-      expect(find.text('Mã Mời'), findsNothing);
-      expect(find.text('Sổ Cái'), findsNothing);
+      expect(find.text('Lịch sử'), findsOneWidget);
+      expect(find.text('Đóng góp'), findsOneWidget);
+      expect(find.text('Mã mời'), findsNothing);
+      expect(find.text('Thu quỹ'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -275,7 +275,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sổ Cái Tài Chính'), findsOneWidget);
+      expect(find.text('Tiếp nhận đóng góp'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 2. Mobile (390x844) with ROLE_CLAN_HEAD on /finance/disbursements/review?requestId=REQ_1
@@ -290,13 +290,13 @@ void main() {
 
       await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
       await tester.pumpAndSettle();
-      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
-      expect(find.text('Duyệt Chi Quỹ Chung'), findsOneWidget);
-      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(find.text('Đề xuất chi quỹ chung'), findsOneWidget);
+      expect(find.text('Duyệt chi quỹ chung'), findsOneWidget);
+      expect(find.text('Duyệt điều chỉnh sổ quỹ'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Close popup menu
-      Navigator.of(tester.element(find.text('Đề Xuất Chi Quỹ Chung'))).pop();
+      Navigator.of(tester.element(find.text('Đề xuất chi quỹ chung'))).pop();
       await tester.pumpAndSettle();
 
       // 3. Mobile (390x844) with EventTreasurer
@@ -313,12 +313,12 @@ void main() {
 
       await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
       await tester.pumpAndSettle();
-      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsOneWidget);
-      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
-      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(find.text('Đề xuất chi quỹ chung'), findsOneWidget);
+      expect(find.text('Duyệt chi quỹ chung'), findsNothing);
+      expect(find.text('Duyệt điều chỉnh sổ quỹ'), findsNothing);
       expect(tester.takeException(), isNull);
 
-      Navigator.of(tester.element(find.text('Đề Xuất Chi Quỹ Chung'))).pop();
+      Navigator.of(tester.element(find.text('Đề xuất chi quỹ chung'))).pop();
       await tester.pumpAndSettle();
 
       // 4. Mobile (390x844) with plain ROLE_MEMBER
@@ -335,9 +335,9 @@ void main() {
 
       await tester.tap(find.byTooltip('Tài khoản & Điều hướng'));
       await tester.pumpAndSettle();
-      expect(find.text('Đề Xuất Chi Quỹ Chung'), findsNothing);
-      expect(find.text('Duyệt Chi Quỹ Chung'), findsNothing);
-      expect(find.text('Duyệt Bù Trừ Sổ Cái'), findsNothing);
+      expect(find.text('Đề xuất chi quỹ chung'), findsNothing);
+      expect(find.text('Duyệt chi quỹ chung'), findsNothing);
+      expect(find.text('Duyệt điều chỉnh sổ quỹ'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

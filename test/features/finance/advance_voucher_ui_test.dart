@@ -261,14 +261,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Xác Nhận Đã Giải Ngân'), findsWidgets);
+      expect(find.text('Xác nhận đã chi tiền'), findsWidgets);
       expect(find.text('ADV_001'), findsOneWidget);
       expect(find.textContaining('3.500.000'), findsWidgets);
       expect(find.text('Nguyễn Văn Tuấn'), findsOneWidget);
 
       final confirmBtn = find.widgetWithText(
         ElevatedButton,
-        'Xác Nhận Đã Giải Ngân',
+        'Xác nhận đã chi tiền',
       );
       expect(confirmBtn, findsOneWidget);
 
@@ -318,7 +318,7 @@ void main() {
 
       expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
       expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsOneWidget);
-      expect(find.text('Xác Nhận Đã Giải Ngân'), findsOneWidget);
+      expect(find.text('Xác nhận đã chi tiền'), findsOneWidget);
     });
 
     testWidgets(
@@ -427,7 +427,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('task_disburse_button')), findsNothing);
-      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.tap(find.text('Chờ chi tiền:'));
       await tester.pumpAndSettle();
       expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
       expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
@@ -469,9 +469,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Chờ giải ngân:'), findsOneWidget);
+        expect(find.text('Chờ chi tiền:'), findsOneWidget);
         expect(find.byKey(const Key('task_disburse_button')), findsNothing);
-        await tester.tap(find.text('Chờ giải ngân:'));
+        await tester.tap(find.text('Chờ chi tiền:'));
         await tester.pumpAndSettle();
         expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
         expect(find.text('Xác Nhận Đã Giải Ngân'), findsNothing);
@@ -500,7 +500,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('task_disburse_button')), findsNothing);
-      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.tap(find.text('Chờ chi tiền:'));
       await tester.pumpAndSettle();
       expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
       expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);
@@ -637,7 +637,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('task_disburse_button')), findsNothing);
-      await tester.tap(find.text('Chờ giải ngân:'));
+      await tester.tap(find.text('Chờ chi tiền:'));
       await tester.pumpAndSettle();
       expect(find.text('Phiếu Tạm Ứng Kinh Phí'), findsOneWidget);
       expect(find.text('Lập Phiếu Tạm Ứng Mới'), findsNothing);

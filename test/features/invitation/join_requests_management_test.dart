@@ -464,7 +464,7 @@ void main() {
         // Verify title & badges
         expect(find.text('Quản Lý Đơn Xin Gia Nhập'), findsOneWidget);
         expect(
-          find.text('HỆ THỐNG PHÊ CHUẨN GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT'),
+          find.text('HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT'),
           findsOneWidget,
         );
 

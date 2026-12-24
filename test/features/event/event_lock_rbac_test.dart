@@ -128,10 +128,7 @@ void main() {
       await tester.pumpWidget(buildScreen(headOfOrgSession));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Checklist Thẩm Định Điều Kiện Khóa Sổ (US-57)'),
-        findsOneWidget,
-      );
+      expect(find.text('Checklist Kiểm tra Điều Kiện Khóa Sổ'), findsOneWidget);
       expect(
         find.byKey(const Key('event_lock_readonly_notice')),
         findsOneWidget,

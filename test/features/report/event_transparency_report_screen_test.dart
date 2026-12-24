@@ -183,7 +183,7 @@ void main() {
       await _pumpScreen(tester, repo: repo, viewportSize: const Size(390, 844));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Báo Cáo Thu Chi Minh Bạch'), findsOneWidget);
+      expect(find.text('Báo cáo thu chi minh bạch'), findsOneWidget);
       expect(find.text('Đại Lễ Giỗ Tổ Đầu Xuân 2026'), findsWidgets);
       expect(find.textContaining('Đã khóa sổ minh bạch'), findsWidgets);
       expect(find.text('Chế độ chỉ đọc'), findsWidgets);
@@ -193,7 +193,7 @@ void main() {
       expect(find.text('Thặng Dư Tiền Mặt'), findsOneWidget);
       expect(find.text('Giá Trị Hiện Vật Quy Đổi'), findsOneWidget);
       expect(find.text('1. Chi Tiết Thu Công Đức'), findsOneWidget);
-      expect(find.text('2. Chi Tiết Thực Chi Đã Tất Toán (2)'), findsOneWidget);
+      expect(find.text('2. Chi tiết thực chi đã hoàn tất (2)'), findsOneWidget);
 
       expect(find.text('Hậu cần & Mâm cỗ tế tổ (24 mâm)'), findsOneWidget);
       expect(find.text('Thuê rạp, bàn ghế & âm thanh'), findsOneWidget);

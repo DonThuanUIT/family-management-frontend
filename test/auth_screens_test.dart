@@ -34,10 +34,7 @@ void main() {
       expect(find.text('Đăng Nhập Vào Dòng Họ'), findsOneWidget);
       expect(find.text('Quên mật khẩu?'), findsOneWidget);
       expect(find.byIcon(Icons.fingerprint), findsNothing);
-      expect(
-        find.text('Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)'),
-        findsOneWidget,
-      );
+      expect(find.text('Đăng ký tạo dòng họ mới (Trưởng tộc)'), findsOneWidget);
       expect(
         find.text('Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)'),
         findsOneWidget,
@@ -81,14 +78,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final registerBtn = find.text(
-        'Đăng Ký Khởi Lập Dòng Họ Mới (Trưởng Tộc)',
-      );
+      final registerBtn = find.text('Đăng ký tạo dòng họ mới (Trưởng tộc)');
       await tester.ensureVisible(registerBtn);
       await tester.tap(registerBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
+      expect(find.text('Tạo dòng họ'), findsOneWidget);
       expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
     },
   );
@@ -127,7 +122,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('SỔ VÀNG GIA TỘC'), findsOneWidget);
+      expect(find.text('SỔ GHI NHẬN ĐÓNG GÓP'), findsOneWidget);
       expect(find.text('Ghi Tên Vào Gia Phả'), findsWidgets);
       expect(find.text('Họ và tên khai sinh *'), findsOneWidget);
       expect(find.text('Số điện thoại liên lạc *'), findsOneWidget);
@@ -156,7 +151,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
+    expect(find.text('Tạo dòng họ'), findsOneWidget);
     expect(find.text('Quyền Hạn Trưởng Tộc (Clan Head)'), findsOneWidget);
     expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
     expect(find.text('2. Thông Tin Trưởng Tộc'), findsOneWidget);

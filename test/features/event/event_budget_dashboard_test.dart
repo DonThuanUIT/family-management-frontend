@@ -324,12 +324,9 @@ void main() {
         expect(find.text('Xem Hạng Mục Công Việc'), findsOneWidget);
         expect(find.text('Xuất Báo Cáo'), findsOneWidget);
         expect(find.text('Đối Soát Quyết Toán'), findsNothing);
-        expect(find.text('Thẩm Định Khóa Sổ'), findsNothing);
-        expect(find.byTooltip('Đối Soát Quyết Toán (US-12)'), findsNothing);
-        expect(
-          find.byTooltip('Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)'),
-          findsNothing,
-        );
+        expect(find.text('Kiểm tra khóa sổ'), findsNothing);
+        expect(find.byTooltip('Đối Soát Quyết Toán'), findsNothing);
+        expect(find.byTooltip('Kiểm tra & Khóa Sổ Sự Kiện'), findsNothing);
         expect(find.byTooltip('Bảng Kê Chứng Từ Tài Chính'), findsNothing);
       },
     );

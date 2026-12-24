@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Trang 1 / 0'), findsNothing);
     expect(
-      tester.getRect(find.text('Nhật ký thao tác (Audit Log)')).right,
+      tester.getRect(find.text('Nhật ký thao tác')).right,
       lessThanOrEqualTo(390),
     );
     expect(tester.takeException(), isNull);
@@ -139,7 +139,7 @@ void main() {
         expect(find.text('TỔNG THAO TÁC'), findsOneWidget);
         expect(find.text('PHÂN QUYỀN / THU HỒI'), findsOneWidget);
         expect(find.text('DUYỆT GIA NHẬP'), findsOneWidget);
-        expect(find.text('BIẾN ĐỘNG CÂY GIA PHẢ'), findsOneWidget);
+        expect(find.text('THAY ĐỔI TRÊN CÂY GIA PHẢ'), findsOneWidget);
 
         // Check Quick Category Pills
         expect(find.text('Tất cả'), findsOneWidget);
