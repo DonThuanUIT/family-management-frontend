@@ -260,7 +260,10 @@ Dio _mockEventsDio() => Dio()
     ),
   );
 
-Future<void> _loadBundledAppFonts() async {
+bool _bundledFontsLoaded = false;
+
+Future<void> _ensureBundledAppFontsLoaded() async {
+  if (_bundledFontsLoaded) return;
   const fontMap = {
     'JetBrains Mono': 'assets/fonts/JetBrainsMono-Variable.ttf',
     'Roboto': 'assets/fonts/BeVietnamPro-Regular.ttf',
@@ -271,11 +274,12 @@ Future<void> _loadBundledAppFonts() async {
     final loader = FontLoader(entry.key)..addFont(rootBundle.load(entry.value));
     await loader.load();
   }
+  _bundledFontsLoaded = true;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(_loadBundledAppFonts);
+  setUp(_ensureBundledAppFontsLoaded);
 
   const viewports = [
     Size(320, 568),

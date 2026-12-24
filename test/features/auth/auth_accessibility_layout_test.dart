@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> _loadBundledAppFonts() async {
+bool _bundledFontsLoaded = false;
+
+Future<void> _ensureBundledAppFontsLoaded() async {
+  if (_bundledFontsLoaded) return;
   const fontMap = {
     'JetBrains Mono': 'assets/fonts/JetBrainsMono-Variable.ttf',
     'Roboto': 'assets/fonts/BeVietnamPro-Regular.ttf',
@@ -15,11 +18,12 @@ Future<void> _loadBundledAppFonts() async {
     final loader = FontLoader(entry.key)..addFont(rootBundle.load(entry.value));
     await loader.load();
   }
+  _bundledFontsLoaded = true;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(_loadBundledAppFonts);
+  setUp(_ensureBundledAppFontsLoaded);
 
   group('Auth routes accessibility layout checks', () {
     for (final width in [320, 390, 768, 1024, 1440]) {
