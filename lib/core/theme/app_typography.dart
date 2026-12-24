@@ -7,7 +7,8 @@ class AppTypography {
   AppTypography._();
 
   static const String sans = 'Be Vietnam Pro';
-  static const String serif = 'Merriweather';
+  // Display/headline typography is unified on Be Vietnam Pro for consistent Vietnamese diacritics.
+  static const String serif = sans;
   static const String monoFamily = 'JetBrains Mono';
 
   /// Xây dựng TextTheme chuẩn với chiều cao dòng thoáng cho dấu tiếng Việt.
