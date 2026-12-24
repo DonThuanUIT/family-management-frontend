@@ -74,7 +74,7 @@ class RecoveryHistorySection extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: const Text(
-                'Chưa có lần diễn tập phục hồi nào được thực hiện.',
+                'Chưa có lần chạy thử khôi phục nào được thực hiện.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.sans,

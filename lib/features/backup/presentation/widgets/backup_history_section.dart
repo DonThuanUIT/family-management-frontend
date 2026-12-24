@@ -129,7 +129,7 @@ class BackupHistorySection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc diễn tập phục hồi an toàn',
+                            'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc chạy thử khôi phục an toàn',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,

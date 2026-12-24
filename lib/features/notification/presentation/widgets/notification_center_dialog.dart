@@ -755,7 +755,7 @@ class _NotificationCenterDialogState
                         initialLocation: item.suggestedLocation,
                         initialDescription:
                             item.suggestedDescription ??
-                            'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức tiền nhân.',
+                            'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.',
                         initialEstimatedBudget: item.suggestedBudget,
                         fromAnniversaryReminder: true,
                       ),

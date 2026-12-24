@@ -278,7 +278,7 @@ class EventRolesTab extends ConsumerWidget {
                     ? _buildPersonnelItem(
                         context,
                         treasurer,
-                        'Thu cúng tiến, ghi sổ công đức, giải ngân mâm cỗ',
+                        'Thu đóng góp, ghi sổ công đức, chi trả tổ chức sự kiện',
                         AppColors.goldText,
                         currentEvent.isClosed
                             ? null

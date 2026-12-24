@@ -35,7 +35,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
   final _searchController = TextEditingController();
   final _reasonController = TextEditingController(
-    text: 'Bổ nhiệm nhân sự theo nghị quyết Hội Đồng Tộc Biểu',
+    text: 'Bổ nhiệm nhân sự theo nghị quyết Ban quản lý dòng họ',
   );
 
   bool _isSubmitting = false;
@@ -64,7 +64,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
     if (_selectedMemberId == null || _selectedMemberId!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Vui lòng chọn thành viên thụ hưởng!'),
+          content: Text('Vui lòng chọn thành viên được giao quyền!'),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -98,7 +98,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định chức sự!',
+              'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định vai trò!',
             ),
             backgroundColor: AppColors.danger,
           ),
@@ -132,7 +132,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
         SnackBar(
           content: Text(
             success
-                ? 'Đã chỉ định vai trò thành công và ghi Sổ Bộ!'
+                ? 'Đã chỉ định vai trò thành công và lưu vào lịch sử!'
                 : ref.read(roleManagementProvider).errorMessage ??
                       'Không thể chỉ định vai trò',
           ),
@@ -231,7 +231,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Chỉ Định Quyền & Chức Sự',
+                            'Chỉ Định Quyền & Vai trò',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -239,7 +239,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                             ),
                           ),
                           Text(
-                            'Cập nhật ma trận phân quyền và ghi Sổ Bộ',
+                            'Cập nhật ma trận phân quyền và lưu vào lịch sử',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.inkSecondary,
@@ -354,7 +354,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         border: Border.all(color: AppColors.borderStrong),
                       ),
                       child: const Text(
-                        'Không có sự kiện đang mở để chỉ định chức sự (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).',
+                        'Không có sự kiện đang mở để chỉ định vai trò (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: AppColors.inkSecondary,
@@ -623,7 +623,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                                       ),
                                       child: Text(
                                         member.hasActiveAccount
-                                            ? 'Active'
+                                            ? 'Đang hoạt động'
                                             : 'Chưa kích hoạt',
                                         style: TextStyle(
                                           fontSize: 9.5,
@@ -650,7 +650,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
-                        'Lý Do Chỉ Định (Ghi vào Sổ Bộ):',
+                        'Lý Do Chỉ Định (Ghi vào lịch sử hệ thống):',
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,

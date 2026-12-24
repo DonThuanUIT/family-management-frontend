@@ -50,7 +50,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                         subtitle: 'Theo dõi toàn cảnh đa dòng họ, tài khoản, quỹ chung và vận hành sao lưu CSDL.',
                         badges: [
                           const HeritageStatusBadge(
-                            label: 'GLOBAL ROLE_ADMIN',
+                            label: 'Quản trị hệ thống',
                             tone: HeritageBadgeTone.gold,
                           ),
                           if (selectedClanId != null &&
@@ -218,21 +218,21 @@ class _DashboardBody extends ConsumerWidget {
             ),
             _QuickNavCard(
               icon: Icons.manage_accounts_outlined,
-              title: 'Quản Lý Tài Khoản',
-              subtitle: 'Khóa / mở khóa & cấp / thu hồi ROLE_ADMIN',
+              title: 'Quản lý tài khoản',
+              subtitle: 'Khóa / mở khóa & cấp / thu hồi quyền quản trị',
               onTap: () => context.go('/admin/accounts'),
               width: isDesktop ? 290 : double.infinity,
             ),
             _QuickNavCard(
               icon: Icons.backup_outlined,
-              title: 'Sao Lưu & Phục Hồi (US-74)',
-              subtitle: 'Tạo bản sao lưu mã hóa & diễn tập khôi phục',
+              title: 'Sao lưu & khôi phục dữ liệu',
+              subtitle: 'Tạo bản sao lưu mã hóa & chạy thử khôi phục',
               onTap: () => context.go('/admin/backups'),
               width: isDesktop ? 290 : double.infinity,
             ),
             _QuickNavCard(
               icon: Icons.history_edu_outlined,
-              title: 'Nhật Ký Kiểm Toán',
+              title: 'Lịch sử thao tác',
               subtitle: 'Tra cứu lịch sử thao tác trên toàn hệ thống',
               onTap: () => context.go('/audit-logs'),
               width: isDesktop ? 290 : double.infinity,

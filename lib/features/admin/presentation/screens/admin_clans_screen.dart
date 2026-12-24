@@ -45,7 +45,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
         content: Text(
           clan.isActive
               ? 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái Suspended.'
-              : 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại (Active).',
+              : 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại.',
         ),
         actions: [
           TextButton(
@@ -118,7 +118,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     HeritagePageHeader(
-                      title: 'Quản Lý Đa Dòng Họ',
+                      title: 'Quản lý dòng họ',
                       subtitle: 'Giám sát trạng thái hoạt động, số lượng thành viên và số dư quỹ chung của từng dòng họ.',
                       actions: [
                         if (selectedClanId != null && selectedClanId.isNotEmpty)
@@ -181,7 +181,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                       filters: [
                         for (final option in const [
                           (label: 'Tất cả', value: null),
-                          (label: 'Active', value: 'Active'),
+                          (label: 'Đang hoạt động', value: 'Active'),
                           (label: 'Suspended', value: 'Suspended'),
                         ])
                           ChoiceChip(
@@ -289,7 +289,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                               DataCell(
                                                 HeritageStatusBadge(
                                                   label: clan.isActive
-                                                      ? 'Active'
+                                                      ? 'Đang hoạt động'
                                                       : 'Suspended',
                                                   tone: clan.isActive
                                                       ? HeritageBadgeTone
@@ -366,7 +366,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                               ),
                                               HeritageStatusBadge(
                                                 label: clan.isActive
-                                                    ? 'Active'
+                                                    ? 'Đang hoạt động'
                                                     : 'Suspended',
                                                 tone: clan.isActive
                                                     ? HeritageBadgeTone.emerald

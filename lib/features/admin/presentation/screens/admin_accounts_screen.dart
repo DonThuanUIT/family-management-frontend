@@ -100,7 +100,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(revoking ? 'Thu hồi ROLE_ADMIN?' : 'Cấp quyền ROLE_ADMIN?'),
+        title: Text(
+          revoking ? 'Thu hồi quyền quản trị?' : 'Cấp quyền quản trị?',
+        ),
         content: Text(
           revoking
               ? 'Tài khoản ${account.accountId} sẽ mất quyền Quản trị viên hệ thống.'
@@ -137,8 +139,8 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
           SnackBar(
             content: Text(
               revoking
-                  ? 'Đã thu hồi ROLE_ADMIN từ ${account.accountId}.'
-                  : 'Đã cấp ROLE_ADMIN cho ${account.accountId}.',
+                  ? 'Đã thu hồi quyền quản trị từ ${account.accountId}.'
+                  : 'Đã cấp quyền quản trị cho ${account.accountId}.',
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -181,7 +183,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                   children: [
                     const HeritagePageHeader(
                       title: 'Quản Lý Tài Khoản Toàn Hệ Thống',
-                      subtitle: 'Tra cứu tài khoản đa dòng họ, khóa / mở khóa và cấp hoặc thu hồi ROLE_ADMIN.',
+                      subtitle: 'Tra cứu tài khoản các dòng họ, khóa / mở khóa và cấp hoặc thu hồi quyền quản trị.',
                     ),
                     const SizedBox(height: AppSpacing.md),
                     HeritageFilterBar(
@@ -201,7 +203,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                       filters: [
                         for (final option in const [
                           (label: 'Mọi vai trò', value: null),
-                          (label: 'ROLE_ADMIN', value: 'ROLE_ADMIN'),
+                          (label: 'Quản trị viên', value: 'ROLE_ADMIN'),
                           (label: 'ROLE_CLAN_HEAD', value: 'ROLE_CLAN_HEAD'),
                           (
                             label: 'ROLE_BRANCH_HEAD',
@@ -233,9 +235,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                       children: [
                         for (final option in const [
                           (label: 'Tất cả trạng thái', value: null),
-                          (label: 'Active', value: 'Active'),
+                          (label: 'Đang hoạt động', value: 'Active'),
                           (label: 'Suspended', value: 'Suspended'),
-                          (label: 'Deactivated', value: 'Deactivated'),
+                          (label: 'Đã khóa', value: 'Deactivated'),
                         ])
                           ChoiceChip(
                             label: Text(option.label),

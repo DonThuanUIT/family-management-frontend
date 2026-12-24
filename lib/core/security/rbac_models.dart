@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum SystemRole {
   roleAdmin('ROLE_ADMIN', 'Quản trị hệ thống'),
   roleClanHead('ROLE_CLAN_HEAD', 'Trưởng tộc'),
-  roleBranchHead('ROLE_BRANCH_HEAD', 'Trưởng chi / nhánh'),
+  roleBranchHead('ROLE_BRANCH_HEAD', 'Trưởng chi'),
   roleMember('ROLE_MEMBER', 'Thành viên / Con cháu');
 
   final String code;
@@ -44,8 +44,8 @@ enum EventLifecycleStatus {
   registrationOpen('RegistrationOpen', 'Đang mở đăng ký'),
   registrationClosed('RegistrationClosed', 'Đã chốt danh sách'),
   ongoing('Ongoing', 'Đang diễn ra'),
-  ended('Ended', 'Đã bế mạc'),
-  closed('Closed', 'Đã khóa sổ (Closed)');
+  ended('Ended', 'Đã kết thúc'),
+  closed('Closed', 'Đã khóa sổ');
 
   final String code;
   final String displayName;

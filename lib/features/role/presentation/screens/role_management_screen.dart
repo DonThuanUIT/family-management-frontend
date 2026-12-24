@@ -107,7 +107,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'BAN TRỊ SỰ TÔNG MÔN',
+                                  'BAN QUẢN LÝ DÒNG HỌ',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
@@ -118,7 +118,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Phân Quyền & Chức Sự',
+                                  'Phân quyền & vai trò',
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontFamily: AppTypography.serif,

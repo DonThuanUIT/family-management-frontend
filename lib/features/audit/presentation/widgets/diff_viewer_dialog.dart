@@ -524,7 +524,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
             fontSize: 14,
             fontWeight: FontWeight.bold,
             color: AppColors.ink,
-            fontFamily: mono ? 'monospace' : null,
+            fontFamily: mono ? AppTypography.monoFamily : null,
           ),
         ),
       ],

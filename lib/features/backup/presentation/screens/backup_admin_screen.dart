@@ -264,7 +264,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác diễn tập phục hồi chỉ dành cho tài khoản Quản trị viên.',
+                      'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác chạy thử khôi phục chỉ dành cho tài khoản Quản trị viên.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
