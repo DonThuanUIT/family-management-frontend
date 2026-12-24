@@ -550,7 +550,7 @@ class EventCard extends StatelessWidget {
       bg = AppColors.amberSoft;
       text = AppColors.amber;
       borderColor = AppColors.amber.withAlpha(80);
-      label = 'Đã Bế Mạc';
+      label = 'Đã kết thúc';
     } else if (event.status == 'Closed' || isClosed) {
       bg = AppColors.surfaceSubtle;
       text = AppColors.inkMuted;
@@ -575,13 +575,17 @@ class EventCard extends StatelessWidget {
             ),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTypography.sans,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
-              color: text,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: AppTypography.sans,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+                color: text,
+              ),
             ),
           ),
         ],

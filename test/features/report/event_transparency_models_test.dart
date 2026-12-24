@@ -88,7 +88,7 @@ void main() {
       expect(report.actualExpenses.length, 2);
 
       final item1 = report.actualExpenses[0];
-      expect(item1.statusDisplayName, 'Đã tất toán');
+      expect(item1.statusDisplayName, 'Đã hoàn tất');
       expect(item1.isRefund, isTrue);
       expect(item1.isAdditionalPayment, isFalse);
       expect(item1.differenceLabel, 'Hoàn thừa quỹ');

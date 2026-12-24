@@ -298,7 +298,7 @@ class DiffFieldComparison {
         return 'Tên chi nhánh gia phả';
       case 'branchDescription':
       case 'description':
-        return 'Mô tả chi tiết / Nghị quyết';
+        return 'Mô tả chi tiết / Lý do';
       case 'eventName':
       case 'title':
         return 'Tiêu đề sự kiện';

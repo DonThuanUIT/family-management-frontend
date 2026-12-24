@@ -10,6 +10,7 @@ import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
 import 'extend_invite_dialog.dart';
 import 'revoke_invite_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Bảng danh sách các mã mời đã phát hành kèm trạng thái, số lượt đã dùng,
 /// nút Thu hồi mã, Gia hạn hoặc Tạo mã mới (US-34 & AC-06).
@@ -75,7 +76,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'MÃ MỜI',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -87,7 +88,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'LOẠI MÃ',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -99,7 +100,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'ĐỐI TƯỢNG / PHÂN NHÁNH',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -111,7 +112,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'SỐ LƯỢT DÙNG (USED / MAX)',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -123,7 +124,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'HẠN HIỆU LỰC',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -135,7 +136,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'TRẠNG THÁI',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -147,7 +148,7 @@ class IssuedCodesTable extends ConsumerWidget {
                       label: Text(
                         'THAO TÁC',
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.6,
@@ -170,7 +171,7 @@ class IssuedCodesTable extends ConsumerWidget {
                               SelectableText(
                                 item.code,
                                 style: const TextStyle(
-                                  fontFamily: 'monospace',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF8F482F),
@@ -232,7 +233,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       Text(
                                         'Mã Chung Gia Phả',
                                         style: TextStyle(
-                                          fontFamily: 'monospace',
+                                          fontFamily: AppTypography.monoFamily,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.bold,
                                           color: Color(0xFF0369A1),
@@ -265,7 +266,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       Text(
                                         'Vị Trí Đích Danh',
                                         style: TextStyle(
-                                          fontFamily: 'monospace',
+                                          fontFamily: AppTypography.monoFamily,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.bold,
                                           color: Color(0xFF6B21A8),
@@ -315,7 +316,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       child: Text(
                                         'Đời ${item.generation}',
                                         style: const TextStyle(
-                                          fontFamily: 'monospace',
+                                          fontFamily: AppTypography.monoFamily,
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w600,
                                           color: Color(0xFF54433E),
@@ -354,7 +355,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                 child: Text(
                                   '${item.usedCount} / ${item.maxUses} lượt',
                                   style: TextStyle(
-                                    fontFamily: 'monospace',
+                                    fontFamily: AppTypography.monoFamily,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: item.isUsedUp
@@ -398,7 +399,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                     ? dateFormat.format(item.expiresAt!)
                                     : 'Vô thời hạn',
                                 style: TextStyle(
-                                  fontFamily: 'monospace',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: item.isExpired
@@ -442,7 +443,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                     Text(
                                       status.label,
                                       style: TextStyle(
-                                        fontFamily: 'monospace',
+                                        fontFamily: AppTypography.monoFamily,
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.bold,
                                         color: status.textColor,
@@ -457,7 +458,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                     ? '✓ Đã Kích Hoạt'
                                     : 'Chờ Kích Hoạt',
                                 style: TextStyle(
-                                  fontFamily: 'monospace',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                   color: item.isActivated

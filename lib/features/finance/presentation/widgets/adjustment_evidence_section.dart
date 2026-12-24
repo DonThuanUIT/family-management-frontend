@@ -5,6 +5,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/files/member_file_actions.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/ledger_adjustment_models.dart';
+import '../../../../core/theme/app_typography.dart';
 
 enum EvidenceInputMode { file, url }
 
@@ -370,7 +371,7 @@ class _AdjustmentEvidenceSectionState
                         Text(
                           file.formattedSize,
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF58413F),

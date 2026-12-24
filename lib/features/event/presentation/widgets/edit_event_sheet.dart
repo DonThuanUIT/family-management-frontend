@@ -136,7 +136,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     if (eventDateTime != widget.event.eventDatetime &&
         eventDateTime.isBefore(now)) {
       _showValidationError(
-        'Thời gian tổ chức sự kiện mới không được ở trong quá khứ.',
+        'Thời gian tổ vai trò kiện mới không được ở trong quá khứ.',
       );
       return;
     }
@@ -362,7 +362,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                 controller: _budgetController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Dự Toán Ngân Sách (VND)',
+                  labelText: 'Dự Toán Ngân Sách (VNĐ)',
                   prefixIcon: Icon(Icons.payments_outlined, size: 20),
                 ),
               ),

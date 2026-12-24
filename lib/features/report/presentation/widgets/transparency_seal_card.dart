@@ -117,7 +117,7 @@ class TransparencySealCard extends StatelessWidget {
                   child: Text(
                     'Số liệu được hệ thống tổng hợp tự động từ sổ đóng góp và các chứng từ quyết toán đã đối soát. Con cháu xem trực tiếp theo chế độ chỉ đọc và có thể tải hoặc in bản báo cáo đối chiếu.',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       color: Color(0xFF5C4A42),
                       height: 1.4,
@@ -167,7 +167,7 @@ class _SealTile extends StatelessWidget {
             caption,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
@@ -186,7 +186,7 @@ class _SealTile extends StatelessWidget {
             value,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1F1610),
@@ -197,7 +197,7 @@ class _SealTile extends StatelessWidget {
             badgeText,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
               color: badgeColor,

@@ -311,7 +311,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Text(
                     detail.name,
                     style: const TextStyle(
-                      fontFamily: 'Merriweather',
+                      fontFamily: AppTypography.sans,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1C1C1A),
@@ -320,7 +320,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Text(
                     detail.badge,
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF8F482F),
@@ -532,7 +532,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: RichText(
             text: TextSpan(
               style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
                 color: Color(0xFF1C1C1A),
               ),
@@ -632,7 +632,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         'Lỗi tải cây phả hệ: $err',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: AppTypography.sans,
                           fontSize: 14,
                           color: Color(0xFFBA1A1A),
                         ),
@@ -732,7 +732,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ? rootMembers.where((m) => m.isActivated).length
                         : tree.memberCount,
                     fundAmount: '0 đ',
-                    description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                    description: rootBranchState.branch?.description ?? 'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
                     successionChain: [effectiveRootRepresentative],
                     members: rootMembers,
                     isRoot: true,
@@ -833,7 +833,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ? rootMembers.where((m) => m.isActivated).length
                       : tree.memberCount,
                   fundAmount: '0 đ',
-                  description: rootBranchState.branch?.description ?? 'Chi nhánh gốc khởi lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                  description: rootBranchState.branch?.description ?? 'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
                   members: rootMembers,
                   isRoot: true,
                 );
@@ -857,7 +857,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Column(
                             children: [
-                              _buildTreeToolbar(tree, isWide),
+                              if (isWide)
+                                _buildTreeToolbar(tree, isWide)
+                              else
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxHeight:
+                                        MediaQuery.of(context).size.height *
+                                        0.45,
+                                  ),
+                                  child: SingleChildScrollView(
+                                    child: _buildTreeToolbar(tree, isWide),
+                                  ),
+                                ),
 
                               // CANVAS INTERACTIVE VIEWER HỖ TRỢ PAN & ZOOM (US-29, Task #110)
                               Expanded(
@@ -1206,7 +1218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           label: Text(
                             contribution.isContributionViewEnabled
-                                ? 'Ẩn Công Đức'
+                                ? 'Ẩn đóng góp'
                                 : 'Xem Công Đức Đệ Quy',
                           ),
                         ),
@@ -1480,7 +1492,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _shortBranchTag(String branchName) {
     final trimmed = branchName.trim();
     if (trimmed.isEmpty) return 'Chi';
-    if (trimmed.contains('Đại Tôn')) return 'Đại Tôn';
+    if (trimmed.toLowerCase().contains('chi gốc') ||
+        trimmed.toLowerCase().contains('đại tôn')) {
+      return 'Chi gốc';
+    }
     final split = trimmed.split(RegExp(r'\s+[-—–]\s+'));
     return split.first.trim().isNotEmpty ? split.first.trim() : trimmed;
   }

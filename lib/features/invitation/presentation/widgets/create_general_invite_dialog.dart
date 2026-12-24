@@ -5,6 +5,7 @@ import '../providers/position_link_providers.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal tạo mã mời chung dòng họ hoặc phân nhánh (US-34 & US-16)
 class CreateGeneralInviteDialog extends ConsumerStatefulWidget {
@@ -111,7 +112,7 @@ class _CreateGeneralInviteDialogState
                         Text(
                           'Tạo Mã Mời Gia Phả Mới',
                           style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1C1C1A),
@@ -226,7 +227,7 @@ class _CreateGeneralInviteDialogState
                     },
                     selectedColor: const Color(0xFF8F482F),
                     labelStyle: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: isSelected
@@ -272,7 +273,7 @@ class _CreateGeneralInviteDialogState
                     },
                     selectedColor: const Color(0xFF8F482F),
                     labelStyle: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: isSelected

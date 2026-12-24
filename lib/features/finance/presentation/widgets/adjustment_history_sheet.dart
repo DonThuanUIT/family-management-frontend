@@ -8,6 +8,7 @@ import '../../data/datasources/ledger_remote_datasource.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Drawer / Modal xem lịch sử các Đề xuất bù trừ Sổ cái (`GET /api/v1/ledger/adjustments`).
 class AdjustmentHistorySheet extends ConsumerWidget {
@@ -166,7 +167,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: Text(
-                          'Chưa có đề xuất bù trừ nào trong danh sách.',
+                          'Chưa có đề xuất điều chỉnh nào trong danh sách.',
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF58413F),
@@ -366,7 +367,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                 child: Text(
                   item.requestId,
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -415,7 +416,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: amtColor,

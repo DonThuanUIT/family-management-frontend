@@ -197,11 +197,11 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap "Đôn đốc ngay"
-        await tester.tap(find.text('Đôn đốc ngay'));
+        await tester.tap(find.text('Nhắc ngay'));
         await tester.pumpAndSettle();
 
         // Dialog appears
-        expect(find.text('Đôn Đốc Tiến Độ'), findsOneWidget);
+        expect(find.text('Nhắc tiến độ'), findsOneWidget);
         expect(find.textContaining('Kính gửi Nguyễn Văn Em'), findsOneWidget);
 
         // Confirm send
@@ -211,7 +211,7 @@ void main() {
         // Callback invoked and SnackBar displayed
         expect(nudgedTask, equals(overdueTask1));
         expect(
-          find.text('Đã gửi thông báo đôn đốc thành công tới Nguyễn Văn Em!'),
+          find.text('Đã gửi thông báo nhắc nhở thành công tới Nguyễn Văn Em!'),
           findsNothing,
         );
       },

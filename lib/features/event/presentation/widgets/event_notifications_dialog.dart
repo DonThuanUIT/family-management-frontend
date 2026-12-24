@@ -48,7 +48,7 @@ class EventNotificationsDialog extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Thông Báo Tộc Sự Đã Phát',
+                        'Thông Báo Sự kiện Đã Phát',
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 15,

@@ -89,9 +89,9 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '2. Chi Tiết Thực Chi Đã Tất Toán (${report.actualExpenseCount})',
+                          '2. Chi tiết thực chi đã hoàn tất (${report.actualExpenseCount})',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 14.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1F1610),
@@ -102,7 +102,7 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                           'Tổng thực chi đã đối soát: '
                           '${AppFormatters.formatVnd(report.totalActualExpense.round())}',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFFBA1A1A),
@@ -136,7 +136,7 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                         hintText:
                             'Tìm theo hạng mục, người phụ trách, mã phiếu...',
                         hintStyle: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 12.5,
                           color: Color(0xFF8A7A70),
                         ),
@@ -248,7 +248,7 @@ class _MobileExpenseCard extends StatelessWidget {
                     Text(
                       item.taskName,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1F1610),
@@ -273,7 +273,7 @@ class _MobileExpenseCard extends StatelessWidget {
                           child: Text(
                             item.statusDisplayName,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF15803D),
@@ -296,7 +296,7 @@ class _MobileExpenseCard extends StatelessWidget {
                             child: Text(
                               item.settlementVoucherId,
                               style: const TextStyle(
-                                fontFamily: 'JetBrains Mono',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 10,
                                 color: Color(0xFF5C4A42),
                               ),
@@ -311,7 +311,7 @@ class _MobileExpenseCard extends StatelessWidget {
               Text(
                 item.formattedActualExpenseAmount,
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF8B1E1E),
@@ -332,7 +332,7 @@ class _MobileExpenseCard extends StatelessWidget {
                 child: Text(
                   'Phụ trách: ${item.recipientMemberName}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     color: Color(0xFF4A3B32),
                   ),
@@ -342,7 +342,7 @@ class _MobileExpenseCard extends StatelessWidget {
                 Text(
                   settledText,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11,
                     color: Color(0xFF7A6A60),
                   ),
@@ -366,7 +366,7 @@ class _MobileExpenseCard extends StatelessWidget {
                 Text(
                   'Tạm ứng: ${item.formattedAdvanceAmount}',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     color: Color(0xFF5C4A42),
                   ),
@@ -374,7 +374,7 @@ class _MobileExpenseCard extends StatelessWidget {
                 Text(
                   '${item.differenceLabel}: ${item.formattedDifferenceWithSign}',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: item.isAdditionalPayment
@@ -393,7 +393,7 @@ class _MobileExpenseCard extends StatelessWidget {
             Text(
               item.expenseNotes!.trim(),
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 11.5,
                 color: Color(0xFF5C4A42),
                 height: 1.4,
@@ -415,7 +415,7 @@ class _MobileExpenseCard extends StatelessWidget {
                 label: Text(
                   'Xem hóa đơn chứng từ (${item.invoiceAttachmentUrls.length})',
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -515,7 +515,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               Text(
                                 item.taskName,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF1F1610),
@@ -527,7 +527,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                                 Text(
                                   item.expenseNotes!.trim(),
                                   style: const TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 11,
                                     color: Color(0xFF6B584E),
                                   ),
@@ -547,7 +547,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               Text(
                                 item.recipientMemberName,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 12,
                                   color: Color(0xFF2B1810),
                                 ),
@@ -565,7 +565,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                                 child: Text(
                                   item.statusDisplayName,
                                   style: const TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF15803D),
@@ -586,7 +586,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               Text(
                                 item.settlementVoucherId,
                                 style: const TextStyle(
-                                  fontFamily: 'JetBrains Mono',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xFF2B1810),
@@ -596,7 +596,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                                 Text(
                                   item.advanceVoucherId,
                                   style: const TextStyle(
-                                    fontFamily: 'JetBrains Mono',
+                                    fontFamily: AppTypography.monoFamily,
                                     fontSize: 10,
                                     color: Color(0xFF8A7A70),
                                   ),
@@ -624,7 +624,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               Text(
                                 item.formattedDifferenceWithSign,
                                 style: TextStyle(
-                                  fontFamily: 'JetBrains Mono',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                   color: item.isAdditionalPayment
@@ -637,7 +637,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               Text(
                                 item.differenceLabel,
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 10,
                                   color: Color(0xFF7A6A60),
                                 ),
@@ -655,7 +655,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                                 ? AppFormatters.formatDate(item.settledAt!)
                                 : '—',
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 11.5,
                               color: Color(0xFF5C4A42),
                             ),
@@ -690,7 +690,7 @@ class _DesktopExpenseTable extends StatelessWidget {
                               : const Text(
                                   'Không đính kèm',
                                   style: TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 11,
                                     color: Color(0xFF9A8B82),
                                   ),
@@ -757,7 +757,7 @@ class _DesktopExpenseTable extends StatelessWidget {
         label,
         textAlign: alignRight ? TextAlign.right : TextAlign.left,
         style: const TextStyle(
-          fontFamily: 'Be Vietnam Pro',
+          fontFamily: AppTypography.sans,
           fontSize: 11.5,
           fontWeight: FontWeight.bold,
           color: Color(0xFF4A3B32),
@@ -773,7 +773,7 @@ class _DesktopExpenseTable extends StatelessWidget {
         value,
         textAlign: TextAlign.right,
         style: TextStyle(
-          fontFamily: 'JetBrains Mono',
+          fontFamily: AppTypography.monoFamily,
           fontSize: 12,
           fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
           color: color,
@@ -812,7 +812,7 @@ class _EmptyExpenseState extends StatelessWidget {
                 ? 'Không tìm thấy khoản chi phù hợp'
                 : 'Chưa có khoản chi nào đã tất toán',
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: Color(0xFF3A2B24),
@@ -825,7 +825,7 @@ class _EmptyExpenseState extends StatelessWidget {
                 : 'Các khoản chi sau khi được Thủ quỹ đối soát và tất toán sẽ tự động công khai tại đây.',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 12,
               color: Color(0xFF7A6A60),
             ),

@@ -391,10 +391,10 @@ class FinancialVoucherRowModel {
       FinancialVoucherTypeFilter.advance => switch (lower) {
         'pendingsettlement' => 'Chờ quyết toán',
         'overdue' => 'Quá hạn quyết toán',
-        'valid' || 'settled' => 'Đã tất toán',
+        'valid' || 'settled' => 'Đã hoàn tất',
         'chodoisoat' || 'pendingreview' => 'Chờ đối soát chi',
         'needsexplanation' => 'Cần giải trình',
-        _ => settled ? 'Đã tất toán' : 'Đang xử lý',
+        _ => settled ? 'Đã hoàn tất' : 'Đang xử lý',
       },
       FinancialVoucherTypeFilter.contribution => switch (lower) {
         'received' => 'Đã thu công đức',
@@ -405,11 +405,11 @@ class FinancialVoucherRowModel {
         _ => settled ? 'Đã ghi sổ' : status,
       },
       FinancialVoucherTypeFilter.settlement => switch (lower) {
-        'valid' || 'settled' => 'Đã tất toán hợp lệ',
+        'valid' || 'settled' => 'Đã hoàn tất hợp lệ',
         'chodoisoat' || 'pendingreview' => 'Chờ đối soát',
         'needsexplanation' => 'Cần giải trình',
         'rejected' => 'Từ chối quyết toán',
-        _ => settled ? 'Đã tất toán' : status,
+        _ => settled ? 'Đã hoàn tất' : status,
       },
       FinancialVoucherTypeFilter.all => status,
     };

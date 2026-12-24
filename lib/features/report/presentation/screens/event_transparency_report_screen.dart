@@ -276,7 +276,7 @@ class _EventTransparencyReportScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Báo Cáo Thu Chi Minh Bạch',
+                  'Báo cáo thu chi minh bạch',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -336,7 +336,7 @@ class _EventTransparencyReportScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Báo Cáo Thu Chi Minh Bạch',
+                    'Báo cáo thu chi minh bạch',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 15.5,
@@ -623,7 +623,7 @@ class _ReportExportActionCard extends StatelessWidget {
                 child: Text(
                   'Tải & In Bản Báo Cáo',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF1F1610),
@@ -636,7 +636,7 @@ class _ReportExportActionCard extends StatelessWidget {
           const Text(
             'Lưu bản đối chiếu thu chi hoặc in trực tiếp để niêm yết tại Từ Đường.',
             style: TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 11.5,
               color: Color(0xFF6B584E),
             ),
@@ -659,7 +659,7 @@ class _ReportExportActionCard extends StatelessWidget {
                   ? 'Đang tạo bản PDF...'
                   : 'Tải Bản Báo Cáo PDF',
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -692,7 +692,7 @@ class _ReportExportActionCard extends StatelessWidget {
                   ? 'Đang chuẩn bị bản in...'
                   : 'In Bản Báo Cáo',
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -722,7 +722,7 @@ class _ReportExportActionCard extends StatelessWidget {
                   label: const Text(
                     'Xuất Excel',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -751,7 +751,7 @@ class _ReportExportActionCard extends StatelessWidget {
                   label: const Text(
                     'Xuất CSV',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),

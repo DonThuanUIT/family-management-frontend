@@ -6,6 +6,7 @@ import '../../data/repositories/genealogy_repository_impl.dart';
 import '../providers/genealogy_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Hộp thoại điều chuyển chi nhánh hoặc thành viên kèm cảnh báo lỗi đệ quy trực quan (US-28, Task #108).
 class TransferNodeDialog extends ConsumerStatefulWidget {
@@ -259,7 +260,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         Text(
                           'Điều Chuyển Phả Hệ',
                           style: TextStyle(
-                            fontFamily: 'Merriweather',
+                            fontFamily: AppTypography.sans,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1C1C1A),
@@ -268,7 +269,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         Text(
                           'Chuyển một thành viên hoặc cả nhánh sang nhánh cha khác',
                           style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11.5,
                             color: Color(0xFF6B584E),
                           ),
@@ -569,7 +570,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         child: Text(
                           cycleError,
                           style: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12.5,
                             color: Color(0xFFBA1A1A),
                             fontWeight: FontWeight.bold,

@@ -75,7 +75,7 @@ const reportCatalog = <ReportDefinition>[
     'Danh sách thành viên',
     '/reports/members',
     'Xem thành viên theo đời hoặc theo nhánh.',
-    'Trưởng tộc, Quản trị viên, Trưởng nhánh trong phạm vi phụ trách và Ban tổ chức',
+    'Trưởng tộc, Quản trị viên, Trưởng chi trong phạm vi phụ trách và Ban tổ chức',
     Icons.people_outline,
   ),
   ReportDefinition(
@@ -91,7 +91,7 @@ const reportCatalog = <ReportDefinition>[
     'Tiến độ công việc',
     '/reports/task-progress',
     'Xem tiến độ theo sự kiện và trạng thái công việc.',
-    'Trưởng tộc, Quản trị viên, Trưởng nhánh trong phạm vi phụ trách và Ban tổ chức của sự kiện',
+    'Trưởng tộc, Quản trị viên, Trưởng chi trong phạm vi phụ trách và Ban tổ chức của sự kiện',
     Icons.task_alt,
   ),
   ReportDefinition(
@@ -99,7 +99,7 @@ const reportCatalog = <ReportDefinition>[
     'Đóng góp tiền mặt và hiện vật',
     '/reports/contributions-list',
     'Sự kiện, nhánh và các bộ lọc hiện có',
-    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng nhánh / Admin',
+    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng chi / Quản trị viên',
     Icons.volunteer_activism_outlined,
   ),
   ReportDefinition(
@@ -107,7 +107,7 @@ const reportCatalog = <ReportDefinition>[
     'Đóng góp theo nhánh gia đình',
     '/reports/branch-contributions',
     'Sự kiện hoặc năm; nhánh gia đình',
-    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng nhánh / Admin',
+    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng chi / Quản trị viên',
     Icons.pie_chart_outline,
   ),
   ReportDefinition(
@@ -115,7 +115,7 @@ const reportCatalog = <ReportDefinition>[
     'Phiếu tạm ứng, thu và chi',
     '/reports/financial-vouchers',
     'Sự kiện và loại chứng từ',
-    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng nhánh / Admin',
+    'Quyền truy cập hiện tại: Trưởng tộc / Trưởng chi / Quản trị viên',
     Icons.request_quote_outlined,
   ),
   ReportDefinition(
@@ -131,7 +131,7 @@ const reportCatalog = <ReportDefinition>[
     'Thu chi và số dư quỹ qua các năm',
     '/reports/annual-fund-flow',
     'Khoảng năm',
-    'Quyền truy cập hiện tại: Trưởng tộc / Admin',
+    'Quyền truy cập hiện tại: Trưởng tộc / Quản trị viên',
     Icons.show_chart,
   ),
 ];

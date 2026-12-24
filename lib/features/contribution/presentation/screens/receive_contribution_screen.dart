@@ -419,7 +419,7 @@ class _ReceiveContributionScreenState
               ),
               const SizedBox(height: 6),
               const Text(
-                'Bàn tiếp nhận Thủ quỹ: Đối soát tức thì, tự động xuất biên lai điện tử và niêm phong sổ cái.',
+                'Bàn tiếp nhận Thủ quỹ: Đối soát tức thì, tự động xuất biên lai điện tử và lưu cố định vào sổ quỹ.',
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -478,7 +478,7 @@ class _ReceiveContributionScreenState
                     },
                   ),
                   icon: const Icon(Icons.rule, size: 18),
-                  label: const Text('Đối Soát Chuyển Khoản'),
+                  label: const Text('Đối soát chuyển khoản'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.emerald,
                     backgroundColor: AppColors.emeraldSoft,
@@ -529,7 +529,7 @@ class _ReceiveContributionScreenState
                   },
                 ),
                 icon: Icons.auto_stories_outlined,
-                label: 'Bảng Kê Công Đức',
+                label: 'Bảng kê đóng góp',
                 iconColor: AppColors.goldText,
               ),
             if (session.canViewBranchContributionsReport)
@@ -571,34 +571,34 @@ class _ReceiveContributionScreenState
               buildShortcutPill(
                 onPressed: () => context.push('/finance/ledger/annual-audit'),
                 icon: Icons.assignment_turned_in_outlined,
-                label: 'Kiểm Kê Quỹ Hằng Năm',
+                label: 'Kiểm kê quỹ hằng năm',
               ),
             if (session.canAccessLedgerAdjustmentProposal)
               buildShortcutPill(
                 onPressed: () =>
                     context.push('/finance/ledger/propose-adjustment'),
                 icon: Icons.balance_outlined,
-                label: 'Đề Xuất Bù Trừ Sổ Cái',
+                label: 'Đề xuất điều chỉnh sổ quỹ',
               ),
             if (canApproveLedger)
               buildShortcutPill(
                 onPressed: () =>
                     context.push('/finance/ledger/review-adjustments'),
                 icon: Icons.verified_user_outlined,
-                label: 'Duyệt Bù Trừ Sổ Cái',
+                label: 'Duyệt điều chỉnh sổ quỹ',
                 iconColor: AppColors.goldText,
               ),
             if (canProposeDisbursement)
               buildShortcutPill(
                 onPressed: () => context.push('/finance/disbursements/propose'),
                 icon: Icons.request_quote_outlined,
-                label: 'Đề Xuất Chi Quỹ Chung',
+                label: 'Đề xuất chi quỹ chung',
               ),
             if (canReviewDisbursement)
               buildShortcutPill(
                 onPressed: () => context.push('/finance/disbursements/review'),
                 icon: Icons.lock_outline_rounded,
-                label: 'Ký Duyệt Chi Quỹ Chung',
+                label: 'Ký duyệt chi quỹ chung',
                 iconColor: AppColors.goldText,
               ),
           ];
@@ -716,7 +716,7 @@ class _ReceiveContributionScreenState
         isCompact: !isDesktop,
       ),
       _statCard(
-        title: 'HIỆN VẬT CÚNG TIẾN (QUY ĐỔI)',
+        title: 'HIỆN VẬT ĐÓNG GÓP (QUY ĐỔI)',
         value: currencyFormatter.format(
           inKind.fold<double>(
             0,
@@ -733,7 +733,7 @@ class _ReceiveContributionScreenState
       _statCard(
         title: 'HIỆN VẬT CHỜ XỬ LÝ VÒNG ĐỜI',
         value: '$pendingCount hiện vật',
-        subtitle: 'Cần phân loại: Tiêu hao cỗ / Nhập kho',
+        subtitle: 'Cần phân loại: Dùng cho sự kiện / Nhập kho',
         icon: Icons.pending_actions,
         color: pendingCount > 0 ? AppColors.danger : AppColors.emerald,
         footerBadge: pendingCount > 0
@@ -940,7 +940,7 @@ class _ReceiveContributionScreenState
               ),
               SizedBox(height: 3),
               Text(
-                'Danh sách ghi nhận các khoản cúng tiến bằng tiền mặt, chuyển khoản và hiện vật.',
+                'Danh sách ghi nhận các khoản đóng góp bằng tiền mặt, chuyển khoản và hiện vật.',
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -1145,7 +1145,7 @@ class _ReceiveContributionScreenState
                     ),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Đã tiêu hao cỗ',
+                      'Đã dùng cho sự kiện',
                       'consumed',
                       uiState.consumedInKindCount,
                     ),
@@ -1505,7 +1505,7 @@ class _ReceiveContributionScreenState
                     SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'Đã Tất Toán',
+                        'Đã hoàn tất',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1630,7 +1630,7 @@ class _ReceiveContributionScreenState
                         ),
                       ),
                       Text(
-                        'Cúng tiến: ${r.payerMemberName ?? r.payerMemberId} • ${r.conversionMethod.displayName}',
+                        'Đóng góp: ${r.payerMemberName ?? r.payerMemberId} • ${r.conversionMethod.displayName}',
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -1863,7 +1863,7 @@ class _ReceiveContributionScreenState
               children: [
                 const Expanded(
                   child: Text(
-                    'HIỆN VẬT CÚNG TIẾN (DÂNG LỄ & TÀI SẢN)',
+                    'HIỆN VẬT ĐÓNG GÓP (DÂNG LỄ & TÀI SẢN)',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -2250,7 +2250,7 @@ class _ReceiveContributionScreenState
                   const SizedBox(height: 14),
 
                   RadioListTile<InKindProcessingStatus>(
-                    title: const Text('Đã tiêu hao cỗ (Consumed)'),
+                    title: const Text('Đã dùng cho sự kiện (Consumed)'),
                     subtitle: const Text(
                       'Heo quay, xôi hoa quả chia cho mâm cỗ thụ lộc',
                     ),
@@ -2271,7 +2271,7 @@ class _ReceiveContributionScreenState
                   ),
                   RadioListTile<InKindProcessingStatus>(
                     title: const Text(
-                      'Nhập kho bảo vật Từ Đường (AddedToCommonAssets)',
+                      'Nhập tài sản chung Từ Đường (AddedToCommonAssets)',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: const Text(
@@ -2946,7 +2946,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             icon: AppTheme.dropdownIcon,
             value: effectiveSelectedId,
             decoration: const InputDecoration(
-              labelText: 'Họ và tên con cháu cúng tiến (Cây phả hệ) *',
+              labelText: 'Họ và tên con cháu đóng góp (Cây phả hệ) *',
               prefixIcon: Icon(Icons.person, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
@@ -2973,7 +2973,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             TextField(
               controller: _inKindCustomPayerController,
               decoration: const InputDecoration(
-                labelText: 'Họ và tên người cúng tiến ngoài gia phả *',
+                labelText: 'Họ và tên người đóng góp ngoài gia phả *',
                 hintText: 'Nhập họ và tên...',
                 prefixIcon: Icon(
                   Icons.person_add_alt_1,

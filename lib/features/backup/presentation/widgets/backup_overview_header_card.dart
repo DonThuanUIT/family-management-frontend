@@ -72,7 +72,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
           ? 'Chưa rõ'
           : (latest.chainValid == true ? 'Toàn vẹn' : 'Cần kiểm tra'),
       subtitle: latest != null
-          ? '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} bút toán Sổ cái'
+          ? '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} giao dịch Sổ cái'
           : 'Chưa có dữ liệu đối chiếu chuỗi hash',
       accentColor: latest?.chainValid == false
           ? AppColors.danger
@@ -161,7 +161,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             encryptionOk
-                                ? 'Bản sao lưu được nén, ký kiểm tra SHA-256 và diễn tập phục hồi trên schema cô lập, không ghi đè dữ liệu Sổ cái.'
+                                ? 'Bản sao lưu được nén, ký kiểm tra SHA-256 và chạy thử khôi phục trên schema cô lập, không ghi đè dữ liệu Sổ cái.'
                                 : 'Hệ thống từ chối tạo bản sao lưu không mã hóa khi thiếu biến cấu hình APP_BACKUP_PASSPHRASE.',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
@@ -217,7 +217,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           : const Icon(Icons.restore_page_outlined, size: 18),
                       label: Text(
                         activeAction == 'restoreLatest'
-                            ? 'Đang diễn tập...'
+                            ? 'Đang chạy thử...'
                             : 'Phục Hồi An Toàn Gần Nhất',
                       ),
                       style: OutlinedButton.styleFrom(

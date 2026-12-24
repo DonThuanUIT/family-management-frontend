@@ -52,7 +52,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
     final actionButtons = <Widget>[
       if (canAccessSettlements)
         IconButton(
-          tooltip: 'Đối Soát Quyết Toán (US-12)',
+          tooltip: 'Đối Soát Quyết Toán',
           visualDensity: VisualDensity.compact,
           icon: const Icon(
             Icons.fact_check_outlined,
@@ -65,7 +65,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
         ),
       if (canAccessLock)
         IconButton(
-          tooltip: 'Thẩm Định & Khóa Sổ Sự Kiện (US-57, US-13)',
+          tooltip: 'Kiểm tra & khóa sổ sự kiện',
           visualDensity: VisualDensity.compact,
           icon: const Icon(
             Icons.lock_clock_outlined,
@@ -77,7 +77,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
           },
         ),
       IconButton(
-        tooltip: 'Báo Cáo Thu Chi Minh Bạch',
+        tooltip: 'Báo cáo thu chi minh bạch',
         visualDensity: VisualDensity.compact,
         icon: const Icon(
           Icons.summarize_outlined,
@@ -410,7 +410,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             },
             icon: const Icon(Icons.lock_clock_outlined, size: 16),
             label: const Text(
-              'Thẩm Định Khóa Sổ',
+              'Kiểm tra khóa sổ',
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,

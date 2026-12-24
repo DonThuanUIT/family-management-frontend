@@ -95,8 +95,8 @@ class _ConfirmSettlementBalanceDialogState
                 Expanded(
                   child: Text(
                     _isDeficit
-                        ? 'Đã xác nhận chi bù tiền thiếu! Khoản tạm ứng chuyển sang "Đã tất toán".'
-                        : 'Đã xác nhận thu hồi tiền thừa (hoàn ứng)! Khoản tạm ứng chuyển sang "Đã tất toán".',
+                        ? 'Đã xác nhận chi bù tiền thiếu! Khoản tạm ứng chuyển sang "Đã hoàn tất".'
+                        : 'Đã xác nhận thu hồi tiền thừa (hoàn ứng)! Khoản tạm ứng chuyển sang "Đã hoàn tất".',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -190,7 +190,7 @@ class _ConfirmSettlementBalanceDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Đóng khoản tạm ứng sang "Settled" (Đã tất toán)',
+                          'Đóng khoản tạm ứng sang "Settled" (Đã hoàn tất)',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: _isDeficit

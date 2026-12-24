@@ -31,36 +31,36 @@ class HeritageNavItem {
 /// Danh sách 5 phân hệ điều hướng cốt lõi cho Mobile Bottom Bar & chế độ standalone
 const List<HeritageNavItem> kHeritageNavItems = [
   HeritageNavItem(
-    label: 'Sổ Cái Tài Chính',
-    shortLabel: 'Sổ Cái',
+    label: 'Tiếp nhận đóng góp',
+    shortLabel: 'Thu quỹ',
     route: '/contributions',
     icon: Icons.receipt_long_outlined,
     activeIcon: Icons.receipt_long,
   ),
   HeritageNavItem(
-    label: 'Kho Bảo Vật',
-    shortLabel: 'Bảo Vật',
+    label: 'Tài sản chung',
+    shortLabel: 'Tài sản',
     route: '/clan-assets',
     icon: Icons.inventory_2_outlined,
     activeIcon: Icons.inventory_2,
   ),
   HeritageNavItem(
-    label: 'Sự Kiện Giỗ Tổ',
-    shortLabel: 'Sự Kiện',
+    label: 'Sự kiện dòng họ',
+    shortLabel: 'Sự kiện',
     route: '/events',
     icon: Icons.celebration_outlined,
     activeIcon: Icons.celebration,
   ),
   HeritageNavItem(
-    label: 'Cây Phả Hệ',
-    shortLabel: 'Phả Hệ',
+    label: 'Cây gia phả',
+    shortLabel: 'Gia phả',
     route: '/home',
     icon: Icons.account_tree_outlined,
     activeIcon: Icons.account_tree,
   ),
   HeritageNavItem(
-    label: 'Cấp Mã Mời',
-    shortLabel: 'Mã Mời',
+    label: 'Cấp mã mời',
+    shortLabel: 'Mã mời',
     route: '/clan-invites',
     icon: Icons.qr_code_2_outlined,
     activeIcon: Icons.qr_code_2,
@@ -124,8 +124,8 @@ List<HeritageNavItem> resolveHeritageNavItems(
       kHeritageNavItems[0]
     else
       const HeritageNavItem(
-        label: 'Lịch Sử Đóng Góp',
-        shortLabel: 'Lịch Sử',
+        label: 'Lịch sử đóng góp',
+        shortLabel: 'Lịch sử',
         route: '/contributions/my-history',
         icon: Icons.history_edu_outlined,
         activeIcon: Icons.history_edu,
@@ -137,8 +137,8 @@ List<HeritageNavItem> resolveHeritageNavItems(
       kHeritageNavItems[4]
     else
       const HeritageNavItem(
-        label: 'Đóng Góp VietQR',
-        shortLabel: 'Đóng Góp',
+        label: 'Đóng góp VietQR',
+        shortLabel: 'Đóng góp',
         route: '/contributions/online',
         icon: Icons.qr_code_scanner_outlined,
         activeIcon: Icons.qr_code_scanner,
@@ -148,26 +148,26 @@ List<HeritageNavItem> resolveHeritageNavItems(
 
 /// Ánh xạ route sang tiêu đề ngắn gọn trên Top Bar của [HeritageAppShell].
 String resolveHeritageRouteTitle(String route) {
-  if (route == '/home') return 'Cây Phả Hệ Trực Quan';
-  if (route.startsWith('/members/import')) return 'Nhập Thành Viên Hàng Loạt';
-  if (route.startsWith('/members/')) return 'Hồ Sơ & Tư Liệu Thành Viên';
+  if (route == '/home') return 'Cây gia phả trực quan';
+  if (route.startsWith('/members/import')) return 'Nhập thành viên hàng loạt';
+  if (route.startsWith('/members/')) return 'Hồ sơ thành viên';
   if (route.startsWith('/branches/root/edit') ||
       route.startsWith('/genealogy/root/edit')) {
-    return 'Chỉnh Sửa Nhánh Gốc';
+    return 'Chỉnh sửa chi gốc';
   }
-  if (route == '/events') return 'Quản Lý Sự Kiện & Tế Lễ';
-  if (route.contains('/tasks')) return 'Công Việc Chuẩn Bị Sự Kiện';
-  if (route.contains('/logistics')) return 'Dashboard Hậu Cần Sự Kiện';
-  if (route.contains('/budget')) return 'Ngân Sách Sự Kiện';
-  if (route.contains('/settlements')) return 'Đối Soát & Quyết Toán';
+  if (route == '/events') return 'Sự kiện dòng họ';
+  if (route.contains('/tasks')) return 'Công việc chuẩn bị sự kiện';
+  if (route.contains('/logistics')) return 'Tổng quan hậu cần sự kiện';
+  if (route.contains('/budget')) return 'Ngân sách sự kiện';
+  if (route.contains('/settlements')) return 'Kiểm tra & quyết toán';
   if (route.contains('/lock') || route.contains('/close')) {
-    return 'Thẩm Định & Khóa Sổ Sự Kiện';
+    return 'Kiểm tra & khóa sổ sự kiện';
   }
   if (route.contains('/transparency-report') || route.endsWith('/report')) {
-    return 'Báo Cáo Thu Chi Minh Bạch';
+    return 'Báo cáo thu chi minh bạch';
   }
   if (route.startsWith('/reports/transparency')) {
-    return 'Báo Cáo Thu Chi Minh Bạch';
+    return 'Báo cáo thu chi minh bạch';
   }
   if (route.startsWith('/reports/genealogy')) {
     return 'Báo cáo cây gia phả';
@@ -179,79 +179,79 @@ String resolveHeritageRouteTitle(String route) {
     return 'Báo cáo tiến độ công việc';
   }
   if (route.startsWith('/death-anniversaries')) {
-    return 'Lịch Ngày Giỗ Âm Lịch';
+    return 'Lịch ngày giỗ âm lịch';
   }
   if (route.startsWith('/reports/attendance')) {
     return 'Báo cáo đăng ký tham dự';
   }
   if (route.contains('/contributions-report') ||
       route.startsWith('/reports/contributions-list')) {
-    return 'Bảng Kê Công Đức';
+    return 'Bảng kê đóng góp';
   }
   if (route.contains('/branch-contributions') ||
       route.startsWith('/reports/branch-contributions')) {
-    return 'Đóng Góp Theo Nhánh';
+    return 'Đóng góp theo chi';
   }
   if (route.contains('/financial-vouchers') ||
       route.startsWith('/reports/financial-vouchers')) {
-    return 'Chứng Từ Tài Chính Sự Kiện';
+    return 'Chứng từ tài chính sự kiện';
   }
   if (route.startsWith('/reports/annual-fund-flow')) {
-    return 'Sức Khỏe Tài Chính Nhiều Năm';
+    return 'Thu chi quỹ qua các năm';
   }
   if (route == '/reports' || route.startsWith('/reports/')) {
     return 'Báo cáo';
   }
   if (route.startsWith('/finance/ledger/annual-audit')) {
-    return 'Kiểm Kê Quỹ Hằng Năm';
+    return 'Kiểm kê quỹ hằng năm';
   }
   if (route.startsWith('/finance/ledger/propose-adjustment')) {
-    return 'Đề Xuất Bù Trừ Sổ Cái';
+    return 'Đề xuất điều chỉnh sổ quỹ';
   }
   if (route.startsWith('/finance/ledger/review-adjustments')) {
-    return 'Duyệt Bù Trừ Sổ Cái';
+    return 'Duyệt điều chỉnh sổ quỹ';
   }
   if (route.startsWith('/finance/ledger')) {
-    return 'Sổ Cái Quỹ Chung Bất Biến';
+    return 'Sổ quỹ chung';
   }
   if (route.startsWith('/finance/disbursements/propose')) {
-    return 'Đề Xuất Chi Quỹ Chung';
+    return 'Đề xuất chi quỹ chung';
   }
   if (route.startsWith('/finance/disbursements/review')) {
-    return 'Ký Duyệt Chi Quỹ Chung';
+    return 'Ký duyệt chi quỹ chung';
   }
-  if (route.contains('overdue')) return 'Tạm Ứng Quá Hạn';
+  if (route.contains('overdue')) return 'Tạm ứng quá hạn';
   if (route.startsWith('/contributions/online') ||
       route.startsWith('/online-contributions')) {
-    return 'Đóng Góp Trực Tuyến VietQR';
+    return 'Đóng góp trực tuyến VietQR';
   }
   if (route.startsWith('/contributions/reconcile') ||
       route.startsWith('/bank-reconciliation')) {
-    return 'Đối Soát Chuyển Khoản';
+    return 'Đối soát chuyển khoản';
   }
   if (route.startsWith('/contributions/my-history') ||
       route.startsWith('/my-contributions')) {
-    return 'Lịch Sử Đóng Góp Cá Nhân';
+    return 'Lịch sử đóng góp cá nhân';
   }
-  if (route.startsWith('/contributions')) return 'Bàn Tiếp Nhận & Sổ Cái';
-  if (route.startsWith('/clan-assets')) return 'Kho Hiện Vật & Bảo Vật';
-  if (route.startsWith('/clan-invites')) return 'Cấp Mã Mời Gia Phả';
-  if (route.startsWith('/join-requests')) return 'Quản Lý Đơn Gia Nhập';
-  if (route.startsWith('/roles')) return 'Phân Quyền & Chức Sự';
-  if (route.startsWith('/notifications')) return 'Trung Tâm Thông Báo';
-  if (route.startsWith('/audit-logs')) return 'Nhật Ký Thao Tác (Audit Log)';
-  if (route.startsWith('/admin/dashboard')) return 'Tổng Quan Hệ Thống';
-  if (route.startsWith('/admin/clans')) return 'Quản Lý Đa Dòng Họ';
-  if (route.startsWith('/admin/accounts')) return 'Quản Lý Tài Khoản';
-  if (route.startsWith('/admin/backups')) return 'Sao Lưu & Phục Hồi CSDL';
+  if (route.startsWith('/contributions')) return 'Tiếp nhận đóng góp';
+  if (route.startsWith('/clan-assets')) return 'Tài sản chung';
+  if (route.startsWith('/clan-invites')) return 'Cấp mã mời gia phả';
+  if (route.startsWith('/join-requests')) return 'Quản lý đơn gia nhập';
+  if (route.startsWith('/roles')) return 'Phân quyền & vai trò';
+  if (route.startsWith('/notifications')) return 'Trung tâm thông báo';
+  if (route.startsWith('/audit-logs')) return 'Nhật Ký Thao Tác';
+  if (route.startsWith('/admin/dashboard')) return 'Tổng quan hệ thống';
+  if (route.startsWith('/admin/clans')) return 'Quản lý dòng họ';
+  if (route.startsWith('/admin/accounts')) return 'Quản lý tài khoản';
+  if (route.startsWith('/admin/backups')) return 'Sao lưu & khôi phục dữ liệu';
   if (route.startsWith('/clan-info') ||
       route.startsWith('/clan-settings') ||
       route.startsWith('/clan-profile')) {
-    return 'Thông Tin Dòng Họ & Ngân Hàng';
+    return 'Thông tin dòng họ & ngân hàng';
   }
-  if (route.startsWith('/privacy-settings')) return 'Quyền Riêng Tư Cá Nhân';
-  if (route.startsWith('/profile')) return 'Hồ Sơ Cá Nhân';
-  return 'Gia Tộc Việt Nam';
+  if (route.startsWith('/privacy-settings')) return 'Quyền riêng tư cá nhân';
+  if (route.startsWith('/profile')) return 'Hồ sơ cá nhân';
+  return 'Dòng họ Việt Nam';
 }
 
 /// Thanh Navbar điều hướng phía trên chuẩn Sơn Mài & Hoàng Kim.
@@ -295,14 +295,14 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
               ? session.fullName
               : (authState.isLoading ? 'Đang tải...' : 'Thành viên'));
     final branchRole = (session.isAdmin && session.memberId.isEmpty)
-        ? 'Quản Trị Viên Toàn Cục'
+        ? 'Quản trị viên hệ thống'
         : (authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
               ? 'Trưởng Tộc • Chi Gốc'
               : (session.branchName.isNotEmpty
                     ? session.branchName
                     : (authState.isLoading
                           ? 'Đang đồng bộ...'
-                          : 'Gia Tộc Việt Nam')));
+                          : 'Dòng họ Việt Nam')));
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= 900;
@@ -310,531 +310,541 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
     final isMediumWide = screenWidth >= 1100;
     final barHeight = shellTopBarMode ? 60.0 : 68.0;
 
-    return Container(
-      height: barHeight,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x081B1715),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: Container(
-            constraints: BoxConstraints(
-              maxWidth: shellTopBarMode ? double.infinity : 1360,
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.25,
+      child: Container(
+        height: barHeight,
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x081B1715),
+              blurRadius: 4,
+              offset: Offset(0, 2),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                if (shellTopBarMode) ...[
-                  if (!isWide) ...[
-                    Builder(
-                      builder: (scaffoldCtx) {
-                        final hasDrawer =
-                            Scaffold.maybeOf(scaffoldCtx)?.hasDrawer ?? false;
-                        if (!hasDrawer) return const SizedBox.shrink();
-                        return IconButton(
-                          tooltip: 'Mở danh mục chức năng',
-                          icon: const Icon(
-                            Icons.menu_rounded,
-                            color: AppColors.ink,
-                          ),
-                          onPressed: () =>
-                              Scaffold.maybeOf(scaffoldCtx)?.openDrawer(),
-                        );
-                      },
+          ],
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: shellTopBarMode ? double.infinity : 1360,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  if (shellTopBarMode) ...[
+                    if (!isWide) ...[
+                      Builder(
+                        builder: (scaffoldCtx) {
+                          final hasDrawer =
+                              Scaffold.maybeOf(scaffoldCtx)?.hasDrawer ?? false;
+                          if (!hasDrawer) return const SizedBox.shrink();
+                          return IconButton(
+                            tooltip: 'Mở danh mục chức năng',
+                            icon: const Icon(
+                              Icons.menu_rounded,
+                              color: AppColors.ink,
+                            ),
+                            onPressed: () =>
+                                Scaffold.maybeOf(scaffoldCtx)?.openDrawer(),
+                          );
+                        },
+                      ),
+                    ],
+                    Expanded(
+                      child: _ShellTopBarTitle(
+                        currentRoute: currentRoute,
+                        customTitle: customTitle,
+                        isWide: isWide,
+                        fullName: fullName,
+                        branchRole: branchRole,
+                      ),
                     ),
-                  ],
-                  Expanded(
-                    child: _ShellTopBarTitle(
-                      currentRoute: currentRoute,
-                      customTitle: customTitle,
-                      isWide: isWide,
-                      fullName: fullName,
-                      branchRole: branchRole,
-                    ),
-                  ),
-                ] else ...[
-                  // 1. Brand Logo & Name (Standalone Mode)
-                  Flexible(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: isWide ? 280 : 170),
-                      child: InkWell(
-                        onTap: () => context.go('/home'),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 6,
-                            horizontal: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _BrandCrestBox(size: 36),
-                              const SizedBox(width: 10),
-                              Flexible(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      customTitle ?? 'FamilyFund',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.serif,
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.ink,
-                                        letterSpacing: -0.3,
-                                      ),
-                                    ),
-                                    if (isUltraWide)
-                                      Container(
-                                        margin: const EdgeInsets.only(top: 1.5),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 1.5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.surfaceSubtle,
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.borderStrong,
-                                            width: 0.8,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          fullName.startsWith('Nguyễn')
-                                              ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
-                                              : (fullName.startsWith('Lê')
-                                                    ? 'DÒNG HỌ LÊ VIỆT NAM'
-                                                    : 'GIA TỘC VIỆT NAM'),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.mono(
-                                            fontSize: 9.0,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
-                                          ),
+                  ] else ...[
+                    // 1. Brand Logo & Name (Standalone Mode)
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isWide ? 280 : 170,
+                        ),
+                        child: InkWell(
+                          onTap: () => context.go('/home'),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 6,
+                              horizontal: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _BrandCrestBox(size: 36),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        customTitle ?? 'FamilyFund',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: AppTypography.serif,
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.ink,
+                                          letterSpacing: -0.3,
                                         ),
                                       ),
-                                  ],
+                                      if (isUltraWide)
+                                        Container(
+                                          margin: const EdgeInsets.only(
+                                            top: 1.5,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 1.5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surfaceSubtle,
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.borderStrong,
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            fullName.startsWith('Nguyễn')
+                                                ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+                                                : (fullName.startsWith('Lê')
+                                                      ? 'DÒNG HỌ LÊ VIỆT NAM'
+                                                      : 'GIA TỘC VIỆT NAM'),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.mono(
+                                              fontSize: 9.0,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
 
-                  // 2. Navigation items (Standalone Desktop Mode)
-                  if (isWide)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.center,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: navItems.map((item) {
-                                final isActive = currentRoute == item.route;
-                                final displayLabel = isMediumWide
-                                    ? item.label
-                                    : item.shortLabel;
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 2,
-                                  ),
-                                  child: InkWell(
-                                    onTap: () {
-                                      if (!isActive) {
-                                        context.go(item.route);
-                                      }
-                                    },
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isActive
-                                            ? AppColors.primarySoft
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: isActive
-                                            ? Border.all(
-                                                color: AppColors.primary
-                                                    .withAlpha(65),
-                                                width: 1,
-                                              )
-                                            : null,
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            isActive
-                                                ? item.activeIcon
-                                                : item.icon,
-                                            size: 15,
-                                            color: isActive
-                                                ? AppColors.primary
-                                                : AppColors.inkSecondary,
+                    // 2. Navigation items (Standalone Desktop Mode)
+                    if (isWide)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: navItems.map((item) {
+                                  final isActive = currentRoute == item.route;
+                                  final displayLabel = isMediumWide
+                                      ? item.label
+                                      : item.shortLabel;
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 2,
+                                    ),
+                                    child: InkWell(
+                                      onTap: () {
+                                        if (!isActive) {
+                                          context.go(item.route);
+                                        }
+                                      },
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isActive
+                                              ? AppColors.primarySoft
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
                                           ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            displayLabel,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: isActive
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w500,
+                                          border: isActive
+                                              ? Border.all(
+                                                  color: AppColors.primary
+                                                      .withAlpha(65),
+                                                  width: 1,
+                                                )
+                                              : null,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              isActive
+                                                  ? item.activeIcon
+                                                  : item.icon,
+                                              size: 15,
                                               color: isActive
                                                   ? AppColors.primary
                                                   : AppColors.inkSecondary,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              displayLabel,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: isActive
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                                color: isActive
+                                                    ? AppColors.primary
+                                                    : AppColors.inkSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              }).toList(),
+                                  );
+                                }).toList(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    )
-                  else
-                    const Spacer(),
-                ],
+                      )
+                    else
+                      const Spacer(),
+                  ],
 
-                const SizedBox(width: 6),
+                  const SizedBox(width: 6),
 
-                // 3. Notification Bell & User Profile
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Notification Bell Button (US-08 & US-39)
-                    IconButton(
-                      tooltip: 'Trung tâm thông báo & Cảnh báo tiến độ',
-                      icon: Badge(
-                        isLabelVisible: unreadSummary.hasUnread,
-                        label: Text(
-                          '${unreadSummary.total}',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                  // 3. Notification Bell & User Profile
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Notification Bell Button (US-08 & US-39)
+                      IconButton(
+                        tooltip: 'Trung tâm thông báo & Cảnh báo tiến độ',
+                        icon: Badge(
+                          isLabelVisible: unreadSummary.hasUnread,
+                          label: Text(
+                            '${unreadSummary.total}',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          backgroundColor: AppColors.danger,
+                          child: const Icon(
+                            Icons.notifications_outlined,
+                            size: 21,
+                            color: AppColors.inkSecondary,
                           ),
                         ),
-                        backgroundColor: AppColors.danger,
-                        child: const Icon(
-                          Icons.notifications_outlined,
-                          size: 21,
-                          color: AppColors.inkSecondary,
-                        ),
+                        onPressed: () => NotificationCenterDialog.show(context),
                       ),
-                      onPressed: () => NotificationCenterDialog.show(context),
-                    ),
-                    const SizedBox(width: 4),
+                      const SizedBox(width: 4),
 
-                    // User Profile & Logout Popover
-                    PopupMenuButton<String>(
-                      tooltip: 'Tài khoản & Điều hướng',
-                      onSelected: (val) async {
-                        if (val == 'logout') {
-                          await ref.read(authStateProvider.notifier).logout();
-                          if (context.mounted) {
-                            context.go('/login');
+                      // User Profile & Logout Popover
+                      PopupMenuButton<String>(
+                        tooltip: 'Tài khoản & Điều hướng',
+                        onSelected: (val) async {
+                          if (val == 'logout') {
+                            await ref.read(authStateProvider.notifier).logout();
+                            if (context.mounted) {
+                              context.go('/login');
+                            }
+                          } else if (val == 'home') {
+                            context.go('/home');
+                          } else {
+                            context.go(val);
                           }
-                        } else if (val == 'home') {
-                          context.go('/home');
-                        } else {
-                          context.go(val);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          enabled: false,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                fullName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.ink,
-                                ),
-                              ),
-                              Text(
-                                branchRole,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const PopupMenuDivider(),
-                        if (!isWide) ...[
-                          ...navItems.map(
-                            (nav) => PopupMenuItem(
-                              value: nav.route,
-                              child: _NavPopupRow(
-                                icon: nav.icon,
-                                label: nav.label,
-                                isActive: currentRoute == nav.route,
-                              ),
-                            ),
-                          ),
-                          if (canProposeDisbursement ||
-                              session.canReviewCommonFundDisbursement ||
-                              session.canApproveLedgerAdjustment ||
-                              canAccessOverdueAdvances) ...[
-                            const PopupMenuDivider(),
-                            if (canProposeDisbursement)
-                              PopupMenuItem(
-                                value: '/finance/disbursements/propose',
-                                child: _NavPopupRow(
-                                  icon: Icons.outbox_outlined,
-                                  label: 'Đề Xuất Chi Quỹ Chung',
-                                  isActive: currentRoute.startsWith(
-                                    '/finance/disbursements/propose',
-                                  ),
-                                ),
-                              ),
-                            if (session.canReviewCommonFundDisbursement)
-                              PopupMenuItem(
-                                value: '/finance/disbursements/review',
-                                child: _NavPopupRow(
-                                  icon: Icons.approval_outlined,
-                                  label: 'Duyệt Chi Quỹ Chung',
-                                  isActive: currentRoute.startsWith(
-                                    '/finance/disbursements/review',
-                                  ),
-                                ),
-                              ),
-                            if (session.canApproveLedgerAdjustment)
-                              PopupMenuItem(
-                                value: '/finance/ledger/review-adjustments',
-                                child: _NavPopupRow(
-                                  icon: Icons.fact_check_outlined,
-                                  label: 'Duyệt Bù Trừ Sổ Cái',
-                                  isActive: currentRoute.startsWith(
-                                    '/finance/ledger/review-adjustments',
-                                  ),
-                                ),
-                              ),
-                            if (canAccessOverdueAdvances)
-                              PopupMenuItem(
-                                value: '/finance/overdue-advances',
-                                child: _NavPopupRow(
-                                  icon: Icons.assignment_late_outlined,
-                                  label: 'Tạm Ứng Quá Hạn',
-                                  isActive: currentRoute.startsWith(
-                                    '/finance/overdue-advances',
-                                  ),
-                                ),
-                              ),
-                          ],
-                          if (session.isAdmin) ...[
-                            const PopupMenuDivider(),
-                            PopupMenuItem(
-                              value: '/admin/dashboard',
-                              child: _NavPopupRow(
-                                icon: Icons.dashboard_outlined,
-                                label: 'Tổng Quan Hệ Thống',
-                                isActive: currentRoute == '/admin/dashboard',
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: '/admin/clans',
-                              child: _NavPopupRow(
-                                icon: Icons.assured_workload_outlined,
-                                label: 'Quản Lý Dòng Họ',
-                                isActive: currentRoute == '/admin/clans',
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: '/admin/accounts',
-                              child: _NavPopupRow(
-                                icon: Icons.manage_accounts_outlined,
-                                label: 'Quản Lý Tài Khoản',
-                                isActive: currentRoute == '/admin/accounts',
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: '/admin/backups',
-                              child: _NavPopupRow(
-                                icon: Icons.backup_outlined,
-                                label: 'Sao Lưu CSDL',
-                                isActive: currentRoute == '/admin/backups',
-                              ),
-                            ),
-                          ],
-                          const PopupMenuDivider(),
+                        },
+                        itemBuilder: (context) => [
                           PopupMenuItem(
-                            value: '/clan-info',
-                            child: _NavPopupRow(
-                              icon: Icons.assured_workload_outlined,
-                              label: 'Thông Tin Dòng Họ & Ngân Hàng',
-                              isActive: currentRoute == '/clan-info',
-                            ),
-                          ),
-                        ] else
-                          PopupMenuItem(
-                            value: '/clan-info',
-                            child: _NavPopupRow(
-                              icon: Icons.assured_workload_outlined,
-                              label: 'Thông Tin Dòng Họ',
-                              isActive: currentRoute == '/clan-info',
-                            ),
-                          ),
-                        PopupMenuItem(
-                          value: '/profile',
-                          child: _NavPopupRow(
-                            icon: Icons.person_outline,
-                            label: 'Hồ Sơ Cá Nhân',
-                            isActive: currentRoute == '/profile',
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: '/privacy-settings',
-                          child: _NavPopupRow(
-                            icon: Icons.shield_outlined,
-                            label: 'Quyền Riêng Tư Cá Nhân',
-                            isActive: currentRoute == '/privacy-settings',
-                          ),
-                        ),
-                        if (!shellTopBarMode && session.canManageRoles)
-                          PopupMenuItem(
-                            value: '/roles',
-                            child: _NavPopupRow(
-                              icon: Icons.admin_panel_settings_outlined,
-                              label: 'Phân Quyền Vai Trò',
-                              isActive: currentRoute == '/roles',
-                            ),
-                          ),
-                        if (!shellTopBarMode && session.canViewAuditLogs)
-                          PopupMenuItem(
-                            value: '/audit-logs',
-                            child: _NavPopupRow(
-                              icon: Icons.history_edu_outlined,
-                              label: 'Nhật Ký Thao Tác (Audit Log)',
-                              isActive: currentRoute == '/audit-logs',
-                            ),
-                          ),
-                        const PopupMenuDivider(),
-                        const PopupMenuItem(
-                          value: 'logout',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.logout,
-                                size: 18,
-                                color: AppColors.danger,
-                              ),
-                              SizedBox(width: 10),
-                              Flexible(
-                                child: Text(
-                                  'Đăng Xuất Dòng Họ',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: AppColors.danger),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isWide && screenWidth >= 1060) ...[
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
+                            enabled: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   fullName,
                                   style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.bold,
                                     color: AppColors.ink,
                                   ),
                                 ),
-                                if (isUltraWide)
-                                  Text(
-                                    branchRole,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.inkMuted,
-                                    ),
+                                Text(
+                                  branchRole,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.inkMuted,
                                   ),
+                                ),
                               ],
                             ),
-                            const SizedBox(width: 8),
-                          ],
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.goldBright,
-                                width: 1.4,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                () {
-                                  final trimmed = fullName.trim();
-                                  if (trimmed.isEmpty) return 'T';
-                                  return trimmed
-                                      .split(RegExp(r'\s+'))
-                                      .last[0]
-                                      .toUpperCase();
-                                }(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5,
+                          ),
+                          const PopupMenuDivider(),
+                          if (!isWide) ...[
+                            ...navItems.map(
+                              (nav) => PopupMenuItem(
+                                value: nav.route,
+                                child: _NavPopupRow(
+                                  icon: nav.icon,
+                                  label: nav.label,
+                                  isActive: currentRoute == nav.route,
                                 ),
                               ),
                             ),
+                            if (canProposeDisbursement ||
+                                session.canReviewCommonFundDisbursement ||
+                                session.canApproveLedgerAdjustment ||
+                                canAccessOverdueAdvances) ...[
+                              const PopupMenuDivider(),
+                              if (canProposeDisbursement)
+                                PopupMenuItem(
+                                  value: '/finance/disbursements/propose',
+                                  child: _NavPopupRow(
+                                    icon: Icons.outbox_outlined,
+                                    label: 'Đề xuất chi quỹ chung',
+                                    isActive: currentRoute.startsWith(
+                                      '/finance/disbursements/propose',
+                                    ),
+                                  ),
+                                ),
+                              if (session.canReviewCommonFundDisbursement)
+                                PopupMenuItem(
+                                  value: '/finance/disbursements/review',
+                                  child: _NavPopupRow(
+                                    icon: Icons.approval_outlined,
+                                    label: 'Duyệt chi quỹ chung',
+                                    isActive: currentRoute.startsWith(
+                                      '/finance/disbursements/review',
+                                    ),
+                                  ),
+                                ),
+                              if (session.canApproveLedgerAdjustment)
+                                PopupMenuItem(
+                                  value: '/finance/ledger/review-adjustments',
+                                  child: _NavPopupRow(
+                                    icon: Icons.fact_check_outlined,
+                                    label: 'Duyệt điều chỉnh sổ quỹ',
+                                    isActive: currentRoute.startsWith(
+                                      '/finance/ledger/review-adjustments',
+                                    ),
+                                  ),
+                                ),
+                              if (canAccessOverdueAdvances)
+                                PopupMenuItem(
+                                  value: '/finance/overdue-advances',
+                                  child: _NavPopupRow(
+                                    icon: Icons.assignment_late_outlined,
+                                    label: 'Tạm ứng quá hạn',
+                                    isActive: currentRoute.startsWith(
+                                      '/finance/overdue-advances',
+                                    ),
+                                  ),
+                                ),
+                            ],
+                            if (session.isAdmin) ...[
+                              const PopupMenuDivider(),
+                              PopupMenuItem(
+                                value: '/admin/dashboard',
+                                child: _NavPopupRow(
+                                  icon: Icons.dashboard_outlined,
+                                  label: 'Tổng quan hệ thống',
+                                  isActive: currentRoute == '/admin/dashboard',
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: '/admin/clans',
+                                child: _NavPopupRow(
+                                  icon: Icons.assured_workload_outlined,
+                                  label: 'Quản Lý Dòng Họ',
+                                  isActive: currentRoute == '/admin/clans',
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: '/admin/accounts',
+                                child: _NavPopupRow(
+                                  icon: Icons.manage_accounts_outlined,
+                                  label: 'Quản lý tài khoản',
+                                  isActive: currentRoute == '/admin/accounts',
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: '/admin/backups',
+                                child: _NavPopupRow(
+                                  icon: Icons.backup_outlined,
+                                  label: 'Sao Lưu CSDL',
+                                  isActive: currentRoute == '/admin/backups',
+                                ),
+                              ),
+                            ],
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: '/clan-info',
+                              child: _NavPopupRow(
+                                icon: Icons.assured_workload_outlined,
+                                label: 'Thông tin dòng họ & ngân hàng',
+                                isActive: currentRoute == '/clan-info',
+                              ),
+                            ),
+                          ] else
+                            PopupMenuItem(
+                              value: '/clan-info',
+                              child: _NavPopupRow(
+                                icon: Icons.assured_workload_outlined,
+                                label: 'Thông Tin Dòng Họ',
+                                isActive: currentRoute == '/clan-info',
+                              ),
+                            ),
+                          PopupMenuItem(
+                            value: '/profile',
+                            child: _NavPopupRow(
+                              icon: Icons.person_outline,
+                              label: 'Hồ sơ cá nhân',
+                              isActive: currentRoute == '/profile',
+                            ),
                           ),
-                          const SizedBox(width: 3),
-                          const Icon(
-                            Icons.arrow_drop_down,
-                            color: AppColors.inkSecondary,
-                            size: 18,
+                          PopupMenuItem(
+                            value: '/privacy-settings',
+                            child: _NavPopupRow(
+                              icon: Icons.shield_outlined,
+                              label: 'Quyền riêng tư cá nhân',
+                              isActive: currentRoute == '/privacy-settings',
+                            ),
+                          ),
+                          if (!shellTopBarMode && session.canManageRoles)
+                            PopupMenuItem(
+                              value: '/roles',
+                              child: _NavPopupRow(
+                                icon: Icons.admin_panel_settings_outlined,
+                                label: 'Phân Quyền Vai Trò',
+                                isActive: currentRoute == '/roles',
+                              ),
+                            ),
+                          if (!shellTopBarMode && session.canViewAuditLogs)
+                            PopupMenuItem(
+                              value: '/audit-logs',
+                              child: _NavPopupRow(
+                                icon: Icons.history_edu_outlined,
+                                label: 'Lịch sử thao tác',
+                                isActive: currentRoute == '/audit-logs',
+                              ),
+                            ),
+                          const PopupMenuDivider(),
+                          const PopupMenuItem(
+                            value: 'logout',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.logout,
+                                  size: 18,
+                                  color: AppColors.danger,
+                                ),
+                                SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    'Đăng Xuất Dòng Họ',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: AppColors.danger),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isWide && screenWidth >= 1060) ...[
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    fullName,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                  if (isUltraWide)
+                                    Text(
+                                      branchRole,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.inkMuted,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.goldBright,
+                                  width: 1.4,
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  () {
+                                    final trimmed = fullName.trim();
+                                    if (trimmed.isEmpty) return 'T';
+                                    return trimmed
+                                        .split(RegExp(r'\s+'))
+                                        .last[0]
+                                        .toUpperCase();
+                                  }(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            const Icon(
+                              Icons.arrow_drop_down,
+                              color: AppColors.inkSecondary,
+                              size: 18,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -866,7 +876,7 @@ class _ShellTopBarTitle extends StatelessWidget {
       return Row(
         children: [
           const Text(
-            'Gia Tộc Việt Nam',
+            'Dòng họ Việt Nam',
             style: TextStyle(
               fontSize: 12.5,
               color: AppColors.inkMuted,

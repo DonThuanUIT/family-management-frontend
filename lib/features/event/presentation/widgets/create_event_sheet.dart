@@ -208,7 +208,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
 
     if (eventDateTime.isBefore(now)) {
       _showValidationError(
-        'Thời gian tổ chức sự kiện không được ở trong quá khứ.',
+        'Thời gian tổ vai trò kiện không được ở trong quá khứ.',
       );
       return;
     }
@@ -279,7 +279,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                   ? 'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.'
                   : widget.fromAnniversaryReminder
                   ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
-                  : 'Khởi tạo sự kiện mới thành công (Trạng thái: Draft)!',
+                  : 'Khởi tạo sự kiện mới thành công (bản nháp)!',
             ),
             backgroundColor: personnelFailed
                 ? const Color(0xFF8A4B08)
@@ -354,7 +354,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Khởi Điển Kế Hoạch Tế Sự',
+                          'Tạo kế hoạch sự kiện',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -440,7 +440,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Tên Điển Lễ / Sự Kiện *',
-                  hintText: 'VD: Đại Lễ Giỗ Tiền Tổ Chi 2',
+                  hintText: 'VD: Lễ giỗ tổ Chi 2',
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
                 validator: (val) {
@@ -531,7 +531,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 controller: _budgetController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Dự Toán Ngân Sách (VND)',
+                  labelText: 'Dự Toán Ngân Sách (VNĐ)',
                   hintText: '50000000',
                   prefixIcon: Icon(Icons.payments_outlined, size: 20),
                 ),
@@ -630,7 +630,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          'Trưởng tộc bổ nhiệm',
+                          'Trưởng tộc phân công',
                           style: TextStyle(
                             fontSize: 10,
                             color: Color(0xFF8A7A70),

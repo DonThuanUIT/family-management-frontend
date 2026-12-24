@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
 import '../../data/models/branch_recursive_contribution_models.dart';
 import '../services/contribution_pdf_service.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal BottomSheet hiển thị phân rã chi tiết cơ cấu cúng tiến đệ quy của một chi nhánh (US-11).
 /// Hỗ trợ:
@@ -90,9 +91,7 @@ class _BranchContributionBreakdownBottomSheetState
     final eventNameText =
         summary.eventName != null && summary.eventName!.isNotEmpty
         ? summary.eventName!
-        : (summary.year != null
-              ? 'Niên khóa ${summary.year}'
-              : 'Toàn bộ thời gian');
+        : (summary.year != null ? 'Năm ${summary.year}' : 'Toàn bộ thời gian');
 
     return Container(
       constraints: BoxConstraints(
@@ -140,7 +139,7 @@ class _BranchContributionBreakdownBottomSheetState
                         child: const Text(
                           'CHI TIẾT PHÂN RÃ',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: kPrimaryMaroon,
@@ -150,9 +149,9 @@ class _BranchContributionBreakdownBottomSheetState
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Cơ Cấu Đệ Quy Cúng Tiến',
+                        'Tổng hợp đóng góp theo chi',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: kPrimaryMaroon,
@@ -161,7 +160,7 @@ class _BranchContributionBreakdownBottomSheetState
                       Text(
                         'Nhánh ${summary.branchName} (Đời ${summary.generationLevel ?? '?'})',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 12,
                           color: Color(0xFF58413F),
                         ),
@@ -211,7 +210,7 @@ class _BranchContributionBreakdownBottomSheetState
                         Text(
                           'Quay lại',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: kPrimaryMaroon,
@@ -233,7 +232,7 @@ class _BranchContributionBreakdownBottomSheetState
                           )
                           .join(' > '),
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11,
                         color: Color(0xFF58413F),
                       ),
@@ -281,7 +280,7 @@ class _BranchContributionBreakdownBottomSheetState
                           'Phân Rã Đóng Góp Thành Phần',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1C1A),
@@ -342,7 +341,7 @@ class _BranchContributionBreakdownBottomSheetState
                             child: Text(
                               'Nhánh lá hiện tại chưa có nhánh con trực thuộc bên dưới. 100% công đức thuộc tự thân chi nhánh.',
                               style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 11.5,
                                 color: Color(0xFF58413F),
                               ),
@@ -365,9 +364,9 @@ class _BranchContributionBreakdownBottomSheetState
                         size: 18,
                       ),
                       label: const Text(
-                        'Trích Lục Sổ Vàng Nhánh Chi (PDF Dấu Đỏ)',
+                        'Xác nhận Sổ đóng góp theo chi (PDF Dấu Đỏ)',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -419,7 +418,7 @@ class _BranchContributionBreakdownBottomSheetState
                   'Công thức tính tổng nhánh:',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF58413F),
@@ -441,7 +440,7 @@ class _BranchContributionBreakdownBottomSheetState
                     eventName,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF735C00),
@@ -462,7 +461,7 @@ class _BranchContributionBreakdownBottomSheetState
               Text(
                 '∑ Nhánh = ',
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: primaryColor,
@@ -471,7 +470,7 @@ class _BranchContributionBreakdownBottomSheetState
               Text(
                 _currencyFormatter.format(summary.directTotalAmount),
                 style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1A1C1A),
@@ -480,7 +479,7 @@ class _BranchContributionBreakdownBottomSheetState
               const Text(
                 '(Tự thân)',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11.5,
                   color: Color(0xFF58413F),
                 ),
@@ -498,7 +497,7 @@ class _BranchContributionBreakdownBottomSheetState
                     const Text(
                       '+ ',
                       style: TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF8B716E),
@@ -507,7 +506,7 @@ class _BranchContributionBreakdownBottomSheetState
                     Text(
                       _currencyFormatter.format(child.totalRecursiveAmount),
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1A1C1A),
@@ -518,7 +517,7 @@ class _BranchContributionBreakdownBottomSheetState
                       child: Text(
                         '(${child.branchName})',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11.5,
                           color: Color(0xFF58413F),
                         ),
@@ -541,7 +540,7 @@ class _BranchContributionBreakdownBottomSheetState
               Text(
                 '= ',
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: primaryColor,
@@ -550,7 +549,7 @@ class _BranchContributionBreakdownBottomSheetState
               Text(
                 _currencyFormatter.format(summary.totalRecursiveAmount),
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: primaryColor,
@@ -578,7 +577,7 @@ class _BranchContributionBreakdownBottomSheetState
                   Text(
                     '💵 Tiền mặt: ${_currencyFormatter.format(summary.totalRecursiveCashAmount)}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF1A1C1A),
@@ -587,7 +586,7 @@ class _BranchContributionBreakdownBottomSheetState
                   Text(
                     '🎁 Hiện vật: ${_currencyFormatter.format(summary.totalRecursiveInKindAmount)}',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF1A1C1A),
@@ -646,7 +645,7 @@ class _BranchContributionBreakdownBottomSheetState
                       child: Text(
                         'Đóng góp trực tiếp (${summary.branchName} - Tự thân)',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1A1C1A),
@@ -665,7 +664,7 @@ class _BranchContributionBreakdownBottomSheetState
                   Text(
                     _currencyFormatter.format(summary.directTotalAmount),
                     style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A1C1A),
@@ -674,7 +673,7 @@ class _BranchContributionBreakdownBottomSheetState
                   Text(
                     '${directPercent.toStringAsFixed(1)}%',
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
@@ -690,7 +689,7 @@ class _BranchContributionBreakdownBottomSheetState
             child: Text(
               '${summary.directContributingMemberCount} thành viên đóng góp • ${summary.directContributionCount} phiếu thu (Đã kiểm ngân)',
               style: const TextStyle(
-                fontFamily: 'Be Vietnam Pro',
+                fontFamily: AppTypography.sans,
                 fontSize: 11,
                 color: Color(0xFF58413F),
               ),
@@ -762,7 +761,7 @@ class _BranchContributionBreakdownBottomSheetState
                         child: Text(
                           child.branchName,
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1C1A),
@@ -786,7 +785,7 @@ class _BranchContributionBreakdownBottomSheetState
                     Text(
                       _currencyFormatter.format(child.totalRecursiveAmount),
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1A1C1A),
@@ -795,7 +794,7 @@ class _BranchContributionBreakdownBottomSheetState
                     Text(
                       '${percentage.toStringAsFixed(1)}%',
                       style: const TextStyle(
-                        fontFamily: 'JetBrains Mono',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF735C00),
@@ -809,9 +808,9 @@ class _BranchContributionBreakdownBottomSheetState
             Padding(
               padding: const EdgeInsets.only(left: 18),
               child: Text(
-                '${child.totalRecursiveMemberCount} nhân khẩu tham gia • ${child.childBranches.length} chi nhánh con',
+                '${child.totalRecursiveMemberCount} thành viên tham gia • ${child.childBranches.length} chi nhánh con',
                 style: const TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
                   color: Color(0xFF58413F),
                 ),

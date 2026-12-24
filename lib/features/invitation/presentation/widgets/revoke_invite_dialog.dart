@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal xác nhận thu hồi mã mời (US-34 & AC-06).
 class RevokeInviteDialog extends ConsumerStatefulWidget {
@@ -81,7 +82,7 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         Text(
                           'Thu Hồi Mã Mời Gia Phả',
                           style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1C1C1A),
@@ -132,7 +133,7 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         Text(
                           widget.item.code,
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF8F482F),
@@ -176,7 +177,7 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         Text(
                           '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1C1C1A),

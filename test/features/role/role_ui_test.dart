@@ -192,8 +192,8 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
 
-      expect(find.text('BAN TRỊ SỰ TÔNG MÔN'), findsOneWidget);
-      expect(find.text('Phân Quyền & Chức Sự'), findsOneWidget);
+      expect(find.text('BAN QUẢN LÝ DÒNG HỌ'), findsOneWidget);
+      expect(find.text('Phân quyền & vai trò'), findsOneWidget);
       expect(find.text('Trưởng Chi'), findsOneWidget);
       expect(find.text('BTC Sự Kiện'), findsOneWidget);
       expect(find.text('Nhật Ký'), findsOneWidget);
@@ -233,7 +233,7 @@ void main() {
       await tester.tap(find.text('Nhật Ký'));
       await tester.pumpAndSettle();
 
-      expect(find.text('SỔ BỘ KIỂM TOÁN TÁC NGHIỆP'), findsOneWidget);
+      expect(find.text('LỊCH SỬ PHÂN QUYỀN'), findsOneWidget);
       expect(find.text('Chỉ Định Vai Trò'), findsOneWidget);
       expect(find.text('“Lý do: Bổ nhiệm Trưởng chi”'), findsOneWidget);
     });
@@ -248,7 +248,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AssignRoleBottomSheet), findsOneWidget);
-        expect(find.text('Chỉ Định Quyền & Chức Sự'), findsOneWidget);
+        expect(find.text('Chỉ Định Quyền & Vai trò'), findsOneWidget);
         expect(find.text('Cấp Chi Nhánh'), findsOneWidget);
         expect(find.text('Cấp Sự Kiện'), findsOneWidget);
         expect(find.text('Xác Nhận Chỉ Định'), findsOneWidget);
@@ -269,7 +269,10 @@ void main() {
 
       expect(find.byType(RevokeRoleDialog), findsOneWidget);
       expect(find.text('Thu Hồi Vai Trò'), findsOneWidget);
-      expect(find.text('Lý do thu hồi vào Sổ Bộ (Bắt buộc):'), findsOneWidget);
+      expect(
+        find.text('Lý do thu hồi vào lịch sử hệ thống (Bắt buộc):'),
+        findsOneWidget,
+      );
       expect(find.text('Thu Hồi Ngay'), findsOneWidget);
     });
   });

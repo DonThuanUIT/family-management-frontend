@@ -88,13 +88,13 @@ void main() {
       // 1. Navigation & Clan Header
       expect(find.byType(EventListScreen), findsOneWidget);
       expect(find.byType(HeritageNavBar), findsOneWidget);
-      expect(find.text('Sổ Cái'), findsWidgets);
-      expect(find.text('Bảo Vật'), findsWidgets);
-      expect(find.text('TỘC SỰ & TẾ LỄ'), findsOneWidget);
+      expect(find.text('Thu quỹ'), findsWidgets);
+      expect(find.text('Tài sản'), findsWidgets);
+      expect(find.text('SỰ KIỆN DÒNG HỌ'), findsOneWidget);
       expect(find.text('Vũ Tộc Tiên Lạc'), findsOneWidget);
 
       // 2. Hero KPI metrics
-      expect(find.text('Kế Hoạch Tế Sự Niên Khóa'), findsOneWidget);
+      expect(find.text('Kế hoạch sự kiện trong năm'), findsOneWidget);
       expect(find.text('Đang Mở'), findsOneWidget);
       expect(find.text('Dự Toán'), findsWidgets);
       expect(find.text('Hoàn Thành Việc'), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
       expect(find.text('Tạo Lễ Mới'), findsOneWidget);
       expect(find.textContaining('Tất cả'), findsOneWidget);
-      expect(find.text('Đang mở ghi danh'), findsOneWidget);
+      expect(find.text('Đang mở đăng ký'), findsOneWidget);
 
       // 4. Events Feed
       expect(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'), findsOneWidget);
@@ -116,7 +116,10 @@ void main() {
       expect(find.text('ÂM LỊCH'), findsWidgets);
 
       // Static charter card removed (#271)
-      expect(find.text('Tộc Ước Điều 7: Về Tế Lễ Tông Môn'), findsNothing);
+      expect(
+        find.text('Quy ước dòng họ Điều 7: Về Sự kiện Dòng họ'),
+        findsNothing,
+      );
     },
   );
 
@@ -136,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap on "Đang mở ghi danh" tab
-    await tester.tap(find.text('Đang mở ghi danh'));
+    await tester.tap(find.text('Đang mở đăng ký'));
     await tester.pumpAndSettle();
 
     // Only "Đại Lễ Giỗ Tiền Tổ" should be visible
@@ -180,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CreateEventSheet), findsOneWidget);
-    expect(find.text('Khởi Điển Kế Hoạch Tế Sự'), findsOneWidget);
+    expect(find.text('Tạo kế hoạch sự kiện'), findsOneWidget);
     expect(find.text('Tên Điển Lễ / Sự Kiện *'), findsOneWidget);
     expect(find.text('Ngày Dương *'), findsOneWidget);
     expect(find.text('Giờ Khai Lễ *'), findsOneWidget);
@@ -207,7 +210,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Thông Báo Tộc Sự Đã Phát'), findsOneWidget);
+      expect(find.text('Thông Báo Sự kiện Đã Phát'), findsOneWidget);
       expect(find.text('Lịch sử phát tin đến bà con dòng họ'), findsOneWidget);
     },
   );
@@ -279,7 +282,7 @@ void main() {
       await tester.tap(find.byTooltip('Chỉ định nhân sự BTC').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Phân Định Nhân Sự Tế Sự'), findsOneWidget);
+      expect(find.text('Phân Định Nhân Sự Sự kiện'), findsOneWidget);
       expect(find.text('Trưởng Ban Tổ Chức (Tối đa 1)'), findsOneWidget);
       expect(find.text('Thủ Quỹ Sự Kiện (Tối đa 1)'), findsOneWidget);
       expect(find.text('Lưu Chỉ Định'), findsOneWidget);
@@ -317,7 +320,7 @@ void main() {
 
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(find.byType(BottomNavigationBar), findsNothing);
-      expect(find.text('Sự Kiện Giỗ Tổ'), findsOneWidget);
+      expect(find.text('Sự kiện dòng họ'), findsWidgets);
 
       // Tap Tạo Lễ Mới on Desktop -> opens centered Dialog instead of BottomSheet
       await tester.tap(find.text('Tạo Lễ Mới'));

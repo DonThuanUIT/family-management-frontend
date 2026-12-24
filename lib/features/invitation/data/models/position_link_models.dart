@@ -371,7 +371,7 @@ class ClaimPositionResponseDto {
       accountId: (json['accountId'] as String?) ?? '',
       phoneNumber: (json['phoneNumber'] as String?) ?? '',
       email: json['email'] as String?,
-      accountStatus: (json['accountStatus'] as String?) ?? 'Active',
+      accountStatus: (json['accountStatus'] as String?) ?? 'Đang hoạt động',
       roles: parsedRoles,
       memberId: (json['memberId'] as String?) ?? '',
       fullName: (json['fullName'] as String?) ?? '',

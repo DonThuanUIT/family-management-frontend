@@ -10,6 +10,7 @@ import '../../data/datasources/ledger_remote_datasource.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Khối chi tiết thẩm định 1 Đề xuất bù trừ Sổ cái (US-59).
 class AdjustmentReviewDetailPanel extends ConsumerStatefulWidget {
@@ -229,7 +230,7 @@ class _AdjustmentReviewDetailPanelState
                     child: Text(
                       req.requestId,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1A1C1A),
@@ -295,7 +296,7 @@ class _AdjustmentReviewDetailPanelState
                         Text(
                           formatSignedLedgerVnd(req.proposedAdjustmentAmount),
                           style: TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
                             color: amtColor,
@@ -508,7 +509,7 @@ class _AdjustmentReviewDetailPanelState
                 ? '${req.originalTransactionId} • ${orig.formattedSolarDate} (${orig.formattedLunarDate})'
                 : req.originalTransactionId,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1A1C1A),
@@ -519,7 +520,7 @@ class _AdjustmentReviewDetailPanelState
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
               child: Text(
-                'Đang tải diễn giải bút toán gốc...',
+                'Đang tải diễn giải giao dịch gốc...',
                 style: TextStyle(
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
@@ -544,7 +545,7 @@ class _AdjustmentReviewDetailPanelState
           ),
           const SizedBox(height: 4),
           _ComparisonMetricRow(
-            label: 'Hiệu lực sau bù trừ:',
+            label: 'Hiệu lực sau điều chỉnh:',
             value: formatSignedLedgerVnd(effectiveOriginalAfter),
             valueColor: const Color(0xFF1A1C1A),
           ),
@@ -658,7 +659,7 @@ class _AdjustmentReviewDetailPanelState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Số dư Quỹ chung sau bù trừ sẽ bị âm (${AppFormatters.formatVnd(projectedFundBalance)}). Hệ thống khóa nút Phê duyệt theo quy tắc Sổ cái bất biến.',
+                    'Số dư Quỹ chung sau điều chỉnh sẽ bị âm (${AppFormatters.formatVnd(projectedFundBalance)}). Hệ thống khóa nút Phê duyệt theo quy tắc Sổ cái bất biến.',
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -962,7 +963,7 @@ class _AdjustmentReviewDetailPanelState
               children: [
                 if (sealed != null) ...[
                   _ComparisonMetricRow(
-                    label: 'Mã bút toán mới:',
+                    label: 'Mã giao dịch mới:',
                     value: sealed.transactionId,
                     valueColor: AppTheme.immutableLedgerTeal,
                   ),
@@ -1003,7 +1004,7 @@ class _AdjustmentReviewDetailPanelState
                       children: [
                         const Expanded(
                           child: Text(
-                            'Mã băm niêm phong (SHA-256 record_hash):',
+                            'Mã băm khóa cố định (SHA-256):',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -1014,7 +1015,7 @@ class _AdjustmentReviewDetailPanelState
                         TextButton(
                           onPressed: () => _copyText(
                             sealed.recordHash,
-                            'Đã sao chép mã băm SHA-256.',
+                            'Đã sao chép mã kiểm tra SHA-256.',
                           ),
                           child: const Text(
                             'Sao chép',
@@ -1036,7 +1037,7 @@ class _AdjustmentReviewDetailPanelState
                       child: SelectableText(
                         sealed.recordHash,
                         style: const TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 12,
                           color: Color(0xFF1A1C1A),
                         ),
@@ -1089,7 +1090,7 @@ class _AdjustmentReviewDetailPanelState
           ),
           const SizedBox(height: 6),
           Text(
-            'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh bút toán trên Sổ cái.',
+            'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh giao dịch trên Sổ cái.',
             style: const TextStyle(fontSize: 13, color: Color(0xFF58413F)),
           ),
           const SizedBox(height: 10),
@@ -1152,7 +1153,7 @@ class _ComparisonMetricRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: largeValue ? 15.5 : 13.5,
               fontWeight: FontWeight.bold,
               color: valueColor,

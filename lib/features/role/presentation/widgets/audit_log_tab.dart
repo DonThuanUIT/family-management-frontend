@@ -44,7 +44,7 @@ class AuditLogTab extends ConsumerWidget {
                         SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'SỔ BỘ KIỂM TOÁN TÁC NGHIỆP',
+                            'LỊCH SỬ PHÂN QUYỀN',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
@@ -94,7 +94,7 @@ class AuditLogTab extends ConsumerWidget {
                   padding: const EdgeInsets.all(32),
                   alignment: Alignment.center,
                   child: const Text(
-                    'Chưa có lượt tác nghiệp nào được ghi nhận vào Sổ Bộ.',
+                    'Chưa có lượt thao tác nào được ghi nhận vào lịch sử hệ thống.',
                     style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                   ),
                 )

@@ -49,7 +49,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               child: Text(
                 'Xác Nhận Khóa Sổ Sự Kiện',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 16.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -62,7 +62,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '⚠️ LƯU Ý BẢO MẬT & BẤT BIẾN (US-13, US-58):',
+              '⚠️ LƯU Ý BẢO MẬT & BẤT BIẾN:',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -71,8 +71,8 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
             ),
             SizedBox(height: 8),
             Text(
-              '1. Sau khi khóa sổ, toàn bộ quyền thêm, sửa, xóa các khoản thu chi, tạm ứng và phân công của sự kiện sẽ chuyển vĩnh viễn sang trạng thái CHỈ ĐỌC (Read-Only).\n'
-              '2. Hệ thống sẽ tự động chốt số liệu và phát sinh bản ghi KẾT CHUYỂN THẶNG DƯ (Surplus Transfer) vào Quỹ Chung của Dòng họ trên Sổ Cái Bất Biến (IMMUTABLE_LEDGER).\n\n'
+              '1. Sau khi khóa sổ, toàn bộ quyền thêm, sửa, xóa các khoản thu chi, tạm ứng và phân công của sự kiện sẽ chuyển vĩnh viễn sang trạng thái CHỈ ĐỌC (chỉ xem).\n'
+              '2. Hệ thống sẽ tự động chốt số liệu và phát sinh bản ghi CHUYỂN TIỀN DƯ VỀ QUỸ CHUNG vào Quỹ Chung của Dòng họ trên Sổ Cái Bất Biến (IMMUTABLE_LEDGER).\n\n'
               'Bạn có chắc chắn muốn tiến hành khóa sổ sự kiện này?',
               style: TextStyle(
                 fontSize: 12.5,
@@ -200,7 +200,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Thẩm Định & Khóa Sổ Sự Kiện',
+                  'Kiểm tra & khóa sổ sự kiện',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -250,7 +250,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Thẩm Định & Khóa Sổ Sự Kiện',
+                    'Kiểm tra & khóa sổ sự kiện',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 16,
@@ -291,7 +291,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     ),
                     SizedBox(height: 12),
                     Text(
-                      'Hệ thống đang quét toàn diện điều kiện khóa sổ sự kiện (US-57)...',
+                      'Hệ thống đang quét toàn diện điều kiện khóa sổ sự kiện...',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.5,
@@ -413,9 +413,9 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
                     // 2. Checklist 3 Điều Kiện Tiền Thẩm Định (Task #202 - US-57)
                     const Text(
-                      'Checklist Thẩm Định Điều Kiện Khóa Sổ (US-57)',
+                      'Checklist Kiểm tra Điều Kiện Khóa Sổ',
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 14.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1F1610),
@@ -425,10 +425,10 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
 
                     if (!isAlreadyClosed) ...[
                       _buildChecklistCriterion(
-                        title: 'Sự kiện đã chuyển sang trạng thái Đã bế mạc',
+                        title: 'Sự kiện đã chuyển sang trạng thái Đã kết thúc',
                         subtitle: hasEnded
                             ? 'Vòng đời sự kiện đã sẵn sàng để khóa sổ.'
-                            : 'Vào danh sách sự kiện và chọn Chuyển Bước cho đến khi sự kiện ở trạng thái Đã bế mạc.',
+                            : 'Vào danh sách sự kiện và chọn Chuyển Bước cho đến khi sự kiện ở trạng thái Đã kết thúc.',
                         isPassed: hasEnded,
                         blockingCount: hasEnded ? 0 : 1,
                       ),
@@ -438,7 +438,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     // Điều kiện 1: Toàn bộ chứng từ chi hợp lệ (0 khoản NeedsExplanation)
                     _buildChecklistCriterion(
                       title: '1. Không còn chứng từ chi bị từ chối / cần giải trình',
-                      subtitle: 'Tất cả chứng từ chi tiêu thực tế đã được thủ quỹ thẩm định hợp lệ.',
+                      subtitle: 'Tất cả chứng từ chi tiêu thực tế đã được thủ quỹ kiểm tra hợp lệ.',
                       isPassed: precheck.needsExplanationCount == 0,
                       blockingCount: precheck.needsExplanationCount,
                       blockingDetailsWidget: precheck.needsExplanationCount > 0
@@ -468,7 +468,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     // Điều kiện 3: Toàn bộ công việc sự kiện đã hoàn thành (0 task chưa xong)
                     _buildChecklistCriterion(
                       title:
-                          '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành',
+                          '3. Toàn bộ công việc tổ vai trò kiện đã hoàn thành',
                       subtitle: 'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Done.',
                       isPassed: precheck.uncompletedTaskCount == 0,
                       blockingCount: precheck.uncompletedTaskCount,
@@ -505,7 +505,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Chế độ chỉ xem checklist thẩm định (US-57)',
+                                      'Chế độ chỉ xem checklist kiểm tra',
                                       style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.bold,
@@ -611,8 +611,8 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                                         ),
                                   label: Text(
                                     _isClosing
-                                        ? 'Đang khóa sổ và kết chuyển thặng dư...'
-                                        : 'Khóa Sổ Sự Kiện (Chuyển Sang Read-Only)',
+                                        ? 'Đang khóa sổ và kết chuyển tiền còn dư...'
+                                        : 'Khóa Sổ Sự Kiện (chuyển sang chỉ xem)',
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
@@ -677,7 +677,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
     final canClose = precheck.canClose && hasEnded;
     final blockingCount = precheck.totalBlockingCount + (hasEnded ? 0 : 1);
     final summary = !hasEnded && precheck.canClose
-        ? 'Sự kiện phải ở trạng thái Đã bế mạc trước khi khóa sổ.'
+        ? 'Sự kiện phải ở trạng thái Đã kết thúc trước khi khóa sổ.'
         : precheck.summaryMessage;
 
     return Container(
@@ -710,7 +710,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                       ? 'ĐỦ ĐIỀU KIỆN KHÓA SỔ SỰ KIỆN'
                       : 'CHƯA THỂ KHÓA SỔ — CÒN $blockingCount ĐIỂM NGHẼN CẦN GIẢI QUYẾT',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: canClose ? emeraldColor : dangerColor,
@@ -740,7 +740,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
   Widget _buildClosedSuccessCard(LedgerHistoryItemModel? transfer) {
     if (transfer == null) {
       return _buildClosedSimpleBanner(
-        'Không có giao dịch kết chuyển thặng dư.',
+        'Không có giao dịch kết chuyển tiền còn dư.',
       );
     }
 
@@ -754,7 +754,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Đã kết chuyển thặng dư vào Quỹ chung',
+              'Đã kết chuyển tiền còn dư vào Quỹ chung',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -1220,7 +1220,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricTile(
-                  'Tổng Tạm Ứng Giải Ngân',
+                  'Tổng tiền đã tạm ứng',
                   budget.formattedAdvance,
                   amberColor,
                 ),

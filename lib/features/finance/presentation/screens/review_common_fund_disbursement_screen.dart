@@ -85,7 +85,7 @@ class _ReviewCommonFundDisbursementScreenState
         SnackBar(
           content: Text(
             txId.isNotEmpty
-                ? 'Đã ký duyệt ${req.requestId} và ghi bút toán $txId vào Sổ cái!'
+                ? 'Đã ký duyệt ${req.requestId} và ghi giao dịch $txId vào Sổ cái!'
                 : 'Đã ký duyệt đề xuất chi ${req.requestId} thành công!',
           ),
           backgroundColor: AppColors.tealLedger,
@@ -205,8 +205,8 @@ class _ReviewCommonFundDisbursementScreenState
         isPendingSelected && (selected.amount > state.availableBalance);
 
     final mobileSubtitle = _mobileShowingDetail
-        ? 'Thẩm định & ký duyệt mật khẩu'
-        : 'Chọn phiếu chi cần thẩm định';
+        ? 'Kiểm tra & xác nhận mật khẩu'
+        : 'Chọn phiếu chi cần kiểm tra';
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -238,7 +238,7 @@ class _ReviewCommonFundDisbursementScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Ký Duyệt Chi Quỹ Chung',
+                    'Ký duyệt chi quỹ chung',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -250,7 +250,7 @@ class _ReviewCommonFundDisbursementScreenState
                   ),
                   Text(
                     isStandaloneDesktop
-                        ? 'Trưởng tộc thẩm định, xác thực mật khẩu & niêm phong Sổ cái'
+                        ? 'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ'
                         : mobileSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -318,7 +318,7 @@ class _ReviewCommonFundDisbursementScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Ký Duyệt Chi Quỹ Chung',
+                              'Ký duyệt chi quỹ chung',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -330,7 +330,7 @@ class _ReviewCommonFundDisbursementScreenState
                             ),
                             Text(
                               desktopLayout
-                                  ? 'Trưởng tộc thẩm định, xác thực mật khẩu & niêm phong Sổ cái'
+                                  ? 'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ'
                                   : mobileSubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -656,7 +656,7 @@ class _ReviewCommonFundDisbursementScreenState
                         child: Text(
                           'Quỹ: ${AppFormatters.formatVnd(state.availableBalance)}',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.tealLedger,
@@ -845,7 +845,7 @@ class _ReviewCommonFundDisbursementScreenState
       ),
       child: const Center(
         child: Text(
-          'Chọn một phiếu đề xuất chi trong hàng chờ để bắt đầu thẩm định.',
+          'Chọn một phiếu đề xuất chi trong hàng chờ để bắt đầu kiểm tra.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5, color: Color(0xFF58413F)),
         ),
@@ -1120,7 +1120,7 @@ class _DisbursementQueueCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A1C1A),
@@ -1193,7 +1193,7 @@ class _DisbursementQueueCard extends StatelessWidget {
                 Text(
                   '−${AppFormatters.formatVnd(item.amount)}',
                   style: const TextStyle(
-                    fontFamily: 'monospace',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFBA1A1A),

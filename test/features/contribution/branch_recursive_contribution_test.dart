@@ -172,7 +172,7 @@ void main() {
       );
 
       await tester.pumpAndSettle();
-      expect(find.text('Chưa ghi nhận cúng tiến'), findsOneWidget);
+      expect(find.text('Chưa ghi nhận đóng góp'), findsOneWidget);
       expect(find.text('0đ'), findsOneWidget);
     });
 
@@ -216,7 +216,7 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(find.textContaining('CÔNG ĐỨC ĐỆ QUY'), findsOneWidget);
-      expect(find.text('∑ Tổng cúng tiến:'), findsOneWidget);
+      expect(find.text('∑ Tổng đóng góp:'), findsOneWidget);
       expect(find.text('Cơ cấu'), findsOneWidget);
     });
 
@@ -290,8 +290,8 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('∑ Tổng cúng tiến:'), findsNWidgets(2));
-        expect(find.text('Chưa ghi nhận cúng tiến'), findsOneWidget);
+        expect(find.text('∑ Tổng đóng góp:'), findsNWidgets(2));
+        expect(find.text('Chưa ghi nhận đóng góp'), findsOneWidget);
       },
     );
   });
@@ -331,12 +331,12 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Cơ Cấu Đệ Quy Cúng Tiến'), findsOneWidget);
+      expect(find.text('Tổng hợp đóng góp theo chi'), findsOneWidget);
       expect(find.text('Công thức tính tổng nhánh:'), findsOneWidget);
       expect(find.text('Phân Rã Đóng Góp Thành Phần'), findsOneWidget);
       expect(find.text('Chi Bác Tuấn'), findsOneWidget);
       expect(
-        find.text('Trích Lục Sổ Vàng Nhánh Chi (PDF Dấu Đỏ)'),
+        find.text('Xác nhận Sổ đóng góp theo chi (PDF Dấu Đỏ)'),
         findsOneWidget,
       );
 

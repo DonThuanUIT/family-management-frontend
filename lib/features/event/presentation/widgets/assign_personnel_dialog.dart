@@ -89,7 +89,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
         final event = snapshot.data;
         if (event == null) {
           return AlertDialog(
-            title: const Text('Phân Định Nhân Sự Tế Sự'),
+            title: const Text('Phân Định Nhân Sự Sự kiện'),
             content: const Text('Không thể tải nhân sự hiện tại của sự kiện.'),
             actions: [
               TextButton(
@@ -142,7 +142,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phân Định Nhân Sự Tế Sự',
+                        'Phân Định Nhân Sự Sự kiện',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -186,7 +186,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Sự kiện đã Đóng Sổ (Closed). Quyền hạn đã tự động chuyển sang chế độ Chỉ Đọc (Read-Only).',
+                        'Sự kiện đã Đóng Sổ. Quyền hạn đã tự động chuyển sang chế độ Chỉ Đọc (chỉ xem).',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: Color(0xFFE65100),

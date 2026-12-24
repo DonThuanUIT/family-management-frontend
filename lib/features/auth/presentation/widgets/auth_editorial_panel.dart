@@ -62,28 +62,39 @@ class AuthEditorialPanel extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'FamilyFund',
-                              style: TextStyle(
-                                fontFamily: AppTypography.serif,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.3,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'FamilyFund',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.serif,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
                               ),
-                            ),
-                            Text(
-                              'SỔ CÁI & TỘC PHẢ SỐ',
-                              style: AppTypography.mono(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFFDE8B9),
-                              ).copyWith(letterSpacing: 0.8),
-                            ),
-                          ],
+                              const Text(
+                                'GIA PHẢ & QUỸ DÒNG HỌ',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.8,
+                                  color: Color(0xFFFDE8B9),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -98,7 +109,7 @@ class AuthEditorialPanel extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white.withAlpha(32),
-                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: AppColors.goldBright.withAlpha(110),
                           width: 1,
@@ -113,12 +124,14 @@ class AuthEditorialPanel extends StatelessWidget {
                             color: AppColors.goldBright,
                           ),
                           SizedBox(width: 6),
-                          Text(
-                            'CỔNG ĐĂNG NHẬP GIA PHẢ',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFFDE8B9),
+                          Flexible(
+                            child: Text(
+                              'CỔNG THÀNH VIÊN DÒNG HỌ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFFDE8B9),
+                              ),
                             ),
                           ),
                         ],
@@ -164,7 +177,7 @@ class AuthEditorialPanel extends StatelessWidget {
                     const SizedBox(height: 10),
                     _buildTrustPillar(
                       icon: Icons.celebration,
-                      text: 'Điều hành sự kiện giỗ tổ, phân bổ ngân sách minh bạch',
+                      text: 'Tổ vai trò kiện và phân bổ ngân sách rõ ràng',
                     ),
                   ],
                 ),
@@ -234,12 +247,13 @@ class AuthEditorialPanel extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  '• Đời Thứ 3',
-                                  style: AppTypography.mono(
+                                const Text(
+                                  '• Đời thứ 3',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: const Color(0xFFE7D8CC),
+                                    color: Color(0xFFE7D8CC),
                                   ),
                                 ),
                               ],

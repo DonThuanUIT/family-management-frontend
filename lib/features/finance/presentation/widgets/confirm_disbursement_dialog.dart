@@ -118,7 +118,7 @@ class _ConfirmDisbursementDialogState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Xác Nhận Đã Giải Ngân',
+                  'Xác nhận đã chi tiền',
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -290,9 +290,7 @@ class _ConfirmDisbursementDialogState
                   ),
                 )
               : const Icon(Icons.check_circle_rounded, size: 16),
-          label: Text(
-            _isSubmitting ? 'Đang xử lý...' : 'Xác Nhận Đã Giải Ngân',
-          ),
+          label: Text(_isSubmitting ? 'Đang xử lý...' : 'Xác nhận đã chi tiền'),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.emerald,
             foregroundColor: Colors.white,

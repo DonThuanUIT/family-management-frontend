@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../providers/branch_recursive_contribution_providers.dart';
 import 'branch_contribution_breakdown_bottom_sheet.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Widget hiển thị tóm tắt đóng góp đệ quy trên từng nút nhánh của Cây Phả Hệ (US-11).
 /// - Mặc định ẩn, chỉ hiển thị khi người dùng bật công tắc "Xem công đức" trên Cây.
@@ -76,7 +77,7 @@ class BranchContributionPill extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 11,
                   color: Color(0xFF58413F),
                 ),
@@ -115,11 +116,11 @@ class BranchContributionPill extends ConsumerWidget {
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Chưa ghi nhận cúng tiến',
+                          'Chưa ghi nhận đóng góp',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 11,
                             color: Color(0xFF8B716E),
                           ),
@@ -132,7 +133,7 @@ class BranchContributionPill extends ConsumerWidget {
                 Text(
                   '0đ',
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF8B716E),
@@ -152,7 +153,7 @@ class BranchContributionPill extends ConsumerWidget {
             ? filterState.selectedEventName!
             : (filterState.selectedYear != null
                   ? 'NĂM ${filterState.selectedYear}'
-                  : 'TOÀN BỘ NIÊN KHÓA');
+                  : 'TOÀN BỘ NĂM');
 
         return Container(
           margin: const EdgeInsets.only(top: 10),
@@ -205,7 +206,7 @@ class BranchContributionPill extends ConsumerWidget {
                                     child: Text(
                                       'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
                                       style: const TextStyle(
-                                        fontFamily: 'Be Vietnam Pro',
+                                        fontFamily: AppTypography.sans,
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                         color: kPrimaryMaroon,
@@ -225,7 +226,7 @@ class BranchContributionPill extends ConsumerWidget {
                                 Text(
                                   'Cơ cấu',
                                   style: TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
                                     color: kPrimaryMaroon,
@@ -248,9 +249,9 @@ class BranchContributionPill extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                '∑ Tổng cúng tiến:',
+                                '∑ Tổng đóng góp:',
                                 style: TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 10.5,
                                   color: Color(0xFF58413F),
                                 ),
@@ -264,7 +265,7 @@ class BranchContributionPill extends ConsumerWidget {
                                     summary.totalRecursiveAmount,
                                   ),
                                   style: const TextStyle(
-                                    fontFamily: 'JetBrains Mono',
+                                    fontFamily: AppTypography.monoFamily,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
                                     color: kPrimaryMaroon,
@@ -280,9 +281,9 @@ class BranchContributionPill extends ConsumerWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               const Text(
-                                '∑ Tổng cúng tiến:',
+                                '∑ Tổng đóng góp:',
                                 style: TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
                                   color: Color(0xFF58413F),
                                 ),
@@ -297,7 +298,7 @@ class BranchContributionPill extends ConsumerWidget {
                                       summary.totalRecursiveAmount,
                                     ),
                                     style: const TextStyle(
-                                      fontFamily: 'JetBrains Mono',
+                                      fontFamily: AppTypography.monoFamily,
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.bold,
                                       color: kPrimaryMaroon,
@@ -361,7 +362,7 @@ class BranchContributionPill extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Be Vietnam Pro',
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 10,
                                       color: Color(0xFF1A1C1A),
                                     ),
@@ -387,7 +388,7 @@ class BranchContributionPill extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Be Vietnam Pro',
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 10,
                                       color: Color(0xFF1A1C1A),
                                     ),

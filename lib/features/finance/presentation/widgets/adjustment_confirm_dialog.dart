@@ -7,6 +7,7 @@ import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Hộp thoại Xác nhận trước khi upload biên bản và gửi Đề xuất bù trừ (US-15).
 class AdjustmentConfirmDialog extends ConsumerStatefulWidget {
@@ -94,7 +95,7 @@ class _AdjustmentConfirmDialogState
       }
 
       if (mounted) {
-        setState(() => _statusText = 'Đang gửi đề xuất bù trừ...');
+        setState(() => _statusText = 'Đang gửi đề xuất điều chỉnh...');
       }
 
       final created = await repo.proposeAdjustment(
@@ -205,7 +206,7 @@ class _AdjustmentConfirmDialogState
                     ),
                     const SizedBox(height: 8),
                     _ConfirmRow(
-                      label: 'Số tiền bù trừ:',
+                      label: 'Số tiền điều chỉnh:',
                       value: formatSignedLedgerVnd(widget.signedAmount),
                       valueColor: amtColor,
                       isMonospace: true,
@@ -437,7 +438,7 @@ class _ConfirmRow extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: isMonospace ? 'monospace' : null,
+              fontFamily: isMonospace ? AppTypography.monoFamily : null,
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: valueColor,

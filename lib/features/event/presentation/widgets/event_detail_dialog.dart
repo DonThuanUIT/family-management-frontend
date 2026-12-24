@@ -325,7 +325,7 @@ class EventDetailDialog extends ConsumerWidget {
                     router.push('/events/${event.eventId}/logistics');
                   },
                   icon: const Icon(Icons.analytics_outlined, size: 16),
-                  label: const Text('Dashboard Hậu Cần & Chia Cỗ'),
+                  label: const Text('Tổng quan hậu cần & chia cỗ'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.emerald,
                     foregroundColor: Colors.white,
@@ -371,7 +371,7 @@ class EventDetailDialog extends ConsumerWidget {
                   color: AppColors.tealLedger,
                 ),
                 label: const Text(
-                  'Báo Cáo Thu Chi Minh Bạch',
+                  'Báo cáo thu chi minh bạch',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: secondaryActionStyle,
@@ -416,7 +416,7 @@ class EventDetailDialog extends ConsumerWidget {
                     color: AppColors.inkSecondary,
                   ),
                   label: const Text(
-                    'Chứng Từ Tài Chính Sự Kiện',
+                    'Chứng từ tài chính sự kiện',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: secondaryActionStyle,

@@ -229,10 +229,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Đã Bế Mạc'), findsOneWidget);
+      expect(find.text('Đã kết thúc'), findsOneWidget);
       expect(find.text('300 Khách'), findsNothing);
       expect(find.text('Chuyển Bước →'), findsNothing);
-      expect(find.text('Xem Sổ Bộ'), findsNothing);
+      expect(find.text('Xem Lịch sử'), findsNothing);
 
       // 2. Closed -> "Đã Khóa Sổ"
       await tester.pumpWidget(
@@ -250,9 +250,9 @@ void main() {
         ),
       );
       expect(find.text('Đã Khóa Sổ'), findsOneWidget);
-      expect(find.text('Đã Bế Mạc'), findsNothing);
+      expect(find.text('Đã kết thúc'), findsNothing);
       expect(find.text('Chuyển Bước →'), findsNothing);
-      expect(find.text('Xem Sổ Bộ'), findsNothing);
+      expect(find.text('Xem Lịch sử'), findsNothing);
 
       // 3. RegistrationOpen past deadline -> "Hết Hạn Ghi Danh"
       await tester.pumpWidget(

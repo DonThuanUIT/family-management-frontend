@@ -42,7 +42,7 @@ Future<bool> showSafeRestoreConfirmDialog(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hệ thống sẽ diễn tập giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
+                'Hệ thống sẽ chạy thử giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -151,7 +151,7 @@ Future<void> showRecoveryResultDialog(
               Text(
                 'Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • '
                 '${result.rowCount ?? 0} dòng • '
-                '${result.ledgerEntryCount ?? 0} bút toán Sổ cái (${result.formattedDuration})',
+                '${result.ledgerEntryCount ?? 0} giao dịch Sổ cái (${result.formattedDuration})',
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12,

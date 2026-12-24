@@ -139,7 +139,7 @@ class _OverdueAdvanceVouchersScreenState
                   Text(
                     widget.eventName != null && widget.eventName!.isNotEmpty
                         ? widget.eventName!
-                        : 'Đôn đốc thu hồi chứng từ & hoàn ứng',
+                        : 'Nhắc nộp hóa đơn & hoàn ứng',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -207,7 +207,7 @@ class _OverdueAdvanceVouchersScreenState
                                   widget.eventName != null &&
                                           widget.eventName!.isNotEmpty
                                       ? widget.eventName!
-                                      : 'Đôn đốc thu hồi chứng từ & hoàn ứng',
+                                      : 'Nhắc nộp hóa đơn & hoàn ứng',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(

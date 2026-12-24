@@ -34,7 +34,7 @@ class RevokeRoleDialog extends ConsumerStatefulWidget {
 
 class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
   final _reasons = [
-    'Đã hoàn thành kỳ hạn phân công tế lễ',
+    'Đã hoàn thành kỳ hạn phân công sự kiện',
     'Bàn giao nhiệm vụ cho người kế nhiệm',
     'Thay đổi nhân sự theo quyết định Trưởng Tộc',
     'Thành viên xin thôi nhiệm vụ',
@@ -61,7 +61,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
     final finalReason = _selectedReason == 'Lý do khác'
         ? (_customReasonController.text.trim().isNotEmpty
               ? _customReasonController.text.trim()
-              : 'Thay đổi nhân sự theo quyết định của Ban Trị Sự')
+              : 'Thay đổi nhân sự theo quyết định của Ban quản lý')
         : _selectedReason;
 
     setState(() => _isSubmitting = true);
@@ -191,7 +191,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Lý do thu hồi vào Sổ Bộ (Bắt buộc):',
+                      'Lý do thu hồi vào lịch sử hệ thống (Bắt buộc):',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

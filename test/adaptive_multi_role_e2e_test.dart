@@ -444,18 +444,18 @@ void main() {
         await tester.pumpAndSettle();
 
         // Mobile Welcome: 1-column (split showcase banner hidden)
-        expect(find.text('Gia Tộc Việt Nam'), findsOneWidget);
-        expect(find.text('KHỞI NGUỒN GIA TỘC'), findsNothing);
+        expect(find.text('Dòng họ Việt Nam'), findsOneWidget);
+        expect(find.text('GIA PHẢ & QUỸ DÒNG HỌ'), findsNothing);
 
         // Resize to Desktop -> Editorial Heritage Split-Screen shows showcase panel
         _setViewport(tester, const Size(1440, 900));
         await tester.pumpAndSettle();
-        expect(find.text('KHỞI NGUỒN GIA TỘC'), findsOneWidget);
+        expect(find.text('GIA PHẢ & QUỸ DÒNG HỌ'), findsOneWidget);
 
         // Tap Tạo cây gia phả mới -> RegisterCreatorScreen
         await tester.tap(find.text('Tạo cây gia phả mới'));
         await tester.pumpAndSettle();
-        expect(find.text('Khởi Lập Dòng Họ'), findsOneWidget);
+        expect(find.text('Tạo dòng họ'), findsOneWidget);
 
         // Desktop (>= 960): Clan card & Creator card are side by side
         final card1Desktop = tester.getTopLeft(
@@ -496,7 +496,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Mobile hides showcase banner and renders login form without overflow
-      expect(find.text('CỔNG ĐĂNG NHẬP GIA PHẢ'), findsNothing);
+      expect(find.text('CỔNG THÀNH VIÊN DÒNG HỌ'), findsNothing);
       expect(find.text('Đăng Nhập Gia Tộc'), findsOneWidget);
       expect(find.text('Số điện thoại hoặc Email *'), findsOneWidget);
 
@@ -514,7 +514,7 @@ void main() {
       // Switch to Desktop -> showcase banner appears
       _setViewport(tester, const Size(1440, 900));
       await tester.pumpAndSettle();
-      expect(find.text('CỔNG ĐĂNG NHẬP GIA PHẢ'), findsOneWidget);
+      expect(find.text('CỔNG THÀNH VIÊN DÒNG HỌ'), findsOneWidget);
 
       // The backend has no password reset flow.
       await tester.tap(find.text('Quên mật khẩu?'));

@@ -366,7 +366,7 @@ class RecoveryRunModel {
     return switch (status.trim().toUpperCase()) {
       'PASSED' => 'Đạt kiểm chứng',
       'FAILED' => 'Phát hiện sai lệch',
-      'RUNNING' => 'Đang diễn tập',
+      'RUNNING' => 'Đang chạy thử',
       _ => status,
     };
   }

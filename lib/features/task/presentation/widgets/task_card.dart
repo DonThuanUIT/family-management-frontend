@@ -473,7 +473,7 @@ class _TaskCardView extends StatelessWidget {
                                       advanceState.totalDisbursedAmount > 0
                                           ? 'Đã tạm ứng:'
                                           : (advanceState.hasPendingDisbursement
-                                                ? 'Chờ giải ngân:'
+                                                ? 'Chờ chi tiền:'
                                                 : 'Tạm ứng:'),
                                       style: TextStyle(
                                         fontFamily: AppTypography.sans,

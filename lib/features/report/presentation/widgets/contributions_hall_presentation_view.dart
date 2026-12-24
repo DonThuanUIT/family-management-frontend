@@ -369,7 +369,7 @@ class _ContributionsHallPresentationViewState
             decoration: const BoxDecoration(color: Color(0xFFF9F0DC)),
             children: [
               _honorHeader('STT', alignCenter: true),
-              _honorHeader('Quý Danh Người Dâng Cúng'),
+              _honorHeader('Quý Danh Người Đóng góp'),
               _honorHeader('Chi / Nhánh'),
               _honorHeader('Nội Dung Công Đức'),
               _honorHeader('Giá Trị Ghi Sổ', alignRight: true),

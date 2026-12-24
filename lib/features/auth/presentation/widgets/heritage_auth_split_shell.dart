@@ -176,7 +176,7 @@ class _HeritageShowcasePanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     const Text(
-                      'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và điều phối nghi lễ tông môn dành cho mọi thế hệ con cháu.',
+                      'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ vai trò kiện chung của dòng họ dành cho mọi thế hệ con cháu.',
                       style: TextStyle(
                         fontSize: 13.5,
                         color: Color(0xFFF5E6E4),
@@ -190,19 +190,19 @@ class _HeritageShowcasePanel extends StatelessWidget {
                   children: const [
                     _PillarItem(
                       icon: Icons.account_tree_outlined,
-                      title: 'Phả Hệ Đa Chi Trực Quan',
+                      title: 'Cây gia phả trực quan',
                       subtitle: 'Định vị thế hệ, chi phái và kết nối nguồn cội rõ ràng.',
                     ),
                     SizedBox(height: 14),
                     _PillarItem(
                       icon: Icons.verified_user_outlined,
-                      title: 'Sổ Cái Bất Biến Minh Bạch',
+                      title: 'Sổ quỹ chung minh bạch',
                       subtitle: 'Đối soát thu chi công khai và lưu vết kiểm toán toàn vẹn.',
                     ),
                     SizedBox(height: 14),
                     _PillarItem(
                       icon: Icons.celebration_outlined,
-                      title: 'Tế Lễ & Chấp Sự Chu Toàn',
+                      title: 'Tổ vai trò kiện chu đáo',
                       subtitle: 'Lịch âm dương nhắc giỗ tổ, phân việc BTC và dự toán ngân sách.',
                     ),
                   ],

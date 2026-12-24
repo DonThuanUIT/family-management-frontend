@@ -106,7 +106,7 @@ class ContributionsListTableSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Ghi danh minh bạch từng khoản tiền mặt và hiện vật dâng cúng',
+                            'Ghi danh minh bạch từng khoản tiền mặt và hiện vật đóng góp',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -316,7 +316,7 @@ class _DesktopCeremonialTable extends StatelessWidget {
             decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
             children: [
               _headerCell('STT', alignCenter: true),
-              _headerCell('Người Dâng Cúng & Chi'),
+              _headerCell('Người Đóng góp & Chi'),
               _headerCell('Sự Kiện & Thời Gian'),
               _headerCell('Tiền Mặt'),
               _headerCell('Hiện Vật & Tình Trạng'),

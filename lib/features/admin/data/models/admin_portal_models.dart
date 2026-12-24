@@ -39,7 +39,7 @@ class AdminClanSummaryModel {
       ancestorName: json['ancestorName'] as String?,
       originLocation: json['originLocation'] as String?,
       establishedYear: (json['establishedYear'] as num?)?.toInt(),
-      clanStatus: (json['clanStatus'] as String?) ?? 'Active',
+      clanStatus: (json['clanStatus'] as String?) ?? 'Đang hoạt động',
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
       branchCount: (json['branchCount'] as num?)?.toInt() ?? 0,
       accountCount: (json['accountCount'] as num?)?.toInt() ?? 0,
@@ -127,7 +127,7 @@ class AdminAccountSummaryModel {
       email: json['email'] as String?,
       clanId: json['clanId'] as String?,
       clanName: json['clanName'] as String?,
-      accountStatus: (json['accountStatus'] as String?) ?? 'Active',
+      accountStatus: (json['accountStatus'] as String?) ?? 'Đang hoạt động',
       roles: rawRoles.map((r) => r.toString()).toList(),
       globalAdmin: json['globalAdmin'] == true,
       createdAt: json['createdAt'] != null

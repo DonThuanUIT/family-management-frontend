@@ -11,6 +11,7 @@ import '../../data/models/common_fund_disbursement_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Khối chi tiết thẩm định 1 Đề xuất chi Quỹ chung cho Trưởng tộc (US-60).
 class DisbursementReviewDetailPanel extends ConsumerStatefulWidget {
@@ -204,7 +205,7 @@ class _DisbursementReviewDetailPanelState
                         child: Text(
                           req.requestId,
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1A1C1A),
@@ -302,7 +303,7 @@ class _DisbursementReviewDetailPanelState
                         Text(
                           '−${AppFormatters.formatVnd(req.amount)}',
                           style: const TextStyle(
-                            fontFamily: 'monospace',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFFBA1A1A),
@@ -495,7 +496,7 @@ class _DisbursementReviewDetailPanelState
           ],
           const Divider(height: 20, color: Color(0xFFE6DFD8)),
           const _MetricPairRow(
-            label: 'Loại bút toán ghi sổ:',
+            label: 'Loại giao dịch ghi sổ:',
             value: 'CommonFundDisbursement',
             valueColor: Color(0xFF58413F),
           ),
@@ -912,7 +913,7 @@ class _DisbursementReviewDetailPanelState
               children: [
                 if (txId != null && txId.isNotEmpty) ...[
                   _MetricPairRow(
-                    label: 'Mã bút toán Sổ cái:',
+                    label: 'Mã giao dịch Sổ cái:',
                     value: txId,
                     valueColor: AppTheme.immutableLedgerTeal,
                   ),
@@ -963,7 +964,7 @@ class _DisbursementReviewDetailPanelState
                       children: [
                         const Expanded(
                           child: Text(
-                            'Mã băm niêm phong (SHA-256 record_hash):',
+                            'Mã băm khóa cố định (SHA-256):',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -974,7 +975,7 @@ class _DisbursementReviewDetailPanelState
                         TextButton(
                           onPressed: () => _copyText(
                             sealed.recordHash,
-                            'Đã sao chép mã băm SHA-256.',
+                            'Đã sao chép mã kiểm tra SHA-256.',
                           ),
                           child: const Text(
                             'Sao chép',
@@ -996,7 +997,7 @@ class _DisbursementReviewDetailPanelState
                       child: SelectableText(
                         sealed.recordHash,
                         style: const TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 12,
                           color: Color(0xFF1A1C1A),
                         ),
@@ -1049,7 +1050,7 @@ class _DisbursementReviewDetailPanelState
           ),
           const SizedBox(height: 6),
           Text(
-            'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh bút toán trên Sổ cái.',
+            'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh giao dịch trên Sổ cái.',
             style: const TextStyle(fontSize: 13, color: Color(0xFF58413F)),
           ),
           const SizedBox(height: 10),
@@ -1114,7 +1115,7 @@ class _MetricPairRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: isMonospace ? 'monospace' : null,
+              fontFamily: isMonospace ? AppTypography.monoFamily : null,
               fontSize: largeValue ? 15.5 : 13.5,
               fontWeight: FontWeight.bold,
               color: valueColor,

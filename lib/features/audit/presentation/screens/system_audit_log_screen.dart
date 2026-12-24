@@ -214,7 +214,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           ),
         ),
         Text(
-          'Nhật ký thao tác (Audit Log)',
+          'Nhật ký thao tác',
           style: TextStyle(
             color: AppColors.ink,
             fontWeight: FontWeight.bold,
@@ -411,7 +411,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
         AppColors.primary,
       ),
       _statCard(
-        'Biến Động Cây Gia Phả',
+        'Thay đổi trên cây gia phả',
         '${stats.genealogyCount}',
         Icons.park_outlined,
         AppColors.amber,
@@ -719,7 +719,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Dữ liệu bất biến chống sửa đổi (Append-only)',
+                    'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
@@ -758,7 +758,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               Icon(Icons.shield_outlined, color: AppColors.emerald, size: 16),
               SizedBox(width: 6),
               Text(
-                'Dữ liệu bất biến chống sửa đổi (Append-only)',
+                'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -943,7 +943,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
-                                        item.actorAccountId ?? 'Tộc biểu',
+                                        item.actorAccountId ?? 'Ban đại diện',
                                         style: const TextStyle(
                                           fontSize: 11,
                                           color: AppColors.inkSecondary,
@@ -1145,7 +1145,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                 ),
                               ),
                               Text(
-                                item.actorAccountId ?? 'Tộc biểu',
+                                item.actorAccountId ?? 'Ban đại diện',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.mono(

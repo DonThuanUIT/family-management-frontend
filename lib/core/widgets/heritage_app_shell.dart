@@ -243,22 +243,22 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           icon: Icons.admin_panel_settings_outlined,
           entries: [
             _SidebarEntry(
-              label: 'Tổng Quan Hệ Thống',
+              label: 'Tổng quan hệ thống',
               route: '/admin/dashboard',
               icon: Icons.dashboard_outlined,
             ),
             _SidebarEntry(
-              label: 'Quản Lý Dòng Họ',
+              label: 'Quản lý dòng họ',
               route: '/admin/clans',
               icon: Icons.assured_workload_outlined,
             ),
             _SidebarEntry(
-              label: 'Quản Lý Tài Khoản',
+              label: 'Quản lý tài khoản',
               route: '/admin/accounts',
               icon: Icons.manage_accounts_outlined,
             ),
             _SidebarEntry(
-              label: 'Sao Lưu CSDL',
+              label: 'Sao lưu dữ liệu',
               route: '/admin/backups',
               icon: Icons.backup_outlined,
             ),
@@ -270,7 +270,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         icon: Icons.account_tree_outlined,
         entries: [
           const _SidebarEntry(
-            label: 'Cây Phả Hệ',
+            label: 'Cây gia phả',
             route: '/home',
             icon: Icons.account_tree_outlined,
             activePrefixes: ['/members/', '/branches/', '/genealogy/'],
@@ -283,18 +283,18 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
             ),
           if (session.canManageInvitations)
             const _SidebarEntry(
-              label: 'Cấp Mã Mời',
+              label: 'Cấp mã mời',
               route: '/clan-invites',
               icon: Icons.qr_code_2_outlined,
             ),
           if (session.canReviewBranchJoinRequests)
             const _SidebarEntry(
-              label: 'Đơn Gia Nhập',
+              label: 'Đơn gia nhập',
               route: '/join-requests',
               icon: Icons.how_to_reg_outlined,
             ),
           const _SidebarEntry(
-            label: 'Thông Tin Dòng Họ',
+            label: 'Thông tin dòng họ',
             route: '/clan-info',
             icon: Icons.assured_workload_outlined,
             activePrefixes: ['/clan-settings', '/clan-profile'],
@@ -307,19 +307,19 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         icon: Icons.celebration_outlined,
         entries: [
           const _SidebarEntry(
-            label: 'Sự Kiện Giỗ Tổ',
+            label: 'Sự kiện dòng họ',
             route: '/events',
             icon: Icons.celebration_outlined,
             activePrefixes: ['/events/'],
           ),
           const _SidebarEntry(
-            label: 'Lịch Ngày Giỗ Âm Lịch',
+            label: 'Lịch ngày giỗ âm lịch',
             route: '/death-anniversaries',
             icon: Icons.event_note_outlined,
           ),
           if (canAccessContributionDesk)
             const _SidebarEntry(
-              label: 'Sổ Cái & Tiếp Nhận',
+              label: 'Tiếp nhận đóng góp',
               route: '/contributions',
               icon: Icons.receipt_long_outlined,
               activePrefixes: [
@@ -328,19 +328,19 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
               ],
             ),
           const _SidebarEntry(
-            label: 'Lịch Sử Đóng Góp',
+            label: 'Lịch sử đóng góp',
             route: '/contributions/my-history',
             icon: Icons.history_edu_outlined,
             activePrefixes: ['/my-contributions'],
           ),
           const _SidebarEntry(
-            label: 'Đóng Góp VietQR',
+            label: 'Đóng góp VietQR',
             route: '/contributions/online',
             icon: Icons.qr_code_scanner_outlined,
             activePrefixes: ['/online-contributions'],
           ),
           const _SidebarEntry(
-            label: 'Kho Bảo Vật',
+            label: 'Tài sản chung',
             route: '/clan-assets',
             icon: Icons.inventory_2_outlined,
           ),
@@ -352,7 +352,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         icon: Icons.account_balance_wallet_outlined,
         entries: [
           const _SidebarEntry(
-            label: 'Sổ Cái Quỹ Chung',
+            label: 'Sổ quỹ chung',
             route: '/finance/ledger',
             icon: Icons.verified_user_outlined,
             activePrefixes: [
@@ -362,25 +362,25 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
           if (canProposeCommonFundDisbursement)
             const _SidebarEntry(
-              label: 'Đề Xuất Chi Quỹ Chung',
+              label: 'Đề xuất chi quỹ chung',
               route: '/finance/disbursements/propose',
               icon: Icons.outbox_outlined,
             ),
           if (session.canReviewCommonFundDisbursement)
             const _SidebarEntry(
-              label: 'Duyệt Chi Quỹ Chung',
+              label: 'Duyệt chi quỹ chung',
               route: '/finance/disbursements/review',
               icon: Icons.approval_outlined,
             ),
           if (session.canApproveLedgerAdjustment)
             const _SidebarEntry(
-              label: 'Duyệt Bù Trừ Sổ Cái',
+              label: 'Duyệt điều chỉnh sổ quỹ',
               route: '/finance/ledger/review-adjustments',
               icon: Icons.fact_check_outlined,
             ),
           if (canAccessOverdueAdvances)
             const _SidebarEntry(
-              label: 'Tạm Ứng Quá Hạn',
+              label: 'Tạm ứng quá hạn',
               route: '/finance/overdue-advances',
               icon: Icons.assignment_late_outlined,
             ),
@@ -401,28 +401,28 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         entries: [
           if (session.canManageRoles)
             const _SidebarEntry(
-              label: 'Phân Quyền Vai Trò',
+              label: 'Phân quyền & vai trò',
               route: '/roles',
               icon: Icons.admin_panel_settings_outlined,
             ),
           const _SidebarEntry(
-            label: 'Trung Tâm Thông Báo',
+            label: 'Trung tâm thông báo',
             route: '/notifications',
             icon: Icons.notifications_active_outlined,
           ),
           if (session.canViewAuditLogs)
             const _SidebarEntry(
-              label: 'Nhật Ký Audit Log',
+              label: 'Lịch sử thao tác',
               route: '/audit-logs',
               icon: Icons.history_edu_outlined,
             ),
           const _SidebarEntry(
-            label: 'Hồ Sơ Cá Nhân',
+            label: 'Hồ sơ cá nhân',
             route: '/profile',
             icon: Icons.person_outline,
           ),
           const _SidebarEntry(
-            label: 'Quyền Riêng Tư',
+            label: 'Quyền riêng tư',
             route: '/privacy-settings',
             icon: Icons.shield_outlined,
           ),

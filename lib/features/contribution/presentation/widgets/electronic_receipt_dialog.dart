@@ -138,7 +138,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     children: [
                       // Tiêu đề & Dòng tộc
                       const Text(
-                        'HỘI ĐỒNG GIA TỘC DÒNG HỌ NGUYỄN (ĐẠI TÔN)',
+                        'HỘI ĐỒNG GIA TỘC DÒNG HỌ NGUYỄN (CHI GỐC)',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
@@ -168,7 +168,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
                       Text(
                         isInKind
-                            ? 'BIÊN LAI TIẾP NHẬN HIỆN VẬT CÚNG TIẾN'
+                            ? 'BIÊN LAI TIẾP NHẬN HIỆN VẬT ĐÓNG GÓP'
                             : 'PHIẾU THU CÔNG ĐỨC DÒNG HỌ',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
@@ -244,7 +244,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       _buildRow('Thời gian ghi nhận:', formattedDate),
                       const SizedBox(height: 8),
                       _buildRow(
-                        'Người cúng tiến:',
+                        'Người đóng góp:',
                         payerName,
                         isBold: true,
                         highlightColor: AppColors.primary,
@@ -436,7 +436,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Hiện vật đã được Hội đồng gia tộc thẩm định & nhập Kho Bảo Vật Từ Đường (Đã ghi danh Sổ Vàng Gia Tộc).',
+                                  'Hiện vật đã được Hội đồng gia tộc kiểm tra & nhập Tài sản chung Từ Đường (Đã ghi danh Sổ đóng góp Gia Tộc).',
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11.5,

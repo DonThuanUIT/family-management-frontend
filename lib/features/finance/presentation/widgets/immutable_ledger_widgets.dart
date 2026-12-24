@@ -129,7 +129,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
         ? OutlinedButton.icon(
             onPressed: onProposeAdjustment,
             icon: const Icon(Icons.add_circle_outline, size: 16),
-            label: const Text('Đề xuất bù trừ'),
+            label: const Text('Đề xuất điều chỉnh'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               backgroundColor: Colors.white,
@@ -219,7 +219,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isNarrow = constraints.maxWidth < 900;
+          final isNarrow =
+              constraints.maxWidth < 900 ||
+              MediaQuery.textScalerOf(context).scale(14) > 18;
           final emblem = Container(
             width: 46,
             height: 46,
@@ -255,7 +257,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text(
-                    'Sổ Cái Quỹ Chung Bất Biến',
+                    'Sổ quỹ chung',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -268,7 +270,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               const Text(
-                'Bảng lịch sử dòng tiền, số dư lũy kế tức thời & nhảy nhanh liên kết bù trừ • Đã loại bỏ hoàn toàn Sửa/Xóa.',
+                'Bảng lịch sử dòng tiền, số dư sau giao dịch tức thời & nhảy nhanh liên kết điều chỉnh • Đã loại bỏ hoàn toàn Sửa/Xóa.',
                 style: TextStyle(
                   fontSize: 13,
                   color: AppColors.inkSecondary,
@@ -302,7 +304,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(child: titleBlock),
               const SizedBox(width: 16),
-              actionsWrap,
+              Flexible(child: actionsWrap),
             ],
           );
         },
@@ -515,8 +517,8 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
           ? item.adjustmentCount
           : item.adjustmentTransactions.length;
       final labelText = targetId != null
-          ? '⇄ Bù trừ ($countLabel): $targetId $arrow'
-          : '⇄ Xem bù trừ ($countLabel) $arrow';
+          ? '⇄ Điều chỉnh ($countLabel): $targetId $arrow'
+          : '⇄ Xem điều chỉnh ($countLabel) $arrow';
 
       return Material(
         color: AppColors.dangerSoft,
@@ -823,7 +825,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
             label: 'TỔNG THU KỲ LỌC',
             value: '+${AppFormatters.formatVnd(summary.filteredTotalInflow)}',
             valueColor: AppColors.emerald,
-            subtitle: 'Từ thặng dư & bút toán bù trừ dương',
+            subtitle: 'Từ tiền còn dư & giao dịch điều chỉnh dương',
             dotColor: AppColors.emerald,
           ),
           _DesktopKpiCard(
@@ -831,7 +833,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
             value:
                 '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}',
             valueColor: AppColors.danger,
-            subtitle: 'Khoản chi việc lớn & bù trừ âm',
+            subtitle: 'Khoản chi việc lớn & điều chỉnh âm',
             dotColor: AppColors.danger,
           ),
         ];
@@ -1360,7 +1362,7 @@ class _DesktopLedgerRow extends StatelessWidget {
                                   color: AppColors.inkMuted,
                                 ),
                                 children: [
-                                  const TextSpan(text: 'Ròng sau bù trừ: '),
+                                  const TextSpan(text: 'Ròng sau điều chỉnh: '),
                                   TextSpan(
                                     text: formatSignedLedgerVnd(
                                       item.netAdjustedAmount,
@@ -1482,7 +1484,7 @@ class _DesktopLedgerRow extends StatelessWidget {
                               ),
                               IconButton(
                                 onPressed: onCopyHash,
-                                tooltip: 'Sao chép mã băm SHA-256 đầy đủ',
+                                tooltip: 'Sao chép mã kiểm tra SHA-256 đầy đủ',
                                 padding: const EdgeInsets.all(4),
                                 constraints: const BoxConstraints(
                                   minWidth: 26,
@@ -1744,7 +1746,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           const Text(
-                            'Số dư lũy kế',
+                            'Số dư sau giao dịch',
                             style: TextStyle(
                               fontSize: 10.5,
                               color: AppColors.inkMuted,

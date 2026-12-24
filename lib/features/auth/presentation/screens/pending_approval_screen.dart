@@ -47,7 +47,7 @@ class PendingApprovalScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     const Text(
-                      'Hồ Sơ Đã Ghi Vào Sổ Vàng',
+                      'Hồ Sơ Đã Ghi Vào Sổ đóng góp',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 22,
@@ -57,7 +57,7 @@ class PendingApprovalScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Đang chờ Trưởng tộc / Trưởng chi đối soát & phê chuẩn',
+                      'Đang chờ Trưởng tộc / Trưởng chi đối soát & phê duyệt',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -215,7 +215,7 @@ class PendingApprovalScreen extends StatelessWidget {
                           ),
                           Divider(height: 20),
                           Text(
-                            '1. Thông tin đăng ký của bạn đã được chuyển tới Ban Trị Sự dòng họ.\n'
+                            '1. Thông tin đăng ký của bạn đã được chuyển tới Ban quản lý dòng họ.\n'
                             '2. Trưởng tộc hoặc Trưởng chi sẽ đối soát danh tính để gắn đúng thế hệ và chi phái trên cây phả hệ.\n'
                             '3. Khi hồ sơ được phê duyệt, bạn có thể đăng nhập bằng Số điện thoại & Mật khẩu đã tạo.',
                             style: TextStyle(

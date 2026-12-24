@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Modal gia hạn mã mời: gia hạn số ngày và/hoặc tăng số lượt dùng (US-34 & AC-06)
 class ExtendInviteDialog extends ConsumerStatefulWidget {
@@ -107,7 +108,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                         Text(
                           'Gia Hạn Mã Mời Gia Phả',
                           style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
+                            fontFamily: AppTypography.sans,
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1C1C1A),
@@ -160,7 +161,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                           child: Text(
                             widget.item.code,
                             style: const TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF8F482F),
@@ -213,7 +214,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                           child: Text(
                             '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
                             style: TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: widget.item.isUsedUp
@@ -244,7 +245,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                                 ? dateFormat.format(widget.item.expiresAt!)
                                 : 'Vô thời hạn',
                             style: TextStyle(
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: widget.item.isExpired
@@ -287,7 +288,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     },
                     selectedColor: const Color(0xFF8F482F),
                     labelStyle: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: isSelected
@@ -327,7 +328,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     Text(
                       'Hạn mới sau gia hạn: ${dateFormat.format(_calculatedNewExpiry)}',
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF8F482F),
@@ -373,7 +374,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     child: Text(
                       '$_targetMaxUses',
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1C1C1A),

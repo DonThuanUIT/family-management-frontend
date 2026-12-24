@@ -198,7 +198,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Vui lòng đồng ý với cam kết gia phong'),
+          content: Text('Vui lòng đồng ý với quy ước dòng họ'),
           backgroundColor: Color(0xFF9B1C1C),
         ),
       );
@@ -469,7 +469,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      'SỔ VÀNG GIA TỘC',
+                      'SỔ GHI NHẬN ĐÓNG GÓP',
                       style: TextStyle(
                         color: Color(0xFFE2AA36),
                         fontSize: 12,
@@ -525,7 +525,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Nối tiếp tiền nhân • Giữ gìn gia phong muôn thuở',
+            'Gắn kết thế hệ • Giữ gìn truyền thống dòng họ',
             style: TextStyle(color: Color(0xFFE5D5D0), fontSize: 13),
           ),
         ],
@@ -629,7 +629,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Vị Trí Trong Tộc Phả',
+                    'Vị trí trong gia phả',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -1292,7 +1292,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: const Text(
-              'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ Tộc ước dòng họ.',
+              'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ quy ước dòng họ.',
               style: TextStyle(fontSize: 12.5),
             ),
             onChanged: (val) => setState(() => _agreedToTerms = val ?? true),

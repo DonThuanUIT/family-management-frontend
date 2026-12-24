@@ -204,7 +204,7 @@ void main() {
       // Kiểm tra tiêu đề và huy hiệu Thủy tổ Đời 1
       expect(find.text('Biểu Mẫu Chỉnh Sửa Nhánh Gốc'), findsOneWidget);
       expect(find.text('CỤ KHỞI TỔ • ĐỜI 1'), findsOneWidget);
-      expect(find.text('Đặc Tính Cấu Trúc Bất Biến'), findsOneWidget);
+      expect(find.text('Thông tin cố định của chi gốc'), findsOneWidget);
 
       // Kiểm tra các trường dữ liệu
       expect(find.text('Tên Nhánh Gốc'), findsOneWidget);
@@ -490,7 +490,7 @@ void main() {
         find.byKey(const ValueKey('genealogy-tree-skeleton')),
         findsOneWidget,
       );
-      expect(find.text('Chi Gốc (Đại Tôn)'), findsNothing);
+      expect(find.text('Chi Gốc (Chi gốc)'), findsNothing);
 
       treeCompleter.complete(kTestBranchTree);
       await tester.pump(const Duration(milliseconds: 250));
@@ -499,7 +499,7 @@ void main() {
         find.byKey(const ValueKey('genealogy-tree-skeleton')),
         findsOneWidget,
       );
-      expect(find.text('Chi Gốc (Đại Tôn)'), findsNothing);
+      expect(find.text('Chi Gốc (Chi gốc)'), findsNothing);
 
       rootMembersCompleter.complete(const []);
       chi2MembersCompleter.complete(kTestChi2Members);
@@ -607,7 +607,7 @@ void main() {
       expect(find.text('Thủy Tổ'), findsOneWidget);
       expect(find.text('Cụ Nguyễn Đức Minh'), findsOneWidget);
       expect(find.text('1845 – 1912'), findsOneWidget);
-      expect(find.text('Đời Thứ 1 • Đại Tôn'), findsOneWidget);
+      expect(find.text('Đời Thứ 1 • Chi gốc'), findsOneWidget);
       expect(find.text('Nguyễn Minh Quân'), findsOneWidget);
       expect(find.text('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'), findsOneWidget);
       expect(tester.takeException(), isNull);

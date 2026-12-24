@@ -144,7 +144,7 @@ class NotificationModel {
     if (titleMatch != null) {
       return titleMatch.group(1)!.trim();
     }
-    return 'Cụ Tiền Nhân';
+    return 'Cụ Thế hệ trước';
   }
 
   /// Ngày giỗ Âm lịch
@@ -207,7 +207,7 @@ class NotificationModel {
     if (metadata?['description'] != null) {
       return metadata!['description'] as String;
     }
-    return 'Lễ tưởng niệm và cúng giỗ $deceasedName ngày $deathDateLunar. Con cháu tề tựu dâng hương tưởng nhớ công đức tiền nhân.';
+    return 'Lễ tưởng niệm và cúng giỗ $deceasedName ngày $deathDateLunar. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.';
   }
 
   NotificationModel copyWith({

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/data/models/auth_models.dart';
 import 'join_request_detail_dialog.dart';
 import 'reject_join_request_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Bảng dữ liệu hiển thị danh sách đơn xin gia nhập cho màn hình Desktop (US-33).
 class JoinRequestsTable extends ConsumerWidget {
@@ -61,7 +62,7 @@ class JoinRequestsTable extends ConsumerWidget {
                         const Color(0xFFFAF9F5),
                       ),
                       headingTextStyle: const TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF54433E),
@@ -96,7 +97,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                 child: Text(
                                   item.requestId,
                                   style: const TextStyle(
-                                    fontFamily: 'JetBrains Mono',
+                                    fontFamily: AppTypography.monoFamily,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF8F482F),
@@ -114,7 +115,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                   Text(
                                     item.fullName,
                                     style: const TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontFamily: AppTypography.sans,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                       color: Color(0xFF1C1C1A),
@@ -126,7 +127,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                       Text(
                                         item.phoneNumber ?? '---',
                                         style: const TextStyle(
-                                          fontFamily: 'JetBrains Mono',
+                                          fontFamily: AppTypography.monoFamily,
                                           fontSize: 11.5,
                                           color: Color(0xFF54433E),
                                         ),
@@ -171,7 +172,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                     item.targetBranchName ??
                                         item.targetBranchId,
                                     style: const TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontFamily: AppTypography.sans,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
                                       color: Color(0xFF1C1C1A),
@@ -181,7 +182,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                   Text(
                                     'Đời thứ: Đời ${item.proposedGeneration}',
                                     style: const TextStyle(
-                                      fontFamily: 'JetBrains Mono',
+                                      fontFamily: AppTypography.monoFamily,
                                       fontSize: 11,
                                       color: Color(0xFF6B584E),
                                     ),
@@ -211,7 +212,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                       ? 'Tách Chi Nhánh Mới'
                                       : 'Gia Nhập Nhánh',
                                   style: TextStyle(
-                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color:
@@ -229,7 +230,7 @@ class JoinRequestsTable extends ConsumerWidget {
                               Text(
                                 _formatDate(item.createdAt),
                                 style: const TextStyle(
-                                  fontFamily: 'JetBrains Mono',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 12,
                                   color: Color(0xFF54433E),
                                 ),
@@ -437,7 +438,7 @@ class JoinRequestsTable extends ConsumerWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: fg,
@@ -464,7 +465,7 @@ class JoinRequestsTable extends ConsumerWidget {
           Text(
             'Không có yêu cầu gia nhập nào phù hợp',
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: AppTypography.sans,
               fontSize: 15,
               fontWeight: FontWeight.bold,
               color: Color(0xFF2B1810),

@@ -10,6 +10,7 @@ import '../../../event/data/models/event_models.dart';
 import '../../data/models/task_models.dart';
 import '../providers/task_providers.dart';
 import 'assignee_picker_dialog.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Hộp thoại phân công hoặc điều chuyển người nhận việc (US-07: `POST /assign`).
 class AssignTaskDialog extends ConsumerStatefulWidget {
@@ -211,7 +212,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF8A7A70),
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                     ),
                   ),
                 ],

@@ -37,7 +37,7 @@ const List<_ReasonSuggestion> _kLedgerReasonSuggestions = [
   ),
   _ReasonSuggestion(
     'Chênh lệch kiểm kê quỹ',
-    'Bù trừ phần chênh lệch giữa sổ cái hệ thống và biên bản kiểm kê quỹ thực tế.',
+    'Điều chỉnh phần chênh lệch giữa sổ cái hệ thống và biên bản kiểm kê quỹ thực tế.',
   ),
   _ReasonSuggestion(
     'Khác',
@@ -103,7 +103,7 @@ class _ProposeLedgerAdjustmentScreenState
           _loadingInitialTx = false;
           _selectedTransaction = null;
           _initialTxError =
-              'Giao dịch $txId đang có đề xuất bù trừ chờ Trưởng tộc phê duyệt nên tạm khóa lập thêm.';
+              'Giao dịch $txId đang có đề xuất điều chỉnh chờ Trưởng tộc phê duyệt nên tạm khóa lập thêm.';
         });
       } else {
         setState(() {
@@ -160,7 +160,7 @@ class _ProposeLedgerAdjustmentScreenState
   String? _computeBlockingReason(DualRbacSession session, double currentFund) {
     final tx = _selectedTransaction;
     if (!session.canProposeLedgerAdjustment(eventId: tx?.eventId)) {
-      return 'Bạn không có quyền đề xuất điều chỉnh bút toán Sổ cái này.';
+      return 'Bạn không có quyền đề xuất điều chỉnh giao dịch Sổ cái này.';
     }
     if (tx == null) {
       return 'Chưa chọn giao dịch gốc từ Sổ cái';
@@ -169,11 +169,11 @@ class _ProposeLedgerAdjustmentScreenState
       return 'Giao dịch gốc đang có đề xuất chờ duyệt';
     }
     if (_amount <= 0) {
-      return 'Số tiền bù trừ phải lớn hơn 0 ₫';
+      return 'Số tiền điều chỉnh phải lớn hơn 0 ₫';
     }
     final signed = _direction * _amount;
     if (currentFund + signed < 0) {
-      return 'Số dư Quỹ chung sau bù trừ không được âm';
+      return 'Số dư Quỹ chung sau điều chỉnh không được âm';
     }
     final trimmedReason = _reasonController.text.trim();
     if (trimmedReason.length < 5 || trimmedReason.length > 2000) {
@@ -342,7 +342,7 @@ class _ProposeLedgerAdjustmentScreenState
                       children: [
                         const Expanded(
                           child: Text(
-                            'Số tiền bù trừ:',
+                            'Số tiền điều chỉnh:',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.inkSecondary,
@@ -524,7 +524,7 @@ class _ProposeLedgerAdjustmentScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đề Xuất Bù Trừ Sổ Cái',
+                    'Đề xuất điều chỉnh sổ quỹ',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -612,7 +612,7 @@ class _ProposeLedgerAdjustmentScreenState
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Đề Xuất Bù Trừ Sổ Cái',
+                                              'Đề xuất điều chỉnh sổ quỹ',
                                               style: TextStyle(
                                                 fontFamily: AppTypography.serif,
                                                 fontSize: 17,
@@ -720,7 +720,7 @@ class _ProposeLedgerAdjustmentScreenState
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất bù trừ Sổ cái.',
+              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất điều chỉnh Sổ cái.',
               style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
             ),
           ),
@@ -790,7 +790,7 @@ class _ProposeLedgerAdjustmentScreenState
                       ),
                     ),
                     Text(
-                      'Chọn bút toán cần lập đề xuất điều chỉnh bù trừ',
+                      'Chọn giao dịch cần lập đề xuất điều chỉnh',
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -865,7 +865,7 @@ class _ProposeLedgerAdjustmentScreenState
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Mở bảng Sổ cái Quỹ chung để tìm kiếm, lọc theo loại giao dịch và chọn bút toán cần bù trừ.',
+                    'Mở bảng Sổ cái Quỹ chung để tìm kiếm, lọc theo loại giao dịch và chọn giao dịch cần điều chỉnh.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Color(0xFF58413F)),
                   ),
@@ -936,7 +936,7 @@ class _ProposeLedgerAdjustmentScreenState
                             child: Text(
                               tx.transactionId,
                               style: const TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -993,7 +993,7 @@ class _ProposeLedgerAdjustmentScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Số tiền bút toán gốc:',
+                              'Số tiền giao dịch gốc:',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: Color(0xFF58413F),
@@ -1003,7 +1003,7 @@ class _ProposeLedgerAdjustmentScreenState
                             Text(
                               formatSignedLedgerVnd(tx.amount),
                               style: TextStyle(
-                                fontFamily: 'monospace',
+                                fontFamily: AppTypography.monoFamily,
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
                                 color: tx.amount > 0
@@ -1053,7 +1053,7 @@ class _ProposeLedgerAdjustmentScreenState
                         border: Border.all(color: const Color(0xFFFDE68A)),
                       ),
                       child: Text(
-                        'Đã có ${tx.adjustmentCount} bù trừ trước đó • Hiệu lực ròng: ${formatSignedLedgerVnd(tx.netAdjustedAmount)}',
+                        'Đã có ${tx.adjustmentCount} điều chỉnh trước đó • Hiệu lực ròng: ${formatSignedLedgerVnd(tx.netAdjustedAmount)}',
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1163,7 +1163,7 @@ class _ProposeLedgerAdjustmentScreenState
                 '$len / 2000',
                 key: const Key('reason_char_counter'),
                 style: TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12.5,
                   fontWeight: len > 1900 ? FontWeight.bold : FontWeight.w500,
                   color: len > 1900
@@ -1255,7 +1255,7 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một bút toán bù trừ mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.',
+                  'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.',
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xFF58413F),

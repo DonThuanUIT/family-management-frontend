@@ -387,7 +387,7 @@ void main() {
 
       expect(find.text('Biên Bản Kiểm Kê Quỹ Hằng Năm'), findsOneWidget);
       expect(find.text('SHA-256: Toàn vẹn 2/2 khối'), findsOneWidget);
-      expect(find.text('Đề xuất chờ duyệt: 0 Pending'), findsOneWidget);
+      expect(find.text('Đề xuất chờ duyệt: 0'), findsOneWidget);
 
       // Mở bảng tính nhanh, nhập số dư ngân hàng + 100 tờ 500k -> áp dụng tổng
       await tester.tap(find.byKey(const Key('annual_audit_calculator_toggle')));
@@ -466,7 +466,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Ghi nhận lệch & Tạo Đề xuất bù trừ (US-15)'),
+        find.text('Ghi nhận lệch & Tạo Đề xuất điều chỉnh'),
         findsOneWidget,
       );
 
@@ -480,7 +480,7 @@ void main() {
       expect(repo.performCallCount, 1);
       expect(repo.lastRequest?.actualBalance, 98000000.0);
       expect(find.text('LAR2026AUD00099'), findsOneWidget);
-      expect(find.text('Mở màn Phê duyệt Bù trừ (US-59)'), findsOneWidget);
+      expect(find.text('Mở màn Phê duyệt Điều chỉnh'), findsOneWidget);
     },
   );
 
@@ -519,9 +519,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text(
-          'Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt (Pending)',
-        ),
+        find.text('Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt'),
         findsOneWidget,
       );
 

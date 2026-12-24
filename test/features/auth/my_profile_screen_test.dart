@@ -175,13 +175,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tiêu đề & Header
-        expect(find.text('Hồ Sơ Cá Nhân'), findsWidgets);
+        expect(find.text('Hồ sơ cá nhân'), findsWidgets);
         expect(find.text('Nguyễn Văn An'), findsWidgets);
         expect(find.textContaining('Chi 2 (Đông Kết)'), findsWidgets);
         expect(find.textContaining('Đời thứ: 4'), findsWidgets);
 
         // Section 1: Phả hệ Read-only
-        expect(find.text('Thông Tin Phả Hệ Nhân Khẩu'), findsOneWidget);
+        expect(find.text('Thông tin trong gia phả'), findsOneWidget);
         expect(find.text('Chỉ xem'), findsOneWidget);
         expect(find.text('Họ và tên'), findsOneWidget);
         expect(find.text('Ngày sinh'), findsOneWidget);

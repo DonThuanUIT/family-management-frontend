@@ -42,7 +42,7 @@ enum ConversionMethod {
 
 enum InKindProcessingStatus {
   Pending('Chờ phân loại', 0xFFE65100, 0xFFFFF3E0),
-  Consumed('Đã tiêu hao cỗ', 0xFF455A64, 0xFFECEFF1),
+  Consumed('Đã dùng cho sự kiện', 0xFF455A64, 0xFFECEFF1),
   Returned('Đã hoàn trả', 0xFF0277BD, 0xFFE1F5FE),
   AddedToCommonAssets('Đã nhập kho từ đường', 0xFF2E7D32, 0xFFE8F5E9);
 

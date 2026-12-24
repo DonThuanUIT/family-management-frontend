@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/adaptive_modal.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Bảng / Modal chọn giao dịch gốc từ Sổ cái Quỹ chung bất biến (GET /api/v1/ledger).
 class LedgerTransactionPickerSheet extends ConsumerStatefulWidget {
@@ -381,7 +382,7 @@ class _LedgerTransactionPickerSheetState
                   Text(
                     item.transactionId,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1A1C1A),
@@ -425,7 +426,7 @@ class _LedgerTransactionPickerSheetState
                   ] else if (item.hasAdjustments) ...[
                     const SizedBox(height: 5),
                     Text(
-                      'Đã có ${item.adjustmentCount} bù trừ • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                      'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -444,7 +445,7 @@ class _LedgerTransactionPickerSheetState
                   Text(
                     formatSignedLedgerVnd(item.amount),
                     style: TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: amountColor,
@@ -454,7 +455,7 @@ class _LedgerTransactionPickerSheetState
                   Text(
                     'Số dư: ${AppFormatters.formatVnd(item.runningBalance)}',
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 11.5,
                       color: Color(0xFF58413F),
                     ),
@@ -516,7 +517,7 @@ class _LedgerTransactionPickerSheetState
                     Text(
                       item.transactionId,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -552,7 +553,7 @@ class _LedgerTransactionPickerSheetState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color: amountColor,
@@ -567,7 +568,7 @@ class _LedgerTransactionPickerSheetState
                 ] else if (item.hasAdjustments) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Đã có ${item.adjustmentCount} bù trừ • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                    'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

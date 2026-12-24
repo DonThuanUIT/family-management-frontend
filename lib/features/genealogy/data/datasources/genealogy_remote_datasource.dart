@@ -142,7 +142,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       throw DemographicsException(
         message is String
             ? message
-            : 'Không thể lưu nhân khẩu. Vui lòng thử lại.',
+            : 'Không thể lưu thành viên. Vui lòng thử lại.',
         errors is Map
             ? errors.map(
                 (key, value) => MapEntry(key.toString(), value.toString()),

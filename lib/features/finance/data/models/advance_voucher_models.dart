@@ -5,9 +5,9 @@ import '../../../../core/utils/formatters.dart';
 /// Trạng thái phiếu tạm ứng sự kiện theo backend Flyway V25, V26 và enum `AdvanceVoucherStatus`.
 enum AdvanceVoucherStatusEnum {
   pendingDisbursement('ChoGiaoTien', 'Chờ giao tiền'),
-  unsettled('ChuaTatToan', 'Chưa tất toán'),
+  unsettled('ChuaTatToan', 'Chưa hoàn ứng'),
   pendingReview('ChoDoiSoat', 'Chờ đối soát'),
-  settled('DaTatToan', 'Đã tất toán'),
+  settled('DaTatToan', 'Đã hoàn tất'),
   cancelled('DaHuy', 'Đã hủy'),
   overdue('QuaHan', 'Quá hạn quyết toán');
 
