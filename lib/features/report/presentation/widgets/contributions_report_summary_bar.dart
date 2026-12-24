@@ -29,7 +29,7 @@ class ContributionsReportSummaryBar extends StatelessWidget {
           icon: Icons.inventory_2_outlined,
           title: 'Tổng Quy Đổi Hiện Vật',
           amountText: AppFormatters.formatVnd(summary.inKindTotal.round()),
-          countText: '${summary.inKindCount} lượt dâng cúng hiện vật',
+          countText: '${summary.inKindCount} lượt đóng góp hiện vật',
           accentColor: AppColors.amber,
           bgColor: AppColors.goldSoft,
           borderColor: const Color(0xFFF2D7A0),

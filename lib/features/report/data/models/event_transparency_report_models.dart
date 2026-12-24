@@ -5,7 +5,7 @@ import '../../../../core/utils/formatters.dart';
 
 /// Trạng thái cân đối thu - chi trong Báo cáo minh bạch sự kiện (US-14).
 enum TransparencyBalanceStatus {
-  surplus('SURPLUS', 'Thặng dư'),
+  surplus('SURPLUS', 'Tiền còn dư'),
   deficit('DEFICIT', 'Thâm hụt'),
   balanced('BALANCED', 'Cân bằng');
 
@@ -144,7 +144,7 @@ class ActualExpenseItemModel {
   String get statusDisplayName {
     final normalized = status.trim().toLowerCase();
     return switch (normalized) {
-      'settled' || 'datattoan' || 'da_tat_toan' => 'Đã tất toán',
+      'settled' || 'datattoan' || 'da_tat_toan' => 'Đã hoàn tất',
       'valid' || 'hople' || 'hop_le' => 'Hợp lệ',
       _ => status.isEmpty ? 'Đã đối soát' : status,
     };
@@ -347,7 +347,7 @@ class EventTransparencyReportModel {
       'registrationopen' => 'Đang mở đăng ký',
       'registrationclosed' => 'Đã chốt danh sách',
       'ongoing' => 'Đang diễn ra',
-      'ended' => 'Đã bế mạc',
+      'ended' => 'Đã kết thúc',
       'closed' => 'Đã khóa sổ minh bạch',
       _ => eventStatus.isEmpty ? 'Đang cập nhật' : eventStatus,
     };

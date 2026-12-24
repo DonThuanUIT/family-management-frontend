@@ -92,7 +92,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                                   ? 'VƯỢT DỰ TOÁN • ${budget.warningLevel}'
                                   : 'TRONG NGÂN SÁCH AN TOÀN',
                               style: TextStyle(
-                                fontFamily: 'Be Vietnam Pro',
+                                fontFamily: AppTypography.sans,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.bold,
                                 color: isOver ? Colors.white : safeGreen,
@@ -111,7 +111,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                           ? 'Tổng tạm ứng & thực chi đã vượt trần định mức'
                           : 'Tiến độ giải ngân đang nằm trong tầm kiểm soát',
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
                         color: subtextColor,
                       ),
@@ -197,7 +197,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                   'Tiến độ tiêu dùng',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: subtextColor,
@@ -211,7 +211,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                   textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: isOver ? criticalRed : safeGreen,
@@ -289,7 +289,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                     child: Text(
                       budget.warningMessages.first,
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11,
                         color: isOver ? criticalRed : const Color(0xFF795548),
                         height: 1.35,
@@ -316,7 +316,7 @@ class EventBudgetHeroCard extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Be Vietnam Pro',
+              fontFamily: AppTypography.sans,
               fontSize: 10,
               color: subtextColor,
             ),
@@ -405,7 +405,7 @@ class EventBudgetHeroCard extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 10.5,
             color: subtextColor,
           ),

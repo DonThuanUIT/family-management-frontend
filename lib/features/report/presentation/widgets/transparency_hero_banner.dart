@@ -98,7 +98,7 @@ class TransparencyHeroBanner extends StatelessWidget {
                       child: Text(
                         'Chế độ chỉ đọc',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,

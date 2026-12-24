@@ -36,7 +36,7 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
       icon: Icons.trending_up_rounded,
       title: 'Tổng Thu Quỹ Chung',
       valueText: s.formattedTotalIncome,
-      subtitle: 'Thặng dư kết chuyển: ${s.formattedEventSurplusTotal}',
+      subtitle: 'Tiền còn dư kết chuyển: ${s.formattedEventSurplusTotal}',
       accentColor: AppColors.emerald,
       bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),

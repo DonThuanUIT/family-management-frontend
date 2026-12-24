@@ -98,7 +98,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Sự kiện đã ở trạng thái Đóng Sổ (Closed), không thể chuyển tiếp!',
+            'Sự kiện đã ở trạng thái Đóng Sổ, không thể chuyển tiếp!',
           ),
         ),
       );
@@ -288,7 +288,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'TỘC SỰ & TẾ LỄ',
+                        'SỰ KIỆN DÒNG HỌ',
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -298,7 +298,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                         ),
                       ),
                       Text(
-                        '• Niên Khóa 2026',
+                        '• Năm 2026',
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -382,7 +382,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                 color: AppColors.goldBright,
                               ),
                               const Text(
-                                'Kế Hoạch Tế Sự Niên Khóa',
+                                'Kế hoạch sự kiện trong năm',
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
@@ -415,7 +415,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            '“Uống nước nhớ nguồn, giữ trọn cương thường. Tế tự trang nghiêm, muôn đời phúc ấm.”',
+                            '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 13,
@@ -456,7 +456,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Kế Hoạch Tế Sự Niên Khóa',
+                                  'Kế hoạch sự kiện trong năm',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -494,7 +494,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      '“Uống nước nhớ nguồn, giữ trọn cương thường. Tế tự trang nghiêm, muôn đời phúc ấm.”',
+                      '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 11.5,
@@ -694,15 +694,15 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
             eventState.selectedFilter,
           ),
           const SizedBox(width: 6),
-          _buildFilterTab(
-            'open',
-            'Đang mở ghi danh',
-            eventState.selectedFilter,
-          ),
+          _buildFilterTab('open', 'Đang mở đăng ký', eventState.selectedFilter),
           const SizedBox(width: 6),
           _buildFilterTab('ongoing', 'Đang diễn ra', eventState.selectedFilter),
           const SizedBox(width: 6),
-          _buildFilterTab('completed', 'Đã bế mạc', eventState.selectedFilter),
+          _buildFilterTab(
+            'completed',
+            'Đã kết thúc',
+            eventState.selectedFilter,
+          ),
         ],
       ),
     );

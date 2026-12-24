@@ -165,7 +165,7 @@ class _DeathAnniversaryScreenState
             ),
             SizedBox(height: 4),
             Text(
-              'Tự động đối chiếu ngày giỗ Âm lịch với lịch Dương và nhắc nhở trước mốc 14 ngày & 3 ngày (US-40).',
+              'Tự động đối chiếu ngày giỗ Âm lịch với lịch Dương và nhắc nhở trước mốc 14 ngày & 3 ngày.',
               style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
             ),
           ],

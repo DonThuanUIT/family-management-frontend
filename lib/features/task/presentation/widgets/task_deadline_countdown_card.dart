@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/task_models.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Thẻ cảnh báo tiến độ và đếm ngược thời hạn chót 24 giờ chuẩn Figma Screen 05 (US-08)
 class TaskDeadlineCountdownCard extends StatefulWidget {
@@ -97,7 +98,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
               Text(
                 AppFormatters.formatDateTime(widget.task.deadline),
                 style: const TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: AppTypography.monoFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFFFFE0B2),
@@ -166,7 +167,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Báo động vượt cấp đã được gửi tự động tới Ban tổ chức sự kiện.',
+                          'Báo động vượt cấp đã được gửi tự động tới Ban tổ vai trò kiện.',
                           style: TextStyle(
                             color: Color(0xFFFFCDD2),
                             fontSize: 11,
@@ -260,7 +261,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'monospace',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,

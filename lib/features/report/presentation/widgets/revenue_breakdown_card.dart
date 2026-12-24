@@ -56,7 +56,7 @@ class InKindSummaryCard extends StatelessWidget {
                       child: Text(
                         'Giá Trị Hiện Vật Quy Đổi',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF2B1810),
@@ -75,7 +75,7 @@ class InKindSummaryCard extends StatelessWidget {
                       child: Text(
                         '${report.inKindContributionCount} lượt hiện vật',
                         style: const TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF8A520B),
@@ -90,7 +90,7 @@ class InKindSummaryCard extends StatelessWidget {
                     report.totalInKindConvertedValue.round(),
                   ),
                   style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF9C5E12),
@@ -100,7 +100,7 @@ class InKindSummaryCard extends StatelessWidget {
                 const Text(
                   'Chỉ tính các lễ vật, vật phẩm phục vụ nghi lễ hoặc nhập kho Từ Đường; không tính các hiện vật đã hoàn trả lại người đóng góp.',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     color: Color(0xFF6B584E),
                     height: 1.4,
@@ -171,7 +171,7 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                         const Text(
                           '1. Chi Tiết Thu Công Đức',
                           style: TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 14.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1F1610),
@@ -181,7 +181,7 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                         Text(
                           'Tổng thu hợp nhất: ${AppFormatters.formatVnd(report.totalRevenueValue.round())}',
                           style: const TextStyle(
-                            fontFamily: 'Be Vietnam Pro',
+                            fontFamily: AppTypography.sans,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF2E8B43),
@@ -241,7 +241,7 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                               const Text(
                                 'Quy đổi hiện vật công đức',
                                 style: TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xFF2B1810),
@@ -249,9 +249,9 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${report.inKindContributionCount} lượt dâng cúng hiện vật hợp lệ',
+                                '${report.inKindContributionCount} lượt đóng góp hiện vật hợp lệ',
                                 style: const TextStyle(
-                                  fontFamily: 'Be Vietnam Pro',
+                                  fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
                                   color: Color(0xFF6B584E),
                                 ),
@@ -264,7 +264,7 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                             report.totalInKindConvertedValue.round(),
                           ),
                           style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
+                            fontFamily: AppTypography.monoFamily,
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFFB36E1B),

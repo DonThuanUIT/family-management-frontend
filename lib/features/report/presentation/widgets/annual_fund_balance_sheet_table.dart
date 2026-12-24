@@ -74,7 +74,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Số dư đầu kỳ, thặng dư sự kiện kết chuyển, chi việc lớn và số dư cuối kỳ từng năm',
+                            'Số dư đầu kỳ, tiền còn dư sự kiện kết chuyển, chi việc lớn và số dư cuối kỳ từng năm',
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -123,7 +123,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Chưa phát sinh bút toán trên Sổ cái trong khoảng năm này',
+                    'Chưa phát sinh giao dịch trên Sổ cái trong khoảng năm này',
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 14,
@@ -305,7 +305,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${row.entryCount} bút toán • ${row.eventCount} sự kiện',
+                '${row.entryCount} giao dịch • ${row.eventCount} sự kiện',
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 10.5,
@@ -497,12 +497,12 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
           const SizedBox(height: 4),
           _MobileRowItem('Tổng thu quỹ:', row.formattedTotalIncome),
           const SizedBox(height: 4),
-          _MobileRowItem('Thặng dư SK:', row.formattedEventSurplusTotal),
+          _MobileRowItem('Tiền còn dư SK:', row.formattedEventSurplusTotal),
           const SizedBox(height: 4),
           _MobileRowItem('Chi việc lớn:', row.formattedCommonFundExpense),
           const SizedBox(height: 6),
           Text(
-            '${row.entryCount} bút toán sổ cái • ${row.eventCount} sự kiện kết chuyển',
+            '${row.entryCount} giao dịch sổ cái • ${row.eventCount} sự kiện kết chuyển',
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 11,

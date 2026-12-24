@@ -493,7 +493,7 @@ class _OnlineContributionScreenState
                   children: [
                     const HeritagePageHeader(
                       title: 'Đóng Góp Trực Tuyến Qua VietQR',
-                      subtitle: 'Hỗ trợ cúng tiến đơn lẻ hoặc theo Hộ gia đình / Nhóm con cháu & nhận phiếu thu điện tử',
+                      subtitle: 'Hỗ trợ đóng góp đơn lẻ hoặc theo Hộ gia đình / Nhóm con cháu & nhận phiếu thu điện tử',
                       badges: [
                         HeritageStatusBadge(
                           label: 'VietQR · Napas 247',
@@ -1042,7 +1042,7 @@ class _OnlineContributionScreenState
               const SizedBox(height: 20),
 
               const Text(
-                '2. Lời cúng tiến / Lời chúc mừng dòng họ',
+                '2. Lời đóng góp / Lời chúc mừng dòng họ',
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 15,
@@ -1056,8 +1056,8 @@ class _OnlineContributionScreenState
                 maxLines: 2,
                 decoration: InputDecoration(
                   hintText: _scope == ContributionScope.jointGroup
-                      ? 'VD: Gia đình con cháu kính cúng tiến ngày Đại lễ Giỗ Tổ...'
-                      : 'VD: Con cháu chi 2 kính cúng tiến ngày Đại lễ Giỗ Tổ...',
+                      ? 'VD: Gia đình con cháu kính đóng góp ngày Đại lễ Giỗ Tổ...'
+                      : 'VD: Con cháu chi 2 kính đóng góp ngày Đại lễ Giỗ Tổ...',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -1116,7 +1116,7 @@ class _OnlineContributionScreenState
                   _isGenerating
                       ? 'Đang tạo mã VietQR...'
                       : _scope == ContributionScope.jointGroup
-                      ? 'Tạo Mã VietQR Cúng Tiến Cho Cả Gia Đình'
+                      ? 'Tạo Mã VietQR Đóng góp Cho Cả Gia Đình'
                       : 'Tạo Mã VietQR Thanh Toán Ngân Hàng',
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,

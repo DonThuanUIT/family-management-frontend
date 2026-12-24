@@ -50,7 +50,7 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                 child: Text(
                   'Cân Đối Tài Chính Sự Kiện',
                   style: TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: _inkColor,
@@ -66,7 +66,7 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                 child: const Text(
                   'VNĐ',
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: AppTypography.monoFamily,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     color: _subtextColor,
@@ -151,7 +151,7 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                       '(${AppFormatters.formatVnd(report.pendingExpenseAmount.round())}) '
                       'đang chờ đối soát hoặc giải trình nên chưa cộng vào tổng thực chi.',
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11.5,
                         color: Color(0xFF7C3A06),
                         height: 1.4,
@@ -207,7 +207,7 @@ class _MetricBox extends StatelessWidget {
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontFamily: 'Be Vietnam Pro',
+                    fontFamily: AppTypography.sans,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF4A3B32),
@@ -311,7 +311,7 @@ class _SurplusDeficitBanner extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF2B1810),
@@ -320,7 +320,7 @@ class _SurplusDeficitBanner extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 11,
                         color: Color(0xFF6B584E),
                       ),
@@ -335,7 +335,7 @@ class _SurplusDeficitBanner extends StatelessWidget {
                   Text(
                     report.formatSignedCurrency(report.surplusOrDeficit),
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 15.5,
                       fontWeight: FontWeight.w800,
                       color: valueColor,
@@ -344,7 +344,7 @@ class _SurplusDeficitBanner extends StatelessWidget {
                   Text(
                     status.displayName,
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                       color: valueColor,
@@ -369,7 +369,7 @@ class _SurplusDeficitBanner extends StatelessWidget {
                   const Text(
                     'Tổng hợp (gồm quy đổi hiện vật):',
                     style: TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF5C4A42),

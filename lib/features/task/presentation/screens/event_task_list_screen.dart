@@ -327,7 +327,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                     title: 'Hạng Mục Công Việc Chuẩn Bị',
                     subtitle: event != null
                         ? '${event.eventName} • ${event.formattedSolarDayMonth}'
-                        : 'Phân công chấp sự và theo dõi tiến độ chuẩn bị sự kiện',
+                        : 'Phân công phụ trách và theo dõi tiến độ chuẩn bị sự kiện',
                     actions: [
                       OutlinedButton.icon(
                         onPressed: () =>
@@ -396,7 +396,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Sự kiện đã kết thúc và khóa sổ (Closed)',
+                                'Sự kiện đã kết thúc và khóa sổ',
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,

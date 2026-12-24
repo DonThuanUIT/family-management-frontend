@@ -99,7 +99,7 @@ class _TaskBudgetBreakdownSectionState
                       'Phân Rã Hạng Mục Chi Tiêu',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Be Vietnam Pro',
+                        fontFamily: AppTypography.sans,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1A1C1A),
@@ -110,7 +110,7 @@ class _TaskBudgetBreakdownSectionState
                   Text(
                     '(${widget.tasks.length} hạng mục)',
                     style: const TextStyle(
-                      fontFamily: 'Be Vietnam Pro',
+                      fontFamily: AppTypography.sans,
                       fontSize: 11.5,
                       color: subtextColor,
                     ),
@@ -171,7 +171,7 @@ class _TaskBudgetBreakdownSectionState
               child: Text(
                 'Không có hạng mục nào trong bộ lọc này.',
                 style: TextStyle(
-                  fontFamily: 'Be Vietnam Pro',
+                  fontFamily: AppTypography.sans,
                   fontSize: 12.5,
                   color: subtextColor,
                 ),
@@ -225,7 +225,7 @@ class _TaskBudgetBreakdownSectionState
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected ? Colors.white : subtextColor,
@@ -318,7 +318,7 @@ class _TaskBudgetBreakdownSectionState
                                 child: Text(
                                   badgeLabel,
                                   style: TextStyle(
-                                    fontFamily: 'Be Vietnam Pro',
+                                    fontFamily: AppTypography.sans,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                     color: badgeText,
@@ -329,7 +329,7 @@ class _TaskBudgetBreakdownSectionState
                                 task.taskId,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'JetBrains Mono',
+                                  fontFamily: AppTypography.monoFamily,
                                   fontSize: 10,
                                   color: Color(0xFF8A7A70),
                                 ),
@@ -340,7 +340,7 @@ class _TaskBudgetBreakdownSectionState
                           Text(
                             task.taskName,
                             style: const TextStyle(
-                              fontFamily: 'Be Vietnam Pro',
+                              fontFamily: AppTypography.sans,
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF1A1C1A),
@@ -451,7 +451,7 @@ class _TaskBudgetBreakdownSectionState
                       label: const Text(
                         'Xem chi tiết công việc',
                         style: TextStyle(
-                          fontFamily: 'Be Vietnam Pro',
+                          fontFamily: AppTypography.sans,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -488,7 +488,7 @@ class _TaskBudgetBreakdownSectionState
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Be Vietnam Pro',
+            fontFamily: AppTypography.sans,
             fontSize: 11,
             color: subtextColor,
           ),
@@ -500,7 +500,7 @@ class _TaskBudgetBreakdownSectionState
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: AppTypography.monoFamily,
               fontSize: 11,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
               color: valueColor,

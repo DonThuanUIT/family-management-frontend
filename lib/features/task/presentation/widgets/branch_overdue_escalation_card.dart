@@ -53,7 +53,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đôn Đốc Tiến Độ',
+                    'Nhắc tiến độ',
                     style: TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 16,
@@ -151,7 +151,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Nội dung tin nhắn đôn đốc:',
+              'Nội dung tin nhắn nhắc nhở:',
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 11.5,
@@ -520,7 +520,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                   label: Text(
                                     onNudge == null
                                         ? 'Chưa hỗ trợ gửi'
-                                        : 'Đôn đốc ngay',
+                                        : 'Nhắc ngay',
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.danger,
