@@ -5,6 +5,8 @@ import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal xác nhận thu hồi mã mời (US-34 & AC-06).
 class RevokeInviteDialog extends ConsumerStatefulWidget {
   final PositionLinkItemModel item;
@@ -75,12 +77,12 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Thu Hồi Mã Mời Gia Phả',
+                          appTr('Thu Hồi Mã Mời Gia Phả'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 17,
@@ -90,7 +92,7 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Vô hiệu hóa sớm mã truy cập gia nhập',
+                          appTr('Vô hiệu hóa sớm mã truy cập gia nhập'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Color(0xFF54433E),
@@ -123,8 +125,8 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                   children: [
                     Row(
                       children: [
-                        const Text(
-                          'Mã mời: ',
+                        Text(
+                          appTr('Mã mời: '),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -144,8 +146,8 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Text(
-                          'Đối tượng / Tên: ',
+                        Text(
+                          appTr('Đối tượng / Tên: '),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -167,15 +169,17 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Text(
-                          'Lượt đã dùng: ',
+                        Text(
+                          appTr('Lượt đã dùng: '),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
                           ),
                         ),
                         Text(
-                          '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
+                          appTr(
+                            '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 12.5,
@@ -198,7 +202,7 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFFFDAD6)),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
@@ -209,7 +213,9 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Sau khi thu hồi, mã mời này sẽ chuyển sang trạng thái "Đã Thu Hồi". Con cháu sẽ không thể sử dụng mã này để đăng ký hoặc nhận vị trí.',
+                        appTr(
+                          'Sau khi thu hồi, mã mời này sẽ chuyển sang trạng thái "Đã Thu Hồi". Con cháu sẽ không thể sử dụng mã này để đăng ký hoặc nhận vị trí.',
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF93000A),
@@ -240,8 +246,8 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Hủy Bỏ',
+                    child: Text(
+                      appTr('Hủy Bỏ'),
                       style: TextStyle(
                         color: Color(0xFF54433E),
                         fontWeight: FontWeight.w600,
@@ -262,7 +268,9 @@ class _RevokeInviteDialogState extends ConsumerState<RevokeInviteDialog> {
                           )
                         : const Icon(Icons.delete_outline, size: 16),
                     label: Text(
-                      _isLoading ? 'Đang thu hồi...' : 'Xác Nhận Thu Hồi',
+                      _isLoading
+                          ? appTr('Đang thu hồi...')
+                          : appTr('Xác Nhận Thu Hồi'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,

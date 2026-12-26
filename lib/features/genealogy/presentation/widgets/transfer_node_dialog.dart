@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại điều chuyển chi nhánh hoặc thành viên kèm cảnh báo lỗi đệ quy trực quan (US-28, Task #108).
 class TransferNodeDialog extends ConsumerStatefulWidget {
   final BranchTreeNodeDto rootTree;
@@ -98,7 +100,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
     }
 
     if (_selectedSourceBranchId == _selectedTargetParentBranchId) {
-      return 'Chi nhánh không thể tự nhận chính nó làm nhánh cha!';
+      return appTr('Chi nhánh không thể tự nhận chính nó làm nhánh cha!');
     }
 
     final sourceNode = _findBranch(widget.rootTree, _selectedSourceBranchId);
@@ -112,7 +114,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
       );
       final targetName =
           targetNode?.branchName ?? _selectedTargetParentBranchId;
-      return 'VI PHẠM VÒNG LẶP ĐỆ QUY (CYCLIC LOOP): Chi nhánh đích "$targetName" hiện là nhánh con/cháu trực thuộc của "${sourceNode.branchName}". Việc đảo ngược quan hệ cha-con sẽ tạo vòng lặp khép kín làm sập cấu trúc cây gia phả!';
+      return appTr(
+        'VI PHẠM VÒNG LẶP ĐỆ QUY (CYCLIC LOOP): Chi nhánh đích "$targetName" hiện là nhánh con/cháu trực thuộc của "${sourceNode.branchName}". Việc đảo ngược quan hệ cha-con sẽ tạo vòng lặp khép kín làm sập cấu trúc cây gia phả!',
+      );
     }
 
     return null;
@@ -129,7 +133,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
     );
     if (targetBranch != null &&
         _selectedMember!.generation < targetBranch.generationLevel) {
-      return 'LỖI PHÂN CẤP THẾ HỆ: Thành viên đời ${_selectedMember!.generation} không thể chuyển sang chi nhánh đời ${targetBranch.generationLevel} (${_selectedMember!.generation} < ${targetBranch.generationLevel}).';
+      return appTr(
+        'LỖI PHÂN CẤP THẾ HỆ: Thành viên đời ${_selectedMember!.generation} không thể chuyển sang chi nhánh đời ${targetBranch.generationLevel} (${_selectedMember!.generation} < ${targetBranch.generationLevel}).',
+      );
     }
     return null;
   }
@@ -150,9 +156,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
           _selectedSourceBranchId,
         );
         if (sourceNode == null)
-          throw Exception('Không tìm thấy chi nhánh nguồn');
+          throw Exception(appTr('Không tìm thấy chi nhánh nguồn'));
         if (_selectedTargetParentBranchId == null) {
-          throw Exception('Vui lòng chọn nhánh cha đích');
+          throw Exception(appTr('Vui lòng chọn nhánh cha đích'));
         }
 
         await repo.updateBranch(
@@ -167,10 +173,10 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
       } else {
         // Điều chuyển thành viên
         if (_selectedMember == null) {
-          throw Exception('Vui lòng chọn thành viên cần điều chuyển');
+          throw Exception(appTr('Vui lòng chọn thành viên cần điều chuyển'));
         }
         if (_selectedTargetBranchForMember == null) {
-          throw Exception('Vui lòng chọn chi nhánh đích');
+          throw Exception(appTr('Vui lòng chọn chi nhánh đích'));
         }
 
         await repo.assignMemberToBranch(
@@ -190,8 +196,10 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
           SnackBar(
             content: Text(
               _transferMode == 0
-                  ? 'Điều chuyển chi nhánh thành công!'
-                  : 'Điều chuyển thành viên sang chi nhánh mới thành công!',
+                  ? appTr('Điều chuyển chi nhánh thành công!')
+                  : appTr(
+                      'Điều chuyển thành viên sang chi nhánh mới thành công!',
+                    ),
             ),
             backgroundColor: const Color(0xFF006E2A),
           ),
@@ -253,12 +261,12 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Điều Chuyển Phả Hệ',
+                          appTr('Điều Chuyển Phả Hệ'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 18,
@@ -267,7 +275,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                           ),
                         ),
                         Text(
-                          'Chuyển một thành viên hoặc cả nhánh sang nhánh cha khác',
+                          appTr(
+                            'Chuyển một thành viên hoặc cả nhánh sang nhánh cha khác',
+                          ),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11.5,
@@ -287,15 +297,15 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
 
               // Segmented Control: Chọn đối tượng điều chuyển
               SegmentedButton<int>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 0,
-                    label: Text('Điều chuyển Chi Nhánh'),
+                    label: Text(appTr('Điều chuyển Chi Nhánh')),
                     icon: Icon(Icons.account_tree_outlined, size: 18),
                   ),
                   ButtonSegment(
                     value: 1,
-                    label: Text('Điều chuyển Thành Viên'),
+                    label: Text(appTr('Điều chuyển Thành Viên')),
                     icon: Icon(Icons.person_outline, size: 18),
                   ),
                 ],
@@ -322,8 +332,8 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
               // Nội dung form theo Mode
               if (_transferMode == 0) ...[
                 // 1. Chọn Chi Nhánh Nguồn
-                const Text(
-                  '1. Chọn chi nhánh cần điều chuyển:',
+                Text(
+                  appTr('1. Chọn chi nhánh cần điều chuyển:'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -354,7 +364,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                     return DropdownMenuItem(
                       value: b.branchId,
                       child: Text(
-                        '${b.branchName} (Đời ${b.generationLevel})${isRoot ? ' • [Nhánh Gốc]' : ''}',
+                        appTr(
+                          '${b.branchName} (Đời ${b.generationLevel})${isRoot ? ' • [Nhánh Gốc]' : ''}',
+                        ),
                         style: TextStyle(
                           fontWeight: isRoot
                               ? FontWeight.bold
@@ -375,8 +387,8 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 const SizedBox(height: 16),
 
                 // 2. Chọn Nhánh Cha Đích
-                const Text(
-                  '2. Chọn nhánh cha đích mới:',
+                Text(
+                  appTr('2. Chọn nhánh cha đích mới:'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -392,7 +404,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   icon: AppTheme.dropdownIcon,
                   isExpanded: true,
                   value: _selectedTargetParentBranchId,
-                  hint: const Text('-- Chọn nhánh cha muốn kết nối vào --'),
+                  hint: Text(appTr('-- Chọn nhánh cha muốn kết nối vào --')),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -408,7 +420,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                       value: b.branchId,
                       enabled: !isSource,
                       child: Text(
-                        '${b.branchName} (Đời ${b.generationLevel})${isSource ? ' [Nhánh hiện tại]' : ''}',
+                        appTr(
+                          '${b.branchName} (Đời ${b.generationLevel})${isSource ? ' [Nhánh hiện tại]' : ''}',
+                        ),
                         style: TextStyle(
                           color: isSource ? Colors.grey : Colors.black87,
                           fontWeight: isSource
@@ -427,8 +441,8 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 ),
               ] else ...[
                 // Mode 1: Điều chuyển thành viên
-                const Text(
-                  '1. Chọn thành viên cần điều chuyển:',
+                Text(
+                  appTr('1. Chọn thành viên cần điều chuyển:'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -442,7 +456,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                     return membersAsync.when(
                       loading: () => const LinearProgressIndicator(),
                       error: (e, _) => Text(
-                        'Lỗi tải thành viên: $e',
+                        appTr('Lỗi tải thành viên: $e'),
                         style: const TextStyle(color: Colors.red),
                       ),
                       data: (members) {
@@ -467,7 +481,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                           value: isSelectedValueValid
                               ? _selectedMember!.memberId
                               : null,
-                          hint: const Text('-- Chọn thành viên dòng họ --'),
+                          hint: Text(appTr('-- Chọn thành viên dòng họ --')),
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -481,7 +495,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                             return DropdownMenuItem(
                               value: m.memberId,
                               child: Text(
-                                '${m.fullName} • Mã: ${m.memberId} (Đời ${m.generation})',
+                                appTr(
+                                  '${m.fullName} • Mã: ${m.memberId} (Đời ${m.generation})',
+                                ),
                               ),
                             );
                           }).toList(),
@@ -500,8 +516,8 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                 const SizedBox(height: 16),
 
                 // 2. Chọn Chi Nhánh Đích
-                const Text(
-                  '2. Chọn chi nhánh đích chuyển tới:',
+                Text(
+                  appTr('2. Chọn chi nhánh đích chuyển tới:'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -517,7 +533,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                   icon: AppTheme.dropdownIcon,
                   isExpanded: true,
                   value: _selectedTargetBranchForMember,
-                  hint: const Text('-- Chọn chi nhánh chuyển tới --'),
+                  hint: Text(appTr('-- Chọn chi nhánh chuyển tới --')),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -531,7 +547,9 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                     return DropdownMenuItem(
                       value: b.branchId,
                       child: Text(
-                        '${b.branchName} • Đời ${b.generationLevel} (${b.memberCount} thành viên)',
+                        appTr(
+                          '${b.branchName} • Đời ${b.generationLevel} (${b.memberCount} thành viên)',
+                        ),
                       ),
                     );
                   }).toList(),
@@ -640,7 +658,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Lỗi máy chủ: $_backendErrorMessage',
+                          appTr('Lỗi máy chủ: $_backendErrorMessage'),
                           style: const TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFFBA1A1A),
@@ -668,7 +686,7 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         vertical: 12,
                       ),
                     ),
-                    child: const Text('Hủy'),
+                    child: Text(appTr('Hủy')),
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
@@ -685,10 +703,10 @@ class _TransferNodeDialogState extends ConsumerState<TransferNodeDialog> {
                         : const Icon(Icons.check, size: 18),
                     label: Text(
                       _isSubmitting
-                          ? 'Đang xử lý...'
+                          ? appTr('Đang xử lý...')
                           : (_transferMode == 0
-                                ? 'Xác Nhận Đổi Nhánh Cha'
-                                : 'Xác Nhận Đổi Chi Phái'),
+                                ? appTr('Xác Nhận Đổi Nhánh Cha')
+                                : appTr('Xác Nhận Đổi Chi Phái')),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: kPrimaryColor,

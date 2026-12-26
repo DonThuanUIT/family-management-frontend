@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal tạo mã mời chung dòng họ hoặc phân nhánh (US-34 & US-16)
 class CreateGeneralInviteDialog extends ConsumerStatefulWidget {
   final VoidCallback? onCreated;
@@ -105,12 +107,12 @@ class _CreateGeneralInviteDialogState
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tạo Mã Mời Gia Phả Mới',
+                          appTr('Tạo Mã Mời Gia Phả Mới'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 17,
@@ -120,7 +122,9 @@ class _CreateGeneralInviteDialogState
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Phát hành mã mời tham gia gia phả hoặc phân nhánh',
+                          appTr(
+                            'Phát hành mã mời tham gia gia phả hoặc phân nhánh',
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             color: Color(0xFF54433E),
@@ -141,8 +145,8 @@ class _CreateGeneralInviteDialogState
               const SizedBox(height: 18),
 
               // 2. Select Target Branch
-              const Text(
-                'Phân nhánh áp dụng:',
+              Text(
+                appTr('Phân nhánh áp dụng:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -174,10 +178,10 @@ class _CreateGeneralInviteDialogState
                     ),
                     items: [
                       if (canCreateClanWide)
-                        const DropdownMenuItem<String?>(
+                        DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
-                            '🏛️ Toàn Tộc (Chi Gốc / Tất cả các nhánh)',
+                            appTr('🏛️ Toàn Tộc (Chi Gốc / Tất cả các nhánh)'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -203,8 +207,8 @@ class _CreateGeneralInviteDialogState
               const SizedBox(height: 18),
 
               // 3. Max Uses selection
-              const Text(
-                'Số lượt sử dụng tối đa (max_uses):',
+              Text(
+                appTr('Số lượt sử dụng tối đa (max_uses):'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -218,7 +222,7 @@ class _CreateGeneralInviteDialogState
                 children: _maxUsesOptions.map((uses) {
                   final isSelected = _selectedMaxUses == uses;
                   return ChoiceChip(
-                    label: Text('$uses lượt'),
+                    label: Text(appTr('$uses lượt')),
                     selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
@@ -249,8 +253,8 @@ class _CreateGeneralInviteDialogState
               const SizedBox(height: 18),
 
               // 4. Validity Days selection
-              const Text(
-                'Thời hạn hiệu lực:',
+              Text(
+                appTr('Thời hạn hiệu lực:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -264,7 +268,7 @@ class _CreateGeneralInviteDialogState
                 children: _validityDaysOptions.map((days) {
                   final isSelected = _selectedValidityDays == days;
                   return ChoiceChip(
-                    label: Text('$days ngày'),
+                    label: Text(appTr('$days ngày')),
                     selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
@@ -302,7 +306,7 @@ class _CreateGeneralInviteDialogState
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFE6DFD8)),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
@@ -313,7 +317,9 @@ class _CreateGeneralInviteDialogState
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Mã mời chung cho phép nhiều con cháu cùng sử dụng link hoặc mã để đăng ký gia nhập dòng họ. Sau khi đạt đủ số lượt hoặc hết hạn, mã sẽ tự động khóa.',
+                        appTr(
+                          'Mã mời chung cho phép nhiều con cháu cùng sử dụng link hoặc mã để đăng ký gia nhập dòng họ. Sau khi đạt đủ số lượt hoặc hết hạn, mã sẽ tự động khóa.',
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF54433E),
@@ -344,8 +350,8 @@ class _CreateGeneralInviteDialogState
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Hủy Bỏ',
+                    child: Text(
+                      appTr('Hủy Bỏ'),
                       style: TextStyle(
                         color: Color(0xFF54433E),
                         fontWeight: FontWeight.w600,
@@ -370,7 +376,9 @@ class _CreateGeneralInviteDialogState
                           )
                         : const Icon(Icons.add, size: 16),
                     label: Text(
-                      _isLoading ? 'Đang tạo...' : 'Tạo Mã Mời Ngay',
+                      _isLoading
+                          ? appTr('Đang tạo...')
+                          : appTr('Tạo Mã Mời Ngay'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,

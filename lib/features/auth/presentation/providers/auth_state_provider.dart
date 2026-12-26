@@ -8,6 +8,8 @@ import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/models/profile_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
 class AuthState {
@@ -49,9 +51,11 @@ class AuthNotifier extends Notifier<AuthState> {
   void handleSessionExpired() {
     if (state.status == AuthStatus.unauthenticated) return;
     ref.invalidate(dualRbacSessionProvider);
-    state = const AuthState(
+    state = AuthState(
       status: AuthStatus.unauthenticated,
-      errorMessage: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      errorMessage: appTr(
+        'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      ),
     );
   }
 
@@ -171,7 +175,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final token = await ref.read(biometricSessionStorageProvider).unlock();
       if (token == null || token.isEmpty) {
         throw Exception(
-          'Hãy đăng nhập bằng mật khẩu để bật lại sinh trắc học.',
+          appTr('Hãy đăng nhập bằng mật khẩu để bật lại sinh trắc học.'),
         );
       }
       final response = await ref
@@ -181,7 +185,9 @@ class AuthNotifier extends Notifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Không thể đăng nhập bằng sinh trắc học. Hãy thử lại hoặc dùng mật khẩu.',
+        errorMessage: appTr(
+          'Không thể đăng nhập bằng sinh trắc học. Hãy thử lại hoặc dùng mật khẩu.',
+        ),
       );
       rethrow;
     }

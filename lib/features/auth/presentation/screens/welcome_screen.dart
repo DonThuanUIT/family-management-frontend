@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../widgets/heritage_auth_split_shell.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
@@ -14,7 +16,7 @@ class WelcomeScreen extends ConsumerWidget {
       body: SafeArea(
         child: HeritageAuthSplitShell(
           maxMobileWidth: 460,
-          badgeLabel: 'GIA PHẢ & QUỸ DÒNG HỌ',
+          badgeLabel: appTr('GIA PHẢ & QUỸ DÒNG HỌ'),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -51,8 +53,8 @@ class WelcomeScreen extends ConsumerWidget {
               const SizedBox(height: 18),
 
               // Brand Titles
-              const Text(
-                'Dòng họ Việt Nam',
+              Text(
+                appTr('Dòng họ Việt Nam'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -61,8 +63,8 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Kết nối huyết thống • Gìn giữ cội nguồn',
+              Text(
+                appTr('Kết nối huyết thống • Gìn giữ cội nguồn'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13.5,
@@ -107,12 +109,12 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Tạo cây gia phả mới',
+                                appTr('Tạo cây gia phả mới'),
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
@@ -121,7 +123,9 @@ class WelcomeScreen extends ConsumerWidget {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Dành cho Trưởng tộc, người khởi lập dòng họ',
+                                appTr(
+                                  'Dành cho Trưởng tộc, người khởi lập dòng họ',
+                                ),
                                 style: TextStyle(
                                   color: Color(0xFFE5D5D0),
                                   fontSize: 12.5,
@@ -181,12 +185,12 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Nhập mã gia phả dòng họ',
+                                appTr('Nhập mã gia phả dòng họ'),
                                 style: TextStyle(
                                   color: Color(0xFF2B1810),
                                   fontSize: 16,
@@ -195,7 +199,7 @@ class WelcomeScreen extends ConsumerWidget {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Tham gia qua mã mời của gia tộc',
+                                appTr('Tham gia qua mã mời của gia tộc'),
                                 style: TextStyle(
                                   color: Color(0xFF7D6E66),
                                   fontSize: 12.5,
@@ -221,14 +225,14 @@ class WelcomeScreen extends ConsumerWidget {
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Đã có tài khoản? ',
+                  Text(
+                    appTr('Đã có tài khoản? '),
                     style: TextStyle(fontSize: 14.5, color: Color(0xFF2B1810)),
                   ),
                   GestureDetector(
                     onTap: () => context.push('/login'),
-                    child: const Text(
-                      'Đăng nhập ngay',
+                    child: Text(
+                      appTr('Đăng nhập ngay'),
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.bold,
@@ -269,8 +273,8 @@ class WelcomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
 
               // Footer Quote
-              const Text(
-                'Gắn kết con cháu • Minh bạch quỹ dòng họ',
+              Text(
+                appTr('Gắn kết con cháu • Minh bạch quỹ dòng họ'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

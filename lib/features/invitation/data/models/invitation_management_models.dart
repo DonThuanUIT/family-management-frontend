@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái vòng đời của mã mời (US-34 & US-16 & US-18)
 enum InvitationCodeStatus {
   active(
@@ -27,13 +29,14 @@ enum InvitationCodeStatus {
     Icons.cancel_outlined,
   );
 
-  final String label;
+  final String _label;
+  String get label => appTr(_label);
   final Color textColor;
   final Color bgColor;
   final IconData icon;
 
   const InvitationCodeStatus(
-    this.label,
+    this._label,
     this.textColor,
     this.bgColor,
     this.icon,

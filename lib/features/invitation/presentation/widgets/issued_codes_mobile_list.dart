@@ -11,6 +11,8 @@ import 'extend_invite_dialog.dart';
 import 'revoke_invite_dialog.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Danh sách mã mời dạng thẻ trên thiết bị di động (US-34 & AC-06)
 class IssuedCodesMobileList extends ConsumerWidget {
   final List<PositionLinkItemModel> items;
@@ -23,12 +25,12 @@ class IssuedCodesMobileList extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 36),
         alignment: Alignment.center,
-        child: const Column(
+        child: Column(
           children: [
             Icon(Icons.search_off, size: 36, color: Color(0xFFDAC1BA)),
             SizedBox(height: 8),
             Text(
-              'Không tìm thấy mã mời nào phù hợp.',
+              appTr('Không tìm thấy mã mời nào phù hợp.'),
               style: TextStyle(fontSize: 13, color: Color(0xFF54433E)),
             ),
           ],
@@ -100,7 +102,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       const SizedBox(width: 4),
                       IconButton(
                         icon: const Icon(Icons.copy_rounded, size: 14),
-                        tooltip: 'Sao chép mã',
+                        tooltip: appTr('Sao chép mã'),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
                           minWidth: 24,
@@ -111,7 +113,9 @@ class IssuedCodesMobileList extends ConsumerWidget {
                           Clipboard.setData(ClipboardData(text: item.code));
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Đã sao chép mã mời: ${item.code}'),
+                              content: Text(
+                                appTr('Đã sao chép mã mời: ${item.code}'),
+                              ),
                               duration: const Duration(seconds: 2),
                               backgroundColor: const Color(0xFF8F482F),
                             ),
@@ -159,7 +163,9 @@ class IssuedCodesMobileList extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        item.isActivated ? '✓ Đã Kích Hoạt' : 'Chờ Kích Hoạt',
+                        item.isActivated
+                            ? appTr('✓ Đã Kích Hoạt')
+                            : appTr('Chờ Kích Hoạt'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 9.5,
@@ -202,7 +208,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      isGeneral ? 'Mã Chung' : 'Đích Danh',
+                      isGeneral ? appTr('Mã Chung') : appTr('Đích Danh'),
                       style: TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 9.5,
@@ -226,7 +232,9 @@ class IssuedCodesMobileList extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      '${item.branchName} ${item.generation > 0 ? "• Đời ${item.generation}" : ""}',
+                      appTr(
+                        '${item.branchName} ${item.generation > 0 ? "• Đời ${item.generation}" : ""}',
+                      ),
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: Color(0xFF54433E),
@@ -258,15 +266,15 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       spacing: 6,
                       runSpacing: 2,
                       children: [
-                        const Text(
-                          'Số lượt đã dùng:',
+                        Text(
+                          appTr('Số lượt đã dùng:'),
                           style: TextStyle(
                             fontSize: 11,
                             color: Color(0xFF54433E),
                           ),
                         ),
                         Text(
-                          '${item.usedCount} / ${item.maxUses} lượt',
+                          appTr('${item.usedCount} / ${item.maxUses} lượt'),
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
@@ -315,8 +323,10 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         item.expiresAt != null
-                            ? 'Hạn: ${dateFormat.format(item.expiresAt!)}'
-                            : 'Không thời hạn',
+                            ? appTr(
+                                'Hạn: ${dateFormat.format(item.expiresAt!)}',
+                              )
+                            : appTr('Không thời hạn'),
                         style: const TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -346,8 +356,8 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       size: 13,
                       color: Color(0xFF006E2A),
                     ),
-                    label: const Text(
-                      'Gia Hạn',
+                    label: Text(
+                      appTr('Gia Hạn'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -377,8 +387,8 @@ class IssuedCodesMobileList extends ConsumerWidget {
                         size: 13,
                         color: Color(0xFFBA1A1A),
                       ),
-                      label: const Text(
-                        'Thu Hồi',
+                      label: Text(
+                        appTr('Thu Hồi'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -400,7 +410,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
 
                   // Sao chép link
                   IconButton.outlined(
-                    tooltip: 'Sao chép link',
+                    tooltip: appTr('Sao chép link'),
                     icon: const Icon(
                       Icons.link,
                       size: 14,
@@ -417,7 +427,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'Đã sao chép link mời: ${item.shareableUrl}',
+                            appTr('Đã sao chép link mời: ${item.shareableUrl}'),
                           ),
                           backgroundColor: const Color(0xFF8F482F),
                         ),
@@ -427,7 +437,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
 
                   // Tái tạo mã
                   IconButton.outlined(
-                    tooltip: 'Tái tạo mã mới',
+                    tooltip: appTr('Tái tạo mã mới'),
                     icon: const Icon(
                       Icons.refresh_rounded,
                       size: 14,
@@ -448,7 +458,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
 
                   if (item.isActivated)
                     IconButton.outlined(
-                      tooltip: 'Xem trên cây',
+                      tooltip: appTr('Xem trên cây'),
                       icon: const Icon(
                         Icons.visibility_outlined,
                         size: 14,
@@ -485,8 +495,8 @@ class IssuedCodesMobileList extends ConsumerWidget {
           color: const Color(0xFFFFDAD6),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: const Text(
-          'Đã hết hạn',
+        child: Text(
+          appTr('Đã hết hạn'),
           style: TextStyle(
             fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,
@@ -502,8 +512,8 @@ class IssuedCodesMobileList extends ConsumerWidget {
           color: const Color(0xFFFFE0B2),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: const Text(
-          'Hết hạn hôm nay',
+        child: Text(
+          appTr('Hết hạn hôm nay'),
           style: TextStyle(
             fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,
@@ -520,7 +530,7 @@ class IssuedCodesMobileList extends ConsumerWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
-          'Còn $diff ngày',
+          appTr('Còn $diff ngày'),
           style: const TextStyle(
             fontFamily: AppTypography.monoFamily,
             fontSize: 9.5,

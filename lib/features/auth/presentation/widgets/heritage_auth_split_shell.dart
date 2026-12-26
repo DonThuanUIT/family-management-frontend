@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khung giao diện Auth thích ứng đa nền tảng theo chuẩn Stitch W1 & DESIGN.md:
 /// - Điện thoại / Màn hình hẹp (`< 960px`): Hiển thị 1 cột căn giữa (`maxMobileWidth`).
 /// - Máy tính / Web (`>= 960px`): Hiển thị Card Split-Screen 2 cột
@@ -152,7 +154,7 @@ class _HeritageShowcasePanel extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            badgeLabel,
+                            appTr(badgeLabel),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -164,8 +166,10 @@ class _HeritageShowcasePanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const Text(
-                      '“Cây có cội mới nở cành xanh ngọn,\nNước có nguồn mới bể rộng sông sâu.”',
+                    Text(
+                      appTr(
+                        '“Cây có cội mới nở cành xanh ngọn,\nNước có nguồn mới bể rộng sông sâu.”',
+                      ),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -175,8 +179,10 @@ class _HeritageShowcasePanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ vai trò kiện chung của dòng họ dành cho mọi thế hệ con cháu.',
+                    Text(
+                      appTr(
+                        'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ vai trò kiện chung của dòng họ dành cho mọi thế hệ con cháu.',
+                      ),
                       style: TextStyle(
                         fontSize: 13.5,
                         color: Color(0xFFF5E6E4),
@@ -187,23 +193,29 @@ class _HeritageShowcasePanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 Column(
-                  children: const [
+                  children: [
                     _PillarItem(
                       icon: Icons.account_tree_outlined,
-                      title: 'Cây gia phả trực quan',
-                      subtitle: 'Định vị thế hệ, chi phái và kết nối nguồn cội rõ ràng.',
+                      title: appTr('Cây gia phả trực quan'),
+                      subtitle: appTr(
+                        'Định vị thế hệ, chi phái và kết nối nguồn cội rõ ràng.',
+                      ),
                     ),
                     SizedBox(height: 14),
                     _PillarItem(
                       icon: Icons.verified_user_outlined,
-                      title: 'Sổ quỹ chung minh bạch',
-                      subtitle: 'Đối soát thu chi công khai và lưu vết kiểm toán toàn vẹn.',
+                      title: appTr('Sổ quỹ chung minh bạch'),
+                      subtitle: appTr(
+                        'Đối soát thu chi công khai và lưu vết kiểm toán toàn vẹn.',
+                      ),
                     ),
                     SizedBox(height: 14),
                     _PillarItem(
                       icon: Icons.celebration_outlined,
-                      title: 'Tổ vai trò kiện chu đáo',
-                      subtitle: 'Lịch âm dương nhắc giỗ tổ, phân việc BTC và dự toán ngân sách.',
+                      title: appTr('Tổ vai trò kiện chu đáo'),
+                      subtitle: appTr(
+                        'Lịch âm dương nhắc giỗ tổ, phân việc BTC và dự toán ngân sách.',
+                      ),
                     ),
                   ],
                 ),

@@ -12,6 +12,8 @@ import '../../../event/presentation/widgets/create_event_sheet.dart';
 import '../../data/models/notification_models.dart';
 import '../providers/notification_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal / Trang nhúng Trung Tâm Thông Báo Cảnh Báo Tiến Độ (US-08 & US-39)
 class NotificationCenterDialog extends ConsumerStatefulWidget {
   final bool embedded;
@@ -65,12 +67,12 @@ class _NotificationCenterDialogState
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Trung Tâm Thông Báo Gia Tộc',
+                      appTr('Trung Tâm Thông Báo Gia Tộc'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 17,
@@ -80,7 +82,9 @@ class _NotificationCenterDialogState
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Cảnh báo tiến độ công việc 24h & thông tri sự kiện',
+                      appTr(
+                        'Cảnh báo tiến độ công việc 24h & thông tri sự kiện',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -95,8 +99,8 @@ class _NotificationCenterDialogState
                     ? () => notifier.markAllAsRead()
                     : null,
                 icon: const Icon(Icons.done_all_rounded, size: 16),
-                label: const Text(
-                  'Đọc tất cả',
+                label: Text(
+                  appTr('Đọc tất cả'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: TextButton.styleFrom(
@@ -143,13 +147,13 @@ class _NotificationCenterDialogState
 
                   final chips = [
                     _buildCategoryChip(
-                      label: 'Tất cả',
+                      label: appTr('Tất cả'),
                       count: allCount,
                       isSelected: state.selectedCategory == null,
                       onTap: () => notifier.setCategory(null),
                     ),
                     _buildCategoryChip(
-                      label: 'Công việc (Task)',
+                      label: appTr('Công việc (Task)'),
                       count: taskCount,
                       isSelected:
                           state.selectedCategory ==
@@ -159,7 +163,7 @@ class _NotificationCenterDialogState
                           notifier.setCategory(NotificationCategoryEnum.task),
                     ),
                     _buildCategoryChip(
-                      label: 'Sự kiện',
+                      label: appTr('Sự kiện'),
                       count: eventCount,
                       isSelected:
                           state.selectedCategory ==
@@ -169,7 +173,7 @@ class _NotificationCenterDialogState
                           notifier.setCategory(NotificationCategoryEnum.event),
                     ),
                     _buildCategoryChip(
-                      label: 'Tài chính',
+                      label: appTr('Tài chính'),
                       count: financeCount,
                       isSelected:
                           state.selectedCategory ==
@@ -213,13 +217,13 @@ class _NotificationCenterDialogState
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    const Row(
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.bolt, size: 13, color: AppColors.amber),
                         SizedBox(width: 4),
                         Text(
-                          'Tự động nhắc nhở trước hạn chót 24h',
+                          appTr('Tự động nhắc nhở trước hạn chót 24h'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -242,8 +246,8 @@ class _NotificationCenterDialogState
                             ?.go('/death-anniversaries');
                       },
                       icon: const Icon(Icons.event_note_outlined, size: 14),
-                      label: const Text(
-                        'Lịch giỗ Âm lịch',
+                      label: Text(
+                        appTr('Lịch giỗ Âm lịch'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -263,8 +267,8 @@ class _NotificationCenterDialogState
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Chỉ chưa đọc:',
+                        Text(
+                          appTr('Chỉ chưa đọc:'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11.5,
@@ -324,7 +328,7 @@ class _NotificationCenterDialogState
                       ElevatedButton.icon(
                         onPressed: () => notifier.loadInitial(),
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Thử lại'),
+                        label: Text(appTr('Thử lại')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -337,7 +341,7 @@ class _NotificationCenterDialogState
               ? Container(
                   padding: const EdgeInsets.symmetric(vertical: 48),
                   alignment: Alignment.center,
-                  child: const Column(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
@@ -347,7 +351,7 @@ class _NotificationCenterDialogState
                       ),
                       SizedBox(height: 12),
                       Text(
-                        'Hiện không có thông báo nào trong mục này.',
+                        appTr('Hiện không có thông báo nào trong mục này.'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 13.5,
@@ -376,13 +380,15 @@ class _NotificationCenterDialogState
             color: AppColors.surfaceSubtle,
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.verified_outlined, size: 14, color: AppColors.emerald),
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Hệ thống kiểm toán & thông báo bất biến FamilyFund Heritage 2026',
+                  appTr(
+                    'Hệ thống kiểm toán & thông báo bất biến FamilyFund Heritage 2026',
+                  ),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11,
@@ -573,7 +579,7 @@ class _NotificationCenterDialogState
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'CẢNH BÁO 24H',
+                        appTr('CẢNH BÁO 24H'),
                         style: AppTypography.mono(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
@@ -604,7 +610,7 @@ class _NotificationCenterDialogState
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'GIỖ CHẠP',
+                        appTr('GIỖ CHẠP'),
                         style: AppTypography.mono(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
@@ -712,7 +718,9 @@ class _NotificationCenterDialogState
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Người mất: ${item.deceasedName} • Âm lịch: ${item.deathDateLunar} • Dương lịch: ${DateFormat('dd/MM/yyyy').format(item.deathDateSolar)}',
+                      appTr(
+                        'Người mất: ${item.deceasedName} • Âm lịch: ${item.deathDateLunar} • Dương lịch: ${DateFormat('dd/MM/yyyy').format(item.deathDateSolar)}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -749,21 +757,25 @@ class _NotificationCenterDialogState
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (ctx) => CreateEventSheet(
-                        initialEventName: 'Lễ Đám Giỗ ${item.deceasedName}',
+                        initialEventName: appTr(
+                          'Lễ Đám Giỗ ${item.deceasedName}',
+                        ),
                         initialLunarDate: item.deathDateLunar,
                         initialSolarDate: item.deathDateSolar,
                         initialLocation: item.suggestedLocation,
                         initialDescription:
                             item.suggestedDescription ??
-                            'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.',
+                            appTr(
+                              'Lễ tưởng niệm và cúng giỗ ${item.deceasedName} ngày ${item.deathDateLunar}. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.',
+                            ),
                         initialEstimatedBudget: item.suggestedBudget,
                         fromAnniversaryReminder: true,
                       ),
                     );
                   },
                   icon: const Icon(Icons.celebration_outlined, size: 14),
-                  label: const Text(
-                    'Tạo sự kiện Đám giỗ',
+                  label: Text(
+                    appTr('Tạo sự kiện Đám giỗ'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
@@ -797,8 +809,8 @@ class _NotificationCenterDialogState
                     }
                   },
                   icon: const Icon(Icons.arrow_forward, size: 14),
-                  label: const Text(
-                    'Xem Công Việc',
+                  label: Text(
+                    appTr('Xem Công Việc'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
@@ -826,8 +838,8 @@ class _NotificationCenterDialogState
                     final ok = await notifier.markAsRead(item.notificationId);
                     if (!ok) {
                       messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Không thể đánh dấu đã đọc.'),
+                        SnackBar(
+                          content: Text(appTr('Không thể đánh dấu đã đọc.')),
                           backgroundColor: AppColors.danger,
                         ),
                       );
@@ -844,8 +856,8 @@ class _NotificationCenterDialogState
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                   ),
-                  child: const Text(
-                    'Đánh dấu đã đọc',
+                  child: Text(
+                    appTr('Đánh dấu đã đọc'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,

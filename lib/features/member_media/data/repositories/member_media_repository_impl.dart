@@ -7,6 +7,8 @@ import '../../domain/repositories/member_media_repository.dart';
 import '../datasources/member_media_remote_data_source.dart';
 import '../models/member_media_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class MemberMediaRepositoryImpl implements MemberMediaRepository {
   final MemberMediaRemoteDataSource source;
   MemberMediaRepositoryImpl(this.source);
@@ -21,27 +23,36 @@ class MemberMediaRepositoryImpl implements MemberMediaRepository {
           : null;
       final status = e.response?.statusCode;
       final message = switch (code) {
-        'MEDIA_VERSION_CONFLICT' =>
+        'MEDIA_VERSION_CONFLICT' => appTr(
           'Hồ sơ đã được thay đổi. Tải bản mới trước khi lưu lại bản nháp.',
-        'ATTACHMENT_LIMIT_REACHED' => 'Hồ sơ đã đạt giới hạn 20 tư liệu.',
-        'UPLOAD_IN_PROGRESS' =>
+        ),
+        'ATTACHMENT_LIMIT_REACHED' => appTr(
+          'Hồ sơ đã đạt giới hạn 20 tư liệu.',
+        ),
+        'UPLOAD_IN_PROGRESS' => appTr(
           'Tư liệu đang được xử lý. Vui lòng thử lại sau.',
-        'IDEMPOTENCY_CONFLICT' =>
+        ),
+        'IDEMPOTENCY_CONFLICT' => appTr(
           'Nội dung lần thử lại không khớp. Hãy tạo lượt tải mới.',
-        'STORAGE_QUOTA_EXCEEDED' =>
+        ),
+        'STORAGE_QUOTA_EXCEEDED' => appTr(
           'Kho lưu trữ đã hết dung lượng. Vui lòng liên hệ quản trị viên.',
+        ),
         _ => switch (status) {
-          401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-          403 => 'Bạn không có quyền xem hoặc thay đổi nội dung này.',
-          404 => 'Nội dung không còn tồn tại hoặc không được phép xem.',
-          409 => 'Dữ liệu đã thay đổi. Tải bản mới trước khi thử lại.',
-          413 => 'File vượt quá dung lượng cho phép.',
-          415 => 'Chỉ hỗ trợ PDF, JPEG và PNG.',
-          429 => 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.',
-          503 => 'Kho lưu trữ tạm thời không khả dụng. Vui lòng thử lại sau.',
-          400 =>
+          401 => appTr('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'),
+          403 => appTr('Bạn không có quyền xem hoặc thay đổi nội dung này.'),
+          404 => appTr('Nội dung không còn tồn tại hoặc không được phép xem.'),
+          409 => appTr('Dữ liệu đã thay đổi. Tải bản mới trước khi thử lại.'),
+          413 => appTr('File vượt quá dung lượng cho phép.'),
+          415 => appTr('Chỉ hỗ trợ PDF, JPEG và PNG.'),
+          429 => appTr('Bạn thao tác quá nhanh. Vui lòng thử lại sau.'),
+          503 => appTr(
+            'Kho lưu trữ tạm thời không khả dụng. Vui lòng thử lại sau.',
+          ),
+          400 => appTr(
             'Nội dung không hợp lệ. Hãy kiểm tra file và thông tin đã nhập.',
-          _ => 'Không thể kết nối máy chủ. Vui lòng thử lại.',
+          ),
+          _ => appTr('Không thể kết nối máy chủ. Vui lòng thử lại.'),
         },
       };
       throw MediaFailure(
@@ -51,14 +62,14 @@ class MemberMediaRepositoryImpl implements MemberMediaRepository {
         statusCode: status,
       );
     } on FormatException {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'INVALID_RESPONSE',
-        message: 'Máy chủ trả về dữ liệu không hợp lệ.',
+        message: appTr('Máy chủ trả về dữ liệu không hợp lệ.'),
       );
     } on TypeError {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'INVALID_RESPONSE',
-        message: 'Máy chủ trả về dữ liệu không hợp lệ.',
+        message: appTr('Máy chủ trả về dữ liệu không hợp lệ.'),
       );
     }
   }

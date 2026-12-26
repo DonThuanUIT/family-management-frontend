@@ -7,6 +7,8 @@ import '../providers/member_media_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 Future<T?> showMediaDialog<T>(
   BuildContext context,
   WidgetRef ref,
@@ -75,16 +77,16 @@ class MediaDialogShell extends StatelessWidget {
         await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('Bỏ các thay đổi?'),
-                content: const Text('Nội dung chưa lưu sẽ bị xóa.'),
+                title: Text(appTr('Bỏ các thay đổi?')),
+                content: Text(appTr('Nội dung chưa lưu sẽ bị xóa.')),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Tiếp tục sửa'),
+                    child: Text(appTr('Tiếp tục sửa')),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Bỏ thay đổi'),
+                    child: Text(appTr('Bỏ thay đổi')),
                   ),
                 ],
               ),
@@ -105,7 +107,7 @@ class MediaDialogShell extends StatelessWidget {
         children: [
           Expanded(child: Text(title)),
           IconButton(
-            tooltip: 'Đóng',
+            tooltip: appTr('Đóng'),
             onPressed: busy ? null : () => _close(context),
             icon: const Icon(Icons.close),
           ),
@@ -115,7 +117,7 @@ class MediaDialogShell extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: busy ? null : () => _close(context),
-          child: const Text('Hủy'),
+          child: Text(appTr('Hủy')),
         ),
         ...actions,
       ],
@@ -141,7 +143,7 @@ class MediaError extends StatelessWidget {
           TextButton.icon(
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh),
-            label: const Text('Tải phiên bản mới (giữ bản nháp)'),
+            label: Text(appTr('Tải phiên bản mới (giữ bản nháp)')),
           ),
       ],
     ),
@@ -161,7 +163,7 @@ class VisibilityField extends StatelessWidget {
         style: AppTheme.dropdownTextStyle,
         icon: AppTheme.dropdownIcon,
         initialValue: value,
-        decoration: const InputDecoration(labelText: 'Ai được xem nội dung?'),
+        decoration: InputDecoration(labelText: appTr('Ai được xem nội dung?')),
         items: MediaVisibility.values
             .map((v) => DropdownMenuItem(value: v, child: Text(v.label)))
             .toList(),

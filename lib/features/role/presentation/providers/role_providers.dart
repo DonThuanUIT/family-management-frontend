@@ -7,6 +7,8 @@ import '../../data/models/role_models.dart';
 import '../../data/repositories/role_repository_impl.dart';
 import '../../domain/repositories/role_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum RoleManagementTab { branches, events, audit }
 
 class RoleManagementState {
@@ -78,8 +80,9 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage:
-            'Không thể tải dữ liệu phân quyền: ${formatErrorMessage(e)}',
+        errorMessage: appTr(
+          'Không thể tải dữ liệu phân quyền: ${formatErrorMessage(e)}',
+        ),
       );
     }
   }

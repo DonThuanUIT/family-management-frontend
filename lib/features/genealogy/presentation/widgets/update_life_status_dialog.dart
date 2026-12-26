@@ -7,6 +7,8 @@ import '../../data/models/branch_models.dart';
 import '../../data/models/member_demographics_models.dart';
 import '../providers/genealogy_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại cập nhật tình trạng sinh/tử, tính ngày giỗ âm lịch (US-27).
 class UpdateLifeStatusDialog extends ConsumerStatefulWidget {
   final BranchMemberItem member;
@@ -48,7 +50,7 @@ class _UpdateLifeStatusDialogState
   }
 
   String _formatDate(DateTime? dt) {
-    if (dt == null) return 'Chưa chọn';
+    if (dt == null) return appTr('Chưa chọn');
     final day = dt.day.toString().padLeft(2, '0');
     final month = dt.month.toString().padLeft(2, '0');
     final year = dt.year.toString();
@@ -67,9 +69,9 @@ class _UpdateLifeStatusDialogState
           : (initialDate.isBefore(firstDate) ? firstDate : initialDate),
       firstDate: firstDate,
       lastDate: now,
-      helpText: 'CHỌN NGÀY MẤT (DƯƠNG LỊCH)',
-      cancelText: 'HỦY',
-      confirmText: 'CHỌN',
+      helpText: appTr('CHỌN NGÀY MẤT (DƯƠNG LỊCH)'),
+      cancelText: appTr('HỦY'),
+      confirmText: appTr('CHỌN'),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -150,8 +152,8 @@ class _UpdateLifeStatusDialogState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Ghi Nhận Tình Trạng Sinh / Tử',
+                          Text(
+                            appTr('Ghi Nhận Tình Trạng Sinh / Tử'),
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -160,7 +162,9 @@ class _UpdateLifeStatusDialogState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${widget.member.fullName} • Đời ${widget.member.generation}',
+                            appTr(
+                              '${widget.member.fullName} • Đời ${widget.member.generation}',
+                            ),
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xFF7D6E66),
@@ -228,7 +232,7 @@ class _UpdateLifeStatusDialogState
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Còn Sống',
+                                  appTr('Còn Sống'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: !_isDeceased
@@ -282,7 +286,7 @@ class _UpdateLifeStatusDialogState
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Đã Mất',
+                                  appTr('Đã Mất'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: _isDeceased
@@ -331,8 +335,8 @@ class _UpdateLifeStatusDialogState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Ngày mất (Dương lịch) *',
+                                Text(
+                                  appTr('Ngày mất (Dương lịch) *'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Color(0xFF7D6E66),
@@ -373,7 +377,7 @@ class _UpdateLifeStatusDialogState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
                               Icon(
                                 Icons.brightness_3,
@@ -382,7 +386,7 @@ class _UpdateLifeStatusDialogState
                               ),
                               SizedBox(width: 6),
                               Text(
-                                'Ngày Giỗ Tự Động (Âm Lịch):',
+                                appTr('Ngày Giỗ Tự Động (Âm Lịch):'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -403,7 +407,7 @@ class _UpdateLifeStatusDialogState
                           if (age != null) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Hưởng thọ: $age tuổi',
+                              appTr('Hưởng thọ: $age tuổi'),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF5D4037),
@@ -420,8 +424,10 @@ class _UpdateLifeStatusDialogState
                   TextFormField(
                     controller: _burialPlaceController,
                     decoration: InputDecoration(
-                      labelText: 'Nơi an táng (không bắt buộc)',
-                      hintText: 'Ví dụ: Khu lăng mộ tổ họ Nguyễn, nghĩa trang quê nhà...',
+                      labelText: appTr('Nơi an táng (không bắt buộc)'),
+                      hintText: appTr(
+                        'Ví dụ: Khu lăng mộ tổ họ Nguyễn, nghĩa trang quê nhà...',
+                      ),
                       prefixIcon: const Icon(
                         Icons.location_on_outlined,
                         color: Color(0xFF8B1E1E),
@@ -455,7 +461,7 @@ class _UpdateLifeStatusDialogState
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFE2DCD5)),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
@@ -466,7 +472,9 @@ class _UpdateLifeStatusDialogState
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Chính sách phả hệ: Nút thành viên trên cây gia phả và toàn bộ lịch sử đóng góp quỹ dòng họ được bảo lưu vĩnh viễn. Tài khoản đăng nhập (nếu có) sẽ tự động bị khóa.',
+                            appTr(
+                              'Chính sách phả hệ: Nút thành viên trên cây gia phả và toàn bộ lịch sử đóng góp quỹ dòng họ được bảo lưu vĩnh viễn. Tài khoản đăng nhập (nếu có) sẽ tự động bị khóa.',
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Color(0xFF6B584E),
@@ -486,7 +494,7 @@ class _UpdateLifeStatusDialogState
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFBCE3C6)),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.info_outline,
@@ -496,7 +504,9 @@ class _UpdateLifeStatusDialogState
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Khi chọn "Còn Sống", các thông tin ngày mất và ngày giỗ âm lịch sẽ được xóa. Tài khoản của thành viên sẽ được mở lại trạng thái hoạt động.',
+                            appTr(
+                              'Khi chọn "Còn Sống", các thông tin ngày mất và ngày giỗ âm lịch sẽ được xóa. Tài khoản của thành viên sẽ được mở lại trạng thái hoạt động.',
+                            ),
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF1B5E20),
@@ -518,8 +528,8 @@ class _UpdateLifeStatusDialogState
                       onPressed: isLoading
                           ? null
                           : () => Navigator.of(context).pop(),
-                      child: const Text(
-                        'Hủy',
+                      child: Text(
+                        appTr('Hủy'),
                         style: TextStyle(color: Color(0xFF6B584E)),
                       ),
                     ),
@@ -530,9 +540,11 @@ class _UpdateLifeStatusDialogState
                           : () async {
                               if (_isDeceased && _selectedDeathDate == null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Vui lòng chọn ngày mất của thành viên',
+                                      appTr(
+                                        'Vui lòng chọn ngày mất của thành viên',
+                                      ),
                                     ),
                                     backgroundColor: Color(0xFF9B1C1C),
                                   ),
@@ -569,7 +581,7 @@ class _UpdateLifeStatusDialogState
                                   );
                                   Navigator.of(context).pop(true);
                                   messenger.showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Row(
                                         children: [
                                           Icon(
@@ -580,7 +592,9 @@ class _UpdateLifeStatusDialogState
                                           SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              'Đã cập nhật tình trạng thành viên.',
+                                              appTr(
+                                                'Đã cập nhật tình trạng thành viên.',
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -607,7 +621,9 @@ class _UpdateLifeStatusDialogState
                                             child: Text(
                                               error is DemographicsException
                                                   ? error.message
-                                                  : 'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
+                                                  : appTr(
+                                                      'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
+                                                    ),
                                             ),
                                           ),
                                         ],
@@ -630,7 +646,9 @@ class _UpdateLifeStatusDialogState
                             )
                           : const Icon(Icons.check, size: 18),
                       label: Text(
-                        isLoading ? 'Đang lưu...' : 'Lưu Cập Nhật',
+                        isLoading
+                            ? appTr('Đang lưu...')
+                            : appTr('Lưu Cập Nhật'),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(

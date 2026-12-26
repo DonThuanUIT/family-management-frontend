@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 import '../providers/auth_state_provider.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -98,8 +100,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Text(
-                  'GIA TỘC VIỆT NAM',
+                Text(
+                  appTr('GIA TỘC VIỆT NAM'),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -108,8 +110,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Kết nối huyết thống • Gìn giữ cội nguồn',
+                Text(
+                  appTr('Kết nối huyết thống • Gìn giữ cội nguồn'),
                   style: TextStyle(
                     fontSize: 14,
                     color: Color(0xFF6B584E),

@@ -5,6 +5,8 @@ import '../../../auth/data/models/auth_models.dart';
 import '../providers/join_requests_provider.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal nhập lý do Từ chối đơn xin gia nhập (US-17 & US-33).
 /// Tuân thủ quy chuẩn AC-06: Bắt buộc cung cấp lý do từ chối (1-500 ký tự).
 class RejectJoinRequestDialog extends ConsumerStatefulWidget {
@@ -41,11 +43,11 @@ class _RejectJoinRequestDialogState
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final List<String> _quickReasonTemplates = [
-    'Thông tin nhân thân không khớp gia phả',
-    'Số điện thoại liên lạc không phản hồi',
-    'Mã mời đã hết hiệu lực nội bộ',
-    'Cần bổ sung minh chứng gia phả trực hệ',
-    'Nhánh đề xuất không có mối liên kết xác minh',
+    appTr('Thông tin nhân thân không khớp gia phả'),
+    appTr('Số điện thoại liên lạc không phản hồi'),
+    appTr('Mã mời đã hết hiệu lực nội bộ'),
+    appTr('Cần bổ sung minh chứng gia phả trực hệ'),
+    appTr('Nhánh đề xuất không có mối liên kết xác minh'),
   ];
 
   @override
@@ -114,8 +116,8 @@ class _RejectJoinRequestDialogState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Từ Chối Đơn Xin Gia Nhập',
+                          Text(
+                            appTr('Từ Chối Đơn Xin Gia Nhập'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 18,
@@ -125,7 +127,9 @@ class _RejectJoinRequestDialogState
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Mã đơn: ${widget.request.requestId} • Ứng viên: ${widget.request.fullName}',
+                            appTr(
+                              'Mã đơn: ${widget.request.requestId} • Ứng viên: ${widget.request.fullName}',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.monoFamily,
                               fontSize: 12,
@@ -154,7 +158,7 @@ class _RejectJoinRequestDialogState
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFFFDAD6)),
                   ),
-                  child: const Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
@@ -165,7 +169,9 @@ class _RejectJoinRequestDialogState
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Khi từ chối, tài khoản tạm của ứng viên sẽ bị vô hiệu hóa an toàn và lý do sẽ được lưu vào biên bản kiểm toán.',
+                          appTr(
+                            'Khi từ chối, tài khoản tạm của ứng viên sẽ bị vô hiệu hóa an toàn và lý do sẽ được lưu vào biên bản kiểm toán.',
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             color: Color(0xFF93000A),
@@ -179,8 +185,8 @@ class _RejectJoinRequestDialogState
                 const SizedBox(height: 16),
 
                 // Quick reason template chips
-                const Text(
-                  'Gợi ý lý do từ chối thường gặp:',
+                Text(
+                  appTr('Gợi ý lý do từ chối thường gặp:'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -232,8 +238,8 @@ class _RejectJoinRequestDialogState
                 const SizedBox(height: 16),
 
                 // Multiline reason text field
-                const Text(
-                  'Lý do từ chối cụ thể (Bắt buộc) *',
+                Text(
+                  appTr('Lý do từ chối cụ thể (Bắt buộc) *'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13,
@@ -249,7 +255,9 @@ class _RejectJoinRequestDialogState
                   maxLines: 5,
                   maxLength: 500,
                   decoration: InputDecoration(
-                    hintText: 'Nhập chi tiết lý do từ chối để thông báo cho ứng viên...',
+                    hintText: appTr(
+                      'Nhập chi tiết lý do từ chối để thông báo cho ứng viên...',
+                    ),
                     hintStyle: const TextStyle(
                       fontSize: 12.5,
                       color: Color(0xFF85736E),
@@ -271,10 +279,12 @@ class _RejectJoinRequestDialogState
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Vui lòng nhập lý do từ chối (bắt buộc)';
+                      return appTr('Vui lòng nhập lý do từ chối (bắt buộc)');
                     }
                     if (value.trim().length > 500) {
-                      return 'Lý do từ chối không được vượt quá 500 ký tự';
+                      return appTr(
+                        'Lý do từ chối không được vượt quá 500 ký tự',
+                      );
                     }
                     return null;
                   },
@@ -313,8 +323,8 @@ class _RejectJoinRequestDialogState
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: const Text(
-                        'Hủy Bỏ',
+                      child: Text(
+                        appTr('Hủy Bỏ'),
                         style: TextStyle(
                           color: Color(0xFF54433E),
                           fontWeight: FontWeight.w600,
@@ -336,7 +346,9 @@ class _RejectJoinRequestDialogState
                             )
                           : const Icon(Icons.close_rounded, size: 18),
                       label: Text(
-                        isLoading ? 'Đang xử lý...' : 'Xác Nhận Từ Chối',
+                        isLoading
+                            ? appTr('Đang xử lý...')
+                            : appTr('Xác Nhận Từ Chối'),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,

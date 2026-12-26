@@ -7,6 +7,8 @@ import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/models/profile_models.dart';
 import 'auth_state_provider.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái quản lý thông tin hồ sơ cá nhân và đổi mật khẩu (US-22).
 class ProfileState {
   final UserProfileDto? profile;
@@ -112,7 +114,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
       state = state.copyWith(
         isUpdatingContact: false,
         profile: updated,
-        successMessage: 'Cập nhật thông tin liên lạc thành công.',
+        successMessage: appTr('Cập nhật thông tin liên lạc thành công.'),
       );
       return true;
     } catch (e) {
@@ -144,7 +146,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
       await dataSource.changePassword(request);
       state = state.copyWith(
         isChangingPassword: false,
-        successMessage: 'Đổi mật khẩu tài khoản thành công.',
+        successMessage: appTr('Đổi mật khẩu tài khoản thành công.'),
       );
       return true;
     } catch (e) {

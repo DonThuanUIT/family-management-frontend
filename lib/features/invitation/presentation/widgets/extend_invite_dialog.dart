@@ -6,6 +6,8 @@ import '../../data/models/position_link_models.dart';
 import '../providers/position_link_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal gia hạn mã mời: gia hạn số ngày và/hoặc tăng số lượt dùng (US-34 & AC-06)
 class ExtendInviteDialog extends ConsumerStatefulWidget {
   final PositionLinkItemModel item;
@@ -101,12 +103,12 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Gia Hạn Mã Mời Gia Phả',
+                          appTr('Gia Hạn Mã Mời Gia Phả'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 17,
@@ -116,7 +118,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Kéo dài thời gian hiệu lực và bổ sung số lượt dùng',
+                          appTr(
+                            'Kéo dài thời gian hiệu lực và bổ sung số lượt dùng',
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             color: Color(0xFF54433E),
@@ -149,8 +153,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Mã mời:',
+                        Text(
+                          appTr('Mã mời:'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -176,8 +180,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Đối tượng / Nhánh:',
+                        Text(
+                          appTr('Đối tượng / Nhánh:'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -202,8 +206,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Lượt đã dùng hiện tại:',
+                        Text(
+                          appTr('Lượt đã dùng hiện tại:'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -212,7 +216,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
+                            appTr(
+                              '${widget.item.usedCount} / ${widget.item.maxUses} lượt',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.monoFamily,
                               fontSize: 12.5,
@@ -231,8 +237,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Hạn dùng hiện tại:',
+                        Text(
+                          appTr('Hạn dùng hiện tại:'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -243,7 +249,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                           child: Text(
                             widget.item.expiresAt != null
                                 ? dateFormat.format(widget.item.expiresAt!)
-                                : 'Vô thời hạn',
+                                : appTr('Vô thời hạn'),
                             style: TextStyle(
                               fontFamily: AppTypography.monoFamily,
                               fontSize: 12.5,
@@ -264,8 +270,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
               const SizedBox(height: 18),
 
               // 3. Selection: Additional Days
-              const Text(
-                'Thêm thời gian hiệu lực:',
+              Text(
+                appTr('Thêm thời gian hiệu lực:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -279,7 +285,7 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                 children: _presetDays.map((days) {
                   final isSelected = _selectedAdditionalDays == days;
                   return ChoiceChip(
-                    label: Text('+$days ngày'),
+                    label: Text(appTr('+$days ngày')),
                     selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
@@ -326,7 +332,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Hạn mới sau gia hạn: ${dateFormat.format(_calculatedNewExpiry)}',
+                      appTr(
+                        'Hạn mới sau gia hạn: ${dateFormat.format(_calculatedNewExpiry)}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 12,
@@ -340,8 +348,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
               const SizedBox(height: 18),
 
               // 4. Max uses configuration
-              const Text(
-                'Cập nhật số lượt dùng tối đa:',
+              Text(
+                appTr('Cập nhật số lượt dùng tối đa:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -389,7 +397,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Đã dùng ${_widgetItemRemaining(widget.item, _targetMaxUses)}',
+                      appTr(
+                        'Đã dùng ${_widgetItemRemaining(widget.item, _targetMaxUses)}',
+                      ),
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: Color(0xFF54433E),
@@ -436,8 +446,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Hủy Bỏ',
+                    child: Text(
+                      appTr('Hủy Bỏ'),
                       style: TextStyle(
                         color: Color(0xFF54433E),
                         fontWeight: FontWeight.w600,
@@ -458,7 +468,9 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
                           )
                         : const Icon(Icons.check, size: 16),
                     label: Text(
-                      _isLoading ? 'Đang gia hạn...' : 'Xác Nhận Gia Hạn',
+                      _isLoading
+                          ? appTr('Đang gia hạn...')
+                          : appTr('Xác Nhận Gia Hạn'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -488,8 +500,8 @@ class _ExtendInviteDialogState extends ConsumerState<ExtendInviteDialog> {
   String _widgetItemRemaining(PositionLinkItemModel item, int newMax) {
     final remaining = newMax - item.usedCount;
     if (remaining > 0) {
-      return '(còn lại $remaining lượt sử dụng)';
+      return appTr('(còn lại $remaining lượt sử dụng)');
     }
-    return '(đạt giới hạn lượt dùng)';
+    return appTr('(đạt giới hạn lượt dùng)');
   }
 }

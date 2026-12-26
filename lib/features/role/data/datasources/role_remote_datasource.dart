@@ -5,6 +5,8 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/role_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RoleRemoteDataSource {
   final Dio _dio;
 
@@ -35,7 +37,7 @@ class RoleRemoteDataSource {
     if (body is! Map<String, dynamic> ||
         body['success'] != true ||
         body['data'] is! List) {
-      throw const FormatException('Dữ liệu nhật ký phân quyền không hợp lệ');
+      throw FormatException(appTr('Dữ liệu nhật ký phân quyền không hợp lệ'));
     }
     return (body['data'] as List)
         .map((item) => AuditLogModel.fromJson(item as Map<String, dynamic>))

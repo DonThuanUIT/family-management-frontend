@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal xem chi tiết đơn gia nhập dòng họ & điều chỉnh vị trí nhánh trước khi phê duyệt (US-33 & AC-08).
 class JoinRequestDetailDialog extends ConsumerStatefulWidget {
   final JoinRequestResponseDto request;
@@ -154,7 +156,9 @@ class _JoinRequestDetailDialogState
                           runSpacing: 4,
                           children: [
                             Text(
-                              'Đơn Xin Gia Nhập: ${widget.request.requestId}',
+                              appTr(
+                                'Đơn Xin Gia Nhập: ${widget.request.requestId}',
+                              ),
                               style: const TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 16,
@@ -167,7 +171,9 @@ class _JoinRequestDetailDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Mã mời: ${widget.request.inviteCode} • Nộp ngày: ${_formatDateTime(widget.request.createdAt)}',
+                          appTr(
+                            'Mã mời: ${widget.request.inviteCode} • Nộp ngày: ${_formatDateTime(widget.request.createdAt)}',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
@@ -198,42 +204,44 @@ class _JoinRequestDetailDialogState
 
                     // 1. Candidate Info Section
                     _buildSectionCard(
-                      title: '1. Thông Tin Ứng Viên Xin Gia Nhập',
+                      title: appTr('1. Thông Tin Ứng Viên Xin Gia Nhập'),
                       icon: Icons.person_outline,
                       content: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildInfoRow(
                             icon: Icons.badge_outlined,
-                            label: 'Họ và tên:',
+                            label: appTr('Họ và tên:'),
                             value: widget.request.fullName,
                             isBold: true,
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
                           _buildInfoRow(
                             icon: Icons.phone_outlined,
-                            label: 'Số điện thoại:',
+                            label: appTr('Số điện thoại:'),
                             value:
-                                widget.request.phoneNumber ?? 'Chưa cập nhật',
+                                widget.request.phoneNumber ??
+                                appTr('Chưa cập nhật'),
                             isMono: true,
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
                           _buildInfoRow(
                             icon: Icons.email_outlined,
-                            label: 'Email liên hệ:',
-                            value: widget.request.email ?? 'Không có',
+                            label: appTr('Email liên hệ:'),
+                            value: widget.request.email ?? appTr('Không có'),
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
                           _buildInfoRow(
                             icon: Icons.cake_outlined,
-                            label: 'Ngày sinh:',
-                            value: widget.request.dateOfBirth ?? 'Chưa rõ',
+                            label: appTr('Ngày sinh:'),
+                            value:
+                                widget.request.dateOfBirth ?? appTr('Chưa rõ'),
                             isMono: true,
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
                           _buildInfoRow(
                             icon: Icons.wc_outlined,
-                            label: 'Giới tính:',
+                            label: appTr('Giới tính:'),
                             value: _formatGender(widget.request.gender),
                           ),
                           if (widget.request.relationshipNote != null &&
@@ -243,7 +251,7 @@ class _JoinRequestDetailDialogState
                             const Divider(height: 16, color: Color(0xFFF0EDEB)),
                             _buildInfoRow(
                               icon: Icons.family_restroom_outlined,
-                              label: 'Ghi chú liên kết họ hàng:',
+                              label: appTr('Ghi chú liên kết họ hàng:'),
                               value: widget.request.relationshipNote!,
                               valueColor: const Color(0xFF8F482F),
                             ),
@@ -255,27 +263,31 @@ class _JoinRequestDetailDialogState
 
                     // 2. Proposed Position & Branch Override Card (US-33 & AC-08)
                     _buildSectionCard(
-                      title: '2. Vị Trí Cây Phả Hệ & Điều Chỉnh Chi Nhánh Tiếp Nhận',
+                      title: appTr(
+                        '2. Vị Trí Cây Phả Hệ & Điều Chỉnh Chi Nhánh Tiếp Nhận',
+                      ),
                       icon: Icons.account_tree_outlined,
                       content: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildInfoRow(
                             icon: Icons.merge_type_outlined,
-                            label: 'Loại đề xuất:',
+                            label: appTr('Loại đề xuất:'),
                             value:
                                 widget.request.proposalType ==
                                     ProposalType.newChildBranch
-                                ? 'Đề xuất tách chi nhánh con mới'
-                                : 'Gia nhập nhánh đã có sẵn',
+                                ? appTr('Đề xuất tách chi nhánh con mới')
+                                : appTr('Gia nhập nhánh đã có sẵn'),
                             valueColor: const Color(0xFF006E2A),
                             isBold: true,
                           ),
                           const Divider(height: 16, color: Color(0xFFF0EDEB)),
                           _buildInfoRow(
                             icon: Icons.format_list_numbered,
-                            label: 'Đời thứ đề xuất:',
-                            value: 'Đời ${widget.request.proposedGeneration}',
+                            label: appTr('Đời thứ đề xuất:'),
+                            value: appTr(
+                              'Đời ${widget.request.proposedGeneration}',
+                            ),
                             isMono: true,
                             isBold: true,
                           ),
@@ -305,9 +317,11 @@ class _JoinRequestDetailDialogState
                                       color: Color(0xFF8F482F),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Expanded(
+                                    Expanded(
                                       child: Text(
-                                        'Chi nhánh tiếp nhận chính thức (Trưởng tộc/nhánh có thể điều chỉnh):',
+                                        appTr(
+                                          'Chi nhánh tiếp nhận chính thức (Trưởng tộc/nhánh có thể điều chỉnh):',
+                                        ),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 12.5,
@@ -332,8 +346,8 @@ class _JoinRequestDetailDialogState
                                             color: const Color(0xFF006E2A),
                                           ),
                                         ),
-                                        child: const Text(
-                                          'Đã đổi nhánh',
+                                        child: Text(
+                                          appTr('Đã đổi nhánh'),
                                           style: TextStyle(
                                             fontFamily: AppTypography.sans,
                                             fontSize: 10,
@@ -410,7 +424,9 @@ class _JoinRequestDetailDialogState
                                   )
                                 else
                                   Text(
-                                    '${widget.request.targetBranchName ?? widget.request.targetBranchId} (Mã: ${widget.request.targetBranchId})',
+                                    appTr(
+                                      '${widget.request.targetBranchName ?? widget.request.targetBranchId} (Mã: ${widget.request.targetBranchId})',
+                                    ),
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 13,
@@ -420,8 +436,10 @@ class _JoinRequestDetailDialogState
                                   ),
 
                                 const SizedBox(height: 8),
-                                const Text(
-                                  'Gợi ý: Nếu người nộp đơn chọn nhầm chi nhánh, quý vị hãy chọn lại nhánh chính xác trước khi bấm Phê duyệt. Thành viên sẽ được thêm vào đúng nhánh đã chọn.',
+                                Text(
+                                  appTr(
+                                    'Gợi ý: Nếu người nộp đơn chọn nhầm chi nhánh, quý vị hãy chọn lại nhánh chính xác trước khi bấm Phê duyệt. Thành viên sẽ được thêm vào đúng nhánh đã chọn.',
+                                  ),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Color(0xFF6B584E),
@@ -433,8 +451,8 @@ class _JoinRequestDetailDialogState
                                 if (widget.request.proposalType ==
                                     ProposalType.newChildBranch) ...[
                                   const SizedBox(height: 12),
-                                  const Text(
-                                    'Tên chi nhánh con mới đề xuất:',
+                                  Text(
+                                    appTr('Tên chi nhánh con mới đề xuất:'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -459,7 +477,9 @@ class _JoinRequestDetailDialogState
                                           color: Color(0xFFDAC1BA),
                                         ),
                                       ),
-                                      hintText: 'Nhập tên chi nhánh con mới...',
+                                      hintText: appTr(
+                                        'Nhập tên chi nhánh con mới...',
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -519,8 +539,8 @@ class _JoinRequestDetailDialogState
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Đóng',
+                    child: Text(
+                      appTr('Đóng'),
                       style: TextStyle(
                         color: Color(0xFF54433E),
                         fontWeight: FontWeight.w600,
@@ -537,8 +557,8 @@ class _JoinRequestDetailDialogState
                         size: 16,
                         color: Color(0xFFBA1A1A),
                       ),
-                      label: const Text(
-                        'Từ Chối',
+                      label: Text(
+                        appTr('Từ Chối'),
                         style: TextStyle(
                           color: Color(0xFFBA1A1A),
                           fontWeight: FontWeight.bold,
@@ -571,10 +591,10 @@ class _JoinRequestDetailDialogState
                           : const Icon(Icons.check_circle_outline, size: 18),
                       label: Text(
                         isLoading
-                            ? 'Đang xử lý...'
+                            ? appTr('Đang xử lý...')
                             : (_isBranchChanged
-                                  ? 'Duyệt Vào Nhánh Mới'
-                                  : 'Phê Duyệt Đơn'),
+                                  ? appTr('Duyệt Vào Nhánh Mới')
+                                  : appTr('Phê Duyệt Đơn')),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -597,8 +617,8 @@ class _JoinRequestDetailDialogState
                     Text(
                       widget.request.approvalStatus ==
                               JoinRequestApprovalStatus.approved
-                          ? 'Đơn này đã được phê duyệt'
-                          : 'Đơn này đã bị từ chối',
+                          ? appTr('Đơn này đã được phê duyệt')
+                          : appTr('Đơn này đã bị từ chối'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -715,19 +735,19 @@ class _JoinRequestDetailDialogState
       case JoinRequestApprovalStatus.pending:
         bg = const Color(0xFFFFF4D3);
         fg = const Color(0xFF7A5900);
-        label = 'Chờ Duyệt';
+        label = appTr('Chờ Duyệt');
         icon = Icons.hourglass_top_rounded;
         break;
       case JoinRequestApprovalStatus.approved:
         bg = const Color(0xFFE8F5E9);
         fg = const Color(0xFF006E2A);
-        label = 'Đã Phê Duyệt';
+        label = appTr('Đã Phê Duyệt');
         icon = Icons.check_circle_outline;
         break;
       case JoinRequestApprovalStatus.rejected:
         bg = const Color(0xFFFFDAD6);
         fg = const Color(0xFFBA1A1A);
-        label = 'Đã Từ Chối';
+        label = appTr('Đã Từ Chối');
         icon = Icons.highlight_off_rounded;
         break;
     }
@@ -786,8 +806,8 @@ class _JoinRequestDetailDialogState
               const SizedBox(width: 8),
               Text(
                 isApproved
-                    ? 'Đơn Đã Được Phê duyệt'
-                    : 'Đơn Bị Từ Chối Gia Nhập',
+                    ? appTr('Đơn Đã Được Phê duyệt')
+                    : appTr('Đơn Bị Từ Chối Gia Nhập'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -802,14 +822,16 @@ class _JoinRequestDetailDialogState
           if (widget.request.reviewedAt != null) ...[
             const SizedBox(height: 4),
             Text(
-              'Thời gian duyệt: ${_formatDateTime(widget.request.reviewedAt)} • Người duyệt: ${widget.request.reviewedByAccountId ?? "Hệ thống"}',
+              appTr(
+                'Thời gian duyệt: ${_formatDateTime(widget.request.reviewedAt)} • Người duyệt: ${widget.request.reviewedByAccountId ?? "Hệ thống"}',
+              ),
               style: const TextStyle(fontSize: 11.5, color: Color(0xFF54433E)),
             ),
           ],
           if (!isApproved && widget.request.rejectionReason != null) ...[
             const SizedBox(height: 6),
             Text(
-              'Lý do từ chối: "${widget.request.rejectionReason}"',
+              appTr('Lý do từ chối: "${widget.request.rejectionReason}"'),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12,
@@ -825,8 +847,8 @@ class _JoinRequestDetailDialogState
 
   String _formatGender(String g) {
     if (g == 'Male') return 'Nam';
-    if (g == 'Female') return 'Nữ';
-    return 'Khác';
+    if (g == 'Female') return appTr('Nữ');
+    return appTr('Khác');
   }
 
   String _formatDateTime(String? iso) {

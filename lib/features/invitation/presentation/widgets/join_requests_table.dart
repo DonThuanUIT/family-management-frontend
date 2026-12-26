@@ -7,6 +7,8 @@ import 'join_request_detail_dialog.dart';
 import 'reject_join_request_dialog.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng dữ liệu hiển thị danh sách đơn xin gia nhập cho màn hình Desktop (US-33).
 class JoinRequestsTable extends ConsumerWidget {
   final List<JoinRequestResponseDto> requests;
@@ -71,14 +73,14 @@ class JoinRequestsTable extends ConsumerWidget {
                       dataRowMaxHeight: 76,
                       columnSpacing: 20,
                       horizontalMargin: 20,
-                      columns: const [
-                        DataColumn(label: Text('MÃ ĐƠN')),
-                        DataColumn(label: Text('ỨNG VIÊN XIN GIA NHẬP')),
-                        DataColumn(label: Text('PHÂN NHÁNH ĐỀ XUẤT')),
-                        DataColumn(label: Text('LOẠI ĐỀ XUẤT')),
-                        DataColumn(label: Text('NGÀY NỘP')),
-                        DataColumn(label: Text('TRẠNG THÁI')),
-                        DataColumn(label: Text('THAO TÁC')),
+                      columns: [
+                        DataColumn(label: Text(appTr('MÃ ĐƠN'))),
+                        DataColumn(label: Text(appTr('ỨNG VIÊN XIN GIA NHẬP'))),
+                        DataColumn(label: Text(appTr('PHÂN NHÁNH ĐỀ XUẤT'))),
+                        DataColumn(label: Text(appTr('LOẠI ĐỀ XUẤT'))),
+                        DataColumn(label: Text(appTr('NGÀY NỘP'))),
+                        DataColumn(label: Text(appTr('TRẠNG THÁI'))),
+                        DataColumn(label: Text(appTr('THAO TÁC'))),
                       ],
                       rows: requests.map((item) {
                         final isPending =
@@ -148,8 +150,8 @@ class JoinRequestsTable extends ConsumerWidget {
                                           item.gender == 'Male'
                                               ? 'Nam'
                                               : (item.gender == 'Female'
-                                                    ? 'Nữ'
-                                                    : 'Khác'),
+                                                    ? appTr('Nữ')
+                                                    : appTr('Khác')),
                                           style: const TextStyle(
                                             fontSize: 10,
                                             color: Color(0xFF54433E),
@@ -180,7 +182,9 @@ class JoinRequestsTable extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Đời thứ: Đời ${item.proposedGeneration}',
+                                    appTr(
+                                      'Đời thứ: Đời ${item.proposedGeneration}',
+                                    ),
                                     style: const TextStyle(
                                       fontFamily: AppTypography.monoFamily,
                                       fontSize: 11,
@@ -209,8 +213,8 @@ class JoinRequestsTable extends ConsumerWidget {
                                 child: Text(
                                   item.proposalType ==
                                           ProposalType.newChildBranch
-                                      ? 'Tách Chi Nhánh Mới'
-                                      : 'Gia Nhập Nhánh',
+                                      ? appTr('Tách Chi Nhánh Mới')
+                                      : appTr('Gia Nhập Nhánh'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11,
@@ -247,7 +251,9 @@ class JoinRequestsTable extends ConsumerWidget {
                                 children: [
                                   // Xem chi tiết
                                   Tooltip(
-                                    message: 'Xem hồ sơ chi tiết và điều chỉnh nhánh',
+                                    message: appTr(
+                                      'Xem hồ sơ chi tiết và điều chỉnh nhánh',
+                                    ),
                                     child: OutlinedButton(
                                       onPressed: () =>
                                           JoinRequestDetailDialog.show(
@@ -268,7 +274,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                           ),
                                         ),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
@@ -278,7 +284,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                           ),
                                           SizedBox(width: 4),
                                           Text(
-                                            'Chi Tiết',
+                                            appTr('Chi Tiết'),
                                             style: TextStyle(
                                               fontSize: 11.5,
                                               color: Color(0xFF54433E),
@@ -293,7 +299,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                     const SizedBox(width: 6),
                                     // Nút Duyệt
                                     Tooltip(
-                                      message: 'Phê duyệt gia nhập ngay',
+                                      message: appTr('Phê duyệt gia nhập ngay'),
                                       child: ElevatedButton(
                                         onPressed: () =>
                                             JoinRequestDetailDialog.show(
@@ -316,13 +322,13 @@ class JoinRequestsTable extends ConsumerWidget {
                                           ),
                                           elevation: 0,
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(Icons.check, size: 14),
                                             SizedBox(width: 4),
                                             Text(
-                                              'Duyệt',
+                                              appTr('Duyệt'),
                                               style: TextStyle(
                                                 fontSize: 11.5,
                                                 fontWeight: FontWeight.bold,
@@ -336,7 +342,7 @@ class JoinRequestsTable extends ConsumerWidget {
 
                                     // Nút Từ chối
                                     Tooltip(
-                                      message: 'Từ chối đơn gia nhập',
+                                      message: appTr('Từ chối đơn gia nhập'),
                                       child: OutlinedButton(
                                         onPressed: () =>
                                             RejectJoinRequestDialog.show(
@@ -357,7 +363,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                             ),
                                           ),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
@@ -367,7 +373,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                             ),
                                             SizedBox(width: 4),
                                             Text(
-                                              'Từ Chối',
+                                              appTr('Từ Chối'),
                                               style: TextStyle(
                                                 fontSize: 11.5,
                                                 color: Color(0xFFBA1A1A),
@@ -406,19 +412,19 @@ class JoinRequestsTable extends ConsumerWidget {
       case JoinRequestApprovalStatus.pending:
         bg = const Color(0xFFFFF4D3);
         fg = const Color(0xFF7A5900);
-        label = 'Chờ Duyệt';
+        label = appTr('Chờ Duyệt');
         icon = Icons.hourglass_top_rounded;
         break;
       case JoinRequestApprovalStatus.approved:
         bg = const Color(0xFFE8F5E9);
         fg = const Color(0xFF006E2A);
-        label = 'Đã Phê Duyệt';
+        label = appTr('Đã Phê Duyệt');
         icon = Icons.check_circle_outline;
         break;
       case JoinRequestApprovalStatus.rejected:
         bg = const Color(0xFFFFDAD6);
         fg = const Color(0xFFBA1A1A);
-        label = 'Đã Từ Chối';
+        label = appTr('Đã Từ Chối');
         icon = Icons.highlight_off_rounded;
         break;
     }
@@ -458,12 +464,12 @@ class JoinRequestsTable extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE6DFD8)),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(Icons.inbox_outlined, size: 48, color: Color(0xFF85736E)),
           SizedBox(height: 12),
           Text(
-            'Không có yêu cầu gia nhập nào phù hợp',
+            appTr('Không có yêu cầu gia nhập nào phù hợp'),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 15,
@@ -473,7 +479,9 @@ class JoinRequestsTable extends ConsumerWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Hãy kiểm tra lại bộ lọc trạng thái hoặc từ khóa tìm kiếm của quý vị.',
+            appTr(
+              'Hãy kiểm tra lại bộ lọc trạng thái hoặc từ khóa tìm kiếm của quý vị.',
+            ),
             style: TextStyle(fontSize: 12.5, color: Color(0xFF6B584E)),
           ),
         ],

@@ -22,6 +22,8 @@ import '../../../contribution/presentation/providers/branch_recursive_contributi
 import '../../../contribution/presentation/widgets/branch_contribution_breakdown_bottom_sheet.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng hiển thị thông tin chi tiết và danh sách thành viên của một Chi/Nhánh.
 /// Có thể hiển thị ở dạng Sidebar bên phải (trên Web/Tablet) hoặc Modal Bottom Sheet (trên Mobile).
 /// Hỗ trợ [US-23]: Tự động ẩn/khóa các nút Thêm/Sửa/Điều chuyển khi Trưởng nhánh xem chi ngoài phạm vi quản lý.
@@ -74,7 +76,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
       final query = _searchKeyword.toLowerCase();
       return m.fullName.toLowerCase().contains(query) ||
           m.roleInBranch.toLowerCase().contains(query) ||
-          'đời ${m.generation}'.contains(query);
+          appTr('đời ${m.generation}').contains(query);
     }).toList();
 
     return Container(
@@ -133,7 +135,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, size: 20, color: subtextColor),
-                  tooltip: 'Đóng bảng chi tiết',
+                  tooltip: appTr('Đóng bảng chi tiết'),
                   onPressed: widget.onClose,
                 ),
               ],
@@ -149,7 +151,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 Expanded(
                   child: _buildTabButton(
                     index: 0,
-                    title: 'Tổng Quan',
+                    title: appTr('Tổng Quan'),
                     icon: Icons.info_outline,
                     activeColor: primaryColor,
                   ),
@@ -158,7 +160,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 Expanded(
                   child: _buildTabButton(
                     index: 1,
-                    title: 'Thành Viên',
+                    title: appTr('Thành Viên'),
                     icon: Icons.group_outlined,
                     activeColor: primaryColor,
                   ),
@@ -167,7 +169,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 Expanded(
                   child: _buildTabButton(
                     index: 2,
-                    title: 'Công Đức',
+                    title: appTr('Công Đức'),
                     icon: Icons.stars_outlined,
                     activeColor: primaryColor,
                   ),
@@ -255,7 +257,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
       branchId: widget.branch.id,
       representativeId: widget.branch.representativeId,
       representativeName: widget.branch.representative,
-      actionName: 'thực hiện thao tác trên chi nhánh này',
+      actionName: appTr('thực hiện thao tác trên chi nhánh này'),
     );
 
     return SingleChildScrollView(
@@ -272,7 +274,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFFFD54F)),
               ),
-              child: const Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
@@ -283,7 +285,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Phạm vi chỉ đọc: Bạn đang xem chi nhánh ngoài phạm vi phụ trách. Các nút Thêm, Sửa, Điều chuyển đã tự động bị khóa theo phân quyền.',
+                      appTr(
+                        'Phạm vi chỉ đọc: Bạn đang xem chi nhánh ngoài phạm vi phụ trách. Các nút Thêm, Sửa, Điều chuyển đã tự động bị khóa theo phân quyền.',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -389,8 +393,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Thành viên',
+                        Text(
+                          appTr('Thành viên'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -409,8 +413,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 color: textColor,
                               ),
                             ),
-                            const Text(
-                              ' người',
+                            Text(
+                              appTr(' người'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: subtextColor,
@@ -419,10 +423,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        const Row(
+                        Row(
                           children: [
                             Text(
-                              'Xem danh sách',
+                              appTr('Xem danh sách'),
                               style: TextStyle(
                                 fontFamily: AppTypography.monoFamily,
                                 fontSize: 10,
@@ -455,8 +459,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Quỹ tích lũy chi',
+                      Text(
+                        appTr('Quỹ tích lũy chi'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11,
@@ -469,8 +473,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           data: (summary) => AppFormatters.formatVnd(
                             summary.totalRecursiveAmount,
                           ),
-                          loading: () => 'Đang tải…',
-                          error: (_, _) => 'Không tải được',
+                          loading: () => appTr('Đang tải…'),
+                          error: (_, _) => appTr('Không tải được'),
                         ),
                         style: const TextStyle(
                           fontFamily: AppTypography.monoFamily,
@@ -483,9 +487,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        widget.branch.kycStatus.replaceAll(
-                          'Đã KYC',
-                          'Đã kích hoạt',
+                        appTr(
+                          widget.branch.kycStatus.replaceAll(
+                            'Đã KYC',
+                            'Đã kích hoạt',
+                          ),
                         ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
@@ -513,8 +519,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'CHUỖI KẾ THỪA TRỰC HỆ:',
+                  Text(
+                    appTr('CHUỖI KẾ THỪA TRỰC HỆ:'),
                     style: TextStyle(
                       fontFamily: AppTypography.monoFamily,
                       fontSize: 10.5,
@@ -565,7 +571,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.history_edu_outlined,
@@ -574,7 +580,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      'Lược Sử & Phả Ký',
+                      appTr('Lược Sử & Phả Ký'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -588,7 +594,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 Text(
                   widget.branch.description.isNotEmpty
                       ? widget.branch.description
-                      : 'Hồ sơ nhánh chi phái được số hóa. Mọi con cháu thuộc chi phái đều được liên kết trực tiếp trên cây gia phả số.',
+                      : appTr(
+                          'Hồ sơ nhánh chi phái được số hóa. Mọi con cháu thuộc chi phái đều được liên kết trực tiếp trên cây gia phả số.',
+                        ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -604,7 +612,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
 
             // [US-23] Bộ nút thao tác quản trị: Thêm / Sửa / Điều chuyển
             Text(
-              'QUẢN TRỊ CHI NHÁNH:',
+              appTr('QUẢN TRỊ CHI NHÁNH:'),
               style: TextStyle(
                 fontFamily: AppTypography.monoFamily,
                 fontSize: 10.5,
@@ -618,12 +626,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             // 1. NÚT THÊM: Thêm thành viên vào chi (US-26 / US-23)
             _buildActionButton(
               context: context,
-              label: 'Thêm Thành Viên Vào Chi',
+              label: appTr('Thêm Thành Viên Vào Chi'),
               icon: Icons.person_add_alt_1,
               isEnabled: canManage,
               isPrimary: true,
               disabledReason:
-                  deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+                  deniedReason ??
+                  appTr('Không có quyền thêm thành viên vào chi này'),
               onPressed: () {
                 if (widget.onAddMember != null) {
                   widget.onAddMember!();
@@ -637,12 +646,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             // 1b. NÚT NHẬP HÀNG LOẠT: Nhập thành viên từ Excel/CSV (US-31)
             _buildActionButton(
               context: context,
-              label: 'Nhập Hàng Loạt (Excel/CSV)',
+              label: appTr('Nhập Hàng Loạt (Excel/CSV)'),
               icon: Icons.upload_file,
               isEnabled: canManage,
               isPrimary: false,
               disabledReason:
-                  deniedReason ?? 'Không có quyền nhập thành viên vào chi này',
+                  deniedReason ??
+                  appTr('Không có quyền nhập thành viên vào chi này'),
               onPressed: () => context.push('/members/import'),
             ),
             const SizedBox(height: 8),
@@ -651,13 +661,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             _buildActionButton(
               context: context,
               label: widget.branch.isRoot
-                  ? 'Chỉnh sửa chi gốc'
-                  : 'Chỉnh Sửa Thông Tin Chi',
+                  ? appTr('Chỉnh sửa chi gốc')
+                  : appTr('Chỉnh Sửa Thông Tin Chi'),
               icon: Icons.edit_note,
               isEnabled: canManage,
               isPrimary: false,
               disabledReason:
-                  deniedReason ?? 'Không có quyền chỉnh sửa chi này',
+                  deniedReason ?? appTr('Không có quyền chỉnh sửa chi này'),
               onPressed: () {
                 if (widget.branch.isRoot) {
                   if (widget.onEdit != null) {
@@ -675,13 +685,13 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             // 3. NÚT ĐIỀU CHUYỂN: Điều chuyển thành viên / chi (US-28 / US-23)
             _buildActionButton(
               context: context,
-              label: 'Điều Chuyển Thành Viên / Chi',
+              label: appTr('Điều Chuyển Thành Viên / Chi'),
               icon: Icons.alt_route_rounded,
               isEnabled: canManage && session.canTransferGenealogyNodes,
               isPrimary: false,
               disabledReason:
                   deniedReason ??
-                  'Chỉ Trưởng tộc hoặc quản trị viên được điều chuyển.',
+                  appTr('Chỉ Trưởng tộc hoặc quản trị viên được điều chuyển.'),
               onPressed: () {
                 if (widget.onTransfer != null) {
                   widget.onTransfer!();
@@ -700,8 +710,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 context.push('/clan-invites?branchId=${widget.branch.id}');
               },
               icon: const Icon(Icons.qr_code_2, size: 18, color: primaryColor),
-              label: const Text(
-                'Xuất Mã Mời Gia Phả Cho Chi Này',
+              label: Text(
+                appTr('Xuất Mã Mời Gia Phả Cho Chi Này'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.bold,
@@ -731,8 +741,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                 size: 18,
                 color: Color(0xFF006E2A),
               ),
-              label: const Text(
-                'Duyệt Đơn Xin Gia Nhập',
+              label: Text(
+                appTr('Duyệt Đơn Xin Gia Nhập'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.bold,
@@ -770,7 +780,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
     );
 
     return contributionAsync.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: Padding(
           padding: EdgeInsets.all(40),
           child: Column(
@@ -779,7 +789,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               CircularProgressIndicator(strokeWidth: 2, color: primaryColor),
               SizedBox(height: 12),
               Text(
-                'Đang tổng hợp công đức đệ quy...',
+                appTr('Đang tổng hợp công đức đệ quy...'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -821,8 +831,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
         final eventLabel =
             filterState.selectedEventName ??
             (filterState.selectedYear != null
-                ? 'Năm ${filterState.selectedYear}'
-                : 'Toàn bộ thời gian');
+                ? appTr('Năm ${filterState.selectedYear}')
+                : appTr('Toàn bộ thời gian'));
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -850,8 +860,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'TỔNG CÔNG ĐỨC ĐỆ QUY',
+                        Text(
+                          appTr('TỔNG CÔNG ĐỨC ĐỆ QUY'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -941,7 +951,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Tự thân: ${currencyFormatter.format(summary.directTotalAmount)} (${directPercent.toStringAsFixed(1)}%)',
+                          appTr(
+                            'Tự thân: ${currencyFormatter.format(summary.directTotalAmount)} (${directPercent.toStringAsFixed(1)}%)',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -949,7 +961,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           ),
                         ),
                         Text(
-                          'Nhánh con: ${currencyFormatter.format(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(1)}%)',
+                          appTr(
+                            'Nhánh con: ${currencyFormatter.format(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(1)}%)',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -975,8 +989,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   );
                 },
                 icon: const Icon(Icons.analytics_outlined, size: 18),
-                label: const Text(
-                  'Mở Bảng Phân Rã Tổng hợp theo chi',
+                label: Text(
+                  appTr('Mở Bảng Phân Rã Tổng hợp theo chi'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12.5,
@@ -997,8 +1011,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
 
               // Danh sách nhánh con tóm tắt
               if (summary.hasChildBranches) ...[
-                const Text(
-                  'CÁC NHÁNH CON TRỰC THUỘC:',
+                Text(
+                  appTr('CÁC NHÁNH CON TRỰC THUỘC:'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11.5,
@@ -1034,7 +1048,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 ),
                               ),
                               Text(
-                                'Đại diện: ${child.representativeName ?? 'Chưa chỉ định'} • Đời ${child.generationLevel ?? '?'}',
+                                appTr(
+                                  'Đại diện: ${child.representativeName ?? 'Chưa chỉ định'} • Đời ${child.generationLevel ?? '?'}',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11,
@@ -1211,7 +1227,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
       branchId: widget.branch.id,
       representativeId: widget.branch.representativeId,
       representativeName: widget.branch.representative,
-      actionName: 'thêm thành viên vào chi nhánh này',
+      actionName: appTr('thêm thành viên vào chi nhánh này'),
     );
 
     return Column(
@@ -1222,7 +1238,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Tìm thành viên theo tên, vai vế...',
+              hintText: appTr('Tìm thành viên theo tên, vai vế...'),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               prefixIcon: const Icon(
                 Icons.search,
@@ -1265,8 +1281,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               ? Center(
                   child: Text(
                     _searchKeyword.isEmpty
-                        ? 'Chưa có thành viên nào được đăng ký'
-                        : 'Không tìm thấy thành viên khớp từ khóa',
+                        ? appTr('Chưa có thành viên nào được đăng ký')
+                        : appTr('Không tìm thấy thành viên khớp từ khóa'),
                     style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 )
@@ -1306,7 +1322,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 attachmentId: null,
                                 version: member.avatarUrl.hashCode,
                               ),
-                              label: 'Ảnh chân dung ${member.fullName}',
+                              label: appTr('Ảnh chân dung ${member.fullName}'),
                               size: 36,
                             )
                           else
@@ -1374,7 +1390,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        'Đời ${member.generation}',
+                                        appTr('Đời ${member.generation}'),
                                         style: const TextStyle(
                                           fontFamily: AppTypography.monoFamily,
                                           fontSize: 9.5,
@@ -1406,7 +1422,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                       ),
                                       Flexible(
                                         child: Text(
-                                          'Giỗ: ${member.deathDateLunar}',
+                                          appTr(
+                                            'Giỗ: ${member.deathDateLunar}',
+                                          ),
                                           style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
@@ -1480,10 +1498,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             ),
                             child: Text(
                               isDeceased
-                                  ? 'Đã mất'
+                                  ? appTr('Đã mất')
                                   : (member.isActivated
-                                        ? 'Đã kích hoạt'
-                                        : 'Chờ liên kết'),
+                                        ? appTr('Đã kích hoạt')
+                                        : appTr('Chờ liên kết')),
                               style: TextStyle(
                                 fontFamily: AppTypography.monoFamily,
                                 fontSize: 9.5,
@@ -1497,7 +1515,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Xem hồ sơ thành viên',
+                            tooltip: appTr('Xem hồ sơ thành viên'),
                             icon: const Icon(
                               Icons.person_search_outlined,
                               size: 20,
@@ -1518,7 +1536,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             representativeId: widget.branch.representativeId,
                           ))
                             IconButton(
-                              tooltip: 'Sửa thông tin thành viên',
+                              tooltip: appTr('Sửa thông tin thành viên'),
                               icon: const Icon(Icons.edit_outlined, size: 18),
                               onPressed: () async {
                                 ref.invalidate(
@@ -1538,8 +1556,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     );
                                 if (context.mounted && saved == true) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Đã lưu thành viên'),
+                                    SnackBar(
+                                      content: Text(appTr('Đã lưu thành viên')),
                                     ),
                                   );
                                 }
@@ -1550,7 +1568,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                             representativeId: widget.branch.representativeId,
                           ))
                             IconButton(
-                              tooltip: 'Chỉnh sửa liên lạc',
+                              tooltip: appTr('Chỉnh sửa liên lạc'),
                               icon: const Icon(
                                 Icons.contact_phone_outlined,
                                 size: 18,
@@ -1571,8 +1589,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     );
                                 if (context.mounted && saved == true) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Đã lưu liên lạc'),
+                                    SnackBar(
+                                      content: Text(appTr('Đã lưu liên lạc')),
                                     ),
                                   );
                                 }
@@ -1586,7 +1604,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 size: 17,
                                 color: Color(0xFF8F482F),
                               ),
-                              tooltip: 'Ghi nhận sinh / tử',
+                              tooltip: appTr('Ghi nhận sinh / tử'),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(
                                 minWidth: 28,
@@ -1628,9 +1646,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                   if (mounted && widget.branch.id == branchId) {
                                     ScaffoldMessenger.of(this.context)
                                         .showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                              'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
+                                              appTr(
+                                                'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
+                                              ),
                                             ),
                                           ),
                                         );
@@ -1669,7 +1689,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Hiển thị: ${members.length} / ${widget.branch.memberCount} thành viên',
+                      appTr(
+                        'Hiển thị: ${members.length} / ${widget.branch.memberCount} thành viên',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
@@ -1677,7 +1699,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       ),
                     ),
                     Text(
-                      '${widget.branch.activatedMemberCount} đã kích hoạt',
+                      appTr(
+                        '${widget.branch.activatedMemberCount} đã kích hoạt',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
@@ -1710,8 +1734,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                               size: 17,
                               color: Colors.white,
                             ),
-                            label: const Text(
-                              'Thêm Thành Viên Vào Chi',
+                            label: Text(
+                              appTr('Thêm Thành Viên Vào Chi'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 13,
@@ -1730,7 +1754,9 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         : Tooltip(
                             message:
                                 deniedReason ??
-                                'Không có quyền thêm thành viên vào chi này',
+                                appTr(
+                                  'Không có quyền thêm thành viên vào chi này',
+                                ),
                             preferBelow: false,
                             child: InkWell(
                               onTap: () {
@@ -1748,7 +1774,10 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            deniedReason ?? 'Không có quyền thêm thành viên vào chi này',
+                                            deniedReason ??
+                                                appTr(
+                                                  'Không có quyền thêm thành viên vào chi này',
+                                                ),
                                             style: const TextStyle(
                                               fontSize: 12,
                                             ),
@@ -1770,7 +1799,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     color: const Color(0xFFD6CEC7),
                                   ),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(
@@ -1780,7 +1809,7 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                     ),
                                     SizedBox(width: 8),
                                     Text(
-                                      'Thêm Thành Viên',
+                                      appTr('Thêm Thành Viên'),
                                       style: TextStyle(
                                         fontFamily: AppTypography.sans,
                                         fontSize: 13,
@@ -1817,8 +1846,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                         size: 16,
                         color: primaryColor,
                       ),
-                      label: const Text(
-                        'Cấp Mã Mời Thành Viên',
+                      label: Text(
+                        appTr('Cấp Mã Mời Thành Viên'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12.5,

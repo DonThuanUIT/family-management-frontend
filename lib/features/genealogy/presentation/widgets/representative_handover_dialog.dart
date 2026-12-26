@@ -5,6 +5,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/branch_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RepresentativeHandoverResult {
   final bool confirmed;
   final String? replacementMemberId;
@@ -57,16 +59,16 @@ String formatRepresentativeOptionLabel(
   BranchMemberItem member, {
   BranchTreeNodeDto? representedBranch,
 }) {
-  final parts = <String>[member.fullName, 'Đời ${member.generation}'];
+  final parts = <String>[member.fullName, appTr('Đời ${member.generation}')];
   if (member.branchName != null && member.branchName!.trim().isNotEmpty) {
     parts.add(member.branchName!.trim());
   }
   final base = parts.join(' • ');
   if (representedBranch != null) {
-    return '$base (Đang đại diện ${representedBranch.branchName})';
+    return appTr('$base (Đang đại diện ${representedBranch.branchName})');
   }
   if (member.isDeceased) {
-    return '$base (Đã mất)';
+    return appTr('$base (Đã mất)');
   }
   return base;
 }
@@ -135,9 +137,9 @@ Future<bool> showLowerGenerationConfirmDialog({
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Cảnh Báo Thứ Bậc Đời',
+                          appTr('Cảnh Báo Thứ Bậc Đời'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -159,9 +161,15 @@ Future<bool> showLowerGenerationConfirmDialog({
                       ),
                     ),
                     child: Text(
-                      'Hiện vẫn còn thành viên Đời $highestAvailableGeneration đang hoạt động, '
-                      'trong khi "${selectedMember.fullName}" thuộc Đời ${selectedMember.generation}.\n\n'
-                      'Bạn có chắc chắn muốn giao vai trò người đại diện "$targetBranchName" cho thành viên đời thấp hơn không?',
+                      appTr(
+                            'Hiện vẫn còn thành viên Đời $highestAvailableGeneration đang hoạt động, ',
+                          ) +
+                          appTr(
+                            'trong khi "${selectedMember.fullName}" thuộc Đời ${selectedMember.generation}.\n\n',
+                          ) +
+                          appTr(
+                            'Bạn có chắc chắn muốn giao vai trò người đại diện "$targetBranchName" cho thành viên đời thấp hơn không?',
+                          ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -179,7 +187,7 @@ Future<bool> showLowerGenerationConfirmDialog({
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(88, 42),
                         ),
-                        child: const Text('Hủy'),
+                        child: Text(appTr('Hủy')),
                       ),
                       const SizedBox(width: 10),
                       FilledButton(
@@ -189,7 +197,7 @@ Future<bool> showLowerGenerationConfirmDialog({
                           foregroundColor: Colors.white,
                           minimumSize: const Size(130, 42),
                         ),
-                        child: const Text('Vẫn tiếp tục'),
+                        child: Text(appTr('Vẫn tiếp tục')),
                       ),
                     ],
                   ),
@@ -282,9 +290,9 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Xác Nhận Chuyển Giao Đại Diện',
+                            appTr('Xác Nhận Chuyển Giao Đại Diện'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 16,
@@ -306,11 +314,21 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                         ),
                       ),
                       child: Text(
-                        '"${selectedMember.fullName}" (Đời ${selectedMember.generation}) hiện đang là người đại diện của "${previousBranch.branchName}".\n\n'
-                        'Khi xác nhận chuyển giao sang "$targetBranchName":\n'
-                        '• Gỡ vai trò đại diện ở "${previousBranch.branchName}" (tránh trùng vị trí).\n'
-                        '• Tự động chuyển hồ sơ chi sinh hoạt về "$targetBranchName".\n'
-                        '• Tự động chuyển quyền đăng nhập tương ứng sang tài khoản mới.',
+                        appTr(
+                              '"${selectedMember.fullName}" (Đời ${selectedMember.generation}) hiện đang là người đại diện của "${previousBranch.branchName}".\n\n',
+                            ) +
+                            appTr(
+                              'Khi xác nhận chuyển giao sang "$targetBranchName":\n',
+                            ) +
+                            appTr(
+                              '• Gỡ vai trò đại diện ở "${previousBranch.branchName}" (tránh trùng vị trí).\n',
+                            ) +
+                            appTr(
+                              '• Tự động chuyển hồ sơ chi sinh hoạt về "$targetBranchName".\n',
+                            ) +
+                            appTr(
+                              '• Tự động chuyển quyền đăng nhập tương ứng sang tài khoản mới.',
+                            ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 13,
@@ -343,7 +361,9 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Lưu ý thứ bậc: Hiện vẫn còn thành viên Đời $highestAvailableGeneration đang hoạt động (người được chọn thuộc Đời ${selectedMember.generation}).',
+                                appTr(
+                                  'Lưu ý thứ bậc: Hiện vẫn còn thành viên Đời $highestAvailableGeneration đang hoạt động (người được chọn thuộc Đời ${selectedMember.generation}).',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
@@ -359,7 +379,9 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                     ],
                     const SizedBox(height: 16),
                     Text(
-                      'Người kế nhiệm cho "${previousBranch.branchName}" (Tùy chọn)',
+                      appTr(
+                        'Người kế nhiệm cho "${previousBranch.branchName}" (Tùy chọn)',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -385,10 +407,10 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem(
+                        DropdownMenuItem(
                           value: '',
                           child: Text(
-                            'Tạm để trống (Chưa chỉ định)',
+                            appTr('Tạm để trống (Chưa chỉ định)'),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -416,7 +438,7 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(88, 42),
                           ),
-                          child: const Text('Hủy'),
+                          child: Text(appTr('Hủy')),
                         ),
                         const SizedBox(width: 10),
                         FilledButton(
@@ -432,7 +454,7 @@ Future<RepresentativeHandoverResult?> showRepresentativeHandoverDialog({
                             backgroundColor: AppColors.primary,
                             minimumSize: const Size(150, 42),
                           ),
-                          child: const Text('Xác nhận chuyển giao'),
+                          child: Text(appTr('Xác nhận chuyển giao')),
                         ),
                       ],
                     ),

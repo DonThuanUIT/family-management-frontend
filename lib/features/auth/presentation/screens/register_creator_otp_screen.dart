@@ -12,6 +12,8 @@ import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 import '../providers/auth_state_provider.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình riêng để nhận và xác minh mã OTP trước khi khởi lập dòng họ.
 class RegisterCreatorOtpScreen extends ConsumerStatefulWidget {
   final RegisterCreatorDraft? draft;
@@ -68,7 +70,9 @@ class _RegisterCreatorOtpScreenState
 
     if (_selectedChannel == 'EMAIL' && !draft.hasEmail) {
       setState(() {
-        _errorMessage = 'Bạn chưa nhập Email ở bước đăng ký. Hãy quay lại để thêm Gmail hoặc chuyển sang nhận qua SMS.';
+        _errorMessage = appTr(
+          'Bạn chưa nhập Email ở bước đăng ký. Hãy quay lại để thêm Gmail hoặc chuyển sang nhận qua SMS.',
+        );
       });
       return;
     }
@@ -147,7 +151,9 @@ class _RegisterCreatorOtpScreenState
 
     if (_challengeId == null || _challengeId!.isEmpty) {
       setState(() {
-        _errorMessage = 'Vui lòng gửi mã OTP trước khi xác minh tài khoản.';
+        _errorMessage = appTr(
+          'Vui lòng gửi mã OTP trước khi xác minh tài khoản.',
+        );
       });
       return;
     }
@@ -163,8 +169,10 @@ class _RegisterCreatorOtpScreenState
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Khởi lập dòng họ thành công! Chào mừng Trưởng tộc.'),
+        SnackBar(
+          content: Text(
+            appTr('Khởi lập dòng họ thành công! Chào mừng Trưởng tộc.'),
+          ),
           backgroundColor: Color(0xFF0F766E),
         ),
       );
@@ -189,8 +197,8 @@ class _RegisterCreatorOtpScreenState
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text(
-            'Xác Minh Mã OTP',
+          title: Text(
+            appTr('Xác Minh Mã OTP'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: Color(0xFF7A1518),
@@ -203,7 +211,7 @@ class _RegisterCreatorOtpScreenState
               Icons.arrow_back_ios_new,
               color: Color(0xFF7A1518),
             ),
-            tooltip: 'Quay lại',
+            tooltip: appTr('Quay lại'),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 context.pop();
@@ -249,8 +257,8 @@ class _RegisterCreatorOtpScreenState
               size: 40,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Phiên đăng ký không còn hiệu lực',
+            Text(
+              appTr('Phiên đăng ký không còn hiệu lực'),
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -259,8 +267,10 @@ class _RegisterCreatorOtpScreenState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Vui lòng quay lại màn hình Khởi Lập Dòng Họ để nhập thông tin đăng ký.',
+            Text(
+              appTr(
+                'Vui lòng quay lại màn hình Khởi Lập Dòng Họ để nhập thông tin đăng ký.',
+              ),
               style: TextStyle(fontSize: 13.5, color: Color(0xFF6E5A52)),
               textAlign: TextAlign.center,
             ),
@@ -274,7 +284,7 @@ class _RegisterCreatorOtpScreenState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('Quay lại Khởi Lập Dòng Họ'),
+              child: Text(appTr('Quay lại Khởi Lập Dòng Họ')),
             ),
           ],
         ),
@@ -319,8 +329,8 @@ class _RegisterCreatorOtpScreenState
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Nhập Mã Xác Thực OTP',
+              Text(
+                appTr('Nhập Mã Xác Thực OTP'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
@@ -331,8 +341,12 @@ class _RegisterCreatorOtpScreenState
               const SizedBox(height: 8),
               Text(
                 isEmailChannel
-                    ? 'Mã xác minh 6 chữ số được gửi tới Gmail:\n$targetDisplay'
-                    : 'Mã xác minh 6 chữ số được gửi tới SĐT:\n$targetDisplay',
+                    ? appTr(
+                        'Mã xác minh 6 chữ số được gửi tới Gmail:\n$targetDisplay',
+                      )
+                    : appTr(
+                        'Mã xác minh 6 chữ số được gửi tới SĐT:\n$targetDisplay',
+                      ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13.5,
@@ -344,7 +358,7 @@ class _RegisterCreatorOtpScreenState
 
               // Kênh nhận OTP (Email / SMS)
               SegmentedButton<String>(
-                segments: const [
+                segments: [
                   ButtonSegment<String>(
                     value: 'EMAIL',
                     label: Text('Email (Gmail)'),
@@ -352,7 +366,7 @@ class _RegisterCreatorOtpScreenState
                   ),
                   ButtonSegment<String>(
                     value: 'PHONE',
-                    label: Text('SĐT (SMS)'),
+                    label: Text(appTr('SĐT (SMS)')),
                     icon: Icon(Icons.sms_outlined, size: 17),
                   ),
                 ],
@@ -378,7 +392,7 @@ class _RegisterCreatorOtpScreenState
                     color: const Color(0xFFFAF6F0),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(
@@ -388,7 +402,7 @@ class _RegisterCreatorOtpScreenState
                       ),
                       SizedBox(width: 10),
                       Text(
-                        'Đang gửi mã xác thực OTP...',
+                        appTr('Đang gửi mã xác thực OTP...'),
                         style: TextStyle(fontSize: 13),
                       ),
                     ],
@@ -409,8 +423,12 @@ class _RegisterCreatorOtpScreenState
                     children: [
                       Text(
                         isEmailChannel
-                            ? 'Đã gửi mã OTP qua Email tới $_maskedDestination'
-                            : 'Đã gửi mã OTP qua SMS tới $_maskedDestination',
+                            ? appTr(
+                                'Đã gửi mã OTP qua Email tới $_maskedDestination',
+                              )
+                            : appTr(
+                                'Đã gửi mã OTP qua SMS tới $_maskedDestination',
+                              ),
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: AppColors.emerald,
@@ -421,7 +439,9 @@ class _RegisterCreatorOtpScreenState
                           _debugOtpCode!.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Chế độ dev (chưa cấu hình SMTP/SMS): $_debugOtpCode',
+                          appTr(
+                            'Chế độ dev (chưa cấu hình SMTP/SMS): $_debugOtpCode',
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.emerald,
@@ -447,15 +467,15 @@ class _RegisterCreatorOtpScreenState
                   fontWeight: FontWeight.bold,
                   letterSpacing: 10,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Mã xác thực OTP (6 chữ số) *',
+                decoration: InputDecoration(
+                  labelText: appTr('Mã xác thực OTP (6 chữ số) *'),
                   hintText: '000000',
                   counterText: '',
                 ),
                 validator: (v) {
                   final trimmed = v?.trim() ?? '';
                   if (trimmed.length != 6) {
-                    return 'Vui lòng nhập đủ 6 chữ số mã OTP';
+                    return appTr('Vui lòng nhập đủ 6 chữ số mã OTP');
                   }
                   return null;
                 },
@@ -467,8 +487,8 @@ class _RegisterCreatorOtpScreenState
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Chưa nhận được mã? ',
+                  Text(
+                    appTr('Chưa nhận được mã? '),
                     style: TextStyle(fontSize: 13, color: Color(0xFF6E5A52)),
                   ),
                   TextButton(
@@ -477,8 +497,8 @@ class _RegisterCreatorOtpScreenState
                         : _sendOtp,
                     child: Text(
                       _cooldownSeconds > 0
-                          ? 'Gửi lại sau ${_cooldownSeconds}s'
-                          : 'Gửi lại mã OTP',
+                          ? appTr('Gửi lại sau ${_cooldownSeconds}s')
+                          : appTr('Gửi lại mã OTP'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -541,8 +561,8 @@ class _RegisterCreatorOtpScreenState
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Xác Minh & Vào Màn Hình Chính',
+                    : Text(
+                        appTr('Xác Minh & Vào Màn Hình Chính'),
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
@@ -558,7 +578,7 @@ class _RegisterCreatorOtpScreenState
                     context.go('/register-creator');
                   }
                 },
-                child: const Text('Quay lại chỉnh sửa thông tin đăng ký'),
+                child: Text(appTr('Quay lại chỉnh sửa thông tin đăng ký')),
               ),
             ],
           ),

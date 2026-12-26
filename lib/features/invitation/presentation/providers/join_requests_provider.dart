@@ -7,6 +7,8 @@ import '../../data/models/join_request_management_models.dart';
 import '../../data/repositories/join_request_repository_impl.dart';
 import '../../domain/repositories/join_request_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class JoinRequestsState {
   final bool isLoading;
   final bool isActionLoading;
@@ -151,7 +153,9 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Lỗi khi tải dữ liệu đơn gia nhập: ${e.toString()}',
+        errorMessage: appTr(
+          'Lỗi khi tải dữ liệu đơn gia nhập: ${e.toString()}',
+        ),
       );
     }
   }
@@ -284,16 +288,18 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         approvedCount: approved,
         rejectedCount: rejected,
         totalCount: newAll.length,
-        successMessage:
-            'Phê duyệt thành công! Thành viên "${updated.fullName}" đã được tiếp nhận vào gia phả.',
+        successMessage: appTr(
+          'Phê duyệt thành công! Thành viên "${updated.fullName}" đã được tiếp nhận vào gia phả.',
+        ),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isActionLoading: false,
         actionRequestId: null,
-        errorMessage:
-            'Lỗi khi phê duyệt: ${e.toString().replaceAll("Exception: ", "")}',
+        errorMessage: appTr(
+          'Lỗi khi phê duyệt: ${e.toString().replaceAll("Exception: ", "")}',
+        ),
       );
       return false;
     }
@@ -303,7 +309,9 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
   Future<bool> rejectRequest(String requestId, String rejectionReason) async {
     if (rejectionReason.trim().isEmpty) {
       state = state.copyWith(
-        errorMessage: 'Vui lòng nhập lý do từ chối để thông báo cho ứng viên.',
+        errorMessage: appTr(
+          'Vui lòng nhập lý do từ chối để thông báo cho ứng viên.',
+        ),
       );
       return false;
     }
@@ -359,16 +367,18 @@ class JoinRequestsNotifier extends Notifier<JoinRequestsState> {
         approvedCount: approved,
         rejectedCount: rejected,
         totalCount: newAll.length,
-        successMessage:
-            'Đã từ chối yêu cầu gia nhập của "${updated.fullName}".',
+        successMessage: appTr(
+          'Đã từ chối yêu cầu gia nhập của "${updated.fullName}".',
+        ),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isActionLoading: false,
         actionRequestId: null,
-        errorMessage:
-            'Lỗi khi từ chối đơn: ${e.toString().replaceAll("Exception: ", "")}',
+        errorMessage: appTr(
+          'Lỗi khi từ chối đơn: ${e.toString().replaceAll("Exception: ", "")}',
+        ),
       );
       return false;
     }

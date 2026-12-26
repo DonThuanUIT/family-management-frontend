@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class InvitationGeneratorCard extends ConsumerStatefulWidget {
   const InvitationGeneratorCard({super.key});
 
@@ -82,7 +84,7 @@ class _InvitationGeneratorCardState
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    const Row(
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
@@ -93,7 +95,7 @@ class _InvitationGeneratorCardState
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Tạo Mã Liên Kết Thành Viên Mới',
+                            appTr('Tạo Mã Liên Kết Thành Viên Mới'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 14.5,
@@ -113,8 +115,8 @@ class _InvitationGeneratorCardState
                         color: const Color(0xFFFFDBD0),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'CHUẨN HÓA CHI PHÁI',
+                      child: Text(
+                        appTr('CHUẨN HÓA CHI PHÁI'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 10,
@@ -198,7 +200,7 @@ class _InvitationGeneratorCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -206,7 +208,7 @@ class _InvitationGeneratorCardState
               fontFamily: AppTypography.sans,
             ),
             children: [
-              TextSpan(text: 'Nhánh Gia Đình Tiếp Nhận '),
+              TextSpan(text: appTr('Nhánh Gia Đình Tiếp Nhận ')),
               TextSpan(
                 text: '*',
                 style: TextStyle(color: Color(0xFF8F482F)),
@@ -253,8 +255,8 @@ class _InvitationGeneratorCardState
           ),
         ),
         const SizedBox(height: 3),
-        const Text(
-          'Chi phái định vị nhánh phụ',
+        Text(
+          appTr('Chi phái định vị nhánh phụ'),
           style: TextStyle(fontSize: 11, color: Color(0xFF756864)),
         ),
       ],
@@ -266,7 +268,7 @@ class _InvitationGeneratorCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -274,7 +276,7 @@ class _InvitationGeneratorCardState
               fontFamily: AppTypography.sans,
             ),
             children: [
-              TextSpan(text: 'Tên Thành Viên Dự Kiến '),
+              TextSpan(text: appTr('Tên Thành Viên Dự Kiến ')),
               TextSpan(
                 text: '*',
                 style: TextStyle(color: Color(0xFF8F482F)),
@@ -293,7 +295,7 @@ class _InvitationGeneratorCardState
               color: Color(0xFF1C1C1A),
             ),
             decoration: InputDecoration(
-              hintText: 'Họ và tên chữ đầy đủ...',
+              hintText: appTr('Họ và tên chữ đầy đủ...'),
               hintStyle: const TextStyle(
                 fontSize: 12,
                 color: Color(0xFF9E928E),
@@ -324,8 +326,8 @@ class _InvitationGeneratorCardState
           ),
         ),
         const SizedBox(height: 3),
-        const Text(
-          'Tên định danh khai sinh',
+        Text(
+          appTr('Tên định danh khai sinh'),
           style: TextStyle(fontSize: 11, color: Color(0xFF756864)),
         ),
       ],
@@ -340,7 +342,7 @@ class _InvitationGeneratorCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -348,7 +350,7 @@ class _InvitationGeneratorCardState
               fontFamily: AppTypography.sans,
             ),
             children: [
-              TextSpan(text: 'Thế Hệ (Đời thứ) '),
+              TextSpan(text: appTr('Thế Hệ (Đời thứ) ')),
               TextSpan(
                 text: '*',
                 style: TextStyle(color: Color(0xFF8F482F)),
@@ -384,7 +386,7 @@ class _InvitationGeneratorCardState
                     .map(
                       (g) => DropdownMenuItem<int>(
                         value: g,
-                        child: Text('Đời thứ $g'),
+                        child: Text(appTr('Đời thứ $g')),
                       ),
                     )
                     .toList();
@@ -406,8 +408,10 @@ class _InvitationGeneratorCardState
         const SizedBox(height: 3),
         Text(
           state.selectedBranch.baseGeneration > 0
-              ? 'Từ Đời ${state.selectedBranch.minAllowedGeneration} trở xuống (Nhánh Đời ${state.selectedBranch.baseGeneration})'
-              : 'Bậc thứ tính từ thủy tổ',
+              ? appTr(
+                  'Từ Đời ${state.selectedBranch.minAllowedGeneration} trở xuống (Nhánh Đời ${state.selectedBranch.baseGeneration})',
+                )
+              : appTr('Bậc thứ tính từ thủy tổ'),
           style: const TextStyle(fontSize: 11, color: Color(0xFF756864)),
         ),
       ],
@@ -437,8 +441,8 @@ class _InvitationGeneratorCardState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Cha / Mẹ trực tiếp (tùy chọn)',
+        Text(
+          appTr('Cha / Mẹ trực tiếp (tùy chọn)'),
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
@@ -469,15 +473,15 @@ class _InvitationGeneratorCardState
                 fontWeight: FontWeight.w500,
               ),
               items: [
-                const DropdownMenuItem<String?>(
+                DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('Chưa gắn cha/mẹ (Tự xếp theo Đời)'),
+                  child: Text(appTr('Chưa gắn cha/mẹ (Tự xếp theo Đời)')),
                 ),
                 ...candidates.map(
                   (m) => DropdownMenuItem<String?>(
                     value: m.memberId,
                     child: Text(
-                      '${m.fullName} (Đời ${m.generation})',
+                      appTr('${m.fullName} (Đời ${m.generation})'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -501,8 +505,10 @@ class _InvitationGeneratorCardState
           ),
         ),
         const SizedBox(height: 3),
-        const Text(
-          'Nếu chọn cha/mẹ, Đời của thành viên tự động khớp Đời Cha/Mẹ + 1',
+        Text(
+          appTr(
+            'Nếu chọn cha/mẹ, Đời của thành viên tự động khớp Đời Cha/Mẹ + 1',
+          ),
           style: TextStyle(fontSize: 11, color: Color(0xFF756864)),
         ),
       ],
@@ -531,8 +537,8 @@ class _InvitationGeneratorCardState
           : const Icon(Icons.add_link, size: 18, color: Colors.white),
       label: Text(
         state.isSubmitting
-            ? 'Đang khởi tạo...'
-            : '+ Tạo Hồ Sơ & Sinh Mã Liên Kết',
+            ? appTr('Đang khởi tạo...')
+            : appTr('+ Tạo Hồ Sơ & Sinh Mã Liên Kết'),
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
@@ -602,7 +608,9 @@ class _InvitationGeneratorCardState
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    state.hasCopied ? '✓ Đã Sao Chép' : '📋 Sao Chép Mã',
+                    state.hasCopied
+                        ? appTr('✓ Đã Sao Chép')
+                        : appTr('📋 Sao Chép Mã'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

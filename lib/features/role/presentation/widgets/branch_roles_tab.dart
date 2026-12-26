@@ -10,6 +10,8 @@ import '../providers/role_providers.dart';
 import 'assign_role_bottom_sheet.dart';
 import 'revoke_role_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class BranchRolesTab extends ConsumerWidget {
   const BranchRolesTab({super.key});
 
@@ -29,9 +31,9 @@ class BranchRolesTab extends ConsumerWidget {
       context: context,
       builder: (_) => RevokeRoleDialog(
         memberId: branch.representativeMemberId ?? '',
-        memberName: branch.representativeFullName ?? 'Trưởng Chi',
+        memberName: branch.representativeFullName ?? appTr('Trưởng Chi'),
         roleCode: AssignableRoleCode.roleBranchHead.code,
-        roleDisplayName: 'Trưởng Chi / Nhánh',
+        roleDisplayName: appTr('Trưởng Chi / Nhánh'),
         scopeType: RoleScopeType.branch,
         scopeId: branch.branchId,
         scopeName: branch.branchName,
@@ -65,7 +67,7 @@ class BranchRolesTab extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.surfaceSubtle),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
@@ -79,7 +81,7 @@ class BranchRolesTab extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Quy Ước Bổ Nhiệm Trưởng Chi',
+                            appTr('Quy Ước Bổ Nhiệm Trưởng Chi'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
@@ -88,7 +90,9 @@ class BranchRolesTab extends ConsumerWidget {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Trưởng Chi (ROLE_BRANCH_HEAD) đại diện cho nhánh phụ trách phả hệ và thu chi nội bộ chi. Bắt buộc thành viên phải có tài khoản đã kích hoạt (Active).',
+                            appTr(
+                              'Trưởng Chi (ROLE_BRANCH_HEAD) đại diện cho nhánh phụ trách phả hệ và thu chi nội bộ chi. Bắt buộc thành viên phải có tài khoản đã kích hoạt (Active).',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.inkSecondary,
@@ -114,8 +118,8 @@ class BranchRolesTab extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(32),
                   alignment: Alignment.center,
-                  child: const Text(
-                    'Chưa có dữ liệu chi nhánh dòng họ.',
+                  child: Text(
+                    appTr('Chưa có dữ liệu chi nhánh dòng họ.'),
                     style: TextStyle(fontSize: 13, color: AppColors.inkMuted),
                   ),
                 )
@@ -249,7 +253,7 @@ class BranchRolesTab extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  hasRep ? 'Đã Bổ Nhiệm' : 'Khuyết Trưởng Chi',
+                  hasRep ? appTr('Đã Bổ Nhiệm') : appTr('Khuyết Trưởng Chi'),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -304,7 +308,7 @@ class BranchRolesTab extends ConsumerWidget {
                             children: [
                               if (branch.generationLevel != null)
                                 Text(
-                                  'Đời ${branch.generationLevel} •',
+                                  appTr('Đời ${branch.generationLevel} •'),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     color: AppColors.inkSecondary,
@@ -343,7 +347,7 @@ class BranchRolesTab extends ConsumerWidget {
                     OutlinedButton.icon(
                       onPressed: () => _openAssign(context, branch.branchId),
                       icon: const Icon(Icons.sync_alt, size: 14),
-                      label: const Text('Đổi'),
+                      label: Text(appTr('Đổi')),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -362,7 +366,7 @@ class BranchRolesTab extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     IconButton(
-                      tooltip: 'Thu hồi vai trò Trưởng Chi',
+                      tooltip: appTr('Thu hồi vai trò Trưởng Chi'),
                       onPressed: () => _openRevoke(context, branch),
                       icon: const Icon(Icons.remove_moderator, size: 18),
                       color: AppColors.danger,
@@ -408,9 +412,9 @@ class BranchRolesTab extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Chưa bổ nhiệm người đại diện quản lý chi nhánh',
+                    appTr('Chưa bổ nhiệm người đại diện quản lý chi nhánh'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontStyle: FontStyle.italic,
@@ -422,7 +426,7 @@ class BranchRolesTab extends ConsumerWidget {
                 ElevatedButton.icon(
                   onPressed: () => _openAssign(context, branch.branchId),
                   icon: const Icon(Icons.add, size: 14),
-                  label: const Text('Bổ Nhiệm'),
+                  label: Text(appTr('Bổ Nhiệm')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,

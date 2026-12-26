@@ -9,6 +9,8 @@ import '../../../invitation/presentation/widgets/position_link_quick_claim_card.
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/auth_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Extracts and normalizes an invite code from raw user input or a pasted invite URL.
 /// Returns `null` when the input is a URL without a `code`/`inviteCode` parameter.
 String? extractInviteCodeFromInput(String rawInput) {
@@ -82,7 +84,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
   Future<void> _checkInviteCode() async {
     final rawInput = _codeController.text.trim();
     if (rawInput.isEmpty) {
-      setState(() => _errorMessage = 'Vui lòng nhập mã thư mời gia tộc');
+      setState(() => _errorMessage = appTr('Vui lòng nhập mã thư mời gia tộc'));
       return;
     }
 
@@ -92,7 +94,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         _isLoading = false;
         _previewData = null;
         _positionLinkPreview = null;
-        _errorMessage = 'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).';
+        _errorMessage = appTr(
+          'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).',
+        );
       });
       return;
     }
@@ -102,7 +106,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         _isLoading = false;
         _previewData = null;
         _positionLinkPreview = null;
-        _errorMessage = 'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.';
+        _errorMessage = appTr(
+          'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.',
+        );
       });
       return;
     }
@@ -165,8 +171,8 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
       backgroundColor: const Color(0xFFFAF6F0),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          'Thư Mời Gia Tộc',
+        title: Text(
+          appTr('Thư Mời Gia Tộc'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF7A1518),
@@ -178,7 +184,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF7A1518)),
-          tooltip: 'Quay lại',
+          tooltip: appTr('Quay lại'),
           onPressed: () {
             if (Navigator.of(context).canPop()) {
               context.pop();
@@ -218,7 +224,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                           ),
                         ],
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
@@ -231,7 +237,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                               SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Nhập Mã Tham Gia Dòng Họ',
+                                  appTr('Nhập Mã Tham Gia Dòng Họ'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
@@ -243,7 +249,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'Mỗi gia tộc có một mã mời hoặc liên kết riêng do Trưởng tộc / Trưởng chi phát hành để tiếp nhận con cháu vào cây gia phả.',
+                            appTr(
+                              'Mỗi gia tộc có một mã mời hoặc liên kết riêng do Trưởng tộc / Trưởng chi phát hành để tiếp nhận con cháu vào cây gia phả.',
+                            ),
                             style: TextStyle(
                               color: Color(0xFFE5D5D0),
                               fontSize: 13,
@@ -268,8 +276,8 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Mã Gia Tộc (Bắt buộc) *',
+                            Text(
+                              appTr('Mã Gia Tộc (Bắt buộc) *'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -277,8 +285,10 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Nhập mã in trên Thư mời hoặc dán mã được chia sẻ qua Zalo/Tin nhắn.',
+                            Text(
+                              appTr(
+                                'Nhập mã in trên Thư mời hoặc dán mã được chia sẻ qua Zalo/Tin nhắn.',
+                              ),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: Color(0xFF7D6E66),
@@ -331,7 +341,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text('Kiểm tra'),
+                                      : Text(appTr('Kiểm tra')),
                                 ),
                               ],
                             ),
@@ -406,7 +416,9 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Mã Vị Trí Hợp Lệ: Khớp ${_positionLinkPreview!.branchName}',
+                                    appTr(
+                                      'Mã Vị Trí Hợp Lệ: Khớp ${_positionLinkPreview!.branchName}',
+                                    ),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
@@ -445,7 +457,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   Icons.verified,
@@ -454,7 +466,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                                 ),
                                 SizedBox(width: 8),
                                 Text(
-                                  'Xác Nhận Thư Mời Hợp Lệ',
+                                  appTr('Xác Nhận Thư Mời Hợp Lệ'),
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
@@ -464,25 +476,28 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                               ],
                             ),
                             const Divider(height: 20),
-                            _infoRow('Mã mời:', _previewData!.inviteCode),
                             _infoRow(
-                              'Dòng họ tiếp nhận:',
+                              appTr('Mã mời:'),
+                              _previewData!.inviteCode,
+                            ),
+                            _infoRow(
+                              appTr('Dòng họ tiếp nhận:'),
                               _previewData!.clanName ??
                                   _previewData!.clanId ??
-                                  'Gia tộc',
+                                  appTr('Gia tộc'),
                             ),
                             if (_previewData!.targetBranchName != null ||
                                 _previewData!.targetBranchId != null)
                               _infoRow(
-                                'Chi tộc chỉ định:',
+                                appTr('Chi tộc chỉ định:'),
                                 _previewData!.targetBranchName ??
                                     _previewData!.targetBranchId!,
                               ),
                             _infoRow(
-                              'Hình thức:',
+                              appTr('Hình thức:'),
                               _previewData!.inviteType == 'PositionLinkCode'
-                                  ? 'Mã liên kết vị trí cá nhân'
-                                  : 'Mã mời chung ghi danh vào phả hệ',
+                                  ? appTr('Mã liên kết vị trí cá nhân')
+                                  : appTr('Mã mời chung ghi danh vào phả hệ'),
                             ),
                             const SizedBox(height: 16),
                             SizedBox(
@@ -510,11 +525,11 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      'Tiếp Tục Ghi Danh Vào Gia Phả',
+                                      appTr('Tiếp Tục Ghi Danh Vào Gia Phả'),
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold,

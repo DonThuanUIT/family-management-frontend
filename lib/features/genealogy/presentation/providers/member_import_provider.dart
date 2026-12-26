@@ -10,6 +10,8 @@ import '../../data/repositories/genealogy_repository_impl.dart';
 import '../../domain/repositories/genealogy_repository.dart';
 import 'genealogy_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum MemberImportFilterMode { all, validOnly, errorOnly }
 
 class MemberImportState {
@@ -96,8 +98,9 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
     state = state.copyWith(
       clearPreview: true,
       clearConfirmResult: true,
-      errorMessage:
-          'Không đọc hoặc lưu được tệp. Hãy chọn lại tệp hoặc thử lại.',
+      errorMessage: appTr(
+        'Không đọc hoặc lưu được tệp. Hãy chọn lại tệp hoặc thử lại.',
+      ),
     );
   }
 
@@ -129,12 +132,14 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
       clearError: true,
     );
     if (sizeBytes <= 0) {
-      state = state.copyWith(errorMessage: 'Tệp đã chọn không có dữ liệu.');
+      state = state.copyWith(
+        errorMessage: appTr('Tệp đã chọn không có dữ liệu.'),
+      );
       return;
     }
     if (sizeBytes > maxFileSizeBytes) {
       state = state.copyWith(
-        errorMessage: 'Tệp lớn hơn 5 MB. Hãy chọn tệp nhỏ hơn.',
+        errorMessage: appTr('Tệp lớn hơn 5 MB. Hãy chọn tệp nhỏ hơn.'),
       );
       return;
     }
@@ -173,7 +178,9 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
         .toList();
 
     if (validRows.isEmpty) {
-      state = state.copyWith(errorMessage: 'Chưa có dòng hợp lệ để nhập.');
+      state = state.copyWith(
+        errorMessage: appTr('Chưa có dòng hợp lệ để nhập.'),
+      );
       return false;
     }
 
@@ -208,7 +215,7 @@ class MemberImportNotifier extends Notifier<MemberImportState> {
 
   static String _cleanError(Object error) {
     if (error is Failure && error is! ServerFailure) return error.message;
-    return 'Không thể xử lý tệp thành viên. Vui lòng thử lại.';
+    return appTr('Không thể xử lý tệp thành viên. Vui lòng thử lại.');
   }
 }
 

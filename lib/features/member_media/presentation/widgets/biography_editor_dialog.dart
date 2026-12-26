@@ -11,6 +11,8 @@ import '../../domain/usecases/biography_document.dart';
 import '../providers/member_media_providers.dart';
 import 'media_dialog_shell.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class BiographyEditorDialog extends ConsumerStatefulWidget {
   final String memberId;
   const BiographyEditorDialog({super.key, required this.memberId});
@@ -107,20 +109,20 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
     final url = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Chèn liên kết HTTPS'),
+        title: Text(appTr('Chèn liên kết HTTPS')),
         content: TextField(
           controller: text,
-          decoration: const InputDecoration(labelText: 'Địa chỉ liên kết'),
+          decoration: InputDecoration(labelText: appTr('Địa chỉ liên kết')),
           keyboardType: TextInputType.url,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, text.text.trim()),
-            child: const Text('Chèn'),
+            child: Text(appTr('Chèn')),
           ),
         ],
       ),
@@ -134,9 +136,9 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty) {
       setState(
-        () => _error = const MediaFailure(
+        () => _error = MediaFailure(
           code: 'INVALID_LINK',
-          message: 'Hãy nhập liên kết HTTPS hợp lệ.',
+          message: appTr('Hãy nhập liên kết HTTPS hợp lệ.'),
         ),
       );
       return;
@@ -150,19 +152,21 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
         jsonEncode(_controller.document.toDelta().toJson()) !=
             _initialDocument ||
         _visibility != _initialVisibility,
-    title: 'Chỉnh sửa tiểu sử',
+    title: appTr('Chỉnh sửa tiểu sử'),
     busy: _busy,
     actions: [
       FilledButton(
         onPressed: _busy || _error?.statusCode == 409 ? null : _save,
-        child: Text(_busy ? 'Đang lưu…' : 'Lưu tiểu sử'),
+        child: Text(_busy ? appTr('Đang lưu…') : appTr('Lưu tiểu sử')),
       ),
     ],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Ghi lại cuộc đời, đóng góp và những câu chuyện đáng nhớ của thành viên.',
+        Text(
+          appTr(
+            'Ghi lại cuộc đời, đóng góp và những câu chuyện đáng nhớ của thành viên.',
+          ),
         ),
         const SizedBox(height: 12),
         IgnorePointer(
@@ -170,23 +174,47 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
           child: Wrap(
             children: [
               for (final item in [
-                (Icons.format_bold, 'In đậm', quill.Attribute.bold),
-                (Icons.format_italic, 'In nghiêng', quill.Attribute.italic),
+                (Icons.format_bold, appTr('In đậm'), quill.Attribute.bold),
+                (
+                  Icons.format_italic,
+                  appTr('In nghiêng'),
+                  quill.Attribute.italic,
+                ),
                 (
                   Icons.format_underlined,
-                  'Gạch chân',
+                  appTr('Gạch chân'),
                   quill.Attribute.underline,
                 ),
-                (Icons.looks_one_outlined, 'Tiêu đề 1', quill.Attribute.h1),
-                (Icons.looks_two_outlined, 'Tiêu đề 2', quill.Attribute.h2),
-                (Icons.looks_3_outlined, 'Tiêu đề 3', quill.Attribute.h3),
-                (Icons.format_list_bulleted, 'Danh sách', quill.Attribute.ul),
+                (
+                  Icons.looks_one_outlined,
+                  appTr('Tiêu đề 1'),
+                  quill.Attribute.h1,
+                ),
+                (
+                  Icons.looks_two_outlined,
+                  appTr('Tiêu đề 2'),
+                  quill.Attribute.h2,
+                ),
+                (
+                  Icons.looks_3_outlined,
+                  appTr('Tiêu đề 3'),
+                  quill.Attribute.h3,
+                ),
+                (
+                  Icons.format_list_bulleted,
+                  appTr('Danh sách'),
+                  quill.Attribute.ul,
+                ),
                 (
                   Icons.format_list_numbered,
-                  'Danh sách đánh số',
+                  appTr('Danh sách đánh số'),
                   quill.Attribute.ol,
                 ),
-                (Icons.format_quote, 'Trích dẫn', quill.Attribute.blockQuote),
+                (
+                  Icons.format_quote,
+                  appTr('Trích dẫn'),
+                  quill.Attribute.blockQuote,
+                ),
               ])
                 IconButton(
                   tooltip: item.$2,
@@ -194,12 +222,12 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
                   onPressed: () => _format(item.$3),
                 ),
               IconButton(
-                tooltip: 'Chèn liên kết HTTPS',
+                tooltip: appTr('Chèn liên kết HTTPS'),
                 onPressed: _link,
                 icon: const Icon(Icons.link),
               ),
               IconButton(
-                tooltip: 'Bỏ liên kết',
+                tooltip: appTr('Bỏ liên kết'),
                 onPressed: () => _controller.formatSelection(
                   const quill.LinkAttribute(null),
                 ),
@@ -225,7 +253,9 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
         ),
         const SizedBox(height: 8),
         Text(
-          '${_controller.document.toPlainText().runes.length} / 20.000 ký tự',
+          appTr(
+            '${_controller.document.toPlainText().runes.length} / 20.000 ký tự',
+          ),
         ),
         const SizedBox(height: 16),
         VisibilityField(
@@ -241,7 +271,7 @@ class _BiographyEditorDialogState extends ConsumerState<BiographyEditorDialog> {
 abstract final class QuillEditorConfigForMedia {
   static final editable = quill.QuillEditorConfig(
     padding: const EdgeInsets.all(16),
-    placeholder: 'Viết tiểu sử tại đây…',
+    placeholder: appTr('Viết tiểu sử tại đây…'),
     onLaunchUrl: copyLink,
   );
   static void copyLink(String url) {
@@ -280,7 +310,7 @@ class _BiographyViewState extends State<BiographyView> {
         QuillEditorConfigForMedia.copyLink(url);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Đã sao chép liên kết.')));
+        ).showSnackBar(SnackBar(content: Text(appTr('Đã sao chép liên kết.'))));
       },
     ),
   );

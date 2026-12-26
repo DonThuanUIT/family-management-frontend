@@ -15,6 +15,8 @@ import '../widgets/audit_log_tab.dart';
 import '../widgets/branch_roles_tab.dart';
 import '../widgets/event_roles_tab.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RoleManagementScreen extends ConsumerStatefulWidget {
   const RoleManagementScreen({super.key});
 
@@ -102,12 +104,12 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'BAN QUẢN LÝ DÒNG HỌ',
+                                  appTr('BAN QUẢN LÝ DÒNG HỌ'),
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
@@ -118,7 +120,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Phân quyền & vai trò',
+                                  appTr('Phân quyền & vai trò'),
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontFamily: AppTypography.serif,
@@ -132,7 +134,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                           ),
                           if (session.isAdmin || session.isClanHead)
                             IconButton(
-                              tooltip: 'Cấp mã khôi phục mật khẩu',
+                              tooltip: appTr('Cấp mã khôi phục mật khẩu'),
                               icon: const Icon(
                                 Icons.key_outlined,
                                 color: AppColors.primary,
@@ -144,7 +146,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                               ),
                             ),
                           IconButton(
-                            tooltip: 'Tải lại dữ liệu',
+                            tooltip: appTr('Tải lại dữ liệu'),
                             icon: const Icon(
                               Icons.refresh,
                               size: 20,
@@ -176,7 +178,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                                 Expanded(
                                   child: _buildSegmentTab(
                                     tab: RoleManagementTab.branches,
-                                    label: 'Trưởng Chi',
+                                    label: appTr('Trưởng Chi'),
                                     count: branchCount,
                                     icon: Icons.account_tree_outlined,
                                     currentTab: roleState.selectedTab,
@@ -187,7 +189,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                                 Expanded(
                                   child: _buildSegmentTab(
                                     tab: RoleManagementTab.events,
-                                    label: 'BTC Sự Kiện',
+                                    label: appTr('BTC Sự Kiện'),
                                     count: totalPersonnelCount,
                                     icon: Icons.festival_outlined,
                                     currentTab: roleState.selectedTab,
@@ -198,7 +200,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                                 Expanded(
                                   child: _buildSegmentTab(
                                     tab: RoleManagementTab.audit,
-                                    label: 'Nhật Ký',
+                                    label: appTr('Nhật Ký'),
                                     count: auditCount,
                                     icon: Icons.receipt_long_outlined,
                                     currentTab: roleState.selectedTab,
@@ -257,7 +259,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                             ref.read(eventListProvider.notifier).loadEvents();
                           },
                           icon: const Icon(Icons.refresh, size: 16),
-                          label: const Text('Thử lại'),
+                          label: Text(appTr('Thử lại')),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.danger,
                           ),
@@ -307,7 +309,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                       spacing: 8,
                       runSpacing: 6,
                       children: [
-                        const Row(
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             SizedBox(
@@ -322,7 +324,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'RBAC 2.0 • Ghi log tự động',
+                              appTr('RBAC 2.0 • Ghi log tự động'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 11.5,
@@ -334,7 +336,7 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                         ElevatedButton.icon(
                           onPressed: _openAssignBottomSheet,
                           icon: const Icon(Icons.person_add, size: 16),
-                          label: const Text('Chỉ Định Quyền Mới'),
+                          label: Text(appTr('Chỉ Định Quyền Mới')),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,

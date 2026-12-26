@@ -13,6 +13,8 @@ import 'assign_role_bottom_sheet.dart';
 import 'revoke_role_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventRolesTab extends ConsumerWidget {
   const EventRolesTab({super.key});
 
@@ -42,7 +44,7 @@ class EventRolesTab extends ConsumerWidget {
       context: context,
       builder: (_) => RevokeRoleDialog(
         memberId: personnel.memberId,
-        memberName: personnel.memberName ?? 'Thành viên',
+        memberName: personnel.memberName ?? appTr('Thành viên'),
         roleCode: roleEnum.code,
         roleDisplayName: roleEnum.displayName,
         scopeType: RoleScopeType.event,
@@ -59,11 +61,11 @@ class EventRolesTab extends ConsumerWidget {
     final events = eventState.events;
 
     if (events.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Text(
-            'Chưa có sự kiện nào trong hệ thống.',
+            appTr('Chưa có sự kiện nào trong hệ thống.'),
             style: TextStyle(fontSize: 13, color: AppColors.inkMuted),
           ),
         ),
@@ -111,8 +113,8 @@ class EventRolesTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:',
+                    Text(
+                      appTr('CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
@@ -150,7 +152,9 @@ class EventRolesTab extends ConsumerWidget {
                             (e) => DropdownMenuItem(
                               value: e.eventId,
                               child: Text(
-                                '${e.eventName} (${e.eventDateLunar ?? "Sắp tới"})',
+                                appTr(
+                                  '${e.eventName} (${e.eventDateLunar ?? "Sắp tới"})',
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -178,7 +182,7 @@ class EventRolesTab extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.borderStrong),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.lock_outline,
@@ -188,7 +192,9 @@ class EventRolesTab extends ConsumerWidget {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Sự kiện đã khóa sổ — danh sách nhân sự Ban Tổ Chức đang ở chế độ Chỉ đọc (không thể gán hoặc thu hồi).',
+                          appTr(
+                            'Sự kiện đã khóa sổ — danh sách nhân sự Ban Tổ Chức đang ở chế độ Chỉ đọc (không thể gán hoặc thu hồi).',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.inkSecondary,
@@ -204,7 +210,7 @@ class EventRolesTab extends ConsumerWidget {
               // 1. Trưởng Ban Tổ Chức (HeadOfOrganizer)
               _buildSectionCard(
                 context: context,
-                title: 'Trưởng Ban Tổ Chức (Head)',
+                title: appTr('Trưởng Ban Tổ Chức (Head)'),
                 icon: Icons.gavel,
                 iconColor: AppColors.primary,
                 actionWidget: (!currentEvent.isClosed && headOfOrg == null)
@@ -215,7 +221,7 @@ class EventRolesTab extends ConsumerWidget {
                           AssignableRoleCode.headOfOrganizer,
                         ),
                         icon: const Icon(Icons.add, size: 14),
-                        label: const Text('Bổ Nhiệm'),
+                        label: Text(appTr('Bổ Nhiệm')),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           textStyle: const TextStyle(
@@ -229,17 +235,21 @@ class EventRolesTab extends ConsumerWidget {
                     ? _buildPersonnelItem(
                         context,
                         headOfOrg,
-                        'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
+                        appTr(
+                          'Toàn quyền điều phối đại lễ & phê duyệt chi phí',
+                        ),
                         AppColors.primary,
                         currentEvent.isClosed
                             ? null
                             : () =>
                                   _openRevoke(context, headOfOrg, currentEvent),
                       )
-                    : const Padding(
+                    : Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Chưa chỉ định Trưởng Ban Tổ Chức cho sự kiện này.',
+                          appTr(
+                            'Chưa chỉ định Trưởng Ban Tổ Chức cho sự kiện này.',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
@@ -253,7 +263,7 @@ class EventRolesTab extends ConsumerWidget {
               // 2. Thủ Quỹ Sự Kiện (EventTreasurer)
               _buildSectionCard(
                 context: context,
-                title: 'Thủ Quỹ Sự Kiện (Treasurer)',
+                title: appTr('Thủ Quỹ Sự Kiện (Treasurer)'),
                 icon: Icons.account_balance_wallet_outlined,
                 iconColor: AppColors.goldText,
                 actionWidget: currentEvent.isClosed
@@ -265,7 +275,7 @@ class EventRolesTab extends ConsumerWidget {
                           AssignableRoleCode.eventTreasurer,
                         ),
                         icon: const Icon(Icons.add, size: 14),
-                        label: const Text('Thêm Thủ Quỹ'),
+                        label: Text(appTr('Thêm Thủ Quỹ')),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           textStyle: const TextStyle(
@@ -278,17 +288,19 @@ class EventRolesTab extends ConsumerWidget {
                     ? _buildPersonnelItem(
                         context,
                         treasurer,
-                        'Thu đóng góp, ghi sổ công đức, chi trả tổ chức sự kiện',
+                        appTr(
+                          'Thu đóng góp, ghi sổ công đức, chi trả tổ chức sự kiện',
+                        ),
                         AppColors.goldText,
                         currentEvent.isClosed
                             ? null
                             : () =>
                                   _openRevoke(context, treasurer, currentEvent),
                       )
-                    : const Padding(
+                    : Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Chưa chỉ định Thủ Quỹ cho sự kiện này.',
+                          appTr('Chưa chỉ định Thủ Quỹ cho sự kiện này.'),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
@@ -302,7 +314,7 @@ class EventRolesTab extends ConsumerWidget {
               // 3. Thành Viên Ban Tổ Chức (OrganizerMember)
               _buildSectionCard(
                 context: context,
-                title: 'Thành Viên Ban Tổ Chức',
+                title: appTr('Thành Viên Ban Tổ Chức'),
                 icon: Icons.group_outlined,
                 iconColor: AppColors.primary,
                 actionWidget: currentEvent.isClosed
@@ -314,7 +326,7 @@ class EventRolesTab extends ConsumerWidget {
                           AssignableRoleCode.organizerMember,
                         ),
                         icon: const Icon(Icons.add, size: 14),
-                        label: const Text('Thêm Thành Viên'),
+                        label: Text(appTr('Thêm Thành Viên')),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           textStyle: const TextStyle(
@@ -324,10 +336,10 @@ class EventRolesTab extends ConsumerWidget {
                         ),
                       ),
                 child: otherMembers.isEmpty
-                    ? const Padding(
+                    ? Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Chưa bổ sung thành viên ban tổ chức.',
+                          appTr('Chưa bổ sung thành viên ban tổ chức.'),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontStyle: FontStyle.italic,
@@ -345,7 +357,7 @@ class EventRolesTab extends ConsumerWidget {
                           return _buildPersonnelItem(
                             context,
                             member,
-                            'Phụ trách điều phối & hậu cần sự kiện',
+                            appTr('Phụ trách điều phối & hậu cần sự kiện'),
                             AppColors.inkSecondary,
                             currentEvent.isClosed
                                 ? null
@@ -423,7 +435,7 @@ class EventRolesTab extends ConsumerWidget {
     Color avatarColor,
     VoidCallback? onRevoke,
   ) {
-    final name = personnel.memberName ?? 'Thành viên';
+    final name = personnel.memberName ?? appTr('Thành viên');
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -466,7 +478,7 @@ class EventRolesTab extends ConsumerWidget {
           ),
           if (onRevoke != null)
             IconButton(
-              tooltip: 'Thu hồi quyền hạn',
+              tooltip: appTr('Thu hồi quyền hạn'),
               onPressed: onRevoke,
               icon: const Icon(Icons.remove_moderator, size: 16),
               color: AppColors.danger,
@@ -480,8 +492,8 @@ class EventRolesTab extends ConsumerWidget {
               ),
             )
           else
-            const Tooltip(
-              message: 'Sự kiện đã khóa sổ — Chỉ đọc',
+            Tooltip(
+              message: appTr('Sự kiện đã khóa sổ — Chỉ đọc'),
               child: Padding(
                 padding: EdgeInsets.all(6),
                 child: Icon(

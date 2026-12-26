@@ -9,6 +9,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối xác thực Email bằng mã OTP 6 số dùng chung cho màn hình đăng ký
 /// (`REGISTER_CREATOR` và `REGISTER_MEMBER`).
 class EmailOtpVerificationSection extends ConsumerStatefulWidget {
@@ -94,8 +96,8 @@ class _EmailOtpVerificationSectionState
     if (email.isEmpty || !_emailRegex.hasMatch(email)) {
       await showErrorMessageBox(
         context: context,
-        title: 'Email chưa hợp lệ',
-        error: 'Vui lòng nhập đúng địa chỉ email trước khi gửi mã OTP.',
+        title: appTr('Email chưa hợp lệ'),
+        error: appTr('Vui lòng nhập đúng địa chỉ email trước khi gửi mã OTP.'),
       );
       return;
     }
@@ -120,7 +122,7 @@ class _EmailOtpVerificationSectionState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không thể gửi mã OTP',
+        title: appTr('Không thể gửi mã OTP'),
         error: e,
       );
     } finally {
@@ -134,8 +136,10 @@ class _EmailOtpVerificationSectionState
     if (code.length != 6) {
       await showErrorMessageBox(
         context: context,
-        title: 'Mã OTP chưa đủ 6 số',
-        error: 'Vui lòng nhập đủ 6 chữ số mã OTP đã gửi tới email của bạn.',
+        title: appTr('Mã OTP chưa đủ 6 số'),
+        error: appTr(
+          'Vui lòng nhập đủ 6 chữ số mã OTP đã gửi tới email của bạn.',
+        ),
       );
       return;
     }
@@ -152,14 +156,14 @@ class _EmailOtpVerificationSectionState
       if (!mounted) return;
       widget.onVerifiedChanged(true);
       setState(() {
-        _statusMessage = 'Email "$email" đã được xác thực thành công.';
+        _statusMessage = appTr('Email "$email" đã được xác thực thành công.');
       });
     } catch (e) {
       if (!mounted) return;
       widget.onVerifiedChanged(false);
       await showErrorMessageBox(
         context: context,
-        title: 'Xác thực OTP thất bại',
+        title: appTr('Xác thực OTP thất bại'),
         error: e,
       );
     } finally {
@@ -200,8 +204,8 @@ class _EmailOtpVerificationSectionState
               Expanded(
                 child: Text(
                   widget.isVerified
-                      ? 'Email đã xác thực OTP'
-                      : 'Xác thực Email bằng mã OTP *',
+                      ? appTr('Email đã xác thực OTP')
+                      : appTr('Xác thực Email bằng mã OTP *'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13,
@@ -229,8 +233,10 @@ class _EmailOtpVerificationSectionState
                       )
                     : Text(
                         _cooldownSeconds > 0
-                            ? 'Gửi lại (${_cooldownSeconds}s)'
-                            : (_otpSent ? 'Gửi lại OTP' : 'Gửi mã OTP'),
+                            ? appTr('Gửi lại (${_cooldownSeconds}s)')
+                            : (_otpSent
+                                  ? appTr('Gửi lại OTP')
+                                  : appTr('Gửi mã OTP')),
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -264,9 +270,9 @@ class _EmailOtpVerificationSectionState
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Mã OTP (6 chữ số) *',
-                      hintText: 'Nhập 6 chữ số từ email',
+                    decoration: InputDecoration(
+                      labelText: appTr('Mã OTP (6 chữ số) *'),
+                      hintText: appTr('Nhập 6 chữ số từ email'),
                       counterText: '',
                       isDense: true,
                       prefixIcon: Icon(Icons.pin_outlined, size: 18),
@@ -274,10 +280,10 @@ class _EmailOtpVerificationSectionState
                     validator: (val) {
                       final trimmed = val?.trim() ?? '';
                       if (trimmed.isEmpty) {
-                        return 'Vui lòng nhập mã OTP gửi qua email';
+                        return appTr('Vui lòng nhập mã OTP gửi qua email');
                       }
                       if (trimmed.length != 6) {
-                        return 'Mã OTP phải gồm đúng 6 chữ số';
+                        return appTr('Mã OTP phải gồm đúng 6 chữ số');
                       }
                       return null;
                     },
@@ -300,8 +306,8 @@ class _EmailOtpVerificationSectionState
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Xác nhận',
+                      : Text(
+                          appTr('Xác nhận'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,

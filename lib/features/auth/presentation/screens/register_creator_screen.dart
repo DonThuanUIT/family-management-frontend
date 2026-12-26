@@ -7,6 +7,8 @@ import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 import '../../data/models/auth_models.dart';
 import '../providers/auth_state_provider.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RegisterCreatorScreen extends ConsumerStatefulWidget {
   const RegisterCreatorScreen({super.key});
 
@@ -55,10 +57,10 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
     setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
     if (!_agreedToTerms) {
-      const msg = 'Vui lòng đồng ý với cam kết trách nhiệm gia tộc';
+      final msg = appTr('Vui lòng đồng ý với cam kết trách nhiệm gia tộc');
       setState(() => _errorMessage = msg);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(msg), backgroundColor: Color(0xFF9B1C1C)),
+        SnackBar(content: Text(msg), backgroundColor: const Color(0xFF9B1C1C)),
       );
       return;
     }
@@ -95,8 +97,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text(
-            'Tạo dòng họ',
+          title: Text(
+            appTr('Tạo dòng họ'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: Color(0xFF7A1518),
@@ -109,7 +111,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
               Icons.arrow_back_ios_new,
               color: Color(0xFF7A1518),
             ),
-            tooltip: 'Quay lại',
+            tooltip: appTr('Quay lại'),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 context.pop();
@@ -147,7 +149,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Icon(
                               Icons.workspace_premium_outlined,
@@ -160,7 +162,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Quyền Hạn Trưởng Tộc (Clan Head)',
+                                    appTr('Quyền Hạn Trưởng Tộc (Clan Head)'),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -169,7 +171,9 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                                   ),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Khởi tạo cây phả hệ gốc, phát hành mã mời và quản trị toàn bộ dòng họ.',
+                                    appTr(
+                                      'Khởi tạo cây phả hệ gốc, phát hành mã mời và quản trị toàn bộ dòng họ.',
+                                    ),
                                     style: TextStyle(
                                       color: Color(0xFFE5D5D0),
                                       fontSize: 12.5,
@@ -206,8 +210,10 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                         activeColor: const Color(0xFF7A1518),
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
-                        title: const Text(
-                          'Tôi cam kết là đại diện có thẩm quyền của dòng họ và chịu trách nhiệm về tính trung thực của gia phả.',
+                        title: Text(
+                          appTr(
+                            'Tôi cam kết là đại diện có thẩm quyền của dòng họ và chịu trách nhiệm về tính trung thực của gia phả.',
+                          ),
                           style: TextStyle(fontSize: 12.5),
                         ),
                         onChanged: (val) =>
@@ -270,8 +276,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Đăng Ký & Xác Thực OTP',
+                            : Text(
+                                appTr('Đăng Ký & Xác Thực OTP'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -285,8 +291,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text(
-                            'Đã có tài khoản gia tộc? ',
+                          Text(
+                            appTr('Đã có tài khoản gia tộc? '),
                             style: TextStyle(
                               fontSize: 14,
                               color: Color(0xFF2B1810),
@@ -294,8 +300,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                           ),
                           GestureDetector(
                             onTap: () => context.go('/login'),
-                            child: const Text(
-                              'Đăng nhập ngay',
+                            child: Text(
+                              appTr('Đăng nhập ngay'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -332,13 +338,13 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(Icons.account_tree, color: Color(0xFF7A1518), size: 20),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '1. Thông Tin Dòng Họ',
+                    appTr('1. Thông Tin Dòng Họ'),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 16,
@@ -352,20 +358,20 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
             const Divider(height: 24),
             TextFormField(
               controller: _clanNameController,
-              decoration: const InputDecoration(
-                labelText: 'Tên Dòng Họ *',
-                hintText: 'VD: Nguyễn Tộc, Trần Tộc, Lê Đại Gia',
+              decoration: InputDecoration(
+                labelText: appTr('Tên Dòng Họ *'),
+                hintText: appTr('VD: Nguyễn Tộc, Trần Tộc, Lê Đại Gia'),
               ),
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Vui lòng nhập tên dòng họ'
+                  ? appTr('Vui lòng nhập tên dòng họ')
                   : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _ancestorNameController,
-              decoration: const InputDecoration(
-                labelText: 'Danh tính Thủy Tổ (nếu rõ)',
-                hintText: 'VD: Cụ Thủy Tổ Nguyễn Quý Công',
+              decoration: InputDecoration(
+                labelText: appTr('Danh tính Thủy Tổ (nếu rõ)'),
+                hintText: appTr('VD: Cụ Thủy Tổ Nguyễn Quý Công'),
               ),
             ),
             const SizedBox(height: 14),
@@ -375,9 +381,9 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                   flex: 2,
                   child: TextFormField(
                     controller: _originLocationController,
-                    decoration: const InputDecoration(
-                      labelText: 'Quê quán / Gốc tích',
-                      hintText: 'VD: Thái Bình',
+                    decoration: InputDecoration(
+                      labelText: appTr('Quê quán / Gốc tích'),
+                      hintText: appTr('VD: Thái Bình'),
                     ),
                   ),
                 ),
@@ -387,8 +393,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                   child: TextFormField(
                     controller: _establishedYearController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Năm khởi lập',
+                    decoration: InputDecoration(
+                      labelText: appTr('Năm khởi lập'),
                       hintText: '1820',
                     ),
                   ),
@@ -414,13 +420,13 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(Icons.person, color: Color(0xFF7A1518), size: 20),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '2. Thông Tin Trưởng Tộc',
+                    appTr('2. Thông Tin Trưởng Tộc'),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 16,
@@ -434,39 +440,39 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
             const Divider(height: 24),
             TextFormField(
               controller: _fullNameController,
-              decoration: const InputDecoration(
-                labelText: 'Họ và tên Trưởng tộc *',
-                hintText: 'VD: Nguyễn Trọng Hoàng',
+              decoration: InputDecoration(
+                labelText: appTr('Họ và tên Trưởng tộc *'),
+                hintText: appTr('VD: Nguyễn Trọng Hoàng'),
               ),
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Vui lòng nhập họ và tên'
+                  ? appTr('Vui lòng nhập họ và tên')
                   : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Số điện thoại đăng nhập *',
+              decoration: InputDecoration(
+                labelText: appTr('Số điện thoại đăng nhập *'),
                 hintText: '0901234567',
               ),
               validator: (v) => v == null || v.trim().length < 8
-                  ? 'SĐT phải từ 8-15 ký tự'
+                  ? appTr('SĐT phải từ 8-15 ký tự')
                   : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email nhận mã OTP (Gmail)',
+              decoration: InputDecoration(
+                labelText: appTr('Email nhận mã OTP (Gmail)'),
                 hintText: 'tenban@gmail.com',
               ),
               validator: (v) {
                 final trimmed = v?.trim() ?? '';
                 if (trimmed.isEmpty) return null;
                 if (!trimmed.contains('@') || !trimmed.contains('.')) {
-                  return 'Địa chỉ email không hợp lệ';
+                  return appTr('Địa chỉ email không hợp lệ');
                 }
                 return null;
               },
@@ -486,8 +492,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
               controller: _passwordController,
               obscureText: _obscurePassword,
               decoration: InputDecoration(
-                labelText: 'Mật khẩu bảo vệ *',
-                hintText: 'Tối thiểu 6 ký tự',
+                labelText: appTr('Mật khẩu bảo vệ *'),
+                hintText: appTr('Tối thiểu 6 ký tự'),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscurePassword
@@ -499,19 +505,19 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                 ),
               ),
               validator: (v) => v == null || v.trim().length < 6
-                  ? 'Mật khẩu tối thiểu 6 ký tự'
+                  ? appTr('Mật khẩu tối thiểu 6 ký tự')
                   : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _confirmPasswordController,
               obscureText: _obscurePassword,
-              decoration: const InputDecoration(
-                labelText: 'Nhập lại mật khẩu *',
+              decoration: InputDecoration(
+                labelText: appTr('Nhập lại mật khẩu *'),
               ),
               validator: (v) {
                 if (v != _passwordController.text) {
-                  return 'Mật khẩu nhập lại không khớp';
+                  return appTr('Mật khẩu nhập lại không khớp');
                 }
                 return null;
               },
@@ -544,7 +550,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
           _buildGenderIconButton(
             value: 'Female',
             icon: Icons.female,
-            tooltip: 'Nữ',
+            tooltip: appTr('Nữ'),
             key: const ValueKey('gender_female_btn'),
           ),
         ],
@@ -595,7 +601,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
         final now = DateTime.now();
         final picked = await showDatePicker(
           context: context,
-          locale: const Locale('vi', 'VN'),
+          locale:
+              Localizations.maybeLocaleOf(context) ?? const Locale('vi', 'VN'),
           initialDate: _selectedDob ?? DateTime(now.year - 40),
           firstDate: DateTime(1900),
           lastDate: now,
@@ -605,8 +612,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
         }
       },
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Ngày sinh',
+        decoration: InputDecoration(
+          labelText: appTr('Ngày sinh'),
           suffixIcon: Icon(Icons.calendar_month, size: 20),
         ),
         child: Text(

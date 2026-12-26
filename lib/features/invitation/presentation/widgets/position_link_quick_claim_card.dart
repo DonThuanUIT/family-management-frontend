@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../providers/claim_position_provider.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class PositionLinkQuickClaimCard extends ConsumerStatefulWidget {
   final String? initialCode;
   final VoidCallback? onSuccess;
@@ -76,12 +78,16 @@ class _PositionLinkQuickClaimCardState
         widget.onSuccess!();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 20),
                 SizedBox(width: 8),
-                Text('Đã liên kết vị trí gia phả thành công! Chào mừng bạn.'),
+                Text(
+                  appTr(
+                    'Đã liên kết vị trí gia phả thành công! Chào mừng bạn.',
+                  ),
+                ),
               ],
             ),
             backgroundColor: Color(0xFF006E2A),
@@ -110,9 +116,9 @@ class _PositionLinkQuickClaimCardState
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Mã liên kết vị trí gia phả',
+                      appTr('Mã liên kết vị trí gia phả'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -130,8 +136,8 @@ class _PositionLinkQuickClaimCardState
                       color: const Color(0xFF8F482F).withAlpha(15),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
-                      'BẮT BUỘC',
+                    child: Text(
+                      appTr('BẮT BUỘC'),
                       style: TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 10,
@@ -173,8 +179,8 @@ class _PositionLinkQuickClaimCardState
                           color: Color(0xFF8F482F),
                           letterSpacing: 0.8,
                         ),
-                        decoration: const InputDecoration(
-                          hintText: 'NHẬP-MÃ-VỊ-TRÍ',
+                        decoration: InputDecoration(
+                          hintText: appTr('NHẬP-MÃ-VỊ-TRÍ'),
                           hintStyle: TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 13,
@@ -188,7 +194,7 @@ class _PositionLinkQuickClaimCardState
                         onChanged: (val) => notifier.onCodeChanged(val),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Vui lòng nhập mã vị trí gia phả';
+                            return appTr('Vui lòng nhập mã vị trí gia phả');
                           }
                           return null;
                         },
@@ -226,7 +232,7 @@ class _PositionLinkQuickClaimCardState
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Khớp ${state.preview!.branchName}',
+                              appTr('Khớp ${state.preview!.branchName}'),
                               style: const TextStyle(
                                 fontFamily: AppTypography.monoFamily,
                                 fontSize: 11,
@@ -252,7 +258,9 @@ class _PositionLinkQuickClaimCardState
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        'Cấp bởi: ${state.preview!.issuedBy ?? "Trưởng Chi"} • Tự động gắn vào ${state.preview!.branchName}',
+                        appTr(
+                          'Cấp bởi: ${state.preview!.issuedBy ?? "Trưởng Chi"} • Tự động gắn vào ${state.preview!.branchName}',
+                        ),
                         style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF6B584E),
@@ -292,8 +300,8 @@ class _PositionLinkQuickClaimCardState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Họ và tên con cháu (Đã định vị)',
+              Text(
+                appTr('Họ và tên con cháu (Đã định vị)'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -323,7 +331,7 @@ class _PositionLinkQuickClaimCardState
                       child: Text(
                         state.preview?.fullName.isNotEmpty == true
                             ? state.preview!.fullName
-                            : 'Đang tải thông tin vị trí...',
+                            : appTr('Đang tải thông tin vị trí...'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -333,8 +341,10 @@ class _PositionLinkQuickClaimCardState
                         ),
                       ),
                     ),
-                    const Tooltip(
-                      message: 'Hồ sơ đã được Trưởng chi tạo sẵn trên phả hệ',
+                    Tooltip(
+                      message: appTr(
+                        'Hồ sơ đã được Trưởng chi tạo sẵn trên phả hệ',
+                      ),
                       child: Icon(
                         Icons.lock_outline,
                         size: 16,
@@ -353,8 +363,8 @@ class _PositionLinkQuickClaimCardState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Số điện thoại',
+              Text(
+                appTr('Số điện thoại'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -386,10 +396,10 @@ class _PositionLinkQuickClaimCardState
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Nhập số điện thoại';
+                    return appTr('Nhập số điện thoại');
                   }
                   if (!RegExp(r'^(0|\+84)[0-9]{9,10}$').hasMatch(val.trim())) {
-                    return 'SĐT không hợp lệ';
+                    return appTr('SĐT không hợp lệ');
                   }
                   return null;
                 },
@@ -402,8 +412,8 @@ class _PositionLinkQuickClaimCardState
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Mật khẩu tài khoản',
+              Text(
+                appTr('Mật khẩu tài khoản'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -449,10 +459,10 @@ class _PositionLinkQuickClaimCardState
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Nhập mật khẩu';
+                    return appTr('Nhập mật khẩu');
                   }
                   if (val.trim().length < 6) {
-                    return 'Tối thiểu 6 ký tự';
+                    return appTr('Tối thiểu 6 ký tự');
                   }
                   return null;
                 },
@@ -509,7 +519,7 @@ class _PositionLinkQuickClaimCardState
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: state.isClaiming
-                  ? const Row(
+                  ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
@@ -522,7 +532,7 @@ class _PositionLinkQuickClaimCardState
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Đang kết nối phả hệ...',
+                          appTr('Đang kết nối phả hệ...'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -530,11 +540,11 @@ class _PositionLinkQuickClaimCardState
                         ),
                       ],
                     )
-                  : const Row(
+                  : Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Xác Nhận & Gia Nhập Cây Phả Hệ',
+                          appTr('Xác Nhận & Gia Nhập Cây Phả Hệ'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,

@@ -12,6 +12,8 @@ import '../../data/models/branch_models.dart';
 import '../providers/genealogy_providers.dart';
 import '../widgets/representative_handover_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình biểu mẫu chỉnh sửa thông tin Nhánh Gốc (Root Branch)
 /// Đáp ứng yêu cầu Task #16 & Tuân thủ thiết kế Stitch Warm Editorial Heritage.
 class EditRootBranchScreen extends ConsumerStatefulWidget {
@@ -126,13 +128,13 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Row(
+          content: Row(
             children: [
               Icon(Icons.check_circle_outline, color: Colors.white),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Cập nhật nhánh gốc thành công lên máy chủ!',
+                  appTr('Cập nhật nhánh gốc thành công lên máy chủ!'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontWeight: FontWeight.w600,
@@ -153,8 +155,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
       final error = ref.read(rootBranchProvider).errorMessage;
       await showErrorMessageBox(
         context: context,
-        title: 'Không thể cập nhật nhánh gốc',
-        error: error ?? 'Không thể cập nhật nhánh gốc. Vui lòng thử lại.',
+        title: appTr('Không thể cập nhật nhánh gốc'),
+        error:
+            error ?? appTr('Không thể cập nhật nhánh gốc. Vui lòng thử lại.'),
       );
     }
   }
@@ -175,7 +178,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
 
     final clanSubtitle = branch?.clanName.isNotEmpty == true
         ? branch!.clanName
-        : (branchState.isLoading ? 'Đang tải dữ liệu...' : 'Nhánh gốc');
+        : (branchState.isLoading
+              ? appTr('Đang tải dữ liệu...')
+              : appTr('Nhánh gốc'));
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -203,8 +208,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Biểu Mẫu Chỉnh Sửa Nhánh Gốc',
+                  Text(
+                    appTr('Biểu Mẫu Chỉnh Sửa Nhánh Gốc'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -228,7 +233,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Tải lại dữ liệu từ máy chủ',
+                  tooltip: appTr('Tải lại dữ liệu từ máy chủ'),
                   icon: const Icon(Icons.refresh, color: AppColors.primary),
                   onPressed: () =>
                       ref.read(rootBranchProvider.notifier).loadRootBranch(),
@@ -241,14 +246,14 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               ),
             ),
       body: branchState.isLoading && branch == null
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircularProgressIndicator(color: AppColors.primary),
                   SizedBox(height: 16),
                   Text(
-                    'Đang tải dữ liệu nhánh gốc...',
+                    appTr('Đang tải dữ liệu nhánh gốc...'),
                     style: TextStyle(
                       color: AppColors.inkSecondary,
                       fontFamily: AppTypography.sans,
@@ -262,12 +267,15 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(branchState.errorMessage ?? 'Không tìm thấy nhánh gốc.'),
+                  Text(
+                    branchState.errorMessage ??
+                        appTr('Không tìm thấy nhánh gốc.'),
+                  ),
                   TextButton(
                     onPressed: ref
                         .read(rootBranchProvider.notifier)
                         .loadRootBranch,
-                    child: const Text('Thử lại'),
+                    child: Text(appTr('Thử lại')),
                   ),
                 ],
               ),
@@ -300,7 +308,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                             child: Row(
                               children: [
                                 IconButton(
-                                  tooltip: 'Quay lại',
+                                  tooltip: appTr('Quay lại'),
                                   visualDensity: VisualDensity.compact,
                                   icon: const Icon(
                                     Icons.arrow_back_ios_new,
@@ -321,8 +329,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
-                                        'Biểu Mẫu Chỉnh Sửa Nhánh Gốc',
+                                      Text(
+                                        appTr('Biểu Mẫu Chỉnh Sửa Nhánh Gốc'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.serif,
                                           fontSize: 17,
@@ -345,7 +353,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: 'Tải lại dữ liệu từ máy chủ',
+                                  tooltip: appTr('Tải lại dữ liệu từ máy chủ'),
                                   icon: const Icon(
                                     Icons.refresh,
                                     color: AppColors.primary,
@@ -399,7 +407,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                         ),
                                       ),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
@@ -409,7 +417,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                         ),
                                         SizedBox(width: 6),
                                         Text(
-                                          'CỤ KHỞI TỔ • ĐỜI 1',
+                                          appTr('CỤ KHỞI TỔ • ĐỜI 1'),
                                           style: TextStyle(
                                             fontFamily:
                                                 AppTypography.monoFamily,
@@ -423,7 +431,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'MÃ: ${branch.branchId}',
+                                    appTr('MÃ: ${branch.branchId}'),
                                     style: const TextStyle(
                                       fontFamily: AppTypography.monoFamily,
                                       fontSize: 11,
@@ -454,7 +462,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
-                                      'Đại diện: ${branch.representativeName ?? branch.representativeId ?? "Chưa chỉ định"}',
+                                      appTr(
+                                        'Đại diện: ${branch.representativeName ?? branch.representativeId ?? "Chưa chỉ định"}',
+                                      ),
                                       style: const TextStyle(
                                         fontFamily: AppTypography.sans,
                                         fontSize: 13,
@@ -474,7 +484,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   color: Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   children: [
                                     Icon(
                                       Icons.verified_user_outlined,
@@ -484,7 +494,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        'Dữ liệu từ máy chủ',
+                                        appTr('Dữ liệu từ máy chủ'),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontFamily: AppTypography.sans,
@@ -512,7 +522,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Row(
+                              Row(
                                 children: [
                                   Icon(
                                     Icons.shield_outlined,
@@ -522,7 +532,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Thông tin cố định của chi gốc',
+                                      appTr('Thông tin cố định của chi gốc'),
                                       style: TextStyle(
                                         fontFamily: AppTypography.serif,
                                         fontSize: 14,
@@ -534,17 +544,20 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              _buildMetadataRow('Dòng tộc:', branch.clanName),
                               _buildMetadataRow(
-                                'Cấp bậc thế hệ:',
-                                'Đời 1 (Khởi tổ phả hệ - Cố định)',
+                                appTr('Dòng tộc:'),
+                                branch.clanName,
                               ),
                               _buildMetadataRow(
-                                'Nhánh trực thuộc (Cha):',
-                                'Không có (Cội nguồn tối cao)',
+                                appTr('Cấp bậc thế hệ:'),
+                                appTr('Đời 1 (Khởi tổ phả hệ - Cố định)'),
                               ),
                               _buildMetadataRow(
-                                'Mã định danh nhánh:',
+                                appTr('Nhánh trực thuộc (Cha):'),
+                                appTr('Không có (Cội nguồn tối cao)'),
+                              ),
+                              _buildMetadataRow(
+                                appTr('Mã định danh nhánh:'),
                                 branch.branchId,
                               ),
                             ],
@@ -564,7 +577,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Row(
+                              Row(
                                 children: [
                                   Icon(
                                     Icons.edit_note,
@@ -574,7 +587,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Thông Tin Có Thể Hiệu Chỉnh',
+                                      appTr('Thông Tin Có Thể Hiệu Chỉnh'),
                                       style: TextStyle(
                                         fontFamily: AppTypography.serif,
                                         fontSize: 15,
@@ -586,8 +599,10 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              const Text(
-                                'Cập nhật tên nhánh gốc, người đại diện và lược sử.',
+                              Text(
+                                appTr(
+                                  'Cập nhật tên nhánh gốc, người đại diện và lược sử.',
+                                ),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.inkSecondary,
@@ -597,11 +612,11 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               const SizedBox(height: 20),
 
                               // Trường 1: Tên nhánh gốc
-                              const Row(
+                              Row(
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      'Tên Nhánh Gốc',
+                                      appTr('Tên Nhánh Gốc'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13.5,
@@ -624,7 +639,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 controller: _branchNameController,
                                 maxLength: 100,
                                 decoration: InputDecoration(
-                                  hintText: 'Nhập tên nhánh gốc, ví dụ: Chi Gốc Chi gốc Nam Trung',
+                                  hintText: appTr(
+                                    'Nhập tên nhánh gốc, ví dụ: Chi Gốc Chi gốc Nam Trung',
+                                  ),
                                   hintStyle: const TextStyle(
                                     color: AppColors.inkMuted,
                                     fontSize: 13.5,
@@ -662,10 +679,14 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Tên nhánh gốc không được để trống';
+                                    return appTr(
+                                      'Tên nhánh gốc không được để trống',
+                                    );
                                   }
                                   if (value.trim().length > 100) {
-                                    return 'Tên nhánh gốc không được vượt quá 100 ký tự';
+                                    return appTr(
+                                      'Tên nhánh gốc không được vượt quá 100 ký tự',
+                                    );
                                   }
                                   return null;
                                 },
@@ -673,8 +694,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               const SizedBox(height: 16),
 
                               // Trường 2: Mã thành viên đại diện / Khởi tổ
-                              const Text(
-                                'Mã Khởi Tổ / Người Đại Diện',
+                              Text(
+                                appTr('Mã Khởi Tổ / Người Đại Diện'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
@@ -691,9 +712,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 icon: AppTheme.dropdownIcon,
                                 initialValue: _representativeId ?? '',
                                 items: [
-                                  const DropdownMenuItem(
+                                  DropdownMenuItem(
                                     value: '',
-                                    child: Text('Chưa chỉ định'),
+                                    child: Text(appTr('Chưa chỉ định')),
                                   ),
                                   if (_representativeId != null &&
                                       _representativeId!.isNotEmpty &&
@@ -706,7 +727,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                       value: _representativeId,
                                       child: Text(
                                         branch.representativeName ??
-                                            'Người đại diện hiện tại',
+                                            appTr('Người đại diện hiện tại'),
                                       ),
                                     ),
                                   for (final member in members)
@@ -730,7 +751,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 onChanged: (value) =>
                                     setState(() => _representativeId = value),
                                 decoration: InputDecoration(
-                                  hintText: 'Chọn người đại diện',
+                                  hintText: appTr('Chọn người đại diện'),
                                   hintStyle: const TextStyle(
                                     color: AppColors.inkMuted,
                                     fontSize: 13.5,
@@ -770,8 +791,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                               const SizedBox(height: 16),
 
                               // Trường 3: Lược sử & Ghi chú từ đường
-                              const Text(
-                                'Lược Sử & Ghi Chú Từ Đường',
+                              Text(
+                                appTr('Lược Sử & Ghi Chú Từ Đường'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
@@ -784,7 +805,9 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                 maxLines: 4,
                                 maxLength: 1000,
                                 decoration: InputDecoration(
-                                  hintText: 'Ghi chép nguồn gốc, xuất xứ, nhà thờ tổ, ngày giỗ hoặc chỉ dẫn cho con cháu...',
+                                  hintText: appTr(
+                                    'Ghi chép nguồn gốc, xuất xứ, nhà thờ tổ, ngày giỗ hoặc chỉ dẫn cho con cháu...',
+                                  ),
                                   hintStyle: const TextStyle(
                                     color: AppColors.inkMuted,
                                     fontSize: 13.5,
@@ -845,8 +868,8 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Hủy Bỏ',
+                                child: Text(
+                                  appTr('Hủy Bỏ'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -884,7 +907,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Row(
+                                    : Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
@@ -896,7 +919,7 @@ class _EditRootBranchScreenState extends ConsumerState<EditRootBranchScreen> {
                                           SizedBox(width: 8),
                                           Flexible(
                                             child: Text(
-                                              'Lưu Thay Đổi Nhánh Gốc',
+                                              appTr('Lưu Thay Đổi Nhánh Gốc'),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(

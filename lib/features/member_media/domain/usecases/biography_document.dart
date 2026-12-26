@@ -2,23 +2,26 @@ import 'dart:convert';
 
 import '../../../../core/error/failures.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Converts editor deltas to the backend's deliberately limited document format.
 Map<String, dynamic> normalizeBiography(List<dynamic> delta) {
   final result = <Map<String, dynamic>>[];
   var characters = 0;
   for (final raw in delta) {
     if (raw is! Map || raw['insert'] is! String) {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'INVALID_BIOGRAPHY',
-        message:
-            'Tiểu sử chỉ hỗ trợ văn bản, không hỗ trợ ảnh hoặc nội dung nhúng.',
+        message: appTr(
+          'Tiểu sử chỉ hỗ trợ văn bản, không hỗ trợ ảnh hoặc nội dung nhúng.',
+        ),
       );
     }
     final text = raw['insert'] as String;
     if (text.contains('\u0000')) {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'INVALID_BIOGRAPHY',
-        message: 'Tiểu sử chứa ký tự không hợp lệ.',
+        message: appTr('Tiểu sử chứa ký tự không hợp lệ.'),
       );
     }
     characters += text.runes.length;
@@ -36,9 +39,9 @@ Map<String, dynamic> normalizeBiography(List<dynamic> delta) {
           uri.scheme != 'https' ||
           uri.host.isEmpty ||
           uri.userInfo.isNotEmpty) {
-        throw const MediaFailure(
+        throw MediaFailure(
           code: 'INVALID_BIOGRAPHY',
-          message: 'Liên kết phải là địa chỉ HTTPS hợp lệ.',
+          message: appTr('Liên kết phải là địa chỉ HTTPS hợp lệ.'),
         );
       }
       inline['link'] = uri.toString();
@@ -72,9 +75,9 @@ Map<String, dynamic> normalizeBiography(List<dynamic> delta) {
   final document = <String, dynamic>{'ops': result};
   if (characters > 20000 ||
       utf8.encode(jsonEncode(document)).length > 100 * 1024) {
-    throw const MediaFailure(
+    throw MediaFailure(
       code: 'INVALID_BIOGRAPHY',
-      message: 'Tiểu sử tối đa 20.000 ký tự và 100 KiB dữ liệu.',
+      message: appTr('Tiểu sử tối đa 20.000 ký tự và 100 KiB dữ liệu.'),
     );
   }
   return document;

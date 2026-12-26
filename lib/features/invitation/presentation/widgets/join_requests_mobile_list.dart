@@ -6,6 +6,8 @@ import 'join_request_detail_dialog.dart';
 import 'reject_join_request_dialog.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Danh sách thẻ hiển thị yêu cầu gia nhập tối ưu cho màn hình Mobile (US-33).
 class JoinRequestsMobileList extends ConsumerWidget {
   final List<JoinRequestResponseDto> requests;
@@ -88,7 +90,9 @@ class JoinRequestsMobileList extends ConsumerWidget {
                               child: Text(
                                 item.gender == 'Male'
                                     ? 'Nam'
-                                    : (item.gender == 'Female' ? 'Nữ' : 'Khác'),
+                                    : (item.gender == 'Female'
+                                          ? appTr('Nữ')
+                                          : appTr('Khác')),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   color: Color(0xFF54433E),
@@ -116,13 +120,15 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     color: Color(0xFF8F482F),
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Nhánh đề xuất: ',
+                  Text(
+                    appTr('Nhánh đề xuất: '),
                     style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
                   ),
                   Expanded(
                     child: Text(
-                      '${item.targetBranchName ?? item.targetBranchId} (Đời ${item.proposedGeneration})',
+                      appTr(
+                        '${item.targetBranchName ?? item.targetBranchId} (Đời ${item.proposedGeneration})',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.bold,
@@ -147,8 +153,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     children: [
                       const Icon(Icons.tag, size: 15, color: Color(0xFF85736E)),
                       const SizedBox(width: 6),
-                      const Text(
-                        'Mã đơn: ',
+                      Text(
+                        appTr('Mã đơn: '),
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF54433E),
@@ -178,8 +184,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     ),
                     child: Text(
                       item.proposalType == ProposalType.newChildBranch
-                          ? 'Tách nhánh mới'
-                          : 'Gia nhập nhánh',
+                          ? appTr('Tách nhánh mới')
+                          : appTr('Gia nhập nhánh'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -202,7 +208,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Quan hệ: "${item.relationshipNote}"',
+                        appTr('Quan hệ: "${item.relationshipNote}"'),
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontStyle: FontStyle.italic,
@@ -231,8 +237,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       size: 16,
                       color: Color(0xFF54433E),
                     ),
-                    label: const Text(
-                      'Chi Tiết & Đổi Nhánh',
+                    label: Text(
+                      appTr('Chi Tiết & Đổi Nhánh'),
                       style: TextStyle(fontSize: 12, color: Color(0xFF54433E)),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -255,8 +261,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                         size: 15,
                         color: Color(0xFFBA1A1A),
                       ),
-                      label: const Text(
-                        'Từ Chối',
+                      label: Text(
+                        appTr('Từ Chối'),
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFFBA1A1A),
@@ -278,8 +284,8 @@ class JoinRequestsMobileList extends ConsumerWidget {
                       onPressed: () =>
                           JoinRequestDetailDialog.show(context, request: item),
                       icon: const Icon(Icons.check, size: 15),
-                      label: const Text(
-                        'Duyệt Đơn',
+                      label: Text(
+                        appTr('Duyệt Đơn'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -318,19 +324,19 @@ class JoinRequestsMobileList extends ConsumerWidget {
       case JoinRequestApprovalStatus.pending:
         bg = const Color(0xFFFFF4D3);
         fg = const Color(0xFF7A5900);
-        label = 'Chờ Duyệt';
+        label = appTr('Chờ Duyệt');
         icon = Icons.hourglass_top_rounded;
         break;
       case JoinRequestApprovalStatus.approved:
         bg = const Color(0xFFE8F5E9);
         fg = const Color(0xFF006E2A);
-        label = 'Đã Phê Duyệt';
+        label = appTr('Đã Phê Duyệt');
         icon = Icons.check_circle_outline;
         break;
       case JoinRequestApprovalStatus.rejected:
         bg = const Color(0xFFFFDAD6);
         fg = const Color(0xFFBA1A1A);
-        label = 'Đã Từ Chối';
+        label = appTr('Đã Từ Chối');
         icon = Icons.highlight_off_rounded;
         break;
     }
@@ -370,12 +376,12 @@ class JoinRequestsMobileList extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE6DFD8)),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(Icons.inbox_outlined, size: 40, color: Color(0xFF85736E)),
           SizedBox(height: 10),
           Text(
-            'Không có yêu cầu gia nhập nào',
+            appTr('Không có yêu cầu gia nhập nào'),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 14,
@@ -385,7 +391,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'Hãy kiểm tra lại bộ lọc hoặc tìm kiếm.',
+            appTr('Hãy kiểm tra lại bộ lọc hoặc tìm kiếm.'),
             style: TextStyle(fontSize: 12, color: Color(0xFF6B584E)),
           ),
         ],

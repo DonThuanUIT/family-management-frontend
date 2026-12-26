@@ -6,6 +6,8 @@ import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/privacy_setting_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái quản lý quyền riêng tư cá nhân của thành viên (US-25).
 class MemberPrivacyState {
   final MemberPrivacySettingDto? savedSettings;
@@ -144,7 +146,7 @@ class MemberPrivacyNotifier extends Notifier<MemberPrivacyState> {
         draftShareDateOfBirth: updated.shareDateOfBirth,
         draftSharePhoneNumber: updated.sharePhoneNumber,
         draftShareEmail: updated.shareEmail,
-        successMessage: 'Đã lưu cấu hình quyền riêng tư thành công.',
+        successMessage: appTr('Đã lưu cấu hình quyền riêng tư thành công.'),
       );
       return true;
     } catch (e) {

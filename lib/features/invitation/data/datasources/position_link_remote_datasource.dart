@@ -6,6 +6,8 @@ import '../../../../core/network/dio_client.dart';
 import '../models/invitation_management_models.dart';
 import '../models/position_link_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 final positionLinkRemoteDataSourceProvider =
     Provider<PositionLinkRemoteDataSource>((ref) {
       final dio = ref.watch(dioClientProvider);
@@ -66,13 +68,13 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
           data['data'] as Map<String, dynamic>,
         );
       }
-      throw Exception('Không nhận được dữ liệu phản hồi từ máy chủ');
+      throw Exception(appTr('Không nhận được dữ liệu phản hồi từ máy chủ'));
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.response?.data?['error'] ??
           e.message ??
-          'Lỗi khi khởi tạo hồ sơ ảo và mã liên kết';
+          appTr('Lỗi khi khởi tạo hồ sơ ảo và mã liên kết');
       throw Exception(msg);
     } catch (e) {
       throw Exception(e.toString());
@@ -86,7 +88,7 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
     if (body is! Map<String, dynamic> ||
         body['success'] != true ||
         body['data'] is! List) {
-      throw const FormatException('Dữ liệu danh sách mã mời không hợp lệ');
+      throw FormatException(appTr('Dữ liệu danh sách mã mời không hợp lệ'));
     }
     return (body['data'] as List)
         .map((item) => _parseInvite(item as Map<String, dynamic>))
@@ -109,15 +111,16 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
             : data as Map<String, dynamic>;
         return PositionLinkPreviewDto.fromJson(payload);
       }
-      throw Exception('Không nhận được thông tin vị trí phả hệ');
+      throw Exception(appTr('Không nhận được thông tin vị trí phả hệ'));
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      String defaultMsg = 'Lỗi khi tra cứu mã liên kết';
+      String defaultMsg = appTr('Lỗi khi tra cứu mã liên kết');
       if (status == 404) {
-        defaultMsg =
-            'Mã liên kết không tồn tại hoặc không phải mã vị trí hợp lệ';
+        defaultMsg = appTr(
+          'Mã liên kết không tồn tại hoặc không phải mã vị trí hợp lệ',
+        );
       } else if (status == 400) {
-        defaultMsg = 'Mã liên kết đã hết hạn hoặc đã được sử dụng';
+        defaultMsg = appTr('Mã liên kết đã hết hạn hoặc đã được sử dụng');
       }
       final msg =
           e.response?.data?['message'] ??
@@ -147,19 +150,24 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
             : data as Map<String, dynamic>;
         return ClaimPositionResponseDto.fromJson(payload);
       }
-      throw Exception('Không nhận được dữ liệu phản hồi sau khi nhận vị trí');
+      throw Exception(
+        appTr('Không nhận được dữ liệu phản hồi sau khi nhận vị trí'),
+      );
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      String defaultMsg = 'Lỗi khi xác nhận gia nhập vị trí';
+      String defaultMsg = appTr('Lỗi khi xác nhận gia nhập vị trí');
       if (status == 400) {
-        defaultMsg = 'Mã liên kết không hợp lệ, đã hết hạn hoặc sai mật khẩu';
+        defaultMsg = appTr(
+          'Mã liên kết không hợp lệ, đã hết hạn hoặc sai mật khẩu',
+        );
       } else if (status == 403) {
-        defaultMsg = 'Tài khoản đang bị tạm khóa hoặc vô hiệu hóa';
+        defaultMsg = appTr('Tài khoản đang bị tạm khóa hoặc vô hiệu hóa');
       } else if (status == 404) {
-        defaultMsg = 'Không tìm thấy vị trí phả hệ tương ứng với mã này';
+        defaultMsg = appTr('Không tìm thấy vị trí phả hệ tương ứng với mã này');
       } else if (status == 409) {
-        defaultMsg =
-            'Tài khoản đã liên kết hồ sơ khác hoặc vị trí đã có người nhận';
+        defaultMsg = appTr(
+          'Tài khoản đã liên kết hồ sơ khác hoặc vị trí đã có người nhận',
+        );
       }
       final msg =
           e.response?.data?['message'] ??
@@ -219,11 +227,11 @@ class PositionLinkRemoteDataSourceImpl implements PositionLinkRemoteDataSource {
       branchId: branchId,
       branchName:
           json['targetBranchName'] as String? ??
-          (branchId.isEmpty ? 'Toàn dòng họ' : branchId),
+          (branchId.isEmpty ? appTr('Toàn dòng họ') : branchId),
       generation: (json['generation'] as num?)?.toInt() ?? 0,
       fullName: inviteType == 'PositionLinkCode'
-          ? (json['targetMemberName'] as String? ?? 'Mã liên kết vị trí')
-          : 'Mã mời chung gia phả',
+          ? (json['targetMemberName'] as String? ?? appTr('Mã liên kết vị trí'))
+          : appTr('Mã mời chung gia phả'),
       issuedBy: json['createdByAccountId'] as String? ?? '',
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toLocal() ??

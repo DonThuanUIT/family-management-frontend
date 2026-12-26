@@ -8,6 +8,8 @@ import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RevokeRoleDialog extends ConsumerStatefulWidget {
   final String memberId;
   final String memberName;
@@ -34,11 +36,11 @@ class RevokeRoleDialog extends ConsumerStatefulWidget {
 
 class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
   final _reasons = [
-    'Đã hoàn thành kỳ hạn phân công sự kiện',
-    'Bàn giao nhiệm vụ cho người kế nhiệm',
-    'Thay đổi nhân sự theo quyết định Trưởng Tộc',
-    'Thành viên xin thôi nhiệm vụ',
-    'Lý do khác',
+    appTr('Đã hoàn thành kỳ hạn phân công sự kiện'),
+    appTr('Bàn giao nhiệm vụ cho người kế nhiệm'),
+    appTr('Thay đổi nhân sự theo quyết định Trưởng Tộc'),
+    appTr('Thành viên xin thôi nhiệm vụ'),
+    appTr('Lý do khác'),
   ];
 
   late String _selectedReason;
@@ -58,10 +60,10 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
   }
 
   Future<void> _handleRevoke() async {
-    final finalReason = _selectedReason == 'Lý do khác'
+    final finalReason = _selectedReason == appTr('Lý do khác')
         ? (_customReasonController.text.trim().isNotEmpty
               ? _customReasonController.text.trim()
-              : 'Thay đổi nhân sự theo quyết định của Ban quản lý')
+              : appTr('Thay đổi nhân sự theo quyết định của Ban quản lý'))
         : _selectedReason;
 
     setState(() => _isSubmitting = true);
@@ -87,9 +89,11 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
         SnackBar(
           content: Text(
             success
-                ? 'Đã thu hồi thành công vai trò "${widget.roleDisplayName}" của ${widget.memberName}!'
+                ? appTr(
+                    'Đã thu hồi thành công vai trò "${widget.roleDisplayName}" của ${widget.memberName}!',
+                  )
                 : ref.read(roleManagementProvider).errorMessage ??
-                      'Không thể thu hồi vai trò',
+                      appTr('Không thể thu hồi vai trò'),
           ),
           backgroundColor: success ? AppColors.emerald : AppColors.danger,
         ),
@@ -129,8 +133,8 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
               ),
               const SizedBox(height: 12),
 
-              const Text(
-                'Thu Hồi Vai Trò',
+              Text(
+                appTr('Thu Hồi Vai Trò'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -149,7 +153,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                     height: 1.4,
                   ),
                   children: [
-                    const TextSpan(text: 'Xác nhận thu hồi vai trò '),
+                    TextSpan(text: appTr('Xác nhận thu hồi vai trò ')),
                     TextSpan(
                       text: widget.roleDisplayName,
                       style: const TextStyle(
@@ -157,7 +161,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                         color: AppColors.primary,
                       ),
                     ),
-                    const TextSpan(text: ' của '),
+                    TextSpan(text: appTr(' của ')),
                     TextSpan(
                       text: widget.memberName,
                       style: const TextStyle(
@@ -165,7 +169,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                         color: AppColors.ink,
                       ),
                     ),
-                    const TextSpan(text: ' tại '),
+                    TextSpan(text: appTr(' tại ')),
                     TextSpan(
                       text: widget.scopeName,
                       style: const TextStyle(
@@ -190,8 +194,8 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Lý do thu hồi vào lịch sử hệ thống (Bắt buộc):',
+                    Text(
+                      appTr('Lý do thu hồi vào lịch sử hệ thống (Bắt buộc):'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -238,13 +242,13 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                         }
                       },
                     ),
-                    if (_selectedReason == 'Lý do khác') ...[
+                    if (_selectedReason == appTr('Lý do khác')) ...[
                       const SizedBox(height: 8),
                       TextField(
                         controller: _customReasonController,
                         style: const TextStyle(fontSize: 12),
                         decoration: InputDecoration(
-                          hintText: 'Nhập chi tiết lý do...',
+                          hintText: appTr('Nhập chi tiết lý do...'),
                           hintStyle: const TextStyle(
                             fontSize: 11.5,
                             color: AppColors.inkMuted,
@@ -284,8 +288,8 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                         ),
                         side: const BorderSide(color: AppColors.borderStrong),
                       ),
-                      child: const Text(
-                        'Hủy Bỏ',
+                      child: Text(
+                        appTr('Hủy Bỏ'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -321,8 +325,8 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Thu Hồi Ngay',
+                          : Text(
+                              appTr('Thu Hồi Ngay'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

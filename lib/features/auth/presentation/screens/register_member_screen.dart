@@ -11,6 +11,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/error_message_box.dart';
 import '../widgets/email_otp_section.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RegisterMemberScreen extends ConsumerStatefulWidget {
   final String? initialInviteCode;
 
@@ -115,7 +117,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             ? _flattenedBranches.first
             : _BranchOption(
                 branchId: targetBranchId ?? '',
-                branchName: preview.targetBranchName ?? 'Nhánh chính',
+                branchName: preview.targetBranchName ?? appTr('Nhánh chính'),
                 depth: 0,
                 memberCount: 0,
               ),
@@ -163,7 +165,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
   }
 
   String _formatDateVietnamese(DateTime dt) {
-    return '${dt.day} tháng ${dt.month}, ${dt.year}';
+    return appTr('${dt.day} tháng ${dt.month}, ${dt.year}');
   }
 
   int _minAllowedGenerationFor(
@@ -197,8 +199,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng đồng ý với quy ước dòng họ'),
+        SnackBar(
+          content: Text(appTr('Vui lòng đồng ý với quy ước dòng họ')),
           backgroundColor: Color(0xFF9B1C1C),
         ),
       );
@@ -214,8 +216,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
     if (targetBranchId.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng chọn chi nhánh muốn gia nhập'),
+        SnackBar(
+          content: Text(appTr('Vui lòng chọn chi nhánh muốn gia nhập')),
           backgroundColor: Color(0xFF9B1C1C),
         ),
       );
@@ -229,8 +231,12 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
         SnackBar(
           content: Text(
             minAllowedGen > 1
-                ? 'Nhánh đã chọn yêu cầu đời thứ từ $minAllowedGen trở xuống'
-                : 'Đời thứ đề xuất phải là số nguyên lớn hơn hoặc bằng 1',
+                ? appTr(
+                    'Nhánh đã chọn yêu cầu đời thứ từ $minAllowedGen trở xuống',
+                  )
+                : appTr(
+                    'Đời thứ đề xuất phải là số nguyên lớn hơn hoặc bằng 1',
+                  ),
           ),
           backgroundColor: const Color(0xFF9B1C1C),
         ),
@@ -240,8 +246,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
     if (_gender == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng chọn giới tính'),
+        SnackBar(
+          content: Text(appTr('Vui lòng chọn giới tính')),
           backgroundColor: Color(0xFF9B1C1C),
         ),
       );
@@ -250,8 +256,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
     if (_dateOfBirth == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng chọn ngày tháng năm sinh'),
+        SnackBar(
+          content: Text(appTr('Vui lòng chọn ngày tháng năm sinh')),
           backgroundColor: Color(0xFF9B1C1C),
         ),
       );
@@ -261,8 +267,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
     if (!_isEmailOtpVerified) {
       await showWarningMessageBox(
         context: context,
-        title: 'Chưa xác thực Email OTP',
-        message: 'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi gửi yêu cầu gia nhập.',
+        title: appTr('Chưa xác thực Email OTP'),
+        message: appTr(
+          'Vui lòng bấm "Gửi mã OTP" và xác nhận mã 6 chữ số gửi tới email trước khi gửi yêu cầu gia nhập.',
+        ),
       );
       return;
     }
@@ -305,7 +313,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       if (mounted) {
         await showErrorMessageBox(
           context: context,
-          title: 'Không thể gửi yêu cầu đăng ký',
+          title: appTr('Không thể gửi yêu cầu đăng ký'),
           error: e,
         );
       }
@@ -324,8 +332,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
       backgroundColor: const Color(0xFFFAF6F0),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          'Ghi Tên Vào Gia Phả',
+        title: Text(
+          appTr('Ghi Tên Vào Gia Phả'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF7A1518),
@@ -430,7 +438,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
         _invitePreview?.clanName ??
         _treeRoot?.clanName ??
         _invitePreview?.clanId ??
-        'Gia Tộc';
+        appTr('Gia Tộc');
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -459,7 +467,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                   color: const Color(0xFF5A0E10),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -469,7 +477,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      'SỔ GHI NHẬN ĐÓNG GÓP',
+                      appTr('SỔ GHI NHẬN ĐÓNG GÓP'),
                       style: TextStyle(
                         color: Color(0xFFE2AA36),
                         fontSize: 12,
@@ -524,8 +532,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Gắn kết thế hệ • Giữ gìn truyền thống dòng họ',
+          Text(
+            appTr('Gắn kết thế hệ • Giữ gìn truyền thống dòng họ'),
             style: TextStyle(color: Color(0xFFE5D5D0), fontSize: 13),
           ),
         ],
@@ -562,9 +570,9 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Mã liên kết vị trí cá nhân đã xác thực',
+                  appTr('Mã liên kết vị trí cá nhân đã xác thực'),
                   style: TextStyle(
                     color: Color(0xFF006E2A),
                     fontSize: 14,
@@ -575,8 +583,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Mã này đã được gán sẵn tên và vị trí phả hệ. Bạn có thể kích hoạt tài khoản trực tiếp ngay lập tức mà không cần gửi đơn chờ Trưởng tộc phê duyệt.',
+          Text(
+            appTr(
+              'Mã này đã được gán sẵn tên và vị trí phả hệ. Bạn có thể kích hoạt tài khoản trực tiếp ngay lập tức mà không cần gửi đơn chờ Trưởng tộc phê duyệt.',
+            ),
             style: TextStyle(
               color: Color(0xFF2C241E),
               fontSize: 13,
@@ -591,7 +601,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 context.go('/claim-position?code=$code');
               },
               icon: const Icon(Icons.bolt, size: 18),
-              label: const Text('Kích hoạt vị trí ngay tức thì'),
+              label: Text(appTr('Kích hoạt vị trí ngay tức thì')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF006E2A),
                 foregroundColor: Colors.white,
@@ -619,7 +629,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(
                   Icons.account_tree_outlined,
@@ -629,7 +639,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Vị trí trong gia phả',
+                    appTr('Vị trí trong gia phả'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -642,8 +652,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const Divider(height: 20),
 
             // Mã mời input
-            const Text(
-              'Mã Gia Tộc (Bắt buộc) *',
+            Text(
+              appTr('Mã Gia Tộc (Bắt buộc) *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -657,7 +667,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: const Color(0xFFF9F6F0),
-                hintText: 'Nhập mã mời',
+                hintText: appTr('Nhập mã mời'),
                 suffixIcon: const Icon(
                   Icons.lock_outline,
                   size: 18,
@@ -668,7 +678,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 ),
               ),
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Vui lòng có mã gia tộc'
+                  ? appTr('Vui lòng có mã gia tộc')
                   : null,
             ),
             const SizedBox(height: 14),
@@ -693,8 +703,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Chi nhánh được chỉ định theo mã mời:',
+                          Text(
+                            appTr('Chi nhánh được chỉ định theo mã mời:'),
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF8B6B23),
@@ -704,7 +714,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                           Text(
                             _invitePreview?.targetBranchName ??
                                 _selectedTargetBranchId ??
-                                'Chi nhánh cố định',
+                                appTr('Chi nhánh cố định'),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -749,7 +759,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                           ),
                           child: Center(
                             child: Text(
-                              'Nhánh hiện có',
+                              appTr('Nhánh hiện có'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -784,7 +794,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                           ),
                           child: Center(
                             child: Text(
-                              'Đề xuất nhánh mới',
+                              appTr('Đề xuất nhánh mới'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -805,8 +815,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
 
               Text(
                 _proposalType == ProposalType.existingBranchLeaf
-                    ? 'Chọn chi nhánh muốn gia nhập *'
-                    : 'Chọn chi nhánh cha trực thuộc *',
+                    ? appTr('Chọn chi nhánh muốn gia nhập *')
+                    : appTr('Chọn chi nhánh cha trực thuộc *'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -875,9 +885,9 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 ),
               ] else ...[
                 TextFormField(
-                  initialValue: _selectedTargetBranchId ?? 'Nhánh chính',
+                  initialValue: _selectedTargetBranchId ?? appTr('Nhánh chính'),
                   decoration: InputDecoration(
-                    hintText: 'Nhập tên hoặc mã chi nhánh',
+                    hintText: appTr('Nhập tên hoặc mã chi nhánh'),
                     filled: true,
                     fillColor: const Color(0xFFF9F6F0),
                     border: OutlineInputBorder(
@@ -890,15 +900,15 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               const SizedBox(height: 14),
 
               if (_proposalType == ProposalType.newChildBranch) ...[
-                const Text(
-                  'Tên chi nhánh mới đề xuất *',
+                Text(
+                  appTr('Tên chi nhánh mới đề xuất *'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _proposedBranchNameController,
                   decoration: InputDecoration(
-                    hintText: 'VD: Chi 3 - Nhánh Giáp Ất',
+                    hintText: appTr('VD: Chi 3 - Nhánh Giáp Ất'),
                     prefixIcon: const Icon(Icons.add_business_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -907,7 +917,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                   validator: (v) {
                     if (_proposalType == ProposalType.newChildBranch &&
                         (v == null || v.trim().isEmpty)) {
-                      return 'Vui lòng nhập tên chi nhánh mới đề xuất';
+                      return appTr('Vui lòng nhập tên chi nhánh mới đề xuất');
                     }
                     return null;
                   },
@@ -917,8 +927,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             ],
 
             // Đời thứ đề xuất
-            const Text(
-              'Đời thứ đề xuất (Thế hệ trong gia phả) *',
+            Text(
+              appTr('Đời thứ đề xuất (Thế hệ trong gia phả) *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -935,15 +945,15 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Vui lòng nhập đời thứ đề xuất';
+                  return appTr('Vui lòng nhập đời thứ đề xuất');
                 }
                 final num = int.tryParse(v.trim());
                 final minGen = _currentMinAllowedGeneration();
                 if (num == null || num < 1) {
-                  return 'Đời thứ phải lớn hơn hoặc bằng 1';
+                  return appTr('Đời thứ phải lớn hơn hoặc bằng 1');
                 }
                 if (num < minGen) {
-                  return 'Nhánh này yêu cầu từ Đời $minGen trở xuống';
+                  return appTr('Nhánh này yêu cầu từ Đời $minGen trở xuống');
                 }
                 return null;
               },
@@ -951,8 +961,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 14),
 
             // Ghi chú mối quan hệ
-            const Text(
-              'Ghi chú mối quan hệ / Nguồn gốc (tùy chọn)',
+            Text(
+              appTr('Ghi chú mối quan hệ / Nguồn gốc (tùy chọn)'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -960,7 +970,9 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               controller: _relationshipNoteController,
               maxLines: 2,
               decoration: InputDecoration(
-                hintText: 'VD: Con trai thứ 2 của ông Lê Văn Nam, thuộc dòng dõi cụ Lê Hữu Hưng...',
+                hintText: appTr(
+                  'VD: Con trai thứ 2 của ông Lê Văn Nam, thuộc dòng dõi cụ Lê Hữu Hưng...',
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -985,7 +997,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(
                   Icons.person_add_alt_1,
@@ -995,7 +1007,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Thông Tin Thành Viên & Tài Khoản',
+                    appTr('Thông Tin Thành Viên & Tài Khoản'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -1008,29 +1020,29 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const Divider(height: 22),
 
             // Họ và tên khai sinh *
-            const Text(
-              'Họ và tên khai sinh *',
+            Text(
+              appTr('Họ và tên khai sinh *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             TextFormField(
               controller: _fullNameController,
               decoration: InputDecoration(
-                hintText: 'VD: Nguyễn Thị Mai Anh',
+                hintText: appTr('VD: Nguyễn Thị Mai Anh'),
                 prefixIcon: const Icon(Icons.person_outline),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Vui lòng nhập họ và tên'
+                  ? appTr('Vui lòng nhập họ và tên')
                   : null,
             ),
             const SizedBox(height: 14),
 
             // Số điện thoại liên lạc *
-            const Text(
-              'Số điện thoại liên lạc *',
+            Text(
+              appTr('Số điện thoại liên lạc *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1046,12 +1058,14 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Vui lòng nhập số điện thoại';
+                  return appTr('Vui lòng nhập số điện thoại');
                 }
                 final cleaned = v.trim();
                 final phoneRegex = RegExp(r'^(0|\+84)[0-9]{9,10}$');
                 if (!phoneRegex.hasMatch(cleaned)) {
-                  return 'Số điện thoại không đúng định dạng (VD: 0912345678)';
+                  return appTr(
+                    'Số điện thoại không đúng định dạng (VD: 0912345678)',
+                  );
                 }
                 return null;
               },
@@ -1059,8 +1073,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 14),
 
             // Giới tính
-            const Text(
-              'Giới tính *',
+            Text(
+              appTr('Giới tính *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -1068,16 +1082,16 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               children: [
                 _buildGenderButton('Male', 'Nam', Icons.male),
                 const SizedBox(width: 10),
-                _buildGenderButton('Female', 'Nữ', Icons.female),
+                _buildGenderButton('Female', appTr('Nữ'), Icons.female),
                 const SizedBox(width: 10),
-                _buildGenderButton('Other', 'Khác', Icons.transgender),
+                _buildGenderButton('Other', appTr('Khác'), Icons.transgender),
               ],
             ),
             const SizedBox(height: 14),
 
             // Ngày tháng năm sinh (Dương lịch) *
-            const Text(
-              'Ngày tháng năm sinh (Dương lịch) *',
+            Text(
+              appTr('Ngày tháng năm sinh (Dương lịch) *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1116,7 +1130,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                       child: Text(
                         _dateOfBirth != null
                             ? _formatDateVietnamese(_dateOfBirth!)
-                            : 'Chọn ngày tháng năm sinh',
+                            : appTr('Chọn ngày tháng năm sinh'),
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: _dateOfBirth != null
@@ -1135,8 +1149,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 14),
 
             // Email *
-            const Text(
-              'Email xác thực & nhận tin dòng họ *',
+            Text(
+              appTr('Email xác thực & nhận tin dòng họ *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1152,9 +1166,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
               validator: (v) {
                 final val = v?.trim() ?? '';
-                if (val.isEmpty) return 'Vui lòng nhập email để nhận mã OTP';
+                if (val.isEmpty)
+                  return appTr('Vui lòng nhập email để nhận mã OTP');
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(val)) {
-                  return 'Địa chỉ email không đúng định dạng';
+                  return appTr('Địa chỉ email không đúng định dạng');
                 }
                 return null;
               },
@@ -1171,8 +1186,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 14),
 
             // Mật khẩu bảo vệ tài khoản *
-            const Text(
-              'Mật khẩu bảo vệ tài khoản *',
+            Text(
+              appTr('Mật khẩu bảo vệ tài khoản *'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -1184,7 +1199,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               controller: _passwordController,
               obscureText: _obscurePassword,
               decoration: InputDecoration(
-                hintText: 'Tối thiểu 6 ký tự để đăng nhập sau này',
+                hintText: appTr('Tối thiểu 6 ký tự để đăng nhập sau này'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -1201,10 +1216,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Vui lòng nhập mật khẩu';
+                  return appTr('Vui lòng nhập mật khẩu');
                 }
                 if (v.trim().length < 6 || v.trim().length > 50) {
-                  return 'Mật khẩu phải từ 6 đến 50 ký tự';
+                  return appTr('Mật khẩu phải từ 6 đến 50 ký tự');
                 }
                 return null;
               },
@@ -1212,8 +1227,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             const SizedBox(height: 14),
 
             // Nhập lại mật khẩu *
-            const Text(
-              'Nhập lại mật khẩu *',
+            Text(
+              appTr('Nhập lại mật khẩu *'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1221,7 +1236,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               controller: _confirmPasswordController,
               obscureText: _obscurePassword,
               decoration: InputDecoration(
-                hintText: 'Nhập lại chính xác mật khẩu trên',
+                hintText: appTr('Nhập lại chính xác mật khẩu trên'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1229,7 +1244,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ),
               validator: (v) {
                 if (v != _passwordController.text) {
-                  return 'Mật khẩu nhập lại không khớp';
+                  return appTr('Mật khẩu nhập lại không khớp');
                 }
                 return null;
               },
@@ -1291,8 +1306,10 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
             activeColor: const Color(0xFF7A1518),
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text(
-              'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ quy ước dòng họ.',
+            title: Text(
+              appTr(
+                'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ quy ước dòng họ.',
+              ),
               style: TextStyle(fontSize: 12.5),
             ),
             onChanged: (val) => setState(() => _agreedToTerms = val ?? true),
@@ -1305,7 +1322,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
               ? const SizedBox.shrink()
               : const Icon(Icons.how_to_reg, color: Colors.white),
           label: _isSubmitting
-              ? const Row(
+              ? Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
@@ -1318,7 +1335,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     ),
                     SizedBox(width: 12),
                     Text(
-                      'Đang gửi hồ sơ gia nhập...',
+                      appTr('Đang gửi hồ sơ gia nhập...'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -1326,8 +1343,8 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     ),
                   ],
                 )
-              : const Text(
-                  'Hoàn tất đăng ký & Vào dòng họ',
+              : Text(
+                  appTr('Hoàn tất đăng ký & Vào dòng họ'),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
           style: ElevatedButton.styleFrom(
@@ -1342,14 +1359,16 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.shield_outlined, size: 16, color: Color(0xFFD4A017)),
             SizedBox(width: 6),
             Flexible(
               child: Text(
-                'Quyền bảo vệ danh dự & sự minh bạch của dòng họ được đảm bảo.',
+                appTr(
+                  'Quyền bảo vệ danh dự & sự minh bạch của dòng họ được đảm bảo.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Color(0xFF7D6E66)),
               ),
