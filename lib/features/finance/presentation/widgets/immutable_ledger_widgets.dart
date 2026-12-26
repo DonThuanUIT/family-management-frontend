@@ -6,6 +6,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng màu chuẩn Warm Editorial Heritage cho từng loại giao dịch Sổ cái.
 @immutable
 class LedgerTypeBadgePalette {
@@ -92,10 +94,10 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               ? Icons.verified_user_outlined
               : Icons.help_outline_rounded);
     final badgeText = isBroken
-        ? 'Cảnh báo • ${report!.brokenLinks.length} sai lệch SHA-256'
+        ? appTr('Cảnh báo • ${report!.brokenLinks.length} sai lệch SHA-256')
         : (isVerified
-              ? 'Bất biến • $verifiedCount/$totalCount khối SHA-256'
-              : 'Chưa xác minh SHA-256');
+              ? appTr('Bất biến • $verifiedCount/$totalCount khối SHA-256')
+              : appTr('Chưa xác minh SHA-256'));
 
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -129,7 +131,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
         ? OutlinedButton.icon(
             onPressed: onProposeAdjustment,
             icon: const Icon(Icons.add_circle_outline, size: 16),
-            label: const Text('Đề xuất điều chỉnh'),
+            label: Text(appTr('Đề xuất điều chỉnh')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               backgroundColor: Colors.white,
@@ -158,7 +160,9 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               ),
             )
           : const Icon(Icons.fact_check_outlined, size: 17),
-      label: Text(isAuditing ? 'Đang kiểm toán...' : 'Kiểm toán chuỗi'),
+      label: Text(
+        isAuditing ? appTr('Đang kiểm toán...') : appTr('Kiểm toán chuỗi'),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -175,7 +179,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
         ? OutlinedButton.icon(
             onPressed: onOpenAnnualAudit,
             icon: const Icon(Icons.assignment_turned_in_outlined, size: 16),
-            label: const Text('Kiểm kê hằng năm'),
+            label: Text(appTr('Kiểm kê hằng năm')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.tealLedger,
               backgroundColor: Colors.white,
@@ -256,8 +260,8 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Sổ quỹ chung',
+                  Text(
+                    appTr('Sổ quỹ chung'),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -269,8 +273,10 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 5),
-              const Text(
-                'Bảng lịch sử dòng tiền, số dư sau giao dịch tức thời & nhảy nhanh liên kết điều chỉnh • Đã loại bỏ hoàn toàn Sửa/Xóa.',
+              Text(
+                appTr(
+                  'Bảng lịch sử dòng tiền, số dư sau giao dịch tức thời & nhảy nhanh liên kết điều chỉnh • Đã loại bỏ hoàn toàn Sửa/Xóa.',
+                ),
                 style: TextStyle(
                   fontSize: 13,
                   color: AppColors.inkSecondary,
@@ -342,7 +348,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'Đối chiếu $periodLabel:',
+            appTr('Đối chiếu $periodLabel:'),
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
@@ -361,7 +367,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                     color: AppColors.inkSecondary,
                   ),
                   children: [
-                    const TextSpan(text: 'Đầu kỳ: '),
+                    TextSpan(text: appTr('Đầu kỳ: ')),
                     TextSpan(
                       text: AppFormatters.formatVnd(
                         summary.openingBalanceBeforePeriod,
@@ -386,7 +392,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                     color: AppColors.inkSecondary,
                   ),
                   children: [
-                    const TextSpan(text: 'Biến động ròng: '),
+                    TextSpan(text: appTr('Biến động ròng: ')),
                     TextSpan(
                       text: formatSignedLedgerVnd(summary.filteredNetAmount),
                       style: TextStyle(
@@ -411,7 +417,7 @@ class ImmutableLedgerPeriodReconciliationStrip extends StatelessWidget {
                     color: AppColors.inkSecondary,
                   ),
                   children: [
-                    const TextSpan(text: 'Cuối kỳ: '),
+                    TextSpan(text: appTr('Cuối kỳ: ')),
                     TextSpan(
                       text: AppFormatters.formatVnd(
                         summary.closingBalanceAtPeriodEnd,
@@ -488,7 +494,7 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
               border: Border.all(color: const Color(0xFFFDE68A)),
             ),
             child: Text(
-              '↳ Gốc: $targetId $arrow',
+              appTr('↳ Gốc: $targetId $arrow'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -517,8 +523,8 @@ class ImmutableLedgerQuickJumpTag extends StatelessWidget {
           ? item.adjustmentCount
           : item.adjustmentTransactions.length;
       final labelText = targetId != null
-          ? '⇄ Điều chỉnh ($countLabel): $targetId $arrow'
-          : '⇄ Xem điều chỉnh ($countLabel) $arrow';
+          ? appTr('⇄ Điều chỉnh ($countLabel): $targetId $arrow')
+          : appTr('⇄ Xem điều chỉnh ($countLabel) $arrow');
 
       return Material(
         color: AppColors.dangerSoft,
@@ -584,7 +590,9 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Cảnh báo bảo mật: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256',
+                appTr(
+                  'Cảnh báo bảo mật: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256',
+                ),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -593,7 +601,9 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Giao dịch ${firstBroken.transactionId} (khối #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
+                appTr(
+                  'Giao dịch ${firstBroken.transactionId} (khối #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
+                ),
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.inkSecondary,
@@ -617,7 +627,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            child: Text('Kiểm tra khối #${firstBroken.chainIndex + 1}'),
+            child: Text(appTr('Kiểm tra khối #${firstBroken.chainIndex + 1}')),
           );
 
           if (isCompact) {
@@ -677,8 +687,10 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final latestDateText = summary.latestTransactionAt != null
-        ? 'Cập nhật ${AppFormatters.formatDate(summary.latestTransactionAt!.toLocal())}'
-        : '$totalElements giao dịch trong sổ cái';
+        ? appTr(
+            'Cập nhật ${AppFormatters.formatDate(summary.latestTransactionAt!.toLocal())}',
+          )
+        : appTr('$totalElements giao dịch trong sổ cái');
 
     if (!isDesktop) {
       return Container(
@@ -697,8 +709,8 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
               spacing: 8,
               runSpacing: 4,
               children: [
-                const Text(
-                  'Số dư Quỹ hiện tại',
+                Text(
+                  appTr('Số dư Quỹ hiện tại'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -728,8 +740,8 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Thu kỳ lọc',
+                      Text(
+                        appTr('Thu kỳ lọc'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -758,8 +770,8 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Chi kỳ lọc',
+                      Text(
+                        appTr('Chi kỳ lọc'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -795,7 +807,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
         final stackVertically = constraints.maxWidth < 740;
         final cards = [
           _DesktopKpiCard(
-            label: 'SỐ DƯ QUỸ HIỆN TẠI',
+            label: appTr('SỐ DƯ QUỸ HIỆN TẠI'),
             value: AppFormatters.formatVnd(summary.currentFundBalance),
             valueColor: AppColors.ink,
             subtitle: latestDateText,
@@ -811,7 +823,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       border: Border.all(color: const Color(0xFF99F6E4)),
                     ),
                     child: Text(
-                      'Khối #$totalElements',
+                      appTr('Khối #$totalElements'),
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
@@ -822,18 +834,18 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                 : null,
           ),
           _DesktopKpiCard(
-            label: 'TỔNG THU KỲ LỌC',
+            label: appTr('TỔNG THU KỲ LỌC'),
             value: '+${AppFormatters.formatVnd(summary.filteredTotalInflow)}',
             valueColor: AppColors.emerald,
-            subtitle: 'Từ tiền còn dư & giao dịch điều chỉnh dương',
+            subtitle: appTr('Từ tiền còn dư & giao dịch điều chỉnh dương'),
             dotColor: AppColors.emerald,
           ),
           _DesktopKpiCard(
-            label: 'TỔNG CHI KỲ LỌC',
+            label: appTr('TỔNG CHI KỲ LỌC'),
             value:
                 '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}',
             valueColor: AppColors.danger,
-            subtitle: 'Khoản chi việc lớn & điều chỉnh âm',
+            subtitle: appTr('Khoản chi việc lớn & điều chỉnh âm'),
             dotColor: AppColors.danger,
           ),
         ];
@@ -1014,11 +1026,11 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                     ),
                   ),
                   child: Row(
-                    children: const [
+                    children: [
                       SizedBox(
                         width: 185,
                         child: Text(
-                          'KHỐI & THỜI GIAN',
+                          appTr('KHỐI & THỜI GIAN'),
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
@@ -1030,7 +1042,7 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          'NỘI DUNG & LIÊN KẾT',
+                          appTr('NỘI DUNG & LIÊN KẾT'),
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
@@ -1043,7 +1055,7 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                       SizedBox(
                         width: 145,
                         child: Text(
-                          'BIẾN ĐỘNG',
+                          appTr('BIẾN ĐỘNG'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
@@ -1057,7 +1069,7 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                       SizedBox(
                         width: 155,
                         child: Text(
-                          'SỐ DƯ LŨY KẾ',
+                          appTr('SỐ DƯ LŨY KẾ'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
@@ -1073,7 +1085,7 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.only(left: 16),
                           child: Text(
-                            'NIÊM PHONG SHA-256',
+                            appTr('NIÊM PHONG SHA-256'),
                             style: TextStyle(
                               fontFamily: AppTypography.monoFamily,
                               fontSize: 11,
@@ -1362,7 +1374,9 @@ class _DesktopLedgerRow extends StatelessWidget {
                                   color: AppColors.inkMuted,
                                 ),
                                 children: [
-                                  const TextSpan(text: 'Ròng sau điều chỉnh: '),
+                                  TextSpan(
+                                    text: appTr('Ròng sau điều chỉnh: '),
+                                  ),
                                   TextSpan(
                                     text: formatSignedLedgerVnd(
                                       item.netAdjustedAmount,
@@ -1444,7 +1458,7 @@ class _DesktopLedgerRow extends StatelessWidget {
                           if (blockNumber != null) ...[
                             const SizedBox(height: 3),
                             Text(
-                              'Tại khối #$blockNumber',
+                              appTr('Tại khối #$blockNumber'),
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 color: AppColors.inkMuted,
@@ -1484,7 +1498,9 @@ class _DesktopLedgerRow extends StatelessWidget {
                               ),
                               IconButton(
                                 onPressed: onCopyHash,
-                                tooltip: 'Sao chép mã kiểm tra SHA-256 đầy đủ',
+                                tooltip: appTr(
+                                  'Sao chép mã kiểm tra SHA-256 đầy đủ',
+                                ),
                                 padding: const EdgeInsets.all(4),
                                 constraints: const BoxConstraints(
                                   minWidth: 26,
@@ -1708,8 +1724,8 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Biến động',
+                          Text(
+                            appTr('Biến động'),
                             style: TextStyle(
                               fontSize: 10.5,
                               color: AppColors.inkMuted,
@@ -1745,8 +1761,8 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
-                            'Số dư sau giao dịch',
+                          Text(
+                            appTr('Số dư sau giao dịch'),
                             style: TextStyle(
                               fontSize: 10.5,
                               color: AppColors.inkMuted,
@@ -1800,7 +1816,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                             color: AppColors.inkMuted,
                           ),
                           children: [
-                            const TextSpan(text: 'Ròng: '),
+                            TextSpan(text: appTr('Ròng: ')),
                             TextSpan(
                               text: formatSignedLedgerVnd(
                                 item.netAdjustedAmount,
@@ -1842,7 +1858,7 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onCopyHash,
-                    tooltip: 'Sao chép SHA-256',
+                    tooltip: appTr('Sao chép SHA-256'),
                     padding: const EdgeInsets.all(4),
                     constraints: const BoxConstraints(
                       minWidth: 26,
@@ -1859,8 +1875,8 @@ class ImmutableLedgerMobileCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Text(
-                    'Chi tiết ›',
+                  Text(
+                    appTr('Chi tiết ›'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -1909,7 +1925,7 @@ class _ImmutableSealPill extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            isBroken ? 'Sai lệch' : 'Bất biến',
+            isBroken ? appTr('Sai lệch') : appTr('Bất biến'),
             style: TextStyle(
               fontSize: compact ? 10.5 : 11,
               fontWeight: FontWeight.bold,

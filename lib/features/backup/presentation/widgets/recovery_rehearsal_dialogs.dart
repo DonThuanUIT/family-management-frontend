@@ -4,26 +4,28 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại xác nhận trước khi chạy diễn tập phục hồi an toàn (US-74).
 Future<bool> showSafeRestoreConfirmDialog(
   BuildContext context, {
   String? backupId,
 }) async {
   final target = backupId == null
-      ? 'bản sao lưu hoàn tất gần nhất'
-      : 'bản sao lưu $backupId';
+      ? appTr('bản sao lưu hoàn tất gần nhất')
+      : appTr('bản sao lưu $backupId');
 
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.restore_page_outlined, color: AppColors.tealLedger),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Xác Nhận Phục Hồi An Toàn',
+              appTr('Xác Nhận Phục Hồi An Toàn'),
               style: TextStyle(
                 fontFamily: AppTypography.serif,
                 fontSize: 16,
@@ -42,7 +44,9 @@ Future<bool> showSafeRestoreConfirmDialog(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hệ thống sẽ chạy thử giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
+                appTr(
+                  'Hệ thống sẽ chạy thử giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -58,10 +62,14 @@ Future<bool> showSafeRestoreConfirmDialog(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.emerald.withAlpha(80)),
                 ),
-                child: const Text(
-                  '• Không ghi đè hay xóa dữ liệu vận hành hiện tại.\n'
-                  '• Kiểm tra tính toàn vẹn SHA-256 và toàn bộ chuỗi hash Sổ cái bất biến.\n'
-                  '• Tự động dọn sạch schema tạm ngay sau khi có kết quả.',
+                child: Text(
+                  appTr('• Không ghi đè hay xóa dữ liệu vận hành hiện tại.\n') +
+                      appTr(
+                        '• Kiểm tra tính toàn vẹn SHA-256 và toàn bộ chuỗi hash Sổ cái bất biến.\n',
+                      ) +
+                      appTr(
+                        '• Tự động dọn sạch schema tạm ngay sau khi có kết quả.',
+                      ),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -77,7 +85,7 @@ Future<bool> showSafeRestoreConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Hủy'),
+          child: Text(appTr('Hủy')),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.of(ctx).pop(true),
@@ -86,7 +94,7 @@ Future<bool> showSafeRestoreConfirmDialog(
             foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.play_arrow_rounded, size: 18),
-          label: const Text('Chạy Phục Hồi An Toàn'),
+          label: Text(appTr('Chạy Phục Hồi An Toàn')),
         ),
       ],
     ),
@@ -117,8 +125,8 @@ Future<void> showRecoveryResultDialog(
           Expanded(
             child: Text(
               isPassed
-                  ? 'Phục Hồi Thử Đạt Kiểm Chứng'
-                  : 'Phát Hiện Sai Lệch Khi Phục Hồi Thử',
+                  ? appTr('Phục Hồi Thử Đạt Kiểm Chứng')
+                  : appTr('Phát Hiện Sai Lệch Khi Phục Hồi Thử'),
               style: const TextStyle(
                 fontFamily: AppTypography.serif,
                 fontSize: 15.5,
@@ -137,21 +145,34 @@ Future<void> showRecoveryResultDialog(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Mã kiểm chứng: ${result.recoveryId} • Bản sao lưu: ${result.backupId}',
+                appTr(
+                  'Mã kiểm chứng: ${result.recoveryId} • Bản sao lưu: ${result.backupId}',
+                ),
                 style: AppTypography.mono(
                   fontSize: 11.5,
                   color: AppColors.inkSecondary,
                 ),
               ),
               const SizedBox(height: 10),
-              _ResultRow('Toàn vẹn SHA-256:', result.integrityOk == true),
-              _ResultRow('Giải mã AES-256-GCM:', result.decryptionOk == true),
-              _ResultRow('Chuỗi hash Sổ cái:', result.chainValid == true),
+              _ResultRow(
+                appTr('Toàn vẹn SHA-256:'),
+                result.integrityOk == true,
+              ),
+              _ResultRow(
+                appTr('Giải mã AES-256-GCM:'),
+                result.decryptionOk == true,
+              ),
+              _ResultRow(
+                appTr('Chuỗi hash Sổ cái:'),
+                result.chainValid == true,
+              ),
               const SizedBox(height: 8),
               Text(
-                'Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • '
-                '${result.rowCount ?? 0} dòng • '
-                '${result.ledgerEntryCount ?? 0} giao dịch Sổ cái (${result.formattedDuration})',
+                appTr('Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • ') +
+                    appTr('${result.rowCount ?? 0} dòng • ') +
+                    appTr(
+                      '${result.ledgerEntryCount ?? 0} giao dịch Sổ cái (${result.formattedDuration})',
+                    ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12,
@@ -160,8 +181,8 @@ Future<void> showRecoveryResultDialog(
               ),
               if (result.mismatches.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                const Text(
-                  'Chi tiết sai lệch:',
+                Text(
+                  appTr('Chi tiết sai lệch:'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -203,7 +224,7 @@ Future<void> showRecoveryResultDialog(
             backgroundColor: isPassed ? AppColors.emerald : AppColors.primary,
             foregroundColor: Colors.white,
           ),
-          child: const Text('Đóng'),
+          child: Text(appTr('Đóng')),
         ),
       ],
     ),
@@ -235,7 +256,7 @@ class _ResultRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            passed ? 'Đạt' : 'Lỗi',
+            passed ? appTr('Đạt') : appTr('Lỗi'),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 12.5,

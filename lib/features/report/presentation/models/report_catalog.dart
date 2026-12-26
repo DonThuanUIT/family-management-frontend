@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_translator.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../event/data/models/event_models.dart';
 
 /// Fixed catalogue from US-20 / the nine reports in the original specification.
 class ReportDefinition {
-  final String us, title, route, criteria, access;
+  final String us, _title, route, _criteria, _access;
   final IconData icon;
+  String get title => appTr(_title);
+  String get criteria => appTr(_criteria);
+  String get access => appTr(_access);
   const ReportDefinition(
     this.us,
-    this.title,
+    this._title,
     this.route,
-    this.criteria,
-    this.access,
+    this._criteria,
+    this._access,
     this.icon,
   );
   bool needsEventPermissions(DualRbacSession s) =>

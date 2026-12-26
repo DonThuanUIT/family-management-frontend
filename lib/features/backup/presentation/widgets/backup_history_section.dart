@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng lịch sử các bản sao lưu CSDL (Desktop Table & Mobile Cards, US-74).
 class BackupHistorySection extends StatelessWidget {
   final BackupPageModel pageData;
@@ -64,8 +66,10 @@ class BackupHistorySection extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: digest));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đã sao chép mã kiểm chứng SHA-256 của bản sao lưu'),
+      SnackBar(
+        content: Text(
+          appTr('Đã sao chép mã kiểm chứng SHA-256 của bản sao lưu'),
+        ),
         backgroundColor: AppColors.sidebarBg,
         duration: Duration(seconds: 2),
       ),
@@ -115,12 +119,12 @@ class BackupHistorySection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Flexible(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Lịch Sử Các Bản Sao Lưu Hệ Thống',
+                            appTr('Lịch Sử Các Bản Sao Lưu Hệ Thống'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 15,
@@ -129,7 +133,9 @@ class BackupHistorySection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc chạy thử khôi phục an toàn',
+                            appTr(
+                              'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc chạy thử khôi phục an toàn',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -152,7 +158,7 @@ class BackupHistorySection extends StatelessWidget {
                     border: Border.all(color: AppColors.gold.withAlpha(110)),
                   ),
                   child: Text(
-                    '${pageData.totalItems} bản sao lưu',
+                    appTr('${pageData.totalItems} bản sao lưu'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -166,7 +172,7 @@ class BackupHistorySection extends StatelessWidget {
           ),
 
           if (items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 38, horizontal: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -178,7 +184,7 @@ class BackupHistorySection extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Chưa có bản sao lưu nào được ghi nhận',
+                    appTr('Chưa có bản sao lưu nào được ghi nhận'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 14,
@@ -189,7 +195,9 @@ class BackupHistorySection extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Nhấn Tạo Sao Lưu Thủ Công ở phía trên để tạo bản sao lưu mã hóa đầu tiên.',
+                    appTr(
+                      'Nhấn Tạo Sao Lưu Thủ Công ở phía trên để tạo bản sao lưu mã hóa đầu tiên.',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -238,8 +246,8 @@ class BackupHistorySection extends StatelessWidget {
                 children: [
                   Text(
                     'Trang ${pageData.page + 1} / '
-                    '${pageData.totalPages == 0 ? 1 : pageData.totalPages} '
-                    '• Tổng ${pageData.totalItems} bản sao lưu',
+                            '${pageData.totalPages == 0 ? 1 : pageData.totalPages} ' +
+                        appTr('• Tổng ${pageData.totalItems} bản sao lưu'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -255,7 +263,7 @@ class BackupHistorySection extends StatelessWidget {
                             ? () => onPageChanged(pageData.page - 1)
                             : null,
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                        label: const Text('Trước'),
+                        label: Text(appTr('Trước')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           minimumSize: const Size(0, 34),
@@ -306,12 +314,12 @@ class BackupHistorySection extends StatelessWidget {
           TableRow(
             decoration: const BoxDecoration(color: AppColors.surfaceSubtle),
             children: [
-              _headerCell('Bản Sao Lưu & Nguồn Tạo'),
-              _headerCell('Thời Điểm & Thời Lượng'),
-              _headerCell('Quy Mô & Sổ Cái'),
-              _headerCell('Mã Hóa & SHA-256'),
-              _headerCell('Trạng Thái'),
-              _headerCell('Thao Tác An Toàn', alignRight: true),
+              _headerCell(appTr('Bản Sao Lưu & Nguồn Tạo')),
+              _headerCell(appTr('Thời Điểm & Thời Lượng')),
+              _headerCell(appTr('Quy Mô & Sổ Cái')),
+              _headerCell(appTr('Mã Hóa & SHA-256')),
+              _headerCell(appTr('Trạng Thái')),
+              _headerCell(appTr('Thao Tác An Toàn'), alignRight: true),
             ],
           ),
           for (var i = 0; i < items.length; i++)
@@ -404,7 +412,7 @@ class BackupHistorySection extends StatelessWidget {
                 ),
               ),
               Text(
-                'Thời lượng: ${run.formattedDuration}',
+                appTr('Thời lượng: ${run.formattedDuration}'),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 10.5,
@@ -420,7 +428,7 @@ class BackupHistorySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${run.formattedFileSize} • ${run.tableCount ?? 0} bảng',
+                appTr('${run.formattedFileSize} • ${run.tableCount ?? 0} bảng'),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12,
@@ -429,7 +437,9 @@ class BackupHistorySection extends StatelessWidget {
                 ),
               ),
               Text(
-                '${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
+                appTr(
+                  '${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 10.5,
@@ -467,7 +477,7 @@ class BackupHistorySection extends StatelessWidget {
                   ),
                   if (run.sha256Digest != null && run.sha256Digest!.isNotEmpty)
                     IconButton(
-                      tooltip: 'Sao chép SHA-256',
+                      tooltip: appTr('Sao chép SHA-256'),
                       onPressed: () => _copySha256(context, run.sha256Digest!),
                       icon: const Icon(Icons.copy_rounded, size: 14),
                       visualDensity: VisualDensity.compact,
@@ -548,7 +558,7 @@ class BackupHistorySection extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.download_rounded, size: 15),
-                label: const Text('Tải tệp'),
+                label: Text(appTr('Tải tệp')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: BorderSide(color: AppColors.primary.withAlpha(80)),
@@ -575,7 +585,7 @@ class BackupHistorySection extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.restore_page_outlined, size: 15),
-                label: const Text('Phục hồi an toàn'),
+                label: Text(appTr('Phục hồi an toàn')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.tealLedger,
                   side: BorderSide(color: AppColors.tealLedger.withAlpha(90)),
@@ -668,7 +678,9 @@ class BackupHistorySection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${run.formattedFileSize} • ${run.tableCount ?? 0} bảng • ${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
+            appTr(
+              '${run.formattedFileSize} • ${run.tableCount ?? 0} bảng • ${run.rowCount ?? 0} dòng • ${run.ledgerEntryCount ?? 0} Sổ cái',
+            ),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 11.5,
@@ -707,7 +719,7 @@ class BackupHistorySection extends StatelessWidget {
                     ? null
                     : () => onDownloadBackup(run),
                 icon: const Icon(Icons.download_rounded, size: 15),
-                label: const Text('Tải tệp'),
+                label: Text(appTr('Tải tệp')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   minimumSize: const Size(0, 34),
@@ -718,7 +730,7 @@ class BackupHistorySection extends StatelessWidget {
                     ? null
                     : () => onRestoreBackup(run),
                 icon: const Icon(Icons.restore_page_outlined, size: 15),
-                label: const Text('Phục hồi an toàn'),
+                label: Text(appTr('Phục hồi an toàn')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.tealLedger,
                   minimumSize: const Size(0, 34),

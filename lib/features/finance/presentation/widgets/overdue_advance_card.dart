@@ -9,6 +9,8 @@ import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/advance_voucher_models.dart';
 import 'urge_settlement_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ hiển thị một khoản tạm ứng quá hạn nộp chứng từ đối soát (US-48).
 /// Cho phép BTC và Thủ quỹ xem chi tiết và kích hoạt hành động đôn đốc thu hồi.
 class OverdueAdvanceCard extends ConsumerWidget {
@@ -52,7 +54,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
 
     final recipientName =
         voucher.recipientMemberName ?? voucher.recipientMemberId;
-    final taskTitle = voucher.taskName ?? 'Hạng mục: ${voucher.taskId}';
+    final taskTitle = voucher.taskName ?? appTr('Hạng mục: ${voucher.taskId}');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -196,8 +198,8 @@ class OverdueAdvanceCard extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text(
-                            'Chưa quyết toán',
+                          Text(
+                            appTr('Chưa quyết toán'),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -246,7 +248,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              'Nhận tiền: ${voucher.formattedReceivedDate}',
+                              appTr(
+                                'Nhận tiền: ${voucher.formattedReceivedDate}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: AppColors.inkSecondary,
@@ -264,7 +268,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              'Hạn nộp: ${voucher.formattedSettlementDeadline}',
+                              appTr(
+                                'Hạn nộp: ${voucher.formattedSettlementDeadline}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -328,8 +334,8 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             Icons.notification_important_rounded,
                             size: 14,
                           ),
-                          label: const Text(
-                            'Đôn Đốc Thu Hồi',
+                          label: Text(
+                            appTr('Đôn Đốc Thu Hồi'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
@@ -350,9 +356,9 @@ class OverdueAdvanceCard extends ConsumerWidget {
                           ),
                         )
                       else
-                        const Flexible(
+                        Flexible(
                           child: Text(
-                            'Chờ Ban tổ chức và Thủ quỹ xử lý',
+                            appTr('Chờ Ban tổ chức và Thủ quỹ xử lý'),
                             textAlign: TextAlign.end,
                             style: TextStyle(
                               fontSize: 11,

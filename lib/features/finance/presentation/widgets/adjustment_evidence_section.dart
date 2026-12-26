@@ -7,6 +7,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum EvidenceInputMode { file, url }
 
 /// Vùng đính kèm 01 biên bản/chứng từ duy nhất (Dropzone toàn hàng, không cắt chữ).
@@ -84,9 +86,11 @@ class _AdjustmentEvidenceSectionState
       final bytes = await picked.read();
       if (!mounted) return;
       if (bytes.isEmpty || bytes.length > 10 * 1024 * 1024) {
-        throw const MediaFailure(
+        throw MediaFailure(
           code: 'FILE_TOO_LARGE',
-          message: 'Tệp biên bản phải có dữ liệu và không vượt quá 10 MB.',
+          message: appTr(
+            'Tệp biên bản phải có dữ liệu và không vượt quá 10 MB.',
+          ),
         );
       }
       widget.onFileChanged(
@@ -101,8 +105,9 @@ class _AdjustmentEvidenceSectionState
     } catch (_) {
       if (mounted) {
         setState(
-          () =>
-              _fileError = 'Không thể đọc tệp đã chọn. Vui lòng thử tệp khác.',
+          () => _fileError = appTr(
+            'Không thể đọc tệp đã chọn. Vui lòng thử tệp khác.',
+          ),
         );
       }
     } finally {
@@ -120,8 +125,8 @@ class _AdjustmentEvidenceSectionState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(height: 24, color: Color(0xFFEFECE6)),
-        const Text(
-          'Biên bản đính kèm (Tùy chọn — 01 tài liệu chính)',
+        Text(
+          appTr('Biên bản đính kèm (Tùy chọn — 01 tài liệu chính)'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
@@ -129,8 +134,8 @@ class _AdjustmentEvidenceSectionState
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
-          'Hỗ trợ PDF, JPG, PNG tối đa 10 MB hoặc dán đường dẫn lưu trữ',
+        Text(
+          appTr('Hỗ trợ PDF, JPG, PNG tối đa 10 MB hoặc dán đường dẫn lưu trữ'),
           style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
         ),
         const SizedBox(height: 10),
@@ -149,7 +154,7 @@ class _AdjustmentEvidenceSectionState
               Expanded(
                 child: _ModeTab(
                   key: const Key('evidence_tab_file'),
-                  label: 'Tải file từ máy',
+                  label: appTr('Tải file từ máy'),
                   selected: widget.mode == EvidenceInputMode.file,
                   onTap: () => widget.onModeChanged(EvidenceInputMode.file),
                 ),
@@ -158,7 +163,7 @@ class _AdjustmentEvidenceSectionState
               Expanded(
                 child: _ModeTab(
                   key: const Key('evidence_tab_url'),
-                  label: 'Dán đường dẫn (URL)',
+                  label: appTr('Dán đường dẫn (URL)'),
                   selected: widget.mode == EvidenceInputMode.url,
                   onTap: () => widget.onModeChanged(EvidenceInputMode.url),
                 ),
@@ -216,7 +221,7 @@ class _AdjustmentEvidenceSectionState
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: 'Xóa đường dẫn',
+                tooltip: appTr('Xóa đường dẫn'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 style: IconButton.styleFrom(
                   backgroundColor: const Color(0xFFFAF9F6),
@@ -235,8 +240,10 @@ class _AdjustmentEvidenceSectionState
           ),
           if (urlInvalid) ...[
             const SizedBox(height: 6),
-            const Text(
-              'Đường dẫn phải bắt đầu bằng http:// hoặc https:// và không quá 500 ký tự.',
+            Text(
+              appTr(
+                'Đường dẫn phải bắt đầu bằng http:// hoặc https:// và không quá 500 ký tự.',
+              ),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -289,8 +296,8 @@ class _AdjustmentEvidenceSectionState
                     ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Chọn biên bản PDF hoặc ảnh chụp chứng từ',
+            Text(
+              appTr('Chọn biên bản PDF hoặc ảnh chụp chứng từ'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -299,8 +306,10 @@ class _AdjustmentEvidenceSectionState
               ),
             ),
             const SizedBox(height: 3),
-            const Text(
-              'Nhấn để chọn file từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)',
+            Text(
+              appTr(
+                'Nhấn để chọn file từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
             ),
@@ -381,8 +390,8 @@ class _AdjustmentEvidenceSectionState
                           '•',
                           style: TextStyle(color: Color(0xFF58413F)),
                         ),
-                        const Text(
-                          'Sẵn sàng tải lên khi gửi',
+                        Text(
+                          appTr('Sẵn sàng tải lên khi gửi'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -412,8 +421,8 @@ class _AdjustmentEvidenceSectionState
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  'Đổi file',
+                child: Text(
+                  appTr('Đổi file'),
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -434,8 +443,8 @@ class _AdjustmentEvidenceSectionState
                   ),
                 ),
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text(
-                  'Xóa',
+                label: Text(
+                  appTr('Xóa'),
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ),

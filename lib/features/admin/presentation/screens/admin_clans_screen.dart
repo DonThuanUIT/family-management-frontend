@@ -14,6 +14,8 @@ import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../data/models/admin_portal_models.dart';
 import '../providers/admin_portal_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AdminClansScreen extends ConsumerStatefulWidget {
   const AdminClansScreen({super.key});
 
@@ -39,18 +41,22 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(
           clan.isActive
-              ? 'Xác nhận tạm ngưng dòng họ?'
-              : 'Xác nhận kích hoạt dòng họ?',
+              ? appTr('Xác nhận tạm ngưng dòng họ?')
+              : appTr('Xác nhận kích hoạt dòng họ?'),
         ),
         content: Text(
           clan.isActive
-              ? 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái Suspended.'
-              : 'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại.',
+              ? appTr(
+                  'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái Suspended.',
+                )
+              : appTr(
+                  'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại.',
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -60,7 +66,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                   : AppColors.emerald,
               foregroundColor: Colors.white,
             ),
-            child: Text(clan.isActive ? 'Tạm ngưng' : 'Kích hoạt'),
+            child: Text(
+              clan.isActive ? appTr('Tạm ngưng') : appTr('Kích hoạt'),
+            ),
           ),
         ],
       ),
@@ -76,7 +84,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã cập nhật trạng thái dòng họ ${clan.clanId} sang $nextStatus.',
+              appTr(
+                'Đã cập nhật trạng thái dòng họ ${clan.clanId} sang $nextStatus.',
+              ),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -86,7 +96,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
       if (mounted) {
         await showErrorMessageBox(
           context: context,
-          title: 'Cập nhật trạng thái thất bại',
+          title: appTr('Cập nhật trạng thái thất bại'),
           error: err,
         );
       }
@@ -118,8 +128,10 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     HeritagePageHeader(
-                      title: 'Quản lý dòng họ',
-                      subtitle: 'Giám sát trạng thái hoạt động, số lượng thành viên và số dư quỹ chung của từng dòng họ.',
+                      title: appTr('Quản lý dòng họ'),
+                      subtitle: appTr(
+                        'Giám sát trạng thái hoạt động, số lượng thành viên và số dư quỹ chung của từng dòng họ.',
+                      ),
                       actions: [
                         if (selectedClanId != null && selectedClanId.isNotEmpty)
                           OutlinedButton.icon(
@@ -127,7 +139,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                 .read(adminPortalControllerProvider)
                                 .selectTargetClan(null),
                             icon: const Icon(Icons.public, size: 16),
-                            label: const Text('Chế độ toàn hệ thống'),
+                            label: Text(appTr('Chế độ toàn hệ thống')),
                           ),
                       ],
                     ),
@@ -153,7 +165,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Ngữ cảnh X-Clan-Id hiện tại: $selectedClanId',
+                                appTr(
+                                  'Ngữ cảnh X-Clan-Id hiện tại: $selectedClanId',
+                                ),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.primary,
@@ -179,9 +193,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                             );
                       },
                       filters: [
-                        for (final option in const [
-                          (label: 'Tất cả', value: null),
-                          (label: 'Đang hoạt động', value: 'Active'),
+                        for (final option in [
+                          (label: appTr('Tất cả'), value: null),
+                          (label: appTr('Đang hoạt động'), value: 'Active'),
                           (label: 'Suspended', value: 'Suspended'),
                         ])
                           ChoiceChip(
@@ -219,9 +233,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                       ),
                       data: (pageData) {
                         if (pageData.items.isEmpty) {
-                          return const HeritageEmptyState(
+                          return HeritageEmptyState(
                             icon: Icons.assured_workload_outlined,
-                            title: 'Không tìm thấy dòng họ phù hợp',
+                            title: appTr('Không tìm thấy dòng họ phù hợp'),
                           );
                         }
                         return Column(
@@ -236,33 +250,43 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                     horizontalMargin: 12,
                                     columnSpacing: 12,
                                     dataRowMaxHeight: double.infinity,
-                                    columns: const [
-                                      DataColumn(label: Text('Mã dòng họ')),
+                                    columns: [
+                                      DataColumn(
+                                        label: Text(appTr('Mã dòng họ')),
+                                      ),
                                       DataColumn(
                                         columnWidth: FlexColumnWidth(),
                                         label: Flexible(
                                           child: Text(
-                                            'Tên dòng họ',
+                                            appTr('Tên dòng họ'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
-                                      DataColumn(label: Text('Thành viên')),
-                                      DataColumn(label: Text('Tài khoản')),
-                                      DataColumn(label: Text('Sự kiện')),
+                                      DataColumn(
+                                        label: Text(appTr('Thành viên')),
+                                      ),
+                                      DataColumn(
+                                        label: Text(appTr('Tài khoản')),
+                                      ),
+                                      DataColumn(label: Text(appTr('Sự kiện'))),
                                       DataColumn(
                                         columnWidth: FlexColumnWidth(),
                                         label: Flexible(
                                           child: Text(
-                                            'Quỹ chung',
+                                            appTr('Quỹ chung'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
-                                      DataColumn(label: Text('Trạng thái')),
-                                      DataColumn(label: Text('Thao tác')),
+                                      DataColumn(
+                                        label: Text(appTr('Trạng thái')),
+                                      ),
+                                      DataColumn(
+                                        label: Text(appTr('Thao tác')),
+                                      ),
                                     ],
                                     rows: pageData.items
                                         .map(
@@ -289,7 +313,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                               DataCell(
                                                 HeritageStatusBadge(
                                                   label: clan.isActive
-                                                      ? 'Đang hoạt động'
+                                                      ? appTr('Đang hoạt động')
                                                       : 'Suspended',
                                                   tone: clan.isActive
                                                       ? HeritageBadgeTone
@@ -314,8 +338,10 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                       child: Text(
                                                         selectedClanId ==
                                                                 clan.clanId
-                                                            ? 'Đang chọn'
-                                                            : 'Chọn ngữ cảnh',
+                                                            ? appTr('Đang chọn')
+                                                            : appTr(
+                                                                'Chọn ngữ cảnh',
+                                                              ),
                                                       ),
                                                     ),
                                                     const SizedBox(width: 4),
@@ -328,8 +354,10 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                                 ),
                                                       child: Text(
                                                         clan.isActive
-                                                            ? 'Tạm ngưng'
-                                                            : 'Kích hoạt',
+                                                            ? appTr('Tạm ngưng')
+                                                            : appTr(
+                                                                'Kích hoạt',
+                                                              ),
                                                       ),
                                                     ),
                                                   ],
@@ -366,7 +394,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                               ),
                                               HeritageStatusBadge(
                                                 label: clan.isActive
-                                                    ? 'Đang hoạt động'
+                                                    ? appTr('Đang hoạt động')
                                                     : 'Suspended',
                                                 tone: clan.isActive
                                                     ? HeritageBadgeTone.emerald
@@ -376,7 +404,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            '${clan.clanId} • ${clan.memberCount} thành viên • ${clan.accountCount} tài khoản • ${clan.eventCount} sự kiện',
+                                            appTr(
+                                              '${clan.clanId} • ${clan.memberCount} thành viên • ${clan.accountCount} tài khoản • ${clan.eventCount} sự kiện',
+                                            ),
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: AppColors.inkSecondary,
@@ -384,7 +414,9 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            'Quỹ chung: ${AppFormatters.formatVnd(clan.currentFundBalance)}',
+                                            appTr(
+                                              'Quỹ chung: ${AppFormatters.formatVnd(clan.currentFundBalance)}',
+                                            ),
                                             style: const TextStyle(
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w600,
@@ -405,8 +437,8 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                     ),
                                                 child: Text(
                                                   selectedClanId == clan.clanId
-                                                      ? 'Đang chọn'
-                                                      : 'Chọn ngữ cảnh',
+                                                      ? appTr('Đang chọn')
+                                                      : appTr('Chọn ngữ cảnh'),
                                                 ),
                                               ),
                                               ElevatedButton(
@@ -423,8 +455,8 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                 ),
                                                 child: Text(
                                                   clan.isActive
-                                                      ? 'Tạm ngưng'
-                                                      : 'Kích hoạt',
+                                                      ? appTr('Tạm ngưng')
+                                                      : appTr('Kích hoạt'),
                                                 ),
                                               ),
                                             ],
@@ -483,7 +515,9 @@ class _PaginationRow extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          'Tổng cộng: $totalElements bản ghi (Trang ${page + 1}/$safeTotalPages)',
+          appTr(
+            'Tổng cộng: $totalElements bản ghi (Trang ${page + 1}/$safeTotalPages)',
+          ),
           style: const TextStyle(fontSize: 12, color: AppColors.inkSecondary),
         ),
         Row(

@@ -16,10 +16,14 @@ import '../widgets/adjustment_evidence_section.dart';
 import '../widgets/adjustment_history_sheet.dart';
 import '../widgets/ledger_transaction_picker_sheet.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class _ReasonSuggestion {
-  final String label;
-  final String text;
-  const _ReasonSuggestion(this.label, this.text);
+  final String _label;
+  final String _text;
+  String get label => appTr(_label);
+  String get text => appTr(_text);
+  const _ReasonSuggestion(this._label, this._text);
 }
 
 const List<_ReasonSuggestion> _kLedgerReasonSuggestions = [
@@ -102,8 +106,9 @@ class _ProposeLedgerAdjustmentScreenState
         setState(() {
           _loadingInitialTx = false;
           _selectedTransaction = null;
-          _initialTxError =
-              'Giao dịch $txId đang có đề xuất điều chỉnh chờ Trưởng tộc phê duyệt nên tạm khóa lập thêm.';
+          _initialTxError = appTr(
+            'Giao dịch $txId đang có đề xuất điều chỉnh chờ Trưởng tộc phê duyệt nên tạm khóa lập thêm.',
+          );
         });
       } else {
         setState(() {
@@ -116,8 +121,9 @@ class _ProposeLedgerAdjustmentScreenState
       if (mounted) {
         setState(() {
           _loadingInitialTx = false;
-          _initialTxError =
-              'Không thể tải sẵn giao dịch $txId: ${formatLedgerFailure(e)}';
+          _initialTxError = appTr(
+            'Không thể tải sẵn giao dịch $txId: ${formatLedgerFailure(e)}',
+          );
         });
       }
     }
@@ -160,28 +166,30 @@ class _ProposeLedgerAdjustmentScreenState
   String? _computeBlockingReason(DualRbacSession session, double currentFund) {
     final tx = _selectedTransaction;
     if (!session.canProposeLedgerAdjustment(eventId: tx?.eventId)) {
-      return 'Bạn không có quyền đề xuất điều chỉnh giao dịch Sổ cái này.';
+      return appTr(
+        'Bạn không có quyền đề xuất điều chỉnh giao dịch Sổ cái này.',
+      );
     }
     if (tx == null) {
-      return 'Chưa chọn giao dịch gốc từ Sổ cái';
+      return appTr('Chưa chọn giao dịch gốc từ Sổ cái');
     }
     if (tx.isLockedByPendingAdjustment) {
-      return 'Giao dịch gốc đang có đề xuất chờ duyệt';
+      return appTr('Giao dịch gốc đang có đề xuất chờ duyệt');
     }
     if (_amount <= 0) {
-      return 'Số tiền điều chỉnh phải lớn hơn 0 ₫';
+      return appTr('Số tiền điều chỉnh phải lớn hơn 0 ₫');
     }
     final signed = _direction * _amount;
     if (currentFund + signed < 0) {
-      return 'Số dư Quỹ chung sau điều chỉnh không được âm';
+      return appTr('Số dư Quỹ chung sau điều chỉnh không được âm');
     }
     final trimmedReason = _reasonController.text.trim();
     if (trimmedReason.length < 5 || trimmedReason.length > 2000) {
-      return 'Cần nhập lý do giải trình (5–2000 ký tự)';
+      return appTr('Cần nhập lý do giải trình (5–2000 ký tự)');
     }
     if (_evidenceMode == EvidenceInputMode.url &&
         !AdjustmentEvidenceSection.isValidExternalUrl(_evidenceUrl)) {
-      return 'Đường dẫn biên bản không hợp lệ';
+      return appTr('Đường dẫn biên bản không hợp lệ');
     }
     return null;
   }
@@ -249,8 +257,8 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Đã Gửi Đề Xuất Bù Trừ Thành Công',
+              Text(
+                appTr('Đã Gửi Đề Xuất Bù Trừ Thành Công'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
@@ -260,8 +268,10 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Đề xuất đã được lưu ở trạng thái Chờ Trưởng tộc duyệt và thông báo đã được phát tới Trưởng tộc.',
+              Text(
+                appTr(
+                  'Đề xuất đã được lưu ở trạng thái Chờ Trưởng tộc duyệt và thông báo đã được phát tới Trưởng tộc.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
               ),
@@ -277,9 +287,9 @@ class _ProposeLedgerAdjustmentScreenState
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Mã đề xuất hệ thống cấp:',
+                            appTr('Mã đề xuất hệ thống cấp:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.inkSecondary,
@@ -315,9 +325,9 @@ class _ProposeLedgerAdjustmentScreenState
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Giao dịch gốc:',
+                            appTr('Giao dịch gốc:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.inkSecondary,
@@ -340,9 +350,9 @@ class _ProposeLedgerAdjustmentScreenState
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Số tiền điều chỉnh:',
+                            appTr('Số tiền điều chỉnh:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.inkSecondary,
@@ -385,8 +395,8 @@ class _ProposeLedgerAdjustmentScreenState
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Xem Lịch Sử',
+                      child: Text(
+                        appTr('Xem Lịch Sử'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.bold),
@@ -409,8 +419,8 @@ class _ProposeLedgerAdjustmentScreenState
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Lập Đề Xuất Mới',
+                      child: Text(
+                        appTr('Lập Đề Xuất Mới'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.bold),
@@ -458,8 +468,8 @@ class _ProposeLedgerAdjustmentScreenState
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Lịch sử',
+          Text(
+            appTr('Lịch sử'),
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
           ),
           if (historyState.pendingCount > 0) ...[
@@ -511,7 +521,7 @@ class _ProposeLedgerAdjustmentScreenState
               scrolledUnderElevation: 1,
               shape: const Border(bottom: BorderSide(color: AppColors.border)),
               leading: IconButton(
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
@@ -520,11 +530,11 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
-              title: const Column(
+              title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đề xuất điều chỉnh sổ quỹ',
+                    appTr('Đề xuất điều chỉnh sổ quỹ'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -535,7 +545,7 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                   ),
                   Text(
-                    'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
+                    appTr('Quỹ chung dòng họ • Cần Trưởng tộc duyệt'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -595,7 +605,7 @@ class _ProposeLedgerAdjustmentScreenState
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
-                                        tooltip: 'Quay lại',
+                                        tooltip: appTr('Quay lại'),
                                         visualDensity: VisualDensity.compact,
                                         icon: const Icon(
                                           Icons.arrow_back_ios_new,
@@ -606,13 +616,15 @@ class _ProposeLedgerAdjustmentScreenState
                                             Navigator.of(context).maybePop(),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Flexible(
+                                      Flexible(
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Đề xuất điều chỉnh sổ quỹ',
+                                              appTr(
+                                                'Đề xuất điều chỉnh sổ quỹ',
+                                              ),
                                               style: TextStyle(
                                                 fontFamily: AppTypography.serif,
                                                 fontSize: 17,
@@ -621,7 +633,9 @@ class _ProposeLedgerAdjustmentScreenState
                                               ),
                                             ),
                                             Text(
-                                              'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
+                                              appTr(
+                                                'Quỹ chung dòng họ • Cần Trưởng tộc duyệt',
+                                              ),
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColors.inkSecondary,
@@ -713,14 +727,16 @@ class _ProposeLedgerAdjustmentScreenState
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.gold.withAlpha(110)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, color: AppColors.goldText, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất điều chỉnh Sổ cái.',
+              appTr(
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất điều chỉnh Sổ cái.',
+              ),
               style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
             ),
           ),
@@ -773,7 +789,7 @@ class _ProposeLedgerAdjustmentScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepNumberBadge(number: 1),
               SizedBox(width: 10),
@@ -782,7 +798,7 @@ class _ProposeLedgerAdjustmentScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Giao Dịch Gốc (Sổ Cái)',
+                      appTr('Giao Dịch Gốc (Sổ Cái)'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -790,7 +806,7 @@ class _ProposeLedgerAdjustmentScreenState
                       ),
                     ),
                     Text(
-                      'Chọn giao dịch cần lập đề xuất điều chỉnh',
+                      appTr('Chọn giao dịch cần lập đề xuất điều chỉnh'),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -855,8 +871,8 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Chưa chọn giao dịch gốc',
+                  Text(
+                    appTr('Chưa chọn giao dịch gốc'),
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.bold,
@@ -864,8 +880,10 @@ class _ProposeLedgerAdjustmentScreenState
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Mở bảng Sổ cái Quỹ chung để tìm kiếm, lọc theo loại giao dịch và chọn giao dịch cần điều chỉnh.',
+                  Text(
+                    appTr(
+                      'Mở bảng Sổ cái Quỹ chung để tìm kiếm, lọc theo loại giao dịch và chọn giao dịch cần điều chỉnh.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Color(0xFF58413F)),
                   ),
@@ -887,8 +905,8 @@ class _ProposeLedgerAdjustmentScreenState
                       ),
                     ),
                     icon: const Icon(Icons.search_rounded, size: 19),
-                    label: const Text(
-                      'Mở Bảng Sổ Cái Chọn Giao Dịch',
+                    label: Text(
+                      appTr('Mở Bảng Sổ Cái Chọn Giao Dịch'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -992,8 +1010,8 @@ class _ProposeLedgerAdjustmentScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Số tiền giao dịch gốc:',
+                            Text(
+                              appTr('Số tiền giao dịch gốc:'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: Color(0xFF58413F),
@@ -1030,8 +1048,8 @@ class _ProposeLedgerAdjustmentScreenState
                           ),
                         ),
                         icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                        label: const Text(
-                          'Chọn lại',
+                        label: Text(
+                          appTr('Chọn lại'),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -1053,7 +1071,9 @@ class _ProposeLedgerAdjustmentScreenState
                         border: Border.all(color: const Color(0xFFFDE68A)),
                       ),
                       child: Text(
-                        'Đã có ${tx.adjustmentCount} điều chỉnh trước đó • Hiệu lực ròng: ${formatSignedLedgerVnd(tx.netAdjustedAmount)}',
+                        appTr(
+                          'Đã có ${tx.adjustmentCount} điều chỉnh trước đó • Hiệu lực ròng: ${formatSignedLedgerVnd(tx.netAdjustedAmount)}',
+                        ),
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1085,7 +1105,7 @@ class _ProposeLedgerAdjustmentScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepNumberBadge(number: 3),
               SizedBox(width: 10),
@@ -1094,7 +1114,7 @@ class _ProposeLedgerAdjustmentScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Giải Trình & Biên Bản Đính Kèm',
+                      appTr('Giải Trình & Biên Bản Đính Kèm'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -1102,7 +1122,9 @@ class _ProposeLedgerAdjustmentScreenState
                       ),
                     ),
                     Text(
-                      'Ghi rõ căn cứ đối soát để Trưởng tộc xem xét phê duyệt',
+                      appTr(
+                        'Ghi rõ căn cứ đối soát để Trưởng tộc xem xét phê duyệt',
+                      ),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -1115,8 +1137,8 @@ class _ProposeLedgerAdjustmentScreenState
           ),
           const SizedBox(height: 14),
 
-          const Text(
-            'Gợi ý chèn nhanh lý do (không ghi đè nội dung đã nhập):',
+          Text(
+            appTr('Gợi ý chèn nhanh lý do (không ghi đè nội dung đã nhập):'),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -1149,9 +1171,9 @@ class _ProposeLedgerAdjustmentScreenState
 
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Nội dung giải trình *',
+                  appTr('Nội dung giải trình *'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -1181,7 +1203,9 @@ class _ProposeLedgerAdjustmentScreenState
             maxLength: 2000,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Nhập chi tiết nguyên nhân sai lệch, số hóa đơn/biên bản đối chiếu hoặc quyết định của Ban Tổ Chức...',
+              hintText: appTr(
+                'Nhập chi tiết nguyên nhân sai lệch, số hóa đơn/biên bản đối chiếu hoặc quyết định của Ban Tổ Chức...',
+              ),
               hintStyle: const TextStyle(
                 fontSize: 14,
                 color: Color(0xFF8B716E),
@@ -1205,8 +1229,8 @@ class _ProposeLedgerAdjustmentScreenState
           ),
           if (showLengthError) ...[
             const SizedBox(height: 6),
-            const Text(
-              'Vui lòng nhập nội dung giải trình tối thiểu 5 ký tự.',
+            Text(
+              appTr('Vui lòng nhập nội dung giải trình tối thiểu 5 ký tự.'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -1236,7 +1260,7 @@ class _ProposeLedgerAdjustmentScreenState
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.verified_user_outlined, color: AppColors.gold, size: 20),
@@ -1246,7 +1270,7 @@ class _ProposeLedgerAdjustmentScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nguyên tắc Sổ cái Bất biến (SHA-256)',
+                  appTr('Nguyên tắc Sổ cái Bất biến (SHA-256)'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -1255,7 +1279,9 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.',
+                  appTr(
+                    'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.',
+                  ),
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xFF58413F),
@@ -1302,15 +1328,17 @@ class _ProposeLedgerAdjustmentScreenState
               ),
             ),
             icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text(
-              'Gửi Đề Xuất Bù Trừ',
+            label: Text(
+              appTr('Gửi Đề Xuất Bù Trừ'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 8),
           Text(
             canSubmit
-                ? 'Bước tiếp theo: Mở bảng tóm tắt để xác nhận trước khi gửi'
+                ? appTr(
+                    'Bước tiếp theo: Mở bảng tóm tắt để xác nhận trước khi gửi',
+                  )
                 : (blockingReason ?? ''),
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1351,8 +1379,8 @@ class _ProposeLedgerAdjustmentScreenState
           children: [
             Row(
               children: [
-                const Text(
-                  'Tác động Quỹ chung:',
+                Text(
+                  appTr('Tác động Quỹ chung:'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
@@ -1363,7 +1391,9 @@ class _ProposeLedgerAdjustmentScreenState
                 Expanded(
                   child: Text(
                     isNegative
-                        ? '${formatSignedLedgerVnd(signedAmount)} → ${AppFormatters.formatVnd(projected)} (Âm quỹ!)'
+                        ? appTr(
+                            '${formatSignedLedgerVnd(signedAmount)} → ${AppFormatters.formatVnd(projected)} (Âm quỹ!)',
+                          )
                         : '${formatSignedLedgerVnd(signedAmount)} → ${AppFormatters.formatVnd(projected)}',
                     textAlign: TextAlign.right,
                     overflow: TextOverflow.ellipsis,
@@ -1396,8 +1426,8 @@ class _ProposeLedgerAdjustmentScreenState
                 ),
               ),
               icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text(
-                'Gửi Đề Xuất Bù Trừ',
+              label: Text(
+                appTr('Gửi Đề Xuất Bù Trừ'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ),

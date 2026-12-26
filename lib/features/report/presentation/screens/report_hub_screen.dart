@@ -12,6 +12,8 @@ import '../../../event/data/models/event_models.dart';
 import '../models/report_catalog.dart';
 import '../providers/report_integration_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class ReportHubScreen extends ConsumerWidget {
   const ReportHubScreen({super.key});
   @override
@@ -21,10 +23,10 @@ class ReportHubScreen extends ConsumerWidget {
     final events = permissions.asData?.value ?? const <EventModel>[];
     return ReportScaffold(
       hub: true,
-      title: const Text('Báo cáo dòng họ'),
+      title: Text(appTr('Báo cáo dòng họ')),
       actions: [
         IconButton(
-          tooltip: 'Làm mới danh sách báo cáo',
+          tooltip: appTr('Làm mới danh sách báo cáo'),
           onPressed: () {
             ref.invalidate(reportEventsProvider);
             ref.invalidate(reportPermissionsProvider);
@@ -40,13 +42,15 @@ class ReportHubScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Chọn báo cáo bạn muốn xem.'),
+                Text(appTr('Chọn báo cáo bạn muốn xem.')),
                 permissions.when(
                   data: (list) => list.isEmpty
-                      ? const Padding(
+                      ? Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ mà mình có quyền truy cập.',
+                            appTr(
+                              'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ mà mình có quyền truy cập.',
+                            ),
                           ),
                         )
                       : const SizedBox.shrink(),
@@ -114,13 +118,15 @@ class ReportHubScreen extends ConsumerWidget {
                                     ),
                                     label: Text(
                                       report.canOpen(session, events)
-                                          ? 'Xem báo cáo'
+                                          ? appTr('Xem báo cáo')
                                           : report.needsEventPermissions(
                                                   session,
                                                 ) &&
                                                 !permissions.hasValue
-                                          ? 'Chưa kiểm tra được quyền xem'
-                                          : 'Chưa có quyền truy cập',
+                                          ? appTr(
+                                              'Chưa kiểm tra được quyền xem',
+                                            )
+                                          : appTr('Chưa có quyền truy cập'),
                                     ),
                                   ),
                                 ],
@@ -149,10 +155,12 @@ class ReportIntegrationError extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Không tải được danh sách sự kiện để kiểm tra quyền xem báo cáo.',
+        Text(
+          appTr(
+            'Không tải được danh sách sự kiện để kiểm tra quyền xem báo cáo.',
+          ),
         ),
-        TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+        TextButton(onPressed: onRetry, child: Text(appTr('Thử lại'))),
       ],
     ),
   );
@@ -202,11 +210,11 @@ class ReportEntryGuard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Bạn chưa có quyền truy cập báo cáo này.'),
+          Text(appTr('Bạn chưa có quyền truy cập báo cáo này.')),
           Text(report.access),
           TextButton(
             onPressed: () => context.go('/reports'),
-            child: const Text('Về trang Báo cáo'),
+            child: Text(appTr('Về trang Báo cáo')),
           ),
         ],
       ),

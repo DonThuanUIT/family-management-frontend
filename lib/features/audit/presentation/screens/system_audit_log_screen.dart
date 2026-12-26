@@ -18,6 +18,8 @@ import '../../data/models/audit_log_models.dart';
 import '../providers/audit_providers.dart';
 import '../widgets/diff_viewer_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Nhật Ký Thao Tác Hệ Thống (System Audit Log & Diff Viewer)
 /// Thiết kế chuẩn mực theo DESIGN.md (Warm Editorial Heritage):
 /// - Thích ứng đa nền tảng: Bảng dữ liệu chuẩn mực trên Desktop & Thẻ sự kiện trên Mobile.
@@ -125,7 +127,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    'Lỗi kết nối máy chủ API: $err',
+                                    appTr('Lỗi kết nối máy chủ API: $err'),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -136,18 +138,20 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   OutlinedButton(
                                     onPressed: () =>
                                         ref.invalidate(auditLogsProvider),
-                                    child: const Text('Thử lại'),
+                                    child: Text(appTr('Thử lại')),
                                   ),
                                 ],
                               ),
                             ),
                             data: (pageData) {
                               if (pageData.items.isEmpty) {
-                                return const Padding(
+                                return Padding(
                                   padding: EdgeInsets.all(48.0),
                                   child: Center(
                                     child: Text(
-                                      'Không tìm thấy bản ghi nhật ký phù hợp với bộ lọc.',
+                                      appTr(
+                                        'Không tìm thấy bản ghi nhật ký phù hợp với bộ lọc.',
+                                      ),
                                       style: TextStyle(
                                         fontFamily: AppTypography.sans,
                                         color: AppColors.inkSecondary,
@@ -187,12 +191,12 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
 
   // 1. Breadcrumb
   Widget _buildBreadcrumb(BuildContext context) {
-    return const Wrap(
+    return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       runSpacing: 4,
       children: [
         Text(
-          'Trang chủ',
+          appTr('Trang chủ'),
           style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
         ),
         Padding(
@@ -203,7 +207,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           ),
         ),
         Text(
-          'Quản trị hệ thống',
+          appTr('Quản trị hệ thống'),
           style: TextStyle(color: AppColors.inkSecondary, fontSize: 13.5),
         ),
         Padding(
@@ -214,7 +218,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           ),
         ),
         Text(
-          'Nhật ký thao tác',
+          appTr('Nhật ký thao tác'),
           style: TextStyle(
             color: AppColors.ink,
             fontWeight: FontWeight.bold,
@@ -237,8 +241,8 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     final items = ref.read(auditLogsProvider).value?.items ?? const [];
     if (items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Không có bản ghi nhật ký nào để xuất tệp CSV.'),
+        SnackBar(
+          content: Text(appTr('Không có bản ghi nhật ký nào để xuất tệp CSV.')),
         ),
       );
       return;
@@ -246,7 +250,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     try {
       final buffer = StringBuffer('\uFEFF');
       buffer.writeln(
-        'Thời gian,Mã kiểm toán,Hành động,Phân hệ,Mã đối tượng,Người thực hiện,Đối tượng liên quan,Mô tả,Địa chỉ IP',
+        appTr(
+          'Thời gian,Mã kiểm toán,Hành động,Phân hệ,Mã đối tượng,Người thực hiện,Đối tượng liên quan,Mô tả,Địa chỉ IP',
+        ),
       );
       for (final item in items) {
         buffer.writeln(
@@ -286,7 +292,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã xuất ${items.length} bản ghi ra $fileName.csv'),
+          content: Text(
+            appTr('Đã xuất ${items.length} bản ghi ra $fileName.csv'),
+          ),
           backgroundColor: AppColors.emerald,
         ),
       );
@@ -311,7 +319,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           OutlinedButton.icon(
             onPressed: () => _exportAuditCsv(context),
             icon: const Icon(Icons.download, size: 18),
-            label: const Text('Xuất Báo Cáo CSV'),
+            label: Text(appTr('Xuất Báo Cáo CSV')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: const BorderSide(color: AppColors.primary, width: 1.5),
@@ -324,7 +332,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
         ElevatedButton.icon(
           onPressed: () => ref.invalidate(auditLogsProvider),
           icon: const Icon(Icons.refresh, size: 18),
-          label: const Text('Làm Mới Dữ Liệu'),
+          label: Text(appTr('Làm Mới Dữ Liệu')),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
@@ -341,13 +349,13 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.history_edu, color: AppColors.primary, size: 30),
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Nhật Ký Thao Tác Quan Trọng',
+                appTr('Nhật Ký Thao Tác Quan Trọng'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 24,
@@ -360,8 +368,10 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           ],
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Ghi nhận minh bạch mọi hành động phân quyền, duyệt gia nhập, sửa cây gia phả và điều chỉnh sự kiện',
+        Text(
+          appTr(
+            'Ghi nhận minh bạch mọi hành động phân quyền, duyệt gia nhập, sửa cây gia phả và điều chỉnh sự kiện',
+          ),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 14,
@@ -393,25 +403,25 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
   Widget _buildStatCards(AuditStatsSummary stats, bool isDesktop) {
     final cards = [
       _statCard(
-        'Tổng Thao Tác',
+        appTr('Tổng Thao Tác'),
         '${stats.totalCount}',
         Icons.assignment_outlined,
         AppColors.tealLedger,
       ),
       _statCard(
-        'Phân Quyền / Thu Hồi',
+        appTr('Phân Quyền / Thu Hồi'),
         '${stats.assignCount}',
         Icons.key_outlined,
         AppColors.emerald,
       ),
       _statCard(
-        'Duyệt Gia Nhập',
+        appTr('Duyệt Gia Nhập'),
         '${stats.joinCount}',
         Icons.person_add_alt_1_outlined,
         AppColors.primary,
       ),
       _statCard(
-        'Thay đổi trên cây gia phả',
+        appTr('Thay đổi trên cây gia phả'),
         '${stats.genealogyCount}',
         Icons.park_outlined,
         AppColors.amber,
@@ -538,7 +548,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
             children: [
               Expanded(
                 child: Row(
-                  children: const [
+                  children: [
                     Icon(
                       Icons.filter_alt_outlined,
                       color: AppColors.primary,
@@ -547,7 +557,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Bộ Lọc & Tìm Kiếm Nhật Ký',
+                        appTr('Bộ Lọc & Tìm Kiếm Nhật Ký'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -564,8 +574,8 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                   _searchController.clear();
                   ref.read(auditFilterProvider.notifier).reset();
                 },
-                child: const Text(
-                  'Đặt lại bộ lọc',
+                child: Text(
+                  appTr('Đặt lại bộ lọc'),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.bold,
@@ -585,7 +595,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                   .setFilter(filter.copyWith(keyword: val.trim()));
             },
             decoration: InputDecoration(
-              hintText: 'Tìm theo mã đối tượng...',
+              hintText: appTr('Tìm theo mã đối tượng...'),
               hintStyle: const TextStyle(
                 color: AppColors.inkSecondary,
                 fontSize: 14,
@@ -705,7 +715,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Hiển thị $count / $total bản ghi kiểm toán gần nhất',
+              appTr('Hiển thị $count / $total bản ghi kiểm toán gần nhất'),
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13.5,
@@ -714,12 +724,14 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
             ),
             const SizedBox(height: 4),
             Row(
-              children: const [
+              children: [
                 Icon(Icons.shield_outlined, color: AppColors.emerald, size: 15),
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
+                    appTr(
+                      'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
+                    ),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
@@ -742,7 +754,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
         children: [
           Expanded(
             child: Text(
-              'Hiển thị $count / $total bản ghi kiểm toán gần nhất',
+              appTr('Hiển thị $count / $total bản ghi kiểm toán gần nhất'),
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
@@ -754,11 +766,13 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
           const SizedBox(width: 12),
           Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Icon(Icons.shield_outlined, color: AppColors.emerald, size: 16),
               SizedBox(width: 6),
               Text(
-                'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
+                appTr(
+                  'Dữ liệu bất biến chống sửa đổi (chỉ ghi thêm, không thể sửa/xóa)',
+                ),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -787,12 +801,12 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                   horizontal: 20,
                   vertical: 12,
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     SizedBox(
                       width: 150,
                       child: Text(
-                        'THỜI ĐIỂM',
+                        appTr('THỜI ĐIỂM'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -803,7 +817,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     SizedBox(
                       width: 200,
                       child: Text(
-                        'NGƯỜI THỰC HIỆN',
+                        appTr('NGƯỜI THỰC HIỆN'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -814,7 +828,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     SizedBox(
                       width: 140,
                       child: Text(
-                        'HÀNH ĐỘNG',
+                        appTr('HÀNH ĐỘNG'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -825,7 +839,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     SizedBox(
                       width: 150,
                       child: Text(
-                        'ĐỐI TƯỢNG',
+                        appTr('ĐỐI TƯỢNG'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -835,7 +849,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        'NỘI DUNG TÓM TẮT',
+                        appTr('NỘI DUNG TÓM TẮT'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -846,7 +860,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                     SizedBox(
                       width: 110,
                       child: Text(
-                        'SO SÁNH',
+                        appTr('SO SÁNH'),
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 12,
@@ -915,7 +929,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   backgroundColor: AppColors.primary,
                                   child: Text(
                                     _getInitials(
-                                      item.actorFullName ?? 'Hệ thống',
+                                      item.actorFullName ?? appTr('Hệ thống'),
                                     ),
                                     style: const TextStyle(
                                       color: Colors.white,
@@ -933,7 +947,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                       Text(
                                         item.actorFullName ??
                                             item.actorAccountId ??
-                                            'Hệ thống',
+                                            appTr('Hệ thống'),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13.5,
@@ -943,7 +957,8 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
-                                        item.actorAccountId ?? 'Ban đại diện',
+                                        item.actorAccountId ??
+                                            appTr('Ban đại diện'),
                                         style: const TextStyle(
                                           fontSize: 11,
                                           color: AppColors.inkSecondary,
@@ -1119,7 +1134,9 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                           radius: 18,
                           backgroundColor: AppColors.primary,
                           child: Text(
-                            _getInitials(item.actorFullName ?? 'Hệ thống'),
+                            _getInitials(
+                              item.actorFullName ?? appTr('Hệ thống'),
+                            ),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -1135,7 +1152,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                               Text(
                                 item.actorFullName ??
                                     item.actorAccountId ??
-                                    'Hệ thống',
+                                    appTr('Hệ thống'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -1145,7 +1162,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                 ),
                               ),
                               Text(
-                                item.actorAccountId ?? 'Ban đại diện',
+                                item.actorAccountId ?? appTr('Ban đại diện'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.mono(
@@ -1254,7 +1271,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                 onPressed: () =>
                     showDiffViewer(context: context, auditId: item.auditId),
                 icon: const Icon(Icons.compare_arrows, size: 18),
-                label: const Text('Xem So Sánh Chi Tiết (Diff)'),
+                label: Text(appTr('Xem So Sánh Chi Tiết (Diff)')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.primary, width: 1.5),
@@ -1355,11 +1372,11 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
   String _getRelativeTime(DateTime dateTime) {
     final diff = DateTime.now().difference(dateTime);
     if (diff.inMinutes < 60) {
-      return '${diff.inMinutes} phút trước';
+      return appTr('${diff.inMinutes} phút trước');
     } else if (diff.inHours < 24) {
-      return '${diff.inHours} giờ trước';
+      return appTr('${diff.inHours} giờ trước');
     } else {
-      return '${diff.inDays} ngày trước';
+      return appTr('${diff.inDays} ngày trước');
     }
   }
 

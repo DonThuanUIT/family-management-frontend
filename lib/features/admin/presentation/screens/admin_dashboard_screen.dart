@@ -15,6 +15,8 @@ import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../data/models/admin_portal_models.dart';
 import '../providers/admin_portal_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
@@ -46,17 +48,19 @@ class AdminDashboardScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       HeritagePageHeader(
-                        title: 'Cổng Quản Trị Hệ Thống',
-                        subtitle: 'Theo dõi toàn cảnh đa dòng họ, tài khoản, quỹ chung và vận hành sao lưu CSDL.',
+                        title: appTr('Cổng Quản Trị Hệ Thống'),
+                        subtitle: appTr(
+                          'Theo dõi toàn cảnh đa dòng họ, tài khoản, quỹ chung và vận hành sao lưu CSDL.',
+                        ),
                         badges: [
-                          const HeritageStatusBadge(
-                            label: 'Quản trị hệ thống',
+                          HeritageStatusBadge(
+                            label: appTr('Quản trị hệ thống'),
                             tone: HeritageBadgeTone.gold,
                           ),
                           if (selectedClanId != null &&
                               selectedClanId.isNotEmpty)
                             HeritageStatusBadge(
-                              label: 'Đang chọn: $selectedClanId',
+                              label: appTr('Đang chọn: $selectedClanId'),
                               tone: HeritageBadgeTone.emerald,
                             ),
                         ],
@@ -70,13 +74,13 @@ class AdminDashboardScreen extends ConsumerWidget {
                                     .selectTargetClan(null);
                               },
                               icon: const Icon(Icons.public, size: 16),
-                              label: const Text('Về toàn hệ thống'),
+                              label: Text(appTr('Về toàn hệ thống')),
                             ),
                           ElevatedButton.icon(
                             onPressed: () =>
                                 ref.invalidate(adminDashboardProvider),
                             icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text('Làm mới'),
+                            label: Text(appTr('Làm mới')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -107,7 +111,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                                 onPressed: () =>
                                     ref.invalidate(adminDashboardProvider),
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('Thử lại'),
+                                label: Text(appTr('Thử lại')),
                               ),
                             ],
                           ),
@@ -145,30 +149,33 @@ class _DashboardBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kpis = [
       HeritageKpiCard(
-        label: 'Tổng Dòng Họ',
+        label: appTr('Tổng Dòng Họ'),
         value: '${summary.totalClans}',
-        subtitle:
-            '${summary.activeClans} hoạt động • ${summary.suspendedClans} tạm ngưng',
+        subtitle: appTr(
+          '${summary.activeClans} hoạt động • ${summary.suspendedClans} tạm ngưng',
+        ),
         icon: Icons.assured_workload_outlined,
       ),
       HeritageKpiCard(
-        label: 'Tổng Tài Khoản',
+        label: appTr('Tổng Tài Khoản'),
         value: '${summary.totalAccounts}',
-        subtitle:
-            '${summary.activeAccounts} hoạt động • ${summary.totalGlobalAdmins} admin',
+        subtitle: appTr(
+          '${summary.activeAccounts} hoạt động • ${summary.totalGlobalAdmins} admin',
+        ),
         icon: Icons.manage_accounts_outlined,
       ),
       HeritageKpiCard(
-        label: 'Tổng Thành Viên',
+        label: appTr('Tổng Thành Viên'),
         value: '${summary.totalMembers}',
-        subtitle:
-            '${summary.totalEvents} sự kiện • ${summary.totalAuditLogs} nhật ký',
+        subtitle: appTr(
+          '${summary.totalEvents} sự kiện • ${summary.totalAuditLogs} nhật ký',
+        ),
         icon: Icons.groups_outlined,
       ),
       HeritageKpiCard(
-        label: 'Tổng Quỹ Chung',
+        label: appTr('Tổng Quỹ Chung'),
         value: AppFormatters.formatVnd(summary.totalCommonFundBalance),
-        subtitle: 'Cộng dồn số dư sổ cái các dòng họ',
+        subtitle: appTr('Cộng dồn số dư sổ cái các dòng họ'),
         icon: Icons.account_balance_wallet_outlined,
       ),
     ];
@@ -195,8 +202,8 @@ class _DashboardBody extends ConsumerWidget {
             ],
           ),
         const SizedBox(height: AppSpacing.lg),
-        const Text(
-          'Tác Vụ Quản Trị Nhanh',
+        Text(
+          appTr('Tác Vụ Quản Trị Nhanh'),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 15,
@@ -211,29 +218,29 @@ class _DashboardBody extends ConsumerWidget {
           children: [
             _QuickNavCard(
               icon: Icons.assured_workload_outlined,
-              title: 'Quản Lý Dòng Họ',
-              subtitle: 'Tra cứu, tạm ngưng / kích hoạt, chọn ngữ cảnh',
+              title: appTr('Quản Lý Dòng Họ'),
+              subtitle: appTr('Tra cứu, tạm ngưng / kích hoạt, chọn ngữ cảnh'),
               onTap: () => context.go('/admin/clans'),
               width: isDesktop ? 290 : double.infinity,
             ),
             _QuickNavCard(
               icon: Icons.manage_accounts_outlined,
-              title: 'Quản lý tài khoản',
-              subtitle: 'Khóa / mở khóa & cấp / thu hồi quyền quản trị',
+              title: appTr('Quản lý tài khoản'),
+              subtitle: appTr('Khóa / mở khóa & cấp / thu hồi quyền quản trị'),
               onTap: () => context.go('/admin/accounts'),
               width: isDesktop ? 290 : double.infinity,
             ),
             _QuickNavCard(
               icon: Icons.backup_outlined,
-              title: 'Sao lưu & khôi phục dữ liệu',
-              subtitle: 'Tạo bản sao lưu mã hóa & chạy thử khôi phục',
+              title: appTr('Sao lưu & khôi phục dữ liệu'),
+              subtitle: appTr('Tạo bản sao lưu mã hóa & chạy thử khôi phục'),
               onTap: () => context.go('/admin/backups'),
               width: isDesktop ? 290 : double.infinity,
             ),
             _QuickNavCard(
               icon: Icons.history_edu_outlined,
-              title: 'Lịch sử thao tác',
-              subtitle: 'Tra cứu lịch sử thao tác trên toàn hệ thống',
+              title: appTr('Lịch sử thao tác'),
+              subtitle: appTr('Tra cứu lịch sử thao tác trên toàn hệ thống'),
               onTap: () => context.go('/audit-logs'),
               width: isDesktop ? 290 : double.infinity,
             ),
@@ -247,9 +254,9 @@ class _DashboardBody extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Dòng Họ Gần Đây',
+                      appTr('Dòng Họ Gần Đây'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -259,15 +266,15 @@ class _DashboardBody extends ConsumerWidget {
                   ),
                   TextButton(
                     onPressed: () => context.go('/admin/clans'),
-                    child: const Text('Xem tất cả'),
+                    child: Text(appTr('Xem tất cả')),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               if (summary.recentClans.isEmpty)
-                const HeritageEmptyState(
+                HeritageEmptyState(
                   icon: Icons.assured_workload_outlined,
-                  title: 'Chưa có dòng họ nào',
+                  title: appTr('Chưa có dòng họ nào'),
                 )
               else
                 ListView.separated(
@@ -301,8 +308,8 @@ class _DashboardBody extends ConsumerWidget {
                                 const SizedBox(width: 8),
                                 HeritageStatusBadge(
                                   label: clan.isActive
-                                      ? 'Hoạt động'
-                                      : 'Tạm ngưng',
+                                      ? appTr('Hoạt động')
+                                      : appTr('Tạm ngưng'),
                                   tone: clan.isActive
                                       ? HeritageBadgeTone.emerald
                                       : HeritageBadgeTone.danger,
@@ -311,7 +318,9 @@ class _DashboardBody extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${clan.clanId} • ${clan.memberCount} thành viên • ${clan.accountCount} tài khoản • Quỹ: ${AppFormatters.formatVnd(clan.currentFundBalance)}',
+                              appTr(
+                                '${clan.clanId} • ${clan.memberCount} thành viên • ${clan.accountCount} tài khoản • Quỹ: ${AppFormatters.formatVnd(clan.currentFundBalance)}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppColors.inkSecondary,
@@ -331,8 +340,12 @@ class _DashboardBody extends ConsumerWidget {
                                 SnackBar(
                                   content: Text(
                                     isSelected
-                                        ? 'Đã trở về chế độ toàn hệ thống.'
-                                        : 'Đã chọn dòng họ làm việc: ${clan.clanName} (${clan.clanId}).',
+                                        ? appTr(
+                                            'Đã trở về chế độ toàn hệ thống.',
+                                          )
+                                        : appTr(
+                                            'Đã chọn dòng họ làm việc: ${clan.clanName} (${clan.clanId}).',
+                                          ),
                                   ),
                                 ),
                               );
@@ -343,7 +356,9 @@ class _DashboardBody extends ConsumerWidget {
                             size: 16,
                           ),
                           label: Text(
-                            isSelected ? 'Đang chọn' : 'Chọn làm việc',
+                            isSelected
+                                ? appTr('Đang chọn')
+                                : appTr('Chọn làm việc'),
                           ),
                         ),
                       ],

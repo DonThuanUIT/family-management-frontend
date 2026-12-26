@@ -8,6 +8,8 @@ import '../../data/models/branch_contributions_report_models.dart';
 import 'contributions_report_filter_bar.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thanh bộ lọc cho Báo cáo Đóng góp theo Nhánh: Sự kiện, Năm, và Phạm vi Chi/Nhánh.
 class BranchContributionsFilterBar extends StatelessWidget {
   final BranchContributionsFiltersModel filters;
@@ -53,10 +55,10 @@ class BranchContributionsFilterBar extends StatelessWidget {
         (!isBranchScoped && filters.branchId != null);
 
     final eventItems = <DropdownMenuItem<String?>>[
-      const DropdownMenuItem<String?>(
+      DropdownMenuItem<String?>(
         value: null,
         child: Text(
-          'Tất cả sự kiện dòng họ',
+          appTr('Tất cả sự kiện dòng họ'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -75,7 +77,7 @@ class BranchContributionsFilterBar extends StatelessWidget {
         DropdownMenuItem<String?>(
           value: filters.eventId,
           child: Text(
-            filters.eventName ?? 'Sự kiện (${filters.eventId})',
+            filters.eventName ?? appTr('Sự kiện (${filters.eventId})'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -84,10 +86,10 @@ class BranchContributionsFilterBar extends StatelessWidget {
 
     final years = _yearOptions();
     final yearItems = <DropdownMenuItem<int?>>[
-      const DropdownMenuItem<int?>(
+      DropdownMenuItem<int?>(
         value: null,
         child: Text(
-          'Tất cả các năm',
+          appTr('Tất cả các năm'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -95,15 +97,19 @@ class BranchContributionsFilterBar extends StatelessWidget {
       for (final y in years)
         DropdownMenuItem<int?>(
           value: y,
-          child: Text('Năm $y', maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            appTr('Năm $y'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
     ];
 
     final branchItems = <DropdownMenuItem<String?>>[
-      const DropdownMenuItem<String?>(
+      DropdownMenuItem<String?>(
         value: null,
         child: Text(
-          'Toàn dòng họ (mọi cành nhánh)',
+          appTr('Toàn dòng họ (mọi cành nhánh)'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -118,7 +124,7 @@ class BranchContributionsFilterBar extends StatelessWidget {
         DropdownMenuItem<String?>(
           value: filters.branchId,
           child: Text(
-            'Cây nhánh (${filters.branchId})',
+            appTr('Cây nhánh (${filters.branchId})'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -150,9 +156,9 @@ class BranchContributionsFilterBar extends StatelessWidget {
                 color: AppColors.primary,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Bộ Lọc So Sánh Theo Nhánh',
+                  appTr('Bộ Lọc So Sánh Theo Nhánh'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13.5,
@@ -165,7 +171,7 @@ class BranchContributionsFilterBar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClearFilters,
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
-                  label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
+                  label: Text(appTr('Xóa lọc'), style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -178,13 +184,13 @@ class BranchContributionsFilterBar extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final eventField = _FilterDropdownField<String?>(
-                label: 'Kỳ lễ / Sự kiện',
+                label: appTr('Kỳ lễ / Sự kiện'),
                 value: filters.eventId,
                 items: eventItems,
                 onChanged: onEventChanged,
               );
               final yearField = _FilterDropdownField<int?>(
-                label: 'Năm đóng góp',
+                label: appTr('Năm đóng góp'),
                 value: filters.year,
                 items: yearItems,
                 onChanged: onYearChanged,
@@ -194,11 +200,11 @@ class BranchContributionsFilterBar extends StatelessWidget {
                       label:
                           managedBranchName != null &&
                               managedBranchName!.trim().isNotEmpty
-                          ? '$managedBranchName (và nhánh con)'
-                          : 'Chi nhánh quản lý & nhánh con',
+                          ? appTr('$managedBranchName (và nhánh con)')
+                          : appTr('Chi nhánh quản lý & nhánh con'),
                     )
                   : _FilterDropdownField<String?>(
-                      label: 'Phạm vi cây nhánh',
+                      label: appTr('Phạm vi cây nhánh'),
                       value: filters.branchId,
                       items: branchItems,
                       onChanged: onBranchChanged,
@@ -316,8 +322,8 @@ class _LockedSubtreeChip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Phạm vi Trưởng chi',
+                Text(
+                  appTr('Phạm vi Trưởng chi'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10.5,

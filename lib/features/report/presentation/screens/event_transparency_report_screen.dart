@@ -21,6 +21,8 @@ import '../widgets/revenue_breakdown_card.dart';
 import '../widgets/transparency_hero_banner.dart';
 import '../widgets/transparency_seal_card.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveTransparencyFileCallback = Future<void> Function(
   Uint8List bytes,
   String fileName,
@@ -97,8 +99,10 @@ class _EventTransparencyReportScreenState
         if (!saved) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+            SnackBar(
+              content: Text(
+                appTr('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+              ),
               backgroundColor: Color(0xFFB3261E),
             ),
           );
@@ -110,7 +114,9 @@ class _EventTransparencyReportScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã tải bản báo cáo ${format.label} ($fileName.${format.fileExtension})',
+            appTr(
+              'Đã tải bản báo cáo ${format.label} ($fileName.${format.fileExtension})',
+            ),
           ),
           backgroundColor: const Color(0xFF2E8B43),
         ),
@@ -119,7 +125,7 @@ class _EventTransparencyReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Tải Báo Cáo',
+        title: appTr('Không Thể Tải Báo Cáo'),
         error: err,
       );
     } finally {
@@ -152,7 +158,7 @@ class _EventTransparencyReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể In Báo Cáo',
+        title: appTr('Không Thể In Báo Cáo'),
         error: err,
       );
     } finally {
@@ -169,13 +175,13 @@ class _EventTransparencyReportScreenState
     );
     final currentEventName = reportAsync.maybeWhen(
       data: (r) => r.eventName,
-      orElse: () => 'Sự kiện dòng họ',
+      orElse: () => appTr('Sự kiện dòng họ'),
     );
     final isInsideShell = HeritageShellScope.isInside(context);
 
     final actionButtons = <Widget>[
       IconButton(
-        tooltip: 'Làm mới số liệu',
+        tooltip: appTr('Làm mới số liệu'),
         visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.refresh_rounded, size: 20, color: _subtextColor),
         onPressed: _isBusy
@@ -186,7 +192,7 @@ class _EventTransparencyReportScreenState
       ),
       if (reportAsync.hasValue) ...[
         IconButton(
-          tooltip: 'In bản báo cáo',
+          tooltip: appTr('In bản báo cáo'),
           visualDensity: VisualDensity.compact,
           icon: _activeAction == 'print'
               ? const SizedBox(
@@ -205,7 +211,7 @@ class _EventTransparencyReportScreenState
           onPressed: _isBusy ? null : () => _printReport(currentEventName),
         ),
         PopupMenuButton<TransparencyExportFormat>(
-          tooltip: 'Tải bản báo cáo',
+          tooltip: appTr('Tải bản báo cáo'),
           enabled: !_isBusy,
           icon: const Icon(
             Icons.download_rounded,
@@ -229,7 +235,7 @@ class _EventTransparencyReportScreenState
                       color: _primaryColor,
                     ),
                     const SizedBox(width: 10),
-                    Text('Tải ${fmt.label}'),
+                    Text(appTr('Tải ${fmt.label}')),
                   ],
                 ),
               ),
@@ -240,8 +246,8 @@ class _EventTransparencyReportScreenState
 
     final subtitleText = reportAsync.when(
       data: (report) => report.eventName,
-      loading: () => 'Đang tổng hợp số liệu...',
-      error: (_, _) => 'Chế độ chỉ đọc',
+      loading: () => appTr('Đang tổng hợp số liệu...'),
+      error: (_, _) => appTr('Chế độ chỉ đọc'),
     );
 
     final inlineShellHeader = Container(
@@ -255,7 +261,7 @@ class _EventTransparencyReportScreenState
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Quay lại',
+            tooltip: appTr('Quay lại'),
             visualDensity: VisualDensity.compact,
             icon: const Icon(
               Icons.arrow_back_ios_new,
@@ -275,8 +281,8 @@ class _EventTransparencyReportScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Báo cáo thu chi minh bạch',
+                Text(
+                  appTr('Báo cáo thu chi minh bạch'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -318,7 +324,7 @@ class _EventTransparencyReportScreenState
               elevation: 0.5,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
                   size: 18,
@@ -335,8 +341,8 @@ class _EventTransparencyReportScreenState
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Báo cáo thu chi minh bạch',
+                  Text(
+                    appTr('Báo cáo thu chi minh bạch'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 15.5,
@@ -368,7 +374,7 @@ class _EventTransparencyReportScreenState
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: inlineShellHeader,
               ),
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -379,7 +385,7 @@ class _EventTransparencyReportScreenState
                     ),
                     SizedBox(height: 12),
                     Text(
-                      'Đang tải báo cáo thu chi minh bạch...',
+                      appTr('Đang tải báo cáo thu chi minh bạch...'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -421,8 +427,8 @@ class _EventTransparencyReportScreenState
                             color: AppColors.danger,
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            'Không thể tải báo cáo minh bạch',
+                          Text(
+                            appTr('Không thể tải báo cáo minh bạch'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 16,
@@ -451,7 +457,7 @@ class _EventTransparencyReportScreenState
                               backgroundColor: _primaryColor,
                             ),
                             icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Thử lại'),
+                            label: Text(appTr('Thử lại')),
                           ),
                         ],
                       ),
@@ -615,13 +621,13 @@ class _ReportExportActionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.print_rounded, size: 18, color: _primaryColor),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Tải & In Bản Báo Cáo',
+                  appTr('Tải & In Bản Báo Cáo'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 14,
@@ -633,8 +639,10 @@ class _ReportExportActionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Lưu bản đối chiếu thu chi hoặc in trực tiếp để niêm yết tại Từ Đường.',
+          Text(
+            appTr(
+              'Lưu bản đối chiếu thu chi hoặc in trực tiếp để niêm yết tại Từ Đường.',
+            ),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 11.5,
@@ -656,8 +664,8 @@ class _ReportExportActionCard extends StatelessWidget {
                 : const Icon(Icons.picture_as_pdf_outlined, size: 18),
             label: Text(
               activeAction == 'pdf'
-                  ? 'Đang tạo bản PDF...'
-                  : 'Tải Bản Báo Cáo PDF',
+                  ? appTr('Đang tạo bản PDF...')
+                  : appTr('Tải Bản Báo Cáo PDF'),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 13,
@@ -689,8 +697,8 @@ class _ReportExportActionCard extends StatelessWidget {
                 : const Icon(Icons.print_outlined, size: 18),
             label: Text(
               activeAction == 'print'
-                  ? 'Đang chuẩn bị bản in...'
-                  : 'In Bản Báo Cáo',
+                  ? appTr('Đang chuẩn bị bản in...')
+                  : appTr('In Bản Báo Cáo'),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 13,
@@ -719,8 +727,8 @@ class _ReportExportActionCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.table_chart_outlined, size: 16),
-                  label: const Text(
-                    'Xuất Excel',
+                  label: Text(
+                    appTr('Xuất Excel'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -748,8 +756,8 @@ class _ReportExportActionCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.description_outlined, size: 16),
-                  label: const Text(
-                    'Xuất CSV',
+                  label: Text(
+                    appTr('Xuất CSV'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,

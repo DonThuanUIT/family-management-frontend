@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../data/models/annual_fund_flow_report_models.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thanh bộ lọc khoảng năm tài chính cho Báo cáo Sức khỏe Tài chính Dòng họ (US-71).
 class AnnualFundFlowFilterBar extends StatelessWidget {
   final AnnualFundFlowFiltersModel filters;
@@ -68,9 +70,9 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                 color: AppColors.primary,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Khoảng Năm Tài Chính Sổ Cái',
+                  appTr('Khoảng Năm Tài Chính Sổ Cái'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13.5,
@@ -83,7 +85,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClearFilters,
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
-                  label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
+                  label: Text(appTr('Xóa lọc'), style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -96,15 +98,15 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final fromField = _YearDropdown(
-                label: 'Từ năm',
-                emptyLabel: 'Từ năm đầu tiên',
+                label: appTr('Từ năm'),
+                emptyLabel: appTr('Từ năm đầu tiên'),
                 value: filters.fromYear,
                 years: years,
                 onChanged: onFromYearChanged,
               );
               final toField = _YearDropdown(
-                label: 'Đến năm',
-                emptyLabel: 'Đến năm hiện tại',
+                label: appTr('Đến năm'),
+                emptyLabel: appTr('Đến năm hiện tại'),
                 value: filters.toYear,
                 years: years,
                 onChanged: onToYearChanged,
@@ -130,8 +132,8 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Chọn nhanh:',
+              Text(
+                appTr('Chọn nhanh:'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12,
@@ -140,13 +142,13 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                 ),
               ),
               _PresetChip(
-                label: 'Tất cả các năm',
+                label: appTr('Tất cả các năm'),
                 selected: isAllYears,
                 onSelected: () =>
                     onPresetSelected(const AnnualFundFlowFiltersModel()),
               ),
               _PresetChip(
-                label: '3 năm gần nhất',
+                label: appTr('3 năm gần nhất'),
                 selected: isLast3Years,
                 onSelected: () => onPresetSelected(
                   AnnualFundFlowFiltersModel(
@@ -156,7 +158,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                 ),
               ),
               _PresetChip(
-                label: '5 năm gần nhất',
+                label: appTr('5 năm gần nhất'),
                 selected: isLast5Years,
                 onSelected: () => onPresetSelected(
                   AnnualFundFlowFiltersModel(
@@ -176,7 +178,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFFCA5A5)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
@@ -186,7 +188,9 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Năm bắt đầu phải nhỏ hơn hoặc bằng năm kết thúc (trong khoảng 1900–2100).',
+                      appTr(
+                        'Năm bắt đầu phải nhỏ hơn hoặc bằng năm kết thúc (trong khoảng 1900–2100).',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12,
@@ -253,7 +257,7 @@ class _YearDropdown extends StatelessWidget {
           items: [
             DropdownMenuItem<int?>(value: null, child: Text(emptyLabel)),
             for (final y in years)
-              DropdownMenuItem<int?>(value: y, child: Text('Năm $y')),
+              DropdownMenuItem<int?>(value: y, child: Text(appTr('Năm $y'))),
           ],
           onChanged: onChanged,
           style: const TextStyle(

@@ -15,6 +15,8 @@ import '../providers/common_fund_disbursement_providers.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ đối chiếu Số dư Quỹ chung theo thời gian thực (`GET /api/v1/ledger/balance`, US-60).
 class DisbursementBalanceImpactCard extends StatelessWidget {
   final CommonFundBalanceModel balance;
@@ -61,8 +63,8 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Đối Chiếu Quỹ Chung Hiện Có',
+              Text(
+                appTr('Đối Chiếu Quỹ Chung Hiện Có'),
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.bold,
@@ -76,8 +78,8 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: const Color(0xFFE6DFD8)),
                 ),
-                child: const Text(
-                  'Chính xác từng đồng',
+                child: Text(
+                  appTr('Chính xác từng đồng'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -90,19 +92,19 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           _MetricLine(
-            label: 'Số dư Quỹ khả dụng:',
+            label: appTr('Số dư Quỹ khả dụng:'),
             value: AppFormatters.formatVnd(available),
             valueColor: const Color(0xFF1A1C1A),
           ),
           const SizedBox(height: 8),
           _MetricLine(
-            label: 'Các phiếu khác đang chờ duyệt:',
+            label: appTr('Các phiếu khác đang chờ duyệt:'),
             value: AppFormatters.formatVnd(pendingSum),
             valueColor: AppTheme.secondaryGold,
           ),
           const SizedBox(height: 8),
           _MetricLine(
-            label: 'Đề xuất chi lần này:',
+            label: appTr('Đề xuất chi lần này:'),
             value: proposedAmount > 0
                 ? '−${AppFormatters.formatVnd(proposedAmount)}'
                 : AppFormatters.formatVnd(0),
@@ -127,9 +129,9 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Số dư dự kiến sau chi:',
+                    appTr('Số dư dự kiến sau chi:'),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
@@ -177,7 +179,9 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Không thể lập phiếu: Số tiền đề xuất (${AppFormatters.formatVnd(proposedAmount)}) vượt quá Số dư Quỹ khả dụng (${AppFormatters.formatVnd(available)}).',
+                      appTr(
+                        'Không thể lập phiếu: Số tiền đề xuất (${AppFormatters.formatVnd(proposedAmount)}) vượt quá Số dư Quỹ khả dụng (${AppFormatters.formatVnd(available)}).',
+                      ),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -209,7 +213,9 @@ class DisbursementBalanceImpactCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Lưu ý: Nếu các phiếu đang chờ (${AppFormatters.formatVnd(pendingSum)}) được duyệt hết trước, số dư còn lại (${AppFormatters.formatVnd(freeAfterPending)}) sẽ không đủ cho phiếu này.',
+                      appTr(
+                        'Lưu ý: Nếu các phiếu đang chờ (${AppFormatters.formatVnd(pendingSum)}) được duyệt hết trước, số dư còn lại (${AppFormatters.formatVnd(freeAfterPending)}) sẽ không đủ cho phiếu này.',
+                      ),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -305,7 +311,9 @@ class _ProposeDisbursementConfirmDialogState
       String? resolvedAttachmentUrl = widget.externalAttachmentUrl?.trim();
       if (widget.selectedFile != null) {
         if (mounted) {
-          setState(() => _statusText = 'Đang tải lên tài liệu chứng từ...');
+          setState(
+            () => _statusText = appTr('Đang tải lên tài liệu chứng từ...'),
+          );
         }
         final uploaded = await ref
             .read(ledgerRepositoryProvider)
@@ -317,7 +325,9 @@ class _ProposeDisbursementConfirmDialogState
       }
 
       if (mounted) {
-        setState(() => _statusText = 'Đang gửi đề xuất chi Quỹ chung...');
+        setState(
+          () => _statusText = appTr('Đang gửi đề xuất chi Quỹ chung...'),
+        );
       }
 
       final created = await ref
@@ -360,7 +370,9 @@ class _ProposeDisbursementConfirmDialogState
         widget.externalAttachmentUrl!.trim().isNotEmpty;
     final evidenceLabel = hasFile
         ? '${widget.selectedFile!.name} (${widget.selectedFile!.formattedSize})'
-        : (hasUrl ? widget.externalAttachmentUrl!.trim() : 'Không đính kèm');
+        : (hasUrl
+              ? widget.externalAttachmentUrl!.trim()
+              : appTr('Không đính kèm'));
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -383,12 +395,12 @@ class _ProposeDisbursementConfirmDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Xác Nhận Gửi Đề Xuất Chi Quỹ',
+                  appTr('Xác Nhận Gửi Đề Xuất Chi Quỹ'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -396,7 +408,9 @@ class _ProposeDisbursementConfirmDialogState
                   ),
                 ),
                 Text(
-                  'Kiểm tra kỹ thông tin trước khi trình Trưởng tộc ký duyệt',
+                  appTr(
+                    'Kiểm tra kỹ thông tin trước khi trình Trưởng tộc ký duyệt',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -422,28 +436,28 @@ class _ProposeDisbursementConfirmDialogState
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     _MetricLine(
-                      label: 'Danh mục:',
+                      label: appTr('Danh mục:'),
                       value: widget.category.displayName,
                       valueColor: const Color(0xFF1A1C1A),
                       isMonospace: false,
                     ),
                     const SizedBox(height: 6),
                     _MetricLine(
-                      label: 'Tiêu đề:',
+                      label: appTr('Tiêu đề:'),
                       value: widget.title.trim(),
                       valueColor: const Color(0xFF1A1C1A),
                       isMonospace: false,
                     ),
                     const SizedBox(height: 6),
                     _MetricLine(
-                      label: 'Thụ hưởng:',
+                      label: appTr('Thụ hưởng:'),
                       value: widget.beneficiaryDisplay,
                       valueColor: const Color(0xFF1A1C1A),
                       isMonospace: false,
                     ),
                     const Divider(height: 18, color: Color(0xFFE6DFD8)),
                     _MetricLine(
-                      label: 'Số tiền xin chi:',
+                      label: appTr('Số tiền xin chi:'),
                       value: '−${AppFormatters.formatVnd(widget.amount)}',
                       valueColor: const Color(0xFFBA1A1A),
                     ),
@@ -459,7 +473,7 @@ class _ProposeDisbursementConfirmDialogState
                     ),
                     const SizedBox(height: 6),
                     _MetricLine(
-                      label: 'Quỹ dự kiến sau chi:',
+                      label: appTr('Quỹ dự kiến sau chi:'),
                       value: AppFormatters.formatVnd(widget.projectedBalance),
                       valueColor: AppTheme.immutableLedgerTeal,
                     ),
@@ -468,8 +482,8 @@ class _ProposeDisbursementConfirmDialogState
               ),
               const SizedBox(height: 12),
 
-              const Text(
-                'MỤC ĐÍCH CHI QUỸ CHUNG',
+              Text(
+                appTr('MỤC ĐÍCH CHI QUỸ CHUNG'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -495,8 +509,8 @@ class _ProposeDisbursementConfirmDialogState
               ),
               const SizedBox(height: 12),
 
-              const Text(
-                'CHỨNG TỪ ĐÍNH KÈM',
+              Text(
+                appTr('CHỨNG TỪ ĐÍNH KÈM'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -584,8 +598,8 @@ class _ProposeDisbursementConfirmDialogState
                   ? null
                   : () => Navigator.of(context).pop(),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: const Text(
-                'Kiểm tra lại',
+              child: Text(
+                appTr('Kiểm tra lại'),
                 style: TextStyle(
                   color: Color(0xFF58413F),
                   fontWeight: FontWeight.w600,
@@ -610,7 +624,9 @@ class _ProposeDisbursementConfirmDialogState
               ),
               icon: const Icon(Icons.send_rounded, size: 17),
               label: Text(
-                _isSubmitting ? 'Đang gửi...' : 'Xác Nhận Gửi Phiếu Chi',
+                _isSubmitting
+                    ? appTr('Đang gửi...')
+                    : appTr('Xác Nhận Gửi Phiếu Chi'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -661,12 +677,12 @@ class DisbursementHistorySheet extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Lịch Sử Đề Xuất Chi Quỹ Chung',
+                          appTr('Lịch Sử Đề Xuất Chi Quỹ Chung'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -675,7 +691,7 @@ class DisbursementHistorySheet extends ConsumerWidget {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Theo dõi trạng thái ký duyệt của Trưởng tộc',
+                          appTr('Theo dõi trạng thái ký duyệt của Trưởng tộc'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF58413F),
@@ -685,7 +701,7 @@ class DisbursementHistorySheet extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Làm mới',
+                    tooltip: appTr('Làm mới'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -696,7 +712,7 @@ class DisbursementHistorySheet extends ConsumerWidget {
                     icon: const Icon(Icons.refresh, color: Color(0xFF58413F)),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: appTr('Đóng'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -717,7 +733,7 @@ class DisbursementHistorySheet extends ConsumerWidget {
                 runSpacing: 6,
                 children: [
                   _buildFilterChip(
-                    label: 'Tất cả (${state.items.length})',
+                    label: appTr('Tất cả (${state.items.length})'),
                     selected: state.statusFilter == null,
                     onTap: () => ref
                         .read(commonFundOverviewProvider.notifier)
@@ -728,9 +744,15 @@ class DisbursementHistorySheet extends ConsumerWidget {
                         .where((e) => e.approvalStatus == status)
                         .length;
                     final shortLabel = switch (status) {
-                      CommonFundDisbursementStatusEnum.pending => 'Chờ duyệt',
-                      CommonFundDisbursementStatusEnum.approved => 'Đã duyệt',
-                      CommonFundDisbursementStatusEnum.rejected => 'Từ chối',
+                      CommonFundDisbursementStatusEnum.pending => appTr(
+                        'Chờ duyệt',
+                      ),
+                      CommonFundDisbursementStatusEnum.approved => appTr(
+                        'Đã duyệt',
+                      ),
+                      CommonFundDisbursementStatusEnum.rejected => appTr(
+                        'Từ chối',
+                      ),
                     };
                     return _buildFilterChip(
                       label: '$shortLabel ($count)',
@@ -767,11 +789,13 @@ class DisbursementHistorySheet extends ConsumerWidget {
                       ),
                     )
                   : state.filteredItems.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: Text(
-                          'Chưa có đề xuất chi Quỹ chung nào trong danh sách.',
+                          appTr(
+                            'Chưa có đề xuất chi Quỹ chung nào trong danh sách.',
+                          ),
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF58413F),
@@ -850,7 +874,7 @@ class _DisbursementHistoryCardState
       if (mounted && saved) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Đã tải xuống chứng từ $fileName'),
+            content: Text(appTr('Đã tải xuống chứng từ $fileName')),
             backgroundColor: AppTheme.immutableLedgerTeal,
             behavior: SnackBarBehavior.floating,
           ),
@@ -860,7 +884,9 @@ class _DisbursementHistoryCardState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể mở chứng từ: ${formatLedgerFailure(e)}'),
+            content: Text(
+              appTr('Không thể mở chứng từ: ${formatLedgerFailure(e)}'),
+            ),
             backgroundColor: const Color(0xFFBA1A1A),
             behavior: SnackBarBehavior.floating,
           ),
@@ -994,7 +1020,9 @@ class _DisbursementHistoryCardState
           ),
           const SizedBox(height: 4),
           Text(
-            'Thụ hưởng: ${item.beneficiaryName ?? '—'} • ${item.formattedCreatedAt}',
+            appTr(
+              'Thụ hưởng: ${item.beneficiaryName ?? '—'} • ${item.formattedCreatedAt}',
+            ),
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
           ),
 
@@ -1021,7 +1049,7 @@ class _DisbursementHistoryCardState
                     )
                   : const Icon(Icons.attachment_rounded, size: 17),
               label: Text(
-                _downloading ? 'Đang tải...' : 'Tải chứng từ',
+                _downloading ? appTr('Đang tải...') : appTr('Tải chứng từ'),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1042,7 +1070,7 @@ class _DisbursementHistoryCardState
                 border: Border.all(color: const Color(0xFFFECACA)),
               ),
               child: Text(
-                'Lý do từ chối: ${item.rejectionReason}',
+                appTr('Lý do từ chối: ${item.rejectionReason}'),
                 style: const TextStyle(
                   fontSize: 13,
                   color: Color(0xFF93000A),

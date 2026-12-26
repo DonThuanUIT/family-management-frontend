@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Định dạng tệp xuất cho Báo cáo Đóng góp theo Nhánh Gia đình (US-69).
 enum BranchReportExportFormat {
   xlsx('xlsx', 'xlsx', 'Excel (.xlsx)', MimeType.microsoftExcel),
@@ -27,8 +29,9 @@ enum BranchChartMetricMode {
   directVsDescendants('Trực tiếp & Nhánh con'),
   cashVsInKind('Tiền mặt & Hiện vật');
 
-  final String label;
-  const BranchChartMetricMode(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const BranchChartMetricMode(this._label);
 }
 
 /// Chế độ phạm vi hiển thị cột trên biểu đồ để tránh cộng trùng cha - con.
@@ -36,8 +39,9 @@ enum BranchChartScopeMode {
   topLevelOnly('Các chi gốc phạm vi'),
   allBranches('Tất cả cành nhánh');
 
-  final String label;
-  const BranchChartScopeMode(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const BranchChartScopeMode(this._label);
 }
 
 double _parseDouble(Object? raw) {
@@ -252,7 +256,7 @@ class BranchContributionRowModel {
     final parentId = json['parentBranchId']?.toString().trim();
     return BranchContributionRowModel(
       branchId: json['branchId']?.toString() ?? '',
-      branchName: json['branchName']?.toString() ?? 'Chi nhánh gia tộc',
+      branchName: json['branchName']?.toString() ?? appTr('Chi nhánh gia tộc'),
       parentBranchId: (parentId == null || parentId.isEmpty) ? null : parentId,
       generationLevel: _parseNullableInt(json['generationLevel']),
       depth: _parseInt(json['depth']),

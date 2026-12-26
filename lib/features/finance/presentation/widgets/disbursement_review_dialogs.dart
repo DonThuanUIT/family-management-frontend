@@ -6,6 +6,8 @@ import '../../data/models/common_fund_disbursement_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 const List<String> _kApproveDisbursementChips = [
   'Phê duyệt chi Quỹ chung theo đúng dự toán và biên bản kiểm tra.',
   'Đồng ý xuất quỹ thực hiện việc lớn của dòng họ.',
@@ -78,7 +80,9 @@ class _ApproveDisbursementPasswordDialogState
     final pwd = _passwordController.text.trim();
     if (pwd.isEmpty) {
       setState(() {
-        _errorMessage = 'Mật khẩu xác nhận không được để trống khi phê duyệt chi Quỹ chung.';
+        _errorMessage = appTr(
+          'Mật khẩu xác nhận không được để trống khi phê duyệt chi Quỹ chung.',
+        );
       });
       return;
     }
@@ -133,12 +137,12 @@ class _ApproveDisbursementPasswordDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ký Duyệt Chi & Xác Thực Mật Khẩu',
+                  appTr('Ký Duyệt Chi & Xác Thực Mật Khẩu'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -146,7 +150,9 @@ class _ApproveDisbursementPasswordDialogState
                   ),
                 ),
                 Text(
-                  'Trưởng tộc nhập mật khẩu tài khoản để xuất Quỹ chung & ghi Sổ cái SHA-256',
+                  appTr(
+                    'Trưởng tộc nhập mật khẩu tài khoản để xuất Quỹ chung & ghi Sổ cái SHA-256',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -171,13 +177,13 @@ class _ApproveDisbursementPasswordDialogState
                 child: Column(
                   children: [
                     _DialogSummaryLine(
-                      label: 'Mã phiếu chi:',
+                      label: appTr('Mã phiếu chi:'),
                       value: widget.request.requestId,
                       isMonospace: true,
                     ),
                     const SizedBox(height: 6),
                     _DialogSummaryLine(
-                      label: 'Số tiền xuất Quỹ chung:',
+                      label: appTr('Số tiền xuất Quỹ chung:'),
                       value:
                           '−${AppFormatters.formatVnd(widget.request.amount)}',
                       valueColor: const Color(0xFFBA1A1A),
@@ -185,7 +191,7 @@ class _ApproveDisbursementPasswordDialogState
                     ),
                     const Divider(height: 18, color: Color(0xFFE6DFD8)),
                     _DialogSummaryLine(
-                      label: 'Số dư Quỹ mới sau chi:',
+                      label: appTr('Số dư Quỹ mới sau chi:'),
                       value: AppFormatters.formatVnd(projected),
                       valueColor: AppTheme.immutableLedgerTeal,
                       isMonospace: true,
@@ -203,8 +209,10 @@ class _ApproveDisbursementPasswordDialogState
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
-                child: const Text(
-                  'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi giao dịch chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.',
+                child: Text(
+                  appTr(
+                    'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi giao dịch chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.',
+                  ),
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF58413F),
@@ -214,8 +222,8 @@ class _ApproveDisbursementPasswordDialogState
               ),
               const SizedBox(height: 14),
 
-              const Text(
-                'Mật khẩu tài khoản Trưởng tộc *',
+              Text(
+                appTr('Mật khẩu tài khoản Trưởng tộc *'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
@@ -236,7 +244,7 @@ class _ApproveDisbursementPasswordDialogState
                   }
                 },
                 decoration: InputDecoration(
-                  hintText: 'Nhập mật khẩu tài khoản để ký duyệt...',
+                  hintText: appTr('Nhập mật khẩu tài khoản để ký duyệt...'),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -248,7 +256,9 @@ class _ApproveDisbursementPasswordDialogState
                   ),
                   suffixIcon: IconButton(
                     key: const Key('toggle_approve_password_visibility'),
-                    tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    tooltip: _obscurePassword
+                        ? appTr('Hiện mật khẩu')
+                        : appTr('Ẩn mật khẩu'),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                     icon: Icon(
@@ -281,9 +291,9 @@ class _ApproveDisbursementPasswordDialogState
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Diễn giải giao dịch Sổ cái (Tùy chọn)',
+                      appTr('Diễn giải giao dịch Sổ cái (Tùy chọn)'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -310,7 +320,7 @@ class _ApproveDisbursementPasswordDialogState
                     .map(
                       (chip) => ActionChip(
                         label: Text(
-                          chip,
+                          appTr(chip),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -324,10 +334,11 @@ class _ApproveDisbursementPasswordDialogState
                         onPressed: _submitting
                             ? null
                             : () => setState(() {
+                                final text = appTr(chip);
                                 _descController.value = TextEditingValue(
-                                  text: chip,
+                                  text: text,
                                   selection: TextSelection.collapsed(
-                                    offset: chip.length,
+                                    offset: text.length,
                                   ),
                                 );
                               }),
@@ -345,7 +356,9 @@ class _ApproveDisbursementPasswordDialogState
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ tiêu đề và mục đích phiếu chi...',
+                  hintText: appTr(
+                    'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ tiêu đề và mục đích phiếu chi...',
+                  ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -402,8 +415,8 @@ class _ApproveDisbursementPasswordDialogState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Quay lại',
+              child: Text(
+                appTr('Quay lại'),
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -436,7 +449,9 @@ class _ApproveDisbursementPasswordDialogState
                     )
                   : const Icon(Icons.verified_user_outlined, size: 18),
               label: Text(
-                _submitting ? 'Đang xác thực...' : 'Xác Thực & Phê Duyệt Chi',
+                _submitting
+                    ? appTr('Đang xác thực...')
+                    : appTr('Xác Thực & Phê Duyệt Chi'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -556,12 +571,12 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Từ Chối Đề Xuất Chi Quỹ Chung',
+                  appTr('Từ Chối Đề Xuất Chi Quỹ Chung'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -569,7 +584,9 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                   ),
                 ),
                 Text(
-                  'Bắt buộc ghi rõ lý do để người lập hoàn thiện hoặc đối chiếu',
+                  appTr(
+                    'Bắt buộc ghi rõ lý do để người lập hoàn thiện hoặc đối chiếu',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -592,7 +609,7 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                   border: Border.all(color: const Color(0xFFE6DFD8)),
                 ),
                 child: _DialogSummaryLine(
-                  label: 'Phiếu bị từ chối:',
+                  label: appTr('Phiếu bị từ chối:'),
                   value:
                       '${widget.request.requestId} (−${AppFormatters.formatVnd(widget.request.amount)})',
                   isMonospace: true,
@@ -602,9 +619,9 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Lý do từ chối *',
+                      appTr('Lý do từ chối *'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -631,7 +648,7 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                     .map(
                       (chip) => ActionChip(
                         label: Text(
-                          chip,
+                          appTr(chip),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -642,7 +659,9 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                         ),
                         backgroundColor: const Color(0xFFFAF9F6),
                         side: const BorderSide(color: Color(0xFFE6DFD8)),
-                        onPressed: _submitting ? null : () => _appendChip(chip),
+                        onPressed: _submitting
+                            ? null
+                            : () => _appendChip(appTr(chip)),
                       ),
                     )
                     .toList(),
@@ -657,8 +676,9 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText:
-                      'Nhập tối thiểu 5 ký tự giải thích rõ lý do từ chối...',
+                  hintText: appTr(
+                    'Nhập tối thiểu 5 ký tự giải thích rõ lý do từ chối...',
+                  ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -683,8 +703,8 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
 
               if (!isValid) ...[
                 const SizedBox(height: 6),
-                const Text(
-                  'Bắt buộc nhập lý do từ chối (tối thiểu 5 ký tự).',
+                Text(
+                  appTr('Bắt buộc nhập lý do từ chối (tối thiểu 5 ký tự).'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -733,8 +753,8 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Hủy bỏ',
+              child: Text(
+                appTr('Hủy bỏ'),
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -767,7 +787,9 @@ class _RejectDisbursementDialogState extends State<RejectDisbursementDialog> {
                     )
                   : const Icon(Icons.close_rounded, size: 18),
               label: Text(
-                _submitting ? 'Đang xử lý...' : 'Xác Nhận Từ Chối',
+                _submitting
+                    ? appTr('Đang xử lý...')
+                    : appTr('Xác Nhận Từ Chối'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),

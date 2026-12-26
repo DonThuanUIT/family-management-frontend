@@ -4,6 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối nhật ký các lần diễn tập phục hồi an toàn gần đây (US-74).
 class RecoveryHistorySection extends StatelessWidget {
   final List<RecoveryRunModel> recoveries;
@@ -37,12 +39,12 @@ class RecoveryHistorySection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Nhật Ký Diễn Tập Phục Hồi An Toàn',
+                      appTr('Nhật Ký Diễn Tập Phục Hồi An Toàn'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 14,
@@ -51,7 +53,9 @@ class RecoveryHistorySection extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Giải mã và nạp thử vào schema tạm để kiểm tra chuỗi hash Sổ cái trước khi vận hành thực tế',
+                      appTr(
+                        'Giải mã và nạp thử vào schema tạm để kiểm tra chuỗi hash Sổ cái trước khi vận hành thực tế',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -73,8 +77,8 @@ class RecoveryHistorySection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Text(
-                'Chưa có lần chạy thử khôi phục nào được thực hiện.',
+              child: Text(
+                appTr('Chưa có lần chạy thử khôi phục nào được thực hiện.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
@@ -182,13 +186,17 @@ class _RecoveryRowCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _CheckChip('Toàn vẹn SHA-256', run.integrityOk == true),
-              _CheckChip('Giải mã AES-256', run.decryptionOk == true),
-              _CheckChip('Chuỗi Sổ cái', run.chainValid == true),
+              _CheckChip(appTr('Toàn vẹn SHA-256'), run.integrityOk == true),
+              _CheckChip(appTr('Giải mã AES-256'), run.decryptionOk == true),
+              _CheckChip(appTr('Chuỗi Sổ cái'), run.chainValid == true),
               Text(
-                '${run.tableCount ?? 0} bảng • ${run.rowCount ?? 0} dòng • '
-                '${run.ledgerEntryCount ?? 0} Sổ cái • ${run.formattedDuration} • '
-                '${run.formattedStartedAt}',
+                appTr(
+                      '${run.tableCount ?? 0} bảng • ${run.rowCount ?? 0} dòng • ',
+                    ) +
+                    appTr(
+                      '${run.ledgerEntryCount ?? 0} Sổ cái • ${run.formattedDuration} • ',
+                    ) +
+                    '${run.formattedStartedAt}',
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 11,

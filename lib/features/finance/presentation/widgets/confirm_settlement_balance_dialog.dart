@@ -9,6 +9,8 @@ import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal Xác nhận thu hồi tiền thừa (hoàn ứng) hoặc chi bù tiền thiếu cho Thủ quỹ (Task #199 - US-56).
 class ConfirmSettlementBalanceDialog extends ConsumerStatefulWidget {
   final SettlementModel settlement;
@@ -95,8 +97,12 @@ class _ConfirmSettlementBalanceDialogState
                 Expanded(
                   child: Text(
                     _isDeficit
-                        ? 'Đã xác nhận chi bù tiền thiếu! Khoản tạm ứng chuyển sang "Đã hoàn tất".'
-                        : 'Đã xác nhận thu hồi tiền thừa (hoàn ứng)! Khoản tạm ứng chuyển sang "Đã hoàn tất".',
+                        ? appTr(
+                            'Đã xác nhận chi bù tiền thiếu! Khoản tạm ứng chuyển sang "Đã hoàn tất".',
+                          )
+                        : appTr(
+                            'Đã xác nhận thu hồi tiền thừa (hoàn ứng)! Khoản tạm ứng chuyển sang "Đã hoàn tất".',
+                          ),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -110,7 +116,7 @@ class _ConfirmSettlementBalanceDialogState
         showErrorMessageBox(
           context: context,
           error: e,
-          title: 'Xác nhận chênh lệch thất bại',
+          title: appTr('Xác nhận chênh lệch thất bại'),
         );
       }
     } finally {
@@ -177,8 +183,8 @@ class _ConfirmSettlementBalanceDialogState
                       children: [
                         Text(
                           _isDeficit
-                              ? 'Xác Nhận Chi Bù Tiền Thiếu'
-                              : 'Xác Nhận Hoàn Ứng (Thu Hồi Tiền Thừa)',
+                              ? appTr('Xác Nhận Chi Bù Tiền Thiếu')
+                              : appTr('Xác Nhận Hoàn Ứng (Thu Hồi Tiền Thừa)'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 15.5,
@@ -190,7 +196,9 @@ class _ConfirmSettlementBalanceDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Đóng khoản tạm ứng sang "Settled" (Đã hoàn tất)',
+                          appTr(
+                            'Đóng khoản tạm ứng sang "Settled" (Đã hoàn tất)',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: _isDeficit
@@ -237,8 +245,8 @@ class _ConfirmSettlementBalanceDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Người nhận tạm ứng:',
+                                Text(
+                                  appTr('Người nhận tạm ứng:'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,
@@ -266,8 +274,8 @@ class _ConfirmSettlementBalanceDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Số tiền tạm ứng ban đầu:',
+                                Text(
+                                  appTr('Số tiền tạm ứng ban đầu:'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,
@@ -293,8 +301,8 @@ class _ConfirmSettlementBalanceDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Số tiền thực tế đã chi:',
+                                Text(
+                                  appTr('Số tiền thực tế đã chi:'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,
@@ -325,8 +333,8 @@ class _ConfirmSettlementBalanceDialogState
                                 Flexible(
                                   child: Text(
                                     _isDeficit
-                                        ? 'Số tiền quỹ chi bù thêm:'
-                                        : 'Số tiền thu hồi về quỹ:',
+                                        ? appTr('Số tiền quỹ chi bù thêm:')
+                                        : appTr('Số tiền thu hồi về quỹ:'),
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
@@ -356,8 +364,8 @@ class _ConfirmSettlementBalanceDialogState
                       // Input xác nhận số tiền
                       Text(
                         _isDeficit
-                            ? 'Số tiền chi bù thực tế (VNĐ) *'
-                            : 'Số tiền hoàn trả thực tế (VNĐ) *',
+                            ? appTr('Số tiền chi bù thực tế (VNĐ) *')
+                            : appTr('Số tiền hoàn trả thực tế (VNĐ) *'),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -393,17 +401,17 @@ class _ConfirmSettlementBalanceDialogState
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Vui lòng nhập số tiền';
+                            return appTr('Vui lòng nhập số tiền');
                           }
                           final amount = double.tryParse(
                             value.replaceAll('.', ''),
                           );
                           if (amount == null || amount <= 0) {
-                            return 'Số tiền phải lớn hơn 0';
+                            return appTr('Số tiền phải lớn hơn 0');
                           }
                           if (amount !=
                               widget.settlement.differenceAmount.abs()) {
-                            return 'Số tiền phải bằng khoản chênh lệch';
+                            return appTr('Số tiền phải bằng khoản chênh lệch');
                           }
                           return null;
                         },
@@ -412,8 +420,8 @@ class _ConfirmSettlementBalanceDialogState
                       const SizedBox(height: 14),
 
                       // Phương thức thanh toán
-                      const Text(
-                        'Phương thức thanh toán *',
+                      Text(
+                        appTr('Phương thức thanh toán *'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -460,7 +468,7 @@ class _ConfirmSettlementBalanceDialogState
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
-                                        'Tiền mặt',
+                                        appTr('Tiền mặt'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -516,7 +524,7 @@ class _ConfirmSettlementBalanceDialogState
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
-                                        'Chuyển khoản (VietQR)',
+                                        appTr('Chuyển khoản (VietQR)'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -540,8 +548,8 @@ class _ConfirmSettlementBalanceDialogState
                       const SizedBox(height: 14),
 
                       // Ghi chú của thủ quỹ
-                      const Text(
-                        'Ghi chú xác nhận của Thủ quỹ',
+                      Text(
+                        appTr('Ghi chú xác nhận của Thủ quỹ'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -553,7 +561,9 @@ class _ConfirmSettlementBalanceDialogState
                         controller: _notesController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: 'VD: Đã nhận tiền mặt tại bàn thủ quỹ / Đã chuyển khoản qua VietQR...',
+                          hintText: appTr(
+                            'VD: Đã nhận tiền mặt tại bàn thủ quỹ / Đã chuyển khoản qua VietQR...',
+                          ),
                           hintStyle: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF9E8F84),
@@ -612,7 +622,7 @@ class _ConfirmSettlementBalanceDialogState
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Hủy'),
+                    child: Text(appTr('Hủy')),
                   ),
                   const SizedBox(width: 10),
                   ElevatedButton.icon(
@@ -629,10 +639,10 @@ class _ConfirmSettlementBalanceDialogState
                         : const Icon(Icons.check_circle_rounded, size: 16),
                     label: Text(
                       _isSubmitting
-                          ? 'Đang xử lý...'
+                          ? appTr('Đang xử lý...')
                           : (_isDeficit
-                                ? 'Xác Nhận Đã Chi Bù'
-                                : 'Xác Nhận Đã Thu Hồi'),
+                                ? appTr('Xác Nhận Đã Chi Bù')
+                                : appTr('Xác Nhận Đã Thu Hồi')),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(

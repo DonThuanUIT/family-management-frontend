@@ -12,6 +12,8 @@ import '../providers/ledger_review_providers.dart';
 import '../widgets/adjustment_review_detail_panel.dart';
 import '../widgets/review_decision_dialogs.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Duyệt Bù Trừ Sổ Cái dành cho Trưởng tộc / Quản trị viên (US-59).
 /// Sử dụng bố cục Master-Detail thích ứng trên Desktop Web (>= 1024px)
 /// và chuyển đổi List <-> Detail kèm thanh hành động ghim đáy trên Mobile.
@@ -83,8 +85,10 @@ class _ReviewLedgerAdjustmentScreenState
         SnackBar(
           content: Text(
             newTxId.isNotEmpty
-                ? 'Đã phê duyệt ${req.requestId} và ghi giao dịch $newTxId vào Sổ cái!'
-                : 'Đã phê duyệt đề xuất ${req.requestId} thành công!',
+                ? appTr(
+                    'Đã phê duyệt ${req.requestId} và ghi giao dịch $newTxId vào Sổ cái!',
+                  )
+                : appTr('Đã phê duyệt đề xuất ${req.requestId} thành công!'),
           ),
           backgroundColor: AppColors.tealLedger,
           behavior: SnackBarBehavior.floating,
@@ -116,7 +120,9 @@ class _ReviewLedgerAdjustmentScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã từ chối đề xuất ${req.requestId} và ghi nhận lý do phản hồi.',
+            appTr(
+              'Đã từ chối đề xuất ${req.requestId} và ghi nhận lý do phản hồi.',
+            ),
           ),
           backgroundColor: AppColors.sidebarBg,
           behavior: SnackBarBehavior.floating,
@@ -137,8 +143,8 @@ class _ReviewLedgerAdjustmentScreenState
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Số dư Quỹ: ',
+          Text(
+            appTr('Số dư Quỹ: '),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
@@ -161,7 +167,7 @@ class _ReviewLedgerAdjustmentScreenState
   Widget _buildRefreshButton(LedgerReviewQueueState state) {
     return IconButton(
       key: const Key('refresh_review_queue_button'),
-      tooltip: 'Làm mới danh sách',
+      tooltip: appTr('Làm mới danh sách'),
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       style: IconButton.styleFrom(
         backgroundColor: AppColors.canvas,
@@ -206,8 +212,8 @@ class _ReviewLedgerAdjustmentScreenState
         (state.currentFundBalance + selected.proposedAdjustmentAmount < 0);
 
     final mobileSubtitle = _mobileShowingDetail
-        ? 'Kiểm tra & khóa dữ liệu Sổ quỹ'
-        : 'Chọn đề xuất cần kiểm tra';
+        ? appTr('Kiểm tra & khóa dữ liệu Sổ quỹ')
+        : appTr('Chọn đề xuất cần kiểm tra');
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -220,7 +226,7 @@ class _ReviewLedgerAdjustmentScreenState
               shape: const Border(bottom: BorderSide(color: AppColors.border)),
               leading: IconButton(
                 key: const Key('review_back_button'),
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
@@ -238,8 +244,8 @@ class _ReviewLedgerAdjustmentScreenState
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Duyệt điều chỉnh sổ quỹ',
+                  Text(
+                    appTr('Duyệt điều chỉnh sổ quỹ'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -251,7 +257,7 @@ class _ReviewLedgerAdjustmentScreenState
                   ),
                   Text(
                     isStandaloneDesktop
-                        ? 'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ'
+                        ? appTr('Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ')
                         : mobileSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -298,7 +304,7 @@ class _ReviewLedgerAdjustmentScreenState
                     children: [
                       IconButton(
                         key: const Key('review_back_button'),
-                        tooltip: 'Quay lại',
+                        tooltip: appTr('Quay lại'),
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(
                           Icons.arrow_back_ios_new,
@@ -318,8 +324,8 @@ class _ReviewLedgerAdjustmentScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Duyệt điều chỉnh sổ quỹ',
+                            Text(
+                              appTr('Duyệt điều chỉnh sổ quỹ'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -331,7 +337,9 @@ class _ReviewLedgerAdjustmentScreenState
                             ),
                             Text(
                               desktopLayout
-                                  ? 'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ'
+                                  ? appTr(
+                                      'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ',
+                                    )
                                   : mobileSubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -528,14 +536,16 @@ class _ReviewLedgerAdjustmentScreenState
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.gold.withAlpha(110)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, color: AppColors.goldText, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.',
+              appTr(
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.',
+              ),
               style: TextStyle(
                 fontSize: 13.5,
                 color: AppColors.inkSecondary,
@@ -570,8 +580,8 @@ class _ReviewLedgerAdjustmentScreenState
                   size: 38,
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Không thể tải danh sách đề xuất điều chỉnh',
+                Text(
+                  appTr('Không thể tải danh sách đề xuất điều chỉnh'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -602,8 +612,8 @@ class _ReviewLedgerAdjustmentScreenState
                     ),
                   ),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text(
-                    'Thử tải lại',
+                  label: Text(
+                    appTr('Thử tải lại'),
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -639,9 +649,9 @@ class _ReviewLedgerAdjustmentScreenState
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Hàng Chờ Kiểm tra',
+                        appTr('Hàng Chờ Kiểm tra'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -661,7 +671,9 @@ class _ReviewLedgerAdjustmentScreenState
                           border: Border.all(color: const Color(0xFF99F6E4)),
                         ),
                         child: Text(
-                          'Quỹ: ${AppFormatters.formatVnd(state.currentFundBalance)}',
+                          appTr(
+                            'Quỹ: ${AppFormatters.formatVnd(state.currentFundBalance)}',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
@@ -678,7 +690,7 @@ class _ReviewLedgerAdjustmentScreenState
                   controller: _searchController,
                   onChanged: notifier.setKeyword,
                   decoration: InputDecoration(
-                    hintText: 'Tìm mã LAR..., LDG..., lý do...',
+                    hintText: appTr('Tìm mã LAR..., LDG..., lý do...'),
                     hintStyle: const TextStyle(
                       fontSize: 13.5,
                       color: Color(0xFF8B716E),
@@ -690,7 +702,7 @@ class _ReviewLedgerAdjustmentScreenState
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            tooltip: 'Xóa từ khóa',
+                            tooltip: appTr('Xóa từ khóa'),
                             onPressed: () {
                               _searchController.clear();
                               notifier.setKeyword('');
@@ -752,11 +764,11 @@ class _ReviewLedgerAdjustmentScreenState
           const Divider(height: 1, color: Color(0xFFEFECE6)),
           Expanded(
             child: filtered.isEmpty
-                ? const Center(
+                ? Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Text(
-                        'Không có đề xuất nào phù hợp bộ lọc hiện tại.',
+                        appTr('Không có đề xuất nào phù hợp bộ lọc hiện tại.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,
@@ -806,9 +818,9 @@ class _ReviewLedgerAdjustmentScreenState
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE6DFD8)),
       ),
-      child: const Center(
+      child: Center(
         child: Text(
-          'Chọn một đề xuất trong hàng chờ để bắt đầu kiểm tra.',
+          appTr('Chọn một đề xuất trong hàng chờ để bắt đầu kiểm tra.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5, color: Color(0xFF58413F)),
         ),
@@ -826,12 +838,16 @@ class _ReviewLedgerAdjustmentScreenState
   }) {
     final canAct = canApprove && !isSelfProposal;
     final helperText = !canApprove
-        ? 'Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.'
+        ? appTr('Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.')
         : isSelfProposal
-        ? 'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.'
+        ? appTr(
+            'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.',
+          )
         : isOverdraft
-        ? 'Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.'
-        : 'Chọn quyết định kiểm tra để mở hộp thoại xác nhận & ghi ý kiến.';
+        ? appTr('Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.')
+        : appTr(
+            'Chọn quyết định kiểm tra để mở hộp thoại xác nhận & ghi ý kiến.',
+          );
 
     return Container(
       key: const Key('desktop_decision_action_bar'),
@@ -896,8 +912,8 @@ class _ReviewLedgerAdjustmentScreenState
                   ),
                 ),
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text(
-                  'Từ Chối',
+                label: Text(
+                  appTr('Từ Chối'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -922,8 +938,8 @@ class _ReviewLedgerAdjustmentScreenState
                   ),
                 ),
                 icon: const Icon(Icons.check_rounded, size: 18),
-                label: const Text(
-                  'Phê Duyệt & Ghi Sổ Cái',
+                label: Text(
+                  appTr('Phê Duyệt & Ghi Sổ Cái'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -960,11 +976,13 @@ class _ReviewLedgerAdjustmentScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (isSelfProposal) ...[
-              const Padding(
+              Padding(
                 key: Key('maker_checker_self_proposal_notice'),
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Maker-Checker: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.',
+                  appTr(
+                    'Maker-Checker: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.',
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -992,8 +1010,8 @@ class _ReviewLedgerAdjustmentScreenState
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Từ Chối',
+                  child: Text(
+                    appTr('Từ Chối'),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1016,8 +1034,8 @@ class _ReviewLedgerAdjustmentScreenState
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Phê Duyệt & Ghi Sổ Cái',
+                    child: Text(
+                      appTr('Phê Duyệt & Ghi Sổ Cái'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1055,9 +1073,9 @@ class _QueueItemCard extends StatelessWidget {
         ? AppColors.tealLedger
         : AppColors.danger;
     final shortStatus = switch (item.approvalStatus) {
-      LedgerAdjustmentStatusEnum.pending => 'Chờ duyệt',
-      LedgerAdjustmentStatusEnum.approved => 'Đã duyệt',
-      LedgerAdjustmentStatusEnum.rejected => 'Từ chối',
+      LedgerAdjustmentStatusEnum.pending => appTr('Chờ duyệt'),
+      LedgerAdjustmentStatusEnum.approved => appTr('Đã duyệt'),
+      LedgerAdjustmentStatusEnum.rejected => appTr('Từ chối'),
     };
 
     return InkWell(
@@ -1184,8 +1202,8 @@ class _QueueItemCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFFECACA)),
                     ),
-                    child: const Text(
-                      'Âm quỹ',
+                    child: Text(
+                      appTr('Âm quỹ'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

@@ -9,6 +9,8 @@ import '../models/immutable_ledger_integrity_models.dart';
 import '../models/ledger_adjustment_models.dart';
 import '../models/ledger_annual_audit_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class LedgerRemoteDataSource {
   Future<LedgerHistoryPageModel> searchLedgerHistory({
     String? keyword,
@@ -110,7 +112,7 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       final response = await _dio.get('ledger', queryParameters: queryParams);
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu tra cứu Sổ cái không hợp lệ',
+        fallbackMessage: appTr('Dữ liệu tra cứu Sổ cái không hợp lệ'),
       );
       return LedgerHistoryPageModel.fromJson(data);
     } on DioException catch (e) {
@@ -124,7 +126,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       final response = await _dio.get('ledger/verify-integrity');
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu kiểm toán chuỗi SHA-256 Sổ cái không hợp lệ',
+        fallbackMessage: appTr(
+          'Dữ liệu kiểm toán chuỗi SHA-256 Sổ cái không hợp lệ',
+        ),
       );
       return LedgerIntegrityReportModel.fromJson(data);
     } on DioException catch (e) {
@@ -142,7 +146,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Không tìm thấy chi tiết giao dịch $transactionId',
+        fallbackMessage: appTr(
+          'Không tìm thấy chi tiết giao dịch $transactionId',
+        ),
       );
       return LedgerHistoryItemModel.fromJson(data);
     } on DioException catch (e) {
@@ -161,7 +167,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi tạo đề xuất điều chỉnh không hợp lệ',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi tạo đề xuất điều chỉnh không hợp lệ',
+        ),
       );
       return LedgerAdjustmentRequestModel.fromJson(data);
     } on DioException catch (e) {
@@ -215,7 +223,7 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Không tìm thấy đề xuất điều chỉnh $requestId',
+        fallbackMessage: appTr('Không tìm thấy đề xuất điều chỉnh $requestId'),
       );
       return LedgerAdjustmentRequestModel.fromJson(data);
     } on DioException catch (e) {
@@ -234,7 +242,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi kiểm tra đề xuất không hợp lệ',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi kiểm tra đề xuất không hợp lệ',
+        ),
       );
       return ReviewLedgerAdjustmentResponseModel.fromJson(data);
     } on DioException catch (e) {
@@ -276,7 +286,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi tải lên biên bản không hợp lệ',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi tải lên biên bản không hợp lệ',
+        ),
       );
       return LedgerEvidenceUploadResult.fromJson(data);
     } on DioException catch (e) {
@@ -288,9 +300,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
   Future<Uint8List> downloadEvidenceBytes(String evidenceUrl) async {
     final fileName = extractInternalEvidenceFilename(evidenceUrl);
     if (fileName == null) {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'INVALID_EVIDENCE_URL',
-        message: 'Đường dẫn biên bản không thuộc kho lưu trữ nội bộ.',
+        message: appTr('Đường dẫn biên bản không thuộc kho lưu trữ nội bộ.'),
       );
     }
     try {
@@ -304,9 +316,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final raw = response.data;
       if (raw == null || raw.isEmpty) {
-        throw const MediaFailure(
+        throw MediaFailure(
           code: 'EMPTY_EVIDENCE_FILE',
-          message: 'Không nhận được dữ liệu tệp biên bản.',
+          message: appTr('Không nhận được dữ liệu tệp biên bản.'),
         );
       }
       return Uint8List.fromList(raw);
@@ -326,7 +338,9 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Dữ liệu phản hồi kiểm kê quỹ hằng năm không hợp lệ',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi kiểm kê quỹ hằng năm không hợp lệ',
+        ),
       );
       return LedgerAnnualAuditModel.fromJson(data);
     } on DioException catch (e) {
@@ -377,7 +391,7 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Không tìm thấy biên bản kiểm kê $auditId',
+        fallbackMessage: appTr('Không tìm thấy biên bản kiểm kê $auditId'),
       );
       return LedgerAnnualAuditModel.fromJson(data);
     } on DioException catch (e) {
@@ -455,19 +469,20 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
     if (statusCode == 401) {
       return UnauthorizedFailure(
         message:
-            serverMessage ?? 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.',
+            serverMessage ??
+            appTr('Phiên đăng nhập đã hết hạn hoặc không hợp lệ.'),
       );
     }
     if (statusCode == 403) {
       return ForbiddenFailure(
         message:
             serverMessage ??
-            'Bạn không có quyền thực hiện thao tác Sổ cái này.',
+            appTr('Bạn không có quyền thực hiện thao tác Sổ cái này.'),
       );
     }
     if (statusCode == 400 || statusCode == 404 || statusCode == 409) {
       return BusinessInvariantFailure(
-        message: serverMessage ?? 'Dữ liệu yêu cầu không hợp lệ.',
+        message: serverMessage ?? appTr('Dữ liệu yêu cầu không hợp lệ.'),
         statusCode: statusCode ?? 400,
       );
     }
@@ -476,14 +491,14 @@ class LedgerRemoteDataSourceImpl implements LedgerRemoteDataSource {
         code: errorCode ?? 'MEDIA_ERROR',
         message:
             serverMessage ??
-            'Tệp biên bản không hợp lệ hoặc vượt dung lượng cho phép.',
+            appTr('Tệp biên bản không hợp lệ hoặc vượt dung lượng cho phép.'),
         statusCode: statusCode,
       );
     }
     return ServerFailure(
       message:
           serverMessage ??
-          'Lỗi máy chủ khi xử lý Sổ cái (${statusCode ?? 'N/A'}).',
+          appTr('Lỗi máy chủ khi xử lý Sổ cái (${statusCode ?? 'N/A'}).'),
       statusCode: statusCode,
     );
   }

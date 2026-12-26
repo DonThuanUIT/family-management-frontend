@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 
 import '../../data/models/annual_fund_flow_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng cân đối tài chính nhiều năm của Quỹ chung Dòng họ (US-71).
 class AnnualFundBalanceSheetTable extends StatelessWidget {
   final AnnualFundFlowReportModel report;
@@ -60,12 +62,12 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Flexible(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bảng Cân Đối Tài Chính Nhiều Năm',
+                            appTr('Bảng Cân Đối Tài Chính Nhiều Năm'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 15,
@@ -74,7 +76,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Số dư đầu kỳ, tiền còn dư sự kiện kết chuyển, chi việc lớn và số dư cuối kỳ từng năm',
+                            appTr(
+                              'Số dư đầu kỳ, tiền còn dư sự kiện kết chuyển, chi việc lớn và số dư cuối kỳ từng năm',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -97,7 +101,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFE2CFA5)),
                   ),
                   child: Text(
-                    '${years.length} năm tài chính',
+                    appTr('${years.length} năm tài chính'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -111,7 +115,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
           ),
 
           if (years.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 38, horizontal: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -123,7 +127,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Chưa phát sinh giao dịch trên Sổ cái trong khoảng năm này',
+                    appTr(
+                      'Chưa phát sinh giao dịch trên Sổ cái trong khoảng năm này',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 14,
@@ -186,13 +192,13 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
           TableRow(
             decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
             children: [
-              _headerCell('Năm Tài Chính'),
-              _headerCell('Đầu Kỳ', alignRight: true),
-              _headerCell('Thặng Dư Sự Kiện', alignRight: true),
-              _headerCell('Tổng Thu Quỹ', alignRight: true),
-              _headerCell('Chi Việc Lớn', alignRight: true),
-              _headerCell('Số Dư Cuối Kỳ', alignRight: true),
-              _headerCell('Khớp Sổ Cái', alignCenter: true),
+              _headerCell(appTr('Năm Tài Chính')),
+              _headerCell(appTr('Đầu Kỳ'), alignRight: true),
+              _headerCell(appTr('Thặng Dư Sự Kiện'), alignRight: true),
+              _headerCell(appTr('Tổng Thu Quỹ'), alignRight: true),
+              _headerCell(appTr('Chi Việc Lớn'), alignRight: true),
+              _headerCell(appTr('Số Dư Cuối Kỳ'), alignRight: true),
+              _headerCell(appTr('Khớp Sổ Cái'), alignCenter: true),
             ],
           ),
           for (var i = 0; i < years.length; i++)
@@ -206,7 +212,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                   vertical: 12,
                 ),
                 child: Text(
-                  'TỔNG HỢP (${s.yearCount} NĂM)',
+                  appTr('TỔNG HỢP (${s.yearCount} NĂM)'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -240,7 +246,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 ),
                 child: Center(
                   child: _StatusBadge(
-                    label: s.consistent ? 'Khớp 100%' : 'Có chênh lệch',
+                    label: s.consistent
+                        ? appTr('Khớp 100%')
+                        : appTr('Có chênh lệch'),
                     isOk: s.consistent,
                   ),
                 ),
@@ -272,7 +280,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Năm ${row.year}',
+                    appTr('Năm ${row.year}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -291,8 +299,8 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: AppColors.gold),
                       ),
-                      child: const Text(
-                        'Đã chốt sổ',
+                      child: Text(
+                        appTr('Đã chốt sổ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10,
@@ -305,7 +313,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${row.entryCount} giao dịch • ${row.eventCount} sự kiện',
+                appTr(
+                  '${row.entryCount} giao dịch • ${row.eventCount} sự kiện',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 10.5,
@@ -346,7 +356,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
               ),
               if (row.adjustmentTotal != 0)
                 Text(
-                  'Đ/C: ${row.formattedAdjustmentTotal}',
+                  appTr('Đ/C: ${row.formattedAdjustmentTotal}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10,
@@ -386,7 +396,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
               ),
               if ((row.totalExpense - row.commonFundExpense).abs() >= 1)
                 Text(
-                  'Tổng chi: ${row.formattedTotalExpense}',
+                  appTr('Tổng chi: ${row.formattedTotalExpense}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10,
@@ -413,7 +423,9 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
           child: Center(
             child: _StatusBadge(
-              label: row.consistent ? 'Khớp sổ cái' : 'Lệch sổ cái',
+              label: row.consistent
+                  ? appTr('Khớp sổ cái')
+                  : appTr('Lệch sổ cái'),
               isOk: row.consistent,
             ),
           ),
@@ -449,7 +461,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Năm ${row.year}',
+                    appTr('Năm ${row.year}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 14.5,
@@ -468,8 +480,8 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(color: AppColors.gold),
                       ),
-                      child: const Text(
-                        'Đã chốt sổ',
+                      child: Text(
+                        appTr('Đã chốt sổ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10,
@@ -481,28 +493,38 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
                 ],
               ),
               _StatusBadge(
-                label: row.consistent ? 'Khớp sổ cái' : 'Lệch sổ cái',
+                label: row.consistent
+                    ? appTr('Khớp sổ cái')
+                    : appTr('Lệch sổ cái'),
                 isOk: row.consistent,
               ),
             ],
           ),
           const SizedBox(height: 8),
           _MobileRowItem(
-            'Số dư cuối kỳ:',
+            appTr('Số dư cuối kỳ:'),
             row.formattedClosingBalance,
             bold: true,
           ),
           const SizedBox(height: 4),
-          _MobileRowItem('Số dư đầu kỳ:', row.formattedOpeningBalance),
+          _MobileRowItem(appTr('Số dư đầu kỳ:'), row.formattedOpeningBalance),
           const SizedBox(height: 4),
-          _MobileRowItem('Tổng thu quỹ:', row.formattedTotalIncome),
+          _MobileRowItem(appTr('Tổng thu quỹ:'), row.formattedTotalIncome),
           const SizedBox(height: 4),
-          _MobileRowItem('Tiền còn dư SK:', row.formattedEventSurplusTotal),
+          _MobileRowItem(
+            appTr('Tiền còn dư SK:'),
+            row.formattedEventSurplusTotal,
+          ),
           const SizedBox(height: 4),
-          _MobileRowItem('Chi việc lớn:', row.formattedCommonFundExpense),
+          _MobileRowItem(
+            appTr('Chi việc lớn:'),
+            row.formattedCommonFundExpense,
+          ),
           const SizedBox(height: 6),
           Text(
-            '${row.entryCount} giao dịch sổ cái • ${row.eventCount} sự kiện kết chuyển',
+            appTr(
+              '${row.entryCount} giao dịch sổ cái • ${row.eventCount} sự kiện kết chuyển',
+            ),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 11,

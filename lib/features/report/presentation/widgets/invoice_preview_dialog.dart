@@ -8,6 +8,8 @@ import '../../../../core/files/member_file_actions.dart';
 import '../../../finance/data/datasources/settlement_remote_datasource.dart';
 import '../../../finance/presentation/providers/settlement_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại xem hóa đơn / chứng từ đính kèm cho từng khoản chi đã tất toán.
 /// Hỗ trợ cả ảnh/PDF lưu nội bộ (`CHUNG_TU_CHI/...`) lẫn URL ảnh bên ngoài.
 class InvoicePreviewDialog extends ConsumerWidget {
@@ -60,15 +62,15 @@ class InvoicePreviewDialog extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã lưu hóa đơn ($fileName)'),
+          content: Text(appTr('Đã lưu hóa đơn ($fileName)')),
           backgroundColor: AppColors.emerald,
         ),
       );
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Không thể tải tệp chứng từ từ máy chủ.'),
+        SnackBar(
+          content: Text(appTr('Không thể tải tệp chứng từ từ máy chủ.')),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -108,8 +110,8 @@ class InvoicePreviewDialog extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Chứng Từ & Hóa Đơn Chi Tiêu',
+                        Text(
+                          appTr('Chứng Từ & Hóa Đơn Chi Tiêu'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 15,
@@ -131,7 +133,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: appTr('Đóng'),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -185,7 +187,7 @@ class InvoicePreviewDialog extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  storedName ?? 'Hóa đơn PDF #${index + 1}',
+                  storedName ?? appTr('Hóa đơn PDF #${index + 1}'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -216,19 +218,19 @@ class InvoicePreviewDialog extends ConsumerWidget {
               onPressed: () => _downloadPdf(context, ref, storedName),
               style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
               icon: const Icon(Icons.download_rounded, size: 16),
-              label: const Text('Tải PDF'),
+              label: Text(appTr('Tải PDF')),
             )
           : OutlinedButton.icon(
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: url));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Đã sao chép đường dẫn chứng từ'),
+                  SnackBar(
+                    content: Text(appTr('Đã sao chép đường dẫn chứng từ')),
                   ),
                 );
               },
               icon: const Icon(Icons.copy_rounded, size: 16),
-              label: const Text('Sao chép'),
+              label: Text(appTr('Sao chép')),
             );
 
       return Container(
@@ -332,13 +334,13 @@ class InvoicePreviewDialog extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Sao chép đường dẫn',
+                  tooltip: appTr('Sao chép đường dẫn'),
                   icon: const Icon(Icons.copy_rounded, size: 15),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: url));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Đã sao chép đường dẫn hóa đơn'),
+                      SnackBar(
+                        content: Text(appTr('Đã sao chép đường dẫn hóa đơn')),
                       ),
                     );
                   },
@@ -364,8 +366,8 @@ class InvoicePreviewDialog extends ConsumerWidget {
               color: AppColors.primary,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Không thể hiển thị trực tiếp ảnh hóa đơn',
+            Text(
+              appTr('Không thể hiển thị trực tiếp ảnh hóa đơn'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 13,

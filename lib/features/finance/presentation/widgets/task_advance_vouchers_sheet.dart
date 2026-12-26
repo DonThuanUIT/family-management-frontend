@@ -11,6 +11,8 @@ import '../providers/advance_voucher_providers.dart';
 import 'advance_voucher_card.dart';
 import 'create_advance_voucher_sheet.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trang / Bottom Sheet hiển thị danh sách các phiếu tạm ứng của một công việc (US-46).
 class TaskAdvanceVouchersSheet extends ConsumerStatefulWidget {
   final TaskModel task;
@@ -99,8 +101,8 @@ class _TaskAdvanceVouchersSheetState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Phiếu Tạm Ứng Kinh Phí',
+                    Text(
+                      appTr('Phiếu Tạm Ứng Kinh Phí'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 16.5,
@@ -143,8 +145,8 @@ class _TaskAdvanceVouchersSheetState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Đã giải ngân:',
+                      Text(
+                        appTr('Đã giải ngân:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: AppColors.inkSecondary,
@@ -170,8 +172,8 @@ class _TaskAdvanceVouchersSheetState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
-                        'Định mức công việc:',
+                      Text(
+                        appTr('Định mức công việc:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: AppColors.inkSecondary,
@@ -208,7 +210,7 @@ class _TaskAdvanceVouchersSheetState
                     await CreateAdvanceVoucherSheet.show(context, task: task);
                   },
                   icon: const Icon(Icons.add_card_outlined, size: 16),
-                  label: const Text('Lập Phiếu Tạm Ứng Mới'),
+                  label: Text(appTr('Lập Phiếu Tạm Ứng Mới')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -256,7 +258,7 @@ class _TaskAdvanceVouchersSheetState
                                 )
                                 .loadVouchers(),
                             icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text('Thử lại'),
+                            label: Text(appTr('Thử lại')),
                           ),
                         ],
                       ),
@@ -273,8 +275,8 @@ class _TaskAdvanceVouchersSheetState
                           color: Colors.grey.shade400,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Chưa có phiếu tạm ứng nào cho hạng mục này',
+                        Text(
+                          appTr('Chưa có phiếu tạm ứng nào cho hạng mục này'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF6B5E55),

@@ -9,6 +9,8 @@ import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại Xác nhận trước khi upload biên bản và gửi Đề xuất bù trừ (US-15).
 class AdjustmentConfirmDialog extends ConsumerStatefulWidget {
   final LedgerHistoryItemModel transaction;
@@ -66,10 +68,10 @@ class _AdjustmentConfirmDialogState
     final absWords = VietnameseMoneyConverter.toWords(signedAmount.abs());
     final cleanAbs = absWords.isNotEmpty
         ? '${absWords[0].toLowerCase()}${absWords.substring(1)}'
-        : 'không đồng chẵn';
+        : appTr('không đồng chẵn');
     return signedAmount > 0
-        ? 'Cộng (tăng quỹ) $cleanAbs'
-        : 'Trừ (giảm quỹ) $cleanAbs';
+        ? appTr('Cộng (tăng quỹ) $cleanAbs')
+        : appTr('Trừ (giảm quỹ) $cleanAbs');
   }
 
   Future<void> _confirmAndSubmit() async {
@@ -84,7 +86,9 @@ class _AdjustmentConfirmDialogState
 
       if (widget.selectedFile != null) {
         if (mounted) {
-          setState(() => _statusText = 'Đang tải lên biên bản chứng từ...');
+          setState(
+            () => _statusText = appTr('Đang tải lên biên bản chứng từ...'),
+          );
         }
         final uploaded = await repo.uploadEvidence(
           bytes: widget.selectedFile!.bytes,
@@ -95,7 +99,7 @@ class _AdjustmentConfirmDialogState
       }
 
       if (mounted) {
-        setState(() => _statusText = 'Đang gửi đề xuất điều chỉnh...');
+        setState(() => _statusText = appTr('Đang gửi đề xuất điều chỉnh...'));
       }
 
       final created = await repo.proposeAdjustment(
@@ -134,7 +138,9 @@ class _AdjustmentConfirmDialogState
 
     final evidenceText = hasFile
         ? '${widget.selectedFile!.name} (${widget.selectedFile!.formattedSize})'
-        : (hasUrl ? widget.externalEvidenceUrl!.trim() : 'Không đính kèm');
+        : (hasUrl
+              ? widget.externalEvidenceUrl!.trim()
+              : appTr('Không đính kèm'));
 
     final amtColor = widget.signedAmount >= 0
         ? AppTheme.immutableLedgerTeal
@@ -161,12 +167,12 @@ class _AdjustmentConfirmDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Xác Nhận Gửi Đề Xuất Bù Trừ',
+                  appTr('Xác Nhận Gửi Đề Xuất Bù Trừ'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -174,7 +180,9 @@ class _AdjustmentConfirmDialogState
                   ),
                 ),
                 Text(
-                  'Kiểm tra kỹ số liệu trước khi trình Trưởng tộc phê duyệt',
+                  appTr(
+                    'Kiểm tra kỹ số liệu trước khi trình Trưởng tộc phê duyệt',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -200,13 +208,13 @@ class _AdjustmentConfirmDialogState
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     _ConfirmRow(
-                      label: 'Mã giao dịch gốc:',
+                      label: appTr('Mã giao dịch gốc:'),
                       value: widget.transaction.transactionId,
                       isMonospace: true,
                     ),
                     const SizedBox(height: 8),
                     _ConfirmRow(
-                      label: 'Số tiền điều chỉnh:',
+                      label: appTr('Số tiền điều chỉnh:'),
                       value: formatSignedLedgerVnd(widget.signedAmount),
                       valueColor: amtColor,
                       isMonospace: true,
@@ -223,7 +231,7 @@ class _AdjustmentConfirmDialogState
                     ),
                     const Divider(height: 18, color: Color(0xFFE6DFD8)),
                     _ConfirmRow(
-                      label: 'Số dư Quỹ sau duyệt:',
+                      label: appTr('Số dư Quỹ sau duyệt:'),
                       value: AppFormatters.formatVnd(
                         widget.projectedFundBalance,
                       ),
@@ -235,8 +243,8 @@ class _AdjustmentConfirmDialogState
               ),
               const SizedBox(height: 12),
 
-              const Text(
-                'NỘI DUNG GIẢI TRÌNH',
+              Text(
+                appTr('NỘI DUNG GIẢI TRÌNH'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -262,8 +270,8 @@ class _AdjustmentConfirmDialogState
               ),
               const SizedBox(height: 12),
 
-              const Text(
-                'BIÊN BẢN ĐÍNH KÈM',
+              Text(
+                appTr('BIÊN BẢN ĐÍNH KÈM'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -298,7 +306,7 @@ class _AdjustmentConfirmDialogState
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFFDE68A)),
                   ),
-                  child: const Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
@@ -309,7 +317,9 @@ class _AdjustmentConfirmDialogState
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Chưa có biên bản đính kèm — Trưởng tộc có thể yêu cầu bổ sung chứng từ đối chiếu trước khi duyệt.',
+                          appTr(
+                            'Chưa có biên bản đính kèm — Trưởng tộc có thể yêu cầu bổ sung chứng từ đối chiếu trước khi duyệt.',
+                          ),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF58413F),
@@ -375,8 +385,8 @@ class _AdjustmentConfirmDialogState
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-          child: const Text(
-            'Kiểm tra lại',
+          child: Text(
+            appTr('Kiểm tra lại'),
             style: TextStyle(
               color: Color(0xFF58413F),
               fontWeight: FontWeight.w600,
@@ -398,7 +408,9 @@ class _AdjustmentConfirmDialogState
           ),
           icon: const Icon(Icons.send_rounded, size: 17),
           label: Text(
-            _isSubmitting ? 'Đang gửi...' : 'Xác Nhận & Gửi Đề Xuất',
+            _isSubmitting
+                ? appTr('Đang gửi...')
+                : appTr('Xác Nhận & Gửi Đề Xuất'),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),

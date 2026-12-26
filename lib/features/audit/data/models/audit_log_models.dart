@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Danh mục nhóm thao tác cho Quick Filter Pills
 enum AuditCategory {
   all('ALL', 'Tất cả', Icons.list_alt),
@@ -9,10 +11,11 @@ enum AuditCategory {
   event('EVENT', 'Thay đổi sự kiện', Icons.celebration_outlined);
 
   final String code;
-  final String label;
+  final String _label;
+  String get label => appTr(_label);
   final IconData icon;
 
-  const AuditCategory(this.code, this.label, this.icon);
+  const AuditCategory(this.code, this._label, this.icon);
 }
 
 /// DTO một dòng tóm tắt nhật ký kiểm toán (GET /api/v1/audit-logs)
@@ -84,39 +87,39 @@ class AuditLogItemModel {
     switch (actionType) {
       case 'ROLE_ASSIGN':
       case 'ASSIGN':
-        return 'PHÂN QUYỀN';
+        return appTr('PHÂN QUYỀN');
       case 'ROLE_REVOKE':
       case 'REVOKE':
-        return 'THU HỒI QUYỀN';
+        return appTr('THU HỒI QUYỀN');
       case 'BRANCH_JOIN_APPROVE':
       case 'JOIN_APPROVE':
       case 'APPROVE':
-        return 'PHÊ DUYỆT';
+        return appTr('PHÊ DUYỆT');
       case 'BRANCH_JOIN_REJECT':
       case 'JOIN_REJECT':
       case 'REJECT':
-        return 'TỪ CHỐI';
+        return appTr('TỪ CHỐI');
       case 'BRANCH_CREATE':
       case 'MEMBER_CREATE':
       case 'EVENT_CREATE':
       case 'CREATE':
-        return 'TẠO MỚI';
+        return appTr('TẠO MỚI');
       case 'BRANCH_UPDATE':
       case 'UPDATE':
-        return 'CẬP NHẬT CÂY';
+        return appTr('CẬP NHẬT CÂY');
       case 'BRANCH_DELETE':
       case 'DELETE':
-        return 'XÓA BỎ';
+        return appTr('XÓA BỎ');
       case 'EVENT_STATUS_CHANGE':
       case 'STATUS_CHANGE':
-        if (entityType == 'CLAN') return 'TRẠNG THÁI DÒNG HỌ';
-        if (entityType == 'SECURITY') return 'TRẠNG THÁI TÀI KHOẢN';
+        if (entityType == 'CLAN') return appTr('TRẠNG THÁI DÒNG HỌ');
+        if (entityType == 'SECURITY') return appTr('TRẠNG THÁI TÀI KHOẢN');
         if (entityType != 'EVENT' && actionType != 'EVENT_STATUS_CHANGE') {
-          return 'TRẠNG THÁI';
+          return appTr('TRẠNG THÁI');
         }
-        return 'TRẠNG THÁI SK';
+        return appTr('TRẠNG THÁI SK');
       case 'EVENT_PERSONNEL_ASSIGN':
-        return 'PHÂN CÔNG SK';
+        return appTr('PHÂN CÔNG SK');
       default:
         return actionType;
     }
@@ -150,18 +153,18 @@ class AuditLogItemModel {
   String get entityTypeDisplayName {
     switch (entityType) {
       case 'ROLE':
-        return 'VAI TRÒ';
+        return appTr('VAI TRÒ');
       case 'JOIN_REQUEST':
-        return 'ĐƠN GIA NHẬP';
+        return appTr('ĐƠN GIA NHẬP');
       case 'GENEALOGY_BRANCH':
       case 'BRANCH':
-        return 'CHI NHÁNH';
+        return appTr('CHI NHÁNH');
       case 'MEMBER':
-        return 'THÀNH VIÊN';
+        return appTr('THÀNH VIÊN');
       case 'EVENT':
-        return 'SỰ KIỆN';
+        return appTr('SỰ KIỆN');
       case 'EVENT_PERSONNEL':
-        return 'NHÂN SỰ';
+        return appTr('NHÂN SỰ');
       default:
         return entityType;
     }
@@ -265,7 +268,7 @@ class DiffFieldComparison {
   /// Tên nhãn tiếng Việt dễ hiểu cho các bô lão
   String displayValue(dynamic value) {
     if (fieldKey == 'ROLE_ADMIN' && value is bool) {
-      return value ? 'Có quyền' : 'Không có quyền';
+      return value ? appTr('Có quyền') : appTr('Không có quyền');
     }
     return value.toString();
   }
@@ -273,38 +276,38 @@ class DiffFieldComparison {
   String get labelDisplayName {
     switch (fieldKey) {
       case 'ROLE_ADMIN':
-        return 'Quyền quản trị hệ thống';
+        return appTr('Quyền quản trị hệ thống');
       case 'roleCode':
-        return 'Mã vai trò (roleCode)';
+        return appTr('Mã vai trò (roleCode)');
       case 'roleName':
       case 'roleDisplayName':
-        return 'Tên chức vụ / vai trò';
+        return appTr('Tên chức vụ / vai trò');
       case 'scopeType':
-        return 'Cấp độ phân quyền (scopeType)';
+        return appTr('Cấp độ phân quyền (scopeType)');
       case 'scopeId':
-        return 'Mã chi / sự kiện (scopeId)';
+        return appTr('Mã chi / sự kiện (scopeId)');
       case 'scopeName':
-        return 'Tên chi / sự kiện được phân công';
+        return appTr('Tên chi / sự kiện được phân công');
       case 'accountId':
-        return 'Mã tài khoản (accountId)';
+        return appTr('Mã tài khoản (accountId)');
       case 'memberId':
-        return 'Mã thành viên gia phả';
+        return appTr('Mã thành viên gia phả');
       case 'fullName':
-        return 'Họ và tên thành viên';
+        return appTr('Họ và tên thành viên');
       case 'approvalStatus':
       case 'status':
-        return 'Trạng thái xét duyệt / Vòng đời';
+        return appTr('Trạng thái xét duyệt / Vòng đời');
       case 'branchName':
-        return 'Tên chi nhánh gia phả';
+        return appTr('Tên chi nhánh gia phả');
       case 'branchDescription':
       case 'description':
-        return 'Mô tả chi tiết / Lý do';
+        return appTr('Mô tả chi tiết / Lý do');
       case 'eventName':
       case 'title':
-        return 'Tiêu đề sự kiện';
+        return appTr('Tiêu đề sự kiện');
       case 'eventDate':
       case 'startDate':
-        return 'Thời gian tổ chức lễ';
+        return appTr('Thời gian tổ chức lễ');
       default:
         return fieldKey;
     }

@@ -10,6 +10,8 @@ import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Drawer / Modal xem lịch sử các Đề xuất bù trừ Sổ cái (`GET /api/v1/ledger/adjustments`).
 class AdjustmentHistorySheet extends ConsumerWidget {
   const AdjustmentHistorySheet({super.key});
@@ -51,12 +53,12 @@ class AdjustmentHistorySheet extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Lịch Sử Đề Xuất Bù Trừ Sổ Cái',
+                          appTr('Lịch Sử Đề Xuất Bù Trừ Sổ Cái'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -65,7 +67,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Theo dõi trạng thái phê duyệt từ Trưởng tộc',
+                          appTr('Theo dõi trạng thái phê duyệt từ Trưởng tộc'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF58413F),
@@ -75,7 +77,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Làm mới',
+                    tooltip: appTr('Làm mới'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -86,7 +88,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                     icon: const Icon(Icons.refresh, color: Color(0xFF58413F)),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: appTr('Đóng'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -108,7 +110,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                 child: Row(
                   children: [
                     _buildTab(
-                      label: 'Tất cả (${state.items.length})',
+                      label: appTr('Tất cả (${state.items.length})'),
                       selected: state.statusFilter == null,
                       onTap: () => ref
                           .read(ledgerAdjustmentHistoryProvider.notifier)
@@ -119,9 +121,13 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                           .where((e) => e.approvalStatus == status)
                           .length;
                       final shortLabel = switch (status) {
-                        LedgerAdjustmentStatusEnum.pending => 'Chờ duyệt',
-                        LedgerAdjustmentStatusEnum.approved => 'Đã duyệt',
-                        LedgerAdjustmentStatusEnum.rejected => 'Từ chối',
+                        LedgerAdjustmentStatusEnum.pending => appTr(
+                          'Chờ duyệt',
+                        ),
+                        LedgerAdjustmentStatusEnum.approved => appTr(
+                          'Đã duyệt',
+                        ),
+                        LedgerAdjustmentStatusEnum.rejected => appTr('Từ chối'),
                       };
                       return Padding(
                         padding: const EdgeInsets.only(left: 8),
@@ -163,11 +169,13 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                       ),
                     )
                   : state.filteredItems.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: Text(
-                          'Chưa có đề xuất điều chỉnh nào trong danh sách.',
+                          appTr(
+                            'Chưa có đề xuất điều chỉnh nào trong danh sách.',
+                          ),
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF58413F),
@@ -293,7 +301,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Icons.download_outlined, size: 18),
-                      label: const Text('Lưu về máy'),
+                      label: Text(appTr('Lưu về máy')),
                     ),
                   ),
                 ],
@@ -308,7 +316,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
         if (mounted && saved) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Đã tải xuống biên bản $fileName'),
+              content: Text(appTr('Đã tải xuống biên bản $fileName')),
               backgroundColor: AppTheme.immutableLedgerTeal,
               behavior: SnackBarBehavior.floating,
             ),
@@ -319,7 +327,9 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể mở biên bản: ${formatLedgerFailure(e)}'),
+            content: Text(
+              appTr('Không thể mở biên bản: ${formatLedgerFailure(e)}'),
+            ),
             backgroundColor: const Color(0xFFBA1A1A),
             behavior: SnackBarBehavior.floating,
           ),
@@ -402,7 +412,9 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
             children: [
               Expanded(
                 child: Text(
-                  'GD gốc: ${item.originalTransactionId} • ${item.formattedCreatedAt}',
+                  appTr(
+                    'GD gốc: ${item.originalTransactionId} • ${item.formattedCreatedAt}',
+                  ),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF58413F),
@@ -459,7 +471,9 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                       )
                     : const Icon(Icons.attachment_rounded, size: 18),
                 label: Text(
-                  _downloading ? 'Đang tải biên bản...' : 'Xem / Tải biên bản',
+                  _downloading
+                      ? appTr('Đang tải biên bản...')
+                      : appTr('Xem / Tải biên bản'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -500,7 +514,7 @@ class _HistoryCardState extends ConsumerState<_HistoryCard> {
                 border: Border.all(color: const Color(0xFFFECACA)),
               ),
               child: Text(
-                'Lý do từ chối của Trưởng tộc: ${item.rejectionReason}',
+                appTr('Lý do từ chối của Trưởng tộc: ${item.rejectionReason}'),
                 style: const TextStyle(
                   fontSize: 13,
                   color: Color(0xFF93000A),

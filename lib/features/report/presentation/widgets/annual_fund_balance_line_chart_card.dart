@@ -7,6 +7,8 @@ import '../../../../core/theme/app_typography.dart';
 
 import '../../data/models/annual_fund_flow_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Biểu đồ đường biến động số dư Quỹ chung theo thời gian (US-71).
 /// Vẽ trực tiếp bằng CustomPainter, hỗ trợ chạm điểm hoặc chọn kỳ để xem thu/chi/số dư.
 class AnnualFundBalanceLineChartCard extends StatefulWidget {
@@ -36,7 +38,7 @@ class _AnnualFundBalanceLineChartCardState
     final sign = value < 0 ? '-' : '';
     if (absVal == 0) return '0 đ';
     if (absVal >= 1000000000) {
-      return '$sign${(absVal / 1000000000).toStringAsFixed(1)} Tỷ';
+      return appTr('$sign${(absVal / 1000000000).toStringAsFixed(1)} Tỷ');
     }
     if (absVal >= 1000000) {
       final m = absVal / 1000000;
@@ -48,7 +50,7 @@ class _AnnualFundBalanceLineChartCardState
     if (absVal >= 1000) {
       return '$sign${(absVal / 1000).round()}k';
     }
-    return '$sign${absVal.round()} đ';
+    return appTr('$sign${absVal.round()} đ');
   }
 
   void _selectNearestPoint(double localX, double chartWidth, int count) {
@@ -116,12 +118,12 @@ class _AnnualFundBalanceLineChartCardState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Flexible(
+                  Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Biểu Đồ Đường Biến Động Số Dư Quỹ Chung',
+                          appTr('Biểu Đồ Đường Biến Động Số Dư Quỹ Chung'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 14.5,
@@ -130,7 +132,9 @@ class _AnnualFundBalanceLineChartCardState
                           ),
                         ),
                         Text(
-                          'Chạm các điểm mốc hoặc chọn kỳ tháng bên dưới để xem chi tiết thu — chi',
+                          appTr(
+                            'Chạm các điểm mốc hoặc chọn kỳ tháng bên dưới để xem chi tiết thu — chi',
+                          ),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11.5,
@@ -164,8 +168,8 @@ class _AnnualFundBalanceLineChartCardState
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Số dư cuối tháng (Sổ cái)',
+                    Text(
+                      appTr('Số dư cuối tháng (Sổ cái)'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -188,7 +192,7 @@ class _AnnualFundBalanceLineChartCardState
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFEDE6DE)),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.show_chart_outlined,
@@ -197,7 +201,9 @@ class _AnnualFundBalanceLineChartCardState
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Chưa có biến động tháng nào trong khoảng năm đã chọn',
+                    appTr(
+                      'Chưa có biến động tháng nào trong khoảng năm đã chọn',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -300,7 +306,9 @@ class _AnnualFundBalanceLineChartCardState
                     ),
                   ),
                   Text(
-                    'Số dư cuối tháng: ${selectedPoint.formattedClosingBalance}',
+                    appTr(
+                      'Số dư cuối tháng: ${selectedPoint.formattedClosingBalance}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.monoFamily,
                       fontSize: 12,
@@ -309,7 +317,7 @@ class _AnnualFundBalanceLineChartCardState
                     ),
                   ),
                   Text(
-                    'Thu tháng: +${selectedPoint.formattedIncome}',
+                    appTr('Thu tháng: +${selectedPoint.formattedIncome}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -318,7 +326,7 @@ class _AnnualFundBalanceLineChartCardState
                     ),
                   ),
                   Text(
-                    'Chi tháng: -${selectedPoint.formattedExpense}',
+                    appTr('Chi tháng: -${selectedPoint.formattedExpense}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,

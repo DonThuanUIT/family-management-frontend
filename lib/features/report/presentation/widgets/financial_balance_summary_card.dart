@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối tổng quan Cân Đối Tài Chính Sự Kiện: Tổng thu tiền mặt, Tổng thực chi,
 /// Thặng dư / Thâm hụt và thông báo các khoản chi chờ đối soát (nếu có).
 class FinancialBalanceSummaryCard extends StatelessWidget {
@@ -46,9 +48,9 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Cân Đối Tài Chính Sự Kiện',
+                  appTr('Cân Đối Tài Chính Sự Kiện'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 15,
@@ -63,8 +65,8 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                   color: const Color(0xFFF6F2EC),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text(
-                  'VNĐ',
+                child: Text(
+                  appTr('VNĐ'),
                   style: TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 10.5,
@@ -83,22 +85,26 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
               final stackVertical = constraints.maxWidth < 310;
               final cashCard = _MetricBox(
                 icon: Icons.south_west_rounded,
-                label: 'Tổng thu tiền mặt',
+                label: appTr('Tổng thu tiền mặt'),
                 amountText: AppFormatters.formatVnd(
                   report.totalCashContribution.round(),
                 ),
-                subtitle: '${report.cashContributionCount} lượt đóng góp',
+                subtitle: appTr(
+                  '${report.cashContributionCount} lượt đóng góp',
+                ),
                 accentColor: _emeraldColor,
                 backgroundColor: const Color(0xFFF4FAF5),
                 borderColor: const Color(0xFFCDEBD3),
               );
               final expenseCard = _MetricBox(
                 icon: Icons.north_east_rounded,
-                label: 'Tổng thực chi',
+                label: appTr('Tổng thực chi'),
                 amountText: AppFormatters.formatVnd(
                   report.totalActualExpense.round(),
                 ),
-                subtitle: '${report.actualExpenseCount} khoản đã tất toán',
+                subtitle: appTr(
+                  '${report.actualExpenseCount} khoản đã tất toán',
+                ),
                 accentColor: _crimsonColor,
                 backgroundColor: const Color(0xFFFFF6F6),
                 borderColor: const Color(0xFFF8D0D0),
@@ -147,9 +153,13 @@ class FinancialBalanceSummaryCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Hiện có ${report.pendingExpenseCount} khoản chi '
-                      '(${AppFormatters.formatVnd(report.pendingExpenseAmount.round())}) '
-                      'đang chờ đối soát hoặc giải trình nên chưa cộng vào tổng thực chi.',
+                      appTr(
+                            'Hiện có ${report.pendingExpenseCount} khoản chi ',
+                          ) +
+                          '(${AppFormatters.formatVnd(report.pendingExpenseAmount.round())}) ' +
+                          appTr(
+                            'đang chờ đối soát hoặc giải trình nên chưa cộng vào tổng thực chi.',
+                          ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -260,24 +270,24 @@ class _SurplusDeficitBanner extends StatelessWidget {
         const Color(0xFFFFF8E1),
         const Color(0xFFF3D98B),
         Icons.savings_outlined,
-        'Thặng Dư Tiền Mặt',
-        'Thu tiền mặt vượt thực chi',
+        appTr('Thặng Dư Tiền Mặt'),
+        appTr('Thu tiền mặt vượt thực chi'),
         const Color(0xFF1F6E33),
       ),
       TransparencyBalanceStatus.deficit => (
         const Color(0xFFFFF1F0),
         const Color(0xFFFCA5A5),
         Icons.trending_down_rounded,
-        'Thâm Hụt Tiền Mặt',
-        'Thực chi vượt thu tiền mặt',
+        appTr('Thâm Hụt Tiền Mặt'),
+        appTr('Thực chi vượt thu tiền mặt'),
         const Color(0xFFBA1A1A),
       ),
       TransparencyBalanceStatus.balanced => (
         const Color(0xFFF5F2EC),
         const Color(0xFFE0D7CE),
         Icons.check_circle_outline_rounded,
-        'Cân Bằng Thu Chi',
-        'Thu tiền mặt và thực chi khớp nhau',
+        appTr('Cân Bằng Thu Chi'),
+        appTr('Thu tiền mặt và thực chi khớp nhau'),
         const Color(0xFF4A3B32),
       ),
     };
@@ -366,8 +376,8 @@ class _SurplusDeficitBanner extends StatelessWidget {
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Tổng hợp (gồm quy đổi hiện vật):',
+                  Text(
+                    appTr('Tổng hợp (gồm quy đổi hiện vật):'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,

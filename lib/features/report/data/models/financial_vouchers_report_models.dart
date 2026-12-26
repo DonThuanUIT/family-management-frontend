@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/utils/formatters.dart';
 import 'event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Định dạng tệp xuất cho Báo cáo Chứng từ Tài chính Sự kiện (US-70).
 enum FinancialVoucherExportFormat {
   xlsx('xlsx', 'xlsx', 'Excel (.xlsx)', MimeType.microsoftExcel),
@@ -31,13 +33,15 @@ enum FinancialVoucherTypeFilter {
   settlement('Settlement', 'Phiếu chi quyết toán', 'Chi quyết toán');
 
   final String? queryValue;
-  final String fullLabel;
-  final String shortLabel;
+  final String _fullLabel;
+  final String _shortLabel;
+  String get fullLabel => appTr(_fullLabel);
+  String get shortLabel => appTr(_shortLabel);
 
   const FinancialVoucherTypeFilter(
     this.queryValue,
-    this.fullLabel,
-    this.shortLabel,
+    this._fullLabel,
+    this._shortLabel,
   );
 
   static FinancialVoucherTypeFilter fromCode(String? code) {
@@ -165,7 +169,7 @@ class FinancialVoucherEventRefModel {
     final rawLoc = json['location']?.toString().trim();
     return FinancialVoucherEventRefModel(
       eventId: json['eventId']?.toString() ?? '',
-      eventName: json['eventName']?.toString() ?? 'Sự kiện dòng họ',
+      eventName: json['eventName']?.toString() ?? appTr('Sự kiện dòng họ'),
       clanId: (rawClan == null || rawClan.isEmpty) ? null : rawClan,
       status: json['status']?.toString() ?? 'Ongoing',
       eventDatetime: _parseDateTime(json['eventDatetime']),
@@ -337,7 +341,7 @@ class FinancialVoucherRowModel {
       relatedPersonName:
           json['relatedPersonName']?.toString().trim().isNotEmpty == true
           ? json['relatedPersonName'].toString().trim()
-          : 'Thành viên gia tộc',
+          : appTr('Thành viên gia tộc'),
       amount: _parseDouble(json['amount']),
       status: json['status']?.toString() ?? '',
       settled: json['settled'] == true,
@@ -358,9 +362,9 @@ class FinancialVoucherRowModel {
 
   String get voucherTypeLabel {
     return switch (typeEnum) {
-      FinancialVoucherTypeFilter.advance => 'Tạm ứng',
-      FinancialVoucherTypeFilter.contribution => 'Thu công đức',
-      FinancialVoucherTypeFilter.settlement => 'Chi quyết toán',
+      FinancialVoucherTypeFilter.advance => appTr('Tạm ứng'),
+      FinancialVoucherTypeFilter.contribution => appTr('Thu công đức'),
+      FinancialVoucherTypeFilter.settlement => appTr('Chi quyết toán'),
       FinancialVoucherTypeFilter.all => voucherType,
     };
   }
@@ -389,27 +393,27 @@ class FinancialVoucherRowModel {
     final lower = status.trim().toLowerCase();
     return switch (typeEnum) {
       FinancialVoucherTypeFilter.advance => switch (lower) {
-        'pendingsettlement' => 'Chờ quyết toán',
-        'overdue' => 'Quá hạn quyết toán',
-        'valid' || 'settled' => 'Đã hoàn tất',
-        'chodoisoat' || 'pendingreview' => 'Chờ đối soát chi',
-        'needsexplanation' => 'Cần giải trình',
-        _ => settled ? 'Đã hoàn tất' : 'Đang xử lý',
+        'pendingsettlement' => appTr('Chờ quyết toán'),
+        'overdue' => appTr('Quá hạn quyết toán'),
+        'valid' || 'settled' => appTr('Đã hoàn tất'),
+        'chodoisoat' || 'pendingreview' => appTr('Chờ đối soát chi'),
+        'needsexplanation' => appTr('Cần giải trình'),
+        _ => settled ? appTr('Đã hoàn tất') : appTr('Đang xử lý'),
       },
       FinancialVoucherTypeFilter.contribution => switch (lower) {
-        'received' => 'Đã thu công đức',
-        'pending' => 'Chờ phân loại hiện vật',
-        'consumed' => 'Đã dùng tại sự kiện',
-        'addedtocommonassets' => 'Nhập tài sản chung',
-        'returned' => 'Đã trả lại (không tính thu)',
-        _ => settled ? 'Đã ghi sổ' : status,
+        'received' => appTr('Đã thu công đức'),
+        'pending' => appTr('Chờ phân loại hiện vật'),
+        'consumed' => appTr('Đã dùng tại sự kiện'),
+        'addedtocommonassets' => appTr('Nhập tài sản chung'),
+        'returned' => appTr('Đã trả lại (không tính thu)'),
+        _ => settled ? appTr('Đã ghi sổ') : status,
       },
       FinancialVoucherTypeFilter.settlement => switch (lower) {
-        'valid' || 'settled' => 'Đã hoàn tất hợp lệ',
-        'chodoisoat' || 'pendingreview' => 'Chờ đối soát',
-        'needsexplanation' => 'Cần giải trình',
-        'rejected' => 'Từ chối quyết toán',
-        _ => settled ? 'Đã hoàn tất' : status,
+        'valid' || 'settled' => appTr('Đã hoàn tất hợp lệ'),
+        'chodoisoat' || 'pendingreview' => appTr('Chờ đối soát'),
+        'needsexplanation' => appTr('Cần giải trình'),
+        'rejected' => appTr('Từ chối quyết toán'),
+        _ => settled ? appTr('Đã hoàn tất') : status,
       },
       FinancialVoucherTypeFilter.all => status,
     };
@@ -418,8 +422,8 @@ class FinancialVoucherRowModel {
   String? get paymentMethodLabel {
     final method = paymentMethod?.trim().toLowerCase();
     if (method == null || method.isEmpty) return null;
-    if (method == 'cash') return 'Tiền mặt';
-    if (method == 'banktransfer') return 'Chuyển khoản';
+    if (method == 'cash') return appTr('Tiền mặt');
+    if (method == 'banktransfer') return appTr('Chuyển khoản');
     return paymentMethod;
   }
 

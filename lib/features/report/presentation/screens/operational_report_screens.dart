@@ -17,6 +17,8 @@ import '../providers/operational_report_providers.dart';
 import '../providers/report_integration_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveOperationalReport = Future<bool> Function(
   Uint8List bytes,
   String name,
@@ -57,9 +59,9 @@ class _OperationalReportScreenState
     status: _status,
   );
   String get _title => switch (widget.kind) {
-    'genealogy' => 'Báo cáo cây gia phả',
-    'members' => 'Báo cáo thành viên',
-    _ => 'Báo cáo tiến độ công việc',
+    'genealogy' => appTr('Báo cáo cây gia phả'),
+    'members' => appTr('Báo cáo thành viên'),
+    _ => appTr('Báo cáo tiến độ công việc'),
   };
 
   Future<void> _export(String format, {bool print = false}) async {
@@ -104,7 +106,9 @@ class _OperationalReportScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              print ? 'Đã gửi báo cáo để in.' : 'Đã lưu báo cáo $format.',
+              print
+                  ? appTr('Đã gửi báo cáo để in.')
+                  : appTr('Đã lưu báo cáo $format.'),
             ),
           ),
         );
@@ -114,7 +118,9 @@ class _OperationalReportScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Không thể ${print ? 'in' : 'xuất'} báo cáo. Vui lòng thử lại.',
+              appTr(
+                'Không thể ${print ? 'in' : 'xuất'} báo cáo. Vui lòng thử lại.',
+              ),
             ),
           ),
         );
@@ -127,8 +133,8 @@ class _OperationalReportScreenState
   Widget _error(VoidCallback retry) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Text('Không tải được báo cáo.'),
-      TextButton(onPressed: retry, child: const Text('Thử lại')),
+      Text(appTr('Không tải được báo cáo.')),
+      TextButton(onPressed: retry, child: Text(appTr('Thử lại'))),
     ],
   );
   Widget _dropdown(
@@ -170,11 +176,11 @@ class _OperationalReportScreenState
   );
   List<DropdownMenuItem<String>> _branches(List<ReportBranch> roots) {
     final result = <DropdownMenuItem<String>>[
-      const DropdownMenuItem(
+      DropdownMenuItem(
         value: '',
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
-          child: Text('Tất cả các nhánh bạn được xem'),
+          child: Text(appTr('Tất cả các nhánh bạn được xem')),
         ),
       ),
     ];
@@ -211,7 +217,9 @@ class _OperationalReportScreenState
           ),
           title: Text(p.name),
           subtitle: Text(
-            '${p.id} · Đời ${p.generation ?? 'chưa xác định'} · ${p.branch} · ${p.status == 'Deceased' ? 'Đã mất' : 'Còn sống'}',
+            appTr(
+              '${p.id} · Đời ${p.generation ?? 'chưa xác định'} · ${p.branch} · ${p.status == 'Deceased' ? 'Đã mất' : 'Còn sống'}',
+            ),
           ),
         ),
     ],
@@ -235,7 +243,9 @@ class _OperationalReportScreenState
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                'Đời nhánh ${b.generation ?? 'chưa xác định'} · ${b.id} · ${b.members.length} thành viên trực tiếp',
+                appTr(
+                  'Đời nhánh ${b.generation ?? 'chưa xác định'} · ${b.id} · ${b.members.length} thành viên trực tiếp',
+                ),
               ),
               _people(b.members),
             ],
@@ -267,7 +277,7 @@ class _OperationalReportScreenState
             children: [
               options.when(
                 data: (s) => _dropdown(
-                  'Phạm vi nhánh',
+                  appTr('Phạm vi nhánh'),
                   _branch ?? '',
                   _branches(s.branches),
                   (v) => setState(() => _branch = v == '' ? null : v),
@@ -280,14 +290,16 @@ class _OperationalReportScreenState
               ),
               const SizedBox(height: 12),
               Text(
-                'Tổng: ${r.total} · Còn sống: ${r.living} · Đã mất: ${r.deceased}',
+                appTr(
+                  'Tổng: ${r.total} · Còn sống: ${r.living} · Đã mất: ${r.deceased}',
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               if (r.total > 0 && r.living + r.deceased == r.total)
                 _MemberBreakdown(living: r.living, deceased: r.deceased),
               _actions(),
               if (widget.kind == 'genealogy' && r.branches.isEmpty)
-                const Text('Chưa có dữ liệu gia phả cho lựa chọn này.'),
+                Text(appTr('Chưa có dữ liệu gia phả cho lựa chọn này.')),
               if (widget.kind != 'genealogy' &&
                   r.groups.length > 1 &&
                   r.total > 0)
@@ -308,7 +320,9 @@ class _OperationalReportScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${g.label} — ${g.total} người; sống: ${g.living}; mất: ${g.deceased}',
+                            appTr(
+                              '${g.label} — ${g.total} người; sống: ${g.living}; mất: ${g.deceased}',
+                            ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           _people(g.members),
@@ -320,7 +334,7 @@ class _OperationalReportScreenState
               if (widget.kind == 'members' &&
                   r.total == 0 &&
                   r.branches.isNotEmpty)
-                const Text('Chưa có thành viên trong phạm vi đã chọn.'),
+                Text(appTr('Chưa có thành viên trong phạm vi đã chọn.')),
             ],
           ),
         );
@@ -335,12 +349,12 @@ class _OperationalReportScreenState
         for (final format in ['pdf', 'xlsx', 'csv'])
           OutlinedButton(
             onPressed: _busy ? null : () => _export(format),
-            child: Text('Tải ${format.toUpperCase()}'),
+            child: Text(appTr('Tải ${format.toUpperCase()}')),
           ),
         OutlinedButton.icon(
           onPressed: _busy ? null : () => _export('pdf', print: true),
           icon: const Icon(Icons.print_outlined),
-          label: const Text('In báo cáo'),
+          label: Text(appTr('In báo cáo')),
         ),
         if (_busy)
           const SizedBox(
@@ -352,7 +366,7 @@ class _OperationalReportScreenState
     ),
   );
   String _date(DateTime? value) => value == null
-      ? 'Chưa xác định'
+      ? appTr('Chưa xác định')
       : AppFormatters.formatDateTime(value.toLocal());
   Future<void> _refreshTasks() async {
     final query = _query;
@@ -381,20 +395,24 @@ class _OperationalReportScreenState
             children: [
               Text(r.eventName, style: Theme.of(context).textTheme.titleLarge),
               Text(
-                'Tổng: ${r.total} · Hoàn thành: ${r.completed} · Quá hạn: ${r.overdue}',
+                appTr(
+                  'Tổng: ${r.total} · Hoàn thành: ${r.completed} · Quá hạn: ${r.overdue}',
+                ),
               ),
               Text(
-                'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
+                appTr(
+                  'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
+                ),
               ),
               if (r.total > 0)
                 _ReportBar(
-                  label: 'Tỷ lệ hoàn thành',
+                  label: appTr('Tỷ lệ hoàn thành'),
                   count: r.completed,
                   total: r.total,
                 ),
               _actions(),
               if (r.tasks.isEmpty)
-                const Text('Chưa có công việc trong phạm vi đã chọn.'),
+                Text(appTr('Chưa có công việc trong phạm vi đã chọn.')),
               for (final t in r.tasks)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -408,16 +426,22 @@ class _OperationalReportScreenState
                         ),
                         Text(TaskStatusEnum.fromCode(t.status).displayName),
                         Text(
-                          'Phụ trách: ${t.assignee.isEmpty ? 'Chưa giao' : t.assignee}',
+                          appTr(
+                            'Phụ trách: ${t.assignee.isEmpty ? 'Chưa giao' : t.assignee}',
+                          ),
                         ),
-                        Text('Hạn chót: ${_date(t.deadline)}'),
+                        Text(appTr('Hạn chót: ${_date(t.deadline)}')),
                         Text(
-                          'Tiến độ: ${t.progress == null ? 'Chưa xác định' : '${t.progress}%'}',
+                          appTr(
+                            'Tiến độ: ${t.progress == null ? 'Chưa xác định' : '${t.progress}%'}',
+                          ),
                         ),
                         if (t.note.isNotEmpty) Text(t.note),
-                        Text('Hoàn thành lúc: ${_date(t.completedAt)}'),
+                        Text(appTr('Hoàn thành lúc: ${_date(t.completedAt)}')),
                         Text(
-                          'Trễ hạn: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
+                          appTr(
+                            'Trễ hạn: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
+                          ),
                         ),
                       ],
                     ),
@@ -442,7 +466,7 @@ class _OperationalReportScreenState
       title: Text(_title),
       actions: [
         IconButton(
-          tooltip: 'Làm mới báo cáo',
+          tooltip: appTr('Làm mới báo cáo'),
           onPressed: _busy
               ? null
               : () {
@@ -463,12 +487,15 @@ class _OperationalReportScreenState
             if (widget.kind == 'members')
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _dropdown('Nhóm thành viên', _group, const [
+                child: _dropdown(appTr('Nhóm thành viên'), _group, [
                   DropdownMenuItem(
                     value: 'generation',
-                    child: Text('Theo đời'),
+                    child: Text(appTr('Theo đời')),
                   ),
-                  DropdownMenuItem(value: 'branch', child: Text('Theo nhánh')),
+                  DropdownMenuItem(
+                    value: 'branch',
+                    child: Text(appTr('Theo nhánh')),
+                  ),
                 ], (v) => setState(() => _group = v!)),
               ),
             if (_tasks) ...[
@@ -484,14 +511,16 @@ class _OperationalReportScreenState
                           ? _event
                           : null;
                       return events.isEmpty
-                          ? const Text(
-                              'Chưa có sự kiện để xem tiến độ công việc.',
+                          ? Text(
+                              appTr(
+                                'Chưa có sự kiện để xem tiến độ công việc.',
+                              ),
                             )
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _dropdown(
-                                  'Chọn sự kiện',
+                                  appTr('Chọn sự kiện'),
                                   selected,
                                   events
                                       .map(
@@ -508,12 +537,12 @@ class _OperationalReportScreenState
                                 ),
                                 const SizedBox(height: 12),
                                 _dropdown(
-                                  'Trạng thái công việc',
+                                  appTr('Trạng thái công việc'),
                                   _status ?? '',
                                   [
-                                    const DropdownMenuItem(
+                                    DropdownMenuItem(
                                       value: '',
-                                      child: Text('Tất cả'),
+                                      child: Text(appTr('Tất cả')),
                                     ),
                                     for (final s in TaskStatusEnum.values)
                                       DropdownMenuItem(
@@ -529,8 +558,10 @@ class _OperationalReportScreenState
                                 if (selected != null)
                                   _taskReport()
                                 else
-                                  const Text(
-                                    'Chọn sự kiện để xem báo cáo công việc.',
+                                  Text(
+                                    appTr(
+                                      'Chọn sự kiện để xem báo cáo công việc.',
+                                    ),
                                   ),
                               ],
                             );
@@ -594,7 +625,7 @@ class _MemberBreakdown extends StatelessWidget {
       child: Row(
         children: [
           Tooltip(
-            message: 'Còn sống $percent',
+            message: appTr('Còn sống $percent'),
             child: SizedBox.square(
               dimension: 76,
               child: CircularProgressIndicator(
@@ -602,7 +633,7 @@ class _MemberBreakdown extends StatelessWidget {
                 value: fraction,
                 color: AppColors.emerald,
                 backgroundColor: AppColors.inkMuted,
-                semanticsLabel: 'Tỷ lệ còn sống',
+                semanticsLabel: appTr('Tỷ lệ còn sống'),
               ),
             ),
           ),
@@ -612,8 +643,8 @@ class _MemberBreakdown extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final item in [
-                  (AppColors.emerald, 'Còn sống: $living · $percent'),
-                  (AppColors.inkMuted, 'Đã mất: $deceased'),
+                  (AppColors.emerald, appTr('Còn sống: $living · $percent')),
+                  (AppColors.inkMuted, appTr('Đã mất: $deceased')),
                 ])
                   Row(
                     children: [

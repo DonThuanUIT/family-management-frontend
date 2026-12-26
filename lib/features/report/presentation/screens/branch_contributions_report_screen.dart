@@ -28,6 +28,8 @@ import '../widgets/branch_contributions_summary_cards.dart';
 import '../widgets/branch_hierarchy_contribution_table.dart';
 import '../widgets/contributions_report_filter_bar.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveBranchReportFileCallback = Future<void> Function(
   Uint8List bytes,
   String fileName,
@@ -79,7 +81,7 @@ class _BranchContributionsReportScreenState
   }) {
     if (HeritageShellScope.isInside(context)) return null;
     return IconButton(
-      tooltip: 'Quay lại',
+      tooltip: appTr('Quay lại'),
       icon: const Icon(
         Icons.arrow_back_ios_new,
         size: 18,
@@ -177,8 +179,10 @@ class _BranchContributionsReportScreenState
         if (!saved) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+            SnackBar(
+              content: Text(
+                appTr('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+              ),
               backgroundColor: Color(0xFFB3261E),
             ),
           );
@@ -190,7 +194,9 @@ class _BranchContributionsReportScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã xuất báo cáo theo nhánh ${format.label} ($fileName.${format.fileExtension})',
+            appTr(
+              'Đã xuất báo cáo theo nhánh ${format.label} ($fileName.${format.fileExtension})',
+            ),
           ),
           backgroundColor: const Color(0xFF2E8B43),
         ),
@@ -199,7 +205,7 @@ class _BranchContributionsReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Xuất Báo Cáo',
+        title: appTr('Không Thể Xuất Báo Cáo'),
         error: err,
       );
     } finally {
@@ -235,7 +241,7 @@ class _BranchContributionsReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể In Báo Cáo',
+        title: appTr('Không Thể In Báo Cáo'),
         error: err,
       );
     } finally {
@@ -272,10 +278,10 @@ class _BranchContributionsReportScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     HeritagePageHeader(
-                      title: 'Báo Cáo Đóng Góp Theo Nhánh',
-                      badges: const [
+                      title: appTr('Báo Cáo Đóng Góp Theo Nhánh'),
+                      badges: [
                         HeritageStatusBadge(
-                          label: 'Phân quyền báo cáo',
+                          label: appTr('Phân quyền báo cáo'),
                           tone: HeritageBadgeTone.amber,
                           icon: Icons.lock_person_outlined,
                         ),
@@ -296,8 +302,8 @@ class _BranchContributionsReportScreenState
                             color: _primaryColor,
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            'Phạm Vi Dành Cho Trưởng Tộc & Trưởng Chi',
+                          Text(
+                            appTr('Phạm Vi Dành Cho Trưởng Tộc & Trưởng Chi'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 16,
@@ -307,8 +313,10 @@ class _BranchContributionsReportScreenState
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Báo cáo so sánh mức đóng góp giữa các cành nhánh chỉ dành cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem lịch sử đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                          Text(
+                            appTr(
+                              'Báo cáo so sánh mức đóng góp giữa các cành nhánh chỉ dành cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem lịch sử đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
@@ -325,7 +333,7 @@ class _BranchContributionsReportScreenState
                               backgroundColor: _primaryColor,
                             ),
                             icon: const Icon(Icons.history_edu, size: 18),
-                            label: const Text('Xem Đóng Góp Của Tôi'),
+                            label: Text(appTr('Xem Đóng Góp Của Tôi')),
                           ),
                         ],
                       ),
@@ -362,13 +370,13 @@ class _BranchContributionsReportScreenState
                 data: (r) => r.filters.eventName,
                 orElse: () => null,
               ) ??
-              'Sự kiện ${effectiveFilters.eventId}',
+              appTr('Sự kiện ${effectiveFilters.eventId}'),
         );
       } else {
-        parts.add('Toàn dòng họ');
+        parts.add(appTr('Toàn dòng họ'));
       }
       if (effectiveFilters.year != null) {
-        parts.add('Năm ${effectiveFilters.year}');
+        parts.add(appTr('Năm ${effectiveFilters.year}'));
       }
       return parts.join(' • ');
     })();
@@ -404,17 +412,17 @@ class _BranchContributionsReportScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     HeritagePageHeader(
-                      title: 'Báo Cáo Đóng Góp Theo Nhánh',
+                      title: appTr('Báo Cáo Đóng Góp Theo Nhánh'),
                       subtitle: scopeSubtitle,
                       actions: [
                         ?backBtn,
-                        const HeritageStatusBadge(
-                          label: 'Đối soát đệ quy nhánh',
+                        HeritageStatusBadge(
+                          label: appTr('Đối soát đệ quy nhánh'),
                           tone: HeritageBadgeTone.gold,
                           icon: Icons.account_tree_outlined,
                         ),
                         IconButton(
-                          tooltip: 'Làm mới',
+                          tooltip: appTr('Làm mới'),
                           icon: const Icon(Icons.refresh_rounded, size: 20),
                           onPressed: _isBusy
                               ? null
@@ -426,7 +434,7 @@ class _BranchContributionsReportScreenState
                         ),
                         if (reportAsync.hasValue)
                           IconButton(
-                            tooltip: 'In Báo Cáo PDF',
+                            tooltip: appTr('In Báo Cáo PDF'),
                             icon: const Icon(
                               Icons.print_outlined,
                               size: 20,
@@ -489,7 +497,7 @@ class _BranchContributionsReportScreenState
                     ],
 
                     reportAsync.when(
-                      loading: () => const Padding(
+                      loading: () => Padding(
                         padding: EdgeInsets.symmetric(vertical: 48),
                         child: Center(
                           child: Column(
@@ -501,7 +509,9 @@ class _BranchContributionsReportScreenState
                               ),
                               SizedBox(height: 12),
                               Text(
-                                'Đang tổng hợp đóng góp đệ quy theo nhánh...',
+                                appTr(
+                                  'Đang tổng hợp đóng góp đệ quy theo nhánh...',
+                                ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 13,
@@ -527,8 +537,8 @@ class _BranchContributionsReportScreenState
                                 color: AppColors.danger,
                               ),
                               const SizedBox(height: 10),
-                              const Text(
-                                'Không thể tải báo cáo theo nhánh',
+                              Text(
+                                appTr('Không thể tải báo cáo theo nhánh'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.serif,
                                   fontSize: 15.5,
@@ -560,7 +570,7 @@ class _BranchContributionsReportScreenState
                                   Icons.refresh_rounded,
                                   size: 18,
                                 ),
-                                label: const Text('Thử lại'),
+                                label: Text(appTr('Thử lại')),
                               ),
                             ],
                           ),
@@ -633,7 +643,7 @@ class _BranchContributionsReportScreenState
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'Đang xem phạm vi cây nhánh: ${label ?? branchId}',
+                    appTr('Đang xem phạm vi cây nhánh: ${label ?? branchId}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -651,7 +661,7 @@ class _BranchContributionsReportScreenState
                 });
               },
               icon: const Icon(Icons.undo_rounded, size: 16),
-              label: const Text('Xem toàn dòng họ'),
+              label: Text(appTr('Xem toàn dòng họ')),
               style: TextButton.styleFrom(
                 foregroundColor: _primaryColor,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -678,7 +688,7 @@ class _BranchContributionsReportScreenState
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          const Row(
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
@@ -689,7 +699,7 @@ class _BranchContributionsReportScreenState
               SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Kết xuất báo cáo đối chiếu & xếp hạng chi họ',
+                  appTr('Kết xuất báo cáo đối chiếu & xếp hạng chi họ'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12.5,
@@ -718,7 +728,7 @@ class _BranchContributionsReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.table_chart_outlined, size: 17),
-                label: const Text('Xuất Excel'),
+                label: Text(appTr('Xuất Excel')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.emerald,
                   side: BorderSide(
@@ -743,7 +753,7 @@ class _BranchContributionsReportScreenState
                         ),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                label: const Text('Xuất PDF'),
+                label: Text(appTr('Xuất PDF')),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primaryColor,
                   foregroundColor: Colors.white,
@@ -763,7 +773,7 @@ class _BranchContributionsReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.description_outlined, size: 17),
-                label: const Text('Xuất CSV'),
+                label: Text(appTr('Xuất CSV')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.inkSecondary,
                   side: const BorderSide(color: AppColors.borderStrong),
@@ -780,7 +790,7 @@ class _BranchContributionsReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.print_outlined, size: 17),
-                label: const Text('In Báo Cáo'),
+                label: Text(appTr('In Báo Cáo')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primaryColor,
                   side: const BorderSide(color: _primaryColor),

@@ -27,6 +27,8 @@ import '../widgets/contributions_list_table_section.dart';
 import '../widgets/contributions_report_filter_bar.dart';
 import '../widgets/contributions_report_summary_bar.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveContributionsReportFileCallback = Future<void> Function(
   Uint8List bytes,
   String fileName,
@@ -72,7 +74,7 @@ class _ContributionsListReportScreenState
       elevation: 0.5,
       surfaceTintColor: Colors.transparent,
       leading: IconButton(
-        tooltip: 'Quay lại',
+        tooltip: appTr('Quay lại'),
         icon: const Icon(
           Icons.arrow_back_ios_new,
           size: 18,
@@ -86,8 +88,8 @@ class _ContributionsListReportScreenState
           }
         },
       ),
-      title: const Text(
-        'Báo Cáo Tài Chính',
+      title: Text(
+        appTr('Báo Cáo Tài Chính'),
         style: TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 15,
@@ -185,8 +187,10 @@ class _ContributionsListReportScreenState
         if (!saved) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+            SnackBar(
+              content: Text(
+                appTr('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+              ),
               backgroundColor: Color(0xFFB3261E),
             ),
           );
@@ -198,7 +202,9 @@ class _ContributionsListReportScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã xuất bảng kê công đức ${format.label} ($fileName.${format.fileExtension})',
+            appTr(
+              'Đã xuất bảng kê công đức ${format.label} ($fileName.${format.fileExtension})',
+            ),
           ),
           backgroundColor: const Color(0xFF2E8B43),
         ),
@@ -207,7 +213,7 @@ class _ContributionsListReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Xuất Bảng Kê',
+        title: appTr('Không Thể Xuất Bảng Kê'),
         error: err,
       );
     } finally {
@@ -243,7 +249,7 @@ class _ContributionsListReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể In Bảng Kê',
+        title: appTr('Không Thể In Bảng Kê'),
         error: err,
       );
     } finally {
@@ -263,7 +269,7 @@ class _ContributionsListReportScreenState
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: isFrom ? 'Chọn từ ngày' : 'Chọn đến ngày',
+      helpText: isFrom ? appTr('Chọn từ ngày') : appTr('Chọn đến ngày'),
     );
     if (picked == null || !mounted) return;
 
@@ -272,8 +278,8 @@ class _ContributionsListReportScreenState
 
     if (nextFrom != null && nextTo != null && nextFrom.isAfter(nextTo)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ngày bắt đầu không thể sau ngày kết thúc.'),
+        SnackBar(
+          content: Text(appTr('Ngày bắt đầu không thể sau ngày kết thúc.')),
           backgroundColor: Color(0xFFBA1A1A),
         ),
       );
@@ -314,11 +320,11 @@ class _ContributionsListReportScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const HeritagePageHeader(
-                    title: 'Bảng Kê Công Đức & Đóng Góp',
+                  HeritagePageHeader(
+                    title: appTr('Bảng Kê Công Đức & Đóng Góp'),
                     badges: [
                       HeritageStatusBadge(
-                        label: 'Phân quyền báo cáo',
+                        label: appTr('Phân quyền báo cáo'),
                         tone: HeritageBadgeTone.amber,
                         icon: Icons.lock_person_outlined,
                       ),
@@ -338,8 +344,8 @@ class _ContributionsListReportScreenState
                           color: _primaryColor,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Phạm Vi Dành Cho Quản Lý Quỹ Họ',
+                        Text(
+                          appTr('Phạm Vi Dành Cho Quản Lý Quỹ Họ'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -349,8 +355,10 @@ class _ContributionsListReportScreenState
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Bảng kê tổng hợp công đức theo chi và toàn dòng họ được phân quyền cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem chi tiết các khoản đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                        Text(
+                          appTr(
+                            'Bảng kê tổng hợp công đức theo chi và toàn dòng họ được phân quyền cho Trưởng tộc, Trưởng chi hoặc Quản trị viên. Bạn có thể xem chi tiết các khoản đóng góp của bản thân tại mục Đóng Góp Của Tôi.',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
@@ -367,7 +375,7 @@ class _ContributionsListReportScreenState
                             backgroundColor: _primaryColor,
                           ),
                           icon: const Icon(Icons.history_edu, size: 18),
-                          label: const Text('Xem Đóng Góp Của Tôi'),
+                          label: Text(appTr('Xem Đóng Góp Của Tôi')),
                         ),
                       ],
                     ),
@@ -399,7 +407,7 @@ class _ContributionsListReportScreenState
     );
 
     final activeEventTitle = (() {
-      if (query.filters.eventId == null) return 'TOÀN DÒNG HỌ';
+      if (query.filters.eventId == null) return appTr('TOÀN DÒNG HỌ');
       for (final e in events) {
         if (e.eventId == query.filters.eventId) return e.eventName;
       }
@@ -407,7 +415,7 @@ class _ContributionsListReportScreenState
         data: (r) => r.rows.isNotEmpty ? r.rows.first.eventName : null,
         orElse: () => null,
       );
-      return fromRows ?? 'Sự kiện ${query.filters.eventId}';
+      return fromRows ?? appTr('Sự kiện ${query.filters.eventId}');
     })();
 
     if (_presentationMode) {
@@ -433,7 +441,7 @@ class _ContributionsListReportScreenState
                     FilledButton(
                       onPressed: () =>
                           setState(() => _presentationMode = false),
-                      child: const Text('Thoát Trình Chiếu'),
+                      child: Text(appTr('Thoát Trình Chiếu')),
                     ),
                   ],
                 ),
@@ -480,18 +488,18 @@ class _ContributionsListReportScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   HeritagePageHeader(
-                    title: 'Bảng Kê Công Đức & Đóng Góp',
+                    title: appTr('Bảng Kê Công Đức & Đóng Góp'),
                     subtitle: activeEventTitle,
-                    badges: const [
+                    badges: [
                       HeritageStatusBadge(
-                        label: 'Minh bạch công đức',
+                        label: appTr('Minh bạch công đức'),
                         tone: HeritageBadgeTone.gold,
                         icon: Icons.volunteer_activism_outlined,
                       ),
                     ],
                     actions: [
                       IconButton(
-                        tooltip: 'Làm mới',
+                        tooltip: appTr('Làm mới'),
                         icon: const Icon(Icons.refresh_rounded, size: 20),
                         onPressed: _isBusy
                             ? null
@@ -501,7 +509,7 @@ class _ContributionsListReportScreenState
                       ),
                       if (reportAsync.hasValue) ...[
                         IconButton(
-                          tooltip: 'Trình Chiếu Từ Đường',
+                          tooltip: appTr('Trình Chiếu Từ Đường'),
                           icon: const Icon(
                             Icons.slideshow_outlined,
                             size: 21,
@@ -512,7 +520,7 @@ class _ContributionsListReportScreenState
                               : () => setState(() => _presentationMode = true),
                         ),
                         IconButton(
-                          tooltip: 'In Bảng Tin',
+                          tooltip: appTr('In Bảng Tin'),
                           icon: const Icon(
                             Icons.print_outlined,
                             size: 20,
@@ -579,7 +587,7 @@ class _ContributionsListReportScreenState
 
                   // 3. Nội dung Tổng hợp & Bảng Kê
                   reportAsync.when(
-                    loading: () => const Padding(
+                    loading: () => Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Center(
                         child: Column(
@@ -591,7 +599,7 @@ class _ContributionsListReportScreenState
                             ),
                             SizedBox(height: 12),
                             Text(
-                              'Đang kết xuất danh sách công đức...',
+                              appTr('Đang kết xuất danh sách công đức...'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 13,
@@ -617,8 +625,8 @@ class _ContributionsListReportScreenState
                               color: AppColors.danger,
                             ),
                             const SizedBox(height: 10),
-                            const Text(
-                              'Không thể tải danh sách đóng góp',
+                            Text(
+                              appTr('Không thể tải danh sách đóng góp'),
                               style: TextStyle(
                                 fontFamily: AppTypography.serif,
                                 fontSize: 15.5,
@@ -645,7 +653,7 @@ class _ContributionsListReportScreenState
                                 backgroundColor: _primaryColor,
                               ),
                               icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text('Thử lại'),
+                              label: Text(appTr('Thử lại')),
                             ),
                           ],
                         ),
@@ -703,7 +711,7 @@ class _ContributionsListReportScreenState
                     ? null
                     : () => setState(() => _presentationMode = true),
                 icon: const Icon(Icons.slideshow_rounded, size: 18),
-                label: const Text('Trình Chiếu Từ Đường'),
+                label: Text(appTr('Trình Chiếu Từ Đường')),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primaryColor,
                   foregroundColor: AppColors.goldBright,
@@ -729,7 +737,7 @@ class _ContributionsListReportScreenState
                           },
                         ),
                   icon: const Icon(Icons.account_tree_outlined, size: 17),
-                  label: const Text('So Sánh Theo Nhánh'),
+                  label: Text(appTr('So Sánh Theo Nhánh')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _primaryColor,
                     side: const BorderSide(color: AppColors.gold, width: 1.2),
@@ -763,7 +771,7 @@ class _ContributionsListReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.table_chart_outlined, size: 17),
-                label: const Text('Xuất Excel'),
+                label: Text(appTr('Xuất Excel')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.emerald,
                   side: BorderSide(
@@ -785,7 +793,7 @@ class _ContributionsListReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                label: const Text('Xuất PDF'),
+                label: Text(appTr('Xuất PDF')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primaryColor,
                   side: BorderSide(color: _primaryColor.withValues(alpha: 0.4)),
@@ -805,7 +813,7 @@ class _ContributionsListReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.description_outlined, size: 17),
-                label: const Text('Xuất CSV'),
+                label: Text(appTr('Xuất CSV')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.inkSecondary,
                   side: const BorderSide(color: AppColors.borderStrong),
@@ -822,7 +830,7 @@ class _ContributionsListReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.print_outlined, size: 17),
-                label: const Text('In Bảng Tin'),
+                label: Text(appTr('In Bảng Tin')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primaryColor,
                   side: const BorderSide(color: _primaryColor),

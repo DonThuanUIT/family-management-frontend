@@ -7,12 +7,15 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum _BranchTableViewMode {
   hierarchy('Phân cấp cành nhánh'),
   ranking('Bảng xếp hạng');
 
-  final String label;
-  const _BranchTableViewMode(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const _BranchTableViewMode(this._label);
 }
 
 /// Bảng tổng hợp phân cấp các cành nhánh và bảng xếp hạng đóng góp (US-69).
@@ -119,12 +122,12 @@ class _BranchHierarchyContributionTableState
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Flexible(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bảng Tổng Hợp Phân Cấp Các Cành Nhánh',
+                            appTr('Bảng Tổng Hợp Phân Cấp Các Cành Nhánh'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 15,
@@ -133,7 +136,9 @@ class _BranchHierarchyContributionTableState
                             ),
                           ),
                           Text(
-                            'Đối chiếu số liệu trực tiếp, cộng dồn nhánh con và tỷ trọng từng chi',
+                            appTr(
+                              'Đối chiếu số liệu trực tiếp, cộng dồn nhánh con và tỷ trọng từng chi',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -176,7 +181,7 @@ class _BranchHierarchyContributionTableState
           ),
 
           if (report.branches.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 36, horizontal: 20),
               child: Column(
                 children: [
@@ -187,7 +192,7 @@ class _BranchHierarchyContributionTableState
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Chưa có dữ liệu nhánh gia đình trong phạm vi này',
+                    appTr('Chưa có dữ liệu nhánh gia đình trong phạm vi này'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13.5,
@@ -253,13 +258,13 @@ class _BranchHierarchyContributionTableState
           TableRow(
             decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
             children: [
-              _headerCell('Hạng', alignCenter: true),
-              _headerCell('Chi / Nhánh & Đời'),
-              _headerCell('Thành Viên', alignCenter: true),
-              _headerCell('Trực Tiếp', alignRight: true),
-              _headerCell('Nhánh Con', alignRight: true),
-              _headerCell('Tổng Đệ Quy', alignRight: true),
-              _headerCell('Tỷ Trọng', alignRight: true),
+              _headerCell(appTr('Hạng'), alignCenter: true),
+              _headerCell(appTr('Chi / Nhánh & Đời')),
+              _headerCell(appTr('Thành Viên'), alignCenter: true),
+              _headerCell(appTr('Trực Tiếp'), alignRight: true),
+              _headerCell(appTr('Nhánh Con'), alignRight: true),
+              _headerCell(appTr('Tổng Đệ Quy'), alignRight: true),
+              _headerCell(appTr('Tỷ Trọng'), alignRight: true),
             ],
           ),
           for (final row in rows) _buildDesktopRow(row, isHierarchy),
@@ -273,7 +278,7 @@ class _BranchHierarchyContributionTableState
                   vertical: 12,
                 ),
                 child: Text(
-                  'TỔNG PHẠM VI (${summary.branchCount} NHÁNH)',
+                  appTr('TỔNG PHẠM VI (${summary.branchCount} NHÁNH)'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -426,7 +431,7 @@ class _BranchHierarchyContributionTableState
                       children: [
                         if (row.generationLevel != null)
                           Text(
-                            'Đời ${row.generationLevel}',
+                            appTr('Đời ${row.generationLevel}'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 10.5,
@@ -435,7 +440,7 @@ class _BranchHierarchyContributionTableState
                           ),
                         if (row.hasChildren)
                           Text(
-                            '• ${row.childBranchCount} nhánh con',
+                            appTr('• ${row.childBranchCount} nhánh con'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 10.5,
@@ -451,7 +456,7 @@ class _BranchHierarchyContributionTableState
                   widget.onDrillDownBranch != null &&
                   row.hasChildren)
                 IconButton(
-                  tooltip: 'Xem riêng cây nhánh này',
+                  tooltip: appTr('Xem riêng cây nhánh này'),
                   icon: const Icon(
                     Icons.subdirectory_arrow_right_rounded,
                     size: 17,
@@ -489,7 +494,7 @@ class _BranchHierarchyContributionTableState
                 ),
               ),
               Text(
-                '${row.directContributionCount} phiếu',
+                appTr('${row.directContributionCount} phiếu'),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 10,
@@ -622,9 +627,13 @@ class _BranchHierarchyContributionTableState
                                 ),
                               ),
                               Text(
-                                '${row.generationLevel != null ? 'Đời ${row.generationLevel} • ' : ''}'
-                                '${row.directContributingMemberCount}/${row.directMemberCount} thành viên • '
-                                '${row.formattedSharePercent}',
+                                appTr(
+                                      '${row.generationLevel != null ? 'Đời ${row.generationLevel} • ' : ''}',
+                                    ) +
+                                    appTr(
+                                      '${row.directContributingMemberCount}/${row.directMemberCount} thành viên • ',
+                                    ) +
+                                    '${row.formattedSharePercent}',
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11,
@@ -637,7 +646,9 @@ class _BranchHierarchyContributionTableState
                         const SizedBox(width: 6),
                         if (isHierarchy && row.hasChildren)
                           IconButton(
-                            tooltip: isCollapsed ? 'Mở nhánh con' : 'Thu gọn',
+                            tooltip: isCollapsed
+                                ? appTr('Mở nhánh con')
+                                : appTr('Thu gọn'),
                             onPressed: () {
                               setState(() {
                                 if (isCollapsed) {
@@ -669,8 +680,8 @@ class _BranchHierarchyContributionTableState
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          const Text(
-                            'Tổng cộng dồn nhánh:',
+                          Text(
+                            appTr('Tổng cộng dồn nhánh:'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -705,7 +716,7 @@ class _BranchHierarchyContributionTableState
                         runSpacing: 4,
                         children: [
                           Text(
-                            'Trực tiếp: ${row.formattedDirectTotal}',
+                            appTr('Trực tiếp: ${row.formattedDirectTotal}'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -713,7 +724,9 @@ class _BranchHierarchyContributionTableState
                             ),
                           ),
                           Text(
-                            'Nhánh con: ${row.formattedDescendantsTotal}',
+                            appTr(
+                              'Nhánh con: ${row.formattedDescendantsTotal}',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -736,8 +749,8 @@ class _BranchHierarchyContributionTableState
                             Icons.subdirectory_arrow_right_rounded,
                             size: 15,
                           ),
-                          label: const Text(
-                            'Xem cây nhánh này',
+                          label: Text(
+                            appTr('Xem cây nhánh này'),
                             style: TextStyle(fontSize: 11.5),
                           ),
                           style: TextButton.styleFrom(

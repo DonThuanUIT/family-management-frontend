@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/settlement_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class SettlementRemoteDataSource {
   Future<SettlementModel> submitReceipts(
     SubmitReceiptsRequestDto request, {
@@ -103,7 +105,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       }
       return SettlementModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi nộp quyết toán không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi nộp quyết toán không hợp lệ'));
   }
 
   @override
@@ -122,7 +124,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       }
       return SettlementModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi đối soát quyết toán không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi đối soát quyết toán không hợp lệ'));
   }
 
   @override
@@ -141,7 +143,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       }
       return SettlementModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi từ chối chứng từ không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi từ chối chứng từ không hợp lệ'));
   }
 
   @override
@@ -160,7 +162,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       }
       return SettlementModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi xác nhận chênh lệch không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi xác nhận chênh lệch không hợp lệ'));
   }
 
   @override
@@ -174,7 +176,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       }
       return SettlementModel.fromJson(data);
     }
-    throw Exception('Không tìm thấy thông tin phiếu quyết toán $id');
+    throw Exception(appTr('Không tìm thấy thông tin phiếu quyết toán $id'));
   }
 
   @override
@@ -206,7 +208,7 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
         return SettlementModel.fromJson(data);
       }
     }
-    throw const FormatException('Dữ liệu hồ sơ quyết toán không hợp lệ');
+    throw FormatException(appTr('Dữ liệu hồ sơ quyết toán không hợp lệ'));
   }
 }
 

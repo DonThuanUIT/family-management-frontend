@@ -5,6 +5,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/backup_admin_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ tổng quan trạng thái mã hóa AES-256-GCM, lịch chạy tự động, 4 KPI và nút thao tác chính (US-74).
 class BackupOverviewHeaderCard extends StatelessWidget {
   final BackupOverviewModel overview;
@@ -31,11 +33,11 @@ class BackupOverviewHeaderCard extends StatelessWidget {
 
     final completedCard = _BackupKpiCard(
       icon: Icons.cloud_done_outlined,
-      title: 'Bản Sao Lưu Hoàn Tất',
-      valueText: '${overview.completedBackupCount} bản',
+      title: appTr('Bản Sao Lưu Hoàn Tất'),
+      valueText: appTr('${overview.completedBackupCount} bản'),
       subtitle: latest != null
-          ? 'Gần nhất: ${latest.formattedStartedAt}'
-          : 'Chưa có bản sao lưu hoàn tất',
+          ? appTr('Gần nhất: ${latest.formattedStartedAt}')
+          : appTr('Chưa có bản sao lưu hoàn tất'),
       accentColor: AppColors.emerald,
       bgColor: AppColors.emeraldSoft,
       borderColor: AppColors.emerald.withAlpha(70),
@@ -43,11 +45,13 @@ class BackupOverviewHeaderCard extends StatelessWidget {
 
     final scheduleCard = _BackupKpiCard(
       icon: Icons.schedule_rounded,
-      title: 'Lịch Sao Lưu Tự Động',
-      valueText: overview.schedulerEnabled ? 'Hằng tuần' : 'Đang tắt',
+      title: appTr('Lịch Sao Lưu Tự Động'),
+      valueText: overview.schedulerEnabled
+          ? appTr('Hằng tuần')
+          : appTr('Đang tắt'),
       subtitle: overview.schedulerEnabled
-          ? 'Kế tiếp: ${overview.formattedNextScheduledAt}'
-          : 'Chỉ kích hoạt sao lưu thủ công',
+          ? appTr('Kế tiếp: ${overview.formattedNextScheduledAt}')
+          : appTr('Chỉ kích hoạt sao lưu thủ công'),
       accentColor: AppColors.primary,
       bgColor: AppColors.primarySoft,
       borderColor: AppColors.primary.withAlpha(60),
@@ -55,11 +59,11 @@ class BackupOverviewHeaderCard extends StatelessWidget {
 
     final retentionCard = _BackupKpiCard(
       icon: Icons.inventory_2_outlined,
-      title: 'Thời Gian Lưu Giữ',
-      valueText: '${overview.retentionDays} ngày',
+      title: appTr('Thời Gian Lưu Giữ'),
+      valueText: appTr('${overview.retentionDays} ngày'),
       subtitle: latest != null
-          ? 'Kích thước gần nhất: ${latest.formattedFileSize}'
-          : 'Tự dọn tệp hết hạn quá thời gian lưu',
+          ? appTr('Kích thước gần nhất: ${latest.formattedFileSize}')
+          : appTr('Tự dọn tệp hết hạn quá thời gian lưu'),
       accentColor: AppColors.goldText,
       bgColor: AppColors.goldSoft,
       borderColor: AppColors.gold.withAlpha(90),
@@ -67,13 +71,17 @@ class BackupOverviewHeaderCard extends StatelessWidget {
 
     final integrityCard = _BackupKpiCard(
       icon: Icons.verified_user_outlined,
-      title: 'Toàn Vẹn Sổ Cái Gần Nhất',
+      title: appTr('Toàn Vẹn Sổ Cái Gần Nhất'),
       valueText: latest == null
-          ? 'Chưa rõ'
-          : (latest.chainValid == true ? 'Toàn vẹn' : 'Cần kiểm tra'),
+          ? appTr('Chưa rõ')
+          : (latest.chainValid == true
+                ? appTr('Toàn vẹn')
+                : appTr('Cần kiểm tra')),
       subtitle: latest != null
-          ? '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} giao dịch Sổ cái'
-          : 'Chưa có dữ liệu đối chiếu chuỗi hash',
+          ? appTr(
+              '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} giao dịch Sổ cái',
+            )
+          : appTr('Chưa có dữ liệu đối chiếu chuỗi hash'),
       accentColor: latest?.chainValid == false
           ? AppColors.danger
           : AppColors.tealLedger,
@@ -147,8 +155,8 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                         children: [
                           Text(
                             encryptionOk
-                                ? 'Mã hóa AES-256-GCM đang hoạt động'
-                                : 'Chưa cấu hình khóa mã hóa sao lưu',
+                                ? appTr('Mã hóa AES-256-GCM đang hoạt động')
+                                : appTr('Chưa cấu hình khóa mã hóa sao lưu'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 13.5,
@@ -161,8 +169,12 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             encryptionOk
-                                ? 'Bản sao lưu được nén, ký kiểm tra SHA-256 và chạy thử khôi phục trên schema cô lập, không ghi đè dữ liệu Sổ cái.'
-                                : 'Hệ thống từ chối tạo bản sao lưu không mã hóa khi thiếu biến cấu hình APP_BACKUP_PASSPHRASE.',
+                                ? appTr(
+                                    'Bản sao lưu được nén, ký kiểm tra SHA-256 và chạy thử khôi phục trên schema cô lập, không ghi đè dữ liệu Sổ cái.',
+                                  )
+                                : appTr(
+                                    'Hệ thống từ chối tạo bản sao lưu không mã hóa khi thiếu biến cấu hình APP_BACKUP_PASSPHRASE.',
+                                  ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -194,8 +206,8 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           : const Icon(Icons.backup_outlined, size: 18),
                       label: Text(
                         activeAction == 'create'
-                            ? 'Đang sao lưu...'
-                            : 'Tạo Sao Lưu Thủ Công',
+                            ? appTr('Đang sao lưu...')
+                            : appTr('Tạo Sao Lưu Thủ Công'),
                       ),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -217,8 +229,8 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           : const Icon(Icons.restore_page_outlined, size: 18),
                       label: Text(
                         activeAction == 'restoreLatest'
-                            ? 'Đang chạy thử...'
-                            : 'Phục Hồi An Toàn Gần Nhất',
+                            ? appTr('Đang chạy thử...')
+                            : appTr('Phục Hồi An Toàn Gần Nhất'),
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.tealLedger,

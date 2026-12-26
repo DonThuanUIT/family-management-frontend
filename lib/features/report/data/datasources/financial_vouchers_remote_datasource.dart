@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/financial_vouchers_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Remote data source gọi API Báo cáo Chứng từ Tài chính Sự kiện (US-70).
 class FinancialVouchersRemoteDataSource {
   final Dio _dio;
@@ -39,7 +41,7 @@ class FinancialVouchersRemoteDataSource {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Không nhận được dữ liệu tệp xuất báo cáo.');
+      throw FormatException(appTr('Không nhận được dữ liệu tệp xuất báo cáo.'));
     }
     return Uint8List.fromList(data);
   }
@@ -54,8 +56,8 @@ class FinancialVouchersRemoteDataSource {
       }
       return body;
     }
-    throw const FormatException(
-      'Dữ liệu báo cáo chứng từ tài chính không hợp lệ.',
+    throw FormatException(
+      appTr('Dữ liệu báo cáo chứng từ tài chính không hợp lệ.'),
     );
   }
 }

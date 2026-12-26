@@ -8,6 +8,8 @@ import '../../data/models/immutable_ledger_integrity_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import 'immutable_ledger_widgets.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Ngăn chi tiết giao dịch Sổ cái bất biến (dùng chung cho Drawer Desktop và BottomSheet Mobile).
 /// Tuyệt đối không chứa bất kỳ nút Sửa hoặc Xóa nào; chỉ hiển thị chứng thực SHA-256,
 /// liên kết hai chiều US-62 và nút Đề xuất bù trừ (US-15) theo đúng RBAC.
@@ -67,7 +69,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                errorMessage ?? 'Không tải được chi tiết giao dịch.',
+                errorMessage ?? appTr('Không tải được chi tiết giao dịch.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -75,7 +77,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              OutlinedButton(onPressed: onClose, child: const Text('Đóng')),
+              OutlinedButton(onPressed: onClose, child: Text(appTr('Đóng'))),
             ],
           ),
         ),
@@ -119,7 +121,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                               border: Border.all(color: AppColors.border),
                             ),
                             child: Text(
-                              'Khối #$blockNumber',
+                              appTr('Khối #$blockNumber'),
                               style: const TextStyle(
                                 fontFamily: AppTypography.monoFamily,
                                 fontSize: 11.5,
@@ -164,7 +166,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onClose,
-                tooltip: 'Đóng chi tiết',
+                tooltip: appTr('Đóng chi tiết'),
                 icon: const Icon(Icons.close, color: AppColors.inkSecondary),
               ),
             ],
@@ -212,7 +214,9 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Số dư sau giao dịch: ${AppFormatters.formatVnd(current.runningBalance)}',
+                      appTr(
+                        'Số dư sau giao dịch: ${AppFormatters.formatVnd(current.runningBalance)}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 12.5,
@@ -285,8 +289,10 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
-                  child: const Text(
-                    'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành giao dịch điều chỉnh mới.',
+                  child: Text(
+                    appTr(
+                      'Sổ cái chỉ ghi nối — không thể Sửa hoặc Xóa. Mọi điều chỉnh được lập thành giao dịch điều chỉnh mới.',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -323,7 +329,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        child: const Text('Đề xuất điều chỉnh'),
+        child: Text(appTr('Đề xuất điều chỉnh')),
       );
     }
 
@@ -335,8 +341,8 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(color: AppColors.gold),
         ),
-        child: const Text(
-          'Đang chờ duyệt điều chỉnh',
+        child: Text(
+          appTr('Đang chờ duyệt điều chỉnh'),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 11,
@@ -354,7 +360,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.full),
         border: Border.all(color: AppColors.tealLedger.withValues(alpha: 0.3)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
@@ -364,7 +370,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
           ),
           SizedBox(width: 5),
           Text(
-            'Chỉ đọc',
+            appTr('Chỉ đọc'),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 11.5,
@@ -432,7 +438,7 @@ class _Sha256ProofCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Chứng thực chuỗi SHA-256',
+                      appTr('Chứng thực chuỗi SHA-256'),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
@@ -443,7 +449,7 @@ class _Sha256ProofCard extends StatelessWidget {
                 ],
               ),
               Text(
-                isBroken ? 'Sai lệch băm!' : 'Khớp toàn vẹn',
+                isBroken ? appTr('Sai lệch băm!') : appTr('Khớp toàn vẹn'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -462,7 +468,7 @@ class _Sha256ProofCard extends StatelessWidget {
           const SizedBox(height: 10),
 
           _HashBox(
-            label: 'MÃ BĂM KHỐI TRƯỚC (previousHash)',
+            label: appTr('MÃ BĂM KHỐI TRƯỚC (previousHash)'),
             hashValue: previousHash.isEmpty ? 'GENESIS' : previousHash,
             borderColor: AppColors.border,
             onCopy: () =>
@@ -473,7 +479,9 @@ class _Sha256ProofCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Center(
               child: Text(
-                isBroken ? '↓ Không khớp liên kết chuỗi' : '↓ Nối chuỗi hợp lệ',
+                isBroken
+                    ? appTr('↓ Không khớp liên kết chuỗi')
+                    : appTr('↓ Nối chuỗi hợp lệ'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -484,7 +492,7 @@ class _Sha256ProofCard extends StatelessWidget {
           ),
 
           _HashBox(
-            label: 'MÃ BĂM NIÊM PHONG (recordHash)',
+            label: appTr('MÃ BĂM NIÊM PHONG (recordHash)'),
             hashValue: recordHash,
             borderColor: borderColor,
             onCopy: () => onCopyHash(recordHash),
@@ -537,10 +545,10 @@ class _HashBox extends StatelessWidget {
               ),
               InkWell(
                 onTap: onCopy,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Text(
-                    'Sao chép',
+                    appTr('Sao chép'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -584,12 +592,12 @@ class _AccountingInfoCard extends StatelessWidget {
         ? item.createdByName!
         : (item.createdByAccountId.isNotEmpty
               ? item.createdByAccountId
-              : 'Hệ thống');
+              : appTr('Hệ thống'));
     final approvedBy = item.approvedByName?.trim().isNotEmpty == true
         ? item.approvedByName!
         : (item.approvedByAccountId.isNotEmpty
               ? item.approvedByAccountId
-              : 'Trưởng tộc');
+              : appTr('Trưởng tộc'));
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -606,14 +614,14 @@ class _AccountingInfoCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _InfoCell(
-                  label: 'Thời gian ghi sổ',
+                  label: appTr('Thời gian ghi sổ'),
                   value: createdDateStr,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _InfoCell(
-                  label: 'Hạng mục / Sự kiện',
+                  label: appTr('Hạng mục / Sự kiện'),
                   value: categoryOrEvent,
                 ),
               ),
@@ -624,11 +632,17 @@ class _AccountingInfoCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _InfoCell(label: 'Người ghi nhận', value: createdBy),
+                child: _InfoCell(
+                  label: appTr('Người ghi nhận'),
+                  value: createdBy,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _InfoCell(label: 'Người phê duyệt', value: approvedBy),
+                child: _InfoCell(
+                  label: appTr('Người phê duyệt'),
+                  value: approvedBy,
+                ),
               ),
             ],
           ),
@@ -636,7 +650,7 @@ class _AccountingInfoCard extends StatelessWidget {
               item.adjustmentReason!.trim().isNotEmpty) ...[
             const Divider(height: 20, color: AppColors.border),
             _InfoCell(
-              label: 'Lý do giải trình điều chỉnh',
+              label: appTr('Lý do giải trình điều chỉnh'),
               value: item.adjustmentReason!,
             ),
           ],
@@ -706,8 +720,8 @@ class _OriginalTransactionLinkCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'LIÊN KẾT GIAO DỊCH GỐC',
+          Text(
+            appTr('LIÊN KẾT GIAO DỊCH GỐC'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -801,7 +815,7 @@ class _AdjustmentLinksCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'BÚT TOÁN BÙ TRỪ LIÊN QUAN (${adjustments.length})',
+            appTr('BÚT TOÁN BÙ TRỪ LIÊN QUAN (${adjustments.length})'),
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,

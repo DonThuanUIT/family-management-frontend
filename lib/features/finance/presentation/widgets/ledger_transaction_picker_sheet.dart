@@ -10,6 +10,8 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng / Modal chọn giao dịch gốc từ Sổ cái Quỹ chung bất biến (GET /api/v1/ledger).
 class LedgerTransactionPickerSheet extends ConsumerStatefulWidget {
   final String? selectedTransactionId;
@@ -95,8 +97,8 @@ class _LedgerTransactionPickerSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Chọn Giao Dịch Gốc Từ Sổ Cái',
+                        Text(
+                          appTr('Chọn Giao Dịch Gốc Từ Sổ Cái'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -105,7 +107,9 @@ class _LedgerTransactionPickerSheetState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Số dư Quỹ chung hiện tại: ${AppFormatters.formatVnd(state.currentFundBalance)}',
+                          appTr(
+                            'Số dư Quỹ chung hiện tại: ${AppFormatters.formatVnd(state.currentFundBalance)}',
+                          ),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -116,7 +120,7 @@ class _LedgerTransactionPickerSheetState
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Làm mới',
+                    tooltip: appTr('Làm mới'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -127,7 +131,7 @@ class _LedgerTransactionPickerSheetState
                     icon: const Icon(Icons.refresh, color: Color(0xFF58413F)),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: appTr('Đóng'),
                     constraints: const BoxConstraints(
                       minWidth: 48,
                       minHeight: 48,
@@ -151,7 +155,9 @@ class _LedgerTransactionPickerSheetState
                     controller: _searchController,
                     onChanged: _onSearchChanged,
                     decoration: InputDecoration(
-                      hintText: 'Tìm theo mã giao dịch (LDG...), nội dung, sự kiện...',
+                      hintText: appTr(
+                        'Tìm theo mã giao dịch (LDG...), nội dung, sự kiện...',
+                      ),
                       hintStyle: const TextStyle(
                         fontSize: 14,
                         color: Color(0xFF8B716E),
@@ -194,7 +200,7 @@ class _LedgerTransactionPickerSheetState
                     child: Row(
                       children: [
                         _buildFilterChip(
-                          label: 'Tất cả',
+                          label: appTr('Tất cả'),
                           isSelected: state.selectedType == null,
                           onTap: () => ref
                               .read(ledgerPickerProvider.notifier)
@@ -292,12 +298,12 @@ class _LedgerTransactionPickerSheetState
                   borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
                   border: Border(bottom: BorderSide(color: Color(0xFFE6DFD8))),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     SizedBox(
                       width: 175,
                       child: Text(
-                        'MÃ GD / NGÀY',
+                        appTr('MÃ GD / NGÀY'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -307,7 +313,7 @@ class _LedgerTransactionPickerSheetState
                     ),
                     Expanded(
                       child: Text(
-                        'LOẠI & NỘI DUNG',
+                        appTr('LOẠI & NỘI DUNG'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -318,7 +324,7 @@ class _LedgerTransactionPickerSheetState
                     SizedBox(
                       width: 155,
                       child: Text(
-                        'SỐ TIỀN GD',
+                        appTr('SỐ TIỀN GD'),
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 12,
@@ -331,7 +337,7 @@ class _LedgerTransactionPickerSheetState
                     SizedBox(
                       width: 145,
                       child: Text(
-                        'THAO TÁC',
+                        appTr('THAO TÁC'),
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 12,
@@ -426,7 +432,9 @@ class _LedgerTransactionPickerSheetState
                   ] else if (item.hasAdjustments) ...[
                     const SizedBox(height: 5),
                     Text(
-                      'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                      appTr(
+                        'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                      ),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -453,7 +461,9 @@ class _LedgerTransactionPickerSheetState
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Số dư: ${AppFormatters.formatVnd(item.runningBalance)}',
+                    appTr(
+                      'Số dư: ${AppFormatters.formatVnd(item.runningBalance)}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.monoFamily,
                       fontSize: 11.5,
@@ -568,7 +578,9 @@ class _LedgerTransactionPickerSheetState
                 ] else if (item.hasAdjustments) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                    appTr(
+                      'Đã có ${item.adjustmentCount} điều chỉnh • Ròng: ${formatSignedLedgerVnd(item.netAdjustedAmount)}',
+                    ),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -600,7 +612,9 @@ class _LedgerTransactionPickerSheetState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Giao dịch ${item.transactionId} đang có đề xuất chờ Trưởng tộc xử lý. Vui lòng chờ hoàn tất trước khi lập đề xuất mới.',
+                appTr(
+                  'Giao dịch ${item.transactionId} đang có đề xuất chờ Trưởng tộc xử lý. Vui lòng chờ hoàn tất trước khi lập đề xuất mới.',
+                ),
               ),
               backgroundColor: AppTheme.secondaryGold,
               behavior: SnackBarBehavior.floating,
@@ -615,8 +629,8 @@ class _LedgerTransactionPickerSheetState
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: const Text(
-          'Đang chờ duyệt',
+        child: Text(
+          appTr('Đang chờ duyệt'),
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       );
@@ -634,8 +648,8 @@ class _LedgerTransactionPickerSheetState
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: const Text(
-          'Đang chọn',
+        child: Text(
+          appTr('Đang chọn'),
           style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
         ),
       );
@@ -650,8 +664,8 @@ class _LedgerTransactionPickerSheetState
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      child: const Text(
-        'Chọn giao dịch',
+      child: Text(
+        appTr('Chọn giao dịch'),
         style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
       ),
     );
@@ -682,7 +696,7 @@ class _LedgerTransactionPickerSheetState
                 foregroundColor: Colors.white,
               ),
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Tải lại Sổ cái'),
+              label: Text(appTr('Tải lại Sổ cái')),
             ),
           ],
         ),
@@ -691,7 +705,7 @@ class _LedgerTransactionPickerSheetState
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(28),
         child: Column(
@@ -704,7 +718,7 @@ class _LedgerTransactionPickerSheetState
             ),
             SizedBox(height: 10),
             Text(
-              'Không tìm thấy giao dịch Sổ cái phù hợp',
+              appTr('Không tìm thấy giao dịch Sổ cái phù hợp'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -713,7 +727,7 @@ class _LedgerTransactionPickerSheetState
             ),
             SizedBox(height: 4),
             Text(
-              'Hãy thử xóa từ khóa tìm kiếm hoặc chọn bộ lọc "Tất cả".',
+              appTr('Hãy thử xóa từ khóa tìm kiếm hoặc chọn bộ lọc "Tất cả".'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
             ),
@@ -760,14 +774,14 @@ class _LockedPendingBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.lock_clock_outlined, size: 14, color: Color(0xFFB8860B)),
           SizedBox(width: 4),
           Flexible(
             child: Text(
-              'Đang có đề xuất chờ duyệt (Khóa chọn)',
+              appTr('Đang có đề xuất chờ duyệt (Khóa chọn)'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

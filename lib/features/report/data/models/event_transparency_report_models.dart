@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái cân đối thu - chi trong Báo cáo minh bạch sự kiện (US-14).
 enum TransparencyBalanceStatus {
   surplus('SURPLUS', 'Tiền còn dư'),
@@ -10,9 +12,10 @@ enum TransparencyBalanceStatus {
   balanced('BALANCED', 'Cân bằng');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const TransparencyBalanceStatus(this.code, this.displayName);
+  const TransparencyBalanceStatus(this.code, this._displayName);
 
   static TransparencyBalanceStatus fromCode(String? code) {
     final normalized = (code ?? '').trim().toUpperCase();
@@ -110,10 +113,11 @@ class ActualExpenseItemModel {
       settlementVoucherId: json['settlementVoucherId']?.toString() ?? '',
       advanceVoucherId: json['advanceVoucherId']?.toString() ?? '',
       taskId: json['taskId']?.toString() ?? '',
-      taskName: json['taskName']?.toString() ?? 'Hạng mục công việc',
+      taskName: json['taskName']?.toString() ?? appTr('Hạng mục công việc'),
       recipientMemberId: json['recipientMemberId']?.toString() ?? '',
       recipientMemberName:
-          json['recipientMemberName']?.toString() ?? 'Thành viên dòng họ',
+          json['recipientMemberName']?.toString() ??
+          appTr('Thành viên dòng họ'),
       advanceAmount: _parseDouble(json['advanceAmount']),
       actualExpenseAmount: _parseDouble(json['actualExpenseAmount']),
       differenceAmount: _parseDouble(json['differenceAmount']),
@@ -144,9 +148,9 @@ class ActualExpenseItemModel {
   String get statusDisplayName {
     final normalized = status.trim().toLowerCase();
     return switch (normalized) {
-      'settled' || 'datattoan' || 'da_tat_toan' => 'Đã hoàn tất',
-      'valid' || 'hople' || 'hop_le' => 'Hợp lệ',
-      _ => status.isEmpty ? 'Đã đối soát' : status,
+      'settled' || 'datattoan' || 'da_tat_toan' => appTr('Đã hoàn tất'),
+      'valid' || 'hople' || 'hop_le' => appTr('Hợp lệ'),
+      _ => status.isEmpty ? appTr('Đã đối soát') : status,
     };
   }
 
@@ -183,9 +187,9 @@ class ActualExpenseItemModel {
   }
 
   String get differenceLabel {
-    if (isAdditionalPayment) return 'Chi bổ sung';
-    if (isRefund) return 'Hoàn thừa quỹ';
-    return 'Khớp tạm ứng';
+    if (isAdditionalPayment) return appTr('Chi bổ sung');
+    if (isRefund) return appTr('Hoàn thừa quỹ');
+    return appTr('Khớp tạm ứng');
   }
 }
 
@@ -276,7 +280,7 @@ class EventTransparencyReportModel {
 
     return EventTransparencyReportModel(
       eventId: json['eventId']?.toString() ?? '',
-      eventName: json['eventName']?.toString() ?? 'Sự kiện dòng họ',
+      eventName: json['eventName']?.toString() ?? appTr('Sự kiện dòng họ'),
       clanId: json['clanId']?.toString() ?? '',
       eventStatus: rawStatus,
       eventDatetime: _parseDateTime(json['eventDatetime']),
@@ -343,13 +347,13 @@ class EventTransparencyReportModel {
 
   String get eventStatusDisplayName {
     return switch (eventStatus.trim().toLowerCase()) {
-      'draft' => 'Bản nháp',
-      'registrationopen' => 'Đang mở đăng ký',
-      'registrationclosed' => 'Đã chốt danh sách',
-      'ongoing' => 'Đang diễn ra',
-      'ended' => 'Đã kết thúc',
-      'closed' => 'Đã khóa sổ minh bạch',
-      _ => eventStatus.isEmpty ? 'Đang cập nhật' : eventStatus,
+      'draft' => appTr('Bản nháp'),
+      'registrationopen' => appTr('Đang mở đăng ký'),
+      'registrationclosed' => appTr('Đã chốt danh sách'),
+      'ongoing' => appTr('Đang diễn ra'),
+      'ended' => appTr('Đã kết thúc'),
+      'closed' => appTr('Đã khóa sổ minh bạch'),
+      _ => eventStatus.isEmpty ? appTr('Đang cập nhật') : eventStatus,
     };
   }
 

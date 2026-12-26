@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/heritage_shell_scope.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// The mobile shell already shows the route title. Keep report actions in the body.
 class ReportScaffold extends StatelessWidget {
   const ReportScaffold({
@@ -40,7 +42,7 @@ class ReportScaffold extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => context.go('/reports'),
                   icon: const Icon(Icons.arrow_back),
-                  label: const Text('Báo cáo'),
+                  label: Text(appTr('Báo cáo')),
                 ),
               const Spacer(),
               ...actions,

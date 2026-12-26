@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// 4 thẻ KPI tổng hợp toàn phạm vi cho Báo cáo Đóng góp theo Nhánh (US-69).
 class BranchContributionsSummaryCards extends StatelessWidget {
   final BranchContributionsSummaryModel summary;
@@ -15,7 +17,7 @@ class BranchContributionsSummaryCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalCard = _KpiCard(
       icon: Icons.account_balance_outlined,
-      title: 'Tổng Đóng Góp Phạm Vi',
+      title: appTr('Tổng Đóng Góp Phạm Vi'),
       valueText: AppFormatters.formatVnd(summary.clanTotalAmount.round()),
       subtitle:
           'TM: ${AppFormatters.formatVnd(summary.clanCashAmount.round())} • '
@@ -27,11 +29,13 @@ class BranchContributionsSummaryCards extends StatelessWidget {
 
     final topBranchCard = _KpiCard(
       icon: Icons.emoji_events_outlined,
-      title: 'Chi Nhánh Dẫn Đầu',
-      valueText: summary.topBranchName ?? 'Chưa có dữ liệu',
+      title: appTr('Chi Nhánh Dẫn Đầu'),
+      valueText: summary.topBranchName ?? appTr('Chưa có dữ liệu'),
       subtitle: summary.topBranchId != null
-          ? 'Đóng góp: ${AppFormatters.formatVnd(summary.topBranchAmount.round())}'
-          : 'Chưa phát sinh đóng góp',
+          ? appTr(
+              'Đóng góp: ${AppFormatters.formatVnd(summary.topBranchAmount.round())}',
+            )
+          : appTr('Chưa phát sinh đóng góp'),
       accentColor: AppColors.amber,
       bgColor: AppColors.goldSoft,
       borderColor: const Color(0xFFF2D7A0),
@@ -41,10 +45,10 @@ class BranchContributionsSummaryCards extends StatelessWidget {
     final participationPct = (summary.participationRate * 100).round();
     final participationCard = _KpiCard(
       icon: Icons.account_tree_outlined,
-      title: 'Chi Nhánh Tham Gia',
+      title: appTr('Chi Nhánh Tham Gia'),
       valueText:
           '${summary.contributingBranchCount} / ${summary.branchCount} chi',
-      subtitle: 'Tỷ lệ hưởng ứng $participationPct% trong phạm vi',
+      subtitle: appTr('Tỷ lệ hưởng ứng $participationPct% trong phạm vi'),
       accentColor: AppColors.emerald,
       bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),
@@ -52,9 +56,9 @@ class BranchContributionsSummaryCards extends StatelessWidget {
 
     final avgCard = _KpiCard(
       icon: Icons.analytics_outlined,
-      title: 'Bình Quân Mỗi Chi',
+      title: appTr('Bình Quân Mỗi Chi'),
       valueText: AppFormatters.formatVnd(summary.averagePerBranch.round()),
-      subtitle: 'Trung bình trên ${summary.branchCount} cành nhánh',
+      subtitle: appTr('Trung bình trên ${summary.branchCount} cành nhánh'),
       accentColor: AppColors.tealLedger,
       bgColor: const Color(0xFFF1FBF9),
       borderColor: const Color(0xFFBFE8DF),

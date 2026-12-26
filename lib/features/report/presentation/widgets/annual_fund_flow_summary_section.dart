@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 
 import '../../data/models/annual_fund_flow_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối tổng hợp sức khỏe tài chính toàn khoảng năm và biểu ngữ xác thực khớp sổ cái (US-71).
 class AnnualFundFlowSummarySection extends StatelessWidget {
   final AnnualFundFlowReportModel report;
@@ -24,9 +26,9 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
 
     final closingCard = _FundKpiCard(
       icon: Icons.account_balance_wallet_outlined,
-      title: 'Số Dư Quỹ Chung Hiện Tại',
+      title: appTr('Số Dư Quỹ Chung Hiện Tại'),
       valueText: s.formattedClosingBalance,
-      subtitle: 'Đầu kỳ phạm vi: ${s.formattedOpeningBalance}',
+      subtitle: appTr('Đầu kỳ phạm vi: ${s.formattedOpeningBalance}'),
       accentColor: AppColors.primary,
       bgColor: AppColors.primarySoft,
       borderColor: const Color(0xFFEBC5C5),
@@ -34,9 +36,11 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
 
     final incomeCard = _FundKpiCard(
       icon: Icons.trending_up_rounded,
-      title: 'Tổng Thu Quỹ Chung',
+      title: appTr('Tổng Thu Quỹ Chung'),
       valueText: s.formattedTotalIncome,
-      subtitle: 'Tiền còn dư kết chuyển: ${s.formattedEventSurplusTotal}',
+      subtitle: appTr(
+        'Tiền còn dư kết chuyển: ${s.formattedEventSurplusTotal}',
+      ),
       accentColor: AppColors.emerald,
       bgColor: AppColors.emeraldSoft,
       borderColor: const Color(0xFFC9EAD0),
@@ -44,9 +48,9 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
 
     final expenseCard = _FundKpiCard(
       icon: Icons.foundation_outlined,
-      title: 'Tổng Chi Việc Lớn',
+      title: appTr('Tổng Chi Việc Lớn'),
       valueText: s.formattedCommonFundExpense,
-      subtitle: 'Tổng chi toàn khoảng: ${s.formattedTotalExpense}',
+      subtitle: appTr('Tổng chi toàn khoảng: ${s.formattedTotalExpense}'),
       accentColor: AppColors.amber,
       bgColor: AppColors.goldSoft,
       borderColor: const Color(0xFFF2D7A0),
@@ -54,9 +58,9 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
 
     final netChangeCard = _FundKpiCard(
       icon: Icons.swap_vert_rounded,
-      title: 'Biến Động Ròng Quỹ',
+      title: appTr('Biến Động Ròng Quỹ'),
       valueText: s.formattedNetChange,
-      subtitle: 'Qua ${s.yearCount} năm tài chính',
+      subtitle: appTr('Qua ${s.yearCount} năm tài chính'),
       accentColor: s.netChange >= 0 ? AppColors.tealLedger : AppColors.danger,
       bgColor: s.netChange >= 0
           ? const Color(0xFFF1FBF9)
@@ -119,8 +123,8 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                       children: [
                         Text(
                           isConsistent
-                              ? 'Khớp Sổ Cái Bất Biến (SHA-256)'
-                              : 'Phát Hiện Chênh Lệch Khớp Sổ Cái',
+                              ? appTr('Khớp Sổ Cái Bất Biến (SHA-256)')
+                              : appTr('Phát Hiện Chênh Lệch Khớp Sổ Cái'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 13.5,
@@ -133,8 +137,12 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           isConsistent
-                              ? 'Toàn bộ ${s.yearCount} năm tài chính khớp công thức: Đầu kỳ + Tổng thu − Tổng chi = Số dư cuối kỳ'
-                              : 'Phát hiện chênh lệch số học tại năm: ${inconsistent.map((y) => y.year).join(', ')}. Vui lòng đối chiếu trực tiếp trên Sổ cái.',
+                              ? appTr(
+                                  'Toàn bộ ${s.yearCount} năm tài chính khớp công thức: Đầu kỳ + Tổng thu − Tổng chi = Số dư cuối kỳ',
+                                )
+                              : appTr(
+                                  'Phát hiện chênh lệch số học tại năm: ${inconsistent.map((y) => y.year).join(', ')}. Vui lòng đối chiếu trực tiếp trên Sổ cái.',
+                                ),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11.5,
@@ -151,7 +159,9 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onOpenLedger,
                 icon: const Icon(Icons.menu_book_outlined, size: 16),
-                label: Text(isConsistent ? 'Mở Sổ Cái' : 'Kiểm Tra Sổ Cái'),
+                label: Text(
+                  isConsistent ? appTr('Mở Sổ Cái') : appTr('Kiểm Tra Sổ Cái'),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: isConsistent
                       ? AppColors.emerald

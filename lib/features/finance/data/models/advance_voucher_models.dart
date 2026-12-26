@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái phiếu tạm ứng sự kiện theo backend Flyway V25, V26 và enum `AdvanceVoucherStatus`.
 enum AdvanceVoucherStatusEnum {
   pendingDisbursement('ChoGiaoTien', 'Chờ giao tiền'),
@@ -12,9 +14,10 @@ enum AdvanceVoucherStatusEnum {
   overdue('QuaHan', 'Quá hạn quyết toán');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const AdvanceVoucherStatusEnum(this.code, this.displayName);
+  const AdvanceVoucherStatusEnum(this.code, this._displayName);
 
   static AdvanceVoucherStatusEnum fromCode(String? code) {
     if (code == null) return AdvanceVoucherStatusEnum.pendingDisbursement;
@@ -190,8 +193,8 @@ class AdvanceVoucherModel {
   String get overdueDurationText {
     if (!isOverdue) return '';
     final days = overdueDays;
-    if (days == 0) return 'Quá hạn hôm nay';
-    return 'Quá hạn $days ngày';
+    if (days == 0) return appTr('Quá hạn hôm nay');
+    return appTr('Quá hạn $days ngày');
   }
 
   factory AdvanceVoucherModel.fromJson(Map<String, dynamic> json) {

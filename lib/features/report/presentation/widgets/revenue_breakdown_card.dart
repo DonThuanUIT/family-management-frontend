@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ hiển thị Giá Trị Hiện Vật Quy Đổi (loại trừ hiện vật hoàn trả).
 class InKindSummaryCard extends StatelessWidget {
   final EventTransparencyReportModel report;
@@ -52,9 +54,9 @@ class InKindSummaryCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Giá Trị Hiện Vật Quy Đổi',
+                        appTr('Giá Trị Hiện Vật Quy Đổi'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 13.5,
@@ -73,7 +75,9 @@ class InKindSummaryCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '${report.inKindContributionCount} lượt hiện vật',
+                        appTr(
+                          '${report.inKindContributionCount} lượt hiện vật',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -97,8 +101,10 @@ class InKindSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                const Text(
-                  'Chỉ tính các lễ vật, vật phẩm phục vụ nghi lễ hoặc nhập kho Từ Đường; không tính các hiện vật đã hoàn trả lại người đóng góp.',
+                Text(
+                  appTr(
+                    'Chỉ tính các lễ vật, vật phẩm phục vụ nghi lễ hoặc nhập kho Từ Đường; không tính các hiện vật đã hoàn trả lại người đóng góp.',
+                  ),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11.5,
@@ -168,8 +174,8 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          '1. Chi Tiết Thu Công Đức',
+                        Text(
+                          appTr('1. Chi Tiết Thu Công Đức'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 14.5,
@@ -179,7 +185,9 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Tổng thu hợp nhất: ${AppFormatters.formatVnd(report.totalRevenueValue.round())}',
+                          appTr(
+                            'Tổng thu hợp nhất: ${AppFormatters.formatVnd(report.totalRevenueValue.round())}',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -207,9 +215,10 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
               child: Column(
                 children: [
                   _RevenueChannelRow(
-                    title: 'Tiền mặt đóng trực tiếp',
-                    subtitle:
-                        'Tiếp nhận tại bàn lễ tân / trực tiếp ($directPct% tiền mặt)',
+                    title: appTr('Tiền mặt đóng trực tiếp'),
+                    subtitle: appTr(
+                      'Tiếp nhận tại bàn lễ tân / trực tiếp ($directPct% tiền mặt)',
+                    ),
                     amountText: AppFormatters.formatVnd(
                       report.cashDirectAmount.round(),
                     ),
@@ -218,9 +227,10 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                   ),
                   const SizedBox(height: 12),
                   _RevenueChannelRow(
-                    title: 'Chuyển khoản ngân hàng',
-                    subtitle:
-                        'Con cháu ở xa hoặc quét mã trực tuyến ($bankPct% tiền mặt)',
+                    title: appTr('Chuyển khoản ngân hàng'),
+                    subtitle: appTr(
+                      'Con cháu ở xa hoặc quét mã trực tuyến ($bankPct% tiền mặt)',
+                    ),
                     amountText: AppFormatters.formatVnd(
                       report.bankTransferAmount.round(),
                     ),
@@ -238,8 +248,8 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Quy đổi hiện vật công đức',
+                              Text(
+                                appTr('Quy đổi hiện vật công đức'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 13,
@@ -249,7 +259,9 @@ class _RevenueBreakdownCardState extends State<RevenueBreakdownCard> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${report.inKindContributionCount} lượt đóng góp hiện vật hợp lệ',
+                                appTr(
+                                  '${report.inKindContributionCount} lượt đóng góp hiện vật hợp lệ',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11.5,

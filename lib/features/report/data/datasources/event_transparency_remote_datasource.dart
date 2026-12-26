@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Remote data source gọi trực tiếp API Báo Cáo Thu Chi Minh Bạch (US-14).
 class EventTransparencyRemoteDataSource {
   final Dio _dio;
@@ -35,7 +37,7 @@ class EventTransparencyRemoteDataSource {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Không nhận được dữ liệu tệp báo cáo.');
+      throw FormatException(appTr('Không nhận được dữ liệu tệp báo cáo.'));
     }
     return Uint8List.fromList(data);
   }
@@ -50,6 +52,6 @@ class EventTransparencyRemoteDataSource {
       }
       return body;
     }
-    throw const FormatException('Dữ liệu báo cáo minh bạch không hợp lệ.');
+    throw FormatException(appTr('Dữ liệu báo cáo minh bạch không hợp lệ.'));
   }
 }

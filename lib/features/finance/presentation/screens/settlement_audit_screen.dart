@@ -23,6 +23,8 @@ import '../widgets/confirm_settlement_balance_dialog.dart';
 import '../widgets/reject_settlement_dialog.dart';
 import '../widgets/submit_settlement_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Đối Soát & Quyết Toán Chi Tiêu Sự Kiện dành cho Thủ Quỹ & BTC (Task #193, #196, #199).
 class SettlementAuditScreen extends ConsumerStatefulWidget {
   final String eventId;
@@ -52,25 +54,29 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
   String _loadErrorMessage(Object error) {
     if (error is DioException) {
       return switch (error.type) {
-        DioExceptionType.connectionError =>
+        DioExceptionType.connectionError => appTr(
           'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+        ),
         DioExceptionType.connectionTimeout ||
         DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout =>
+        DioExceptionType.receiveTimeout => appTr(
           'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+        ),
         _ => switch (error.response?.statusCode ?? 0) {
-          401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-          403 => 'Bạn không có quyền xem hồ sơ quyết toán của sự kiện này.',
-          404 => 'Không tìm thấy dữ liệu quyết toán được yêu cầu.',
-          >= 500 => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
-          _ => 'Không thể tải hồ sơ quyết toán. Vui lòng thử lại.',
+          401 => appTr('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'),
+          403 => appTr(
+            'Bạn không có quyền xem hồ sơ quyết toán của sự kiện này.',
+          ),
+          404 => appTr('Không tìm thấy dữ liệu quyết toán được yêu cầu.'),
+          >= 500 => appTr('Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'),
+          _ => appTr('Không thể tải hồ sơ quyết toán. Vui lòng thử lại.'),
         },
       };
     }
     if (error is FormatException || error is TypeError) {
-      return 'Máy chủ trả về dữ liệu quyết toán không hợp lệ.';
+      return appTr('Máy chủ trả về dữ liệu quyết toán không hợp lệ.');
     }
-    return 'Không thể tải hồ sơ quyết toán. Vui lòng thử lại.';
+    return appTr('Không thể tải hồ sơ quyết toán. Vui lòng thử lại.');
   }
 
   @override
@@ -136,7 +142,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
       showErrorMessageBox(
         context: context,
         error: error,
-        title: 'Không thể tải tệp hóa đơn',
+        title: appTr('Không thể tải tệp hóa đơn'),
       );
     }
   }
@@ -167,7 +173,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
@@ -177,7 +183,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Không thể tải hình ảnh hóa đơn',
+                          appTr('Không thể tải hình ảnh hóa đơn'),
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -222,12 +228,12 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
       controllers: [actualCtrl, notesCtrl],
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.fact_check_rounded, color: emeraldColor, size: 22),
             SizedBox(width: 8),
             Text(
-              'Duyệt Đối Soát Quyết Toán',
+              appTr('Duyệt Đối Soát Quyết Toán'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ],
@@ -238,12 +244,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Xác nhận duyệt chứng từ hợp lệ cho phiếu tạm ứng ${item.advance.advanceVoucherId}.',
+                appTr(
+                  'Xác nhận duyệt chứng từ hợp lệ cho phiếu tạm ứng ${item.advance.advanceVoucherId}.',
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF6B5E55)),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Số tiền thực chi được duyệt (VNĐ):',
+              Text(
+                appTr('Số tiền thực chi được duyệt (VNĐ):'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
@@ -261,16 +269,16 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Ghi chú của Thủ quỹ:',
+              Text(
+                appTr('Ghi chú của Thủ quỹ:'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: notesCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  hintText: 'Nhập ghi chú đối soát...',
+                decoration: InputDecoration(
+                  hintText: appTr('Nhập ghi chú đối soát...'),
                   border: OutlineInputBorder(),
                   contentPadding: EdgeInsets.all(10),
                 ),
@@ -281,7 +289,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -290,7 +298,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               if (amount == null) {
                 showErrorMessageBox(
                   context: ctx,
-                  error: 'Vui lòng nhập số tiền thực chi.',
+                  error: appTr('Vui lòng nhập số tiền thực chi.'),
                 );
                 return;
               }
@@ -317,8 +325,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       backgroundColor: emeraldColor,
                       content: Text(
                         needsBalance
-                            ? 'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.'
-                            : 'Đã duyệt và tất toán phiếu.',
+                            ? appTr(
+                                'Đã duyệt quyết toán. Phiếu đang chờ hoàn/bù.',
+                              )
+                            : appTr('Đã duyệt và tất toán phiếu.'),
                       ),
                     ),
                   );
@@ -328,7 +338,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   showErrorMessageBox(
                     context: context,
                     error: e,
-                    title: 'Đối soát thất bại',
+                    title: appTr('Đối soát thất bại'),
                   );
                 }
               }
@@ -337,7 +347,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               backgroundColor: emeraldColor,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xác nhận Duyệt'),
+            child: Text(appTr('Xác nhận Duyệt')),
           ),
         ],
       ),
@@ -374,36 +384,36 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
         fontWeight: FontWeight.bold,
       ),
       tabs: [
-        const Tab(text: 'Tất cả'),
+        Tab(text: appTr('Tất cả')),
         _buildTabWithCount(
-          'Chờ đối soát',
+          appTr('Chờ đối soát'),
           auditListAsync.value?.where((i) => i.isPendingReview).length,
           amberColor,
         ),
         _buildTabWithCount(
-          'Cần giải trình',
+          appTr('Cần giải trình'),
           auditListAsync.value?.where((i) => i.isNeedsExplanation).length,
           dangerColor,
         ),
         _buildTabWithCount(
-          'Chờ hoàn/bù',
+          appTr('Chờ hoàn/bù'),
           auditListAsync.value?.where((i) => i.isAwaitingBalance).length,
           emeraldColor,
         ),
-        const Tab(text: 'Đã hoàn tất'),
+        Tab(text: appTr('Đã hoàn tất')),
       ],
     );
 
     final auditContent = auditListAsync.when(
       skipLoadingOnRefresh: false,
-      loading: () => const Center(
+      loading: () => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(strokeWidth: 2.5, color: primaryColor),
             SizedBox(height: 12),
             Text(
-              'Đang tải danh sách hồ sơ quyết toán từ máy chủ...',
+              appTr('Đang tải danh sách hồ sơ quyết toán từ máy chủ...'),
               style: TextStyle(fontSize: 12, color: AppColors.inkSecondary),
             ),
           ],
@@ -421,8 +431,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 color: dangerColor,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Không thể tải dữ liệu quyết toán từ máy chủ',
+              Text(
+                appTr('Không thể tải dữ liệu quyết toán từ máy chủ'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
@@ -439,7 +449,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 onPressed: () =>
                     ref.invalidate(eventSettlementsProvider(widget.eventId)),
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Thử lại'),
+                label: Text(appTr('Thử lại')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
                   foregroundColor: Colors.white,
@@ -484,8 +494,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Đối Soát & Quyết Toán Chi Tiêu',
+                  Text(
+                    appTr('Đối Soát & Quyết Toán Chi Tiêu'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 16,
@@ -496,7 +506,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   Text(
                     widget.eventName != null
                         ? widget.eventName!
-                        : 'Sự kiện ID: ${widget.eventId}',
+                        : appTr('Sự kiện ID: ${widget.eventId}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -510,7 +520,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
               actions: [
                 if (canOpenLedger)
                   IconButton(
-                    tooltip: 'Làm mới dữ liệu',
+                    tooltip: appTr('Làm mới dữ liệu'),
                     icon: const Icon(
                       Icons.refresh,
                       size: 20,
@@ -522,7 +532,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                   ),
                 if (canOpenSettlementLock)
                   IconButton(
-                    tooltip: 'Kiểm tra Khóa Sổ Sự Kiện',
+                    tooltip: appTr('Kiểm tra Khóa Sổ Sự Kiện'),
                     icon: const Icon(
                       Icons.lock_clock_outlined,
                       size: 20,
@@ -555,7 +565,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           children: [
                             if (canOpenLedger)
                               IconButton(
-                                tooltip: 'Quay lại',
+                                tooltip: appTr('Quay lại'),
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
                                   Icons.arrow_back_ios_new,
@@ -570,8 +580,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Đối Soát & Quyết Toán Chi Tiêu',
+                                  Text(
+                                    appTr('Đối Soát & Quyết Toán Chi Tiêu'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -583,7 +593,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                   ),
                                   Text(
                                     widget.eventName ??
-                                        'Sự kiện ID: ${widget.eventId}',
+                                        appTr('Sự kiện ID: ${widget.eventId}'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -596,7 +606,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Làm mới dữ liệu',
+                              tooltip: appTr('Làm mới dữ liệu'),
                               icon: const Icon(
                                 Icons.refresh,
                                 size: 20,
@@ -608,7 +618,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             ),
                             if (canOpenSettlementLock)
                               IconButton(
-                                tooltip: 'Kiểm tra Khóa Sổ Sự Kiện',
+                                tooltip: appTr('Kiểm tra Khóa Sổ Sự Kiện'),
                                 icon: const Icon(
                                   Icons.lock_clock_outlined,
                                   size: 20,
@@ -677,8 +687,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 color: Colors.grey.shade400,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Không có hồ sơ quyết toán nào trong danh mục này',
+              Text(
+                appTr('Không có hồ sơ quyết toán nào trong danh mục này'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -777,9 +787,11 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     size: 16,
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'CHẶN KHÓA SỔ — Khoản chi này đang yêu cầu giải trình minh chứng',
+                      appTr(
+                        'CHẶN KHÓA SỔ — Khoản chi này đang yêu cầu giải trình minh chứng',
+                      ),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -848,7 +860,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
 
                 // 2. Tên Task & Người nhận
                 Text(
-                  adv.taskName ?? 'Hạng mục sự kiện',
+                  adv.taskName ?? appTr('Hạng mục sự kiện'),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -866,7 +878,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Người nhận: ${adv.recipientMemberName ?? adv.recipientMemberId}',
+                        appTr(
+                          'Người nhận: ${adv.recipientMemberName ?? adv.recipientMemberId}',
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -894,8 +908,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Tạm ứng ban đầu',
+                            Text(
+                              appTr('Tạm ứng ban đầu'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.inkMuted,
@@ -924,8 +938,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Thực chi thực tế',
+                              Text(
+                                appTr('Thực chi thực tế'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.inkMuted,
@@ -940,7 +954,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                                       ? AppFormatters.formatVnd(
                                           item.actualExpenseAmount.round(),
                                         )
-                                      : 'Chưa nộp',
+                                      : appTr('Chưa nộp'),
                                   style: AppTypography.mono(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
@@ -963,12 +977,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             children: [
                               Text(
                                 item.isDeficit
-                                    ? (isSettled ? 'Đã chi bù' : 'Cần chi bù')
+                                    ? (isSettled
+                                          ? appTr('Đã chi bù')
+                                          : appTr('Cần chi bù'))
                                     : (item.isRefund
                                           ? (isSettled
-                                                ? 'Đã hoàn ứng'
-                                                : 'Cần hoàn ứng')
-                                          : 'Chênh lệch'),
+                                                ? appTr('Đã hoàn ứng')
+                                                : appTr('Cần hoàn ứng'))
+                                          : appTr('Chênh lệch')),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -1032,8 +1048,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Lý do yêu cầu giải trình:',
+                              Text(
+                                appTr('Lý do yêu cầu giải trình:'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -1072,7 +1088,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Giải trình chi: ${stm.expenseNotes!}',
+                          appTr('Giải trình chi: ${stm.expenseNotes!}'),
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF4B5563),
@@ -1087,8 +1103,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                 // 6. Minh chứng / Ảnh hóa đơn (Task #190, Task #193)
                 if (stm != null && stm.invoiceAttachmentUrls.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
-                    'Minh chứng hóa đơn đính kèm:',
+                  Text(
+                    appTr('Minh chứng hóa đơn đính kèm:'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -1172,10 +1188,10 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         icon: const Icon(Icons.upload_file_outlined, size: 14),
                         label: Text(
                           isNeedsExplanation
-                              ? 'Gửi lại chứng từ'
+                              ? appTr('Gửi lại chứng từ')
                               : (stm == null
-                                    ? 'Nộp quyết toán'
-                                    : 'Cập nhật chứng từ'),
+                                    ? appTr('Nộp quyết toán')
+                                    : appTr('Cập nhật chứng từ')),
                           style: const TextStyle(fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -1206,7 +1222,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             width: 0.8,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -1217,7 +1233,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Không thể tự đối soát khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc duyệt)',
+                                appTr(
+                                  'Không thể tự đối soát khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc duyệt)',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Color(0xFF92400E),
@@ -1247,8 +1265,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           }
                         },
                         icon: const Icon(Icons.close_rounded, size: 14),
-                        label: const Text(
-                          'Từ chối',
+                        label: Text(
+                          appTr('Từ chối'),
                           style: TextStyle(fontSize: 12),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -1268,8 +1286,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                       ElevatedButton.icon(
                         onPressed: () => _handleReconcileDirect(context, item),
                         icon: const Icon(Icons.check_rounded, size: 14),
-                        label: const Text(
-                          'Duyệt quyết toán',
+                        label: Text(
+                          appTr('Duyệt quyết toán'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -1313,8 +1331,8 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                         ),
                         label: Text(
                           item.isDeficit
-                              ? 'Xác nhận chi bù'
-                              : 'Xác nhận hoàn ứng',
+                              ? appTr('Xác nhận chi bù')
+                              : appTr('Xác nhận hoàn ứng'),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -1349,7 +1367,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: emeraldColor, width: 0.8),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -1359,7 +1377,7 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
                             ),
                             SizedBox(width: 4),
                             Text(
-                              'Đã Hoàn Tất Tất Toán',
+                              appTr('Đã Hoàn Tất Tất Toán'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -1388,13 +1406,13 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFFFCA5A5), width: 0.8),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.report_problem_outlined, color: dangerColor, size: 12),
             SizedBox(width: 4),
             Text(
-              'Cần giải trình',
+              appTr('Cần giải trình'),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
@@ -1414,13 +1432,13 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFF4ADE80), width: 0.8),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.check_circle_outline, color: emeraldColor, size: 12),
             SizedBox(width: 4),
             Text(
-              'Đã hoàn tất',
+              appTr('Đã hoàn tất'),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
@@ -1446,7 +1464,9 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
             const Icon(Icons.hourglass_top, color: amberColor, size: 12),
             const SizedBox(width: 4),
             Text(
-              item.isAwaitingBalance ? 'Chờ hoàn/bù' : 'Chờ đối soát',
+              item.isAwaitingBalance
+                  ? appTr('Chờ hoàn/bù')
+                  : appTr('Chờ đối soát'),
               style: const TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,

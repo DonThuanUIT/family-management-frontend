@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ Hero đầu trang Báo Cáo Thu Chi Minh Bạch Sau Sự Kiện.
 class TransparencyHeroBanner extends StatelessWidget {
   final EventTransparencyReportModel report;
@@ -68,9 +70,9 @@ class TransparencyHeroBanner extends StatelessWidget {
                       child: Text(
                         isClosed
                             ? (closedText != null
-                                  ? 'Đã khóa sổ minh bạch • $closedText'
-                                  : 'Đã khóa sổ minh bạch')
-                            : 'Báo cáo tạm tính • Chỉ đọc',
+                                  ? appTr('Đã khóa sổ minh bạch • $closedText')
+                                  : appTr('Đã khóa sổ minh bạch'))
+                            : appTr('Báo cáo tạm tính • Chỉ đọc'),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11,
@@ -89,14 +91,14 @@ class TransparencyHeroBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: Colors.white.withAlpha(65)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.lock_outline, size: 12, color: Colors.white),
                     SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'Chế độ chỉ đọc',
+                        appTr('Chế độ chỉ đọc'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -145,7 +147,9 @@ class TransparencyHeroBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Quyết toán thu chi công khai dành cho toàn thể con cháu trong dòng họ',
+                      appTr(
+                        'Quyết toán thu chi công khai dành cho toàn thể con cháu trong dòng họ',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12,
@@ -180,8 +184,9 @@ class TransparencyHeroBanner extends StatelessWidget {
                   ),
                 _HeroMetaChip(
                   icon: Icons.account_balance_wallet_outlined,
-                  label:
-                      'Dự toán: ${AppFormatters.formatVnd(report.estimatedBudget.round())}',
+                  label: appTr(
+                    'Dự toán: ${AppFormatters.formatVnd(report.estimatedBudget.round())}',
+                  ),
                 ),
               ],
             ),

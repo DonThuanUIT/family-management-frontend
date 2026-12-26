@@ -7,6 +7,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/advance_voucher_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại xác nhận đã giải ngân kinh phí dành riêng cho Thủ quỹ sự kiện (US-46).
 class ConfirmDisbursementDialog extends ConsumerStatefulWidget {
   final AdvanceVoucherModel voucher;
@@ -36,8 +38,9 @@ class _ConfirmDisbursementDialogState
   @override
   void initState() {
     super.initState();
-    _notesController.text =
-        'Đã hoàn tất bàn giao tiền tạm ứng cho ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId}.';
+    _notesController.text = appTr(
+      'Đã hoàn tất bàn giao tiền tạm ứng cho ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId}.',
+    );
   }
 
   @override
@@ -63,7 +66,9 @@ class _ConfirmDisbursementDialogState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Thủ quỹ đã xác nhận giải ngân thành công ${AppFormatters.formatVnd(widget.voucher.advanceAmount)}!',
+              appTr(
+                'Thủ quỹ đã xác nhận giải ngân thành công ${AppFormatters.formatVnd(widget.voucher.advanceAmount)}!',
+              ),
             ),
             backgroundColor: AppColors.emerald,
             behavior: SnackBarBehavior.floating,
@@ -78,7 +83,7 @@ class _ConfirmDisbursementDialogState
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi khi xác nhận giải ngân: $e'),
+            content: Text(appTr('Lỗi khi xác nhận giải ngân: $e')),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -113,12 +118,12 @@ class _ConfirmDisbursementDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Xác nhận đã chi tiền',
+                  appTr('Xác nhận đã chi tiền'),
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -128,7 +133,7 @@ class _ConfirmDisbursementDialogState
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Thủ quỹ sự kiện xác nhận giao tiền',
+                  appTr('Thủ quỹ sự kiện xác nhận giao tiền'),
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.emerald,
@@ -160,8 +165,8 @@ class _ConfirmDisbursementDialogState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Mã phiếu:',
+                        Text(
+                          appTr('Mã phiếu:'),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.inkSecondary,
@@ -187,8 +192,8 @@ class _ConfirmDisbursementDialogState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Người nhận:',
+                        Text(
+                          appTr('Người nhận:'),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.inkSecondary,
@@ -214,8 +219,8 @@ class _ConfirmDisbursementDialogState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Số tiền giải ngân:',
+                        Text(
+                          appTr('Số tiền giải ngân:'),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.inkSecondary,
@@ -243,8 +248,8 @@ class _ConfirmDisbursementDialogState
               const SizedBox(height: 12),
 
               // Ghi chú giải ngân (VietQR / Tiền mặt)
-              const Text(
-                'Ghi chú giải ngân (Hình thức giao tiền):',
+              Text(
+                appTr('Ghi chú giải ngân (Hình thức giao tiền):'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -256,7 +261,9 @@ class _ConfirmDisbursementDialogState
                 controller: _notesController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
+                  hintText: appTr(
+                    'Ví dụ: Đã chuyển khoản VietQR / Giao tiền mặt tại từ đường...',
+                  ),
                   filled: true,
                   fillColor: AppColors.surface,
                   contentPadding: const EdgeInsets.all(10),
@@ -273,8 +280,8 @@ class _ConfirmDisbursementDialogState
       actions: [
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-          child: const Text(
-            'Hủy',
+          child: Text(
+            appTr('Hủy'),
             style: TextStyle(color: AppColors.inkSecondary),
           ),
         ),
@@ -290,7 +297,11 @@ class _ConfirmDisbursementDialogState
                   ),
                 )
               : const Icon(Icons.check_circle_rounded, size: 16),
-          label: Text(_isSubmitting ? 'Đang xử lý...' : 'Xác nhận đã chi tiền'),
+          label: Text(
+            _isSubmitting
+                ? appTr('Đang xử lý...')
+                : appTr('Xác nhận đã chi tiền'),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.emerald,
             foregroundColor: Colors.white,

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_translator.dart';
 import '../../../../core/widgets/error_message_box.dart';
 
 import '../../data/models/advance_voucher_models.dart';
@@ -12,8 +13,9 @@ enum OverdueDaysFilter {
   days4to7('Trễ 4-7 ngày'),
   over7Days('Trễ > 7 ngày');
 
-  final String label;
-  const OverdueDaysFilter(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const OverdueDaysFilter(this._label);
 }
 
 class OverdueAdvanceListState {

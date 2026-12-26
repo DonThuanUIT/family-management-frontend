@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/overdue_advance_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại đôn đốc thu hồi khoản tạm ứng quá hạn nộp chứng từ (US-48).
 /// Cung cấp mẫu thông điệp trang trọng, đúng mực gia tộc để Thủ quỹ và BTC gửi nhắc nhở.
 class UrgeSettlementDialog extends ConsumerStatefulWidget {
@@ -51,11 +53,14 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
     final v = widget.voucher;
     final recipientName = v.recipientMemberName ?? v.recipientMemberId;
     final taskTitle = v.taskName ?? v.taskId;
-    final overdueText = v.overdueDays > 0 ? '${v.overdueDays} ngày' : 'hôm nay';
+    final overdueText = v.overdueDays > 0
+        ? appTr('${v.overdueDays} ngày')
+        : appTr('hôm nay');
 
     _messageController = TextEditingController(
-      text:
-          'Kính gửi anh/chị $recipientName, khoản tạm ứng kinh phí ${v.formattedAdvanceAmount} cho hạng mục "$taskTitle" đã quá hạn nộp chứng từ đối soát $overdueText (hạn chót: ${v.formattedSettlementDeadline}). Ban Tổ Chức và Thủ quỹ trân trọng đề nghị anh/chị khẩn trương nộp hóa đơn/biên lai đối soát hoặc hoàn trả kinh phí còn dư để hoàn tất quyết toán sự kiện.',
+      text: appTr(
+        'Kính gửi anh/chị $recipientName, khoản tạm ứng kinh phí ${v.formattedAdvanceAmount} cho hạng mục "$taskTitle" đã quá hạn nộp chứng từ đối soát $overdueText (hạn chót: ${v.formattedSettlementDeadline}). Ban Tổ Chức và Thủ quỹ trân trọng đề nghị anh/chị khẩn trương nộp hóa đơn/biên lai đối soát hoặc hoàn trả kinh phí còn dư để hoàn tất quyết toán sự kiện.',
+      ),
     );
   }
 
@@ -84,7 +89,9 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã gửi thông báo nhắc nhở thu hồi tới ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId} thành công!',
+              appTr(
+                'Đã gửi thông báo nhắc nhở thu hồi tới ${widget.voucher.recipientMemberName ?? widget.voucher.recipientMemberId} thành công!',
+              ),
             ),
             backgroundColor: const Color(0xFF047857),
             behavior: SnackBarBehavior.floating,
@@ -99,7 +106,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
         setState(() => _isSending = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể gửi nhắc nhở: $e'),
+            content: Text(appTr('Không thể gửi nhắc nhở: $e')),
             backgroundColor: const Color(0xFFBA1A1A),
           ),
         );
@@ -133,12 +140,12 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đôn Đốc Quyết Toán Tạm Ứng',
+                  appTr('Đôn Đốc Quyết Toán Tạm Ứng'),
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -148,7 +155,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Gửi lời nhắc thu hồi chứng từ và hoàn ứng',
+                  appTr('Gửi lời nhắc thu hồi chứng từ và hoàn ứng'),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.inkSecondary,
@@ -179,8 +186,8 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Người nhận:',
+                        Text(
+                          appTr('Người nhận:'),
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.inkSecondary,
@@ -205,8 +212,8 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Số tiền tạm ứng:',
+                        Text(
+                          appTr('Số tiền tạm ứng:'),
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.inkSecondary,
@@ -235,8 +242,8 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
-                          'Hạn quyết toán:',
+                        Text(
+                          appTr('Hạn quyết toán:'),
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.inkSecondary,
@@ -282,8 +289,8 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
               const SizedBox(height: 14),
 
               // Nội dung tin nhắn đôn đốc
-              const Text(
-                'Nội dung thông điệp nhắc nhở:',
+              Text(
+                appTr('Nội dung thông điệp nhắc nhở:'),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,
@@ -295,7 +302,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                 controller: _messageController,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  hintText: 'Nhập nội dung nhắc nhở...',
+                  hintText: appTr('Nhập nội dung nhắc nhở...'),
                   filled: true,
                   fillColor: Colors.white,
                   contentPadding: const EdgeInsets.all(12),
@@ -317,8 +324,8 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
       actions: [
         TextButton(
           onPressed: _isSending ? null : () => Navigator.of(context).pop(false),
-          child: const Text(
-            'Hủy Bỏ',
+          child: Text(
+            appTr('Hủy Bỏ'),
             style: TextStyle(color: AppColors.inkSecondary),
           ),
         ),
@@ -334,7 +341,9 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                   ),
                 )
               : const Icon(Icons.send_rounded, size: 15),
-          label: Text(_isSending ? 'Đang gửi...' : 'Gửi Đôn Đốc Ngay'),
+          label: Text(
+            _isSending ? appTr('Đang gửi...') : appTr('Gửi Đôn Đốc Ngay'),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,

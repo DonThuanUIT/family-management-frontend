@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/advance_voucher_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class AdvanceVoucherRemoteDataSource {
   Future<AdvanceVoucherModel> createAdvanceVoucher(
     CreateAdvanceVoucherRequestDto request,
@@ -49,7 +51,7 @@ class AdvanceVoucherRemoteDataSourceImpl
       }
       return AdvanceVoucherModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi tạo phiếu tạm ứng không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi tạo phiếu tạm ứng không hợp lệ'));
   }
 
   @override
@@ -71,7 +73,7 @@ class AdvanceVoucherRemoteDataSourceImpl
       }
       return AdvanceVoucherModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi xác nhận giải ngân không hợp lệ');
+    throw Exception(appTr('Dữ liệu phản hồi xác nhận giải ngân không hợp lệ'));
   }
 
   @override
@@ -134,7 +136,9 @@ class AdvanceVoucherRemoteDataSourceImpl
       return AdvanceVoucherModel.fromJson(data);
     }
     throw Exception(
-      'Không tìm thấy thông tin chi tiết phiếu tạm ứng $advanceVoucherId',
+      appTr(
+        'Không tìm thấy thông tin chi tiết phiếu tạm ứng $advanceVoucherId',
+      ),
     );
   }
 
@@ -150,7 +154,9 @@ class AdvanceVoucherRemoteDataSourceImpl
       }
       return OverdueScanSummaryModel.fromJson(data);
     }
-    throw Exception('Dữ liệu phản hồi quét tạm ứng quá hạn không hợp lệ');
+    throw Exception(
+      appTr('Dữ liệu phản hồi quét tạm ứng quá hạn không hợp lệ'),
+    );
   }
 
   @override

@@ -13,6 +13,8 @@ import '../widgets/disbursement_review_detail_panel.dart';
 import '../widgets/disbursement_review_dialogs.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Ký Duyệt Chi Quỹ Chung dành cho Trưởng tộc / Admin kèm xác thực Mật khẩu (US-60).
 class ReviewCommonFundDisbursementScreen extends ConsumerStatefulWidget {
   final String? initialRequestId;
@@ -85,8 +87,10 @@ class _ReviewCommonFundDisbursementScreenState
         SnackBar(
           content: Text(
             txId.isNotEmpty
-                ? 'Đã ký duyệt ${req.requestId} và ghi giao dịch $txId vào Sổ cái!'
-                : 'Đã ký duyệt đề xuất chi ${req.requestId} thành công!',
+                ? appTr(
+                    'Đã ký duyệt ${req.requestId} và ghi giao dịch $txId vào Sổ cái!',
+                  )
+                : appTr('Đã ký duyệt đề xuất chi ${req.requestId} thành công!'),
           ),
           backgroundColor: AppColors.tealLedger,
           behavior: SnackBarBehavior.floating,
@@ -117,7 +121,7 @@ class _ReviewCommonFundDisbursementScreenState
     if (result != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã từ chối đề xuất chi ${req.requestId}.'),
+          content: Text(appTr('Đã từ chối đề xuất chi ${req.requestId}.')),
           backgroundColor: const Color(0xFF1A1C1A),
           behavior: SnackBarBehavior.floating,
         ),
@@ -137,8 +141,8 @@ class _ReviewCommonFundDisbursementScreenState
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Quỹ khả dụng: ',
+          Text(
+            appTr('Quỹ khả dụng: '),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
@@ -161,7 +165,7 @@ class _ReviewCommonFundDisbursementScreenState
   Widget _buildRefreshButton(DisbursementReviewQueueState state) {
     return IconButton(
       key: const Key('disbursement_refresh_button'),
-      tooltip: 'Làm mới danh sách',
+      tooltip: appTr('Làm mới danh sách'),
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       style: IconButton.styleFrom(
         backgroundColor: AppColors.canvas,
@@ -205,8 +209,8 @@ class _ReviewCommonFundDisbursementScreenState
         isPendingSelected && (selected.amount > state.availableBalance);
 
     final mobileSubtitle = _mobileShowingDetail
-        ? 'Kiểm tra & xác nhận mật khẩu'
-        : 'Chọn phiếu chi cần kiểm tra';
+        ? appTr('Kiểm tra & xác nhận mật khẩu')
+        : appTr('Chọn phiếu chi cần kiểm tra');
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -219,7 +223,7 @@ class _ReviewCommonFundDisbursementScreenState
               shape: const Border(bottom: BorderSide(color: AppColors.border)),
               leading: IconButton(
                 key: const Key('disbursement_review_back_button'),
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
@@ -237,8 +241,8 @@ class _ReviewCommonFundDisbursementScreenState
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Ký duyệt chi quỹ chung',
+                  Text(
+                    appTr('Ký duyệt chi quỹ chung'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -250,7 +254,9 @@ class _ReviewCommonFundDisbursementScreenState
                   ),
                   Text(
                     isStandaloneDesktop
-                        ? 'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ'
+                        ? appTr(
+                            'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ',
+                          )
                         : mobileSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -297,7 +303,7 @@ class _ReviewCommonFundDisbursementScreenState
                     children: [
                       IconButton(
                         key: const Key('disbursement_review_back_button'),
-                        tooltip: 'Quay lại',
+                        tooltip: appTr('Quay lại'),
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(
                           Icons.arrow_back_ios_new,
@@ -317,8 +323,8 @@ class _ReviewCommonFundDisbursementScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Ký duyệt chi quỹ chung',
+                            Text(
+                              appTr('Ký duyệt chi quỹ chung'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -330,7 +336,9 @@ class _ReviewCommonFundDisbursementScreenState
                             ),
                             Text(
                               desktopLayout
-                                  ? 'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ'
+                                  ? appTr(
+                                      'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ',
+                                    )
                                   : mobileSubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -521,14 +529,16 @@ class _ReviewCommonFundDisbursementScreenState
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.gold.withAlpha(110)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, color: AppColors.gold, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.',
+              appTr(
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.',
+              ),
               style: TextStyle(
                 fontSize: 13.5,
                 color: Color(0xFF58413F),
@@ -563,8 +573,8 @@ class _ReviewCommonFundDisbursementScreenState
                   size: 38,
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Không thể tải danh sách đề xuất chi Quỹ chung',
+                Text(
+                  appTr('Không thể tải danh sách đề xuất chi Quỹ chung'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -595,8 +605,8 @@ class _ReviewCommonFundDisbursementScreenState
                     ),
                   ),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text(
-                    'Thử tải lại',
+                  label: Text(
+                    appTr('Thử tải lại'),
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -632,9 +642,9 @@ class _ReviewCommonFundDisbursementScreenState
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Hàng Chờ Ký Duyệt Chi',
+                        appTr('Hàng Chờ Ký Duyệt Chi'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -654,7 +664,9 @@ class _ReviewCommonFundDisbursementScreenState
                           border: Border.all(color: const Color(0xFF99F6E4)),
                         ),
                         child: Text(
-                          'Quỹ: ${AppFormatters.formatVnd(state.availableBalance)}',
+                          appTr(
+                            'Quỹ: ${AppFormatters.formatVnd(state.availableBalance)}',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11.5,
@@ -671,7 +683,7 @@ class _ReviewCommonFundDisbursementScreenState
                   controller: _searchController,
                   onChanged: notifier.setKeyword,
                   decoration: InputDecoration(
-                    hintText: 'Tìm mã CFD..., tiêu đề, thụ hưởng...',
+                    hintText: appTr('Tìm mã CFD..., tiêu đề, thụ hưởng...'),
                     hintStyle: const TextStyle(
                       fontSize: 13.5,
                       color: Color(0xFF8B716E),
@@ -683,7 +695,7 @@ class _ReviewCommonFundDisbursementScreenState
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            tooltip: 'Xóa từ khóa',
+                            tooltip: appTr('Xóa từ khóa'),
                             onPressed: () {
                               _searchController.clear();
                               notifier.setKeyword('');
@@ -730,10 +742,10 @@ class _ReviewCommonFundDisbursementScreenState
                     ),
                   ),
                   items: [
-                    const DropdownMenuItem<CommonFundExpenseCategoryEnum?>(
+                    DropdownMenuItem<CommonFundExpenseCategoryEnum?>(
                       value: null,
                       child: Text(
-                        'Tất cả danh mục chi',
+                        appTr('Tất cả danh mục chi'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13),
@@ -791,11 +803,11 @@ class _ReviewCommonFundDisbursementScreenState
           const Divider(height: 1, color: Color(0xFFEFECE6)),
           Expanded(
             child: filtered.isEmpty
-                ? const Center(
+                ? Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Text(
-                        'Không có phiếu chi nào khớp bộ lọc hiện tại.',
+                        appTr('Không có phiếu chi nào khớp bộ lọc hiện tại.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,
@@ -843,9 +855,11 @@ class _ReviewCommonFundDisbursementScreenState
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE6DFD8)),
       ),
-      child: const Center(
+      child: Center(
         child: Text(
-          'Chọn một phiếu đề xuất chi trong hàng chờ để bắt đầu kiểm tra.',
+          appTr(
+            'Chọn một phiếu đề xuất chi trong hàng chờ để bắt đầu kiểm tra.',
+          ),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5, color: Color(0xFF58413F)),
         ),
@@ -863,12 +877,16 @@ class _ReviewCommonFundDisbursementScreenState
   }) {
     final canAct = canReview && !isSelfProposal;
     final helperText = !canReview
-        ? 'Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.'
+        ? appTr('Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.')
         : isSelfProposal
-        ? 'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.'
+        ? appTr(
+            'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.',
+          )
         : isOverdraft
-        ? 'Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.'
-        : 'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.';
+        ? appTr('Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.')
+        : appTr(
+            'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.',
+          );
 
     return Container(
       key: const Key('disbursement_desktop_decision_bar'),
@@ -933,8 +951,8 @@ class _ReviewCommonFundDisbursementScreenState
                   ),
                 ),
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text(
-                  'Từ Chối',
+                label: Text(
+                  appTr('Từ Chối'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -959,8 +977,8 @@ class _ReviewCommonFundDisbursementScreenState
                   ),
                 ),
                 icon: const Icon(Icons.lock_outline_rounded, size: 18),
-                label: const Text(
-                  'Ký Duyệt (Mật Khẩu)',
+                label: Text(
+                  appTr('Ký Duyệt (Mật Khẩu)'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -997,11 +1015,13 @@ class _ReviewCommonFundDisbursementScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (isSelfProposal) ...[
-              const Padding(
+              Padding(
                 key: Key('disbursement_maker_checker_notice'),
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Maker-Checker: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.',
+                  appTr(
+                    'Maker-Checker: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.',
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1029,8 +1049,8 @@ class _ReviewCommonFundDisbursementScreenState
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Từ Chối',
+                  child: Text(
+                    appTr('Từ Chối'),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1054,8 +1074,8 @@ class _ReviewCommonFundDisbursementScreenState
                       ),
                     ),
                     icon: const Icon(Icons.lock_outline_rounded, size: 17),
-                    label: const Text(
-                      'Ký Duyệt (Mật Khẩu)',
+                    label: Text(
+                      appTr('Ký Duyệt (Mật Khẩu)'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1090,9 +1110,9 @@ class _DisbursementQueueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shortStatus = switch (item.approvalStatus) {
-      CommonFundDisbursementStatusEnum.pending => 'Chờ duyệt',
-      CommonFundDisbursementStatusEnum.approved => 'Đã duyệt',
-      CommonFundDisbursementStatusEnum.rejected => 'Từ chối',
+      CommonFundDisbursementStatusEnum.pending => appTr('Chờ duyệt'),
+      CommonFundDisbursementStatusEnum.approved => appTr('Đã duyệt'),
+      CommonFundDisbursementStatusEnum.rejected => appTr('Từ chối'),
     };
 
     return InkWell(
@@ -1227,8 +1247,8 @@ class _DisbursementQueueCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFFECACA)),
                     ),
-                    child: const Text(
-                      'Vượt số dư',
+                    child: Text(
+                      appTr('Vượt số dư'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

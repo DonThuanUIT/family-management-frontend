@@ -7,6 +7,8 @@ import '../../../../core/widgets/error_message_box.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal Từ chối chứng từ chi: Đổi status sang 'NeedsExplanation', lưu lý do từ chối,
 /// và bật cờ cảnh báo chặn khóa sổ sự kiện (Task #196 - US-55).
 class RejectSettlementDialog extends ConsumerStatefulWidget {
@@ -92,7 +94,9 @@ class _RejectSettlementDialogState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Đã từ chối chứng từ! Khoản tạm ứng chuyển sang "Cần giải trình" và bật cờ chặn khóa sổ.',
+                    appTr(
+                      'Đã từ chối chứng từ! Khoản tạm ứng chuyển sang "Cần giải trình" và bật cờ chặn khóa sổ.',
+                    ),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -106,7 +110,7 @@ class _RejectSettlementDialogState
         showErrorMessageBox(
           context: context,
           error: e,
-          title: 'Từ chối chứng từ thất bại',
+          title: appTr('Từ chối chứng từ thất bại'),
         );
       }
     } finally {
@@ -158,12 +162,12 @@ class _RejectSettlementDialogState
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Từ Chối Chứng Từ Quyết Toán',
+                          appTr('Từ Chối Chứng Từ Quyết Toán'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 15.5,
@@ -173,7 +177,9 @@ class _RejectSettlementDialogState
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Yêu cầu thành viên giải trình hoặc nộp lại chứng từ',
+                          appTr(
+                            'Yêu cầu thành viên giải trình hoặc nộp lại chứng từ',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF410002),
@@ -213,7 +219,7 @@ class _RejectSettlementDialogState
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFFFFA39E)),
                         ),
-                        child: const Row(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
@@ -227,7 +233,7 @@ class _RejectSettlementDialogState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'CẢNH BÁO CHẶN KHÓA SỔ SỰ KIỆN',
+                                    appTr('CẢNH BÁO CHẶN KHÓA SỔ SỰ KIỆN'),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
@@ -236,7 +242,9 @@ class _RejectSettlementDialogState
                                   ),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Khi từ chối, khoản chi sẽ chuyển trạng thái "Cần giải trình". sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
+                                    appTr(
+                                      'Khi từ chối, khoản chi sẽ chuyển trạng thái "Cần giải trình". sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.',
+                                    ),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: Color(0xFF1F1610),
@@ -256,8 +264,8 @@ class _RejectSettlementDialogState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Mã phiếu tạm ứng:',
+                          Text(
+                            appTr('Mã phiếu tạm ứng:'),
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.inkSecondary,
@@ -284,8 +292,8 @@ class _RejectSettlementDialogState
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Người nhận tạm ứng:',
+                            Text(
+                              appTr('Người nhận tạm ứng:'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.inkSecondary,
@@ -312,8 +320,8 @@ class _RejectSettlementDialogState
                       const SizedBox(height: 16),
 
                       // Input lý do từ chối
-                      const Text(
-                        'Lý do từ chối chứng từ *',
+                      Text(
+                        appTr('Lý do từ chối chứng từ *'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -326,7 +334,9 @@ class _RejectSettlementDialogState
                         maxLines: 4,
                         maxLength: 1000,
                         decoration: InputDecoration(
-                          hintText: 'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
+                          hintText: appTr(
+                            'Nêu rõ lý do từ chối (VD: Hóa đơn mờ không đọc được số tiền, vượt chi 2.000.000 đ không rõ lý do, yêu cầu nộp lại biên lai đỏ...).',
+                          ),
                           hintStyle: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF9E8F84),
@@ -350,10 +360,14 @@ class _RejectSettlementDialogState
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Vui lòng nhập lý do từ chối chứng từ';
+                            return appTr(
+                              'Vui lòng nhập lý do từ chối chứng từ',
+                            );
                           }
                           if (value.trim().length < 5) {
-                            return 'Lý do từ chối phải có ít nhất 5 ký tự';
+                            return appTr(
+                              'Lý do từ chối phải có ít nhất 5 ký tự',
+                            );
                           }
                           return null;
                         },
@@ -394,7 +408,7 @@ class _RejectSettlementDialogState
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Hủy'),
+                    child: Text(appTr('Hủy')),
                   ),
                   const SizedBox(width: 10),
                   ElevatedButton.icon(
@@ -410,7 +424,9 @@ class _RejectSettlementDialogState
                           )
                         : const Icon(Icons.close_rounded, size: 16),
                     label: Text(
-                      _isSubmitting ? 'Đang ghi nhận...' : 'Xác Nhận Từ Chối',
+                      _isSubmitting
+                          ? appTr('Đang ghi nhận...')
+                          : appTr('Xác Nhận Từ Chối'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(

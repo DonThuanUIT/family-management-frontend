@@ -7,6 +7,8 @@ import '../../../event/data/models/event_models.dart';
 import '../../data/models/financial_vouchers_report_models.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thanh bộ lọc cho Báo cáo Chứng từ Tài chính Sự kiện: Sự kiện, Loại chứng từ, Tìm kiếm (US-70).
 class FinancialVouchersFilterBar extends StatelessWidget {
   final String? selectedEventId;
@@ -50,7 +52,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
         DropdownMenuItem<String?>(
           value: selectedEventId,
           child: Text(
-            fallbackEventName ?? 'Sự kiện ($selectedEventId)',
+            fallbackEventName ?? appTr('Sự kiện ($selectedEventId)'),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -87,9 +89,9 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                 color: AppColors.primary,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Bộ Lọc Chứng Từ Sự Kiện',
+                  appTr('Bộ Lọc Chứng Từ Sự Kiện'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13.5,
@@ -102,7 +104,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClearFilters,
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
-                  label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
+                  label: Text(appTr('Xóa lọc'), style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -116,7 +118,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
             builder: (context, constraints) {
               final eventField = InputDecorator(
                 decoration: InputDecoration(
-                  labelText: 'Kỳ lễ / Sự kiện',
+                  labelText: appTr('Kỳ lễ / Sự kiện'),
                   labelStyle: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -145,8 +147,8 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                     icon: AppTheme.dropdownIcon,
                     isExpanded: true,
                     value: effectiveDropdownValue,
-                    hint: const Text(
-                      'Chọn sự kiện dòng họ',
+                    hint: Text(
+                      appTr('Chọn sự kiện dòng họ'),
                       style: TextStyle(fontSize: 12.5),
                     ),
                     items: eventItems,
@@ -169,7 +171,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                   color: AppColors.ink,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Tìm mã phiếu, người liên quan, hạng mục...',
+                  hintText: appTr('Tìm mã phiếu, người liên quan, hạng mục...'),
                   hintStyle: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -182,7 +184,7 @@ class FinancialVouchersFilterBar extends StatelessWidget {
                   ),
                   suffixIcon: searchController.text.isNotEmpty
                       ? IconButton(
-                          tooltip: 'Xóa tìm kiếm',
+                          tooltip: appTr('Xóa tìm kiếm'),
                           icon: const Icon(Icons.close_rounded, size: 17),
                           onPressed: () {
                             searchController.clear();
@@ -234,8 +236,8 @@ class FinancialVouchersFilterBar extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Loại chứng từ:',
+              Text(
+                appTr('Loại chứng từ:'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12,

@@ -8,6 +8,8 @@ import '../../../../core/utils/formatters.dart';
 import '../providers/overdue_advance_providers.dart';
 import '../screens/overdue_advance_vouchers_screen.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Banner cảnh báo khẩn cấp khi có các khoản tạm ứng quá hạn nộp chứng từ (US-48).
 /// Hiển thị ở đầu Bảng điều khiển ngân sách sự kiện hoặc Danh sách công việc dành cho BTC & Thủ quỹ.
 class OverdueAdvanceAlertBanner extends ConsumerWidget {
@@ -65,8 +67,8 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ',
+                Text(
+                  appTr('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -76,7 +78,9 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Phát hiện $count khoản tạm ứng với tổng số tiền ${AppFormatters.formatVnd(totalAmount)} đã quá hạn quyết toán.',
+                  appTr(
+                    'Phát hiện $count khoản tạm ứng với tổng số tiền ${AppFormatters.formatVnd(totalAmount)} đã quá hạn quyết toán.',
+                  ),
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF93000A),
@@ -115,12 +119,12 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                     }
                   },
                   borderRadius: BorderRadius.circular(6),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
                         child: Text(
-                          'Xem danh sách & Nhắc nhở thu hồi',
+                          appTr('Xem danh sách & Nhắc nhở thu hồi'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
