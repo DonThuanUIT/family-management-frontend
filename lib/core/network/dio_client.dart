@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env_config.dart';
+import '../l10n/locale_provider.dart';
 import '../storage/secure_token_storage.dart';
 
 /// Interceptor tự động đính kèm JWT Token vào Header `Authorization`,
@@ -35,6 +36,7 @@ class AuthInterceptor extends Interceptor {
     if (clanId != null && clanId.isNotEmpty) {
       options.headers['X-Clan-Id'] = clanId;
     }
+    options.headers['Accept-Language'] = AppLocaleStore.acceptLanguageHeader;
     handler.next(options);
   }
 
@@ -111,9 +113,10 @@ class AuthInterceptor extends Interceptor {
                   : _dio.options.baseUrl,
               connectTimeout: _dio.options.connectTimeout,
               receiveTimeout: _dio.options.receiveTimeout,
-              headers: const {
+              headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
+                'Accept-Language': AppLocaleStore.acceptLanguageHeader,
               },
             ),
           );
