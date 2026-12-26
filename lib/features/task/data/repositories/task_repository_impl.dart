@@ -7,6 +7,8 @@ import '../../domain/repositories/task_repository.dart';
 import '../datasources/task_remote_datasource.dart';
 import '../models/task_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class TaskRepositoryImpl implements TaskRepository {
   final TaskRemoteDataSource _remoteDataSource;
 
@@ -113,7 +115,7 @@ class TaskRepositoryImpl implements TaskRepository {
   Failure _handleDioError(DioException e) {
     if (e.response != null && e.response?.data is Map<String, dynamic>) {
       final data = e.response!.data as Map<String, dynamic>;
-      final message = (data['message'] as String?) ?? 'Lỗi từ máy chủ';
+      final message = (data['message'] as String?) ?? appTr('Lỗi từ máy chủ');
       final statusCode = e.response?.statusCode;
 
       if (statusCode == 403) {

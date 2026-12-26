@@ -9,6 +9,8 @@ import '../../data/repositories/contribution_repository_impl.dart';
 import '../../domain/repositories/contribution_repository.dart';
 import 'branch_recursive_contribution_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 final canManageContributionEventProvider = Provider.autoDispose
     .family<bool, String>((ref, eventId) {
       final session = ref.watch(dualRbacSessionProvider);
@@ -154,13 +156,13 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
         }),
       );
     } catch (_) {
-      errorMessage = 'Không thể tải đầy đủ dữ liệu đóng góp.';
+      errorMessage = appTr('Không thể tải đầy đủ dữ liệu đóng góp.');
     }
 
     try {
       assets = await _repository.getClanAssets();
     } catch (_) {
-      errorMessage ??= 'Không thể tải danh sách tài sản.';
+      errorMessage ??= appTr('Không thể tải danh sách tài sản.');
     }
 
     state = state.copyWith(
@@ -196,7 +198,7 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
             MemberAllocationDto(
               memberId: payerMemberId,
               memberName: payerMemberName,
-              generation: 'Thành viên',
+              generation: appTr('Thành viên'),
               amount: amount,
               percentage: 100.0,
             ),
@@ -234,7 +236,7 @@ class ContributionUiNotifier extends Notifier<ContributionUiState> {
             MemberAllocationDto(
               memberId: payerMemberId,
               memberName: payerMemberName,
-              generation: 'Thành viên',
+              generation: appTr('Thành viên'),
               amount: convertedMonetaryValue,
               percentage: 100.0,
             ),

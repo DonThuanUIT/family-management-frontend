@@ -19,6 +19,8 @@ import '../../data/repositories/event_repository_impl.dart';
 import '../providers/event_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveExportedFileCallback = Future<void> Function(
   Uint8List bytes,
   String fileName,
@@ -116,8 +118,10 @@ class _EventLogisticsDashboardScreenState
           SnackBar(
             content: Text(
               print
-                  ? 'Đã gửi báo cáo để in.'
-                  : 'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
+                  ? appTr('Đã gửi báo cáo để in.')
+                  : appTr(
+                      'Đã xuất danh sách điểm danh & chia cỗ ($fileName.$ext)',
+                    ),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -127,7 +131,9 @@ class _EventLogisticsDashboardScreenState
       if (mounted) {
         final msg = _errorMessage(
           e,
-          print ? 'Không thể in báo cáo.' : 'Không thể tải báo cáo về máy.',
+          print
+              ? appTr('Không thể in báo cáo.')
+              : appTr('Không thể tải báo cáo về máy.'),
         );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
@@ -144,11 +150,11 @@ class _EventLogisticsDashboardScreenState
     if (error is DioException) {
       switch (error.response?.statusCode) {
         case null:
-          return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
+          return appTr('Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.');
         case 401:
-          return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+          return appTr('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
         case 403:
-          return 'Bạn không có quyền xem đăng ký của sự kiện này.';
+          return appTr('Bạn không có quyền xem đăng ký của sự kiện này.');
       }
     }
     return fallback;
@@ -167,8 +173,8 @@ class _EventLogisticsDashboardScreenState
           : AppBar(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              title: const Text(
-                'Tổng hợp đăng ký tham dự',
+              title: Text(
+                appTr('Tổng hợp đăng ký tham dự'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontWeight: FontWeight.bold,
@@ -177,7 +183,7 @@ class _EventLogisticsDashboardScreenState
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Cập nhật số liệu',
+                  tooltip: appTr('Cập nhật số liệu'),
                   onPressed: () =>
                       ref.invalidate(eventLogisticsSummaryProvider(query)),
                   icon: const Icon(Icons.refresh_rounded),
@@ -203,7 +209,10 @@ class _EventLogisticsDashboardScreenState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _errorMessage(err, 'Không tải được số liệu đăng ký.'),
+                    _errorMessage(
+                      err,
+                      appTr('Không tải được số liệu đăng ký.'),
+                    ),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
@@ -215,7 +224,7 @@ class _EventLogisticsDashboardScreenState
                     onPressed: () =>
                         ref.invalidate(eventLogisticsSummaryProvider(query)),
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
+                    label: Text(appTr('Thử lại')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -251,13 +260,13 @@ class _EventLogisticsDashboardScreenState
                             }
                           },
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: const Text('Quay lại Danh sách Sự kiện'),
+                          label: Text(appTr('Quay lại Danh sách Sự kiện')),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.inkSecondary,
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Cập nhật số liệu',
+                          tooltip: appTr('Cập nhật số liệu'),
                           onPressed: () => ref.invalidate(
                             eventLogisticsSummaryProvider(query),
                           ),
@@ -278,7 +287,7 @@ class _EventLogisticsDashboardScreenState
                           eventLogisticsSummaryProvider(query),
                         ),
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Làm mới báo cáo'),
+                        label: Text(appTr('Làm mới báo cáo')),
                       ),
                     ),
                   _buildHeaderCard(summary),
@@ -334,7 +343,7 @@ class _EventLogisticsDashboardScreenState
                 child: Text(
                   summary.eventName.isNotEmpty
                       ? summary.eventName
-                      : 'Sự kiện ${summary.eventId}',
+                      : appTr('Sự kiện ${summary.eventId}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.serif,
                     color: Colors.white,
@@ -348,8 +357,8 @@ class _EventLogisticsDashboardScreenState
           const SizedBox(height: 6),
           Text(
             summary.branchName != null && summary.branchName!.isNotEmpty
-                ? 'Phạm vi đang lọc: ${summary.branchName}'
-                : 'Phạm vi đang lọc: Toàn bộ chi/nhánh dòng họ',
+                ? appTr('Phạm vi đang lọc: ${summary.branchName}')
+                : appTr('Phạm vi đang lọc: Toàn bộ chi/nhánh dòng họ'),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               color: AppColors.goldSoft,
@@ -382,7 +391,9 @@ class _EventLogisticsDashboardScreenState
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
+                        appTr(
+                          'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
+                        ),
                         style: AppTypography.mono(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -404,7 +415,9 @@ class _EventLogisticsDashboardScreenState
                   border: Border.all(color: AppColors.goldBright.withAlpha(80)),
                 ),
                 child: Text(
-                  'Mặn: ${summary.totalSavoryMeals} • Chay: ${summary.totalVegetarianMeals}',
+                  appTr(
+                    'Mặn: ${summary.totalSavoryMeals} • Chay: ${summary.totalVegetarianMeals}',
+                  ),
                   style: AppTypography.mono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -444,7 +457,7 @@ class _EventLogisticsDashboardScreenState
                   initialValue: _selectedBranchId,
                   isExpanded: true,
                   decoration: InputDecoration(
-                    labelText: 'Lọc theo nhánh gia đình',
+                    labelText: appTr('Lọc theo nhánh gia đình'),
                     prefixIcon: const Icon(
                       Icons.account_tree_outlined,
                       size: 18,
@@ -466,10 +479,10 @@ class _EventLogisticsDashboardScreenState
                     ),
                   ),
                   items: [
-                    const DropdownMenuItem<String?>(
+                    DropdownMenuItem<String?>(
                       value: null,
                       child: Text(
-                        'Tất cả chi nhánh',
+                        appTr('Tất cả chi nhánh'),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -507,7 +520,7 @@ class _EventLogisticsDashboardScreenState
                             ),
                           )
                         : const Icon(Icons.download_rounded, size: 18),
-                    label: const Text('Xuất danh sách điểm danh/chia cỗ'),
+                    label: Text(appTr('Xuất danh sách điểm danh/chia cỗ')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.emerald,
                       foregroundColor: Colors.white,
@@ -533,7 +546,7 @@ class _EventLogisticsDashboardScreenState
                           ? null
                           : () => _exportFile('pdf', print: true),
                       icon: const Icon(Icons.print_outlined),
-                      label: const Text('In báo cáo'),
+                      label: Text(appTr('In báo cáo')),
                     ),
                   ],
                   OutlinedButton.icon(
@@ -564,7 +577,9 @@ class _EventLogisticsDashboardScreenState
 
   Widget _mealSplit(int savory, int vegetarian) {
     final total = savory + vegetarian;
-    final label = 'Suất ăn đã đăng ký · Mặn: $savory · Chay: $vegetarian';
+    final label = appTr(
+      'Suất ăn đã đăng ký · Mặn: $savory · Chay: $vegetarian',
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Tooltip(
@@ -599,7 +614,7 @@ class _EventLogisticsDashboardScreenState
               spacing: 16,
               children: [
                 for (final item in [
-                  ('Mặn', savory, AppColors.primary),
+                  (appTr('Mặn'), savory, AppColors.primary),
                   ('Chay', vegetarian, AppColors.emerald),
                 ])
                   Row(
@@ -621,35 +636,35 @@ class _EventLogisticsDashboardScreenState
     final cards = [
       _KpiItem(
         key: const Key('kpi_total_registrations'),
-        label: 'Số hộ gia đình',
+        label: appTr('Số hộ gia đình'),
         value: summary.totalRegistrations.toString(),
         icon: Icons.family_restroom_rounded,
         color: AppColors.primary,
       ),
       _KpiItem(
         key: const Key('kpi_total_attendees'),
-        label: 'Tổng số cá nhân',
+        label: appTr('Tổng số cá nhân'),
         value: summary.totalAttendees.toString(),
         icon: Icons.groups_rounded,
         color: AppColors.tealLedger,
       ),
       _KpiItem(
         key: const Key('kpi_total_savory_meals'),
-        label: 'Tổng suất cỗ mặn',
+        label: appTr('Tổng suất cỗ mặn'),
         value: summary.totalSavoryMeals.toString(),
         icon: Icons.restaurant_rounded,
         color: AppColors.amber,
       ),
       _KpiItem(
         key: const Key('kpi_total_vegetarian_meals'),
-        label: 'Tổng suất cỗ chay',
+        label: appTr('Tổng suất cỗ chay'),
         value: summary.totalVegetarianMeals.toString(),
         icon: Icons.eco_rounded,
         color: AppColors.emerald,
       ),
       _KpiItem(
         key: const Key('kpi_total_shuttle_seats'),
-        label: 'Chỗ ngồi xe đưa đón',
+        label: appTr('Chỗ ngồi xe đưa đón'),
         value: summary.totalShuttleSeats.toString(),
         icon: Icons.directions_bus_rounded,
         color: AppColors.goldText,
@@ -689,26 +704,30 @@ class _EventLogisticsDashboardScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Danh sách người đăng ký tham gia',
+              appTr('Danh sách người đăng ký tham gia'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Danh sách theo từng hộ đăng ký, không phải số người thực tế đã điểm danh. Một hộ tương ứng một đăng ký đại diện.',
+            Text(
+              appTr(
+                'Danh sách theo từng hộ đăng ký, không phải số người thực tế đã điểm danh. Một hộ tương ứng một đăng ký đại diện.',
+              ),
             ),
             if (summary.registrations.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('Chưa có người đăng ký.'),
+                child: Text(appTr('Chưa có người đăng ký.')),
               ),
             for (final item in summary.registrations)
               ExpansionTile(
                 key: ValueKey('attendees_${item.registrationId}'),
                 tilePadding: EdgeInsets.zero,
                 title: Text(
-                  '${item.representativeName} — ${item.totalAttendees} người',
+                  appTr(
+                    '${item.representativeName} — ${item.totalAttendees} người',
+                  ),
                 ),
-                subtitle: Text(item.branchName ?? 'Chưa có nhánh'),
+                subtitle: Text(item.branchName ?? appTr('Chưa có nhánh')),
                 children: [
                   for (final member in item.attendingMembers)
                     ListTile(
@@ -719,7 +738,7 @@ class _EventLogisticsDashboardScreenState
                   if (item.unnamedAttendees > 0)
                     ListTile(
                       title: Text(
-                        '${item.unnamedAttendees} người chưa khai tên',
+                        appTr('${item.unnamedAttendees} người chưa khai tên'),
                       ),
                       dense: true,
                     ),
@@ -749,7 +768,9 @@ class _EventLogisticsDashboardScreenState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
+                  appTr(
+                    'Chi tiết hộ đăng ký (${summary.registrations.length} hộ)',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -762,11 +783,13 @@ class _EventLogisticsDashboardScreenState
           ),
           const SizedBox(height: 12),
           if (summary.registrations.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  'Chưa có hộ gia đình nào đăng ký trong phạm vi chi/nhánh này.',
+                  appTr(
+                    'Chưa có hộ gia đình nào đăng ký trong phạm vi chi/nhánh này.',
+                  ),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     color: AppColors.inkMuted,
@@ -787,16 +810,16 @@ class _EventLogisticsDashboardScreenState
                   fontWeight: FontWeight.w700,
                   color: AppColors.inkSecondary,
                 ),
-                columns: const [
-                  DataColumn(label: Text('Đại diện hộ')),
-                  DataColumn(label: Text('Chi / Nhánh')),
-                  DataColumn(label: Text('Số người'), numeric: true),
-                  DataColumn(label: Text('Cỗ mặn'), numeric: true),
-                  DataColumn(label: Text('Cỗ chay'), numeric: true),
-                  DataColumn(label: Text('Chỗ xe'), numeric: true),
-                  DataColumn(label: Text('Ghi chú ăn uống')),
-                  DataColumn(label: Text('Phương tiện')),
-                  DataColumn(label: Text('Thời gian ĐK')),
+                columns: [
+                  DataColumn(label: Text(appTr('Đại diện hộ'))),
+                  DataColumn(label: Text(appTr('Chi / Nhánh'))),
+                  DataColumn(label: Text(appTr('Số người')), numeric: true),
+                  DataColumn(label: Text(appTr('Cỗ mặn')), numeric: true),
+                  DataColumn(label: Text(appTr('Cỗ chay')), numeric: true),
+                  DataColumn(label: Text(appTr('Chỗ xe')), numeric: true),
+                  DataColumn(label: Text(appTr('Ghi chú ăn uống'))),
+                  DataColumn(label: Text(appTr('Phương tiện'))),
+                  DataColumn(label: Text(appTr('Thời gian ĐK'))),
                 ],
                 rows: summary.registrations.map((item) {
                   return DataRow(

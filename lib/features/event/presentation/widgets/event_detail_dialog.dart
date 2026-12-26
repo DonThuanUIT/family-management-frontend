@@ -13,6 +13,8 @@ import 'edit_event_sheet.dart';
 import 'event_notifications_dialog.dart';
 import 'event_registration_section.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventDetailDialog extends ConsumerWidget {
   final EventModel event;
 
@@ -92,7 +94,9 @@ class EventDetailDialog extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Mã sự kiện: ${event.eventId} • Trạng thái: ${event.lifecycleStatus.displayName}',
+                          appTr(
+                            'Mã sự kiện: ${event.eventId} • Trạng thái: ${event.lifecycleStatus.displayName}',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11,
@@ -116,18 +120,21 @@ class EventDetailDialog extends ConsumerWidget {
 
               // Thông tin lịch trình
               _infoRow(
-                'Lịch Dương:',
+                appTr('Lịch Dương:'),
                 '${event.formattedSolarTime} - ${event.formattedSolarDate}',
               ),
-              _infoRow('Lịch Âm:', event.eventDateLunar ?? 'Chưa ghi nhận'),
-              _infoRow('Địa điểm:', event.location),
               _infoRow(
-                'Dự toán ngân sách:',
+                appTr('Lịch Âm:'),
+                event.eventDateLunar ?? appTr('Chưa ghi nhận'),
+              ),
+              _infoRow(appTr('Địa điểm:'), event.location),
+              _infoRow(
+                appTr('Dự toán ngân sách:'),
                 '${event.estimatedBudget.toStringAsFixed(0)} VND (${event.formattedBudgetMillion})',
                 useMono: true,
               ),
               if (event.description != null && event.description!.isNotEmpty)
-                _infoRow('Ghi chú / Kế hoạch:', event.description!),
+                _infoRow(appTr('Ghi chú / Kế hoạch:'), event.description!),
 
               const Divider(height: 24, color: AppColors.border),
 
@@ -135,9 +142,9 @@ class EventDetailDialog extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Ban Tổ Chức & Thủ Quỹ',
+                      appTr('Ban Tổ Chức & Thủ Quỹ'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,
@@ -159,7 +166,7 @@ class EventDetailDialog extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.borderStrong),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -169,7 +176,7 @@ class EventDetailDialog extends ConsumerWidget {
                           ),
                           SizedBox(width: 4),
                           Text(
-                            'Đã khóa sổ • Chỉ đọc',
+                            appTr('Đã khóa sổ • Chỉ đọc'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -190,8 +197,8 @@ class EventDetailDialog extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Icons.person_add_alt_1, size: 14),
-                      label: const Text(
-                        'Phân công',
+                      label: Text(
+                        appTr('Phân công'),
                         style: TextStyle(fontSize: 11.5),
                       ),
                     ),
@@ -208,8 +215,8 @@ class EventDetailDialog extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: const Text(
-                    'Chưa có nhân sự nào được chỉ định cho sự kiện này.',
+                  child: Text(
+                    appTr('Chưa có nhân sự nào được chỉ định cho sự kiện này.'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -247,7 +254,7 @@ class EventDetailDialog extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                'Mã thành viên: ${p.memberId}',
+                                appTr('Mã thành viên: ${p.memberId}'),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 10.5,
@@ -302,8 +309,8 @@ class EventDetailDialog extends ConsumerWidget {
                 icon: const Icon(Icons.assignment_outlined, size: 16),
                 label: Text(
                   canManageTasks
-                      ? 'Xem & Phân Công Công Việc'
-                      : 'Xem Công Việc Chuẩn Bị',
+                      ? appTr('Xem & Phân Công Công Việc')
+                      : appTr('Xem Công Việc Chuẩn Bị'),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -325,7 +332,7 @@ class EventDetailDialog extends ConsumerWidget {
                     router.push('/events/${event.eventId}/logistics');
                   },
                   icon: const Icon(Icons.analytics_outlined, size: 16),
-                  label: const Text('Tổng quan hậu cần & chia cỗ'),
+                  label: Text(appTr('Tổng quan hậu cần & chia cỗ')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.emerald,
                     foregroundColor: Colors.white,
@@ -350,8 +357,8 @@ class EventDetailDialog extends ConsumerWidget {
                   size: 16,
                   color: AppColors.primary,
                 ),
-                label: const Text(
-                  'Bảng Điều Khiển Ngân Sách',
+                label: Text(
+                  appTr('Bảng Điều Khiển Ngân Sách'),
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: secondaryActionStyle,
@@ -370,8 +377,8 @@ class EventDetailDialog extends ConsumerWidget {
                   size: 16,
                   color: AppColors.tealLedger,
                 ),
-                label: const Text(
-                  'Báo cáo thu chi minh bạch',
+                label: Text(
+                  appTr('Báo cáo thu chi minh bạch'),
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: secondaryActionStyle,
@@ -393,8 +400,8 @@ class EventDetailDialog extends ConsumerWidget {
                     size: 16,
                     color: AppColors.goldText,
                   ),
-                  label: const Text(
-                    'Bảng Kê Công Đức Sự Kiện',
+                  label: Text(
+                    appTr('Bảng Kê Công Đức Sự Kiện'),
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: secondaryActionStyle,
@@ -415,8 +422,8 @@ class EventDetailDialog extends ConsumerWidget {
                     size: 16,
                     color: AppColors.inkSecondary,
                   ),
-                  label: const Text(
-                    'Chứng từ tài chính sự kiện',
+                  label: Text(
+                    appTr('Chứng từ tài chính sự kiện'),
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: secondaryActionStyle,
@@ -443,8 +450,8 @@ class EventDetailDialog extends ConsumerWidget {
                         Icons.notifications_active_outlined,
                         size: 16,
                       ),
-                      label: const Text(
-                        'Thông Báo',
+                      label: Text(
+                        appTr('Thông Báo'),
                         style: TextStyle(fontSize: 11.5),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -467,8 +474,8 @@ class EventDetailDialog extends ConsumerWidget {
                           );
                         },
                         icon: const Icon(Icons.edit_calendar, size: 16),
-                        label: const Text(
-                          'Đổi Lịch Trình',
+                        label: Text(
+                          appTr('Đổi Lịch Trình'),
                           style: TextStyle(fontSize: 11.5),
                         ),
                         style: ElevatedButton.styleFrom(

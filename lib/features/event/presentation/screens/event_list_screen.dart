@@ -18,6 +18,8 @@ import '../widgets/event_card.dart';
 import '../widgets/event_detail_dialog.dart';
 import '../widgets/event_notifications_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Quản lý & Khởi tạo Sự Kiện Dòng Họ (US-05, US-35, US-36, US-38).
 /// Thích ứng đa nền tảng:
 /// - Điện thoại (`< 900px`): Thẻ xếp chồng 1 cột + FloatingActionButton + BottomSheet.
@@ -96,9 +98,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
 
     if (nextStatus == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Sự kiện đã ở trạng thái Đóng Sổ, không thể chuyển tiếp!',
+            appTr('Sự kiện đã ở trạng thái Đóng Sổ, không thể chuyển tiếp!'),
           ),
         ),
       );
@@ -111,22 +113,29 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.swap_horiz, color: AppColors.primary),
             SizedBox(width: 8),
-            Text('Chuyển Vòng Đời Sự Kiện', style: TextStyle(fontSize: 16)),
+            Text(
+              appTr('Chuyển Vòng Đời Sự Kiện'),
+              style: TextStyle(fontSize: 16),
+            ),
           ],
         ),
         content: Text(
-          'Bạn có chắc chắn muốn chuyển trạng thái sự kiện "${event.eventName}" '
-          'từ [${event.lifecycleStatus.displayName}] sang [$nextStatusName]?',
+          appTr(
+                'Bạn có chắc chắn muốn chuyển trạng thái sự kiện "${event.eventName}" ',
+              ) +
+              appTr(
+                'từ [${event.lifecycleStatus.displayName}] sang [$nextStatusName]?',
+              ),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -146,8 +155,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                   SnackBar(
                     content: Text(
                       success
-                          ? 'Đã chuyển trạng thái sự kiện sang "$nextStatusName"!'
-                          : (errMsg ?? 'Lỗi khi chuyển trạng thái!'),
+                          ? appTr(
+                              'Đã chuyển trạng thái sự kiện sang "$nextStatusName"!',
+                            )
+                          : (errMsg ?? appTr('Lỗi khi chuyển trạng thái!')),
                     ),
                     backgroundColor: success
                         ? AppColors.emerald
@@ -156,7 +167,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                 );
               }
             },
-            child: const Text('Xác Nhận Chuyển'),
+            child: Text(appTr('Xác Nhận Chuyển')),
           ),
         ],
       ),
@@ -169,7 +180,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final rbacSession = ref.watch(dualRbacSessionProvider);
     final canCreateEvent = rbacSession.canManageEventLifecycleAndPersonnel;
     final isDesktop = isDesktopViewport(context);
-    final clanName = ref.watch(branchTreeProvider).value?.clanName ?? 'Dòng họ';
+    final clanName =
+        ref.watch(branchTreeProvider).value?.clanName ?? appTr('Dòng họ');
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -238,8 +250,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               foregroundColor: Colors.white,
               elevation: 4,
               icon: const Icon(Icons.add, size: 20),
-              label: const Text(
-                'Khởi Điển Sự Kiện',
+              label: Text(
+                appTr('Khởi Điển Sự Kiện'),
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ),
@@ -282,13 +294,13 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Wrap(
+                  Wrap(
                     spacing: 6,
                     runSpacing: 2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'SỰ KIỆN DÒNG HỌ',
+                        appTr('SỰ KIỆN DÒNG HỌ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -298,7 +310,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                         ),
                       ),
                       Text(
-                        '• Năm 2026',
+                        appTr('• Năm 2026'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -320,7 +332,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Thông báo sự kiện',
+              tooltip: appTr('Thông báo sự kiện'),
               style: IconButton.styleFrom(
                 backgroundColor: Colors.white.withAlpha(22),
                 foregroundColor: Colors.white,
@@ -381,8 +393,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                 size: 15,
                                 color: AppColors.goldBright,
                               ),
-                              const Text(
-                                'Kế hoạch sự kiện trong năm',
+                              Text(
+                                appTr('Kế hoạch sự kiện trong năm'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
@@ -402,7 +414,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  '${eventState.events.length} Điển Lễ Niên Vụ',
+                                  appTr(
+                                    '${eventState.events.length} Điển Lễ Niên Vụ',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
@@ -414,8 +428,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
+                          Text(
+                            appTr(
+                              '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 13,
@@ -445,7 +461,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Row(
                             children: [
                               Icon(
@@ -456,7 +472,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Kế hoạch sự kiện trong năm',
+                                  appTr('Kế hoạch sự kiện trong năm'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -481,7 +497,9 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
-                            '${eventState.events.length} Điển Lễ Niên Vụ',
+                            appTr(
+                              '${eventState.events.length} Điển Lễ Niên Vụ',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 10,
@@ -493,8 +511,10 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
+                    Text(
+                      appTr(
+                        '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 11.5,
@@ -551,7 +571,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           child: Column(
             children: [
               Text(
-                'Đang Mở',
+                appTr('Đang Mở'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: labelSize,
@@ -560,7 +580,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               ),
               const SizedBox(height: 3),
               Text(
-                '0${eventState.openEventsCount} sự kiện',
+                appTr('0${eventState.openEventsCount} sự kiện'),
                 style: AppTypography.mono(
                   fontSize: valueSize,
                   fontWeight: FontWeight.w700,
@@ -575,7 +595,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           child: Column(
             children: [
               Text(
-                'Dự Toán',
+                appTr('Dự Toán'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: labelSize,
@@ -599,7 +619,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           child: Column(
             children: [
               Text(
-                'Hoàn Thành Việc',
+                appTr('Hoàn Thành Việc'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: labelSize,
@@ -639,7 +659,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         color: AppColors.ink,
       ),
       decoration: InputDecoration(
-        hintText: 'Tìm sự kiện, địa điểm, ngày âm...',
+        hintText: appTr('Tìm sự kiện, địa điểm, ngày âm...'),
         prefixIcon: const Icon(
           Icons.search,
           size: 18,
@@ -665,7 +685,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final createBtn = ElevatedButton.icon(
       onPressed: _openCreateEventSheet,
       icon: const Icon(Icons.add, size: 16),
-      label: const Text('Tạo Lễ Mới'),
+      label: Text(appTr('Tạo Lễ Mới')),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -690,17 +710,25 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
         children: [
           _buildFilterTab(
             'all',
-            'Tất cả (${eventState.events.length})',
+            appTr('Tất cả (${eventState.events.length})'),
             eventState.selectedFilter,
           ),
           const SizedBox(width: 6),
-          _buildFilterTab('open', 'Đang mở đăng ký', eventState.selectedFilter),
+          _buildFilterTab(
+            'open',
+            appTr('Đang mở đăng ký'),
+            eventState.selectedFilter,
+          ),
           const SizedBox(width: 6),
-          _buildFilterTab('ongoing', 'Đang diễn ra', eventState.selectedFilter),
+          _buildFilterTab(
+            'ongoing',
+            appTr('Đang diễn ra'),
+            eventState.selectedFilter,
+          ),
           const SizedBox(width: 6),
           _buildFilterTab(
             'completed',
-            'Đã kết thúc',
+            appTr('Đã kết thúc'),
             eventState.selectedFilter,
           ),
         ],
@@ -758,14 +786,14 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           onPressed: () => ref
               .read(eventListProvider.notifier)
               .loadEvents(showLoading: true),
-          child: const Text('Không thể tải danh sách sự kiện. Thử lại'),
+          child: Text(appTr('Không thể tải danh sách sự kiện. Thử lại')),
         ),
       );
     }
 
     final events = eventState.filteredEvents;
     if (events.isEmpty) {
-      return const HeritageCard(
+      return HeritageCard(
         padding: EdgeInsets.all(32),
         borderRadius: AppRadius.lg,
         child: Center(
@@ -774,7 +802,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               Icon(Icons.event_busy, size: 40, color: AppColors.inkMuted),
               SizedBox(height: 8),
               Text(
-                'Không tìm thấy sự kiện nào phù hợp.',
+                appTr('Không tìm thấy sự kiện nào phù hợp.'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,

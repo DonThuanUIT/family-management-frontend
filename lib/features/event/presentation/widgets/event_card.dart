@@ -7,6 +7,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventCard extends StatelessWidget {
   final EventModel event;
   final VoidCallback onTap;
@@ -165,25 +167,25 @@ class EventCard extends StatelessWidget {
                             _buildMetricColumn(
                               'Tham Gia',
                               event.registeredHouseholds > 0
-                                  ? '${event.registeredHouseholds} Hộ'
+                                  ? appTr('${event.registeredHouseholds} Hộ')
                                   : ((isRegistrationOpen &&
                                             !isRegistrationExpired)
-                                        ? 'Đang mở'
+                                        ? appTr('Đang mở')
                                         : '—'),
                             ),
                             _buildVerticalDivider(),
                             _buildMetricColumn(
-                              'Quy Mô',
+                              appTr('Quy Mô'),
                               event.banquetTables > 0
-                                  ? '${event.banquetTables} Mâm'
+                                  ? appTr('${event.banquetTables} Mâm')
                                   : (event.maxCapacity != null &&
                                             event.maxCapacity! > 0
-                                        ? '${event.maxCapacity} Khách'
+                                        ? appTr('${event.maxCapacity} Khách')
                                         : '—'),
                             ),
                             _buildVerticalDivider(),
                             _buildMetricColumn(
-                              'Dự Toán',
+                              appTr('Dự Toán'),
                               event.formattedBudgetMillion,
                               isHighlight: true,
                             ),
@@ -226,7 +228,9 @@ class EventCard extends StatelessWidget {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  'Thủ quỹ: ${event.eventTreasurer!.memberName ?? event.eventTreasurer!.memberId}',
+                                  appTr(
+                                    'Thủ quỹ: ${event.eventTreasurer!.memberName ?? event.eventTreasurer!.memberId}',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11.5,
@@ -247,9 +251,9 @@ class EventCard extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Tiến độ chuẩn bị hậu cần',
+                                appTr('Tiến độ chuẩn bị hậu cần'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -261,7 +265,9 @@ class EventCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${event.completedTasks}/${event.totalTasks} việc (${(event.taskProgress * 100).toInt()}%)',
+                              appTr(
+                                '${event.completedTasks}/${event.totalTasks} việc (${(event.taskProgress * 100).toInt()}%)',
+                              ),
                               style: AppTypography.mono(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -309,8 +315,8 @@ class EventCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          'Chi Tiết',
+                        child: Text(
+                          appTr('Chi Tiết'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           softWrap: false,
@@ -325,7 +331,7 @@ class EventCard extends StatelessWidget {
 
                       final quickIcons = [
                         IconButton(
-                          tooltip: 'Báo cáo thu chi minh bạch',
+                          tooltip: appTr('Báo cáo thu chi minh bạch'),
                           onPressed: () => context.push(
                             '/events/${event.eventId}/transparency-report',
                           ),
@@ -347,7 +353,7 @@ class EventCard extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Bảng điều khiển ngân sách',
+                          tooltip: appTr('Bảng điều khiển ngân sách'),
                           onPressed: () =>
                               context.push('/events/${event.eventId}/budget'),
                           icon: const Icon(
@@ -371,7 +377,7 @@ class EventCard extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Công việc chuẩn bị',
+                          tooltip: appTr('Công việc chuẩn bị'),
                           onPressed: () =>
                               context.push('/events/${event.eventId}/tasks'),
                           icon: const Icon(Icons.assignment_outlined, size: 17),
@@ -393,7 +399,7 @@ class EventCard extends StatelessWidget {
                         ),
                         if (canAssignPersonnel && !event.isClosed)
                           IconButton(
-                            tooltip: 'Chỉ định nhân sự BTC',
+                            tooltip: appTr('Chỉ định nhân sự BTC'),
                             onPressed: onAssignPersonnel,
                             icon: const Icon(Icons.group_outlined, size: 17),
                             color: AppColors.inkSecondary,
@@ -437,7 +443,9 @@ class EventCard extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                ended ? 'Khóa sổ' : 'Chuyển Bước →',
+                                ended
+                                    ? appTr('Khóa sổ')
+                                    : appTr('Chuyển Bước →'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 softWrap: false,
@@ -510,8 +518,8 @@ class EventCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.primary.withAlpha(65)),
       ),
-      child: const Text(
-        'Đại Lễ Trọng Điểm',
+      child: Text(
+        appTr('Đại Lễ Trọng Điểm'),
         style: TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 9.5,
@@ -536,25 +544,25 @@ class EventCard extends StatelessWidget {
       bg = AppColors.dangerSoft;
       text = AppColors.danger;
       borderColor = AppColors.danger.withAlpha(80);
-      label = 'Hết Hạn Ghi Danh';
+      label = appTr('Hết Hạn Ghi Danh');
     } else if (isOpen) {
       bg = AppColors.emeraldSoft;
       text = AppColors.emerald;
-      label = 'Đang Mở Ghi Danh';
+      label = appTr('Đang Mở Ghi Danh');
     } else if (event.status == 'Ongoing') {
       bg = AppColors.goldSoft;
       text = AppColors.goldText;
       borderColor = AppColors.gold.withAlpha(90);
-      label = 'Đang Diễn Ra';
+      label = appTr('Đang Diễn Ra');
     } else if (event.status == 'Ended') {
       bg = AppColors.amberSoft;
       text = AppColors.amber;
       borderColor = AppColors.amber.withAlpha(80);
-      label = 'Đã kết thúc';
+      label = appTr('Đã kết thúc');
     } else if (event.status == 'Closed' || isClosed) {
       bg = AppColors.surfaceSubtle;
       text = AppColors.inkMuted;
-      label = 'Đã Khóa Sổ';
+      label = appTr('Đã Khóa Sổ');
     }
 
     return Container(
@@ -607,7 +615,8 @@ class EventCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            event.eventDateLunar?.replaceAll('Âm Lịch', '').trim() ?? '10/03',
+            event.eventDateLunar?.replaceAll(appTr('Âm Lịch'), '').trim() ??
+                '10/03',
             style: AppTypography.mono(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,
@@ -615,7 +624,7 @@ class EventCard extends StatelessWidget {
             ),
           ),
           Text(
-            'ÂM LỊCH',
+            appTr('ÂM LỊCH'),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 8,

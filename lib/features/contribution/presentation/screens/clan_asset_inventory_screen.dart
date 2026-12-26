@@ -22,6 +22,8 @@ import '../services/contribution_pdf_service.dart';
 import '../widgets/electronic_receipt_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Task #74: Màn hình Quản lý Kho Bảo Vật – Di Sản Dòng Họ và Vòng Đời Hiện Vật Sự Kiện.
 /// Chuẩn hóa theo phong cách Warm Editorial Heritage & UI/UX Pro Max:
 /// - Tone màu Di sản Hoàng gia: Đỏ son (#8B1E1E), Vàng kim (#D4A017), Xanh ngọc (#2E8B43).
@@ -47,12 +49,12 @@ class _ClanAssetInventoryScreenState
   String _selectedCategory = 'all';
   String _selectedProcessedFilter = 'all';
   final Map<String, String> _categories = {
-    'all': 'Tất cả phân loại',
-    'altar': 'Đồ đồng & Thờ tự',
-    'wood': 'Đồ gỗ mỹ nghệ',
-    'ceramic': 'Gốm sứ cổ',
-    'genealogy': 'Gia phả & Văn tự',
-    'feast': 'Cỗ bàn & Đồ lễ tế',
+    'all': appTr('Tất cả phân loại'),
+    'altar': appTr('Đồ đồng & Thờ tự'),
+    'wood': appTr('Đồ gỗ mỹ nghệ'),
+    'ceramic': appTr('Gốm sứ cổ'),
+    'genealogy': appTr('Gia phả & Văn tự'),
+    'feast': appTr('Cỗ bàn & Đồ lễ tế'),
   };
 
   @override
@@ -84,51 +86,51 @@ class _ClanAssetInventoryScreenState
     final lower = name.toLowerCase();
     if (cat == 'altar') {
       return lower.contains('đồng') ||
-          lower.contains('đỉnh') ||
-          lower.contains('lư') ||
-          lower.contains('hương') ||
-          lower.contains('thờ') ||
-          lower.contains('nến') ||
-          lower.contains('đài');
+          lower.contains(appTr('đỉnh')) ||
+          lower.contains(appTr('lư')) ||
+          lower.contains(appTr('hương')) ||
+          lower.contains(appTr('thờ')) ||
+          lower.contains(appTr('nến')) ||
+          lower.contains(appTr('đài'));
     }
     if (cat == 'wood') {
-      return lower.contains('gỗ') ||
+      return lower.contains(appTr('gỗ')) ||
           lower.contains('ngai') ||
-          lower.contains('hoành phi') ||
-          lower.contains('câu đối') ||
-          lower.contains('hương án') ||
-          lower.contains('sập') ||
-          lower.contains('kỷ');
+          lower.contains(appTr('hoành phi')) ||
+          lower.contains(appTr('câu đối')) ||
+          lower.contains(appTr('hương án')) ||
+          lower.contains(appTr('sập')) ||
+          lower.contains(appTr('kỷ'));
     }
     if (cat == 'ceramic') {
-      return lower.contains('gốm') ||
-          lower.contains('sứ') ||
-          lower.contains('lục bình') ||
-          lower.contains('bát tràng') ||
-          lower.contains('bình hoa');
+      return lower.contains(appTr('gốm')) ||
+          lower.contains(appTr('sứ')) ||
+          lower.contains(appTr('lục bình')) ||
+          lower.contains(appTr('bát tràng')) ||
+          lower.contains(appTr('bình hoa'));
     }
     if (cat == 'genealogy') {
-      return lower.contains('phả') ||
-          lower.contains('sách') ||
-          lower.contains('văn tự') ||
-          lower.contains('sắc phong') ||
-          lower.contains('phổ');
+      return lower.contains(appTr('phả')) ||
+          lower.contains(appTr('sách')) ||
+          lower.contains(appTr('văn tự')) ||
+          lower.contains(appTr('sắc phong')) ||
+          lower.contains(appTr('phổ'));
     }
     if (cat == 'feast') {
-      return lower.contains('cỗ') ||
+      return lower.contains(appTr('cỗ')) ||
           lower.contains('heo') ||
-          lower.contains('lợn') ||
-          lower.contains('gà') ||
-          lower.contains('xôi') ||
-          lower.contains('bánh') ||
-          lower.contains('rượu') ||
-          lower.contains('chè') ||
-          lower.contains('trầu') ||
+          lower.contains(appTr('lợn')) ||
+          lower.contains(appTr('gà')) ||
+          lower.contains(appTr('xôi')) ||
+          lower.contains(appTr('bánh')) ||
+          lower.contains(appTr('rượu')) ||
+          lower.contains(appTr('chè')) ||
+          lower.contains(appTr('trầu')) ||
           lower.contains('cau') ||
-          lower.contains('quả') ||
+          lower.contains(appTr('quả')) ||
           lower.contains('hoa') ||
-          lower.contains('nếp') ||
-          lower.contains('đài') ||
+          lower.contains(appTr('nếp')) ||
+          lower.contains(appTr('đài')) ||
           lower.contains('loa');
     }
     return true;
@@ -264,8 +266,8 @@ class _ClanAssetInventoryScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  'Tài sản chung của dòng họ',
+                                Text(
+                                  appTr('Tài sản chung của dòng họ'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.serif,
                                     fontWeight: FontWeight.w700,
@@ -275,7 +277,7 @@ class _ClanAssetInventoryScreenState
                                   ),
                                 ),
                                 Text(
-                                  'TỪ ĐƯỜNG TỔ • ĐỊNH DANH MÃ QR',
+                                  appTr('TỪ ĐƯỜNG TỔ • ĐỊNH DANH MÃ QR'),
                                   style: AppTypography.mono(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
@@ -295,7 +297,7 @@ class _ClanAssetInventoryScreenState
                             onPressed: () => ref
                                 .read(contributionUiProvider.notifier)
                                 .fetchFromBackend(),
-                            child: const Text('Thử lại'),
+                            child: Text(appTr('Thử lại')),
                           ),
                         ),
                       _buildOverviewStats(uiState, isWide),
@@ -312,7 +314,9 @@ class _ClanAssetInventoryScreenState
                           color: AppColors.ink,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Tìm kiếm tài sản, đồ thờ theo tên hoặc vị trí lưu kho...',
+                          hintText: appTr(
+                            'Tìm kiếm tài sản, đồ thờ theo tên hoặc vị trí lưu kho...',
+                          ),
                           hintStyle: const TextStyle(color: AppColors.inkMuted),
                           prefixIcon: const Icon(
                             Icons.search,
@@ -427,7 +431,9 @@ class _ClanAssetInventoryScreenState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Đang lọc theo: ${_categories[_selectedCategory]}${uiState.searchQuery.isNotEmpty ? ' • Từ khóa: "${uiState.searchQuery}"' : ''}',
+                                  appTr(
+                                    'Đang lọc theo: ${_categories[_selectedCategory]}${uiState.searchQuery.isNotEmpty ? ' • Từ khóa: "${uiState.searchQuery}"' : ''}',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 12,
@@ -444,7 +450,7 @@ class _ClanAssetInventoryScreenState
                                       .setSearchQuery('');
                                   setState(() => _selectedCategory = 'all');
                                 },
-                                child: const Padding(
+                                child: Padding(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: 6,
                                     vertical: 2,
@@ -459,7 +465,7 @@ class _ClanAssetInventoryScreenState
                                       ),
                                       SizedBox(width: 4),
                                       Text(
-                                        'Bỏ lọc',
+                                        appTr('Bỏ lọc'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 11.5,
@@ -504,18 +510,21 @@ class _ClanAssetInventoryScreenState
                     tabs: [
                       Tab(
                         icon: const Icon(Icons.inventory, size: 18),
-                        text:
-                            'Sổ Tài sản chung Từ Đường (${filteredAssets.length})',
+                        text: appTr(
+                          'Sổ Tài sản chung Từ Đường (${filteredAssets.length})',
+                        ),
                       ),
                       Tab(
                         icon: const Icon(Icons.pending_actions, size: 18),
-                        text:
-                            'Hiện Vật Chờ Xử Lý Vòng Đời (${filteredPending.length})',
+                        text: appTr(
+                          'Hiện Vật Chờ Xử Lý Vòng Đời (${filteredPending.length})',
+                        ),
                       ),
                       Tab(
                         icon: const Icon(Icons.history_edu, size: 18),
-                        text:
-                            'Lịch sử đã sử dụng & hoàn trả (${processedBase.length})',
+                        text: appTr(
+                          'Lịch sử đã sử dụng & hoàn trả (${processedBase.length})',
+                        ),
                       ),
                     ],
                   ),
@@ -544,26 +553,26 @@ class _ClanAssetInventoryScreenState
   Widget _buildOverviewStats(ContributionUiState state, bool isWide) {
     final widgets = [
       _statMini(
-        'TỔNG SỐ TÀI SẢN',
-        '${state.totalAssetItemCount} hiện vật',
+        appTr('TỔNG SỐ TÀI SẢN'),
+        appTr('${state.totalAssetItemCount} hiện vật'),
         Icons.account_balance,
         AppColors.primary,
       ),
       _statMini(
-        'TỔNG GIÁ TRỊ QUY ĐỔI ƯỚC TÍNH',
+        appTr('TỔNG GIÁ TRỊ QUY ĐỔI ƯỚC TÍNH'),
         currencyFormatter.format(state.totalAssetValue),
         Icons.monetization_on,
         AppColors.emerald,
       ),
       _statMini(
-        'HIỆN VẬT LỄ CHỜ NHẬP KHO',
-        '${state.pendingInKindCount} món',
+        appTr('HIỆN VẬT LỄ CHỜ NHẬP KHO'),
+        appTr('${state.pendingInKindCount} món'),
         Icons.hourglass_bottom,
         AppColors.amber,
       ),
       _statMini(
-        'ĐÃ SỬ DỤNG & HOÀN TRẢ',
-        '${state.processedInKindCount} món',
+        appTr('ĐÃ SỬ DỤNG & HOÀN TRẢ'),
+        appTr('${state.processedInKindCount} món'),
         Icons.fact_check,
         AppColors.inkSecondary,
       ),
@@ -691,8 +700,8 @@ class _ClanAssetInventoryScreenState
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Không tìm thấy tài sản phù hợp',
+              Text(
+                appTr('Không tìm thấy tài sản phù hợp'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 16,
@@ -701,8 +710,10 @@ class _ClanAssetInventoryScreenState
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Hãy thử tìm kiếm với từ khóa khác hoặc đặt lại bộ lọc danh mục.',
+              Text(
+                appTr(
+                  'Hãy thử tìm kiếm với từ khóa khác hoặc đặt lại bộ lọc danh mục.',
+                ),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   color: AppColors.inkSecondary,
@@ -718,7 +729,7 @@ class _ClanAssetInventoryScreenState
                   setState(() => _selectedCategory = 'all');
                 },
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Đặt Lại Bộ Lọc'),
+                label: Text(appTr('Đặt Lại Bộ Lọc')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.primary),
@@ -750,7 +761,9 @@ class _ClanAssetInventoryScreenState
     final donorDisplay =
         asset.originDonorName ??
         (originReceipt != null
-            ? '${originReceipt.payerMemberName ?? originReceipt.payerMemberId} (Đóng góp ${originReceipt.eventName})'
+            ? appTr(
+                '${originReceipt.payerMemberName ?? originReceipt.payerMemberId} (Đóng góp ${originReceipt.eventName})',
+              )
             : null);
 
     return HeritageCard(
@@ -773,7 +786,7 @@ class _ClanAssetInventoryScreenState
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Đã sao chép mã tài sản: ${asset.assetId}',
+                              appTr('Đã sao chép mã tài sản: ${asset.assetId}'),
                             ),
                             duration: const Duration(seconds: 2),
                             backgroundColor: AppColors.primary,
@@ -826,7 +839,7 @@ class _ClanAssetInventoryScreenState
                           color: AppColors.gold.withValues(alpha: 0.55),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -836,7 +849,7 @@ class _ClanAssetInventoryScreenState
                           ),
                           SizedBox(width: 4),
                           Text(
-                            'Tài sản Từ Đường',
+                            appTr('Tài sản Từ Đường'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11,
@@ -896,7 +909,7 @@ class _ClanAssetInventoryScreenState
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
-                  'Số lượng: ${asset.quantity} ${asset.unit}',
+                  appTr('Số lượng: ${asset.quantity} ${asset.unit}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -919,7 +932,7 @@ class _ClanAssetInventoryScreenState
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Đóng góp: $donorDisplay',
+                    appTr('Đóng góp: $donorDisplay'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -941,7 +954,7 @@ class _ClanAssetInventoryScreenState
                 OutlinedButton.icon(
                   onPressed: () => _showAssetAuditModal(asset),
                   icon: const Icon(Icons.edit_calendar, size: 16),
-                  label: const Text('Kiểm Kê Hiện Trạng'),
+                  label: Text(appTr('Kiểm Kê Hiện Trạng')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.emerald,
                     side: const BorderSide(color: AppColors.emerald),
@@ -958,7 +971,7 @@ class _ClanAssetInventoryScreenState
               OutlinedButton.icon(
                 onPressed: () => _showAssetAuditHistoryModal(asset),
                 icon: const Icon(Icons.history, size: 16),
-                label: const Text('Lịch Sử'),
+                label: Text(appTr('Lịch Sử')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.inkSecondary,
                   side: const BorderSide(color: AppColors.borderStrong),
@@ -992,7 +1005,7 @@ class _ClanAssetInventoryScreenState
               ElevatedButton.icon(
                 onPressed: () => _showOriginReceiptDialog(asset),
                 icon: const Icon(Icons.receipt_long, size: 16),
-                label: const Text('Xem Phiếu'),
+                label: Text(appTr('Xem Phiếu')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.surfaceSubtle,
                   foregroundColor: AppColors.primary,
@@ -1037,14 +1050,14 @@ class _ClanAssetInventoryScreenState
           );
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã lưu trạng thái hiện vật.')),
+        SnackBar(content: Text(appTr('Đã lưu trạng thái hiện vật.'))),
       );
       return true;
     } catch (error) {
       if (mounted) {
         showErrorMessageBox(
           context: context,
-          title: 'Không thể cập nhật hiện vật',
+          title: appTr('Không thể cập nhật hiện vật'),
           error: error,
         );
       }
@@ -1086,8 +1099,8 @@ class _ClanAssetInventoryScreenState
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Không tìm thấy hiện vật chờ xử lý phù hợp bộ lọc',
+                Text(
+                  appTr('Không tìm thấy hiện vật chờ xử lý phù hợp bộ lọc'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
@@ -1098,7 +1111,9 @@ class _ClanAssetInventoryScreenState
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Không có hiện vật nào thuộc phân loại "${_categories[_selectedCategory]}" đang chờ phân loại.',
+                  appTr(
+                    'Không có hiện vật nào thuộc phân loại "${_categories[_selectedCategory]}" đang chờ phân loại.',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     color: AppColors.inkSecondary,
@@ -1116,7 +1131,7 @@ class _ClanAssetInventoryScreenState
                     setState(() => _selectedCategory = 'all');
                   },
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Đặt Lại Bộ Lọc'),
+                  label: Text(appTr('Đặt Lại Bộ Lọc')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: AppColors.primary),
@@ -1148,8 +1163,8 @@ class _ClanAssetInventoryScreenState
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Tất cả hiện vật sự kiện đã được phân loại vòng đời!',
+              Text(
+                appTr('Tất cả hiện vật sự kiện đã được phân loại vòng đời!'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
@@ -1159,8 +1174,8 @@ class _ClanAssetInventoryScreenState
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Không còn món đồ lễ nào ở trạng thái chờ phân loại.',
+              Text(
+                appTr('Không còn món đồ lễ nào ở trạng thái chờ phân loại.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
@@ -1187,7 +1202,9 @@ class _ClanAssetInventoryScreenState
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                'Danh sách hiện vật chờ chốt: ${pendingItems.length} món',
+                appTr(
+                  'Danh sách hiện vật chờ chốt: ${pendingItems.length} món',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.w700,
@@ -1198,7 +1215,7 @@ class _ClanAssetInventoryScreenState
               ElevatedButton.icon(
                 onPressed: () => _showClosureCheckModal(context),
                 icon: const Icon(Icons.verified_outlined, size: 16),
-                label: const Text('Kiểm Tra Chốt Sự Kiện'),
+                label: Text(appTr('Kiểm Tra Chốt Sự Kiện')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -1259,7 +1276,7 @@ class _ClanAssetInventoryScreenState
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'ĐANG DÂNG LỄ (PENDING)',
+                                  appTr('ĐANG DÂNG LỄ (PENDING)'),
                                   style: AppTypography.mono(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -1294,7 +1311,9 @@ class _ClanAssetInventoryScreenState
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Người đóng góp: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
+                      appTr(
+                        'Người đóng góp: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,
@@ -1321,7 +1340,7 @@ class _ClanAssetInventoryScreenState
                                     InKindProcessingStatus.Consumed,
                                   ),
                             icon: const Icon(Icons.restaurant, size: 16),
-                            label: const Text('Đã dùng cho sự kiện'),
+                            label: Text(appTr('Đã dùng cho sự kiện')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.inkSecondary,
                               side: const BorderSide(
@@ -1350,7 +1369,7 @@ class _ClanAssetInventoryScreenState
                                     InKindProcessingStatus.Returned,
                                   ),
                             icon: const Icon(Icons.assignment_return, size: 16),
-                            label: const Text('Đã Hoàn Trả Gia Chủ'),
+                            label: Text(appTr('Đã Hoàn Trả Gia Chủ')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.tealLedger,
                               side: const BorderSide(
@@ -1371,7 +1390,7 @@ class _ClanAssetInventoryScreenState
                           ElevatedButton.icon(
                             onPressed: () => _promptAddToAssetsDialog(item),
                             icon: const Icon(Icons.account_balance, size: 16),
-                            label: const Text('Nhập Kho Từ Đường'),
+                            label: Text(appTr('Nhập Kho Từ Đường')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -1427,7 +1446,7 @@ class _ClanAssetInventoryScreenState
                     color: AppColors.gold.withValues(alpha: 0.5),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.verified_user,
@@ -1446,14 +1465,16 @@ class _ClanAssetInventoryScreenState
                           ),
                           children: [
                             TextSpan(
-                              text: 'Lưu Trữ Lịch Sử Vĩnh Viễn: ',
+                              text: appTr('Lưu Trữ Lịch Sử Vĩnh Viễn: '),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primary,
                               ),
                             ),
                             TextSpan(
-                              text: 'Mọi hiện vật đóng góp dù đã dùng cho sự kiện hay hoàn trả gia chủ đều được lưu vĩnh viễn trong Sổ cái & CSDL. Công đức gia chủ luôn được bảo toàn và có thể tra cứu phiếu thu bất cứ lúc nào.',
+                              text: appTr(
+                                'Mọi hiện vật đóng góp dù đã dùng cho sự kiện hay hoàn trả gia chủ đều được lưu vĩnh viễn trong Sổ cái & CSDL. Công đức gia chủ luôn được bảo toàn và có thể tra cứu phiếu thu bất cứ lúc nào.',
+                              ),
                             ),
                           ],
                         ),
@@ -1468,13 +1489,13 @@ class _ClanAssetInventoryScreenState
                 child: Row(
                   children: [
                     _buildProcessedFilterChip(
-                      'Tất cả lịch sử',
+                      appTr('Tất cả lịch sử'),
                       'all',
                       processedBase.length,
                     ),
                     const SizedBox(width: 8),
                     _buildProcessedFilterChip(
-                      'Đã dùng cho sự kiện',
+                      appTr('Đã dùng cho sự kiện'),
                       'consumed',
                       processedBase
                           .where(
@@ -1487,7 +1508,7 @@ class _ClanAssetInventoryScreenState
                     ),
                     const SizedBox(width: 8),
                     _buildProcessedFilterChip(
-                      'Đã hoàn trả gia chủ',
+                      appTr('Đã hoàn trả gia chủ'),
                       'returned',
                       processedBase
                           .where(
@@ -1528,8 +1549,8 @@ class _ClanAssetInventoryScreenState
                           ),
                         ),
                         const SizedBox(height: 14),
-                        const Text(
-                          'Không tìm thấy hiện vật phù hợp bộ lọc',
+                        Text(
+                          appTr('Không tìm thấy hiện vật phù hợp bộ lọc'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
@@ -1541,8 +1562,12 @@ class _ClanAssetInventoryScreenState
                         const SizedBox(height: 6),
                         Text(
                           _selectedCategory != 'all'
-                              ? 'Không có hiện vật nào thuộc danh mục "${_categories[_selectedCategory]}" trong mục này.'
-                              : 'Chưa có hiện vật nào ở nhóm xử lý đã chọn.',
+                              ? appTr(
+                                  'Không có hiện vật nào thuộc danh mục "${_categories[_selectedCategory]}" trong mục này.',
+                                )
+                              : appTr(
+                                  'Chưa có hiện vật nào ở nhóm xử lý đã chọn.',
+                                ),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
@@ -1566,7 +1591,7 @@ class _ClanAssetInventoryScreenState
                               });
                             },
                             icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text('Xem Tất Cả Lịch Sử'),
+                            label: Text(appTr('Xem Tất Cả Lịch Sử')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
@@ -1629,25 +1654,25 @@ class _ClanAssetInventoryScreenState
     switch (item.processingStatus) {
       case InKindProcessingStatus.Consumed:
         statusIcon = Icons.restaurant;
-        statusTitle = 'ĐÃ DÙNG CHO SỰ KIỆN';
+        statusTitle = appTr('ĐÃ DÙNG CHO SỰ KIỆN');
         statusColor = AppColors.inkSecondary;
         statusBg = AppColors.surfaceSubtle;
         break;
       case InKindProcessingStatus.Returned:
         statusIcon = Icons.assignment_return;
-        statusTitle = 'ĐÃ HOÀN TRẢ GIA CHỦ';
+        statusTitle = appTr('ĐÃ HOÀN TRẢ GIA CHỦ');
         statusColor = AppColors.tealLedger;
         statusBg = AppColors.emeraldSoft;
         break;
       case InKindProcessingStatus.AddedToCommonAssets:
         statusIcon = Icons.account_balance;
-        statusTitle = 'ĐÃ NHẬP TÀI SẢN CHUNG TỪ ĐƯỜNG';
+        statusTitle = appTr('ĐÃ NHẬP TÀI SẢN CHUNG TỪ ĐƯỜNG');
         statusColor = AppColors.primary;
         statusBg = AppColors.primarySoft;
         break;
       case InKindProcessingStatus.Pending:
         statusIcon = Icons.schedule;
-        statusTitle = 'CHỜ XỬ LÝ';
+        statusTitle = appTr('CHỜ XỬ LÝ');
         statusColor = AppColors.amber;
         statusBg = AppColors.amberSoft;
         break;
@@ -1655,7 +1680,7 @@ class _ClanAssetInventoryScreenState
 
     final dateStr = item.contributionDate != null
         ? DateFormat('dd/MM/yyyy HH:mm').format(item.contributionDate!)
-        : 'Chưa rõ ngày';
+        : appTr('Chưa rõ ngày');
 
     final statusAndReceiptBadges = Wrap(
       spacing: 8,
@@ -1695,7 +1720,9 @@ class _ClanAssetInventoryScreenState
             Clipboard.setData(ClipboardData(text: item.receiptNumber));
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Đã sao chép mã phiếu: ${item.receiptNumber}'),
+                content: Text(
+                  appTr('Đã sao chép mã phiếu: ${item.receiptNumber}'),
+                ),
                 duration: const Duration(seconds: 2),
                 backgroundColor: AppColors.primary,
               ),
@@ -1782,7 +1809,9 @@ class _ClanAssetInventoryScreenState
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Đóng góp: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
+                  appTr(
+                    'Đóng góp: ${item.payerMemberName ?? item.payerMemberId} • ${item.conversionMethod.displayName}',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12.5,
@@ -1817,13 +1846,15 @@ class _ClanAssetInventoryScreenState
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.info_outline, size: 14, color: AppColors.inkMuted),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Hiện vật đã được dùng cho lễ cúng tế & cỗ bàn thụ lộc. Công đức gia chủ được lưu trữ vĩnh viễn trên Sổ cái.',
+                      appTr(
+                        'Hiện vật đã được dùng cho lễ cúng tế & cỗ bàn thụ lộc. Công đức gia chủ được lưu trữ vĩnh viễn trên Sổ cái.',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -1849,7 +1880,7 @@ class _ClanAssetInventoryScreenState
                   );
                 },
                 icon: const Icon(Icons.receipt_long, size: 16),
-                label: const Text('Xem Phiếu Thu Điện Tử'),
+                label: Text(appTr('Xem Phiếu Thu Điện Tử')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -1878,14 +1909,14 @@ class _ClanAssetInventoryScreenState
 
   void _promptAddToAssetsDialog(InKindElectronicReceiptDto item) {
     final locationCtrl = TextEditingController(
-      text: 'Gian thờ chính - Nhà thờ tổ đại gia tộc',
+      text: appTr('Gian thờ chính - Nhà thờ tổ đại gia tộc'),
     );
 
     final locationPresets = [
-      'Gian thờ chính - Nhà thờ tổ',
-      'Hậu cung từ đường',
-      'Tủ tài sản số 1',
-      'Nhà bia tổ dòng họ',
+      appTr('Gian thờ chính - Nhà thờ tổ'),
+      appTr('Hậu cung từ đường'),
+      appTr('Tủ tài sản số 1'),
+      appTr('Nhà bia tổ dòng họ'),
     ];
 
     showTextEditingDialog<void>(
@@ -1897,13 +1928,13 @@ class _ClanAssetInventoryScreenState
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
-          title: const Row(
+          title: Row(
             children: [
               Icon(Icons.temple_buddhist, color: AppColors.primary, size: 24),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Nhập Tài sản chung Từ Đường',
+                  appTr('Nhập Tài sản chung Từ Đường'),
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -1940,7 +1971,9 @@ class _ClanAssetInventoryScreenState
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Số lượng: ${item.quantity} ${item.unit} • Định giá: ${currencyFormatter.format(item.convertedMonetaryValue)}',
+                        appTr(
+                          'Số lượng: ${item.quantity} ${item.unit} • Định giá: ${currencyFormatter.format(item.convertedMonetaryValue)}',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12.5,
@@ -1950,7 +1983,7 @@ class _ClanAssetInventoryScreenState
                       if (item.payerMemberName != null) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'Đóng góp: ${item.payerMemberName}',
+                          appTr('Đóng góp: ${item.payerMemberName}'),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -1962,8 +1995,8 @@ class _ClanAssetInventoryScreenState
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Chọn nhanh vị trí lưu kho:',
+                Text(
+                  appTr('Chọn nhanh vị trí lưu kho:'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12.5,
@@ -2011,8 +2044,8 @@ class _ClanAssetInventoryScreenState
                     fontSize: 13.5,
                     color: AppColors.ink,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Vị trí lưu kho chi tiết *',
+                  decoration: InputDecoration(
+                    labelText: appTr('Vị trí lưu kho chi tiết *'),
                     labelStyle: TextStyle(color: AppColors.inkSecondary),
                     border: OutlineInputBorder(),
                     contentPadding: EdgeInsets.symmetric(
@@ -2031,7 +2064,7 @@ class _ClanAssetInventoryScreenState
                 minimumSize: const Size(0, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
-              child: const Text('Hủy'),
+              child: Text(appTr('Hủy')),
             ),
             ElevatedButton.icon(
               onPressed: () async {
@@ -2039,7 +2072,7 @@ class _ClanAssetInventoryScreenState
                 if (location.isEmpty) {
                   showErrorMessageBox(
                     context: ctx,
-                    error: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                    error: appTr('Vui lòng nhập vị trí lưu trữ hiện vật.'),
                   );
                   return;
                 }
@@ -2051,7 +2084,7 @@ class _ClanAssetInventoryScreenState
                 if (saved && ctx.mounted) Navigator.of(ctx).pop();
               },
               icon: const Icon(Icons.check, size: 16),
-              label: const Text('Xác Nhận Nhập Kho'),
+              label: Text(appTr('Xác Nhận Nhập Kho')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -2073,7 +2106,7 @@ class _ClanAssetInventoryScreenState
       await showErrorMessageBox(
         context: context,
         error: error,
-        title: 'Không thể in tem QR',
+        title: appTr('Không thể in tem QR'),
       );
     }
   }
@@ -2110,8 +2143,8 @@ class _ClanAssetInventoryScreenState
                 Expanded(
                   child: Text(
                     isMultiple
-                        ? 'TEM QR ĐỊNH DANH TỪNG VẬT PHẨM'
-                        : 'TEM QR ĐỊNH DANH TÀI SẢN',
+                        ? appTr('TEM QR ĐỊNH DANH TỪNG VẬT PHẨM')
+                        : appTr('TEM QR ĐỊNH DANH TÀI SẢN'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 14.5,
@@ -2133,7 +2166,7 @@ class _ClanAssetInventoryScreenState
                       border: Border.all(color: AppColors.gold),
                     ),
                     child: Text(
-                      'Bộ $totalItems vật phẩm',
+                      appTr('Bộ $totalItems vật phẩm'),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -2173,7 +2206,9 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Hiện vật này gồm $totalItems món vật lý riêng biệt. Mỗi món bắt buộc dán 1 tem decal QR độc lập (#1 đến #$totalItems) để thủ từ quét kiểm kê tại chỗ.',
+                                appTr(
+                                  'Hiện vật này gồm $totalItems món vật lý riêng biệt. Mỗi món bắt buộc dán 1 tem decal QR độc lập (#1 đến #$totalItems) để thủ từ quét kiểm kê tại chỗ.',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
@@ -2185,8 +2220,8 @@ class _ClanAssetInventoryScreenState
                           ],
                         ),
                       ),
-                      const Text(
-                        'CHỌN VẬT PHẨM XEM TRƯỚC TEM:',
+                      Text(
+                        appTr('CHỌN VẬT PHẨM XEM TRƯỚC TEM:'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11,
@@ -2240,7 +2275,7 @@ class _ClanAssetInventoryScreenState
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Vật phẩm #$itemNum',
+                                    appTr('Vật phẩm #$itemNum'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 12,
@@ -2282,7 +2317,8 @@ class _ClanAssetInventoryScreenState
                               children: [
                                 Expanded(
                                   child: Text(
-                                    clanName?.toUpperCase() ?? 'TÀI SẢN CHUNG',
+                                    clanName?.toUpperCase() ??
+                                        appTr('TÀI SẢN CHUNG'),
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -2303,8 +2339,8 @@ class _ClanAssetInventoryScreenState
                                     color: AppColors.surfaceSubtle,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: const Text(
-                                    'TEM DECAL BẠC 50x30',
+                                  child: Text(
+                                    appTr('TEM DECAL BẠC 50x30'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9,
@@ -2331,7 +2367,7 @@ class _ClanAssetInventoryScreenState
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Đã sao chép mã tem: $itemTagCode',
+                                    appTr('Đã sao chép mã tem: $itemTagCode'),
                                   ),
                                   duration: const Duration(seconds: 2),
                                   backgroundColor: AppColors.primary,
@@ -2393,7 +2429,9 @@ class _ClanAssetInventoryScreenState
                                 ),
                               ),
                               child: Text(
-                                'Vật phẩm #$selectedItemIndex / $totalItems trong bộ',
+                                appTr(
+                                  'Vật phẩm #$selectedItemIndex / $totalItems trong bộ',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11,
@@ -2405,7 +2443,7 @@ class _ClanAssetInventoryScreenState
                           ],
                           const SizedBox(height: 4),
                           Text(
-                            'Vị trí: ${asset.storageLocation}',
+                            appTr('Vị trí: ${asset.storageLocation}'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -2417,8 +2455,10 @@ class _ClanAssetInventoryScreenState
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Tem mã QR decal bạc chống ẩm mốc (khổ tiêu chuẩn 50x30mm), dán trực tiếp tại đế hoặc khung hiện vật phục vụ công tác kiểm kê định kỳ.',
+                    Text(
+                      appTr(
+                        'Tem mã QR decal bạc chống ẩm mốc (khổ tiêu chuẩn 50x30mm), dán trực tiếp tại đế hoặc khung hiện vật phục vụ công tác kiểm kê định kỳ.',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -2437,13 +2477,13 @@ class _ClanAssetInventoryScreenState
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
-                child: const Text('Đóng'),
+                child: Text(appTr('Đóng')),
               ),
               if (isMultiple)
                 OutlinedButton.icon(
                   onPressed: () => _printAssetLabels(asset, [itemTagCode]),
                   icon: const Icon(Icons.print_outlined, size: 16),
-                  label: Text('In Lẻ Tem #$selectedItemIndex'),
+                  label: Text(appTr('In Lẻ Tem #$selectedItemIndex')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: AppColors.primary),
@@ -2461,8 +2501,8 @@ class _ClanAssetInventoryScreenState
                 icon: const Icon(Icons.print, size: 16),
                 label: Text(
                   isMultiple
-                      ? 'In Cả Bộ $totalItems Tem Decal'
-                      : 'In Tem QR (Khổ 50x30mm)',
+                      ? appTr('In Cả Bộ $totalItems Tem Decal')
+                      : appTr('In Tem QR (Khổ 50x30mm)'),
                 ),
                 onPressed: () => _printAssetLabels(
                   asset,
@@ -2481,8 +2521,10 @@ class _ClanAssetInventoryScreenState
     if (contributionId == null || contributionId.isEmpty) {
       await showWarningMessageBox(
         context: context,
-        title: 'Chưa có phiếu gốc',
-        message: 'Tài sản này chưa liên kết với một khoản đóng góp hiện vật.',
+        title: appTr('Chưa có phiếu gốc'),
+        message: appTr(
+          'Tài sản này chưa liên kết với một khoản đóng góp hiện vật.',
+        ),
       );
       return;
     }
@@ -2503,7 +2545,7 @@ class _ClanAssetInventoryScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không thể tải phiếu thu gốc',
+        title: appTr('Không thể tải phiếu thu gốc'),
         error: error,
       );
     }
@@ -2514,7 +2556,7 @@ class _ClanAssetInventoryScreenState
     final qtyCtrl = TextEditingController(text: asset.quantity.toString());
     final locCtrl = TextEditingController(text: asset.storageLocation);
     final notesCtrl = TextEditingController();
-    String condition = 'Tốt (Good)';
+    String condition = appTr('Tốt (Good)');
     bool isSubmitting = false;
 
     // Phân loại chi tiết từng món khi số lượng > 1
@@ -2565,8 +2607,8 @@ class _ClanAssetInventoryScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Kiểm Kê Tài Sản Định Kỳ',
+                      Text(
+                        appTr('Kiểm Kê Tài Sản Định Kỳ'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 16,
@@ -2576,8 +2618,12 @@ class _ClanAssetInventoryScreenState
                       ),
                       Text(
                         isMultiple
-                            ? 'Phân bổ chi tiết hiện trạng cho từng vật phẩm trong bộ'
-                            : 'Dành cho Trưởng tộc & Thủ quỹ cập nhật hiện trạng',
+                            ? appTr(
+                                'Phân bổ chi tiết hiện trạng cho từng vật phẩm trong bộ',
+                              )
+                            : appTr(
+                                'Dành cho Trưởng tộc & Thủ quỹ cập nhật hiện trạng',
+                              ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -2616,7 +2662,9 @@ class _ClanAssetInventoryScreenState
                             ),
                           ),
                           Text(
-                            'Mã: ${asset.assetId} • Định mức ghi nhận ban đầu: ${asset.quantity} ${asset.unit}',
+                            appTr(
+                              'Mã: ${asset.assetId} • Định mức ghi nhận ban đầu: ${asset.quantity} ${asset.unit}',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 12.5,
@@ -2641,9 +2689,9 @@ class _ClanAssetInventoryScreenState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'PHÂN LOẠI HIỆN TRẠNG TỪNG MÓN:',
+                                    appTr('PHÂN LOẠI HIỆN TRẠNG TỪNG MÓN:'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 11.5,
@@ -2667,7 +2715,9 @@ class _ClanAssetInventoryScreenState
                                     ),
                                   ),
                                   child: Text(
-                                    'Khớp: $totalAllocated / ${asset.quantity} ${asset.unit}',
+                                    appTr(
+                                      'Khớp: $totalAllocated / ${asset.quantity} ${asset.unit}',
+                                    ),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 11,
@@ -2682,7 +2732,7 @@ class _ClanAssetInventoryScreenState
                             ),
                             const Divider(height: 16, color: AppColors.border),
                             _buildConditionCounterRow(
-                              label: 'Tốt - Nguyên vẹn',
+                              label: appTr('Tốt - Nguyên vẹn'),
                               color: AppColors.emerald,
                               count: goodCount,
                               unit: asset.unit,
@@ -2695,7 +2745,7 @@ class _ClanAssetInventoryScreenState
                             ),
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
-                              label: 'Cần bảo dưỡng / lau men',
+                              label: appTr('Cần bảo dưỡng / lau men'),
                               color: AppColors.amber,
                               count: repairCount,
                               unit: asset.unit,
@@ -2708,7 +2758,7 @@ class _ClanAssetInventoryScreenState
                             ),
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
-                              label: 'Hư hỏng nhẹ / mẻ nứt',
+                              label: appTr('Hư hỏng nhẹ / mẻ nứt'),
                               color: AppColors.goldText,
                               count: damagedCount,
                               unit: asset.unit,
@@ -2721,7 +2771,7 @@ class _ClanAssetInventoryScreenState
                             ),
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
-                              label: 'Thất lạc / Không thấy',
+                              label: appTr('Thất lạc / Không thấy'),
                               color: AppColors.danger,
                               count: lostCount,
                               unit: asset.unit,
@@ -2734,7 +2784,7 @@ class _ClanAssetInventoryScreenState
                             ),
                             const SizedBox(height: 6),
                             _buildConditionCounterRow(
-                              label: 'Đề xuất thanh lý',
+                              label: appTr('Đề xuất thanh lý'),
                               color: AppColors.inkSecondary,
                               count: liquidatedCount,
                               unit: asset.unit,
@@ -2758,33 +2808,38 @@ class _ClanAssetInventoryScreenState
                                 damagedCount == 0 &&
                                 lostCount == 0 &&
                                 liquidatedCount == 0) {
-                              issueTitle =
-                                  'CHỈ ĐỊNH VẬT PHẨM CẦN BẢO DƯỠNG / LAU MEN (ĐÃ CHỌN ${selectedAffectedItems.length}/$repairCount MÓN):';
+                              issueTitle = appTr(
+                                'CHỈ ĐỊNH VẬT PHẨM CẦN BẢO DƯỠNG / LAU MEN (ĐÃ CHỌN ${selectedAffectedItems.length}/$repairCount MÓN):',
+                              );
                               issueColor = AppColors.amber;
                             } else if (damagedCount > 0 &&
                                 repairCount == 0 &&
                                 lostCount == 0 &&
                                 liquidatedCount == 0) {
-                              issueTitle =
-                                  'CHỈ ĐỊNH VẬT PHẨM HƯ HỎNG NHẸ / MẺ NỨT (ĐÃ CHỌN ${selectedAffectedItems.length}/$damagedCount MÓN):';
+                              issueTitle = appTr(
+                                'CHỈ ĐỊNH VẬT PHẨM HƯ HỎNG NHẸ / MẺ NỨT (ĐÃ CHỌN ${selectedAffectedItems.length}/$damagedCount MÓN):',
+                              );
                               issueColor = AppColors.goldText;
                             } else if (lostCount > 0 &&
                                 repairCount == 0 &&
                                 damagedCount == 0 &&
                                 liquidatedCount == 0) {
-                              issueTitle =
-                                  'CHỈ ĐỊNH VẬT PHẨM THẤT LẠC / KHÔNG THẤY (ĐÃ CHỌN ${selectedAffectedItems.length}/$lostCount MÓN):';
+                              issueTitle = appTr(
+                                'CHỈ ĐỊNH VẬT PHẨM THẤT LẠC / KHÔNG THẤY (ĐÃ CHỌN ${selectedAffectedItems.length}/$lostCount MÓN):',
+                              );
                               issueColor = AppColors.danger;
                             } else if (liquidatedCount > 0 &&
                                 repairCount == 0 &&
                                 damagedCount == 0 &&
                                 lostCount == 0) {
-                              issueTitle =
-                                  'CHỈ ĐỊNH VẬT PHẨM ĐỀ XUẤT THANH LÝ (ĐÃ CHỌN ${selectedAffectedItems.length}/$liquidatedCount MÓN):';
+                              issueTitle = appTr(
+                                'CHỈ ĐỊNH VẬT PHẨM ĐỀ XUẤT THANH LÝ (ĐÃ CHỌN ${selectedAffectedItems.length}/$liquidatedCount MÓN):',
+                              );
                               issueColor = AppColors.inkSecondary;
                             } else {
-                              issueTitle =
-                                  'CHỈ ĐỊNH VẬT PHẨM BỊ ẢNH HƯỞNG (ĐÃ CHỌN ${selectedAffectedItems.length}/$totalIssues MÓN):';
+                              issueTitle = appTr(
+                                'CHỈ ĐỊNH VẬT PHẨM BỊ ẢNH HƯỞNG (ĐÃ CHỌN ${selectedAffectedItems.length}/$totalIssues MÓN):',
+                              );
                               issueColor = AppColors.inkSecondary;
                             }
 
@@ -2817,8 +2872,8 @@ class _ClanAssetInventoryScreenState
                                           tapTargetSize:
                                               MaterialTapTargetSize.shrinkWrap,
                                         ),
-                                        child: const Text(
-                                          'Bỏ chọn tất cả',
+                                        child: Text(
+                                          appTr('Bỏ chọn tất cả'),
                                           style: TextStyle(
                                             fontSize: 10.5,
                                             color: AppColors.danger,
@@ -2829,7 +2884,9 @@ class _ClanAssetInventoryScreenState
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '💡 Đang có $totalIssues vật phẩm không ở tình trạng "Tốt". Chọn đúng $totalIssues tem tương ứng (các tem còn lại là Tốt - Nguyên vẹn).',
+                                  appTr(
+                                    '💡 Đang có $totalIssues vật phẩm không ở tình trạng "Tốt". Chọn đúng $totalIssues tem tương ứng (các tem còn lại là Tốt - Nguyên vẹn).',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
@@ -2851,7 +2908,9 @@ class _ClanAssetInventoryScreenState
                               itemNo,
                             );
                             return FilterChip(
-                              label: Text('Vật phẩm #$itemNo (tem #0$itemNo)'),
+                              label: Text(
+                                appTr('Vật phẩm #$itemNo (tem #0$itemNo)'),
+                              ),
                               selected: isSelected,
                               selectedColor: AppColors.primarySoft,
                               checkmarkColor: AppColors.primary,
@@ -2872,9 +2931,12 @@ class _ClanAssetInventoryScreenState
                                           totalIssues) {
                                     showWarningMessageBox(
                                       context: ctx,
-                                      title: 'Giới Hạn Chọn Tem Vật Phẩm',
-                                      message:
-                                          'Bạn chỉ có thể chọn tối đa $totalIssues vật phẩm ứng với số lượng đã phân loại cần bảo dưỡng/hư hỏng ở trên.\n\nNếu muốn đổi sang món khác, vui lòng bỏ chọn bớt tem hiện tại!',
+                                      title: appTr(
+                                        'Giới Hạn Chọn Tem Vật Phẩm',
+                                      ),
+                                      message: appTr(
+                                        'Bạn chỉ có thể chọn tối đa $totalIssues vật phẩm ứng với số lượng đã phân loại cần bảo dưỡng/hư hỏng ở trên.\n\nNếu muốn đổi sang món khác, vui lòng bỏ chọn bớt tem hiện tại!',
+                                      ),
                                     );
                                     return;
                                   }
@@ -2914,7 +2976,9 @@ class _ClanAssetInventoryScreenState
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Số lượng còn thực tế trong kho: $currentActualStock ${asset.unit}',
+                                appTr(
+                                  'Số lượng còn thực tế trong kho: $currentActualStock ${asset.unit}',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12,
@@ -2926,7 +2990,9 @@ class _ClanAssetInventoryScreenState
                             if (lostCount + liquidatedCount > 0) ...[
                               const SizedBox(width: 8),
                               Text(
-                                '(Hao hụt: ${lostCount + liquidatedCount})',
+                                appTr(
+                                  '(Hao hụt: ${lostCount + liquidatedCount})',
+                                ),
                                 style: const TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11,
@@ -2940,8 +3006,8 @@ class _ClanAssetInventoryScreenState
                       ),
                       const SizedBox(height: 14),
                     ] else ...[
-                      const Text(
-                        'Số lượng thực tế kiểm đếm *',
+                      Text(
+                        appTr('Số lượng thực tế kiểm đếm *'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -2964,8 +3030,8 @@ class _ClanAssetInventoryScreenState
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Tình trạng hiện vật *',
+                      Text(
+                        appTr('Tình trạng hiện vật *'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -2989,28 +3055,30 @@ class _ClanAssetInventoryScreenState
                             vertical: 10,
                           ),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
-                            value: 'Tốt (Good)',
-                            child: Text('Tốt - Nguyên vẹn (Good)'),
+                            value: appTr('Tốt (Good)'),
+                            child: Text(appTr('Tốt - Nguyên vẹn (Good)')),
                           ),
                           DropdownMenuItem(
-                            value: 'Cần bảo dưỡng (NeedsRepair)',
+                            value: appTr('Cần bảo dưỡng (NeedsRepair)'),
                             child: Text(
-                              'Cần bảo dưỡng / lau bóng (NeedsRepair)',
+                              appTr('Cần bảo dưỡng / lau bóng (NeedsRepair)'),
                             ),
                           ),
                           DropdownMenuItem(
-                            value: 'Hư hỏng (Damaged)',
-                            child: Text('Hư hỏng nhẹ (Damaged)'),
+                            value: appTr('Hư hỏng (Damaged)'),
+                            child: Text(appTr('Hư hỏng nhẹ (Damaged)')),
                           ),
                           DropdownMenuItem(
-                            value: 'Thất lạc (Lost)',
-                            child: Text('Thất lạc / Không tìm thấy (Lost)'),
+                            value: appTr('Thất lạc (Lost)'),
+                            child: Text(
+                              appTr('Thất lạc / Không tìm thấy (Lost)'),
+                            ),
                           ),
                           DropdownMenuItem(
-                            value: 'Thanh lý (Liquidated)',
-                            child: Text('Đề xuất thanh lý (Liquidated)'),
+                            value: appTr('Thanh lý (Liquidated)'),
+                            child: Text(appTr('Đề xuất thanh lý (Liquidated)')),
                           ),
                         ],
                         onChanged: (val) {
@@ -3030,8 +3098,8 @@ class _ClanAssetInventoryScreenState
                       ),
                       const SizedBox(height: 14),
                     ],
-                    const Text(
-                      'Vị trí lưu trữ hiện tại',
+                    Text(
+                      appTr('Vị trí lưu trữ hiện tại'),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
@@ -3051,8 +3119,8 @@ class _ClanAssetInventoryScreenState
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Ghi chú đợt kiểm kê',
+                    Text(
+                      appTr('Ghi chú đợt kiểm kê'),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
@@ -3065,9 +3133,15 @@ class _ClanAssetInventoryScreenState
                       decoration: InputDecoration(
                         hintText: isMultiple
                             ? (selectedAffectedItems.isNotEmpty
-                                  ? 'VD: Vật phẩm #${(selectedAffectedItems.toList()..sort()).join(", #")} bị mẻ viền men, đã gửi xưởng phục chế...'
-                                  : 'VD: Nhập chi tiết các vật phẩm cần phục chế, kiểm tra...')
-                            : 'VD: Kiểm kê định kỳ rằm tháng Giêng, đồ đồng sáng bóng...',
+                                  ? appTr(
+                                      'VD: Vật phẩm #${(selectedAffectedItems.toList()..sort()).join(", #")} bị mẻ viền men, đã gửi xưởng phục chế...',
+                                    )
+                                  : appTr(
+                                      'VD: Nhập chi tiết các vật phẩm cần phục chế, kiểm tra...',
+                                    ))
+                            : appTr(
+                                'VD: Kiểm kê định kỳ rằm tháng Giêng, đồ đồng sáng bóng...',
+                              ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
@@ -3081,7 +3155,7 @@ class _ClanAssetInventoryScreenState
             actions: [
               OutlinedButton(
                 onPressed: isSubmitting ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('Hủy'),
+                child: Text(appTr('Hủy')),
               ),
               ElevatedButton.icon(
                 onPressed: isSubmitting
@@ -3095,9 +3169,10 @@ class _ClanAssetInventoryScreenState
                           if (totalAllocated != asset.quantity) {
                             showWarningMessageBox(
                               context: ctx,
-                              title: 'Số Lượng Chưa Khớp',
-                              message:
-                                  'Tổng số lượng phân bổ ($totalAllocated ${asset.unit}) phải bằng đúng định mức ban đầu của hiện vật (${asset.quantity} ${asset.unit})!',
+                              title: appTr('Số Lượng Chưa Khớp'),
+                              message: appTr(
+                                'Tổng số lượng phân bổ ($totalAllocated ${asset.unit}) phải bằng đúng định mức ban đầu của hiện vật (${asset.quantity} ${asset.unit})!',
+                              ),
                             );
                             return;
                           }
@@ -3106,30 +3181,35 @@ class _ClanAssetInventoryScreenState
                               selectedAffectedItems.length != totalIssues) {
                             showWarningMessageBox(
                               context: ctx,
-                              title: 'Chưa Chọn Đủ Tem Vật Phẩm',
-                              message:
-                                  'Bạn đã phân loại $totalIssues vật phẩm không ở tình trạng "Tốt", nhưng hiện tại mới chỉ định ${selectedAffectedItems.length} tem.\n\nVui lòng bấm chọn đúng $totalIssues tem vật phẩm tương ứng trước khi lưu kết quả!',
+                              title: appTr('Chưa Chọn Đủ Tem Vật Phẩm'),
+                              message: appTr(
+                                'Bạn đã phân loại $totalIssues vật phẩm không ở tình trạng "Tốt", nhưng hiện tại mới chỉ định ${selectedAffectedItems.length} tem.\n\nVui lòng bấm chọn đúng $totalIssues tem vật phẩm tương ứng trước khi lưu kết quả!',
+                              ),
                             );
                             return;
                           }
 
                           finalActualQty = currentActualStock;
                           final List<String> statusParts = [];
-                          if (goodCount > 0) statusParts.add('$goodCount Tốt');
+                          if (goodCount > 0)
+                            statusParts.add(appTr('$goodCount Tốt'));
                           if (repairCount > 0) {
-                            statusParts.add('$repairCount Cần bảo dưỡng');
+                            statusParts.add(
+                              appTr('$repairCount Cần bảo dưỡng'),
+                            );
                           }
                           if (damagedCount > 0) {
-                            statusParts.add('$damagedCount Hư hỏng');
+                            statusParts.add(appTr('$damagedCount Hư hỏng'));
                           }
                           if (lostCount > 0) {
-                            statusParts.add('$lostCount Thất lạc');
+                            statusParts.add(appTr('$lostCount Thất lạc'));
                           }
                           if (liquidatedCount > 0) {
-                            statusParts.add('$liquidatedCount Thanh lý');
+                            statusParts.add(appTr('$liquidatedCount Thanh lý'));
                           }
-                          finalConditionStatus =
-                              'Phân loại: ${statusParts.join(', ')}';
+                          finalConditionStatus = appTr(
+                            'Phân loại: ${statusParts.join(', ')}',
+                          );
 
                           if (totalIssues > 0) {
                             final sortedItems = selectedAffectedItems.toList()
@@ -3138,15 +3218,19 @@ class _ClanAssetInventoryScreenState
                                 ? sortedItems
                                       .map((n) => '#$n (tem #0$n)')
                                       .join(', ')
-                                : 'chưa chỉ định số tem cụ thể';
-                            final prefix = '[Vật phẩm: $itemsLabel]: ';
-                            if (!finalNotes.startsWith('[Vật phẩm:') &&
+                                : appTr('chưa chỉ định số tem cụ thể');
+                            final prefix = appTr('[Vật phẩm: $itemsLabel]: ');
+                            if (!finalNotes.startsWith(appTr('[Vật phẩm:')) &&
                                 finalNotes.isNotEmpty) {
                               finalNotes = '$prefix$finalNotes';
                             } else if (finalNotes.isEmpty) {
                               finalNotes = sortedItems.isNotEmpty
-                                  ? 'Vật phẩm $itemsLabel có hiện trạng cần theo dõi / bảo dưỡng.'
-                                  : 'Có vật phẩm trong bộ cần theo dõi / bảo dưỡng.';
+                                  ? appTr(
+                                      'Vật phẩm $itemsLabel có hiện trạng cần theo dõi / bảo dưỡng.',
+                                    )
+                                  : appTr(
+                                      'Có vật phẩm trong bộ cần theo dõi / bảo dưỡng.',
+                                    );
                             }
                           }
                         } else {
@@ -3154,8 +3238,10 @@ class _ClanAssetInventoryScreenState
                           if (parsedQty == null || parsedQty < 0) {
                             showWarningMessageBox(
                               context: ctx,
-                              title: 'Số Lượng Không Hợp Lệ',
-                              message: 'Vui lòng nhập số lượng kiểm đếm thực tế hợp lệ!',
+                              title: appTr('Số Lượng Không Hợp Lệ'),
+                              message: appTr(
+                                'Vui lòng nhập số lượng kiểm đếm thực tế hợp lệ!',
+                              ),
                             );
                             return;
                           }
@@ -3166,9 +3252,10 @@ class _ClanAssetInventoryScreenState
                               asset.quantity > 0) {
                             showWarningMessageBox(
                               context: ctx,
-                              title: 'Số Lượng Không Hợp Lệ',
-                              message:
-                                  'Đang chọn "$condition", số lượng kiểm đếm thực tế phải giảm bớt so với định mức ban đầu (${asset.quantity} ${asset.unit})!',
+                              title: appTr('Số Lượng Không Hợp Lệ'),
+                              message: appTr(
+                                'Đang chọn "$condition", số lượng kiểm đếm thực tế phải giảm bớt so với định mức ban đầu (${asset.quantity} ${asset.unit})!',
+                              ),
                             );
                             return;
                           }
@@ -3180,8 +3267,10 @@ class _ClanAssetInventoryScreenState
                         if (location.isEmpty) {
                           showWarningMessageBox(
                             context: ctx,
-                            title: 'Thiếu vị trí lưu trữ',
-                            message: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                            title: appTr('Thiếu vị trí lưu trữ'),
+                            message: appTr(
+                              'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                            ),
                           );
                           return;
                         }
@@ -3205,7 +3294,9 @@ class _ClanAssetInventoryScreenState
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Đã cập nhật kết quả kiểm kê cho "${asset.assetName}" thành công!',
+                                  appTr(
+                                    'Đã cập nhật kết quả kiểm kê cho "${asset.assetName}" thành công!',
+                                  ),
                                 ),
                                 backgroundColor: AppColors.emerald,
                               ),
@@ -3218,7 +3309,7 @@ class _ClanAssetInventoryScreenState
                           if (ctx.mounted) {
                             showErrorMessageBox(
                               context: ctx,
-                              title: 'Lỗi Cập Nhật Kiểm Kê',
+                              title: appTr('Lỗi Cập Nhật Kiểm Kê'),
                               error: e,
                             );
                           }
@@ -3234,7 +3325,7 @@ class _ClanAssetInventoryScreenState
                         ),
                       )
                     : const Icon(Icons.check, size: 16),
-                label: const Text('Lưu Kết Quả Kiểm Kê'),
+                label: Text(appTr('Lưu Kết Quả Kiểm Kê')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.emerald,
                   foregroundColor: Colors.white,
@@ -3361,7 +3452,7 @@ class _ClanAssetInventoryScreenState
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Lịch Sử Kiểm Kê: ${asset.assetName}',
+                appTr('Lịch Sử Kiểm Kê: ${asset.assetName}'),
                 style: const TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 16,
@@ -3393,7 +3484,7 @@ class _ClanAssetInventoryScreenState
                     ),
                     error: (e, _) => Center(
                       child: Text(
-                        'Lỗi tải lịch sử kiểm kê: $e',
+                        appTr('Lỗi tải lịch sử kiểm kê: $e'),
                         style: const TextStyle(color: AppColors.danger),
                       ),
                     ),
@@ -3416,7 +3507,7 @@ class _ClanAssetInventoryScreenState
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Row(
+                                    Row(
                                       children: [
                                         Icon(
                                           Icons.inventory_2_outlined,
@@ -3426,7 +3517,9 @@ class _ClanAssetInventoryScreenState
                                         SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'Hồ sơ khởi tạo tài sản ban đầu',
+                                            appTr(
+                                              'Hồ sơ khởi tạo tài sản ban đầu',
+                                            ),
                                             style: TextStyle(
                                               fontFamily: AppTypography.sans,
                                               fontSize: 13,
@@ -3442,19 +3535,19 @@ class _ClanAssetInventoryScreenState
                                       color: AppColors.border,
                                     ),
                                     _buildAssetAuditHistoryRow(
-                                      'Số lượng bàn giao ban đầu:',
+                                      appTr('Số lượng bàn giao ban đầu:'),
                                       '${asset.quantity} ${asset.unit}',
                                     ),
                                     _buildAssetAuditHistoryRow(
-                                      'Tình trạng tiếp nhận:',
-                                      'Nguyên vẹn (Good)',
+                                      appTr('Tình trạng tiếp nhận:'),
+                                      appTr('Nguyên vẹn (Good)'),
                                     ),
                                     _buildAssetAuditHistoryRow(
-                                      'Vị trí lưu kho:',
+                                      appTr('Vị trí lưu kho:'),
                                       asset.storageLocation,
                                     ),
                                     _buildAssetAuditHistoryRow(
-                                      'Ngày tiếp nhận vào kho:',
+                                      appTr('Ngày tiếp nhận vào kho:'),
                                       DateFormat('dd/MM/yyyy HH:mm')
                                           .format(asset.createdAt),
                                     ),
@@ -3462,8 +3555,10 @@ class _ClanAssetInventoryScreenState
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              const Text(
-                                'Tài sản chưa có đợt kiểm kê hiện trạng định kỳ nào phát sinh.',
+                              Text(
+                                appTr(
+                                  'Tài sản chưa có đợt kiểm kê hiện trạng định kỳ nào phát sinh.',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
@@ -3482,8 +3577,8 @@ class _ClanAssetInventoryScreenState
                                     Icons.edit_calendar,
                                     size: 16,
                                   ),
-                                  label: const Text(
-                                    'Tiến Hành Kiểm Kê Hiện Trạng Ngay',
+                                  label: Text(
+                                    appTr('Tiến Hành Kiểm Kê Hiện Trạng Ngay'),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.emerald,
@@ -3514,7 +3609,7 @@ class _ClanAssetInventoryScreenState
                           final dateStr = a.auditDate != null
                               ? DateFormat('dd/MM/yyyy HH:mm')
                                     .format(a.auditDate!)
-                              : 'Gần đây';
+                              : appTr('Gần đây');
                           return ListTile(
                             dense: true,
                             leading: const CircleAvatar(
@@ -3526,14 +3621,18 @@ class _ClanAssetInventoryScreenState
                               ),
                             ),
                             title: Text(
-                              'SL thực tế: ${a.actualQuantity} • Tình trạng: ${a.conditionStatus}',
+                              appTr(
+                                'SL thực tế: ${a.actualQuantity} • Tình trạng: ${a.conditionStatus}',
+                              ),
                               style: const TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             subtitle: Text(
-                              'Ngày: $dateStr\nVị trí: ${a.storageLocation ?? 'Chưa rõ'}${a.notes != null ? ' • Ghi chú: ${a.notes}' : ''}',
+                              appTr(
+                                'Ngày: $dateStr\nVị trí: ${a.storageLocation ?? 'Chưa rõ'}${a.notes != null ? ' • Ghi chú: ${a.notes}' : ''}',
+                              ),
                             ),
                           );
                         },
@@ -3548,7 +3647,7 @@ class _ClanAssetInventoryScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Đóng'),
+            child: Text(appTr('Đóng')),
           ),
         ],
       ),
@@ -3563,7 +3662,7 @@ class _ClanAssetInventoryScreenState
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Kiểm tra chốt hiện vật sau sự kiện'),
+          title: Text(appTr('Kiểm tra chốt hiện vật sau sự kiện')),
           content: Consumer(
             builder: (context, ref, _) {
               final events = ref.watch(eventListProvider);
@@ -3572,10 +3671,10 @@ class _ClanAssetInventoryScreenState
                 return TextButton(
                   onPressed: () =>
                       ref.read(eventListProvider.notifier).loadEvents(),
-                  child: const Text('Không thể tải sự kiện. Thử lại'),
+                  child: Text(appTr('Không thể tải sự kiện. Thử lại')),
                 );
               }
-              if (events.events.isEmpty) return const Text('Chưa có sự kiện.');
+              if (events.events.isEmpty) return Text(appTr('Chưa có sự kiện.'));
               final eventId = selectedEventId ?? events.events.first.eventId;
               final pending = ref.watch(
                 eventPendingInKindCheckProvider(eventId),
@@ -3591,7 +3690,7 @@ class _ClanAssetInventoryScreenState
                     icon: AppTheme.dropdownIcon,
                     initialValue: eventId,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Sự kiện'),
+                    decoration: InputDecoration(labelText: appTr('Sự kiện')),
                     items: [
                       for (final event in events.events)
                         DropdownMenuItem(
@@ -3609,14 +3708,16 @@ class _ClanAssetInventoryScreenState
                       onPressed: () => ref.invalidate(
                         eventPendingInKindCheckProvider(eventId),
                       ),
-                      child: const Text(
-                        'Không thể tải tình trạng hiện vật. Thử lại',
+                      child: Text(
+                        appTr('Không thể tải tình trạng hiện vật. Thử lại'),
                       ),
                     ),
                     data: (check) => Text(
                       check.hasPendingItems
-                          ? 'Còn ${check.pendingCount} hiện vật chưa chốt hướng xử lý.'
-                          : 'Không còn hiện vật chờ xử lý.',
+                          ? appTr(
+                              'Còn ${check.pendingCount} hiện vật chưa chốt hướng xử lý.',
+                            )
+                          : appTr('Không còn hiện vật chờ xử lý.'),
                     ),
                   ),
                 ],
@@ -3626,7 +3727,7 @@ class _ClanAssetInventoryScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Đóng'),
+              child: Text(appTr('Đóng')),
             ),
           ],
         ),

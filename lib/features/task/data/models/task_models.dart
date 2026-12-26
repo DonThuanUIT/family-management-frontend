@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái chính thức của một hạng mục công việc trong sự kiện (US-07).
 /// Khớp với ràng buộc CHECK trong bảng cơ sở dữ liệu `event_tasks` và backend enum `TaskStatus`.
 enum TaskStatusEnum {
@@ -12,9 +14,10 @@ enum TaskStatusEnum {
   overdue('Overdue', 'Quá hạn');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const TaskStatusEnum(this.code, this.displayName);
+  const TaskStatusEnum(this.code, this._displayName);
 
   static TaskStatusEnum fromCode(String? code) {
     if (code == null) return TaskStatusEnum.unassigned;
@@ -135,7 +138,7 @@ class TaskModel {
     if (assignedBranchName != null && assignedBranchName!.isNotEmpty) {
       return assignedBranchName!;
     }
-    return 'Chưa chỉ định';
+    return appTr('Chưa chỉ định');
   }
 
   String get formattedAdvanceBudget => AppFormatters.formatVnd(advanceBudget);
@@ -157,8 +160,8 @@ class TaskModel {
         : minutes == 0
         ? '< 1p'
         : '${minutes}p';
-    if (gap == Duration.zero) return 'Đến hạn';
-    return gap.isNegative ? 'Quá hạn $time' : 'Còn $time';
+    if (gap == Duration.zero) return appTr('Đến hạn');
+    return gap.isNegative ? appTr('Quá hạn $time') : appTr('Còn $time');
   }
 
   bool get isOverdue =>
@@ -190,7 +193,7 @@ class TaskModel {
 
   /// Chuỗi hiển thị thời lượng trễ hạn (ví dụ: 'Trễ 14h')
   String get overdueDurationText {
-    return 'Trễ ${overdueHours}h';
+    return appTr('Trễ ${overdueHours}h');
   }
 
   Duration get remainingDuration {

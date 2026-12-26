@@ -13,6 +13,8 @@ import '../../../../core/security/rbac_models.dart';
 import 'registration_change_form.dart';
 import 'registration_review_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khu vực hiển thị, chỉnh sửa và hủy đăng ký tham dự của hộ gia đình (US-41).
 /// Tự động khóa nút 'Chỉnh sửa đăng ký' & 'Hủy đăng ký' và hiển thị hướng dẫn
 /// liên hệ trực tiếp Ban tổ chức khi sự kiện đã chuyển sang trạng thái chốt danh sách.
@@ -84,9 +86,9 @@ class _EventRegistrationSectionState
             children: [
               const Icon(Icons.how_to_reg, size: 17, color: AppColors.primary),
               const SizedBox(width: 6),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Đăng ký tham dự của gia đình',
+                  appTr('Đăng ký tham dự của gia đình'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13,
@@ -112,11 +114,11 @@ class _EventRegistrationSectionState
             _RegistrationDeadlineCapacityBanner(event: currentEvent),
           ],
           if (currentEventAsync.hasError) ...[
-            const Text('Chưa tải được hạn đăng ký và số chỗ mới nhất.'),
+            Text(appTr('Chưa tải được hạn đăng ký và số chỗ mới nhất.')),
             TextButton(
               onPressed: () =>
                   ref.invalidate(eventDetailsProvider(event.eventId)),
-              child: const Text('Tải lại thông tin sự kiện'),
+              child: Text(appTr('Tải lại thông tin sự kiện')),
             ),
           ],
           const SizedBox(height: 8),
@@ -133,7 +135,9 @@ class _EventRegistrationSectionState
             error: (error, _) => Text(
               error is Failure && error is! ServerFailure
                   ? error.message
-                  : 'Không tải được trạng thái đăng ký. Vui lòng thử lại.',
+                  : appTr(
+                      'Không tải được trạng thái đăng ký. Vui lòng thử lại.',
+                    ),
               style: const TextStyle(fontSize: 12, color: AppColors.danger),
             ),
             data: (registration) {
@@ -143,8 +147,12 @@ class _EventRegistrationSectionState
                   children: [
                     Text(
                       registration?.isCancelled == true
-                          ? 'Lượt đăng ký trước đó của hộ gia đình đã được hủy.'
-                          : 'Hộ gia đình bạn chưa có lượt đăng ký tham dự sự kiện này.',
+                          ? appTr(
+                              'Lượt đăng ký trước đó của hộ gia đình đã được hủy.',
+                            )
+                          : appTr(
+                              'Hộ gia đình bạn chưa có lượt đăng ký tham dự sự kiện này.',
+                            ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12,
@@ -155,11 +163,15 @@ class _EventRegistrationSectionState
                     if (isRegistrationOpen) ...[
                       if (isDeadlinePassed)
                         _buildWarningBanner(
-                          'Đã hết hạn đăng ký tham dự sự kiện. Vui lòng liên hệ Ban tổ chức.',
+                          appTr(
+                            'Đã hết hạn đăng ký tham dự sự kiện. Vui lòng liên hệ Ban tổ chức.',
+                          ),
                         )
                       else if (isCapacityFull)
                         _buildWarningBanner(
-                          'Sự kiện đã hết chỗ trống (đạt sức chứa tối đa ${currentEvent.maxCapacity} người).',
+                          appTr(
+                            'Sự kiện đã hết chỗ trống (đạt sức chứa tối đa ${currentEvent.maxCapacity} người).',
+                          ),
                         ),
                       if (isDeadlinePassed || isCapacityFull)
                         const SizedBox(height: 8),
@@ -170,10 +182,10 @@ class _EventRegistrationSectionState
                         icon: const Icon(Icons.add_circle_outline, size: 16),
                         label: Text(
                           isDeadlinePassed
-                              ? 'Đã Hết Hạn Đăng Ký'
+                              ? appTr('Đã Hết Hạn Đăng Ký')
                               : isCapacityFull
-                              ? 'Đã Hết Chỗ'
-                              : 'Đăng Ký Tham Dự',
+                              ? appTr('Đã Hết Chỗ')
+                              : appTr('Đăng Ký Tham Dự'),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -199,8 +211,10 @@ class _EventRegistrationSectionState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Số người tham dự: ${registration.totalAttendees} '
-                    '(Chay: ${registration.vegetarianMeals}, Mặn: ${registration.savoryMeals})',
+                    appTr('Số người tham dự: ${registration.totalAttendees} ') +
+                        appTr(
+                          '(Chay: ${registration.vegetarianMeals}, Mặn: ${registration.savoryMeals})',
+                        ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -212,7 +226,7 @@ class _EventRegistrationSectionState
                       registration.transportationNotes!.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      'Phương tiện: ${registration.transportationNotes}',
+                      appTr('Phương tiện: ${registration.transportationNotes}'),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12,
@@ -221,19 +235,25 @@ class _EventRegistrationSectionState
                     ),
                   ],
                   if (registration.rejectionReason?.isNotEmpty == true)
-                    Text('Yêu cầu bị từ chối: ${registration.rejectionReason}')
+                    Text(
+                      appTr(
+                        'Yêu cầu bị từ chối: ${registration.rejectionReason}',
+                      ),
+                    )
                   else if (registration.reviewedAt != null &&
                       !registration.pending)
-                    const Text('Yêu cầu đã được phê duyệt.'),
+                    Text(appTr('Yêu cầu đã được phê duyệt.')),
                   if (registration.pending)
                     Text(
                       registration.status == 'PendingCancellation'
-                          ? 'Đang chờ duyệt hủy đăng ký'
-                          : 'Đang chờ duyệt chỉnh sửa',
+                          ? appTr('Đang chờ duyệt hủy đăng ký')
+                          : appTr('Đang chờ duyệt chỉnh sửa'),
                     )
                   else if (canRequest) ...[
-                    const Text(
-                      'Đã chốt đăng ký. Mọi thay đổi cần được Ban tổ chức xét duyệt.',
+                    Text(
+                      appTr(
+                        'Đã chốt đăng ký. Mọi thay đổi cần được Ban tổ chức xét duyệt.',
+                      ),
                     ),
                     OutlinedButton(
                       onPressed: isSubmitting
@@ -243,7 +263,7 @@ class _EventRegistrationSectionState
                               registration,
                               RegistrationAction.modify,
                             ),
-                      child: const Text('Yêu cầu chỉnh sửa'),
+                      child: Text(appTr('Yêu cầu chỉnh sửa')),
                     ),
                     TextButton(
                       onPressed: isSubmitting
@@ -253,7 +273,7 @@ class _EventRegistrationSectionState
                               registration,
                               RegistrationAction.cancel,
                             ),
-                      child: const Text('Yêu cầu hủy đăng ký'),
+                      child: Text(appTr('Yêu cầu hủy đăng ký')),
                     ),
                   ] else if (!isRegistrationOpen) ...[
                     const SizedBox(height: 8),
@@ -261,7 +281,9 @@ class _EventRegistrationSectionState
                   ] else if (isDeadlinePassed) ...[
                     const SizedBox(height: 8),
                     _buildWarningBanner(
-                      'Đã hết hạn chỉnh sửa hoặc hủy đăng ký. Vui lòng liên hệ Ban tổ chức.',
+                      appTr(
+                        'Đã hết hạn chỉnh sửa hoặc hủy đăng ký. Vui lòng liên hệ Ban tổ chức.',
+                      ),
                     ),
                   ],
                   if (!canRequest && !registration.pending) ...[
@@ -278,8 +300,8 @@ class _EventRegistrationSectionState
                                   )
                                 : null,
                             icon: const Icon(Icons.edit_outlined, size: 15),
-                            label: const Text(
-                              'Chỉnh sửa đăng ký',
+                            label: Text(
+                              appTr('Chỉnh sửa đăng ký'),
                               style: TextStyle(fontSize: 12),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -301,8 +323,8 @@ class _EventRegistrationSectionState
                                       _confirmCancel(context, ref, registration)
                                 : null,
                             icon: const Icon(Icons.cancel_outlined, size: 15),
-                            label: const Text(
-                              'Hủy đăng ký',
+                            label: Text(
+                              appTr('Hủy đăng ký'),
                               style: TextStyle(fontSize: 12),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -327,7 +349,7 @@ class _EventRegistrationSectionState
               canReviewRegistration(session, currentEvent))
             OutlinedButton.icon(
               icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('Yêu cầu thay đổi đăng ký'),
+              label: Text(appTr('Yêu cầu thay đổi đăng ký')),
               onPressed: () => showDialog<void>(
                 context: context,
                 builder: (_) => RegistrationReviewDialog(currentEvent.eventId),
@@ -387,8 +409,12 @@ class _EventRegistrationSectionState
           Expanded(
             child: Text(
               isRegistrationClosed
-                  ? 'Danh sách tham dự đã chốt. Nếu cần sửa hoặc hủy đăng ký, hãy liên hệ Ban tổ chức.'
-                  : 'Hiện chưa thể đăng ký cho sự kiện này. Hãy liên hệ Ban tổ chức nếu cần hỗ trợ.',
+                  ? appTr(
+                      'Danh sách tham dự đã chốt. Nếu cần sửa hoặc hủy đăng ký, hãy liên hệ Ban tổ chức.',
+                    )
+                  : appTr(
+                      'Hiện chưa thể đăng ký cho sự kiện này. Hãy liên hệ Ban tổ chức nếu cần hỗ trợ.',
+                    ),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 11.5,
@@ -405,9 +431,9 @@ class _EventRegistrationSectionState
   Future<void> _openRegisterDialog(BuildContext context, WidgetRef ref) async {
     final result = await showDialog<_RegistrationFormValue>(
       context: context,
-      builder: (_) => const _RegistrationFormDialog(
-        title: 'Đăng Ký Tham Dự Sự Kiện',
-        confirmLabel: 'Xác Nhận Đăng Ký',
+      builder: (_) => _RegistrationFormDialog(
+        title: appTr('Đăng Ký Tham Dự Sự Kiện'),
+        confirmLabel: appTr('Xác Nhận Đăng Ký'),
       ),
     );
     if (result == null || !context.mounted) return;
@@ -428,7 +454,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Đã đăng ký tham dự.',
+      successMessage: appTr('Đã đăng ký tham dự.'),
     );
   }
 
@@ -440,8 +466,8 @@ class _EventRegistrationSectionState
     final result = await showDialog<_RegistrationFormValue>(
       context: context,
       builder: (_) => _RegistrationFormDialog(
-        title: 'Chỉnh Sửa Đăng Ký Tham Dự',
-        confirmLabel: 'Lưu Thay Đổi',
+        title: appTr('Chỉnh Sửa Đăng Ký Tham Dự'),
+        confirmLabel: appTr('Lưu Thay Đổi'),
         initialTotal: registration.totalAttendees,
         initialVeg: registration.vegetarianMeals,
         initialSavory: registration.savoryMeals,
@@ -468,7 +494,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Đã lưu thay đổi đăng ký.',
+      successMessage: appTr('Đã lưu thay đổi đăng ký.'),
     );
   }
 
@@ -480,14 +506,16 @@ class _EventRegistrationSectionState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xác nhận hủy đăng ký'),
-        content: const Text(
-          'Nếu hủy, gia đình bạn sẽ được gỡ khỏi danh sách tham dự sự kiện này.',
+        title: Text(appTr('Xác nhận hủy đăng ký')),
+        content: Text(
+          appTr(
+            'Nếu hủy, gia đình bạn sẽ được gỡ khỏi danh sách tham dự sự kiện này.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Đóng'),
+            child: Text(appTr('Đóng')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -495,7 +523,7 @@ class _EventRegistrationSectionState
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Hủy đăng ký'),
+            child: Text(appTr('Hủy đăng ký')),
           ),
         ],
       ),
@@ -512,7 +540,7 @@ class _EventRegistrationSectionState
     _showResultSnackBar(
       context,
       error: error,
-      successMessage: 'Đã hủy đăng ký tham dự.',
+      successMessage: appTr('Đã hủy đăng ký tham dự.'),
     );
   }
 
@@ -606,8 +634,9 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
     final savory = int.tryParse(_savoryCtrl.text.trim()) ?? 0;
     if (veg + savory > total) {
       setState(() {
-        _mealError =
-            'Tổng suất ăn chay + mặn ($veg + $savory) không được vượt quá tổng số người ($total)';
+        _mealError = appTr(
+          'Tổng suất ăn chay + mặn ($veg + $savory) không được vượt quá tổng số người ($total)',
+        );
       });
       return;
     }
@@ -639,14 +668,14 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
               TextFormField(
                 controller: _totalCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Tổng số người tham dự *',
+                decoration: InputDecoration(
+                  labelText: appTr('Tổng số người tham dự *'),
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) {
                   final n = int.tryParse(v?.trim() ?? '');
                   if (n == null || n < 1) {
-                    return 'Nhập số người tham dự, ít nhất 1 người.';
+                    return appTr('Nhập số người tham dự, ít nhất 1 người.');
                   }
                   return null;
                 },
@@ -658,13 +687,13 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
                     child: TextFormField(
                       controller: _vegCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Suất ăn chay',
+                      decoration: InputDecoration(
+                        labelText: appTr('Suất ăn chay'),
                         border: OutlineInputBorder(),
                       ),
                       validator: (v) {
                         final n = int.tryParse(v?.trim() ?? '0');
-                        if (n == null || n < 0) return 'Số >= 0';
+                        if (n == null || n < 0) return appTr('Số >= 0');
                         return null;
                       },
                     ),
@@ -674,13 +703,13 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
                     child: TextFormField(
                       controller: _savoryCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Suất ăn mặn',
+                      decoration: InputDecoration(
+                        labelText: appTr('Suất ăn mặn'),
                         border: OutlineInputBorder(),
                       ),
                       validator: (v) {
                         final n = int.tryParse(v?.trim() ?? '0');
-                        if (n == null || n < 0) return 'Số >= 0';
+                        if (n == null || n < 0) return appTr('Số >= 0');
                         return null;
                       },
                     ),
@@ -690,16 +719,16 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
               const SizedBox(height: 10),
               TextFormField(
                 controller: _transportCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Phương tiện di chuyển',
+                decoration: InputDecoration(
+                  labelText: appTr('Phương tiện di chuyển'),
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _dietaryCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Ghi chú về suất ăn hoặc dị ứng',
+                decoration: InputDecoration(
+                  labelText: appTr('Ghi chú về suất ăn hoặc dị ứng'),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -717,7 +746,7 @@ class _RegistrationFormDialogState extends State<_RegistrationFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
+          child: Text(appTr('Hủy')),
         ),
         ElevatedButton(
           onPressed: _submit,
@@ -789,13 +818,13 @@ class _RegistrationDeadlineCapacityBannerState
   }
 
   String _formatCountdown(Duration d) {
-    if (d <= Duration.zero) return 'Đã hết hạn đăng ký';
+    if (d <= Duration.zero) return appTr('Đã hết hạn đăng ký');
     final days = d.inDays;
     final hours = (d.inHours % 24).toString().padLeft(2, '0');
     final minutes = (d.inMinutes % 60).toString().padLeft(2, '0');
     final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
     if (days > 0) {
-      return '$days ngày $hours:$minutes:$seconds';
+      return appTr('$days ngày $hours:$minutes:$seconds');
     }
     return '$hours:$minutes:$seconds';
   }
@@ -837,8 +866,8 @@ class _RegistrationDeadlineCapacityBannerState
                 Expanded(
                   child: Text(
                     isExpired
-                        ? 'Đã hết hạn đăng ký'
-                        : 'Còn lại: ${_formatCountdown(_remainingTime)}',
+                        ? appTr('Đã hết hạn đăng ký')
+                        : appTr('Còn lại: ${_formatCountdown(_remainingTime)}'),
                     style: AppTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -864,8 +893,10 @@ class _RegistrationDeadlineCapacityBannerState
                 Expanded(
                   child: Text(
                     isFull
-                        ? 'Đã hết chỗ (0 / $maxCap chỗ)'
-                        : 'Số chỗ còn lại: $remainingSlots / $maxCap chỗ',
+                        ? appTr('Đã hết chỗ (0 / $maxCap chỗ)')
+                        : appTr(
+                            'Số chỗ còn lại: $remainingSlots / $maxCap chỗ',
+                          ),
                     style: AppTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

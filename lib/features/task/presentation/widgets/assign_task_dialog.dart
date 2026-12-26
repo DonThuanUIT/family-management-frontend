@@ -12,6 +12,8 @@ import '../providers/task_providers.dart';
 import 'assignee_picker_dialog.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại phân công hoặc điều chuyển người nhận việc (US-07: `POST /assign`).
 class AssignTaskDialog extends ConsumerStatefulWidget {
   final EventModel event;
@@ -96,12 +98,12 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
         setState(() => _isSubmitting = false);
         Navigator.pop(context, true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text('Đã phân công công việc.'),
+                Text(appTr('Đã phân công công việc.')),
               ],
             ),
             backgroundColor: Color(0xFF047857),
@@ -155,12 +157,12 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phân công công việc',
+                        appTr('Phân công công việc'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -168,7 +170,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                         ),
                       ),
                       Text(
-                        'Công việc sẽ chuyển sang Đang thực hiện và người được giao sẽ nhận thông báo.',
+                        appTr(
+                          'Công việc sẽ chuyển sang Đang thực hiện và người được giao sẽ nhận thông báo.',
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF6B5E55),
@@ -208,7 +212,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Mã việc: ${widget.task.taskId} • Hạn chót: ${widget.task.formattedDeadline}',
+                    appTr(
+                      'Mã việc: ${widget.task.taskId} • Hạn chót: ${widget.task.formattedDeadline}',
+                    ),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF8A7A70),
@@ -221,8 +227,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
             const SizedBox(height: 16),
 
             // Target Assignee Preview Box
-            const Text(
-              'Người hoặc nhánh nhận việc *',
+            Text(
+              appTr('Người hoặc nhánh nhận việc *'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
@@ -269,8 +275,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                               ),
                             ],
                           )
-                        : const Text(
-                            'Chưa chọn người hoặc nhánh',
+                        : Text(
+                            appTr('Chưa chọn người hoặc nhánh'),
                             style: TextStyle(
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
@@ -293,8 +299,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: const Text(
-                      'Chọn lại',
+                    child: Text(
+                      appTr('Chọn lại'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -324,7 +330,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   onPressed: _isSubmitting
                       ? null
                       : () => Navigator.pop(context),
-                  child: const Text('Hủy'),
+                  child: Text(appTr('Hủy')),
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
@@ -349,8 +355,8 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Lưu phân công',
+                      : Text(
+                          appTr('Lưu phân công'),
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

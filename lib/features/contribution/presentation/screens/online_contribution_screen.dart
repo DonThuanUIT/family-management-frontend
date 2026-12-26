@@ -30,6 +30,8 @@ import '../providers/active_vietqr_payment_provider.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../widgets/electronic_receipt_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hình thức đóng góp trực tuyến
 enum ContributionScope { individual, jointGroup }
 
@@ -231,9 +233,9 @@ class _OnlineContributionScreenState
   void _removeGroupAllocationRow(int index) {
     if (_groupAllocations.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Cần ít nhất 1 thành viên trong danh sách đóng góp nhóm.',
+            appTr('Cần ít nhất 1 thành viên trong danh sách đóng góp nhóm.'),
           ),
           backgroundColor: AppColors.danger,
         ),
@@ -256,7 +258,8 @@ class _OnlineContributionScreenState
           0;
       if (totalAmount < 1000) {
         setState(
-          () => _errorMessage = 'Số tiền đóng góp tối thiểu là 1,000 VNĐ',
+          () =>
+              _errorMessage = appTr('Số tiền đóng góp tối thiểu là 1,000 VNĐ'),
         );
         return;
       }
@@ -264,8 +267,9 @@ class _OnlineContributionScreenState
     } else {
       if (_groupAllocations.isEmpty) {
         setState(
-          () => _errorMessage =
-              'Vui lòng thêm ít nhất một thành viên trong nhóm đóng góp',
+          () => _errorMessage = appTr(
+            'Vui lòng thêm ít nhất một thành viên trong nhóm đóng góp',
+          ),
         );
         return;
       }
@@ -275,22 +279,25 @@ class _OnlineContributionScreenState
         final item = _groupAllocations[i];
         if (item.memberId == null || item.memberId!.trim().isEmpty) {
           setState(
-            () => _errorMessage =
-                'Vui lòng chọn thành viên cho dòng thứ ${i + 1}',
+            () => _errorMessage = appTr(
+              'Vui lòng chọn thành viên cho dòng thứ ${i + 1}',
+            ),
           );
           return;
         }
         if (item.amount < 1000) {
           setState(
-            () => _errorMessage =
-                'Số tiền cho ${item.memberName ?? "thành viên"} phải từ 1,000 VNĐ trở lên',
+            () => _errorMessage = appTr(
+              'Số tiền cho ${item.memberName ?? "thành viên"} phải từ 1,000 VNĐ trở lên',
+            ),
           );
           return;
         }
         if (seenIds.contains(item.memberId)) {
           setState(
-            () => _errorMessage =
-                'Thành viên "${item.memberName}" bị trùng lặp. Mỗi thành viên chỉ chọn 1 lần.',
+            () => _errorMessage = appTr(
+              'Thành viên "${item.memberName}" bị trùng lặp. Mỗi thành viên chỉ chọn 1 lần.',
+            ),
           );
           return;
         }
@@ -300,7 +307,9 @@ class _OnlineContributionScreenState
       totalAmount = _totalGroupAmount;
       if (totalAmount < 1000) {
         setState(
-          () => _errorMessage = 'Tổng số tiền đóng góp tối thiểu là 1,000 VNĐ',
+          () => _errorMessage = appTr(
+            'Tổng số tiền đóng góp tối thiểu là 1,000 VNĐ',
+          ),
         );
         return;
       }
@@ -310,7 +319,7 @@ class _OnlineContributionScreenState
         return MemberAllocationDto(
           memberId: item.memberId!,
           memberName: item.memberName ?? item.memberId!,
-          generation: item.generation ?? 'Thành viên',
+          generation: item.generation ?? appTr('Thành viên'),
           amount: item.amount,
           percentage: pct,
         );
@@ -346,7 +355,7 @@ class _OnlineContributionScreenState
       );
 
       if (qrResponse.paymentId.isEmpty) {
-        throw StateError('Máy chủ chưa trả về mã lượt VietQR.');
+        throw StateError(appTr('Máy chủ chưa trả về mã lượt VietQR.'));
       }
       if (mounted) {
         ref
@@ -365,7 +374,7 @@ class _OnlineContributionScreenState
         });
         await showErrorMessageBox(
           context: context,
-          title: 'Không thể tạo mã VietQR',
+          title: appTr('Không thể tạo mã VietQR'),
           error: message,
         );
       }
@@ -376,7 +385,7 @@ class _OnlineContributionScreenState
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Đã sao chép $label: $text'),
+        content: Text(appTr('Đã sao chép $label: $text')),
         backgroundColor: AppColors.emerald,
         duration: const Duration(seconds: 2),
       ),
@@ -491,9 +500,11 @@ class _OnlineContributionScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const HeritagePageHeader(
-                      title: 'Đóng Góp Trực Tuyến Qua VietQR',
-                      subtitle: 'Hỗ trợ đóng góp đơn lẻ hoặc theo Hộ gia đình / Nhóm con cháu & nhận phiếu thu điện tử',
+                    HeritagePageHeader(
+                      title: appTr('Đóng Góp Trực Tuyến Qua VietQR'),
+                      subtitle: appTr(
+                        'Hỗ trợ đóng góp đơn lẻ hoặc theo Hộ gia đình / Nhóm con cháu & nhận phiếu thu điện tử',
+                      ),
                       badges: [
                         HeritageStatusBadge(
                           label: 'VietQR · Napas 247',
@@ -501,7 +512,7 @@ class _OnlineContributionScreenState
                           icon: Icons.qr_code_2,
                         ),
                         HeritageStatusBadge(
-                          label: 'Khớp sổ tự động',
+                          label: appTr('Khớp sổ tự động'),
                           tone: HeritageBadgeTone.emerald,
                           icon: Icons.verified_outlined,
                         ),
@@ -512,12 +523,14 @@ class _OnlineContributionScreenState
                     if (activePayment.activeQr == null) ...[
                       if (bankingAsync.hasError)
                         Text(
-                          'Không thể lấy cấu hình ngân hàng. ${formatErrorMessage(bankingAsync.error)}',
+                          appTr(
+                            'Không thể lấy cấu hình ngân hàng. ${formatErrorMessage(bankingAsync.error)}',
+                          ),
                         ),
                       if (events.isEmpty && !eventState.isLoading)
                         Text(
                           eventState.errorMessage ??
-                              'Hiện chưa có sự kiện mở đóng góp.',
+                              appTr('Hiện chưa có sự kiện mở đóng góp.'),
                         ),
                       if (!isDesktop) ...[_buildClanBankingStrip(bankingAsync)],
                       if (isDesktop)
@@ -608,7 +621,9 @@ class _OnlineContributionScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'TÀI KHOẢN QUỸ DÒNG HỌ TIẾP NHẬN: ${banking.clanName ?? 'Gia tộc'}',
+                      appTr(
+                        'TÀI KHOẢN QUỸ DÒNG HỌ TIẾP NHẬN: ${banking.clanName ?? 'Gia tộc'}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -618,7 +633,9 @@ class _OnlineContributionScreenState
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${banking.bankName ?? 'Ngân hàng'} • STK: ${banking.bankAccountNumber} • Chủ TK: ${banking.bankAccountName}',
+                      appTr(
+                        '${banking.bankName ?? 'Ngân hàng'} • STK: ${banking.bankAccountNumber} • Chủ TK: ${banking.bankAccountName}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -681,9 +698,9 @@ class _OnlineContributionScreenState
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          'SỰ KIỆN / LỄ GIỖ TIẾP NHẬN CÔNG ĐỨC',
+                          appTr('SỰ KIỆN / LỄ GIỖ TIẾP NHẬN CÔNG ĐỨC'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -696,8 +713,8 @@ class _OnlineContributionScreenState
                     ],
                   ),
                   if (selectedEventValue != null)
-                    const HeritageStatusBadge(
-                      label: 'Sự kiện đang diễn ra',
+                    HeritageStatusBadge(
+                      label: appTr('Sự kiện đang diễn ra'),
                       tone: HeritageBadgeTone.emerald,
                       icon: Icons.bolt,
                     ),
@@ -735,7 +752,9 @@ class _OnlineContributionScreenState
                   return DropdownMenuItem<String>(
                     value: ev.eventId as String,
                     child: Text(
-                      '${ev.eventName}${isOngoing ? '  [ĐANG DIỄN RA]' : ''}',
+                      appTr(
+                        '${ev.eventName}${isOngoing ? '  [ĐANG DIỄN RA]' : ''}',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13.5,
@@ -780,7 +799,7 @@ class _OnlineContributionScreenState
                       child: _buildScopeSegment(
                         selected: _scope == ContributionScope.individual,
                         icon: Icons.person,
-                        label: 'Cá Nhân (Đơn lẻ)',
+                        label: appTr('Cá Nhân (Đơn lẻ)'),
                         onTap: () {
                           setState(() {
                             _scope = ContributionScope.individual;
@@ -793,7 +812,7 @@ class _OnlineContributionScreenState
                       child: _buildScopeSegment(
                         selected: _scope == ContributionScope.jointGroup,
                         icon: Icons.family_restroom,
-                        label: 'Hộ Gia Đình / Nhóm',
+                        label: appTr('Hộ Gia Đình / Nhóm'),
                         onTap: () {
                           setState(() {
                             _scope = ContributionScope.jointGroup;
@@ -810,8 +829,8 @@ class _OnlineContributionScreenState
               ),
 
               if (_scope == ContributionScope.individual) ...[
-                const Text(
-                  '1. Chọn hoặc nhập số tiền công đức (VNĐ) *',
+                Text(
+                  appTr('1. Chọn hoặc nhập số tiền công đức (VNĐ) *'),
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 15,
@@ -894,7 +913,7 @@ class _OnlineContributionScreenState
                     color: AppColors.primary,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Số tiền tùy chỉnh',
+                    labelText: appTr('Số tiền tùy chỉnh'),
                     suffixIcon: const VndAmountSuffix(),
                     suffixStyle: const TextStyle(
                       fontFamily: AppTypography.sans,
@@ -939,9 +958,9 @@ class _OnlineContributionScreenState
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
-                              const Flexible(
+                              Flexible(
                                 child: Text(
-                                  'Phân bổ thành viên trong gia đình',
+                                  appTr('Phân bổ thành viên trong gia đình'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.serif,
                                     fontSize: 14.5,
@@ -953,14 +972,18 @@ class _OnlineContributionScreenState
                             ],
                           ),
                           HeritageStatusBadge(
-                            label: '${_groupAllocations.length} thành viên',
+                            label: appTr(
+                              '${_groupAllocations.length} thành viên',
+                            ),
                             tone: HeritageBadgeTone.primary,
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Một người đứng ra quét VietQR thanh toán tổng tiền. Sổ Cái sẽ ghi danh và xuất phiếu thu phân bổ chi tiết cho từng người.',
+                      Text(
+                        appTr(
+                          'Một người đứng ra quét VietQR thanh toán tổng tiền. Sổ Cái sẽ ghi danh và xuất phiếu thu phân bổ chi tiết cho từng người.',
+                        ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12,
@@ -980,8 +1003,8 @@ class _OnlineContributionScreenState
                       OutlinedButton.icon(
                         onPressed: () => _addGroupAllocationRow(memberList),
                         icon: const Icon(Icons.person_add_alt_1, size: 18),
-                        label: const Text(
-                          '＋ Thêm Thành Viên Trong Gia Đình / Nhóm',
+                        label: Text(
+                          appTr('＋ Thêm Thành Viên Trong Gia Đình / Nhóm'),
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
@@ -1011,9 +1034,9 @@ class _OnlineContributionScreenState
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Tổng số tiền chuyển khoản (Cả nhà):',
+                                appTr('Tổng số tiền chuyển khoản (Cả nhà):'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 13,
@@ -1041,8 +1064,8 @@ class _OnlineContributionScreenState
 
               const SizedBox(height: 20),
 
-              const Text(
-                '2. Lời đóng góp / Lời chúc mừng dòng họ',
+              Text(
+                appTr('2. Lời đóng góp / Lời chúc mừng dòng họ'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 15,
@@ -1056,8 +1079,12 @@ class _OnlineContributionScreenState
                 maxLines: 2,
                 decoration: InputDecoration(
                   hintText: _scope == ContributionScope.jointGroup
-                      ? 'VD: Gia đình con cháu kính đóng góp ngày Đại lễ Giỗ Tổ...'
-                      : 'VD: Con cháu chi 2 kính đóng góp ngày Đại lễ Giỗ Tổ...',
+                      ? appTr(
+                          'VD: Gia đình con cháu kính đóng góp ngày Đại lễ Giỗ Tổ...',
+                        )
+                      : appTr(
+                          'VD: Con cháu chi 2 kính đóng góp ngày Đại lễ Giỗ Tổ...',
+                        ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -1114,10 +1141,10 @@ class _OnlineContributionScreenState
                     : const Icon(Icons.qr_code_2, size: 20),
                 label: Text(
                   _isGenerating
-                      ? 'Đang tạo mã VietQR...'
+                      ? appTr('Đang tạo mã VietQR...')
                       : _scope == ContributionScope.jointGroup
-                      ? 'Tạo Mã VietQR Đóng góp Cho Cả Gia Đình'
-                      : 'Tạo Mã VietQR Thanh Toán Ngân Hàng',
+                      ? appTr('Tạo Mã VietQR Đóng góp Cho Cả Gia Đình')
+                      : appTr('Tạo Mã VietQR Thanh Toán Ngân Hàng'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontWeight: FontWeight.w700,
@@ -1200,7 +1227,7 @@ class _OnlineContributionScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Wrap(
+          Wrap(
             spacing: 8,
             runSpacing: 6,
             alignment: WrapAlignment.center,
@@ -1210,7 +1237,7 @@ class _OnlineContributionScreenState
                 tone: HeritageBadgeTone.primary,
               ),
               HeritageStatusBadge(
-                label: 'Khớp sổ tự động',
+                label: appTr('Khớp sổ tự động'),
                 tone: HeritageBadgeTone.emerald,
               ),
             ],
@@ -1240,8 +1267,8 @@ class _OnlineContributionScreenState
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'MỨC CÔNG ĐỨC ĐANG CHỌN',
+                Text(
+                  appTr('MỨC CÔNG ĐỨC ĐANG CHỌN'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11,
@@ -1262,8 +1289,10 @@ class _OnlineContributionScreenState
                 const SizedBox(height: 6),
                 Text(
                   _scope == ContributionScope.jointGroup
-                      ? 'Phân bổ ${_groupAllocations.length} thành viên • Xuất phiếu thu chi tiết'
-                      : 'Nhấn "Tạo Mã VietQR" để sinh mã QR động',
+                      ? appTr(
+                          'Phân bổ ${_groupAllocations.length} thành viên • Xuất phiếu thu chi tiết',
+                        )
+                      : appTr('Nhấn "Tạo Mã VietQR" để sinh mã QR động'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
@@ -1287,7 +1316,9 @@ class _OnlineContributionScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'QUỸ DÒNG HỌ TIẾP NHẬN: ${banking.clanName ?? 'Gia tộc'}',
+                    appTr(
+                      'QUỸ DÒNG HỌ TIẾP NHẬN: ${banking.clanName ?? 'Gia tộc'}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -1297,18 +1328,18 @@ class _OnlineContributionScreenState
                   ),
                   const SizedBox(height: 8),
                   _copyableRow(
-                    'Ngân hàng',
-                    banking.bankName ?? 'Ngân hàng đối tác',
+                    appTr('Ngân hàng'),
+                    banking.bankName ?? appTr('Ngân hàng đối tác'),
                   ),
                   const Divider(height: 14, color: AppColors.border),
                   _copyableRow(
-                    'Số tài khoản',
+                    appTr('Số tài khoản'),
                     banking.bankAccountNumber,
                     canCopy: true,
                     isBold: true,
                   ),
                   const Divider(height: 14, color: AppColors.border),
-                  _copyableRow('Chủ tài khoản', banking.bankAccountName),
+                  _copyableRow(appTr('Chủ tài khoản'), banking.bankAccountName),
                 ],
               ),
             ),
@@ -1319,7 +1350,7 @@ class _OnlineContributionScreenState
           OutlinedButton.icon(
             onPressed: () => context.push('/contributions/my-history'),
             icon: const Icon(Icons.receipt_long, size: 18),
-            label: const Text('Xem Sổ Phiếu Thu Của Tôi'),
+            label: Text(appTr('Xem Sổ Phiếu Thu Của Tôi')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.emerald,
               side: const BorderSide(color: AppColors.emerald),
@@ -1344,8 +1375,10 @@ class _OnlineContributionScreenState
         children: [
           HeritageStatusBadge(
             label: _committedAllocations.isNotEmpty
-                ? 'VietQR Hộ gia đình (${_committedAllocations.length} người) đã sẵn sàng'
-                : 'Mã VietQR động đã sẵn sàng hạch toán',
+                ? appTr(
+                    'VietQR Hộ gia đình (${_committedAllocations.length} người) đã sẵn sàng',
+                  )
+                : appTr('Mã VietQR động đã sẵn sàng hạch toán'),
             tone: HeritageBadgeTone.emerald,
             icon: Icons.check_circle,
           ),
@@ -1361,7 +1394,7 @@ class _OnlineContributionScreenState
                 color: AppColors.emerald.withValues(alpha: 0.35),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 SizedBox(
                   width: 14,
@@ -1376,7 +1409,9 @@ class _OnlineContributionScreenState
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Cổng Webhook đang tự động chờ tín hiệu từ ngân hàng... Bạn có thể chuyển tab khác, hệ thống vẫn tiếp tục lắng nghe và tự cập nhật khi nhận được tiền.',
+                    appTr(
+                      'Cổng Webhook đang tự động chờ tín hiệu từ ngân hàng... Bạn có thể chuyển tab khác, hệ thống vẫn tiếp tục lắng nghe và tự cập nhật khi nhận được tiền.',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -1401,9 +1436,11 @@ class _OnlineContributionScreenState
                           .checkNow();
                       if (!mounted || confirmed) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Chưa nhận được xác nhận từ ngân hàng. Hệ thống sẽ tiếp tục tự động kiểm tra.',
+                            appTr(
+                              'Chưa nhận được xác nhận từ ngân hàng. Hệ thống sẽ tiếp tục tự động kiểm tra.',
+                            ),
                           ),
                           duration: Duration(seconds: 3),
                         ),
@@ -1412,8 +1449,8 @@ class _OnlineContributionScreenState
               icon: const Icon(Icons.sync_rounded, size: 16),
               label: Text(
                 ref.watch(activeVietQrPaymentProvider).isCheckingNow
-                    ? 'Đang kiểm tra...'
-                    : 'Tôi đã chuyển khoản · Kiểm tra ngay',
+                    ? appTr('Đang kiểm tra...')
+                    : appTr('Tôi đã chuyển khoản · Kiểm tra ngay'),
                 style: const TextStyle(fontSize: 12.5),
               ),
             ),
@@ -1529,10 +1566,10 @@ class _OnlineContributionScreenState
                       errorCorrectionLevel: QrErrorCorrectLevel.M,
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'Quét bằng ứng dụng Ngân hàng bất kỳ',
+                      appTr('Quét bằng ứng dụng Ngân hàng bất kỳ'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -1568,12 +1605,12 @@ class _OnlineContributionScreenState
                   minimumSize: const Size.fromHeight(48),
                   side: const BorderSide(color: AppColors.primary),
                 ),
-                child: const Text('Nhập Lại / Chọn Lại'),
+                child: Text(appTr('Nhập Lại / Chọn Lại')),
               );
               final historyBtn = OutlinedButton.icon(
                 onPressed: () => context.push('/contributions/my-history'),
                 icon: const Icon(Icons.receipt_long, size: 18),
-                label: const Text('Xem Sổ Phiếu Thu Của Tôi'),
+                label: Text(appTr('Xem Sổ Phiếu Thu Của Tôi')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.emerald,
                   side: const BorderSide(color: AppColors.emerald),
@@ -1618,7 +1655,9 @@ class _OnlineContributionScreenState
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Phân bổ công đức theo Hộ Gia Đình (${_committedAllocations.length} người):',
+                        appTr(
+                          'Phân bổ công đức theo Hộ Gia Đình (${_committedAllocations.length} người):',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 13,
@@ -1676,9 +1715,9 @@ class _OnlineContributionScreenState
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Cú pháp chuyển khoản chuẩn hóa (bắt buộc)',
+                      appTr('Cú pháp chuyển khoản chuẩn hóa (bắt buộc)'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,
@@ -1690,10 +1729,10 @@ class _OnlineContributionScreenState
                   TextButton.icon(
                     onPressed: () => _copyToClipboard(
                       _generatedQr!.transferContent,
-                      'Nội dung chuyển khoản',
+                      appTr('Nội dung chuyển khoản'),
                     ),
                     icon: const Icon(Icons.copy, size: 15),
-                    label: const Text('Sao chép'),
+                    label: Text(appTr('Sao chép')),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       visualDensity: VisualDensity.compact,
@@ -1731,19 +1770,25 @@ class _OnlineContributionScreenState
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              _copyableRow('Ngân hàng thụ hưởng', _generatedQr!.bankName),
+              _copyableRow(
+                appTr('Ngân hàng thụ hưởng'),
+                _generatedQr!.bankName,
+              ),
               const Divider(height: 16, color: AppColors.border),
               _copyableRow(
-                'Số tài khoản',
+                appTr('Số tài khoản'),
                 _generatedQr!.accountNumber,
                 canCopy: true,
                 isBold: true,
               ),
               const Divider(height: 16, color: AppColors.border),
-              _copyableRow('Tên chủ tài khoản', _generatedQr!.accountName),
+              _copyableRow(
+                appTr('Tên chủ tài khoản'),
+                _generatedQr!.accountName,
+              ),
               const Divider(height: 16, color: AppColors.border),
               _copyableRow(
-                'Nội dung chuyển khoản',
+                appTr('Nội dung chuyển khoản'),
                 _generatedQr!.transferContent,
                 canCopy: true,
                 isBold: true,
@@ -1764,7 +1809,7 @@ class _OnlineContributionScreenState
               const SizedBox(width: 8),
               Expanded(
                 child: RichText(
-                  text: const TextSpan(
+                  text: TextSpan(
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -1773,14 +1818,16 @@ class _OnlineContributionScreenState
                     ),
                     children: [
                       TextSpan(
-                        text: 'Chờ xác nhận thanh toán. ',
+                        text: appTr('Chờ xác nhận thanh toán. '),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppColors.emerald,
                         ),
                       ),
                       TextSpan(
-                        text: 'Giữ nguyên nội dung chuyển khoản. Phiếu thu xuất hiện khi giao dịch của lượt VietQR này được hệ thống hoặc thủ quỹ xác nhận.',
+                        text: appTr(
+                          'Giữ nguyên nội dung chuyển khoản. Phiếu thu xuất hiện khi giao dịch của lượt VietQR này được hệ thống hoặc thủ quỹ xác nhận.',
+                        ),
                       ),
                     ],
                   ),
@@ -1827,7 +1874,7 @@ class _OnlineContributionScreenState
       icon: AppTheme.dropdownIcon,
       initialValue: selectedMember,
       decoration: InputDecoration(
-        labelText: 'Chọn con cháu / thành viên *',
+        labelText: appTr('Chọn con cháu / thành viên *'),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -1871,7 +1918,7 @@ class _OnlineContributionScreenState
         color: AppColors.primary,
       ),
       decoration: InputDecoration(
-        labelText: 'Số tiền (VNĐ) *',
+        labelText: appTr('Số tiền (VNĐ) *'),
         suffixIcon: const VndAmountSuffix(),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
@@ -1893,7 +1940,7 @@ class _OnlineContributionScreenState
               color: AppColors.danger,
               size: 20,
             ),
-            tooltip: 'Xóa người này',
+            tooltip: appTr('Xóa người này'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
           )

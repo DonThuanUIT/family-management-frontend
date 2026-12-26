@@ -9,6 +9,8 @@ import '../models/event_budget_models.dart';
 import '../models/event_lock_precheck_models.dart';
 import '../models/event_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventRemoteDataSource {
   EventRemoteDataSource(this._dio);
 
@@ -17,8 +19,8 @@ class EventRemoteDataSource {
   T _readData<T>(Response<dynamic> response, T Function(Object?) parse) {
     final body = response.data;
     if (body is! Map<String, dynamic> || body['success'] != true) {
-      throw const FormatException(
-        'Máy chủ trả về dữ liệu sự kiện không hợp lệ',
+      throw FormatException(
+        appTr('Máy chủ trả về dữ liệu sự kiện không hợp lệ'),
       );
     }
     return parse(body['data']);
@@ -41,7 +43,7 @@ class EventRemoteDataSource {
       if (data is! Map<String, dynamic> ||
           data['eventId'] != eventId ||
           data['personnel'] is! List) {
-        throw const FormatException('Chi tiết sự kiện không hợp lệ');
+        throw FormatException(appTr('Chi tiết sự kiện không hợp lệ'));
       }
       return EventModel.fromJson(data);
     });
@@ -131,7 +133,7 @@ class EventRemoteDataSource {
       final meta = data['page'] as Map? ?? data;
       final pages = meta['totalPages'] as int;
       if (meta['number'] != page) {
-        throw const FormatException('Sai trang đăng ký');
+        throw FormatException(appTr('Sai trang đăng ký'));
       }
       for (final row in _readList(
         data['content'],
@@ -159,7 +161,7 @@ class EventRemoteDataSource {
       if (error.response?.statusCode == 404 &&
           body is Map &&
           body['message'] ==
-              'Hộ gia đình của bạn chưa đăng ký tham gia sự kiện này') {
+              appTr('Hộ gia đình của bạn chưa đăng ký tham gia sự kiện này')) {
         return null;
       }
       rethrow;
@@ -236,7 +238,7 @@ class EventRemoteDataSource {
     );
     final data = response.data;
     if (data == null)
-      throw const FormatException('Không nhận được tệp danh sách hậu cần');
+      throw FormatException(appTr('Không nhận được tệp danh sách hậu cần'));
     return Uint8List.fromList(data);
   }
 

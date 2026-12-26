@@ -26,6 +26,8 @@ import '../widgets/branch_overdue_escalation_card.dart';
 import '../widgets/create_task_dialog.dart';
 import '../widgets/task_card.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình danh sách công việc chuẩn bị cho sự kiện (US-07).
 /// Hỗ trợ thích ứng đa nền tảng (Web 1280px + Mobile 390px) và đủ 5 trạng thái màn hình:
 /// Đang tải, Rỗng, Lỗi, Không đủ quyền (Chế độ Thành viên), và Chỉ đọc (Sự kiện Closed).
@@ -117,16 +119,18 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Xác nhận hoàn thành'),
-          content: Text('Đánh dấu công việc “${task.taskName}” đã hoàn thành?'),
+          title: Text(appTr('Xác nhận hoàn thành')),
+          content: Text(
+            appTr('Đánh dấu công việc “${task.taskName}” đã hoàn thành?'),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Hủy'),
+              child: Text(appTr('Hủy')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Hoàn thành'),
+              child: Text(appTr('Hoàn thành')),
             ),
           ],
         ),
@@ -136,9 +140,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           .read(taskListProvider(widget.eventId).notifier)
           .completeTask(task.taskId);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đã hoàn thành công việc.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(appTr('Đã hoàn thành công việc.'))),
+      );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -199,7 +203,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       }).toList();
       displayBranchName = session.branchName.isNotEmpty
           ? session.branchName
-          : 'Chi Nhánh Phụ Trách';
+          : appTr('Chi Nhánh Phụ Trách');
     }
 
     return Scaffold(
@@ -212,8 +216,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Hạng Mục Công Việc Chuẩn Bị',
+                  Text(
+                    appTr('Hạng Mục Công Việc Chuẩn Bị'),
                     style: TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 15.5,
@@ -243,7 +247,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                   : null,
               actions: [
                 IconButton(
-                  tooltip: 'Tải lại danh sách',
+                  tooltip: appTr('Tải lại danh sách'),
                   icon: const Icon(Icons.refresh),
                   onPressed: () => _reloadTasksAndVouchers(showLoading: true),
                 ),
@@ -253,8 +257,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                     child: ElevatedButton.icon(
                       onPressed: () => _openCreateTask(event),
                       icon: const Icon(Icons.add_task, size: 16),
-                      label: const Text(
-                        'Tạo Công Việc',
+                      label: Text(
+                        appTr('Tạo Công Việc'),
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -276,8 +280,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add_task),
-              label: const Text(
-                'Tạo việc',
+              label: Text(
+                appTr('Tạo việc'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             )
@@ -312,7 +316,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                         }
                       },
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text('Quay lại Sự kiện'),
+                      label: Text(appTr('Quay lại Sự kiện')),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.inkSecondary,
                         padding: const EdgeInsets.symmetric(
@@ -324,16 +328,18 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                   ),
                   const SizedBox(height: 6),
                   HeritagePageHeader(
-                    title: 'Hạng Mục Công Việc Chuẩn Bị',
+                    title: appTr('Hạng Mục Công Việc Chuẩn Bị'),
                     subtitle: event != null
                         ? '${event.eventName} • ${event.formattedSolarDayMonth}'
-                        : 'Phân công phụ trách và theo dõi tiến độ chuẩn bị sự kiện',
+                        : appTr(
+                            'Phân công phụ trách và theo dõi tiến độ chuẩn bị sự kiện',
+                          ),
                     actions: [
                       OutlinedButton.icon(
                         onPressed: () =>
                             _reloadTasksAndVouchers(showLoading: true),
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Tải lại'),
+                        label: Text(appTr('Tải lại')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.inkSecondary,
                           side: const BorderSide(color: AppColors.borderStrong),
@@ -343,8 +349,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                         ElevatedButton.icon(
                           onPressed: () => _openCreateTask(event),
                           icon: const Icon(Icons.add_task, size: 16),
-                          label: const Text(
-                            'Tạo Công Việc',
+                          label: Text(
+                            appTr('Tạo Công Việc'),
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -383,7 +389,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.amber.withAlpha(90)),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.lock_outline,
@@ -396,7 +402,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Sự kiện đã kết thúc và khóa sổ',
+                                appTr('Sự kiện đã kết thúc và khóa sổ'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
@@ -406,7 +412,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Toàn bộ quyền hạn thao tác chuẩn bị sự kiện đã tự động chuyển sang Chế độ Chỉ đọc. Nút tạo và gán việc đã bị khóa.',
+                                appTr(
+                                  'Toàn bộ quyền hạn thao tác chuẩn bị sự kiện đã tự động chuyển sang Chế độ Chỉ đọc. Nút tạo và gán việc đã bị khóa.',
+                                ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
@@ -430,7 +438,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.visibility_outlined,
@@ -440,7 +448,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Bạn đang xem danh sách công việc ở chế độ Thành viên. Chỉ Ban tổ chức, Trưởng tộc hoặc Quản trị viên mới có quyền tạo và điều chuyển công việc.',
+                            appTr(
+                              'Bạn đang xem danh sách công việc ở chế độ Thành viên. Chỉ Ban tổ chức, Trưởng tộc hoặc Quản trị viên mới có quyền tạo và điều chuyển công việc.',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -482,7 +492,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: FilterChip(
-                    label: const Text('Việc của tôi'),
+                    label: Text(appTr('Việc của tôi')),
                     selected: taskState.onlyMine,
                     onSelected: (v) => ref
                         .read(taskListProvider(widget.eventId).notifier)
@@ -613,7 +623,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    'Dự toán: ${event.formattedBudgetMillion}',
+                    appTr('Dự toán: ${event.formattedBudgetMillion}'),
                     style: AppTypography.mono(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -638,38 +648,40 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
 
     final cards = [
       HeritageKpiCard(
-        label: 'Tổng việc',
-        value: '${state.totalCount} việc',
+        label: appTr('Tổng việc'),
+        value: appTr('${state.totalCount} việc'),
         subtitle: state.unassignedCount > 0
-            ? '${state.unassignedCount} chưa giao'
-            : 'Đã phân công đủ',
+            ? appTr('${state.unassignedCount} chưa giao')
+            : appTr('Đã phân công đủ'),
         icon: Icons.assignment_outlined,
         accentColor: AppColors.ink,
       ),
       HeritageKpiCard(
         label: TaskStatusEnum.inProgress.displayName,
-        value: '${state.inProgressCount} việc',
+        value: appTr('${state.inProgressCount} việc'),
         subtitle: state.overdueCount > 0
-            ? '${state.overdueCount} việc quá hạn'
-            : 'Đúng tiến độ',
+            ? appTr('${state.overdueCount} việc quá hạn')
+            : appTr('Đúng tiến độ'),
         icon: Icons.pending_actions_outlined,
         accentColor: state.overdueCount > 0
             ? AppColors.danger
             : AppColors.amber,
       ),
       HeritageKpiCard(
-        label: 'Đã hoàn thành',
-        value: '${state.completedCount} việc',
+        label: appTr('Đã hoàn thành'),
+        value: appTr('${state.completedCount} việc'),
         subtitle: state.totalCount > 0
-            ? '${((state.completedCount / state.totalCount) * 100).round()}% hoàn tất'
-            : 'Chưa phát sinh',
+            ? appTr(
+                '${((state.completedCount / state.totalCount) * 100).round()}% hoàn tất',
+              )
+            : appTr('Chưa phát sinh'),
         icon: Icons.verified_outlined,
         accentColor: AppColors.emerald,
       ),
       HeritageKpiCard(
-        label: 'Dự toán tạm ứng',
+        label: appTr('Dự toán tạm ứng'),
         value: AppFormatters.formatVnd(totalAdvanceBudget),
-        subtitle: 'Ngân sách đầu việc',
+        subtitle: appTr('Ngân sách đầu việc'),
         icon: Icons.account_balance_wallet_outlined,
         accentColor: AppColors.primary,
       ),
@@ -749,14 +761,14 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
   Widget _buildFilterToolbar(TaskListState state, bool isDesktop) {
     final filters = [
       _filterChip(
-        label: 'Tất cả (${state.totalCount})',
+        label: appTr('Tất cả (${state.totalCount})'),
         isSelected: state.selectedStatus == null,
         onSelected: () => ref
             .read(taskListProvider(widget.eventId).notifier)
             .setStatusFilter(null),
       ),
       _filterChip(
-        label: 'Chưa giao (${state.unassignedCount})',
+        label: appTr('Chưa giao (${state.unassignedCount})'),
         isSelected: state.selectedStatus == TaskStatusEnum.unassigned,
         onSelected: () => ref
             .read(taskListProvider(widget.eventId).notifier)
@@ -771,14 +783,14 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             .setStatusFilter(TaskStatusEnum.inProgress),
       ),
       _filterChip(
-        label: 'Đã xong (${state.completedCount})',
+        label: appTr('Đã xong (${state.completedCount})'),
         isSelected: state.selectedStatus == TaskStatusEnum.completed,
         onSelected: () => ref
             .read(taskListProvider(widget.eventId).notifier)
             .setStatusFilter(TaskStatusEnum.completed),
       ),
       _filterChip(
-        label: 'Quá hạn (${state.overdueCount})',
+        label: appTr('Quá hạn (${state.overdueCount})'),
         isSelected: state.selectedStatus == TaskStatusEnum.overdue,
         onSelected: () => ref
             .read(taskListProvider(widget.eventId).notifier)
@@ -810,14 +822,14 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildViewModeButton(
-            label: 'Bảng công việc',
+            label: appTr('Bảng công việc'),
             icon: Icons.view_column_outlined,
             isSelected: _useKanbanView,
             onTap: () => setState(() => _useKanbanView = true),
           ),
           const SizedBox(width: 2),
           _buildViewModeButton(
-            label: 'Danh sách',
+            label: appTr('Danh sách'),
             icon: Icons.grid_view_outlined,
             isSelected: !_useKanbanView,
             onTap: () => setState(() => _useKanbanView = false),
@@ -848,7 +860,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Tìm theo tên công việc hoặc người phụ trách',
+              hintText: appTr('Tìm theo tên công việc hoặc người phụ trách'),
               prefixIcon: const Icon(
                 Icons.search,
                 size: 20,
@@ -956,7 +968,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
   }
 
   Widget _buildLoadingState() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(40),
       child: Center(
         child: Column(
@@ -964,7 +976,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             CircularProgressIndicator(color: AppColors.primary),
             SizedBox(height: 14),
             Text(
-              'Đang tải danh sách công việc...',
+              appTr('Đang tải danh sách công việc...'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
@@ -985,8 +997,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
         children: [
           const Icon(Icons.error_outline, size: 40, color: AppColors.danger),
           const SizedBox(height: 12),
-          const Text(
-            'Không thể tải danh sách công việc',
+          Text(
+            appTr('Không thể tải danh sách công việc'),
             style: TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 15,
@@ -1008,7 +1020,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           ElevatedButton.icon(
             onPressed: () => _reloadTasksAndVouchers(showLoading: true),
             icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('Thử lại'),
+            label: Text(appTr('Thử lại')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -1038,8 +1050,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Chưa có hạng mục công việc nào',
+          Text(
+            appTr('Chưa có hạng mục công việc nào'),
             style: TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 15.5,
@@ -1048,8 +1060,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Sự kiện này chưa có công việc chuẩn bị nào được phân công.',
+          Text(
+            appTr('Sự kiện này chưa có công việc chuẩn bị nào được phân công.'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppTypography.sans,
@@ -1062,7 +1074,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ElevatedButton.icon(
               onPressed: () => _openCreateTask(event),
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Tạo công việc'),
+              label: Text(appTr('Tạo công việc')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -1090,8 +1102,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       return Container(
         padding: const EdgeInsets.all(24),
         alignment: Alignment.center,
-        child: const Text(
-          'Không tìm thấy công việc phù hợp với bộ lọc.',
+        child: Text(
+          appTr('Không tìm thấy công việc phù hợp với bộ lọc.'),
           style: TextStyle(fontSize: 12.5, color: Colors.grey),
         ),
       );
@@ -1151,7 +1163,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             children: [
               Expanded(
                 child: _buildKanbanLane(
-                  title: 'Cần làm',
+                  title: appTr('Cần làm'),
                   dotColor: AppColors.inkSecondary,
                   badgeTone: HeritageBadgeTone.neutral,
                   tasks: todoTasks,
@@ -1162,7 +1174,9 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               Expanded(
                 child: _buildKanbanLane(
                   title: inProgressTasks.any((task) => task.isOverdue)
-                      ? '${TaskStatusEnum.inProgress.displayName} và quá hạn'
+                      ? appTr(
+                          '${TaskStatusEnum.inProgress.displayName} và quá hạn',
+                        )
                       : TaskStatusEnum.inProgress.displayName,
                   dotColor: AppColors.primary,
                   badgeTone: HeritageBadgeTone.amber,
@@ -1173,7 +1187,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: _buildKanbanLane(
-                  title: 'Đã hoàn thành',
+                  title: appTr('Đã hoàn thành'),
                   dotColor: AppColors.emerald,
                   badgeTone: HeritageBadgeTone.emerald,
                   tasks: completedTasks,
@@ -1258,7 +1272,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                   ),
                 ),
                 HeritageStatusBadge(
-                  label: '${tasks.length} việc',
+                  label: appTr('${tasks.length} việc'),
                   tone: badgeTone,
                   useMono: true,
                 ),
@@ -1275,8 +1289,8 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 border: Border.all(color: AppColors.border),
               ),
               alignment: Alignment.center,
-              child: const Text(
-                'Chưa có việc ở trạng thái này',
+              child: Text(
+                appTr('Chưa có việc ở trạng thái này'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.sans,

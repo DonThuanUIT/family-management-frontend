@@ -16,6 +16,8 @@ import '../../data/repositories/contribution_repository_impl.dart';
 import '../providers/active_vietqr_payment_provider.dart';
 import '../providers/contribution_ui_provider.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình 'Đóng góp của tôi' (US-49, Task #175)
 /// Hiển thị lịch sử đóng góp cá nhân, tổng đóng góp của nhánh gia đình và nút Xem / In / Tải phiếu thu PDF.
 /// Nối trực tiếp 100% Backend REST API (GET /api/v1/contributions/my-history, GET /api/v1/contributions/receipts/{receiptNumber}/pdf).
@@ -90,7 +92,7 @@ class _MyContributionHistoryScreenState
         currentRoute: '/contributions/my-history',
       ),
       body: historyAsync.when(
-        loading: () => const Center(
+        loading: () => Center(
           child: Padding(
             padding: EdgeInsets.all(40),
             child: Column(
@@ -99,7 +101,7 @@ class _MyContributionHistoryScreenState
                 CircularProgressIndicator(color: AppColors.primary),
                 SizedBox(height: 16),
                 Text(
-                  'Đang tải lịch sử công đức & đóng góp từ hệ thống...',
+                  appTr('Đang tải lịch sử công đức & đóng góp từ hệ thống...'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     color: AppColors.inkSecondary,
@@ -136,7 +138,7 @@ class _MyContributionHistoryScreenState
                     myContributionHistoryProvider(_includeFamily),
                   ),
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Thử lại'),
+                  label: Text(appTr('Thử lại')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -167,8 +169,8 @@ class _MyContributionHistoryScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Đóng Góp Của Tôi & Gia Đình',
+                    Text(
+                      appTr('Đóng Góp Của Tôi & Gia Đình'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 20,
@@ -178,7 +180,9 @@ class _MyContributionHistoryScreenState
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Thành viên: ${history.memberName} • Chi phái: ${history.branchName ?? 'Đại Tôn'}',
+                      appTr(
+                        'Thành viên: ${history.memberName} • Chi phái: ${history.branchName ?? 'Đại Tôn'}',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,
@@ -201,8 +205,8 @@ class _MyContributionHistoryScreenState
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Bao gồm gia đình/nhánh:',
+                Text(
+                  appTr('Bao gồm gia đình/nhánh:'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -287,7 +291,9 @@ class _MyContributionHistoryScreenState
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'Có 1 giao dịch VietQR đang chờ xác nhận (${_currencyFormat.format(activePayment.activeQr!.amount)})',
+                                    appTr(
+                                      'Có 1 giao dịch VietQR đang chờ xác nhận (${_currencyFormat.format(activePayment.activeQr!.amount)})',
+                                    ),
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 13.5,
@@ -300,7 +306,9 @@ class _MyContributionHistoryScreenState
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Mã nội dung: ${activePayment.activeQr!.transferContent} • Tự động cập nhật ngay khi ngân hàng hoặc Thủ quỹ xác nhận.',
+                              appTr(
+                                'Mã nội dung: ${activePayment.activeQr!.transferContent} • Tự động cập nhật ngay khi ngân hàng hoặc Thủ quỹ xác nhận.',
+                              ),
                               style: const TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 12.5,
@@ -327,15 +335,15 @@ class _MyContributionHistoryScreenState
                                   ),
                                   label: Text(
                                     activePayment.isCheckingNow
-                                        ? 'Đang kiểm tra...'
-                                        : 'Kiểm tra ngay',
+                                        ? appTr('Đang kiểm tra...')
+                                        : appTr('Kiểm tra ngay'),
                                   ),
                                 ),
                                 FilledButton.icon(
                                   onPressed: () =>
                                       context.go('/contributions/online'),
                                   icon: const Icon(Icons.qr_code_2, size: 16),
-                                  label: const Text('Xem lại mã QR'),
+                                  label: Text(appTr('Xem lại mã QR')),
                                 ),
                               ],
                             ),
@@ -351,10 +359,11 @@ class _MyContributionHistoryScreenState
                         children: [
                           Expanded(
                             child: _buildSummaryCard(
-                              title: 'TỔNG ĐÓNG GÓP CÁ NHÂN',
+                              title: appTr('TỔNG ĐÓNG GÓP CÁ NHÂN'),
                               amount: history.totalPersonalContributed,
-                              subtitle:
-                                  'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                              subtitle: appTr(
+                                'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                              ),
                               icon: Icons.person_pin,
                               accentColor: AppColors.emerald,
                             ),
@@ -362,9 +371,11 @@ class _MyContributionHistoryScreenState
                           const SizedBox(width: 16),
                           Expanded(
                             child: _buildSummaryCard(
-                              title: 'TỔNG ĐÓNG GÓP CẢ NHÁNH / GIA ĐÌNH',
+                              title: appTr('TỔNG ĐÓNG GÓP CẢ NHÁNH / GIA ĐÌNH'),
                               amount: history.totalAllocated,
-                              subtitle: 'Bao gồm phần phân bổ công đức cho hộ gia đình',
+                              subtitle: appTr(
+                                'Bao gồm phần phân bổ công đức cho hộ gia đình',
+                              ),
                               icon: Icons.family_restroom,
                               accentColor: AppColors.gold,
                             ),
@@ -375,19 +386,21 @@ class _MyContributionHistoryScreenState
                       Column(
                         children: [
                           _buildSummaryCard(
-                            title: 'TỔNG ĐÓNG GÓP CÁ NHÂN',
+                            title: appTr('TỔNG ĐÓNG GÓP CÁ NHÂN'),
                             amount: history.totalPersonalContributed,
-                            subtitle:
-                                'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                            subtitle: appTr(
+                              'Các khoản ghi nhận đứng tên trực tiếp bạn',
+                            ),
                             icon: Icons.person_pin,
                             accentColor: AppColors.emerald,
                           ),
                           const SizedBox(height: 12),
                           _buildSummaryCard(
-                            title: 'TỔNG ĐÓNG GÓP CẢ NHÁNH / GIA ĐÌNH',
+                            title: appTr('TỔNG ĐÓNG GÓP CẢ NHÁNH / GIA ĐÌNH'),
                             amount: history.totalAllocated,
-                            subtitle:
-                                'Bao gồm phần phân bổ công đức cho hộ gia đình',
+                            subtitle: appTr(
+                              'Bao gồm phần phân bổ công đức cho hộ gia đình',
+                            ),
                             icon: Icons.family_restroom,
                             accentColor: AppColors.gold,
                           ),
@@ -427,8 +440,9 @@ class _MyContributionHistoryScreenState
                                       TextSpan(
                                         children: [
                                           TextSpan(
-                                            text:
-                                                'Tổng đóng góp đệ quy toàn chi phái ${branchSummary.branchName}: ',
+                                            text: appTr(
+                                              'Tổng đóng góp đệ quy toàn chi phái ${branchSummary.branchName}: ',
+                                            ),
                                             style: const TextStyle(
                                               fontFamily: AppTypography.sans,
                                               fontWeight: FontWeight.bold,
@@ -448,8 +462,9 @@ class _MyContributionHistoryScreenState
                                             ),
                                           ),
                                           TextSpan(
-                                            text:
-                                                ' (Trực tiếp chi phái: ${_currencyFormat.format(branchSummary.directTotalAmount)} • Các nhánh con: ${_currencyFormat.format(branchSummary.descendantsTotalAmount)})',
+                                            text: appTr(
+                                              ' (Trực tiếp chi phái: ${_currencyFormat.format(branchSummary.directTotalAmount)} • Các nhánh con: ${_currencyFormat.format(branchSummary.descendantsTotalAmount)})',
+                                            ),
                                             style: const TextStyle(
                                               fontFamily: AppTypography.sans,
                                               color: AppColors.inkSecondary,
@@ -484,7 +499,9 @@ class _MyContributionHistoryScreenState
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'Sổ Lịch Sử Đóng Góp (${history.items.length} giao dịch)',
+                                  appTr(
+                                    'Sổ Lịch Sử Đóng Góp (${history.items.length} giao dịch)',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.serif,
                                     fontSize: 15,
@@ -492,8 +509,10 @@ class _MyContributionHistoryScreenState
                                     color: AppColors.ink,
                                   ),
                                 ),
-                                const Text(
-                                  'Dữ liệu đối soát trực tiếp từ máy chủ',
+                                Text(
+                                  appTr(
+                                    'Dữ liệu đối soát trực tiếp từ máy chủ',
+                                  ),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11.5,
@@ -506,7 +525,7 @@ class _MyContributionHistoryScreenState
                           const Divider(height: 1, color: AppColors.border),
 
                           if (history.items.isEmpty)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.all(40),
                               child: Column(
                                 children: [
@@ -517,7 +536,9 @@ class _MyContributionHistoryScreenState
                                   ),
                                   SizedBox(height: 12),
                                   Text(
-                                    'Chưa có lịch sử đóng góp nào được ghi nhận.',
+                                    appTr(
+                                      'Chưa có lịch sử đóng góp nào được ghi nhận.',
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -528,7 +549,9 @@ class _MyContributionHistoryScreenState
                                   ),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Các khoản công đức trực tiếp hoặc qua VietQR sẽ tự động xuất hiện tại đây.',
+                                    appTr(
+                                      'Các khoản công đức trực tiếp hoặc qua VietQR sẽ tự động xuất hiện tại đây.',
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -635,7 +658,7 @@ class _MyContributionHistoryScreenState
     final amountColor = isCash ? AppColors.emerald : AppColors.amber;
     final dateStr = item.contributionDate != null
         ? _dateFormat.format(item.contributionDate!)
-        : 'Chưa cập nhật';
+        : appTr('Chưa cập nhật');
     final isDownloading = _downloadingReceiptNumber == item.receiptNumber;
 
     final typeIcon = Container(
@@ -689,8 +712,8 @@ class _MyContributionHistoryScreenState
         const SizedBox(height: 4),
         Text(
           isCash
-              ? 'Đóng góp tiền mặt / chuyển khoản'
-              : 'Hiện vật: ${item.itemName ?? 'Cúng tiến'}',
+              ? appTr('Đóng góp tiền mặt / chuyển khoản')
+              : appTr('Hiện vật: ${item.itemName ?? 'Cúng tiến'}'),
           style: const TextStyle(
             fontFamily: AppTypography.sans,
             fontWeight: FontWeight.bold,
@@ -699,7 +722,7 @@ class _MyContributionHistoryScreenState
           ),
         ),
         Text(
-          'Sự kiện: ${item.eventName ?? item.eventId} • $dateStr',
+          appTr('Sự kiện: ${item.eventName ?? item.eventId} • $dateStr'),
           style: const TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 11.5,
@@ -725,7 +748,7 @@ class _MyContributionHistoryScreenState
         if (item.myAllocatedAmount > 0 &&
             item.myAllocatedAmount != item.totalMonetaryValue)
           Text(
-            'Phân bổ: ${_currencyFormat.format(item.myAllocatedAmount)}',
+            appTr('Phân bổ: ${_currencyFormat.format(item.myAllocatedAmount)}'),
             style: AppTypography.mono(
               fontSize: 11,
               color: AppColors.emerald,
@@ -749,7 +772,7 @@ class _MyContributionHistoryScreenState
               ),
             )
           : const Icon(Icons.picture_as_pdf, size: 16),
-      label: Text(isDownloading ? 'Đang tải...' : 'In / Tải PDF'),
+      label: Text(isDownloading ? appTr('Đang tải...') : appTr('In / Tải PDF')),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

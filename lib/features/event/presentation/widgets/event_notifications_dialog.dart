@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../providers/event_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventNotificationsDialog extends ConsumerWidget {
   final String eventId;
 
@@ -43,12 +45,12 @@ class EventNotificationsDialog extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Thông Báo Sự kiện Đã Phát',
+                        appTr('Thông Báo Sự kiện Đã Phát'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 15,
@@ -57,7 +59,7 @@ class EventNotificationsDialog extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Lịch sử phát tin đến bà con dòng họ',
+                        appTr('Lịch sử phát tin đến bà con dòng họ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11,
@@ -85,7 +87,7 @@ class EventNotificationsDialog extends ConsumerWidget {
                 ),
                 error: (err, _) => Center(
                   child: Text(
-                    'Không thể tải thông báo: $err',
+                    appTr('Không thể tải thông báo: $err'),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.danger,
@@ -94,9 +96,11 @@ class EventNotificationsDialog extends ConsumerWidget {
                 ),
                 data: (notifications) {
                   if (notifications.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'Chưa có thông báo nào được phát cho sự kiện này.',
+                        appTr(
+                          'Chưa có thông báo nào được phát cho sự kiện này.',
+                        ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12.5,
@@ -154,7 +158,9 @@ class EventNotificationsDialog extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Người phát: ${n.triggeredBy ?? "Hệ thống"}',
+                                  appTr(
+                                    'Người phát: ${n.triggeredBy ?? "Hệ thống"}',
+                                  ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 10.5,

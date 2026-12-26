@@ -12,6 +12,8 @@ import '../widgets/event_budget_hero_card.dart';
 import '../widgets/task_budget_breakdown_section.dart';
 import '../../../finance/presentation/widgets/overdue_advance_alert_banner.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng Điều Khiển Ngân Sách Sự Kiện (Event Budget Dashboard - US-37).
 /// Hiển thị thanh tiến độ tiêu dùng ngân sách và banner cảnh báo màu đỏ khi vượt trần dự toán.
 class EventBudgetDashboardScreen extends ConsumerWidget {
@@ -52,7 +54,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
     final actionButtons = <Widget>[
       if (canAccessSettlements)
         IconButton(
-          tooltip: 'Đối Soát Quyết Toán',
+          tooltip: appTr('Đối Soát Quyết Toán'),
           visualDensity: VisualDensity.compact,
           icon: const Icon(
             Icons.fact_check_outlined,
@@ -65,7 +67,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
         ),
       if (canAccessLock)
         IconButton(
-          tooltip: 'Kiểm tra & khóa sổ sự kiện',
+          tooltip: appTr('Kiểm tra & khóa sổ sự kiện'),
           visualDensity: VisualDensity.compact,
           icon: const Icon(
             Icons.lock_clock_outlined,
@@ -77,7 +79,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
           },
         ),
       IconButton(
-        tooltip: 'Báo cáo thu chi minh bạch',
+        tooltip: appTr('Báo cáo thu chi minh bạch'),
         visualDensity: VisualDensity.compact,
         icon: const Icon(
           Icons.summarize_outlined,
@@ -90,7 +92,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
       ),
       if (session.canViewFinancialVouchersReport)
         IconButton(
-          tooltip: 'Bảng Kê Chứng Từ Tài Chính',
+          tooltip: appTr('Bảng Kê Chứng Từ Tài Chính'),
           visualDensity: VisualDensity.compact,
           icon: const Icon(
             Icons.receipt_long_outlined,
@@ -102,13 +104,13 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
           },
         ),
       IconButton(
-        tooltip: 'Làm mới số liệu',
+        tooltip: appTr('Làm mới số liệu'),
         visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.refresh, size: 20, color: subtextColor),
         onPressed: () => ref.invalidate(eventBudgetSummaryProvider(eventId)),
       ),
       IconButton(
-        tooltip: 'Xuất Báo Cáo Thu Chi (PDF/Excel)',
+        tooltip: appTr('Xuất Báo Cáo Thu Chi (PDF/Excel)'),
         visualDensity: VisualDensity.compact,
         icon: const Icon(
           Icons.file_download_outlined,
@@ -140,7 +142,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Quay lại',
+                  tooltip: appTr('Quay lại'),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(
                     Icons.arrow_back_ios_new,
@@ -154,8 +156,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Bảng Điều Khiển Ngân Sách',
+                      Text(
+                        appTr('Bảng Điều Khiển Ngân Sách'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -207,8 +209,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Bảng Điều Khiển Ngân Sách',
+                  Text(
+                    appTr('Bảng Điều Khiển Ngân Sách'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 15.5,
@@ -227,12 +229,12 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    loading: () => const Text(
-                      'Đang tải số liệu...',
+                    loading: () => Text(
+                      appTr('Đang tải số liệu...'),
                       style: TextStyle(fontSize: 11, color: subtextColor),
                     ),
-                    error: (_, _) => const Text(
-                      'Không thể tải sự kiện',
+                    error: (_, _) => Text(
+                      appTr('Không thể tải sự kiện'),
                       style: TextStyle(fontSize: 11, color: AppColors.danger),
                     ),
                   ),
@@ -246,9 +248,9 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             if (isInsideShell)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: buildInlineShellHeader('Đang tải số liệu...'),
+                child: buildInlineShellHeader(appTr('Đang tải số liệu...')),
               ),
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -259,7 +261,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                     ),
                     SizedBox(height: 12),
                     Text(
-                      'Đang tổng hợp ngân sách sự kiện...',
+                      appTr('Đang tổng hợp ngân sách sự kiện...'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13,
@@ -278,7 +280,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: buildInlineShellHeader(
-                  'Không thể tải sự kiện',
+                  appTr('Không thể tải sự kiện'),
                   isError: true,
                 ),
               ),
@@ -296,7 +298,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Không thể tải dữ liệu ngân sách: $err',
+                        appTr('Không thể tải dữ liệu ngân sách: $err'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
@@ -309,7 +311,7 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                         onPressed: () =>
                             ref.invalidate(eventBudgetSummaryProvider(eventId)),
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Thử Lại'),
+                        label: Text(appTr('Thử Lại')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
                         ),
@@ -329,8 +331,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
             icon: const Icon(Icons.assignment_outlined, size: 16),
             label: Text(
               canAccessSettlements
-                  ? 'Quản Lý Phiếu Chi'
-                  : 'Xem Hạng Mục Công Việc',
+                  ? appTr('Quản Lý Phiếu Chi')
+                  : appTr('Xem Hạng Mục Công Việc'),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
@@ -357,8 +359,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               size: 16,
               color: primaryColor,
             ),
-            label: const Text(
-              'Xuất Báo Cáo',
+            label: Text(
+              appTr('Xuất Báo Cáo'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
@@ -386,8 +388,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               size: 16,
               color: primaryColor,
             ),
-            label: const Text(
-              'Đối Soát Quyết Toán',
+            label: Text(
+              appTr('Đối Soát Quyết Toán'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
@@ -409,8 +411,8 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
               context.push('/events/$eventId/lock');
             },
             icon: const Icon(Icons.lock_clock_outlined, size: 16),
-            label: const Text(
-              'Kiểm tra khóa sổ',
+            label: Text(
+              appTr('Kiểm tra khóa sổ'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 12.5,
@@ -477,8 +479,12 @@ class EventBudgetDashboardScreen extends ConsumerWidget {
                                         children: [
                                           Text(
                                             canAccessSettlements
-                                                ? 'Tác Vụ Điều Hành Ngân Sách'
-                                                : 'Tra Cứu Ngân Sách & Công Việc',
+                                                ? appTr(
+                                                    'Tác Vụ Điều Hành Ngân Sách',
+                                                  )
+                                                : appTr(
+                                                    'Tra Cứu Ngân Sách & Công Việc',
+                                                  ),
                                             style: const TextStyle(
                                               fontFamily: AppTypography.sans,
                                               fontSize: 13.5,

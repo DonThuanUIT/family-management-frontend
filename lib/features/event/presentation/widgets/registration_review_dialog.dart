@@ -7,6 +7,8 @@ import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 import 'registration_change_form.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 bool canReviewRegistration(DualRbacSession session, EventModel event) =>
     session.accountId.isNotEmpty &&
     (event.status == 'RegistrationOpen' ||
@@ -32,8 +34,8 @@ class RegistrationReviewDialog extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Text(
           error is ForbiddenFailure
-              ? 'Bạn không có quyền xem yêu cầu.'
-              : 'Không tải được yêu cầu. Hãy nhấn nút làm mới.',
+              ? appTr('Bạn không có quyền xem yêu cầu.')
+              : appTr('Không tải được yêu cầu. Hãy nhấn nút làm mới.'),
         ),
       ),
     );
@@ -50,17 +52,17 @@ class RegistrationReviewDialog extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Yêu cầu chờ duyệt',
+                      appTr('Yêu cầu chờ duyệt'),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Tải lại yêu cầu',
+                    tooltip: appTr('Tải lại yêu cầu'),
                     onPressed: reload,
                     icon: const Icon(Icons.refresh),
                   ),
                   IconButton(
-                    tooltip: 'Đóng',
+                    tooltip: appTr('Đóng'),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -74,9 +76,11 @@ class RegistrationReviewDialog extends ConsumerWidget {
                 error: problem,
                 data: (detail) {
                   if (!canReviewRegistration(session, detail)) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'Bạn không thể xét duyệt yêu cầu của sự kiện này.',
+                        appTr(
+                          'Bạn không thể xét duyệt yêu cầu của sự kiện này.',
+                        ),
                       ),
                     );
                   }
@@ -88,8 +92,8 @@ class RegistrationReviewDialog extends ConsumerWidget {
                         error: problem,
                         data: (items) {
                           if (items.isEmpty) {
-                            return const Center(
-                              child: Text('Không có yêu cầu chờ duyệt.'),
+                            return Center(
+                              child: Text(appTr('Không có yêu cầu chờ duyệt.')),
                             );
                           }
                           return ListView.builder(
@@ -130,13 +134,15 @@ class _RequestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            proposed ? 'Đề xuất' : 'Hiện tại',
+            proposed ? appTr('Đề xuất') : appTr('Hiện tại'),
             style: Theme.of(context).textTheme.labelLarge,
           ),
-          Text('$total người · $veg chay · $savory mặn'),
-          Text('Ăn uống: ${diet?.isNotEmpty == true ? diet : "—"}'),
+          Text(appTr('$total người · $veg chay · $savory mặn')),
+          Text(appTr('Ăn uống: ${diet?.isNotEmpty == true ? diet : "—"}')),
           Text(
-            'Phương tiện: ${transport?.isNotEmpty == true ? transport : "—"}',
+            appTr(
+              'Phương tiện: ${transport?.isNotEmpty == true ? transport : "—"}',
+            ),
           ),
         ],
       );
@@ -152,7 +158,7 @@ class _RequestCard extends StatelessWidget {
               row.representativeMemberName,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text(cancel ? 'Hủy đăng ký' : 'Chỉnh sửa đăng ký'),
+            Text(cancel ? appTr('Hủy đăng ký') : appTr('Chỉnh sửa đăng ký')),
             const Divider(),
             LayoutBuilder(
               builder: (_, constraints) {
@@ -176,7 +182,7 @@ class _RequestCard extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Text('Lý do: ${row.modificationReason ?? "—"}'),
+            Text(appTr('Lý do: ${row.modificationReason ?? "—"}')),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.end,
@@ -185,12 +191,12 @@ class _RequestCard extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () =>
                       showChangeForm(context, row, RegistrationAction.reject),
-                  child: const Text('Từ chối'),
+                  child: Text(appTr('Từ chối')),
                 ),
                 FilledButton(
                   onPressed: () =>
                       showChangeForm(context, row, RegistrationAction.approve),
-                  child: const Text('Phê duyệt'),
+                  child: Text(appTr('Phê duyệt')),
                 ),
               ],
             ),
