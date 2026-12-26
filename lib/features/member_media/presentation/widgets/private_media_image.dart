@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/failures.dart';
 import '../providers/member_media_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Uses a disposable decoder instead of Flutter's global ImageCache for private bytes.
 class PrivateMediaImage extends ConsumerWidget {
   final MediaContentKey contentKey;
@@ -32,7 +34,7 @@ class PrivateMediaImage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => size != null && size! < 80
             ? IconButton(
-                tooltip: 'Không thể tải ảnh. Thử lại',
+                tooltip: appTr('Không thể tải ảnh. Thử lại'),
                 onPressed: () =>
                     ref.invalidate(mediaContentProvider(contentKey)),
                 icon: const Icon(Icons.person_outline),
@@ -44,10 +46,12 @@ class PrivateMediaImage extends ConsumerWidget {
                     const Icon(Icons.broken_image_outlined),
                     if (preview)
                       Text(
-                        error is Failure ? error.message : 'Không thể đọc ảnh.',
+                        error is Failure
+                            ? error.message
+                            : appTr('Không thể đọc ảnh.'),
                       ),
                     IconButton(
-                      tooltip: 'Tải lại ảnh',
+                      tooltip: appTr('Tải lại ảnh'),
                       onPressed: () =>
                           ref.invalidate(mediaContentProvider(contentKey)),
                       icon: const Icon(Icons.refresh),
@@ -118,7 +122,7 @@ class _DecodedImageState extends State<_DecodedImage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_failed) return const Center(child: Text('Không thể giải mã ảnh.'));
+    if (_failed) return Center(child: Text(appTr('Không thể giải mã ảnh.')));
     if (_image == null) return const Center(child: CircularProgressIndicator());
     final image = Semantics(
       label: widget.label,

@@ -4,15 +4,18 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/vietnamese_lunar_calendar.dart';
 import 'ledger_adjustment_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái biên bản kiểm kê quỹ hằng năm (`LedgerAnnualAuditStatus`).
 enum LedgerAnnualAuditStatusEnum {
   matched('Matched', 'Khớp số dư'),
   discrepancyDetected('DiscrepancyDetected', 'Phát hiện lệch');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const LedgerAnnualAuditStatusEnum(this.code, this.displayName);
+  const LedgerAnnualAuditStatusEnum(this.code, this._displayName);
 
   static LedgerAnnualAuditStatusEnum fromCode(String? code) {
     if (code == null || code.trim().isEmpty) {
@@ -176,7 +179,9 @@ class LedgerAnnualAuditModel {
   String get effectiveAuditorName {
     final name = auditorDisplayName?.trim();
     if (name != null && name.isNotEmpty) return name;
-    return auditorAccountId.trim().isNotEmpty ? auditorAccountId : 'Trưởng tộc';
+    return auditorAccountId.trim().isNotEmpty
+        ? auditorAccountId
+        : appTr('Trưởng tộc');
   }
 
   String get formattedAuditDate =>
@@ -189,7 +194,7 @@ class LedgerAnnualAuditModel {
     final lunar = VietnameseLunarCalendar.convertSolarToLunar(
       auditDate.toLocal(),
     );
-    return '${lunar.toShortAnniversaryString()} ÂL';
+    return appTr('${lunar.toShortAnniversaryString()} ÂL');
   }
 
   factory LedgerAnnualAuditModel.fromJson(Map<String, dynamic> json) {

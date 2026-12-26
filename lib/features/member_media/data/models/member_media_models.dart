@@ -1,11 +1,14 @@
+import '../../../../core/l10n/app_translator.dart';
+
 enum MediaVisibility {
   clan('CLAN', 'Trong dòng họ'),
   branch('BRANCH', 'Trong nhánh'),
   restricted('RESTRICTED', 'Giới hạn');
 
-  const MediaVisibility(this.value, this.label);
+  const MediaVisibility(this.value, this._label);
   final String value;
-  final String label;
+  final String _label;
+  String get label => appTr(_label);
   static MediaVisibility parse(Object? value) =>
       values.firstWhere((e) => e.value == value, orElse: () => restricted);
 }

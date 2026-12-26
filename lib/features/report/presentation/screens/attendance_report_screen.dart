@@ -7,6 +7,8 @@ import '../../../event/presentation/screens/event_logistics_dashboard_screen.dar
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// US-66 reuses the authoritative US-42 query, filters and export.
 class AttendanceReportScreen extends ConsumerStatefulWidget {
   final String? initialEventId;
@@ -42,7 +44,7 @@ class _AttendanceReportScreenState
     });
     final events = ref.watch(attendanceReportEventsProvider);
     return ReportScaffold(
-      title: const Text('Danh sách đăng ký tham dự'),
+      title: Text(appTr('Danh sách đăng ký tham dự')),
       body: events.when(
         skipLoadingOnRefresh: false,
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -50,10 +52,10 @@ class _AttendanceReportScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Không tải được danh sách sự kiện.'),
+              Text(appTr('Không tải được danh sách sự kiện.')),
               TextButton(
                 onPressed: () => ref.invalidate(reportEventsProvider),
-                child: const Text('Thử lại'),
+                child: Text(appTr('Thử lại')),
               ),
             ],
           ),
@@ -63,8 +65,8 @@ class _AttendanceReportScreenState
               ? _eventId
               : null;
           return list.isEmpty
-              ? const Center(
-                  child: Text('Chưa có sự kiện để xem đăng ký tham dự.'),
+              ? Center(
+                  child: Text(appTr('Chưa có sự kiện để xem đăng ký tham dự.')),
                 )
               : Column(
                   children: [
@@ -79,8 +81,8 @@ class _AttendanceReportScreenState
                         key: const Key('attendance_event_filter'),
                         initialValue: selected,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Chọn sự kiện',
+                        decoration: InputDecoration(
+                          labelText: appTr('Chọn sự kiện'),
                           border: OutlineInputBorder(),
                         ),
                         items: list
@@ -99,9 +101,9 @@ class _AttendanceReportScreenState
                     ),
                     Expanded(
                       child: selected == null
-                          ? const Center(
+                          ? Center(
                               child: Text(
-                                'Chọn sự kiện để xem danh sách đăng ký.',
+                                appTr('Chọn sự kiện để xem danh sách đăng ký.'),
                               ),
                             )
                           : EventLogisticsDashboardScreen(

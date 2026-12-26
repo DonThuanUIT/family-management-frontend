@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 int _parseInt(Object? raw, {int fallback = 0}) {
   if (raw == null) return fallback;
   if (raw is int) return raw;
@@ -45,7 +47,7 @@ String _formatBytes(int? bytes) {
 String _formatDuration(int? ms) {
   if (ms == null || ms < 0) return '—';
   if (ms < 1000) return '$ms ms';
-  return '${(ms / 1000).toStringAsFixed(2)} giây';
+  return appTr('${(ms / 1000).toStringAsFixed(2)} giây');
 }
 
 String _shortHash(String? hash) {
@@ -185,15 +187,15 @@ class BackupRunModel {
   bool get canRehearse => isCompleted && downloadable;
 
   String get triggerTypeLabel => triggerType.trim().toUpperCase() == 'SCHEDULED'
-      ? 'Định kỳ tự động'
-      : 'Tạo thủ công';
+      ? appTr('Định kỳ tự động')
+      : appTr('Tạo thủ công');
 
   String get statusLabel {
     return switch (status.trim().toUpperCase()) {
-      'COMPLETED' => 'Hoàn tất',
-      'RUNNING' => 'Đang chạy',
-      'FAILED' => 'Thất bại',
-      'PURGED' => 'Đã dọn tệp',
+      'COMPLETED' => appTr('Hoàn tất'),
+      'RUNNING' => appTr('Đang chạy'),
+      'FAILED' => appTr('Thất bại'),
+      'PURGED' => appTr('Đã dọn tệp'),
       _ => status,
     };
   }
@@ -256,7 +258,7 @@ class BackupOverviewModel {
 
   String get formattedNextScheduledAt => nextScheduledRunAt != null
       ? AppFormatters.formatDateTime(nextScheduledRunAt!.toLocal())
-      : 'Chưa lên lịch';
+      : appTr('Chưa lên lịch');
 }
 
 /// Trang lịch sử sao lưu (`GET /api/v1/admin/backups?page=&size=`).
@@ -364,9 +366,9 @@ class RecoveryRunModel {
 
   String get statusLabel {
     return switch (status.trim().toUpperCase()) {
-      'PASSED' => 'Đạt kiểm chứng',
-      'FAILED' => 'Phát hiện sai lệch',
-      'RUNNING' => 'Đang chạy thử',
+      'PASSED' => appTr('Đạt kiểm chứng'),
+      'FAILED' => appTr('Phát hiện sai lệch'),
+      'RUNNING' => appTr('Đang chạy thử'),
       _ => status,
     };
   }

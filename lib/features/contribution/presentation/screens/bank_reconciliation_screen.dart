@@ -21,6 +21,8 @@ import '../../data/models/contribution_models.dart';
 import '../providers/contribution_ui_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Đối soát Chuyển khoản cho Thủ quỹ (US-50, Task #178).
 /// Cho phép tải ảnh chụp màn hình chuyển khoản/sao kê, nhập mã giao dịch ngân hàng và bấm xác nhận khớp số liệu.
 /// Nối 100% Backend REST API (GET /api/v1/contributions/cash/unreconciled, PUT /api/v1/contributions/cash/{id}/reconcile).
@@ -91,12 +93,12 @@ class _BankReconciliationScreenState
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Đối Soát Khoản Chuyển Khoản',
+                        appTr('Đối Soát Khoản Chuyển Khoản'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 16,
@@ -105,7 +107,9 @@ class _BankReconciliationScreenState
                         ),
                       ),
                       Text(
-                        'Thủ quỹ đối soát với sao kê ngân hàng & đính kèm ảnh',
+                        appTr(
+                          'Thủ quỹ đối soát với sao kê ngân hàng & đính kèm ảnh',
+                        ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -161,7 +165,9 @@ class _BankReconciliationScreenState
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Người chuyển: ${item.payerMemberName ?? item.payerMemberId}',
+                            appTr(
+                              'Người chuyển: ${item.payerMemberName ?? item.payerMemberId}',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontWeight: FontWeight.w600,
@@ -172,7 +178,7 @@ class _BankReconciliationScreenState
                           if (item.eventName != null) ...[
                             const SizedBox(height: 2),
                             Text(
-                              'Sự kiện: ${item.eventName}',
+                              appTr('Sự kiện: ${item.eventName}'),
                               style: const TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 12,
@@ -185,8 +191,8 @@ class _BankReconciliationScreenState
                     ),
                     const SizedBox(height: 16),
 
-                    const Text(
-                      'Mã giao dịch ngân hàng (FT / Ref Code) *',
+                    Text(
+                      appTr('Mã giao dịch ngân hàng (FT / Ref Code) *'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.w700,
@@ -198,7 +204,7 @@ class _BankReconciliationScreenState
                     TextField(
                       controller: codeCtrl,
                       decoration: InputDecoration(
-                        hintText: 'VD: FT240987654321 hoặc 992834',
+                        hintText: appTr('VD: FT240987654321 hoặc 992834'),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
@@ -210,8 +216,8 @@ class _BankReconciliationScreenState
                     ),
                     const SizedBox(height: 14),
 
-                    const Text(
-                      'Ảnh sao kê / ảnh chụp màn hình biên lai',
+                    Text(
+                      appTr('Ảnh sao kê / ảnh chụp màn hình biên lai'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.w700,
@@ -267,7 +273,7 @@ class _BankReconciliationScreenState
                                   if (!ctx.mounted) return;
                                   await showErrorMessageBox(
                                     context: ctx,
-                                    title: 'Không thể tải ảnh sao kê',
+                                    title: appTr('Không thể tải ảnh sao kê'),
                                     error: e,
                                   );
                                 } finally {
@@ -289,8 +295,10 @@ class _BankReconciliationScreenState
                             : const Icon(Icons.upload_file_rounded, size: 18),
                         label: Text(
                           isUploadingProof
-                              ? 'Đang tải ảnh sao kê...'
-                              : 'Chọn ảnh chụp màn hình (PNG, JPG) hoặc PDF',
+                              ? appTr('Đang tải ảnh sao kê...')
+                              : appTr(
+                                  'Chọn ảnh chụp màn hình (PNG, JPG) hoặc PDF',
+                                ),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -337,7 +345,7 @@ class _BankReconciliationScreenState
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Đã đính kèm: $pickedFileName',
+                                appTr('Đã đính kèm: $pickedFileName'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -362,7 +370,7 @@ class _BankReconciliationScreenState
                                 color: AppColors.inkMuted,
                               ),
                               visualDensity: VisualDensity.compact,
-                              tooltip: 'Gỡ tệp',
+                              tooltip: appTr('Gỡ tệp'),
                             ),
                           ],
                         ),
@@ -372,7 +380,9 @@ class _BankReconciliationScreenState
                     TextField(
                       controller: proofCtrl,
                       decoration: InputDecoration(
-                        hintText: 'Hoặc dán đường dẫn ảnh sao kê (https://...)',
+                        hintText: appTr(
+                          'Hoặc dán đường dẫn ảnh sao kê (https://...)',
+                        ),
                         prefixIcon: const Icon(Icons.image, size: 20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -385,8 +395,8 @@ class _BankReconciliationScreenState
                     ),
                     const SizedBox(height: 14),
 
-                    const Text(
-                      'Ghi chú đối soát (tùy chọn)',
+                    Text(
+                      appTr('Ghi chú đối soát (tùy chọn)'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontWeight: FontWeight.w700,
@@ -399,8 +409,9 @@ class _BankReconciliationScreenState
                       controller: noteCtrl,
                       maxLines: 2,
                       decoration: InputDecoration(
-                        hintText:
-                            'Đã kiểm tra khớp lệnh tài khoản Vietcombank...',
+                        hintText: appTr(
+                          'Đã kiểm tra khớp lệnh tài khoản Vietcombank...',
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
@@ -414,7 +425,7 @@ class _BankReconciliationScreenState
             actions: [
               OutlinedButton(
                 onPressed: isSubmitting ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('Hủy'),
+                child: Text(appTr('Hủy')),
               ),
               ElevatedButton.icon(
                 onPressed: isSubmitting
@@ -424,8 +435,10 @@ class _BankReconciliationScreenState
                         if (code.isEmpty) {
                           showWarningMessageBox(
                             context: ctx,
-                            title: 'Thiếu Thông Tin Đối Soát',
-                            message: 'Vui lòng nhập mã giao dịch ngân hàng (FT / Ref Code) từ sao kê!',
+                            title: appTr('Thiếu Thông Tin Đối Soát'),
+                            message: appTr(
+                              'Vui lòng nhập mã giao dịch ngân hàng (FT / Ref Code) từ sao kê!',
+                            ),
                           );
                           return;
                         }
@@ -455,7 +468,9 @@ class _BankReconciliationScreenState
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Đã xác nhận khớp số liệu thành công cho mã ${item.receiptNumber}!',
+                                  appTr(
+                                    'Đã xác nhận khớp số liệu thành công cho mã ${item.receiptNumber}!',
+                                  ),
                                 ),
                                 backgroundColor: AppColors.emerald,
                               ),
@@ -468,7 +483,7 @@ class _BankReconciliationScreenState
                           if (ctx.mounted) {
                             showErrorMessageBox(
                               context: ctx,
-                              title: 'Lỗi Đối Soát Ngân Hàng',
+                              title: appTr('Lỗi Đối Soát Ngân Hàng'),
                               error: e,
                             );
                           }
@@ -484,7 +499,7 @@ class _BankReconciliationScreenState
                         ),
                       )
                     : const Icon(Icons.check, size: 16),
-                label: const Text('Xác Nhận Khớp Số Liệu'),
+                label: Text(appTr('Xác Nhận Khớp Số Liệu')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -531,11 +546,13 @@ class _BankReconciliationScreenState
                       trailing: TextButton(
                         onPressed: () =>
                             ref.read(eventListProvider.notifier).loadEvents(),
-                        child: const Text('Thử lại'),
+                        child: Text(appTr('Thử lại')),
                       ),
                     )
-                  : const Text(
-                      'Bạn chưa có quyền đối soát VietQR cho sự kiện nào.',
+                  : Text(
+                      appTr(
+                        'Bạn chưa có quyền đối soát VietQR cho sự kiện nào.',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         color: AppColors.inkSecondary,
@@ -563,8 +580,8 @@ class _BankReconciliationScreenState
                           key: ValueKey(eventId),
                           initialValue: eventId,
                           isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Sự kiện đối soát VietQR',
+                          decoration: InputDecoration(
+                            labelText: appTr('Sự kiện đối soát VietQR'),
                             prefixIcon: Icon(
                               Icons.festival_outlined,
                               color: AppColors.primary,
@@ -627,7 +644,7 @@ class _BankReconciliationScreenState
               ElevatedButton(
                 onPressed: () =>
                     ref.refresh(unreconciledContributionsProvider(eventId)),
-                child: const Text('Thử lại'),
+                child: Text(appTr('Thử lại')),
               ),
             ],
           ),
@@ -656,11 +673,13 @@ class _BankReconciliationScreenState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       HeritagePageHeader(
-                        title: 'Đối Soát VietQR',
-                        subtitle: 'Đối chiếu mã lượt, số tiền và mã giao dịch trên sao kê ngân hàng',
-                        badges: const [
+                        title: appTr('Đối Soát VietQR'),
+                        subtitle: appTr(
+                          'Đối chiếu mã lượt, số tiền và mã giao dịch trên sao kê ngân hàng',
+                        ),
+                        badges: [
                           HeritageStatusBadge(
-                            label: 'Đối soát 1:1 sao kê',
+                            label: appTr('Đối soát 1:1 sao kê'),
                             tone: HeritageBadgeTone.gold,
                             icon: Icons.verified_outlined,
                           ),
@@ -671,7 +690,7 @@ class _BankReconciliationScreenState
                               unreconciledContributionsProvider(eventId),
                             ),
                             icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text('Làm mới'),
+                            label: Text(appTr('Làm mới')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
@@ -687,9 +706,13 @@ class _BankReconciliationScreenState
                           children: [
                             Expanded(
                               child: HeritageKpiCard(
-                                label: 'Giao dịch chờ đối soát',
-                                value: '${unreconciledList.length} khoản',
-                                subtitle: 'Cần thủ quỹ xác nhận khớp lệnh',
+                                label: appTr('Giao dịch chờ đối soát'),
+                                value: appTr(
+                                  '${unreconciledList.length} khoản',
+                                ),
+                                subtitle: appTr(
+                                  'Cần thủ quỹ xác nhận khớp lệnh',
+                                ),
                                 icon: Icons.pending_actions,
                                 accentColor: AppColors.amber,
                               ),
@@ -697,11 +720,13 @@ class _BankReconciliationScreenState
                             const SizedBox(width: 14),
                             Expanded(
                               child: HeritageKpiCard(
-                                label: 'Tổng giá trị chờ khớp',
+                                label: appTr('Tổng giá trị chờ khớp'),
                                 value: _currencyFormat.format(
                                   totalPendingAmount,
                                 ),
-                                subtitle: 'Chuyển khoản VietQR / Ngân hàng',
+                                subtitle: appTr(
+                                  'Chuyển khoản VietQR / Ngân hàng',
+                                ),
                                 icon: Icons.account_balance_wallet_outlined,
                                 accentColor: AppColors.primary,
                                 useMonoValue: true,
@@ -713,17 +738,19 @@ class _BankReconciliationScreenState
                         Column(
                           children: [
                             HeritageKpiCard(
-                              label: 'Giao dịch chờ đối soát',
-                              value: '${unreconciledList.length} khoản',
-                              subtitle: 'Cần thủ quỹ xác nhận khớp lệnh',
+                              label: appTr('Giao dịch chờ đối soát'),
+                              value: appTr('${unreconciledList.length} khoản'),
+                              subtitle: appTr('Cần thủ quỹ xác nhận khớp lệnh'),
                               icon: Icons.pending_actions,
                               accentColor: AppColors.amber,
                             ),
                             const SizedBox(height: 12),
                             HeritageKpiCard(
-                              label: 'Tổng giá trị chờ khớp',
+                              label: appTr('Tổng giá trị chờ khớp'),
                               value: _currencyFormat.format(totalPendingAmount),
-                              subtitle: 'Chuyển khoản VietQR / Ngân hàng',
+                              subtitle: appTr(
+                                'Chuyển khoản VietQR / Ngân hàng',
+                              ),
                               icon: Icons.account_balance_wallet_outlined,
                               accentColor: AppColors.primary,
                               useMonoValue: true,
@@ -735,7 +762,7 @@ class _BankReconciliationScreenState
                       if (unreconciledList.isEmpty)
                         HeritageCard(
                           padding: const EdgeInsets.all(36),
-                          child: const Center(
+                          child: Center(
                             child: Column(
                               children: [
                                 Icon(
@@ -745,7 +772,9 @@ class _BankReconciliationScreenState
                                 ),
                                 SizedBox(height: 12),
                                 Text(
-                                  'Tất cả các khoản chuyển khoản ngân hàng đã được đối soát khớp số 100%!',
+                                  appTr(
+                                    'Tất cả các khoản chuyển khoản ngân hàng đã được đối soát khớp số 100%!',
+                                  ),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
@@ -769,7 +798,7 @@ class _BankReconciliationScreenState
                             final item = unreconciledList[idx];
                             final dateStr = item.contributionDate != null
                                 ? _dateFormat.format(item.contributionDate!)
-                                : 'Chưa cập nhật';
+                                : appTr('Chưa cập nhật');
 
                             return HeritageCard(
                               padding: const EdgeInsets.all(16),
@@ -794,7 +823,7 @@ class _BankReconciliationScreenState
                                   final actionButton = ElevatedButton.icon(
                                     onPressed: () => _showReconcileDialog(item),
                                     icon: const Icon(Icons.rule, size: 16),
-                                    label: const Text('Đối Soát Khớp Số'),
+                                    label: Text(appTr('Đối Soát Khớp Số')),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.primary,
                                       foregroundColor: Colors.white,
@@ -837,7 +866,9 @@ class _BankReconciliationScreenState
                                                 ),
                                               ),
                                               Text(
-                                                'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
+                                                appTr(
+                                                  'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
+                                                ),
                                                 style: const TextStyle(
                                                   fontFamily:
                                                       AppTypography.sans,
@@ -864,8 +895,10 @@ class _BankReconciliationScreenState
                                               ),
                                             ),
                                             const SizedBox(height: 4),
-                                            const HeritageStatusBadge(
-                                              label: 'Chờ đối soát sao kê',
+                                            HeritageStatusBadge(
+                                              label: appTr(
+                                                'Chờ đối soát sao kê',
+                                              ),
                                               tone: HeritageBadgeTone.amber,
                                             ),
                                           ],
@@ -919,7 +952,9 @@ class _BankReconciliationScreenState
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
+                                        appTr(
+                                          'Ngày: $dateStr • Sự kiện: ${item.eventName ?? item.eventId}',
+                                        ),
                                         style: const TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 12,
@@ -927,10 +962,10 @@ class _BankReconciliationScreenState
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      const Align(
+                                      Align(
                                         alignment: Alignment.centerLeft,
                                         child: HeritageStatusBadge(
-                                          label: 'Chờ đối soát sao kê',
+                                          label: appTr('Chờ đối soát sao kê'),
                                           tone: HeritageBadgeTone.amber,
                                         ),
                                       ),

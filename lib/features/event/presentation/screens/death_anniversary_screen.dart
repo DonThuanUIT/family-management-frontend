@@ -11,6 +11,8 @@ import '../../data/models/death_anniversary_models.dart';
 import '../providers/death_anniversary_providers.dart';
 import '../widgets/create_event_sheet.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class DeathAnniversaryScreen extends ConsumerStatefulWidget {
   const DeathAnniversaryScreen({super.key});
 
@@ -151,11 +153,11 @@ class _DeathAnniversaryScreenState
       spacing: 12,
       runSpacing: 12,
       children: [
-        const Column(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Lịch & Nhắc Ngày Giỗ Âm Lịch',
+              appTr('Lịch & Nhắc Ngày Giỗ Âm Lịch'),
               style: TextStyle(
                 fontFamily: AppTypography.serif,
                 fontSize: 24,
@@ -165,7 +167,9 @@ class _DeathAnniversaryScreenState
             ),
             SizedBox(height: 4),
             Text(
-              'Tự động đối chiếu ngày giỗ Âm lịch với lịch Dương và nhắc nhở trước mốc 14 ngày & 3 ngày.',
+              appTr(
+                'Tự động đối chiếu ngày giỗ Âm lịch với lịch Dương và nhắc nhở trước mốc 14 ngày & 3 ngày.',
+              ),
               style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
             ),
           ],
@@ -185,7 +189,9 @@ class _DeathAnniversaryScreenState
                   )
                 : const Icon(Icons.notifications_active_outlined, size: 18),
             label: Text(
-              state.isScanning ? 'Đang đối chiếu...' : 'Quét & Gửi Nhắc Giỗ',
+              state.isScanning
+                  ? appTr('Đang đối chiếu...')
+                  : appTr('Quét & Gửi Nhắc Giỗ'),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
@@ -222,8 +228,8 @@ class _DeathAnniversaryScreenState
             spacing: 8,
             runSpacing: 8,
             children: [
-              const Text(
-                'Khoảng thời gian:',
+              Text(
+                appTr('Khoảng thời gian:'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -232,7 +238,7 @@ class _DeathAnniversaryScreenState
               ),
               for (final days in _windowOptions)
                 ChoiceChip(
-                  label: Text('$days ngày'),
+                  label: Text(appTr('$days ngày')),
                   selected: state.windowDays == days,
                   onSelected: state.isLoading
                       ? null
@@ -253,7 +259,7 @@ class _DeathAnniversaryScreenState
           OutlinedButton.icon(
             onPressed: state.isLoading ? null : () => notifier.loadUpcoming(),
             icon: const Icon(Icons.refresh_rounded, size: 17),
-            label: const Text('Làm mới'),
+            label: Text(appTr('Làm mới')),
           ),
         ],
       ),
@@ -300,7 +306,7 @@ class _DeathAnniversaryScreenState
             ),
           ),
           if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+            TextButton(onPressed: onRetry, child: Text(appTr('Thử lại'))),
         ],
       ),
     );
@@ -309,23 +315,23 @@ class _DeathAnniversaryScreenState
   Widget _buildSummaryCards(DeathAnniversaryState state, bool isDesktop) {
     final cards = [
       _SummaryKpiCard(
-        title: 'Ngày giỗ sắp tới',
+        title: appTr('Ngày giỗ sắp tới'),
         value: '${state.anniversaries.length}',
-        subtitle: 'Trong ${state.windowDays} ngày tới',
+        subtitle: appTr('Trong ${state.windowDays} ngày tới'),
         icon: Icons.calendar_month_outlined,
         accentColor: AppColors.primary,
       ),
       _SummaryKpiCard(
-        title: 'Trong mốc nhắc (≤ 14 ngày)',
+        title: appTr('Trong mốc nhắc (≤ 14 ngày)'),
         value: '${state.dueMilestoneCount}',
-        subtitle: 'Mốc nhắc trước 14 ngày & 3 ngày',
+        subtitle: appTr('Mốc nhắc trước 14 ngày & 3 ngày'),
         icon: Icons.alarm_on_outlined,
         accentColor: AppColors.amber,
       ),
       _SummaryKpiCard(
-        title: 'Đã gửi nhắc nhở',
+        title: appTr('Đã gửi nhắc nhở'),
         value: '${state.remindedCount}',
-        subtitle: 'Ghi nhận trên hệ thống thông báo',
+        subtitle: appTr('Ghi nhận trên hệ thống thông báo'),
         icon: Icons.mark_email_read_outlined,
         accentColor: AppColors.emerald,
       ),
@@ -370,7 +376,7 @@ class _DeathAnniversaryScreenState
           ),
           const SizedBox(height: 10),
           Text(
-            'Không có ngày giỗ nào trong $windowDays ngày tới',
+            appTr('Không có ngày giỗ nào trong $windowDays ngày tới'),
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -379,8 +385,10 @@ class _DeathAnniversaryScreenState
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Thử mở rộng khoảng thời gian tra cứu để xem các ngày giỗ Âm lịch tiếp theo của dòng họ.',
+          Text(
+            appTr(
+              'Thử mở rộng khoảng thời gian tra cứu để xem các ngày giỗ Âm lịch tiếp theo của dòng họ.',
+            ),
             style: TextStyle(fontSize: 13, color: AppColors.inkSecondary),
             textAlign: TextAlign.center,
           ),
@@ -490,8 +498,8 @@ class _AnniversaryCard extends StatelessWidget {
         ? DateFormat('dd/MM/yyyy').format(item.anniversaryDate!)
         : '--/--/----';
     final remainingLabel = item.daysRemaining == 0
-        ? 'Hôm nay'
-        : 'Còn ${item.daysRemaining} ngày';
+        ? appTr('Hôm nay')
+        : appTr('Còn ${item.daysRemaining} ngày');
     final isUrgent = item.daysRemaining <= 3;
 
     return Container(
@@ -533,7 +541,7 @@ class _AnniversaryCard extends StatelessWidget {
                       if (item.generation != null)
                         _MetaTag(
                           icon: Icons.account_tree_outlined,
-                          label: 'Đời thứ ${item.generation}',
+                          label: appTr('Đời thứ ${item.generation}'),
                         ),
                       if (item.branchName != null &&
                           item.branchName!.isNotEmpty)
@@ -560,12 +568,14 @@ class _AnniversaryCard extends StatelessWidget {
                   ),
                   if (item.milestoneDays != null)
                     _BadgePill(
-                      label: 'Mốc ${item.milestoneDays} ngày',
+                      label: appTr('Mốc ${item.milestoneDays} ngày'),
                       bgColor: const Color(0xFFFFF3E0),
                       textColor: const Color(0xFF8C5312),
                     ),
                   _BadgePill(
-                    label: item.isReminded ? 'Đã nhắc' : 'Chờ mốc nhắc',
+                    label: item.isReminded
+                        ? appTr('Đã nhắc')
+                        : appTr('Chờ mốc nhắc'),
                     bgColor: item.isReminded
                         ? AppColors.emeraldSoft
                         : AppColors.surfaceSubtle,
@@ -590,7 +600,7 @@ class _AnniversaryCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 Text(
-                  'Ngày giỗ Âm lịch: ${item.deathDateLunar ?? '--'}',
+                  appTr('Ngày giỗ Âm lịch: ${item.deathDateLunar ?? '--'}'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -598,7 +608,7 @@ class _AnniversaryCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Ngày Dương lịch năm nay: $solarFormatted',
+                  appTr('Ngày Dương lịch năm nay: $solarFormatted'),
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.inkSecondary,
@@ -622,14 +632,14 @@ class _AnniversaryCard extends StatelessWidget {
                       : Icons.history_rounded,
                   size: 17,
                 ),
-                label: const Text('Lịch sử nhắc giỗ'),
+                label: Text(appTr('Lịch sử nhắc giỗ')),
               ),
               if (canCreateEvent)
                 ElevatedButton.icon(
                   key: Key('create_anniversary_event_${item.memberId}'),
                   onPressed: onCreateEvent,
                   icon: const Icon(Icons.celebration_outlined, size: 17),
-                  label: const Text('Tạo sự kiện Đám giỗ'),
+                  label: Text(appTr('Tạo sự kiện Đám giỗ')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -647,8 +657,8 @@ class _AnniversaryCard extends StatelessWidget {
                 child: LinearProgressIndicator(),
               )
             else if (reminders == null || reminders!.isEmpty)
-              const Text(
-                'Chưa có lịch sử gửi nhắc giỗ cho thành viên này.',
+              Text(
+                appTr('Chưa có lịch sử gửi nhắc giỗ cho thành viên này.'),
                 style: TextStyle(fontSize: 12.5, color: AppColors.inkMuted),
               )
             else
@@ -668,7 +678,9 @@ class _AnniversaryCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Mốc ${r.milestoneDays} ngày • Ngày gửi: ${r.triggerDate != null ? DateFormat('dd/MM/yyyy').format(r.triggerDate!) : '--'} • ${r.recipientCount} người nhận',
+                              appTr(
+                                'Mốc ${r.milestoneDays} ngày • Ngày gửi: ${r.triggerDate != null ? DateFormat('dd/MM/yyyy').format(r.triggerDate!) : '--'} • ${r.recipientCount} người nhận',
+                              ),
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.inkSecondary,

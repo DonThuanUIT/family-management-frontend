@@ -9,6 +9,8 @@ import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../data/models/contribution_models.dart';
 import '../services/contribution_pdf_service.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Task #74: Hộp thoại In / Xuất Phiếu Thu Điện Tử & Chứng Nhận Công Đức Dòng Họ.
 /// Chuẩn hóa theo tiêu chuẩn UI/UX Pro Max:
 /// - Vùng chạm >= 44x44pt, độ tương phản >= 4.5:1.
@@ -38,8 +40,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
   String get eventName => isInKind
       ? (inKindReceipt!.eventName ??
-            'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026')
-      : (cashReceipt!.eventName ?? 'Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026');
+            appTr('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026'))
+      : (cashReceipt!.eventName ??
+            appTr('Đại Lễ Giỗ Tổ Thủy Tộc Xuân Bính Ngọ 2026'));
 
   DateTime get date => isInKind
       ? (inKindReceipt!.contributionDate ?? DateTime.now())
@@ -108,9 +111,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       size: 24,
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'PHIẾU THU & CHỨNG NHẬN CÔNG ĐỨC ĐIỆN TỬ',
+                        appTr('PHIẾU THU & CHỨNG NHẬN CÔNG ĐỨC ĐIỆN TỬ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           color: Colors.white,
@@ -123,7 +126,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.white70),
                       onPressed: () => Navigator.of(context).pop(),
-                      tooltip: 'Đóng',
+                      tooltip: appTr('Đóng'),
                     ),
                   ],
                 ),
@@ -137,8 +140,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       // Tiêu đề & Dòng tộc
-                      const Text(
-                        'HỘI ĐỒNG GIA TỘC DÒNG HỌ NGUYỄN (CHI GỐC)',
+                      Text(
+                        appTr('HỘI ĐỒNG GIA TỘC DÒNG HỌ NGUYỄN (CHI GỐC)'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
@@ -149,8 +152,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'BAN QUẢN LÝ TÀI CHÍNH & TỪ ĐƯỜNG TỔ',
+                      Text(
+                        appTr('BAN QUẢN LÝ TÀI CHÍNH & TỪ ĐƯỜNG TỔ'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
@@ -168,8 +171,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
                       Text(
                         isInKind
-                            ? 'BIÊN LAI TIẾP NHẬN HIỆN VẬT ĐÓNG GÓP'
-                            : 'PHIẾU THU CÔNG ĐỨC DÒNG HỌ',
+                            ? appTr('BIÊN LAI TIẾP NHẬN HIỆN VẬT ĐÓNG GÓP')
+                            : appTr('PHIẾU THU CÔNG ĐỨC DÒNG HỌ'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: AppTypography.serif,
@@ -182,7 +185,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
                       // Mã số biên lai kèm nút sao chép 1-chạm
                       Tooltip(
-                        message: 'Bấm để sao chép mã biên lai',
+                        message: appTr('Bấm để sao chép mã biên lai'),
                         child: InkWell(
                           onTap: () {
                             Clipboard.setData(
@@ -191,7 +194,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Đã sao chép mã biên lai "$receiptNumber" vào bộ nhớ tạm!',
+                                  appTr(
+                                    'Đã sao chép mã biên lai "$receiptNumber" vào bộ nhớ tạm!',
+                                  ),
                                 ),
                                 backgroundColor: AppColors.emerald,
                                 duration: const Duration(seconds: 2),
@@ -216,7 +221,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    'Mã số biên lai: $receiptNumber',
+                                    appTr('Mã số biên lai: $receiptNumber'),
                                     style: AppTypography.mono(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
@@ -239,12 +244,16 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       const Divider(height: 28, color: AppColors.border),
 
                       // Thông tin cơ bản
-                      _buildRow('Sự kiện / Lễ giỗ:', eventName, isBold: true),
+                      _buildRow(
+                        appTr('Sự kiện / Lễ giỗ:'),
+                        eventName,
+                        isBold: true,
+                      ),
                       const SizedBox(height: 8),
-                      _buildRow('Thời gian ghi nhận:', formattedDate),
+                      _buildRow(appTr('Thời gian ghi nhận:'), formattedDate),
                       const SizedBox(height: 8),
                       _buildRow(
-                        'Người đóng góp:',
+                        appTr('Người đóng góp:'),
                         payerName,
                         isBold: true,
                         highlightColor: AppColors.primary,
@@ -253,23 +262,23 @@ class ElectronicReceiptDialog extends StatelessWidget {
 
                       if (isInKind) ...[
                         _buildRow(
-                          'Hiện vật dâng lễ:',
+                          appTr('Hiện vật dâng lễ:'),
                           inKindReceipt!.itemName,
                           isBold: true,
                         ),
                         const SizedBox(height: 8),
                         _buildRow(
-                          'Số lượng / Đơn vị:',
+                          appTr('Số lượng / Đơn vị:'),
                           '${inKindReceipt!.quantity} ${inKindReceipt!.unit}',
                         ),
                         const SizedBox(height: 8),
                         _buildRow(
-                          'Cách thức định giá:',
+                          appTr('Cách thức định giá:'),
                           inKindReceipt!.conversionMethod.displayName,
                         ),
                         const SizedBox(height: 8),
                         _buildRow(
-                          'Giá trị quy đổi:',
+                          appTr('Giá trị quy đổi:'),
                           currencyFormatter.format(amountValue),
                           isBold: true,
                           isMono: true,
@@ -277,7 +286,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         _buildRow(
-                          'Trạng thái vòng đời:',
+                          appTr('Trạng thái vòng đời:'),
                           inKindReceipt!.processingStatus.displayName,
                           highlightColor: Color(
                             inKindReceipt!.processingStatus.colorValue,
@@ -286,19 +295,19 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         if (inKindReceipt!.storageLocation != null) ...[
                           const SizedBox(height: 8),
                           _buildRow(
-                            'Vị trí lưu kho:',
+                            appTr('Vị trí lưu kho:'),
                             inKindReceipt!.storageLocation!,
                             isBold: true,
                           ),
                         ],
                       ] else ...[
                         _buildRow(
-                          'Hình thức đóng góp:',
+                          appTr('Hình thức đóng góp:'),
                           cashReceipt!.paymentMethod.displayName,
                         ),
                         const SizedBox(height: 8),
                         _buildRow(
-                          'Số tiền cúng đức:',
+                          appTr('Số tiền cúng đức:'),
                           currencyFormatter.format(amountValue),
                           isBold: true,
                           isMono: true,
@@ -322,8 +331,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Bằng chữ: ',
+                              Text(
+                                appTr('Bằng chữ: '),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 13,
@@ -354,7 +363,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Danh sách con cháu đồng ghi nhận công đức (${allocations.length} người):',
+                            appTr(
+                              'Danh sách con cháu đồng ghi nhận công đức (${allocations.length} người):',
+                            ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 13,
@@ -426,7 +437,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                             border: Border.all(color: AppColors.gold),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.account_balance,
@@ -436,7 +447,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Hiện vật đã được Hội đồng gia tộc kiểm tra & nhập Tài sản chung Từ Đường (Đã ghi danh Sổ đóng góp Gia Tộc).',
+                                  appTr(
+                                    'Hiện vật đã được Hội đồng gia tộc kiểm tra & nhập Tài sản chung Từ Đường (Đã ghi danh Sổ đóng góp Gia Tộc).',
+                                  ),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11.5,
@@ -458,8 +471,8 @@ class ElectronicReceiptDialog extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _buildSigner(
-                              'NGƯỜI DÂNG LỄ',
-                              '(Ký & ghi rõ họ tên)',
+                              appTr('NGƯỜI DÂNG LỄ'),
+                              appTr('(Ký & ghi rõ họ tên)'),
                               payerName,
                             ),
                           ),
@@ -468,9 +481,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             child: Transform.rotate(
                               angle: -0.05,
                               child: _buildTreasurerStamp(
-                                'NGƯỜI THU TIỀN / THỦ QUỸ',
-                                '(Ký nhận & Đóng mộc chứng thực)',
-                                'Ban Tiếp Nhận & Thủ Quỹ Gia Tộc',
+                                appTr('NGƯỜI THU TIỀN / THỦ QUỸ'),
+                                appTr('(Ký nhận & Đóng mộc chứng thực)'),
+                                appTr('Ban Tiếp Nhận & Thủ Quỹ Gia Tộc'),
                               ),
                             ),
                           ),
@@ -490,7 +503,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             color: AppColors.emerald.withValues(alpha: 0.35),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
@@ -501,7 +514,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Chứng từ điện tử hợp lệ được cấp bởi Ban Tài Chính Sự Kiện 2026. Đã ghi nhận vào Sổ cái gia tộc & đối soát 1:1',
+                                appTr(
+                                  'Chứng từ điện tử hợp lệ được cấp bởi Ban Tài Chính Sự Kiện 2026. Đã ghi nhận vào Sổ cái gia tộc & đối soát 1:1',
+                                ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12,
@@ -544,7 +559,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       OutlinedButton.icon(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.arrow_back, size: 16),
-                        label: const Text('Quay lại'),
+                        label: Text(appTr('Quay lại')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.inkSecondary,
                           side: const BorderSide(color: AppColors.gold),
@@ -567,7 +582,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Lỗi tải tệp PDF: $e'),
+                                      content: Text(
+                                        appTr('Lỗi tải tệp PDF: $e'),
+                                      ),
                                       backgroundColor: AppColors.danger,
                                     ),
                                   );
@@ -575,7 +592,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                               }
                             },
                             icon: const Icon(Icons.download, size: 16),
-                            label: const Text('Tải PDF'),
+                            label: Text(appTr('Tải PDF')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.emerald,
                               side: const BorderSide(color: AppColors.emerald),
@@ -596,7 +613,9 @@ class ElectronicReceiptDialog extends StatelessWidget {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Lỗi in phiếu thu: $e'),
+                                      content: Text(
+                                        appTr('Lỗi in phiếu thu: $e'),
+                                      ),
                                       backgroundColor: AppColors.danger,
                                     ),
                                   );
@@ -604,7 +623,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                               }
                             },
                             icon: const Icon(Icons.print, size: 16),
-                            label: const Text('In Phiếu Thu'),
+                            label: Text(appTr('In Phiếu Thu')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -762,12 +781,12 @@ class ElectronicReceiptDialog extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.danger, width: 2.2),
               ),
-              child: const Center(
+              child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'BAN TÀI CHÍNH',
+                      appTr('BAN TÀI CHÍNH'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         color: AppColors.danger,
@@ -776,7 +795,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '★ CHỨNG THỰC ★',
+                      appTr('★ CHỨNG THỰC ★'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         color: AppColors.danger,
@@ -785,7 +804,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'CÔNG ĐỨC',
+                      appTr('CÔNG ĐỨC'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         color: AppColors.danger,

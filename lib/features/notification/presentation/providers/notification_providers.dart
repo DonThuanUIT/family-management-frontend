@@ -6,6 +6,8 @@ import '../../data/models/notification_models.dart';
 import '../../data/repositories/notification_repository_impl.dart';
 import '../../domain/repositories/notification_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class NotificationListState {
   final bool isLoading;
   final String? errorMessage;
@@ -84,7 +86,7 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Lỗi tải danh sách thông báo: ${e.toString()}',
+        errorMessage: appTr('Lỗi tải danh sách thông báo: ${e.toString()}'),
       );
     }
   }
@@ -127,7 +129,7 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
       return true;
     } catch (e) {
       state = state.copyWith(
-        errorMessage: 'Không thể đánh dấu đã đọc: ${e.toString()}',
+        errorMessage: appTr('Không thể đánh dấu đã đọc: ${e.toString()}'),
       );
       return false;
     }

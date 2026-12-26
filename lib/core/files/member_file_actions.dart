@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../error/failures.dart';
 
+import '../../core/l10n/app_translator.dart';
+
 class SelectedMediaFile {
   final String name;
   final int size;
@@ -68,9 +70,9 @@ class MemberFileActions {
       customMimeType: mimeType,
     );
     if (result.isEmpty || result.contains('Something went wrong')) {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'SAVE_FAILED',
-        message: 'Không thể lưu file trên thiết bị.',
+        message: appTr('Không thể lưu file trên thiết bị.'),
       );
     }
     return true;
@@ -85,15 +87,15 @@ void validateMediaFile(SelectedMediaFile file, {bool portrait = false}) {
       ? ['jpg', 'jpeg', 'png']
       : ['pdf', 'jpg', 'jpeg', 'png'];
   if (!allowed.contains(extension) || file.size <= 0) {
-    throw const MediaFailure(
+    throw MediaFailure(
       code: 'INVALID_MEDIA_FILE',
-      message: 'File không hợp lệ hoặc không được hỗ trợ.',
+      message: appTr('File không hợp lệ hoặc không được hỗ trợ.'),
     );
   }
   if (file.size > (portrait ? 5 : 10) * 1024 * 1024) {
     throw MediaFailure(
       code: 'FILE_TOO_LARGE',
-      message: 'File tối đa ${portrait ? 5 : 10} MiB.',
+      message: appTr('File tối đa ${portrait ? 5 : 10} MiB.'),
     );
   }
 }
@@ -105,17 +107,17 @@ Future<void> validatePortraitDimensions(Uint8List bytes) async {
   if (size.width < 128 ||
       size.height < 128 ||
       size.width > 20000000 ~/ size.height) {
-    throw const MediaFailure(
+    throw MediaFailure(
       code: 'INVALID_MEDIA_FILE',
-      message: 'Ảnh phải từ 128 × 128 pixel và không quá 20 megapixel.',
+      message: appTr('Ảnh phải từ 128 × 128 pixel và không quá 20 megapixel.'),
     );
   }
 }
 
 ({int width, int height}) portraitDimensions(Uint8List bytes) {
-  const invalid = MediaFailure(
+  final invalid = MediaFailure(
     code: 'INVALID_MEDIA_FILE',
-    message: 'Ảnh JPEG hoặc PNG không hợp lệ.',
+    message: appTr('Ảnh JPEG hoặc PNG không hợp lệ.'),
   );
   const png = [137, 80, 78, 71, 13, 10, 26, 10];
   if (bytes.length >= 24 &&

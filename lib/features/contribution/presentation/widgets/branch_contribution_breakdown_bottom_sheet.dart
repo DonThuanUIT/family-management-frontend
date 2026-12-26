@@ -7,6 +7,8 @@ import '../../data/models/branch_recursive_contribution_models.dart';
 import '../services/contribution_pdf_service.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Modal BottomSheet hiển thị phân rã chi tiết cơ cấu cúng tiến đệ quy của một chi nhánh (US-11).
 /// Hỗ trợ:
 /// - Duyệt đệ quy sâu (Drill-down) trực tiếp trong 1 modal kèm Breadcrumb và nút Quay lại.
@@ -91,7 +93,9 @@ class _BranchContributionBreakdownBottomSheetState
     final eventNameText =
         summary.eventName != null && summary.eventName!.isNotEmpty
         ? summary.eventName!
-        : (summary.year != null ? 'Năm ${summary.year}' : 'Toàn bộ thời gian');
+        : (summary.year != null
+              ? appTr('Năm ${summary.year}')
+              : appTr('Toàn bộ thời gian'));
 
     return Container(
       constraints: BoxConstraints(
@@ -136,8 +140,8 @@ class _BranchContributionBreakdownBottomSheetState
                           color: kPrimaryMaroon.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
-                          'CHI TIẾT PHÂN RÃ',
+                        child: Text(
+                          appTr('CHI TIẾT PHÂN RÃ'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 10,
@@ -149,7 +153,7 @@ class _BranchContributionBreakdownBottomSheetState
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Tổng hợp đóng góp theo chi',
+                        appTr('Tổng hợp đóng góp theo chi'),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 18,
@@ -158,7 +162,9 @@ class _BranchContributionBreakdownBottomSheetState
                         ),
                       ),
                       Text(
-                        'Nhánh ${summary.branchName} (Đời ${summary.generationLevel ?? '?'})',
+                        appTr(
+                          'Nhánh ${summary.branchName} (Đời ${summary.generationLevel ?? '?'})',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12,
@@ -200,7 +206,7 @@ class _BranchContributionBreakdownBottomSheetState
                     onTap: _popDrillDown,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(
                           Icons.arrow_back_ios,
                           size: 12,
@@ -208,7 +214,7 @@ class _BranchContributionBreakdownBottomSheetState
                         ),
                         SizedBox(width: 4),
                         Text(
-                          'Quay lại',
+                          appTr('Quay lại'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -227,7 +233,7 @@ class _BranchContributionBreakdownBottomSheetState
                       _navigationStack
                           .map(
                             (e) => e.branchName
-                                .replaceAll('Nhánh ', '')
+                                .replaceAll(appTr('Nhánh '), '')
                                 .replaceAll('Chi ', ''),
                           )
                           .join(' > '),
@@ -275,9 +281,9 @@ class _BranchContributionBreakdownBottomSheetState
                         color: kPrimaryMaroon,
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Phân Rã Đóng Góp Thành Phần',
+                          appTr('Phân Rã Đóng Góp Thành Phần'),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
@@ -329,7 +335,7 @@ class _BranchContributionBreakdownBottomSheetState
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: kBorderColor),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.info_outline,
@@ -339,7 +345,9 @@ class _BranchContributionBreakdownBottomSheetState
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Nhánh lá hiện tại chưa có nhánh con trực thuộc bên dưới. 100% công đức thuộc tự thân chi nhánh.',
+                              appTr(
+                                'Nhánh lá hiện tại chưa có nhánh con trực thuộc bên dưới. 100% công đức thuộc tự thân chi nhánh.',
+                              ),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 11.5,
@@ -363,8 +371,8 @@ class _BranchContributionBreakdownBottomSheetState
                         color: Colors.white,
                         size: 18,
                       ),
-                      label: const Text(
-                        'Xác nhận Sổ đóng góp theo chi (PDF Dấu Đỏ)',
+                      label: Text(
+                        appTr('Xác nhận Sổ đóng góp theo chi (PDF Dấu Đỏ)'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 13,
@@ -413,9 +421,9 @@ class _BranchContributionBreakdownBottomSheetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Công thức tính tổng nhánh:',
+                  appTr('Công thức tính tổng nhánh:'),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
@@ -459,7 +467,7 @@ class _BranchContributionBreakdownBottomSheetState
             runSpacing: 4,
             children: [
               Text(
-                '∑ Nhánh = ',
+                appTr('∑ Nhánh = '),
                 style: TextStyle(
                   fontFamily: AppTypography.monoFamily,
                   fontSize: 13,
@@ -476,8 +484,8 @@ class _BranchContributionBreakdownBottomSheetState
                   color: Color(0xFF1A1C1A),
                 ),
               ),
-              const Text(
-                '(Tự thân)',
+              Text(
+                appTr('(Tự thân)'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 11.5,
@@ -575,7 +583,9 @@ class _BranchContributionBreakdownBottomSheetState
                 runSpacing: 6,
                 children: [
                   Text(
-                    '💵 Tiền mặt: ${_currencyFormatter.format(summary.totalRecursiveCashAmount)}',
+                    appTr(
+                      '💵 Tiền mặt: ${_currencyFormatter.format(summary.totalRecursiveCashAmount)}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -584,7 +594,9 @@ class _BranchContributionBreakdownBottomSheetState
                     ),
                   ),
                   Text(
-                    '🎁 Hiện vật: ${_currencyFormatter.format(summary.totalRecursiveInKindAmount)}',
+                    appTr(
+                      '🎁 Hiện vật: ${_currencyFormatter.format(summary.totalRecursiveInKindAmount)}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -643,7 +655,9 @@ class _BranchContributionBreakdownBottomSheetState
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Đóng góp trực tiếp (${summary.branchName} - Tự thân)',
+                        appTr(
+                          'Đóng góp trực tiếp (${summary.branchName} - Tự thân)',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12.5,
@@ -687,7 +701,9 @@ class _BranchContributionBreakdownBottomSheetState
           Padding(
             padding: const EdgeInsets.only(left: 18),
             child: Text(
-              '${summary.directContributingMemberCount} thành viên đóng góp • ${summary.directContributionCount} phiếu thu (Đã kiểm ngân)',
+              appTr(
+                '${summary.directContributingMemberCount} thành viên đóng góp • ${summary.directContributionCount} phiếu thu (Đã kiểm ngân)',
+              ),
               style: const TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 11,
@@ -808,7 +824,9 @@ class _BranchContributionBreakdownBottomSheetState
             Padding(
               padding: const EdgeInsets.only(left: 18),
               child: Text(
-                '${child.totalRecursiveMemberCount} thành viên tham gia • ${child.childBranches.length} chi nhánh con',
+                appTr(
+                  '${child.totalRecursiveMemberCount} thành viên tham gia • ${child.childBranches.length} chi nhánh con',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 11,
@@ -842,7 +860,7 @@ class _BranchContributionBreakdownBottomSheetState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Lỗi xuất PDF: ${e.toString()}'),
+            content: Text(appTr('Lỗi xuất PDF: ${e.toString()}')),
             backgroundColor: const Color(0xFFBA1A1A),
           ),
         );

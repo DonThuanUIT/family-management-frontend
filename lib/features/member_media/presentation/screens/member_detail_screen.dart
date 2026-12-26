@@ -19,6 +19,8 @@ import '../widgets/media_dialog_shell.dart';
 import '../widgets/portrait_dialog.dart';
 import '../widgets/private_media_image.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class MemberDetailScreen extends ConsumerWidget {
   final String memberId;
   const MemberDetailScreen({super.key, required this.memberId});
@@ -52,11 +54,11 @@ class MemberDetailScreen extends ConsumerWidget {
                     onPressed: () =>
                         context.canPop() ? context.pop() : context.go('/home'),
                     icon: const Icon(Icons.arrow_back),
-                    label: const Text('Về cây phả hệ'),
+                    label: Text(appTr('Về cây phả hệ')),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Hồ sơ thành viên',
+                    appTr('Hồ sơ thành viên'),
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontFamily: AppTypography.serif,
                       color: AppColors.ink,
@@ -72,9 +74,11 @@ class MemberDetailScreen extends ConsumerWidget {
                           .reload(),
                     ),
                   if (member == null && !state.loading) ...[
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text('Không thể hiển thị hồ sơ thành viên.'),
+                      child: Text(
+                        appTr('Không thể hiển thị hồ sơ thành viên.'),
+                      ),
                     ),
                     FilledButton(
                       onPressed: state.error?.statusCode == 401
@@ -84,8 +88,8 @@ class MemberDetailScreen extends ConsumerWidget {
                                 .reload(),
                       child: Text(
                         state.error?.statusCode == 401
-                            ? 'Đăng nhập'
-                            : 'Thử lại',
+                            ? appTr('Đăng nhập')
+                            : appTr('Thử lại'),
                       ),
                     ),
                   ],
@@ -156,7 +160,7 @@ class MemberDetailScreen extends ConsumerWidget {
               attachmentId: null,
               version: member.mediaVersion,
             ),
-            label: 'Ảnh chân dung ${member.fullName}',
+            label: appTr('Ảnh chân dung ${member.fullName}'),
             size: 144,
           )
         else
@@ -200,7 +204,7 @@ class MemberDetailScreen extends ConsumerWidget {
                     PortraitDialog(memberId: memberId),
                   ),
             icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Thay ảnh chân dung'),
+            label: Text(appTr('Thay ảnh chân dung')),
           ),
           if (member.avatarUrl != null)
             TextButton(
@@ -211,18 +215,20 @@ class MemberDetailScreen extends ConsumerWidget {
                       final confirmed = await showDialog<bool>(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: const Text('Gỡ ảnh chân dung?'),
-                          content: const Text(
-                            'Ảnh đại diện hiện tại sẽ được gỡ khỏi hồ sơ.',
+                          title: Text(appTr('Gỡ ảnh chân dung?')),
+                          content: Text(
+                            appTr(
+                              'Ảnh đại diện hiện tại sẽ được gỡ khỏi hồ sơ.',
+                            ),
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Hủy'),
+                              child: Text(appTr('Hủy')),
                             ),
                             FilledButton(
                               onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Gỡ ảnh'),
+                              child: Text(appTr('Gỡ ảnh')),
                             ),
                           ],
                         ),
@@ -243,10 +249,10 @@ class MemberDetailScreen extends ConsumerWidget {
                         }
                       }
                     },
-              child: const Text('Gỡ ảnh hiện tại'),
+              child: Text(appTr('Gỡ ảnh hiện tại')),
             ),
         ] else
-          const Text('Bạn đang xem hồ sơ ở chế độ chỉ đọc.'),
+          Text(appTr('Bạn đang xem hồ sơ ở chế độ chỉ đọc.')),
       ],
     ),
   );
@@ -262,7 +268,7 @@ class MemberDetailScreen extends ConsumerWidget {
         spacing: 12,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('Tiểu sử', style: Theme.of(context).textTheme.titleLarge),
+          Text(appTr('Tiểu sử'), style: Theme.of(context).textTheme.titleLarge),
           if (member.canEdit)
             TextButton.icon(
               onPressed: state.busy || state.loading
@@ -274,25 +280,27 @@ class MemberDetailScreen extends ConsumerWidget {
                       BiographyEditorDialog(memberId: memberId),
                     ),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Chỉnh sửa'),
+              label: Text(appTr('Chỉnh sửa')),
             ),
         ],
       ),
       const SizedBox(height: 12),
       if (member.biographyRestricted)
-        const Row(
+        Row(
           children: [
             Icon(Icons.lock_outline),
             SizedBox(width: 8),
-            Expanded(child: Text('Tiểu sử được giới hạn quyền xem.')),
+            Expanded(child: Text(appTr('Tiểu sử được giới hạn quyền xem.'))),
           ],
         )
       else if (member.biography == null ||
           (member.biography!['ops'] as List).every(
             (e) => (e['insert'] as String).trim().isEmpty,
           ))
-        const Text(
-          'Chưa có tiểu sử. Hãy lưu lại những câu chuyện để thế hệ sau cùng gìn giữ.',
+        Text(
+          appTr(
+            'Chưa có tiểu sử. Hãy lưu lại những câu chuyện để thế hệ sau cùng gìn giữ.',
+          ),
         )
       else
         BiographyView(
@@ -302,7 +310,7 @@ class MemberDetailScreen extends ConsumerWidget {
       if (!member.biographyRestricted)
         Padding(
           padding: const EdgeInsets.only(top: 16),
-          child: Text('Quyền xem: ${member.visibility.label}'),
+          child: Text(appTr('Quyền xem: ${member.visibility.label}')),
         ),
     ],
   );

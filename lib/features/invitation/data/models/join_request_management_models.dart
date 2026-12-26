@@ -1,5 +1,7 @@
 import '../../../auth/data/models/auth_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// DTO gửi lên khi phê duyệt đơn xin gia nhập dòng họ (US-17 & US-33).
 /// Cho phép Trưởng tộc / Trưởng chi nhánh điều chỉnh lại chi nhánh đích hoặc tên nhánh mới nếu ứng viên chọn nhầm.
 class ApproveJoinRequestDto {
@@ -90,6 +92,6 @@ class FlattenedBranchOption {
   String get displayName {
     final indent = '  ' * depth;
     final prefix = depth > 0 ? '$indent└─ ' : '';
-    return '$prefix$branchName (Đời $generationLevel)';
+    return appTr('$prefix$branchName (Đời $generationLevel)');
   }
 }

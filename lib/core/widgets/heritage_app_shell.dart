@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/providers/auth_state_provider.dart';
 import '../../features/event/presentation/providers/event_providers.dart';
 import '../../features/shared/presentation/widgets/heritage_nav_bar.dart';
+import '../l10n/app_translator.dart';
 import '../security/rbac_models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -120,13 +121,14 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
         : session.fullName;
+    final l10n = context.l10n;
     final clanSubtitle = (session.isAdmin && session.memberId.isEmpty)
-        ? 'CỔNG QUẢN TRỊ HỆ THỐNG'
+        ? l10n.navAdminPortalSubtitle
         : (fullName.startsWith('Nguyễn')
-              ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+              ? '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}'
               : (fullName.startsWith('Lê')
-                    ? 'DÒNG HỌ LÊ VIỆT NAM'
-                    : 'GIA TỘC VIỆT NAM'));
+                    ? '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}'
+                    : l10n.navDefaultClanSubtitle));
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final eventState = ref.watch(eventListProvider);
@@ -161,6 +163,7 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
           ),
         );
     final sections = _buildSections(
+      context,
       session,
       canAccessContributionDesk:
           session.canAccessContributionDesk || hasEventContributionRole,
@@ -230,35 +233,37 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
   }
 
   List<_SidebarSection> _buildSections(
+    BuildContext context,
     DualRbacSession session, {
     required bool canAccessContributionDesk,
     required bool canProposeCommonFundDisbursement,
     required bool canAccessOverdueAdvances,
   }) {
+    final l10n = context.l10n;
     return [
       if (session.isAdmin)
-        const _SidebarSection(
+        _SidebarSection(
           id: 'system_admin',
-          title: 'QUẢN TRỊ HỆ THỐNG',
+          title: l10n.navSystemAdmin,
           icon: Icons.admin_panel_settings_outlined,
           entries: [
             _SidebarEntry(
-              label: 'Tổng quan hệ thống',
+              label: l10n.navAdminDashboard,
               route: '/admin/dashboard',
               icon: Icons.dashboard_outlined,
             ),
             _SidebarEntry(
-              label: 'Quản lý dòng họ',
+              label: l10n.navAdminClans,
               route: '/admin/clans',
               icon: Icons.assured_workload_outlined,
             ),
             _SidebarEntry(
-              label: 'Quản lý tài khoản',
+              label: l10n.navAdminAccounts,
               route: '/admin/accounts',
               icon: Icons.manage_accounts_outlined,
             ),
             _SidebarEntry(
-              label: 'Sao lưu dữ liệu',
+              label: l10n.navAdminBackups,
               route: '/admin/backups',
               icon: Icons.backup_outlined,
             ),
@@ -266,81 +271,81 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         ),
       _SidebarSection(
         id: 'genealogy',
-        title: 'GIA PHẢ',
+        title: l10n.navGenealogy,
         icon: Icons.account_tree_outlined,
         entries: [
-          const _SidebarEntry(
-            label: 'Cây gia phả',
+          _SidebarEntry(
+            label: l10n.navFamilyTree,
             route: '/home',
             icon: Icons.account_tree_outlined,
-            activePrefixes: ['/members/', '/branches/', '/genealogy/'],
+            activePrefixes: const ['/members/', '/branches/', '/genealogy/'],
           ),
           if (session.canReviewBranchJoinRequests)
-            const _SidebarEntry(
-              label: 'Nhập Excel/CSV',
+            _SidebarEntry(
+              label: l10n.navImportMembers,
               route: '/members/import',
               icon: Icons.upload_file_outlined,
             ),
           if (session.canManageInvitations)
-            const _SidebarEntry(
-              label: 'Cấp mã mời',
+            _SidebarEntry(
+              label: l10n.navInviteCodes,
               route: '/clan-invites',
               icon: Icons.qr_code_2_outlined,
             ),
           if (session.canReviewBranchJoinRequests)
-            const _SidebarEntry(
-              label: 'Đơn gia nhập',
+            _SidebarEntry(
+              label: l10n.navJoinRequests,
               route: '/join-requests',
               icon: Icons.how_to_reg_outlined,
             ),
-          const _SidebarEntry(
-            label: 'Thông tin dòng họ',
+          _SidebarEntry(
+            label: l10n.navClanInfo,
             route: '/clan-info',
             icon: Icons.assured_workload_outlined,
-            activePrefixes: ['/clan-settings', '/clan-profile'],
+            activePrefixes: const ['/clan-settings', '/clan-profile'],
           ),
         ],
       ),
       _SidebarSection(
         id: 'events',
-        title: 'SỰ KIỆN & ĐÓNG GÓP',
+        title: l10n.navEventsAndContributions,
         icon: Icons.celebration_outlined,
         entries: [
-          const _SidebarEntry(
-            label: 'Sự kiện dòng họ',
+          _SidebarEntry(
+            label: l10n.navClanEvents,
             route: '/events',
             icon: Icons.celebration_outlined,
-            activePrefixes: ['/events/'],
+            activePrefixes: const ['/events/'],
           ),
-          const _SidebarEntry(
-            label: 'Lịch ngày giỗ âm lịch',
+          _SidebarEntry(
+            label: l10n.navDeathAnniversaries,
             route: '/death-anniversaries',
             icon: Icons.event_note_outlined,
           ),
           if (canAccessContributionDesk)
-            const _SidebarEntry(
-              label: 'Tiếp nhận đóng góp',
+            _SidebarEntry(
+              label: l10n.navReceiveContributions,
               route: '/contributions',
               icon: Icons.receipt_long_outlined,
-              activePrefixes: [
+              activePrefixes: const [
                 '/contributions/reconcile',
                 '/bank-reconciliation',
               ],
             ),
-          const _SidebarEntry(
-            label: 'Lịch sử đóng góp',
+          _SidebarEntry(
+            label: l10n.navMyContributionHistory,
             route: '/contributions/my-history',
             icon: Icons.history_edu_outlined,
-            activePrefixes: ['/my-contributions'],
+            activePrefixes: const ['/my-contributions'],
           ),
-          const _SidebarEntry(
-            label: 'Đóng góp VietQR',
+          _SidebarEntry(
+            label: l10n.navOnlineContribution,
             route: '/contributions/online',
             icon: Icons.qr_code_scanner_outlined,
-            activePrefixes: ['/online-contributions'],
+            activePrefixes: const ['/online-contributions'],
           ),
-          const _SidebarEntry(
-            label: 'Tài sản chung',
+          _SidebarEntry(
+            label: l10n.navClanAssets,
             route: '/clan-assets',
             icon: Icons.inventory_2_outlined,
           ),
@@ -348,83 +353,88 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
       ),
       _SidebarSection(
         id: 'finance',
-        title: 'QUỸ CHUNG & BÁO CÁO',
+        title: l10n.navFinanceAndReports,
         icon: Icons.account_balance_wallet_outlined,
         entries: [
-          const _SidebarEntry(
-            label: 'Sổ quỹ chung',
+          _SidebarEntry(
+            label: l10n.navCommonFundLedger,
             route: '/finance/ledger',
             icon: Icons.verified_user_outlined,
-            activePrefixes: [
+            activePrefixes: const [
               '/finance/ledger/annual-audit',
               '/finance/ledger/propose-adjustment',
             ],
           ),
           if (canProposeCommonFundDisbursement)
-            const _SidebarEntry(
-              label: 'Đề xuất chi quỹ chung',
+            _SidebarEntry(
+              label: l10n.navProposeDisbursement,
               route: '/finance/disbursements/propose',
               icon: Icons.outbox_outlined,
             ),
           if (session.canReviewCommonFundDisbursement)
-            const _SidebarEntry(
-              label: 'Duyệt chi quỹ chung',
+            _SidebarEntry(
+              label: l10n.navReviewDisbursement,
               route: '/finance/disbursements/review',
               icon: Icons.approval_outlined,
             ),
           if (session.canApproveLedgerAdjustment)
-            const _SidebarEntry(
-              label: 'Duyệt điều chỉnh sổ quỹ',
+            _SidebarEntry(
+              label: l10n.navReviewAdjustments,
               route: '/finance/ledger/review-adjustments',
               icon: Icons.fact_check_outlined,
             ),
           if (canAccessOverdueAdvances)
-            const _SidebarEntry(
-              label: 'Tạm ứng quá hạn',
+            _SidebarEntry(
+              label: l10n.navOverdueAdvances,
               route: '/finance/overdue-advances',
               icon: Icons.assignment_late_outlined,
             ),
-          const _SidebarEntry(
-            label: 'Báo cáo',
+          _SidebarEntry(
+            label: l10n.navReports,
             route: '/reports',
             icon: Icons.assessment_outlined,
-            activePrefixes: ['/reports/'],
+            activePrefixes: const ['/reports/'],
           ),
         ],
       ),
       _SidebarSection(
         id: 'admin',
         title: session.hasAdminNavigationItems
-            ? 'QUẢN TRỊ & CÁ NHÂN'
-            : 'CÁ NHÂN',
+            ? l10n.navAdminAndPersonal
+            : l10n.navPersonal,
         icon: Icons.tune_outlined,
         entries: [
           if (session.canManageRoles)
-            const _SidebarEntry(
-              label: 'Phân quyền & vai trò',
+            _SidebarEntry(
+              label: l10n.navRoleManagement,
               route: '/roles',
               icon: Icons.admin_panel_settings_outlined,
             ),
-          const _SidebarEntry(
-            label: 'Trung tâm thông báo',
+          _SidebarEntry(
+            label: l10n.navNotificationCenter,
             route: '/notifications',
             icon: Icons.notifications_active_outlined,
           ),
           if (session.canViewAuditLogs)
-            const _SidebarEntry(
-              label: 'Lịch sử thao tác',
+            _SidebarEntry(
+              label: l10n.navAuditLogs,
               route: '/audit-logs',
               icon: Icons.history_edu_outlined,
             ),
-          const _SidebarEntry(
-            label: 'Hồ sơ cá nhân',
+          _SidebarEntry(
+            label: l10n.navPersonalProfile,
             route: '/profile',
             icon: Icons.person_outline,
           ),
-          const _SidebarEntry(
-            label: 'Quyền riêng tư',
+          _SidebarEntry(
+            label: l10n.navPrivacySettings,
             route: '/privacy-settings',
             icon: Icons.shield_outlined,
+          ),
+          _SidebarEntry(
+            label: l10n.navSettings,
+            route: '/settings',
+            icon: Icons.settings_outlined,
           ),
         ],
       ),

@@ -14,6 +14,8 @@ import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../data/models/admin_portal_models.dart';
 import '../providers/admin_portal_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AdminAccountsScreen extends ConsumerStatefulWidget {
   const AdminAccountsScreen({super.key});
 
@@ -39,17 +41,23 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          account.isActive ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?',
+          account.isActive
+              ? appTr('Khóa tài khoản?')
+              : appTr('Mở khóa tài khoản?'),
         ),
         content: Text(
           account.isActive
-              ? 'Tài khoản ${account.accountId} (${account.phoneNumber}) sẽ bị tạm khóa và đăng xuất khỏi các phiên hiện tại.'
-              : 'Tài khoản ${account.accountId} (${account.phoneNumber}) sẽ được kích hoạt trở lại.',
+              ? appTr(
+                  'Tài khoản ${account.accountId} (${account.phoneNumber}) sẽ bị tạm khóa và đăng xuất khỏi các phiên hiện tại.',
+                )
+              : appTr(
+                  'Tài khoản ${account.accountId} (${account.phoneNumber}) sẽ được kích hoạt trở lại.',
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -59,7 +67,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                   : AppColors.emerald,
               foregroundColor: Colors.white,
             ),
-            child: Text(account.isActive ? 'Khóa' : 'Mở khóa'),
+            child: Text(account.isActive ? appTr('Khóa') : appTr('Mở khóa')),
           ),
         ],
       ),
@@ -75,7 +83,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã cập nhật trạng thái tài khoản ${account.accountId} sang $nextStatus.',
+              appTr(
+                'Đã cập nhật trạng thái tài khoản ${account.accountId} sang $nextStatus.',
+              ),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -85,7 +95,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
       if (mounted) {
         await showErrorMessageBox(
           context: context,
-          title: 'Cập nhật tài khoản thất bại',
+          title: appTr('Cập nhật tài khoản thất bại'),
           error: err,
         );
       }
@@ -101,17 +111,23 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          revoking ? 'Thu hồi quyền quản trị?' : 'Cấp quyền quản trị?',
+          revoking
+              ? appTr('Thu hồi quyền quản trị?')
+              : appTr('Cấp quyền quản trị?'),
         ),
         content: Text(
           revoking
-              ? 'Tài khoản ${account.accountId} sẽ mất quyền Quản trị viên hệ thống.'
-              : 'Tài khoản ${account.accountId} sẽ nhận toàn quyền Quản trị viên hệ thống trên đa dòng họ.',
+              ? appTr(
+                  'Tài khoản ${account.accountId} sẽ mất quyền Quản trị viên hệ thống.',
+                )
+              : appTr(
+                  'Tài khoản ${account.accountId} sẽ nhận toàn quyền Quản trị viên hệ thống trên đa dòng họ.',
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -119,7 +135,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
               backgroundColor: revoking ? AppColors.danger : AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: Text(revoking ? 'Thu hồi' : 'Cấp quyền'),
+            child: Text(revoking ? appTr('Thu hồi') : appTr('Cấp quyền')),
           ),
         ],
       ),
@@ -139,8 +155,8 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
           SnackBar(
             content: Text(
               revoking
-                  ? 'Đã thu hồi quyền quản trị từ ${account.accountId}.'
-                  : 'Đã cấp quyền quản trị cho ${account.accountId}.',
+                  ? appTr('Đã thu hồi quyền quản trị từ ${account.accountId}.')
+                  : appTr('Đã cấp quyền quản trị cho ${account.accountId}.'),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -150,7 +166,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
       if (mounted) {
         await showErrorMessageBox(
           context: context,
-          title: 'Cập nhật quyền thất bại',
+          title: appTr('Cập nhật quyền thất bại'),
           error: err,
         );
       }
@@ -181,9 +197,11 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const HeritagePageHeader(
-                      title: 'Quản Lý Tài Khoản Toàn Hệ Thống',
-                      subtitle: 'Tra cứu tài khoản các dòng họ, khóa / mở khóa và cấp hoặc thu hồi quyền quản trị.',
+                    HeritagePageHeader(
+                      title: appTr('Quản Lý Tài Khoản Toàn Hệ Thống'),
+                      subtitle: appTr(
+                        'Tra cứu tài khoản các dòng họ, khóa / mở khóa và cấp hoặc thu hồi quyền quản trị.',
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     HeritageFilterBar(
@@ -201,9 +219,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                             );
                       },
                       filters: [
-                        for (final option in const [
-                          (label: 'Mọi vai trò', value: null),
-                          (label: 'Quản trị viên', value: 'ROLE_ADMIN'),
+                        for (final option in [
+                          (label: appTr('Mọi vai trò'), value: null),
+                          (label: appTr('Quản trị viên'), value: 'ROLE_ADMIN'),
                           (label: 'ROLE_CLAN_HEAD', value: 'ROLE_CLAN_HEAD'),
                           (
                             label: 'ROLE_BRANCH_HEAD',
@@ -233,11 +251,11 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final option in const [
-                          (label: 'Tất cả trạng thái', value: null),
-                          (label: 'Đang hoạt động', value: 'Active'),
+                        for (final option in [
+                          (label: appTr('Tất cả trạng thái'), value: null),
+                          (label: appTr('Đang hoạt động'), value: 'Active'),
                           (label: 'Suspended', value: 'Suspended'),
-                          (label: 'Đã khóa', value: 'Deactivated'),
+                          (label: appTr('Đã khóa'), value: 'Deactivated'),
                         ])
                           ChoiceChip(
                             label: Text(option.label),
@@ -274,9 +292,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                       ),
                       data: (pageData) {
                         if (pageData.items.isEmpty) {
-                          return const HeritageEmptyState(
+                          return HeritageEmptyState(
                             icon: Icons.manage_accounts_outlined,
-                            title: 'Không tìm thấy tài khoản phù hợp',
+                            title: appTr('Không tìm thấy tài khoản phù hợp'),
                           );
                         }
                         return Column(
@@ -291,13 +309,13 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                     horizontalMargin: 12,
                                     columnSpacing: 12,
                                     dataRowMaxHeight: double.infinity,
-                                    columns: const [
-                                      DataColumn(label: Text('Mã TK')),
+                                    columns: [
+                                      DataColumn(label: Text(appTr('Mã TK'))),
                                       DataColumn(
                                         columnWidth: FlexColumnWidth(),
                                         label: Flexible(
                                           child: Text(
-                                            'Người dùng / Liên hệ',
+                                            appTr('Người dùng / Liên hệ'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -307,7 +325,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                         columnWidth: FlexColumnWidth(),
                                         label: Flexible(
                                           child: Text(
-                                            'Dòng họ',
+                                            appTr('Dòng họ'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -317,14 +335,18 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                         columnWidth: FlexColumnWidth(),
                                         label: Flexible(
                                           child: Text(
-                                            'Vai trò',
+                                            appTr('Vai trò'),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
-                                      DataColumn(label: Text('Trạng thái')),
-                                      DataColumn(label: Text('Thao tác')),
+                                      DataColumn(
+                                        label: Text(appTr('Trạng thái')),
+                                      ),
+                                      DataColumn(
+                                        label: Text(appTr('Thao tác')),
+                                      ),
                                     ],
                                     rows: pageData.items.map((acc) {
                                       final isSelf =
@@ -361,8 +383,10 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                           ),
                                           DataCell(
                                             acc.clanId == null
-                                                ? const HeritageStatusBadge(
-                                                    label: 'Toàn hệ thống',
+                                                ? HeritageStatusBadge(
+                                                    label: appTr(
+                                                      'Toàn hệ thống',
+                                                    ),
                                                     tone:
                                                         HeritageBadgeTone.gold,
                                                   )
@@ -417,8 +441,8 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                             ),
                                                   child: Text(
                                                     acc.isActive
-                                                        ? 'Khóa'
-                                                        : 'Mở khóa',
+                                                        ? appTr('Khóa')
+                                                        : appTr('Mở khóa'),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 6),
@@ -446,8 +470,8 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                       ),
                                                   child: Text(
                                                     acc.hasAdminRole
-                                                        ? 'Thu hồi Admin'
-                                                        : 'Cấp Admin',
+                                                        ? appTr('Thu hồi Admin')
+                                                        : appTr('Cấp Admin'),
                                                   ),
                                                 ),
                                               ],
@@ -500,7 +524,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                '${acc.accountId} • ${acc.phoneNumber} • ${acc.clanId ?? "Toàn hệ thống"}',
+                                                appTr(
+                                                  '${acc.accountId} • ${acc.phoneNumber} • ${acc.clanId ?? "Toàn hệ thống"}',
+                                                ),
                                                 style: const TextStyle(
                                                   fontSize: 12,
                                                   color: AppColors.inkSecondary,
@@ -544,8 +570,8 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                               ),
                                                     child: Text(
                                                       acc.isActive
-                                                          ? 'Khóa'
-                                                          : 'Mở khóa',
+                                                          ? appTr('Khóa')
+                                                          : appTr('Mở khóa'),
                                                     ),
                                                   ),
                                                   ElevatedButton(
@@ -574,8 +600,10 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                         ),
                                                     child: Text(
                                                       acc.hasAdminRole
-                                                          ? 'Thu hồi Admin'
-                                                          : 'Cấp Admin',
+                                                          ? appTr(
+                                                              'Thu hồi Admin',
+                                                            )
+                                                          : appTr('Cấp Admin'),
                                                     ),
                                                   ),
                                                 ],
@@ -595,7 +623,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'Tổng cộng: ${pageData.totalElements} tài khoản (Trang ${pageData.page + 1}/${pageData.totalPages <= 0 ? 1 : pageData.totalPages})',
+                                  appTr(
+                                    'Tổng cộng: ${pageData.totalElements} tài khoản (Trang ${pageData.page + 1}/${pageData.totalPages <= 0 ? 1 : pageData.totalPages})',
+                                  ),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,

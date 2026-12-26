@@ -5,6 +5,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_budget_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ Hero Tổng Quan Ngân Sách Tích Hợp (Compact Executive Hero Card - US-37).
 /// Tích hợp cảnh báo vượt trần, 3 chỉ số tài chính cốt lõi và thanh tiến độ phân đoạn đa màu.
 class EventBudgetHeroCard extends StatelessWidget {
@@ -89,8 +91,10 @@ class EventBudgetHeroCard extends StatelessWidget {
                           Flexible(
                             child: Text(
                               isOver
-                                  ? 'VƯỢT DỰ TOÁN • ${budget.warningLevel}'
-                                  : 'TRONG NGÂN SÁCH AN TOÀN',
+                                  ? appTr(
+                                      'VƯỢT DỰ TOÁN • ${budget.warningLevel}',
+                                    )
+                                  : appTr('TRONG NGÂN SÁCH AN TOÀN'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 10.5,
@@ -108,8 +112,12 @@ class EventBudgetHeroCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       isOver
-                          ? 'Tổng tạm ứng & thực chi đã vượt trần định mức'
-                          : 'Tiến độ giải ngân đang nằm trong tầm kiểm soát',
+                          ? appTr(
+                              'Tổng tạm ứng & thực chi đã vượt trần định mức',
+                            )
+                          : appTr(
+                              'Tiến độ giải ngân đang nằm trong tầm kiểm soát',
+                            ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -125,7 +133,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      isOver ? 'Vượt trần' : 'Dư khả dụng',
+                      isOver ? appTr('Vượt trần') : appTr('Dư khả dụng'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11,
@@ -166,19 +174,19 @@ class EventBudgetHeroCard extends StatelessWidget {
             child: Row(
               children: [
                 _buildMetricCol(
-                  label: 'Dự Toán Ban Đầu',
+                  label: appTr('Dự Toán Ban Đầu'),
                   value: _formatCompact(budget.estimatedBudget),
                   color: const Color(0xFF1A1C1A),
                 ),
                 _buildDivider(),
                 _buildMetricCol(
-                  label: 'Tạm Ứng Lưu Động',
+                  label: appTr('Tạm Ứng Lưu Động'),
                   value: _formatCompact(budget.totalAdvanceAmount),
                   color: const Color(0xFFB8860B),
                 ),
                 _buildDivider(),
                 _buildMetricCol(
-                  label: 'Thực Chi Đã Lập',
+                  label: appTr('Thực Chi Đã Lập'),
                   value: _formatCompact(budget.totalActualExpenseAmount),
                   color: primaryColor,
                 ),
@@ -192,9 +200,9 @@ class EventBudgetHeroCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Tiến độ tiêu dùng',
+                  appTr('Tiến độ tiêu dùng'),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
@@ -207,7 +215,9 @@ class EventBudgetHeroCard extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  '${percent.toStringAsFixed(1)}%${isOver ? ' (Vượt trần ${(percent - 100).toStringAsFixed(1)}%)' : ''}',
+                  appTr(
+                    '${percent.toStringAsFixed(1)}%${isOver ? ' (Vượt trần ${(percent - 100).toStringAsFixed(1)}%)' : ''}',
+                  ),
                   textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -240,21 +250,25 @@ class EventBudgetHeroCard extends StatelessWidget {
             children: [
               _buildLegendItem(
                 primaryColor,
-                'Thực chi: ${_formatCompact(budget.totalActualExpenseAmount)}',
+                appTr(
+                  'Thực chi: ${_formatCompact(budget.totalActualExpenseAmount)}',
+                ),
               ),
               _buildLegendItem(
                 goldColor,
-                'Tạm ứng: ${_formatCompact(budget.totalAdvanceAmount)}',
+                appTr('Tạm ứng: ${_formatCompact(budget.totalAdvanceAmount)}'),
               ),
               if (isOver)
                 _buildLegendItem(
                   criticalRed,
-                  'Vượt: ${_formatCompact(budget.overrunAmount)}',
+                  appTr('Vượt: ${_formatCompact(budget.overrunAmount)}'),
                 )
               else
                 _buildLegendItem(
                   safeGreen,
-                  'Khả dụng: ${_formatCompact(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}',
+                  appTr(
+                    'Khả dụng: ${_formatCompact(budget.netRemainingBudget > 0 ? budget.netRemainingBudget : 0)}',
+                  ),
                 ),
             ],
           ),

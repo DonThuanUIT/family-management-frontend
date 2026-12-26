@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối Niêm Phong & Minh Bạch Sổ Sách (lấy cảm hứng từ Figma Screen 06).
 class TransparencySealCard extends StatelessWidget {
   final EventTransparencyReportModel report;
@@ -30,7 +32,7 @@ class TransparencySealCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.verified_user_outlined,
@@ -40,7 +42,7 @@ class TransparencySealCard extends StatelessWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Xác Thực & Minh Bạch Số Liệu',
+                  appTr('Xác Thực & Minh Bạch Số Liệu'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 14,
@@ -56,7 +58,7 @@ class TransparencySealCard extends StatelessWidget {
             builder: (context, constraints) {
               final stackVertical = constraints.maxWidth < 310;
               final leftBox = _SealTile(
-                caption: 'TRẠNG THÁI SỔ SÁCH',
+                caption: appTr('TRẠNG THÁI SỔ SÁCH'),
                 icon: isClosed ? Icons.lock_rounded : Icons.menu_book_outlined,
                 iconBg: isClosed
                     ? const Color(0xFFFDECEC)
@@ -65,20 +67,20 @@ class TransparencySealCard extends StatelessWidget {
                     ? const Color(0xFF8B1E1E)
                     : const Color(0xFFB45309),
                 value: isClosed
-                    ? 'Đã khóa sổ minh bạch'
-                    : 'Sổ theo dõi công khai',
+                    ? appTr('Đã khóa sổ minh bạch')
+                    : appTr('Sổ theo dõi công khai'),
                 badgeText: report.eventStatusDisplayName,
                 badgeColor: isClosed
                     ? const Color(0xFF8B1E1E)
                     : const Color(0xFF2E8B43),
               );
               final rightBox = _SealTile(
-                caption: 'BẢO TOÀN DỮ LIỆU',
+                caption: appTr('BẢO TOÀN DỮ LIỆU'),
                 icon: Icons.fact_check_outlined,
                 iconBg: const Color(0xFFEAF7EE),
                 iconColor: const Color(0xFF2E8B43),
-                value: 'Chế độ chỉ đọc',
-                badgeText: 'Cập nhật: $generatedText',
+                value: appTr('Chế độ chỉ đọc'),
+                badgeText: appTr('Cập nhật: $generatedText'),
                 badgeColor: const Color(0xFF2E8B43),
               );
 
@@ -104,7 +106,7 @@ class TransparencySealCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: const Color(0xFFEDE6DE)),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
@@ -115,7 +117,9 @@ class TransparencySealCard extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Số liệu được hệ thống tổng hợp tự động từ sổ đóng góp và các chứng từ quyết toán đã đối soát. Con cháu xem trực tiếp theo chế độ chỉ đọc và có thể tải hoặc in bản báo cáo đối chiếu.',
+                    appTr(
+                      'Số liệu được hệ thống tổng hợp tự động từ sổ đóng góp và các chứng từ quyết toán đã đối soát. Con cháu xem trực tiếp theo chế độ chỉ đọc và có thể tải hoặc in bản báo cáo đối chiếu.',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,

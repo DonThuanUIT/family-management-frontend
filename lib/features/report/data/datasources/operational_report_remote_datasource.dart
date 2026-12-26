@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/operational_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class OperationalReportRemoteDataSource {
   final Dio dio;
   const OperationalReportRemoteDataSource(this.dio);
@@ -37,7 +39,7 @@ class OperationalReportRemoteDataSource {
       options: Options(responseType: ResponseType.bytes),
     );
     if (response.data == null || response.data!.isEmpty) {
-      throw const FormatException('Máy chủ trả về tệp rỗng.');
+      throw FormatException(appTr('Máy chủ trả về tệp rỗng.'));
     }
     return Uint8List.fromList(response.data!);
   }

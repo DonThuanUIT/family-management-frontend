@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/admin_portal_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AdminPortalRemoteDataSource {
   final Dio _dio;
 
@@ -15,7 +17,7 @@ class AdminPortalRemoteDataSource {
       if (data is Map<String, dynamic>) return data;
       return raw;
     }
-    throw Exception('Phản hồi máy chủ không đúng định dạng.');
+    throw Exception(appTr('Phản hồi máy chủ không đúng định dạng.'));
   }
 
   Future<AdminDashboardSummaryModel> getDashboardSummary() async {

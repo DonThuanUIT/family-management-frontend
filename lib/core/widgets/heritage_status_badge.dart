@@ -4,6 +4,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
+import '../../core/l10n/app_translator.dart';
+
 /// Nhóm sắc thái ngữ nghĩa dùng chung cho huy hiệu trạng thái toàn hệ thống.
 enum HeritageBadgeTone { primary, emerald, amber, danger, gold, neutral }
 
@@ -119,8 +121,8 @@ class HeritageGenerationChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = branchLabel == null || branchLabel!.trim().isEmpty
-        ? 'Đời thứ $generationLevel'
-        : 'Đời thứ $generationLevel • ${branchLabel!.trim()}';
+        ? appTr('Đời thứ $generationLevel')
+        : appTr('Đời thứ $generationLevel • ${branchLabel!.trim()}');
     return HeritageStatusBadge(
       label: text,
       tone: HeritageBadgeTone.primary,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Danh mục thông báo cá nhân (US-39 & US-08)
 enum NotificationCategoryEnum {
   event(
@@ -25,14 +27,15 @@ enum NotificationCategoryEnum {
   );
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
   final IconData icon;
   final Color primaryColor;
   final Color backgroundColor;
 
   const NotificationCategoryEnum(
     this.code,
-    this.displayName,
+    this._displayName,
     this.icon,
     this.primaryColor,
     this.backgroundColor,
@@ -83,11 +86,11 @@ class NotificationModel {
     if (category != NotificationCategoryEnum.task) return false;
     final lowerTitle = title.toLowerCase();
     final lowerContent = content.toLowerCase();
-    return lowerTitle.contains('cảnh báo tiến độ') ||
-        lowerTitle.contains('tiến độ') ||
-        lowerContent.contains('24 giờ') ||
-        lowerContent.contains('hạn chót') ||
-        lowerTitle.contains('nhắc nhở');
+    return lowerTitle.contains(appTr('cảnh báo tiến độ')) ||
+        lowerTitle.contains(appTr('tiến độ')) ||
+        lowerContent.contains(appTr('24 giờ')) ||
+        lowerContent.contains(appTr('hạn chót')) ||
+        lowerTitle.contains(appTr('nhắc nhở'));
   }
 
   /// [US-47] Kiểm tra xem thông báo này có phải cảnh báo leo thang công việc quá hạn 12H tới Trưởng chi
@@ -98,14 +101,15 @@ class NotificationModel {
     }
     final lowerTitle = title.toLowerCase();
     final lowerContent = content.toLowerCase();
-    return lowerTitle.contains('quá hạn 12h') ||
-        lowerTitle.contains('trễ hạn 12h') ||
+    return lowerTitle.contains(appTr('quá hạn 12h')) ||
+        lowerTitle.contains(appTr('trễ hạn 12h')) ||
         lowerTitle.contains('overduealert12h') ||
         (category == NotificationCategoryEnum.task &&
-            (lowerTitle.contains('quá hạn') || lowerTitle.contains('trễ')) &&
-            (lowerContent.contains('12 giờ') ||
+            (lowerTitle.contains(appTr('quá hạn')) ||
+                lowerTitle.contains(appTr('trễ'))) &&
+            (lowerContent.contains(appTr('12 giờ')) ||
                 lowerContent.contains('12h') ||
-                lowerContent.contains('trưởng chi')));
+                lowerContent.contains(appTr('trưởng chi'))));
   }
 
   /// Kiểm tra xem thông báo này có phải nhắc ngày giỗ (US-40)
@@ -121,12 +125,12 @@ class NotificationModel {
     if (category == NotificationCategoryEnum.event) {
       final lowerTitle = title.toLowerCase();
       final lowerContent = content.toLowerCase();
-      return lowerTitle.contains('ngày giỗ') ||
-          lowerTitle.contains('đám giỗ') ||
-          lowerTitle.contains('nhắc nhở ngày giỗ') ||
-          lowerTitle.contains('giỗ') ||
-          lowerContent.contains('ngày giỗ') ||
-          lowerContent.contains('đám giỗ');
+      return lowerTitle.contains(appTr('ngày giỗ')) ||
+          lowerTitle.contains(appTr('đám giỗ')) ||
+          lowerTitle.contains(appTr('nhắc nhở ngày giỗ')) ||
+          lowerTitle.contains(appTr('giỗ')) ||
+          lowerContent.contains(appTr('ngày giỗ')) ||
+          lowerContent.contains(appTr('đám giỗ'));
     }
     return false;
   }
@@ -144,7 +148,7 @@ class NotificationModel {
     if (titleMatch != null) {
       return titleMatch.group(1)!.trim();
     }
-    return 'Cụ Thế hệ trước';
+    return appTr('Cụ Thế hệ trước');
   }
 
   /// Ngày giỗ Âm lịch
@@ -164,7 +168,7 @@ class NotificationModel {
     if (lunarMatch != null) {
       return lunarMatch.group(1)!.trim();
     }
-    return '15/02 Âm lịch';
+    return appTr('15/02 Âm lịch');
   }
 
   /// Ngày Dương lịch năm nay
@@ -207,7 +211,9 @@ class NotificationModel {
     if (metadata?['description'] != null) {
       return metadata!['description'] as String;
     }
-    return 'Lễ tưởng niệm và cúng giỗ $deceasedName ngày $deathDateLunar. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.';
+    return appTr(
+      'Lễ tưởng niệm và cúng giỗ $deceasedName ngày $deathDateLunar. Con cháu tề tựu dâng hương tưởng nhớ công đức thế hệ trước.',
+    );
   }
 
   NotificationModel copyWith({

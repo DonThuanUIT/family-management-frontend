@@ -57,6 +57,7 @@ import '../../features/report/presentation/screens/contributions_list_report_scr
 import '../../features/report/presentation/screens/event_transparency_report_screen.dart';
 import '../../features/report/presentation/screens/financial_vouchers_report_screen.dart';
 import '../../features/role/presentation/screens/role_management_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/task/presentation/screens/event_task_list_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -723,6 +724,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/privacy-settings',
             name: 'privacy-settings',
             builder: (context, state) => const PrivacySettingsScreen(),
+          ),
+
+          // 16b. Cài đặt ứng dụng (chuyển đổi ngôn ngữ VI/EN)
+          GoRoute(
+            path: '/settings',
+            name: 'settings',
+            builder: (context, state) => const SettingsScreen(),
           ),
 
           // 17. Thông Tin Dòng Họ, Ngân Hàng Thụ Hưởng & Định Giá Benchmark Hiện Vật

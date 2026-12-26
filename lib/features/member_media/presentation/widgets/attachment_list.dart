@@ -9,6 +9,8 @@ import 'attachment_editor_dialog.dart';
 import 'media_dialog_shell.dart';
 import 'private_media_image.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AttachmentList extends ConsumerStatefulWidget {
   final String memberId;
   const AttachmentList({super.key, required this.memberId});
@@ -35,8 +37,10 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
           .save(bytes, item.originalFilename, item.mimeType);
       if (saved && mounted && ref.read(mediaSessionProvider) == scope) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã gửi tư liệu tới trình lưu file của thiết bị.'),
+          SnackBar(
+            content: Text(
+              appTr('Đã gửi tư liệu tới trình lưu file của thiết bị.'),
+            ),
           ),
         );
       }
@@ -47,9 +51,9 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = const MediaFailure(
+          () => _error = MediaFailure(
             code: 'SAVE_FAILED',
-            message: 'Không thể lưu file trên thiết bị.',
+            message: appTr('Không thể lưu file trên thiết bị.'),
           ),
         );
       }
@@ -63,18 +67,20 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xóa tư liệu?'),
-        content: const Text(
-          'Tư liệu sẽ bị xóa khỏi hồ sơ. Thao tác này không thể hoàn tác.',
+        title: Text(appTr('Xóa tư liệu?')),
+        content: Text(
+          appTr(
+            'Tư liệu sẽ bị xóa khỏi hồ sơ. Thao tác này không thể hoàn tác.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xóa tư liệu'),
+            child: Text(appTr('Xóa tư liệu')),
           ),
         ],
       ),
@@ -126,10 +132,12 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
               ),
             )
           else
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'Tư liệu PDF: dùng nút tải xuống để mở bằng ứng dụng đọc PDF trên thiết bị.',
+                appTr(
+                  'Tư liệu PDF: dùng nút tải xuống để mở bằng ứng dụng đọc PDF trên thiết bị.',
+                ),
               ),
             ),
         ],
@@ -151,7 +159,7 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              'Tư liệu gia sử',
+              appTr('Tư liệu gia sử'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
             if (state.member?.canUpload == true)
@@ -165,12 +173,12 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
                         AttachmentEditorDialog(memberId: widget.memberId),
                       ),
                 icon: const Icon(Icons.add),
-                label: const Text('Thêm tư liệu'),
+                label: Text(appTr('Thêm tư liệu')),
               ),
           ],
         ),
         const SizedBox(height: 12),
-        const Text('Chỉ hiển thị những tư liệu bạn được phép xem.'),
+        Text(appTr('Chỉ hiển thị những tư liệu bạn được phép xem.')),
         if (_error != null)
           MediaError(
             _error!,
@@ -183,9 +191,9 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
           ),
         const SizedBox(height: 12),
         if (page == null || page.items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(24),
-            child: Text('Chưa có tư liệu được phép hiển thị.'),
+            child: Text(appTr('Chưa có tư liệu được phép hiển thị.')),
           )
         else ...[
           for (final item in page.items)
@@ -245,11 +253,11 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
                                   ),
                                 )
                               : const Icon(Icons.download_outlined),
-                          label: const Text('Tải xuống'),
+                          label: Text(appTr('Tải xuống')),
                         ),
                         if (item.canEdit)
                           IconButton(
-                            tooltip: 'Chỉnh sửa tư liệu',
+                            tooltip: appTr('Chỉnh sửa tư liệu'),
                             onPressed: busy
                                 ? null
                                 : () => showMediaDialog(
@@ -265,7 +273,7 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
                           ),
                         if (item.canDelete)
                           IconButton(
-                            tooltip: 'Xóa tư liệu',
+                            tooltip: appTr('Xóa tư liệu'),
                             onPressed: busy ? null : () => _delete(item),
                             icon: const Icon(Icons.delete_outline),
                           ),
@@ -280,7 +288,7 @@ class _AttachmentListState extends ConsumerState<AttachmentList> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  tooltip: 'Trang trước',
+                  tooltip: appTr('Trang trước'),
                   onPressed: busy || page.page <= 0
                       ? null
                       : () => ref

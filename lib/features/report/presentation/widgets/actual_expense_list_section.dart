@@ -6,6 +6,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/event_transparency_report_models.dart';
 import 'invoice_preview_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Mục 2: Chi Tiết Thực Chi Đã Tất Toán — tự động thích ứng dạng bảng (Desktop)
 /// và dạng thẻ rõ ràng (Mobile), có tìm kiếm và xem ảnh hóa đơn chứng từ.
 class ActualExpenseListSection extends StatefulWidget {
@@ -89,7 +91,9 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '2. Chi tiết thực chi đã hoàn tất (${report.actualExpenseCount})',
+                          appTr(
+                            '2. Chi tiết thực chi đã hoàn tất (${report.actualExpenseCount})',
+                          ),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 14.5,
@@ -99,8 +103,8 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Tổng thực chi đã đối soát: '
-                          '${AppFormatters.formatVnd(report.totalActualExpense.round())}',
+                          appTr('Tổng thực chi đã đối soát: ') +
+                              '${AppFormatters.formatVnd(report.totalActualExpense.round())}',
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -133,8 +137,9 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                       controller: _searchController,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
-                        hintText:
-                            'Tìm theo hạng mục, người phụ trách, mã phiếu...',
+                        hintText: appTr(
+                          'Tìm theo hạng mục, người phụ trách, mã phiếu...',
+                        ),
                         hintStyle: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12.5,
@@ -147,7 +152,7 @@ class _ActualExpenseListSectionState extends State<ActualExpenseListSection> {
                         ),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
-                                tooltip: 'Xóa tìm kiếm',
+                                tooltip: appTr('Xóa tìm kiếm'),
                                 icon: const Icon(Icons.close_rounded, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
@@ -330,7 +335,7 @@ class _MobileExpenseCard extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Phụ trách: ${item.recipientMemberName}',
+                  appTr('Phụ trách: ${item.recipientMemberName}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -364,7 +369,7 @@ class _MobileExpenseCard extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               children: [
                 Text(
-                  'Tạm ứng: ${item.formattedAdvanceAmount}',
+                  appTr('Tạm ứng: ${item.formattedAdvanceAmount}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11.5,
@@ -413,7 +418,9 @@ class _MobileExpenseCard extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.photo_library_outlined, size: 15),
                 label: Text(
-                  'Xem hóa đơn chứng từ (${item.invoiceAttachmentUrls.length})',
+                  appTr(
+                    'Xem hóa đơn chứng từ (${item.invoiceAttachmentUrls.length})',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11.5,
@@ -490,14 +497,14 @@ class _DesktopExpenseTable extends StatelessWidget {
                   TableRow(
                     decoration: const BoxDecoration(color: Color(0xFFF7F3EE)),
                     children: [
-                      _headerCell('Hạng mục & Ghi chú'),
-                      _headerCell('Người phụ trách'),
-                      _headerCell('Mã chứng từ'),
-                      _headerCell('Tạm ứng', alignRight: true),
-                      _headerCell('Thực chi', alignRight: true),
-                      _headerCell('Chênh lệch', alignRight: true),
-                      _headerCell('Tất toán'),
-                      _headerCell('Hóa đơn'),
+                      _headerCell(appTr('Hạng mục & Ghi chú')),
+                      _headerCell(appTr('Người phụ trách')),
+                      _headerCell(appTr('Mã chứng từ')),
+                      _headerCell(appTr('Tạm ứng'), alignRight: true),
+                      _headerCell(appTr('Thực chi'), alignRight: true),
+                      _headerCell(appTr('Chênh lệch'), alignRight: true),
+                      _headerCell(appTr('Tất toán')),
+                      _headerCell(appTr('Hóa đơn')),
                     ],
                   ),
                   for (final item in items)
@@ -687,8 +694,8 @@ class _DesktopExpenseTable extends StatelessWidget {
                                     foregroundColor: const Color(0xFF8B1E1E),
                                   ),
                                 )
-                              : const Text(
-                                  'Không đính kèm',
+                              : Text(
+                                  appTr('Không đính kèm'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11,
@@ -708,8 +715,8 @@ class _DesktopExpenseTable extends StatelessWidget {
                         ),
                         child: Text(
                           isFiltered
-                              ? 'TỔNG CỘNG (THEO LỌC)'
-                              : 'TỔNG CỘNG (${items.length} KHOẢN CHI)',
+                              ? appTr('TỔNG CỘNG (THEO LỌC)')
+                              : appTr('TỔNG CỘNG (${items.length} KHOẢN CHI)'),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -809,8 +816,8 @@ class _EmptyExpenseState extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             isSearchResult
-                ? 'Không tìm thấy khoản chi phù hợp'
-                : 'Chưa có khoản chi nào đã tất toán',
+                ? appTr('Không tìm thấy khoản chi phù hợp')
+                : appTr('Chưa có khoản chi nào đã tất toán'),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 13.5,
@@ -821,8 +828,12 @@ class _EmptyExpenseState extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             isSearchResult
-                ? 'Thử nhập từ khóa khác về hạng mục, người phụ trách hoặc mã chứng từ.'
-                : 'Các khoản chi sau khi được Thủ quỹ đối soát và tất toán sẽ tự động công khai tại đây.',
+                ? appTr(
+                    'Thử nhập từ khóa khác về hạng mục, người phụ trách hoặc mã chứng từ.',
+                  )
+                : appTr(
+                    'Các khoản chi sau khi được Thủ quỹ đối soát và tất toán sẽ tự động công khai tại đây.',
+                  ),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppTypography.sans,

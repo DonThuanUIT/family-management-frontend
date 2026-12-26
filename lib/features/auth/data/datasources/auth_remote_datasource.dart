@@ -5,6 +5,8 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/auth_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AuthRemoteDataSource {
   final Dio _dio;
 
@@ -47,7 +49,7 @@ class AuthRemoteDataSource {
         data: {'code': code, 'password': password},
       );
       if (response.data case {'success': true}) return;
-      throw const FormatException('Máy chủ chưa xác nhận đổi mật khẩu');
+      throw FormatException(appTr('Máy chủ chưa xác nhận đổi mật khẩu'));
     } on DioException catch (error) {
       throw Exception(_extractErrorMessage(error));
     }
@@ -68,7 +70,7 @@ class AuthRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Đăng nhập không thành công',
+            : appTr('Đăng nhập không thành công'),
       );
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);
@@ -94,7 +96,7 @@ class AuthRemoteDataSource {
       }
       return apiResponse.message.isNotEmpty
           ? apiResponse.message
-          : 'Đã gửi mã OTP 6 số tới email của bạn.';
+          : appTr('Đã gửi mã OTP 6 số tới email của bạn.');
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
     }
@@ -184,7 +186,7 @@ class AuthRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Không tìm thấy thông tin mã mời',
+            : appTr('Không tìm thấy thông tin mã mời'),
       );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -211,7 +213,7 @@ class AuthRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Không tìm thấy thông tin cây gia phả thu gọn',
+            : appTr('Không tìm thấy thông tin cây gia phả thu gọn'),
       );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -238,7 +240,7 @@ class AuthRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Gửi đề xuất gia nhập dòng họ không thành công',
+            : appTr('Gửi đề xuất gia nhập dòng họ không thành công'),
       );
     } on DioException catch (e) {
       throw Exception(_extractErrorMessage(e));
@@ -264,9 +266,11 @@ class AuthRemoteDataSource {
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||
         e.response == null) {
-      return 'Không thể kết nối đến máy chủ Backend (cổng 8080). Vui lòng đảm bảo Backend đang chạy.';
+      return appTr(
+        'Không thể kết nối đến máy chủ Backend (cổng 8080). Vui lòng đảm bảo Backend đang chạy.',
+      );
     }
-    return e.message ?? 'Đã có lỗi xảy ra trong quá trình kết nối';
+    return e.message ?? appTr('Đã có lỗi xảy ra trong quá trình kết nối');
   }
 }
 

@@ -6,6 +6,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_transparency_report_models.dart';
 import '../../data/models/financial_vouchers_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối tổng hợp cân đối Thu — Chi và bảng kê gom nhóm theo 3 loại chứng từ (US-70).
 class FinancialVouchersSummarySection extends StatelessWidget {
   final FinancialVouchersSummaryModel summary;
@@ -58,28 +60,28 @@ class FinancialVouchersSummarySection extends StatelessWidget {
         AppColors.goldSoft,
         const Color(0xFFF0D49B),
         Icons.request_quote_outlined,
-        'Phiếu tạm ứng',
+        appTr('Phiếu tạm ứng'),
       ),
       FinancialVoucherTypeFilter.contribution => (
         AppColors.emerald,
         AppColors.emeraldSoft,
         const Color(0xFFC5E8CD),
         Icons.volunteer_activism_outlined,
-        'Phiếu thu công đức',
+        appTr('Phiếu thu công đức'),
       ),
       FinancialVoucherTypeFilter.settlement => (
         AppColors.primary,
         AppColors.primarySoft,
         const Color(0xFFEBC5C5),
         Icons.receipt_long_outlined,
-        'Phiếu chi quyết toán',
+        appTr('Phiếu chi quyết toán'),
       ),
       FinancialVoucherTypeFilter.all => (
         AppColors.inkSecondary,
         AppColors.canvas,
         AppColors.border,
         Icons.description_outlined,
-        'Chứng từ',
+        appTr('Chứng từ'),
       ),
     };
   }
@@ -91,7 +93,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
 
     final incomeCard = _BalanceKpiCard(
       icon: Icons.savings_outlined,
-      title: 'Tổng Thu Sự Kiện',
+      title: appTr('Tổng Thu Sự Kiện'),
       valueText: summary.formattedTotalIncome,
       subtitle:
           'TM: ${summary.formattedCashIncome} • HV: ${summary.formattedInKindIncome}',
@@ -102,11 +104,11 @@ class FinancialVouchersSummarySection extends StatelessWidget {
 
     final expenseCard = _BalanceKpiCard(
       icon: Icons.payments_outlined,
-      title: 'Tổng Chi Tất Toán',
+      title: appTr('Tổng Chi Tất Toán'),
       valueText: summary.formattedTotalExpense,
       subtitle: summary.pendingExpense > 0
-          ? 'Chờ đối soát: ${summary.formattedPendingExpense}'
-          : 'Không có khoản chờ đối soát',
+          ? appTr('Chờ đối soát: ${summary.formattedPendingExpense}')
+          : appTr('Không có khoản chờ đối soát'),
       accentColor: AppColors.primary,
       bgColor: AppColors.primarySoft,
       borderColor: const Color(0xFFEBC5C5),
@@ -114,9 +116,9 @@ class FinancialVouchersSummarySection extends StatelessWidget {
 
     final balanceCard = _BalanceKpiCard(
       icon: balanceStyle.$4,
-      title: 'Cân Đối Thu — Chi',
+      title: appTr('Cân Đối Thu — Chi'),
       valueText: summary.formattedBalance,
-      subtitle: 'Trạng thái: ${summary.statusEnum.displayName}',
+      subtitle: appTr('Trạng thái: ${summary.statusEnum.displayName}'),
       badgeText: summary.statusEnum.displayName,
       accentColor: balanceStyle.$1,
       bgColor: balanceStyle.$2,
@@ -125,9 +127,11 @@ class FinancialVouchersSummarySection extends StatelessWidget {
 
     final countCard = _BalanceKpiCard(
       icon: Icons.fact_check_outlined,
-      title: 'Tổng Số Chứng Từ',
-      valueText: '${summary.voucherCount} phiếu',
-      subtitle: '$settledCount/${summary.voucherCount} chứng từ đã tất toán',
+      title: appTr('Tổng Số Chứng Từ'),
+      valueText: appTr('${summary.voucherCount} phiếu'),
+      subtitle: appTr(
+        '$settledCount/${summary.voucherCount} chứng từ đã tất toán',
+      ),
       accentColor: AppColors.tealLedger,
       bgColor: const Color(0xFFF1FBF9),
       borderColor: const Color(0xFFBFE8DF),
@@ -190,7 +194,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Wrap(
+                Wrap(
                   spacing: 8,
                   runSpacing: 4,
                   alignment: WrapAlignment.spaceBetween,
@@ -207,7 +211,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Bảng Kê Theo Loại Chứng Từ',
+                            appTr('Bảng Kê Theo Loại Chứng Từ'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 13.5,
@@ -219,7 +223,9 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      'Chạm thẻ để lọc nhanh bên dưới • Cân đối giữ nguyên',
+                      appTr(
+                        'Chạm thẻ để lọc nhanh bên dưới • Cân đối giữ nguyên',
+                      ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 11.5,
@@ -328,7 +334,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                           border: Border.all(color: style.$3),
                         ),
                         child: Text(
-                          '${item.count} phiếu',
+                          appTr('${item.count} phiếu'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 10.5,
@@ -351,7 +357,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${item.settledCount}/${item.count} đã tất toán',
+                    appTr('${item.settledCount}/${item.count} đã tất toán'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,

@@ -5,6 +5,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng giới thiệu bên trái trên màn hình Đăng nhập Desktop (phong cách Sơn Mài & Hoàng Kim).
 class AuthEditorialPanel extends StatelessWidget {
   const AuthEditorialPanel({super.key});
@@ -81,8 +83,8 @@ class AuthEditorialPanel extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const Text(
-                                'GIA PHẢ & QUỸ DÒNG HỌ',
+                              Text(
+                                appTr('GIA PHẢ & QUỸ DÒNG HỌ'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -115,7 +117,7 @@ class AuthEditorialPanel extends StatelessWidget {
                           width: 1,
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -126,7 +128,7 @@ class AuthEditorialPanel extends StatelessWidget {
                           SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'CỔNG THÀNH VIÊN DÒNG HỌ',
+                              appTr('CỔNG THÀNH VIÊN DÒNG HỌ'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -141,8 +143,8 @@ class AuthEditorialPanel extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // 3. Headline & Description
-                    const Text(
-                      'Gìn giữ cội nguồn, minh bạch tài chính gia tộc',
+                    Text(
+                      appTr('Gìn giữ cội nguồn, minh bạch tài chính gia tộc'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 25,
@@ -152,8 +154,10 @@ class AuthEditorialPanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Hệ thống phả hệ số tự động kết nối con cháu vào đúng nhánh gia đình, sổ cái tài chính phân cấp đối soát 1:1 bảo đảm sự hưng thịnh dài lâu.',
+                    Text(
+                      appTr(
+                        'Hệ thống phả hệ số tự động kết nối con cháu vào đúng nhánh gia đình, sổ cái tài chính phân cấp đối soát 1:1 bảo đảm sự hưng thịnh dài lâu.',
+                      ),
                       style: TextStyle(
                         fontSize: 14,
                         color: Color(0xFFF6DFC9),
@@ -166,18 +170,23 @@ class AuthEditorialPanel extends StatelessWidget {
                     // 4. Trust Pillars
                     _buildTrustPillar(
                       icon: Icons.verified,
-                      text:
-                          'Tự động khớp vào cây phả hệ qua mã liên kết thế hệ',
+                      text: appTr(
+                        'Tự động khớp vào cây phả hệ qua mã liên kết thế hệ',
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _buildTrustPillar(
                       icon: Icons.account_balance,
-                      text: 'Sổ cái kiểm toán bất biến đối soát 1:1 sao kê ngân hàng',
+                      text: appTr(
+                        'Sổ cái kiểm toán bất biến đối soát 1:1 sao kê ngân hàng',
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _buildTrustPillar(
                       icon: Icons.celebration,
-                      text: 'Tổ vai trò kiện và phân bổ ngân sách rõ ràng',
+                      text: appTr(
+                        'Tổ vai trò kiện và phân bổ ngân sách rõ ràng',
+                      ),
                     ),
                   ],
                 ),
@@ -224,8 +233,10 @@ class AuthEditorialPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”',
+                            Text(
+                              appTr(
+                                '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”',
+                              ),
                               style: TextStyle(
                                 fontFamily: AppTypography.serif,
                                 fontStyle: FontStyle.italic,
@@ -238,8 +249,8 @@ class AuthEditorialPanel extends StatelessWidget {
                             Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const Text(
-                                  'Trưởng Tộc Lê Phúc Khang',
+                                Text(
+                                  appTr('Trưởng Tộc Lê Phúc Khang'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -247,8 +258,8 @@ class AuthEditorialPanel extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                const Text(
-                                  '• Đời thứ 3',
+                                Text(
+                                  appTr('• Đời thứ 3'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11,

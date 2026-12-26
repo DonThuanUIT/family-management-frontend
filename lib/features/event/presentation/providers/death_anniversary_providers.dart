@@ -5,6 +5,8 @@ import '../../../../core/widgets/error_message_box.dart';
 import '../../data/datasources/death_anniversary_remote_datasource.dart';
 import '../../data/models/death_anniversary_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class DeathAnniversaryState {
   final int windowDays;
   final List<DeathAnniversaryDto> anniversaries;
@@ -127,8 +129,9 @@ class DeathAnniversaryNotifier extends Notifier<DeathAnniversaryState> {
       state = state.copyWith(
         isScanning: false,
         anniversaries: list,
-        scanMessage: () =>
-            'Đã đối chiếu ngày giỗ (${result.referenceDate}): gửi ${result.remindersSent} nhắc nhở.',
+        scanMessage: () => appTr(
+          'Đã đối chiếu ngày giỗ (${result.referenceDate}): gửi ${result.remindersSent} nhắc nhở.',
+        ),
       );
       return true;
     } catch (e) {

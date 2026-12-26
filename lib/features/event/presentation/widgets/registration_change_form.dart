@@ -5,6 +5,8 @@ import '../../../../core/security/rbac_models.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum RegistrationAction { modify, cancel, approve, reject }
 
 Future<void> showChangeForm(
@@ -47,7 +49,8 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
     form.currentState!.save();
     if (veg + savory > total) {
       setState(
-        () => error = 'Tổng số suất ăn không được vượt số người tham dự.',
+        () =>
+            error = appTr('Tổng số suất ăn không được vượt số người tham dự.'),
       );
       return;
     }
@@ -85,7 +88,9 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
     }
     Navigator.pop(
       context,
-      review ? 'Đã xử lý yêu cầu.' : 'Đã gửi yêu cầu đến Ban tổ chức.',
+      review
+          ? appTr('Đã xử lý yêu cầu.')
+          : appTr('Đã gửi yêu cầu đến Ban tổ chức.'),
     );
   }
 
@@ -101,7 +106,7 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
     validator: (raw) {
       final n = int.tryParse(raw?.trim() ?? '', radix: 10);
       return n == null || n < min || n > 2147483647
-          ? 'Nhập số nguyên từ $min đến 2147483647.'
+          ? appTr('Nhập số nguyên từ $min đến 2147483647.')
           : null;
     },
     onSaved: (v) => save(int.parse(v!.trim())),
@@ -121,10 +126,10 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
             : session.memberId.isNotEmpty &&
                   session.memberId == r.representativeMemberId);
     final title = switch (action) {
-      RegistrationAction.modify => 'Yêu cầu chỉnh sửa',
-      RegistrationAction.cancel => 'Yêu cầu hủy đăng ký',
-      RegistrationAction.approve => 'Phê duyệt yêu cầu',
-      RegistrationAction.reject => 'Từ chối yêu cầu',
+      RegistrationAction.modify => appTr('Yêu cầu chỉnh sửa'),
+      RegistrationAction.cancel => appTr('Yêu cầu hủy đăng ký'),
+      RegistrationAction.approve => appTr('Phê duyệt yêu cầu'),
+      RegistrationAction.reject => appTr('Từ chối yêu cầu'),
     };
     return PopScope(
       canPop: !busy,
@@ -140,42 +145,52 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!allowed && !busy)
-                  const Text(
-                    'Chưa thể xác nhận quyền thao tác. Vui lòng quay lại và tải lại sự kiện.',
+                  Text(
+                    appTr(
+                      'Chưa thể xác nhận quyền thao tác. Vui lòng quay lại và tải lại sự kiện.',
+                    ),
                   )
                 else ...[
                   if (action == RegistrationAction.modify) ...[
                     number(
-                      'Số người tham dự',
+                      appTr('Số người tham dự'),
                       r.totalAttendees,
                       (n) => total = n,
                       min: 1,
                     ),
-                    number('Suất chay', r.vegetarianMeals, (n) => veg = n),
-                    number('Suất mặn', r.savoryMeals, (n) => savory = n),
+                    number(
+                      appTr('Suất chay'),
+                      r.vegetarianMeals,
+                      (n) => veg = n,
+                    ),
+                    number(appTr('Suất mặn'), r.savoryMeals, (n) => savory = n),
                     TextFormField(
                       initialValue: r.dietaryRequirements,
                       maxLength: 255,
-                      decoration: const InputDecoration(
-                        labelText: 'Ghi chú ăn uống',
+                      decoration: InputDecoration(
+                        labelText: appTr('Ghi chú ăn uống'),
                       ),
                       onSaved: (v) => diet = v!.trim(),
                     ),
                     TextFormField(
                       initialValue: r.transportationNotes,
                       maxLength: 255,
-                      decoration: const InputDecoration(
-                        labelText: 'Phương tiện',
+                      decoration: InputDecoration(
+                        labelText: appTr('Phương tiện'),
                       ),
                       onSaved: (v) => transport = v!.trim(),
                     ),
                   ] else if (!review)
-                    const Text(
-                      'Đăng ký chỉ bị hủy sau khi Ban tổ chức phê duyệt.',
+                    Text(
+                      appTr(
+                        'Đăng ký chỉ bị hủy sau khi Ban tổ chức phê duyệt.',
+                      ),
                     )
                   else
                     Text(
-                      '${r.representativeMemberName} · ${r.status == "PendingCancellation" ? "Hủy đăng ký" : "Chỉnh sửa đăng ký"}',
+                      appTr(
+                        '${r.representativeMemberName} · ${r.status == "PendingCancellation" ? "Hủy đăng ký" : "Chỉnh sửa đăng ký"}',
+                      ),
                     ),
                   if (action != RegistrationAction.approve)
                     TextFormField(
@@ -183,10 +198,12 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
                       minLines: 2,
                       maxLength: review ? 500 : 255,
                       decoration: InputDecoration(
-                        labelText: review ? 'Lý do từ chối *' : 'Lý do *',
+                        labelText: review
+                            ? appTr('Lý do từ chối *')
+                            : appTr('Lý do *'),
                       ),
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'Vui lòng nhập lý do.'
+                          ? appTr('Vui lòng nhập lý do.')
                           : null,
                       onSaved: (v) => reason = v!.trim(),
                     ),
@@ -206,16 +223,16 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
         actions: [
           TextButton(
             onPressed: busy ? null : () => Navigator.pop(context),
-            child: const Text('Quay lại'),
+            child: Text(appTr('Quay lại')),
           ),
           FilledButton(
             onPressed: busy || !allowed ? null : submit,
             child: Text(
               review
                   ? (action == RegistrationAction.approve
-                        ? 'Xác nhận duyệt'
-                        : 'Xác nhận từ chối')
-                  : 'Gửi yêu cầu',
+                        ? appTr('Xác nhận duyệt')
+                        : appTr('Xác nhận từ chối'))
+                  : appTr('Gửi yêu cầu'),
             ),
           ),
         ],

@@ -7,6 +7,8 @@ import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/position_link_models.dart';
 import '../../data/repositories/position_link_repository_impl.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 @immutable
 class ClaimPositionState {
   final String inviteCode;
@@ -94,7 +96,7 @@ class ClaimPositionNotifier extends Notifier<ClaimPositionState> {
     if (code.isEmpty) {
       state = state.copyWith(
         clearPreview: true,
-        previewError: 'Vui lòng nhập mã liên kết vị trí gia phả',
+        previewError: appTr('Vui lòng nhập mã liên kết vị trí gia phả'),
       );
       return;
     }
@@ -130,7 +132,7 @@ class ClaimPositionNotifier extends Notifier<ClaimPositionState> {
   }) async {
     final code = (inviteCode ?? state.inviteCode).trim().toUpperCase();
     if (code.isEmpty) {
-      state = state.copyWith(claimError: 'Thiếu mã liên kết vị trí');
+      state = state.copyWith(claimError: appTr('Thiếu mã liên kết vị trí'));
       return false;
     }
 

@@ -25,6 +25,8 @@ import '../widgets/financial_vouchers_filter_bar.dart';
 import '../widgets/financial_vouchers_ledger_section.dart';
 import '../widgets/financial_vouchers_summary_section.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveFinancialVouchersFileCallback = Future<void> Function(
   Uint8List bytes,
   String fileName,
@@ -76,7 +78,7 @@ class _FinancialVouchersReportScreenState
       elevation: 0.5,
       surfaceTintColor: Colors.transparent,
       leading: IconButton(
-        tooltip: 'Quay lại',
+        tooltip: appTr('Quay lại'),
         icon: const Icon(
           Icons.arrow_back_ios_new,
           size: 18,
@@ -90,8 +92,8 @@ class _FinancialVouchersReportScreenState
           }
         },
       ),
-      title: const Text(
-        'Báo Cáo Tài Chính',
+      title: Text(
+        appTr('Báo Cáo Tài Chính'),
         style: TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 15,
@@ -175,8 +177,10 @@ class _FinancialVouchersReportScreenState
         if (!saved) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+            SnackBar(
+              content: Text(
+                appTr('Không thể lưu tệp báo cáo. Vui lòng thử lại.'),
+              ),
               backgroundColor: Color(0xFFB3261E),
             ),
           );
@@ -188,7 +192,9 @@ class _FinancialVouchersReportScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã xuất bảng kê chứng từ ${format.label} ($fileName.${format.fileExtension})',
+            appTr(
+              'Đã xuất bảng kê chứng từ ${format.label} ($fileName.${format.fileExtension})',
+            ),
           ),
           backgroundColor: const Color(0xFF2E8B43),
         ),
@@ -197,7 +203,7 @@ class _FinancialVouchersReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Xuất Bảng Kê',
+        title: appTr('Không Thể Xuất Bảng Kê'),
         error: err,
       );
     } finally {
@@ -231,7 +237,7 @@ class _FinancialVouchersReportScreenState
       if (!mounted) return;
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể In Bảng Kê',
+        title: appTr('Không Thể In Bảng Kê'),
         error: err,
       );
     } finally {
@@ -280,11 +286,11 @@ class _FinancialVouchersReportScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const HeritagePageHeader(
-                    title: 'Báo Cáo Chứng Từ Tài Chính',
+                  HeritagePageHeader(
+                    title: appTr('Báo Cáo Chứng Từ Tài Chính'),
                     badges: [
                       HeritageStatusBadge(
-                        label: 'Phân quyền báo cáo',
+                        label: appTr('Phân quyền báo cáo'),
                         tone: HeritageBadgeTone.amber,
                         icon: Icons.lock_person_outlined,
                       ),
@@ -304,8 +310,10 @@ class _FinancialVouchersReportScreenState
                           color: _primaryColor,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Phạm Vi Dành Cho Trưởng Tộc, Trưởng Chi & Quản Trị',
+                        Text(
+                          appTr(
+                            'Phạm Vi Dành Cho Trưởng Tộc, Trưởng Chi & Quản Trị',
+                          ),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -315,8 +323,10 @@ class _FinancialVouchersReportScreenState
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Bảng kê chi tiết từng phiếu tạm ứng và chứng từ quyết toán chỉ dành cho người phụ trách tài chính sự kiện. Thành viên có thể theo dõi tổng thu chi công khai ở Báo Cáo Minh Bạch.',
+                        Text(
+                          appTr(
+                            'Bảng kê chi tiết từng phiếu tạm ứng và chứng từ quyết toán chỉ dành cho người phụ trách tài chính sự kiện. Thành viên có thể theo dõi tổng thu chi công khai ở Báo Cáo Minh Bạch.',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
@@ -344,8 +354,8 @@ class _FinancialVouchersReportScreenState
                           label: Text(
                             fallbackEventId != null &&
                                     fallbackEventId.isNotEmpty
-                                ? 'Xem Báo Cáo Minh Bạch'
-                                : 'Xem Danh Sách Sự Kiện',
+                                ? appTr('Xem Báo Cáo Minh Bạch')
+                                : appTr('Xem Danh Sách Sự Kiện'),
                           ),
                         ),
                       ],
@@ -382,7 +392,7 @@ class _FinancialVouchersReportScreenState
           data: (r) => r.event.eventName,
           orElse: () => null,
         ) ??
-        (hasEvent ? 'Sự kiện $activeEventId' : 'Chọn sự kiện');
+        (hasEvent ? appTr('Sự kiện $activeEventId') : appTr('Chọn sự kiện'));
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
@@ -416,11 +426,11 @@ class _FinancialVouchersReportScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   HeritagePageHeader(
-                    title: 'Báo Cáo Chứng Từ Tài Chính',
+                    title: appTr('Báo Cáo Chứng Từ Tài Chính'),
                     subtitle: eventTitle,
-                    badges: const [
+                    badges: [
                       HeritageStatusBadge(
-                        label: 'Chứng từ đối soát 1:1',
+                        label: appTr('Chứng từ đối soát 1:1'),
                         tone: HeritageBadgeTone.gold,
                         icon: Icons.receipt_long_outlined,
                       ),
@@ -428,7 +438,7 @@ class _FinancialVouchersReportScreenState
                     actions: [
                       if (query != null)
                         IconButton(
-                          tooltip: 'Làm mới',
+                          tooltip: appTr('Làm mới'),
                           icon: const Icon(Icons.refresh_rounded, size: 20),
                           onPressed: _isBusy
                               ? null
@@ -438,7 +448,7 @@ class _FinancialVouchersReportScreenState
                         ),
                       if (query != null && reportAsync?.hasValue == true)
                         IconButton(
-                          tooltip: 'In Bảng Kê PDF',
+                          tooltip: appTr('In Bảng Kê PDF'),
                           icon: const Icon(
                             Icons.print_outlined,
                             size: 20,
@@ -488,7 +498,7 @@ class _FinancialVouchersReportScreenState
                     _buildNoEventCard(isLoading: eventState.isLoading)
                   else
                     reportAsync.when(
-                      loading: () => const Padding(
+                      loading: () => Padding(
                         padding: EdgeInsets.symmetric(vertical: 48),
                         child: Center(
                           child: Column(
@@ -500,7 +510,9 @@ class _FinancialVouchersReportScreenState
                               ),
                               SizedBox(height: 12),
                               Text(
-                                'Đang tổng hợp bảng kê chứng từ sự kiện...',
+                                appTr(
+                                  'Đang tổng hợp bảng kê chứng từ sự kiện...',
+                                ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 13,
@@ -526,8 +538,10 @@ class _FinancialVouchersReportScreenState
                                 color: AppColors.danger,
                               ),
                               const SizedBox(height: 10),
-                              const Text(
-                                'Không thể tải báo cáo chứng từ tài chính',
+                              Text(
+                                appTr(
+                                  'Không thể tải báo cáo chứng từ tài chính',
+                                ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.serif,
                                   fontSize: 15.5,
@@ -557,7 +571,7 @@ class _FinancialVouchersReportScreenState
                                   Icons.refresh_rounded,
                                   size: 18,
                                 ),
-                                label: const Text('Thử lại'),
+                                label: Text(appTr('Thử lại')),
                               ),
                             ],
                           ),
@@ -614,13 +628,13 @@ class _FinancialVouchersReportScreenState
       padding: const EdgeInsets.all(28),
       borderRadius: AppRadius.lg,
       borderColor: AppColors.gold.withValues(alpha: 0.45),
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.event_note_outlined, size: 42, color: _primaryColor),
           SizedBox(height: 10),
           Text(
-            'Chưa có sự kiện nào để lập báo cáo chứng từ',
+            appTr('Chưa có sự kiện nào để lập báo cáo chứng từ'),
             style: TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 15,
@@ -631,7 +645,9 @@ class _FinancialVouchersReportScreenState
           ),
           SizedBox(height: 4),
           Text(
-            'Vui lòng tạo hoặc chọn một sự kiện dòng họ để xem bảng kê tạm ứng, thu công đức và chi quyết toán.',
+            appTr(
+              'Vui lòng tạo hoặc chọn một sự kiện dòng họ để xem bảng kê tạm ứng, thu công đức và chi quyết toán.',
+            ),
             style: TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 12.5,
@@ -666,7 +682,7 @@ class _FinancialVouchersReportScreenState
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -677,7 +693,7 @@ class _FinancialVouchersReportScreenState
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Kết xuất & Đối chiếu bảng kê',
+                      appTr('Kết xuất & Đối chiếu bảng kê'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12.5,
@@ -696,7 +712,7 @@ class _FinancialVouchersReportScreenState
                           '/events/$eventId/transparency-report',
                         ),
                   icon: const Icon(Icons.summarize_outlined, size: 17),
-                  label: const Text('Đối Chiếu Thu Chi'),
+                  label: Text(appTr('Đối Chiếu Thu Chi')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.amber,
                     side: const BorderSide(color: AppColors.gold, width: 1.2),
@@ -723,7 +739,7 @@ class _FinancialVouchersReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.table_chart_outlined, size: 17),
-                label: const Text('Xuất Excel'),
+                label: Text(appTr('Xuất Excel')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.emerald,
                   side: BorderSide(
@@ -748,7 +764,7 @@ class _FinancialVouchersReportScreenState
                         ),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                label: const Text('Xuất PDF'),
+                label: Text(appTr('Xuất PDF')),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primaryColor,
                   foregroundColor: Colors.white,
@@ -768,7 +784,7 @@ class _FinancialVouchersReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.description_outlined, size: 17),
-                label: const Text('Xuất CSV'),
+                label: Text(appTr('Xuất CSV')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.inkSecondary,
                   side: const BorderSide(color: AppColors.borderStrong),
@@ -785,7 +801,7 @@ class _FinancialVouchersReportScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.print_outlined, size: 17),
-                label: const Text('In Bảng Kê'),
+                label: Text(appTr('In Bảng Kê')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primaryColor,
                   side: const BorderSide(color: _primaryColor),

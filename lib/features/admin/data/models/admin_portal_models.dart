@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 @immutable
 class AdminClanSummaryModel {
   final String clanId;
@@ -39,7 +41,7 @@ class AdminClanSummaryModel {
       ancestorName: json['ancestorName'] as String?,
       originLocation: json['originLocation'] as String?,
       establishedYear: (json['establishedYear'] as num?)?.toInt(),
-      clanStatus: (json['clanStatus'] as String?) ?? 'Đang hoạt động',
+      clanStatus: (json['clanStatus'] as String?) ?? appTr('Đang hoạt động'),
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
       branchCount: (json['branchCount'] as num?)?.toInt() ?? 0,
       accountCount: (json['accountCount'] as num?)?.toInt() ?? 0,
@@ -127,7 +129,8 @@ class AdminAccountSummaryModel {
       email: json['email'] as String?,
       clanId: json['clanId'] as String?,
       clanName: json['clanName'] as String?,
-      accountStatus: (json['accountStatus'] as String?) ?? 'Đang hoạt động',
+      accountStatus:
+          (json['accountStatus'] as String?) ?? appTr('Đang hoạt động'),
       roles: rawRoles.map((r) => r.toString()).toList(),
       globalAdmin: json['globalAdmin'] == true,
       createdAt: json['createdAt'] != null

@@ -9,6 +9,8 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/models/ledger_annual_audit_models.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Định dạng chuỗi chữ số nguyên sang dạng ngăn cách dấu chấm kiểu Việt Nam (`99800000` -> `99.800.000`).
 String formatVndDigitsWithDots(int value) {
   final s = value.abs().toString();
@@ -123,10 +125,10 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
                 ? Icons.help_outline_rounded
                 : Icons.warning_amber_rounded),
       label: isShaValid
-          ? 'SHA-256: Toàn vẹn $verifiedEntries/$totalEntries khối'
+          ? appTr('SHA-256: Toàn vẹn $verifiedEntries/$totalEntries khối')
           : (isShaUnverified
-                ? 'SHA-256: Chưa xác minh (không thể chốt)'
-                : 'SHA-256: $brokenLinksCount điểm gãy'),
+                ? appTr('SHA-256: Chưa xác minh (không thể chốt)')
+                : appTr('SHA-256: $brokenLinksCount điểm gãy')),
       bg: isShaValid
           ? const Color(0xFFECFDF5)
           : (isShaUnverified
@@ -149,7 +151,7 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
             icon: Icons.error_outline_rounded,
             label:
                 preFlightErrorMessage ??
-                'Lỗi kiểm tra điều kiện tiên quyết — Thử tải lại',
+                appTr('Lỗi kiểm tra điều kiện tiên quyết — Thử tải lại'),
             bg: const Color(0xFFFEF2F2),
             fg: const Color(0xFFBA1A1A),
             border: const Color(0xFFFECACA),
@@ -159,8 +161,10 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
                 ? Icons.check_circle_outline
                 : Icons.hourglass_top_rounded,
             label: pendingTotal == 0
-                ? 'Đề xuất chờ duyệt: 0'
-                : 'Còn $pendingAdjustmentCount phiếu điều chỉnh và $pendingDisbursementCount đề xuất chi quỹ đang chờ duyệt',
+                ? appTr('Đề xuất chờ duyệt: 0')
+                : appTr(
+                    'Còn $pendingAdjustmentCount phiếu điều chỉnh và $pendingDisbursementCount đề xuất chi quỹ đang chờ duyệt',
+                  ),
             bg: pendingTotal == 0
                 ? const Color(0xFFECFDF5)
                 : const Color(0xFFFFFBEB),
@@ -177,8 +181,8 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
           ? Icons.lock_outline_rounded
           : Icons.radio_button_checked,
       label: matchedForYear != null
-          ? 'Kỳ $selectedYear: Đã chốt (${matchedForYear!.auditId})'
-          : 'Kỳ $selectedYear: Chưa chốt đầu kỳ ${selectedYear + 1}',
+          ? appTr('Kỳ $selectedYear: Đã chốt (${matchedForYear!.auditId})')
+          : appTr('Kỳ $selectedYear: Chưa chốt đầu kỳ ${selectedYear + 1}'),
       bg: matchedForYear != null
           ? const Color(0xFFECFDF5)
           : const Color(0xFFF5EBE6),
@@ -288,8 +292,8 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Vi phạm toàn vẹn Sổ cái SHA-256',
+                  Text(
+                    appTr('Vi phạm toàn vẹn Sổ cái SHA-256'),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
@@ -298,7 +302,9 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Hệ thống phát hiện $brokenLinksCount điểm gãy chuỗi mã băm. Không thể thực hiện kiểm kê năm cho tới khi điều tra toàn vẹn dữ liệu.',
+                    appTr(
+                      'Hệ thống phát hiện $brokenLinksCount điểm gãy chuỗi mã băm. Không thể thực hiện kiểm kê năm cho tới khi điều tra toàn vẹn dữ liệu.',
+                    ),
                     style: const TextStyle(
                       fontSize: 12.5,
                       color: Color(0xFF7F1D1D),
@@ -318,7 +324,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.shield_outlined, size: 16),
-              label: const Text('Kiểm toán chuỗi SHA-256'),
+              label: Text(appTr('Kiểm toán chuỗi SHA-256')),
             ),
           ],
         ),
@@ -348,8 +354,8 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt',
+                Text(
+                  appTr('Không thể chốt kiểm kê do còn đề xuất đang chờ duyệt'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
@@ -358,7 +364,9 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Hiện còn $pendingAdjustmentCount đề xuất điều chỉnh và $pendingDisbursementCount đề xuất chi Quỹ chung ở trạng thái Pending. Vui lòng xử lý dứt điểm trước khi chốt sổ.',
+                  appTr(
+                    'Hiện còn $pendingAdjustmentCount đề xuất điều chỉnh và $pendingDisbursementCount đề xuất chi Quỹ chung ở trạng thái Pending. Vui lòng xử lý dứt điểm trước khi chốt sổ.',
+                  ),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF78350F),
@@ -382,7 +390,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text('Duyệt Điều chỉnh'),
+                  child: Text(appTr('Duyệt Điều chỉnh')),
                 ),
               if (pendingDisbursementCount > 0)
                 ElevatedButton(
@@ -395,7 +403,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text('Duyệt Chi Quỹ'),
+                  child: Text(appTr('Duyệt Chi Quỹ')),
                 ),
             ],
           ),
@@ -521,9 +529,9 @@ class _AnnualAuditQuickCalculatorAccordionState
                       children: [
                         Row(
                           children: [
-                            const Flexible(
+                            Flexible(
                               child: Text(
-                                'Bảng tính nhanh (Tiền mặt + Ngân hàng)',
+                                appTr('Bảng tính nhanh (Tiền mặt + Ngân hàng)'),
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
@@ -544,8 +552,8 @@ class _AnnualAuditQuickCalculatorAccordionState
                                   color: const Color(0xFFE6DFD8),
                                 ),
                               ),
-                              child: const Text(
-                                'Tùy chọn',
+                              child: Text(
+                                appTr('Tùy chọn'),
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
@@ -560,8 +568,8 @@ class _AnnualAuditQuickCalculatorAccordionState
                           spacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text(
-                              'Tổng tạm tính:',
+                            Text(
+                              appTr('Tổng tạm tính:'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF78655C),
@@ -596,8 +604,10 @@ class _AnnualAuditQuickCalculatorAccordionState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Số dư tài khoản ngân hàng quỹ họ (theo sao kê thực tế)',
+                  Text(
+                    appTr(
+                      'Số dư tài khoản ngân hàng quỹ họ (theo sao kê thực tế)',
+                    ),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -617,7 +627,7 @@ class _AnnualAuditQuickCalculatorAccordionState
                       color: Color(0xFF2B1810),
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Nhập số dư tài khoản ngân hàng...',
+                      hintText: appTr('Nhập số dư tài khoản ngân hàng...'),
                       filled: true,
                       fillColor: Colors.white,
                       contentPadding: const EdgeInsets.symmetric(
@@ -635,14 +645,14 @@ class _AnnualAuditQuickCalculatorAccordionState
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Wrap(
+                  Wrap(
                     spacing: 8,
                     runSpacing: 2,
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Đếm tiền mặt trong két theo mệnh giá',
+                        appTr('Đếm tiền mặt trong két theo mệnh giá'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -650,7 +660,7 @@ class _AnnualAuditQuickCalculatorAccordionState
                         ),
                       ),
                       Text(
-                        'Gõ số tờ hoặc bấm ±',
+                        appTr('Gõ số tờ hoặc bấm ±'),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: Color(0xFF78655C),
@@ -803,7 +813,9 @@ class _AnnualAuditQuickCalculatorAccordionState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tiền mặt: ${AppFormatters.formatVnd(_cashTotal)} • Ngân hàng: ${AppFormatters.formatVnd(_bankBalance)}',
+                              appTr(
+                                'Tiền mặt: ${AppFormatters.formatVnd(_cashTotal)} • Ngân hàng: ${AppFormatters.formatVnd(_bankBalance)}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF54433E),
@@ -813,8 +825,8 @@ class _AnnualAuditQuickCalculatorAccordionState
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  'Tổng cộng: ',
+                                Text(
+                                  appTr('Tổng cộng: '),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
@@ -846,7 +858,7 @@ class _AnnualAuditQuickCalculatorAccordionState
                             ),
                           ),
                           icon: const Icon(Icons.arrow_upward, size: 15),
-                          label: const Text('Áp dụng vào Số thực đếm'),
+                          label: Text(appTr('Áp dụng vào Số thực đếm')),
                         ),
                       ],
                     ),
@@ -933,17 +945,19 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
     final String outcomeHint;
 
     if (isSurplus || isShortage) {
-      ctaLabel = 'Ghi nhận lệch & Tạo Đề xuất điều chỉnh';
+      ctaLabel = appTr('Ghi nhận lệch & Tạo Đề xuất điều chỉnh');
       ctaColor = isSurplus ? const Color(0xFFB45309) : const Color(0xFFBA1A1A);
       ctaIcon = Icons.balance_outlined;
-      outcomeHint =
-          'Hệ quả: Sổ năm $selectedYear chưa khóa; tự động sinh đề xuất điều chỉnh ${formatSignedLedgerVnd(diff)} chờ Trưởng tộc phê duyệt.';
+      outcomeHint = appTr(
+        'Hệ quả: Sổ năm $selectedYear chưa khóa; tự động sinh đề xuất điều chỉnh ${formatSignedLedgerVnd(diff)} chờ Trưởng tộc phê duyệt.',
+      );
     } else {
-      ctaLabel = 'Trưởng tộc xác nhận chốt sổ năm $selectedYear';
+      ctaLabel = appTr('Trưởng tộc xác nhận chốt sổ năm $selectedYear');
       ctaColor = const Color(0xFF8B1E1E);
       ctaIcon = Icons.lock_outline_rounded;
-      outcomeHint =
-          'Hệ quả: Ghi nối giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(systemBalance)}) làm số dư đầu kỳ năm ${selectedYear + 1}.';
+      outcomeHint = appTr(
+        'Hệ quả: Ghi nối giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(systemBalance)}) làm số dư đầu kỳ năm ${selectedYear + 1}.',
+      );
     }
 
     final canSubmit =
@@ -971,12 +985,12 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Đối Chiếu & Xác Nhận Chốt',
+                      appTr('Đối Chiếu & Xác Nhận Chốt'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -985,7 +999,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'So sánh trực tiếp với running_balance mới nhất',
+                      appTr('So sánh trực tiếp với running_balance mới nhất'),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Color(0xFF78655C),
@@ -1022,8 +1036,8 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Số dư Sổ cái (running_balance)',
+                    Text(
+                      appTr('Số dư Sổ cái (running_balance)'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1065,9 +1079,9 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Số tiền thực tế đếm được',
+                    appTr('Số tiền thực tế đếm được'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1166,8 +1180,8 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                 : Icon(ctaIcon, size: 18),
             label: Text(
               isUploadingEvidence
-                  ? 'Đang tải biên bản chứng từ...'
-                  : (isSubmitting ? 'Đang gửi xác nhận...' : ctaLabel),
+                  ? appTr('Đang tải biên bản chứng từ...')
+                  : (isSubmitting ? appTr('Đang gửi xác nhận...') : ctaLabel),
               textAlign: TextAlign.center,
             ),
           ),
@@ -1175,7 +1189,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
 
           const Divider(height: 1, color: Color(0xFFF0EDEB)),
           const SizedBox(height: 10),
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
@@ -1186,7 +1200,9 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Khi khớp số dư, hệ thống khóa giao dịch chốt đầu kỳ vào chuỗi đối chiếu SHA-256, đảm bảo bất biến .',
+                  appTr(
+                    'Khi khớp số dư, hệ thống khóa giao dịch chốt đầu kỳ vào chuỗi đối chiếu SHA-256, đảm bảo bất biến .',
+                  ),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: Color(0xFF78655C),
@@ -1210,11 +1226,11 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFE6DFD8)),
         ),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Độ lệch đối chiếu',
+              appTr('Độ lệch đối chiếu'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -1223,7 +1239,9 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
             ),
             SizedBox(height: 4),
             Text(
-              'Nhập số tiền thực tế đếm được ở bên trái để hệ thống đối soát tự động.',
+              appTr(
+                'Nhập số tiền thực tế đếm được ở bên trái để hệ thống đối soát tự động.',
+              ),
               style: TextStyle(fontSize: 12.5, color: Color(0xFF54433E)),
             ),
           ],
@@ -1248,8 +1266,8 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text(
-                  'Khớp số dư tuyệt đối',
+                Text(
+                  appTr('Khớp số dư tuyệt đối'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -1274,7 +1292,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Sẵn sàng chốt số dư đầu kỳ năm ${selectedYear + 1}.',
+              appTr('Sẵn sàng chốt số dư đầu kỳ năm ${selectedYear + 1}.'),
               style: const TextStyle(fontSize: 12, color: Color(0xFF0F766E)),
             ),
           ],
@@ -1305,7 +1323,9 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                isSurplus ? 'Phát hiện thừa quỹ' : 'Phát hiện thiếu quỹ',
+                isSurplus
+                    ? appTr('Phát hiện thừa quỹ')
+                    : appTr('Phát hiện thiếu quỹ'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -1331,8 +1351,12 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             isSurplus
-                ? 'Thực tế nhiều hơn Sổ cái. Hệ thống sẽ giữ sổ mở và tự sinh Đề xuất điều chỉnh.'
-                : 'Thực tế ít hơn Sổ cái. Hệ thống sẽ giữ sổ mở và tự sinh Đề xuất điều chỉnh.',
+                ? appTr(
+                    'Thực tế nhiều hơn Sổ cái. Hệ thống sẽ giữ sổ mở và tự sinh Đề xuất điều chỉnh.',
+                  )
+                : appTr(
+                    'Thực tế ít hơn Sổ cái. Hệ thống sẽ giữ sổ mở và tự sinh Đề xuất điều chỉnh.',
+                  ),
             style: TextStyle(fontSize: 12, color: fg),
           ),
         ],
@@ -1399,8 +1423,8 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       title: Text(
         isMatched
-            ? 'Xác nhận chốt Sổ quỹ năm $auditYear'
-            : 'Xác nhận ghi nhận lệch & Tạo Đề xuất điều chỉnh',
+            ? appTr('Xác nhận chốt Sổ quỹ năm $auditYear')
+            : appTr('Xác nhận ghi nhận lệch & Tạo Đề xuất điều chỉnh'),
         style: const TextStyle(
           fontSize: 16.5,
           fontWeight: FontWeight.w800,
@@ -1423,19 +1447,19 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
               child: Column(
                 children: [
                   _ConfirmRow(
-                    label: 'Số dư Sổ cái (running_balance):',
+                    label: appTr('Số dư Sổ cái (running_balance):'),
                     value: AppFormatters.formatVnd(systemBalance),
                   ),
                   const SizedBox(height: 8),
                   _ConfirmRow(
-                    label: 'Số tiền thực tế đếm được:',
+                    label: appTr('Số tiền thực tế đếm được:'),
                     value: AppFormatters.formatVnd(actualBalance),
                   ),
                   const Divider(height: 16, color: Color(0xFFE6DFD8)),
                   _ConfirmRow(
-                    label: 'Độ lệch đối soát:',
+                    label: appTr('Độ lệch đối soát:'),
                     value: isMatched
-                        ? '${AppFormatters.formatVnd(0)} (Khớp 100%)'
+                        ? appTr('${AppFormatters.formatVnd(0)} (Khớp 100%)')
                         : formatSignedLedgerVnd(diff),
                     valueColor: isMatched
                         ? const Color(0xFF0F766E)
@@ -1460,8 +1484,12 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
               ),
               child: Text(
                 isMatched
-                    ? 'Sau khi xác nhận, hệ thống ghi giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(actualBalance)}) nối chuỗi SHA-256 và khóa chốt năm $auditYear. Thao tác này không thể sửa hoặc xóa.'
-                    : 'Hệ thống sẽ tạo Đề xuất điều chỉnh trị giá ${formatSignedLedgerVnd(diff)} gắn vào giao dịch $referenceTransactionId ở trạng thái Pending. Sổ năm $auditYear chỉ chốt sau khi điều chỉnh được phê duyệt.',
+                    ? appTr(
+                        'Sau khi xác nhận, hệ thống ghi giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(actualBalance)}) nối chuỗi SHA-256 và khóa chốt năm $auditYear. Thao tác này không thể sửa hoặc xóa.',
+                      )
+                    : appTr(
+                        'Hệ thống sẽ tạo Đề xuất điều chỉnh trị giá ${formatSignedLedgerVnd(diff)} gắn vào giao dịch $referenceTransactionId ở trạng thái Pending. Sổ năm $auditYear chỉ chốt sau khi điều chỉnh được phê duyệt.',
+                      ),
                 style: TextStyle(
                   fontSize: 12.5,
                   color: isMatched
@@ -1484,7 +1512,7 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          child: const Text('Hủy kiểm tra lại'),
+          child: Text(appTr('Hủy kiểm tra lại')),
         ),
         ElevatedButton(
           key: const Key('annual_audit_confirm_submit_btn'),
@@ -1501,8 +1529,8 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
           ),
           child: Text(
             isMatched
-                ? 'Xác nhận chốt & Khóa cố định SHA-256'
-                : 'Xác nhận tạo Đề xuất điều chỉnh',
+                ? appTr('Xác nhận chốt & Khóa cố định SHA-256')
+                : appTr('Xác nhận tạo Đề xuất điều chỉnh'),
           ),
         ),
       ],
@@ -1611,7 +1639,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             border: Border.all(color: const Color(0xFF99F6E4)),
                           ),
                           child: Text(
-                            'ĐÃ CHỐT SỔ ĐẦU KỲ MỚI • NĂM ${record.nextPeriodYear}',
+                            appTr(
+                              'ĐÃ CHỐT SỔ ĐẦU KỲ MỚI • NĂM ${record.nextPeriodYear}',
+                            ),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -1621,7 +1651,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Biên Bản Kiểm Kê Năm ${record.auditYear} Đã Niêm Phong',
+                          appTr(
+                            'Biên Bản Kiểm Kê Năm ${record.auditYear} Đã Niêm Phong',
+                          ),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -1630,7 +1662,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Mã biên bản: ${record.auditId} • ${record.formattedAuditDate} (${record.formattedLunarDate})',
+                          appTr(
+                            'Mã biên bản: ${record.auditId} • ${record.formattedAuditDate} (${record.formattedLunarDate})',
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF54433E),
@@ -1642,7 +1676,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SỐ DƯ ĐẦU KỲ NĂM ${record.nextPeriodYear}',
+                          appTr('SỐ DƯ ĐẦU KỲ NĂM ${record.nextPeriodYear}'),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -1673,20 +1707,20 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                         final narrow = constraints.maxWidth < 600;
                         final cards = [
                           _MetricTile(
-                            label: 'Số dư Sổ cái',
+                            label: appTr('Số dư Sổ cái'),
                             value: AppFormatters.formatVnd(
                               record.systemBalance,
                             ),
                           ),
                           _MetricTile(
-                            label: 'Số tiền thực đếm',
+                            label: appTr('Số tiền thực đếm'),
                             value: AppFormatters.formatVnd(
                               record.actualBalance,
                             ),
                           ),
-                          const _MetricTile(
-                            label: 'Độ lệch đối soát',
-                            value: '0\u00A0₫ (Khớp 100%)',
+                          _MetricTile(
+                            label: appTr('Độ lệch đối soát'),
+                            value: appTr('0\u00A0₫ (Khớp 100%)'),
                             bg: Color(0xFFECFDF5),
                             border: Color(0xFF99F6E4),
                             valueColor: Color(0xFF0F766E),
@@ -1732,8 +1766,10 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              const Text(
-                                'Khóa cố định Sổ cái Bất biến (OpeningBalanceCarryForward)',
+                              Text(
+                                appTr(
+                                  'Khóa cố định Sổ cái Bất biến (OpeningBalanceCarryForward)',
+                                ),
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
@@ -1789,7 +1825,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Trưởng tộc xác nhận: ${record.effectiveAuditorName}',
+                      appTr(
+                        'Trưởng tộc xác nhận: ${record.effectiveAuditorName}',
+                      ),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -1807,7 +1845,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                           border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
-                          'Ghi chú: ${record.notes!}',
+                          appTr('Ghi chú: ${record.notes!}'),
                           style: const TextStyle(
                             fontSize: 12.5,
                             color: AppColors.inkSecondary,
@@ -1830,7 +1868,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                                 : null,
                             icon: const Icon(Icons.attach_file, size: 16),
                             label: Text(
-                              'Biên bản đính kèm (${record.evidenceAttachmentUrl!})',
+                              appTr(
+                                'Biên bản đính kèm (${record.evidenceAttachmentUrl!})',
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1853,7 +1893,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Xem lịch sử biên bản'),
+                          child: Text(appTr('Xem lịch sử biên bản')),
                         ),
                         ElevatedButton.icon(
                           onPressed: onOpenOnLedger,
@@ -1866,7 +1906,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             ),
                           ),
                           icon: const Icon(Icons.open_in_new, size: 16),
-                          label: const Text('Xem trên Sổ cái'),
+                          label: Text(appTr('Xem trên Sổ cái')),
                         ),
                       ],
                     ),
@@ -1943,8 +1983,10 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(color: const Color(0xFFFDE68A)),
                           ),
-                          child: const Text(
-                            'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT BÙ TRỪ',
+                          child: Text(
+                            appTr(
+                              'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT BÙ TRỪ',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -1954,7 +1996,9 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Biên Bản ${record.auditId} — Sổ Năm ${record.auditYear} Chưa Khóa',
+                          appTr(
+                            'Biên Bản ${record.auditId} — Sổ Năm ${record.auditYear} Chưa Khóa',
+                          ),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -1962,8 +2006,10 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        const Text(
-                          'Hệ thống giữ nguyên sổ cái hiện tại và tự động sinh đề xuất điều chỉnh chờ phê duyệt.',
+                        Text(
+                          appTr(
+                            'Hệ thống giữ nguyên sổ cái hiện tại và tự động sinh đề xuất điều chỉnh chờ phê duyệt.',
+                          ),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF54433E),
@@ -1976,8 +2022,8 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                       children: [
                         Text(
                           isSurplus
-                              ? 'CHÊNH LỆCH THỪA QUỸ'
-                              : 'CHÊNH LỆCH THIẾU QUỸ',
+                              ? appTr('CHÊNH LỆCH THỪA QUỸ')
+                              : appTr('CHÊNH LỆCH THIẾU QUỸ'),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -2008,19 +2054,19 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                         final narrow = constraints.maxWidth < 600;
                         final cards = [
                           _MetricTile(
-                            label: 'Số dư Sổ cái',
+                            label: appTr('Số dư Sổ cái'),
                             value: AppFormatters.formatVnd(
                               record.systemBalance,
                             ),
                           ),
                           _MetricTile(
-                            label: 'Số tiền thực đếm',
+                            label: appTr('Số tiền thực đếm'),
                             value: AppFormatters.formatVnd(
                               record.actualBalance,
                             ),
                           ),
                           _MetricTile(
-                            label: 'Mã đề xuất điều chỉnh',
+                            label: appTr('Mã đề xuất điều chỉnh'),
                             value: record.adjustmentRequestId ?? '—',
                             bg: const Color(0xFFFFFBEB),
                             border: const Color(0xFFFDE68A),
@@ -2062,7 +2108,9 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Giao dịch gốc đối chiếu: ${record.referenceTransactionId ?? '—'}',
+                            appTr(
+                              'Giao dịch gốc đối chiếu: ${record.referenceTransactionId ?? '—'}',
+                            ),
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -2073,7 +2121,9 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                               null) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Lý do tự động: ${record.autoGeneratedAdjustmentRequest!.adjustmentReason}',
+                              appTr(
+                                'Lý do tự động: ${record.autoGeneratedAdjustmentRequest!.adjustmentReason}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF54433E),
@@ -2098,7 +2148,7 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('+ Kiểm kê lại sau khi xử lý'),
+                          child: Text(appTr('+ Kiểm kê lại sau khi xử lý')),
                         ),
                         Wrap(
                           spacing: 8,
@@ -2115,7 +2165,7 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              child: const Text('Lịch sử biên bản'),
+                              child: Text(appTr('Lịch sử biên bản')),
                             ),
                             ElevatedButton.icon(
                               onPressed: onOpenReviewAdjustment,
@@ -2131,7 +2181,7 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                                 Icons.fact_check_outlined,
                                 size: 16,
                               ),
-                              label: const Text('Mở màn Phê duyệt Điều chỉnh'),
+                              label: Text(appTr('Mở màn Phê duyệt Điều chỉnh')),
                             ),
                           ],
                         ),
@@ -2238,8 +2288,8 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: const Color(0xFFDFD8D0)),
                 ),
-                child: const Text(
-                  'Chế độ Thành viên — Chỉ đọc (RBAC)',
+                child: Text(
+                  appTr('Chế độ Thành viên — Chỉ đọc (RBAC)'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
@@ -2248,8 +2298,8 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Quyền Thực Hiện Kiểm Kê & Chốt Sổ',
+              Text(
+                appTr('Quyền Thực Hiện Kiểm Kê & Chốt Sổ'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -2257,8 +2307,10 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Chỉ Trưởng tộc (CLAN_HEAD) hoặc Quản trị viên (ADMIN) mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.',
+              Text(
+                appTr(
+                  'Chỉ Trưởng tộc (CLAN_HEAD) hoặc Quản trị viên (ADMIN) mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.',
+                ),
                 style: TextStyle(
                   fontSize: 13,
                   color: Color(0xFF54433E),
@@ -2279,8 +2331,8 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Số dư Sổ cái hiện tại (running_balance)',
+                        Text(
+                          appTr('Số dư Sổ cái hiện tại (running_balance)'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -2299,7 +2351,9 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                         if (latestTransaction != null) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'Giao dịch mới nhất: ${latestTransaction!.transactionId}',
+                            appTr(
+                              'Giao dịch mới nhất: ${latestTransaction!.transactionId}',
+                            ),
                             style: const TextStyle(
                               fontSize: 11.5,
                               color: Color(0xFF78655C),
@@ -2320,8 +2374,8 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Lịch sử kiểm kê đã công khai',
+                        Text(
+                          appTr('Lịch sử kiểm kê đã công khai'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -2330,7 +2384,7 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '$totalAuditsCount biên bản',
+                          appTr('$totalAuditsCount biên bản'),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -2348,7 +2402,7 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text('Xem Lịch sử biên bản →'),
+                          child: Text(appTr('Xem Lịch sử biên bản →')),
                         ),
                       ],
                     ),
@@ -2430,21 +2484,24 @@ class AnnualAuditHistoryList extends StatelessWidget {
                   _DropdownFilterBox<int?>(
                     value: filterYear,
                     items: [
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('Tất cả năm'),
+                        child: Text(appTr('Tất cả năm')),
                       ),
                       for (final y in availableYears)
-                        DropdownMenuItem<int?>(value: y, child: Text('Năm $y')),
+                        DropdownMenuItem<int?>(
+                          value: y,
+                          child: Text(appTr('Năm $y')),
+                        ),
                     ],
                     onChanged: onFilterYearChanged,
                   ),
                   _DropdownFilterBox<LedgerAnnualAuditStatusEnum?>(
                     value: filterStatus,
                     items: [
-                      const DropdownMenuItem<LedgerAnnualAuditStatusEnum?>(
+                      DropdownMenuItem<LedgerAnnualAuditStatusEnum?>(
                         value: null,
-                        child: Text('Mọi trạng thái'),
+                        child: Text(appTr('Mọi trạng thái')),
                       ),
                       for (final st in LedgerAnnualAuditStatusEnum.values)
                         DropdownMenuItem<LedgerAnnualAuditStatusEnum?>(
@@ -2457,7 +2514,7 @@ class AnnualAuditHistoryList extends StatelessWidget {
                 ],
               ),
               Text(
-                'Hiển thị ${audits.length}/$totalCount biên bản',
+                appTr('Hiển thị ${audits.length}/$totalCount biên bản'),
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -2476,7 +2533,7 @@ class AnnualAuditHistoryList extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0xFFE6DFD8)),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.inventory_2_outlined,
@@ -2485,7 +2542,7 @@ class AnnualAuditHistoryList extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Chưa có biên bản kiểm kê nào khớp bộ lọc',
+                  appTr('Chưa có biên bản kiểm kê nào khớp bộ lọc'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -2593,7 +2650,7 @@ class _HistoryAuditCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'Kiểm kê năm ${item.auditYear}',
+                            appTr('Kiểm kê năm ${item.auditYear}'),
                             style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
@@ -2643,8 +2700,8 @@ class _HistoryAuditCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Độ lệch',
+                      Text(
+                        appTr('Độ lệch'),
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF78655C),
@@ -2676,8 +2733,8 @@ class _HistoryAuditCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Sổ cái: ',
+                          Text(
+                            appTr('Sổ cái: '),
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF78655C),
@@ -2696,8 +2753,8 @@ class _HistoryAuditCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Thực đếm: ',
+                          Text(
+                            appTr('Thực đếm: '),
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF78655C),
@@ -2717,8 +2774,12 @@ class _HistoryAuditCard extends StatelessWidget {
                   ),
                   Text(
                     isMatched
-                        ? 'Giao dịch chốt: ${item.closingTransactionId ?? '—'} →'
-                        : 'Đề xuất: ${item.adjustmentRequestId ?? '—'} →',
+                        ? appTr(
+                            'Giao dịch chốt: ${item.closingTransactionId ?? '—'} →',
+                          )
+                        : appTr(
+                            'Đề xuất: ${item.adjustmentRequestId ?? '—'} →',
+                          ),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -2763,7 +2824,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${record.auditId} • Năm ${record.auditYear}',
+            appTr('${record.auditId} • Năm ${record.auditYear}'),
             style: AppTypography.mono(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -2773,8 +2834,8 @@ class AnnualAuditDetailDialog extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             isMatched
-                ? 'Biên Bản Khớp Số Dư (Matched)'
-                : 'Biên Bản Phát Hiện Độ Lệch',
+                ? appTr('Biên Bản Khớp Số Dư (Matched)')
+                : appTr('Biên Bản Phát Hiện Độ Lệch'),
             style: const TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 16.5,
@@ -2796,15 +2857,15 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                   final isCompact = MediaQuery.sizeOf(context).width < 480;
                   final tiles = [
                     _MetricTile(
-                      label: 'Số dư Sổ cái',
+                      label: appTr('Số dư Sổ cái'),
                       value: AppFormatters.formatVnd(record.systemBalance),
                     ),
                     _MetricTile(
-                      label: 'Thực đếm',
+                      label: appTr('Thực đếm'),
                       value: AppFormatters.formatVnd(record.actualBalance),
                     ),
                     _MetricTile(
-                      label: 'Độ lệch',
+                      label: appTr('Độ lệch'),
                       value: isMatched
                           ? AppFormatters.formatVnd(0)
                           : formatSignedLedgerVnd(record.discrepancyAmount),
@@ -2852,7 +2913,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Thời gian: ${record.formattedAuditDate} (${record.formattedLunarDate})',
+                      appTr(
+                        'Thời gian: ${record.formattedAuditDate} (${record.formattedLunarDate})',
+                      ),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF2B1810),
@@ -2860,7 +2923,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Người thực hiện: ${record.effectiveAuditorName} (${record.auditorAccountId})',
+                      appTr(
+                        'Người thực hiện: ${record.effectiveAuditorName} (${record.auditorAccountId})',
+                      ),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF2B1810),
@@ -2868,7 +2933,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Giao dịch đối chiếu: ${record.referenceTransactionId ?? '—'}',
+                      appTr(
+                        'Giao dịch đối chiếu: ${record.referenceTransactionId ?? '—'}',
+                      ),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF2B1810),
@@ -2877,7 +2944,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                     const SizedBox(height: 4),
                     if (isMatched)
                       Text(
-                        'Giao dịch chốt đầu kỳ ${record.nextPeriodYear}: ${record.closingTransactionId ?? '—'}',
+                        appTr(
+                          'Giao dịch chốt đầu kỳ ${record.nextPeriodYear}: ${record.closingTransactionId ?? '—'}',
+                        ),
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -2886,7 +2955,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                       )
                     else
                       Text(
-                        'Đề xuất điều chỉnh: ${record.adjustmentRequestId ?? '—'}',
+                        appTr(
+                          'Đề xuất điều chỉnh: ${record.adjustmentRequestId ?? '—'}',
+                        ),
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -2908,8 +2979,8 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Chuỗi khóa cố định SHA-256',
+                      Text(
+                        appTr('Chuỗi khóa cố định SHA-256'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -2948,8 +3019,8 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Ghi chú kiểm kê',
+                    Text(
+                      appTr('Ghi chú kiểm kê'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -2960,7 +3031,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                     Text(
                       (record.notes != null && record.notes!.trim().isNotEmpty)
                           ? record.notes!
-                          : 'Không có ghi chú',
+                          : appTr('Không có ghi chú'),
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF54433E),
@@ -2984,7 +3055,9 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                           : null,
                       icon: const Icon(Icons.attach_file, size: 16),
                       label: Text(
-                        'Xem tệp chứng từ (${record.evidenceAttachmentUrl!})',
+                        appTr(
+                          'Xem tệp chứng từ (${record.evidenceAttachmentUrl!})',
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -3005,7 +3078,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
               Navigator.of(context).pop();
               onOpenLedgerTransaction!(record.closingTransactionId!);
             },
-            child: const Text('Xem giao dịch trên Sổ cái'),
+            child: Text(appTr('Xem giao dịch trên Sổ cái')),
           ),
         if (!isMatched &&
             record.adjustmentRequestId != null &&
@@ -3015,7 +3088,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
               Navigator.of(context).pop();
               onOpenAdjustmentReview!(record.adjustmentRequestId!);
             },
-            child: const Text('Mở Phê duyệt'),
+            child: Text(appTr('Mở Phê duyệt')),
           ),
         ElevatedButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -3026,7 +3099,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          child: const Text('Đóng'),
+          child: Text(appTr('Đóng')),
         ),
       ],
     );

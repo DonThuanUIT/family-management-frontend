@@ -19,6 +19,8 @@ import '../../../finance/presentation/widgets/task_advance_vouchers_sheet.dart';
 import '../../data/models/task_models.dart';
 import '../../../event/data/models/event_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ hiển thị một hạng mục công việc chuẩn bị cho sự kiện (US-07, US-08, US-46, US-47).
 /// Hỗ trợ cả môi trường có ProviderScope (Riverpod toàn phần) lẫn môi trường widget test thuần túy.
 class TaskCard extends StatelessWidget {
@@ -400,7 +402,7 @@ class _TaskCardView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Row(
+                              Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
@@ -410,7 +412,7 @@ class _TaskCardView extends StatelessWidget {
                                   ),
                                   SizedBox(width: 5),
                                   Text(
-                                    'Hạn chót:',
+                                    appTr('Hạn chót:'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 11,
@@ -471,10 +473,10 @@ class _TaskCardView extends StatelessWidget {
                                     const SizedBox(width: 5),
                                     Text(
                                       advanceState.totalDisbursedAmount > 0
-                                          ? 'Đã tạm ứng:'
+                                          ? appTr('Đã tạm ứng:')
                                           : (advanceState.hasPendingDisbursement
-                                                ? 'Chờ chi tiền:'
-                                                : 'Tạm ứng:'),
+                                                ? appTr('Chờ chi tiền:')
+                                                : appTr('Tạm ứng:')),
                                       style: TextStyle(
                                         fontFamily: AppTypography.sans,
                                         fontSize: 11,
@@ -559,7 +561,7 @@ class _TaskCardView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Row(
+                              Row(
                                 children: [
                                   Icon(
                                     Icons.person_pin_outlined,
@@ -568,7 +570,7 @@ class _TaskCardView extends StatelessWidget {
                                   ),
                                   SizedBox(width: 5),
                                   Text(
-                                    'Phụ trách:',
+                                    appTr('Phụ trách:'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 11,
@@ -617,8 +619,8 @@ class _TaskCardView extends StatelessWidget {
                                           ),
                                         ],
                                       )
-                                    : const Text(
-                                        'Chưa chỉ định',
+                                    : Text(
+                                        appTr('Chưa chỉ định'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 11,
@@ -649,7 +651,7 @@ class _TaskCardView extends StatelessWidget {
                             width: 0.8,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
@@ -663,7 +665,7 @@ class _TaskCardView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'QUÁ HẠN TỪ 12 GIỜ',
+                                    appTr('QUÁ HẠN TỪ 12 GIỜ'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9.5,
@@ -673,7 +675,9 @@ class _TaskCardView extends StatelessWidget {
                                   ),
                                   SizedBox(height: 1),
                                   Text(
-                                    'Vui lòng liên hệ người phụ trách để cập nhật tiến độ.',
+                                    appTr(
+                                      'Vui lòng liên hệ người phụ trách để cập nhật tiến độ.',
+                                    ),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9.5,
@@ -698,7 +702,7 @@ class _TaskCardView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Mã: ${task.taskId}',
+                      appTr('Mã: ${task.taskId}'),
                       style: AppTypography.mono(
                         fontSize: 10.5,
                         color: AppColors.inkMuted,
@@ -726,8 +730,8 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 label: Text(
                                   isResubmitSettlement
-                                      ? 'Gửi lại chứng từ'
-                                      : 'Nộp quyết toán',
+                                      ? appTr('Gửi lại chứng từ')
+                                      : appTr('Nộp quyết toán'),
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -749,7 +753,7 @@ class _TaskCardView extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            const Row(
+                            Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
@@ -759,7 +763,7 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  'Đã hoàn thành',
+                                  appTr('Đã hoàn thành'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 11.5,
@@ -792,8 +796,8 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 label: Text(
                                   isResubmitSettlement
-                                      ? 'Gửi lại chứng từ'
-                                      : 'Nộp quyết toán',
+                                      ? appTr('Gửi lại chứng từ')
+                                      : appTr('Nộp quyết toán'),
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -824,8 +828,8 @@ class _TaskCardView extends StatelessWidget {
                                   Icons.payments_outlined,
                                   size: 13,
                                 ),
-                                label: const Text(
-                                  'Giải ngân',
+                                label: Text(
+                                  appTr('Giải ngân'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -863,8 +867,8 @@ class _TaskCardView extends StatelessWidget {
                                   Icons.receipt_long_rounded,
                                   size: 13,
                                 ),
-                                label: const Text(
-                                  'Tạm ứng',
+                                label: Text(
+                                  appTr('Tạm ứng'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -902,8 +906,8 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 label: Text(
                                   task.hasAssignee
-                                      ? 'Phân công lại'
-                                      : 'Gán người nhận',
+                                      ? appTr('Phân công lại')
+                                      : appTr('Gán người nhận'),
                                   style: const TextStyle(fontSize: 11),
                                 ),
                                 style: OutlinedButton.styleFrom(
@@ -933,8 +937,8 @@ class _TaskCardView extends StatelessWidget {
                               OutlinedButton.icon(
                                 onPressed: isCompleting ? null : onComplete,
                                 icon: const Icon(Icons.check, size: 13),
-                                label: const Text(
-                                  'Đánh dấu hoàn thành',
+                                label: Text(
+                                  appTr('Đánh dấu hoàn thành'),
                                   style: TextStyle(fontSize: 11),
                                 ),
                                 style: OutlinedButton.styleFrom(

@@ -26,6 +26,8 @@ import '../providers/contribution_ui_provider.dart';
 import '../services/contribution_pdf_service.dart';
 import '../widgets/electronic_receipt_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Task #71: Giao diện Bàn Tiếp Nhận Đóng Góp của Thủ Quỹ (TiepNhanDongGopUI).
 /// Chuẩn hóa theo tiêu chuẩn Warm Editorial Heritage & UI/UX Pro Max:
 /// - Tone màu di sản: Đỏ son (#8B1E1E), Vàng kim (#D4A017), Xanh ngọc (#2E8B43), Giấy ngà (#FAF9F6).
@@ -115,7 +117,7 @@ class _ReceiveContributionScreenState
                       onPressed: () => ref
                           .read(contributionUiProvider.notifier)
                           .fetchFromBackend(),
-                      child: const Text('Thử lại'),
+                      child: Text(appTr('Thử lại')),
                     ),
                   ),
                 _buildStatCards(uiState, isDesktop),
@@ -143,8 +145,8 @@ class _ReceiveContributionScreenState
               foregroundColor: Colors.white,
               elevation: 4,
               icon: const Icon(Icons.add_circle_outline, size: 22),
-              label: const Text(
-                'Lập Phiếu Mới',
+              label: Text(
+                appTr('Lập Phiếu Mới'),
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
             ),
@@ -276,7 +278,7 @@ class _ReceiveContributionScreenState
                         color: AppColors.primary.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CircleAvatar(
@@ -285,7 +287,7 @@ class _ReceiveContributionScreenState
                         ),
                         SizedBox(width: 5),
                         Text(
-                          'KỲ LỄ ĐANG DIỄN RA',
+                          appTr('KỲ LỄ ĐANG DIỄN RA'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 10.5,
@@ -297,8 +299,8 @@ class _ReceiveContributionScreenState
                       ],
                     ),
                   ),
-                  const Text(
-                    'Hạch toán tự động qua VietQR & Sổ cái',
+                  Text(
+                    appTr('Hạch toán tự động qua VietQR & Sổ cái'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -309,8 +311,8 @@ class _ReceiveContributionScreenState
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Bàn Tiếp Nhận Đóng Góp & Sổ Cái',
+              Text(
+                appTr('Bàn Tiếp Nhận Đóng Góp & Sổ Cái'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 22,
@@ -344,8 +346,8 @@ class _ReceiveContributionScreenState
                         icon: AppTheme.dropdownIcon,
                         isExpanded: true,
                         value: _selectedEventId,
-                        hint: const Text(
-                          'Tất cả sự kiện / kỳ lễ giỗ',
+                        hint: Text(
+                          appTr('Tất cả sự kiện / kỳ lễ giỗ'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 14,
@@ -354,10 +356,10 @@ class _ReceiveContributionScreenState
                           ),
                         ),
                         items: [
-                          const DropdownMenuItem<String?>(
+                          DropdownMenuItem<String?>(
                             value: null,
                             child: Text(
-                              'Toàn bộ sự kiện (Không lọc theo sự kiện)',
+                              appTr('Toàn bộ sự kiện (Không lọc theo sự kiện)'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 13.5,
@@ -394,8 +396,8 @@ class _ReceiveContributionScreenState
                                         color: AppColors.emeraldSoft,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
-                                        'Đang diễn ra',
+                                      child: Text(
+                                        appTr('Đang diễn ra'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 10,
@@ -418,8 +420,10 @@ class _ReceiveContributionScreenState
                 },
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Bàn tiếp nhận Thủ quỹ: Đối soát tức thì, tự động xuất biên lai điện tử và lưu cố định vào sổ quỹ.',
+              Text(
+                appTr(
+                  'Bàn tiếp nhận Thủ quỹ: Đối soát tức thì, tự động xuất biên lai điện tử và lưu cố định vào sổ quỹ.',
+                ),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -438,7 +442,7 @@ class _ReceiveContributionScreenState
                 ElevatedButton.icon(
                   onPressed: () => _showAddContributionModal(context),
                   icon: const Icon(Icons.post_add, size: 18),
-                  label: const Text('Tiếp Nhận Tại Bàn'),
+                  label: Text(appTr('Tiếp Nhận Tại Bàn')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -454,7 +458,7 @@ class _ReceiveContributionScreenState
               OutlinedButton.icon(
                 onPressed: () => context.push('/contributions/online'),
                 icon: const Icon(Icons.qr_code_2, size: 18),
-                label: const Text('Đóng Góp VietQR'),
+                label: Text(appTr('Đóng Góp VietQR')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.goldText,
                   backgroundColor: AppColors.goldSoft,
@@ -478,7 +482,7 @@ class _ReceiveContributionScreenState
                     },
                   ),
                   icon: const Icon(Icons.rule, size: 18),
-                  label: const Text('Đối soát chuyển khoản'),
+                  label: Text(appTr('Đối soát chuyển khoản')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.emerald,
                     backgroundColor: AppColors.emeraldSoft,
@@ -495,7 +499,7 @@ class _ReceiveContributionScreenState
               OutlinedButton.icon(
                 onPressed: () => context.push('/finance/ledger'),
                 icon: const Icon(Icons.verified_user_outlined, size: 18),
-                label: const Text('Sổ Cái Quỹ Chung (SHA-256)'),
+                label: Text(appTr('Sổ Cái Quỹ Chung (SHA-256)')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   backgroundColor: AppColors.primarySoft,
@@ -512,7 +516,7 @@ class _ReceiveContributionScreenState
               buildShortcutPill(
                 onPressed: () => context.push('/contributions/my-history'),
                 icon: Icons.history_edu,
-                label: 'Đóng Góp Của Tôi',
+                label: appTr('Đóng Góp Của Tôi'),
               ),
             ],
           );
@@ -529,7 +533,7 @@ class _ReceiveContributionScreenState
                   },
                 ),
                 icon: Icons.auto_stories_outlined,
-                label: 'Bảng kê đóng góp',
+                label: appTr('Bảng kê đóng góp'),
                 iconColor: AppColors.goldText,
               ),
             if (session.canViewBranchContributionsReport)
@@ -543,7 +547,7 @@ class _ReceiveContributionScreenState
                   },
                 ),
                 icon: Icons.account_tree_outlined,
-                label: 'Báo Cáo Theo Nhánh',
+                label: appTr('Báo Cáo Theo Nhánh'),
                 iconColor: AppColors.goldText,
               ),
             if (session.canViewFinancialVouchersReport)
@@ -557,48 +561,48 @@ class _ReceiveContributionScreenState
                   },
                 ),
                 icon: Icons.receipt_long_outlined,
-                label: 'Chứng Từ Tài Chính',
+                label: appTr('Chứng Từ Tài Chính'),
                 iconColor: AppColors.goldText,
               ),
             if (session.canViewAnnualFundFlowReport)
               buildShortcutPill(
                 onPressed: () => context.pushNamed('annual-fund-flow-report'),
                 icon: Icons.monitor_heart_outlined,
-                label: 'Sức Khỏe Tài Chính',
+                label: appTr('Sức Khỏe Tài Chính'),
                 iconColor: AppColors.goldText,
               ),
             if (session.canPerformAnnualLedgerAudit)
               buildShortcutPill(
                 onPressed: () => context.push('/finance/ledger/annual-audit'),
                 icon: Icons.assignment_turned_in_outlined,
-                label: 'Kiểm kê quỹ hằng năm',
+                label: appTr('Kiểm kê quỹ hằng năm'),
               ),
             if (session.canAccessLedgerAdjustmentProposal)
               buildShortcutPill(
                 onPressed: () =>
                     context.push('/finance/ledger/propose-adjustment'),
                 icon: Icons.balance_outlined,
-                label: 'Đề xuất điều chỉnh sổ quỹ',
+                label: appTr('Đề xuất điều chỉnh sổ quỹ'),
               ),
             if (canApproveLedger)
               buildShortcutPill(
                 onPressed: () =>
                     context.push('/finance/ledger/review-adjustments'),
                 icon: Icons.verified_user_outlined,
-                label: 'Duyệt điều chỉnh sổ quỹ',
+                label: appTr('Duyệt điều chỉnh sổ quỹ'),
                 iconColor: AppColors.goldText,
               ),
             if (canProposeDisbursement)
               buildShortcutPill(
                 onPressed: () => context.push('/finance/disbursements/propose'),
                 icon: Icons.request_quote_outlined,
-                label: 'Đề xuất chi quỹ chung',
+                label: appTr('Đề xuất chi quỹ chung'),
               ),
             if (canReviewDisbursement)
               buildShortcutPill(
                 onPressed: () => context.push('/finance/disbursements/review'),
                 icon: Icons.lock_outline_rounded,
-                label: 'Ký duyệt chi quỹ chung',
+                label: appTr('Ký duyệt chi quỹ chung'),
                 iconColor: AppColors.goldText,
               ),
           ];
@@ -615,8 +619,8 @@ class _ReceiveContributionScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'BÁO CÁO MINH BẠCH & PHÊ DUYỆT QUỸ',
+                      Text(
+                        appTr('BÁO CÁO MINH BẠCH & PHÊ DUYỆT QUỸ'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 10.5,
@@ -690,55 +694,58 @@ class _ReceiveContributionScreenState
         .length;
     final cards = [
       _statCard(
-        title: 'TỔNG THU TIỀN MẶT / CK',
+        title: appTr('TỔNG THU TIỀN MẶT / CK'),
         value: currencyFormatter.format(
           cash.fold<double>(0, (total, receipt) => total + receipt.amount),
         ),
-        subtitle: '${cash.length} lượt đóng góp đã ghi nhận',
-        footerBadge:
-            '${cash.where((receipt) => receipt.paymentMethod == PaymentMethod.Cash).length} lượt tiền mặt',
+        subtitle: appTr('${cash.length} lượt đóng góp đã ghi nhận'),
+        footerBadge: appTr(
+          '${cash.where((receipt) => receipt.paymentMethod == PaymentMethod.Cash).length} lượt tiền mặt',
+        ),
         footerIcon: Icons.payments_outlined,
         icon: Icons.payments,
         color: AppColors.emerald,
         isCompact: !isDesktop,
       ),
       _statCard(
-        title: 'CHUYỂN KHOẢN',
+        title: appTr('CHUYỂN KHOẢN'),
         value: currencyFormatter.format(
           bankTransfers.fold<double>(
             0,
             (total, receipt) => total + receipt.amount,
           ),
         ),
-        subtitle: '${bankTransfers.length} giao dịch chuyển khoản',
+        subtitle: appTr('${bankTransfers.length} giao dịch chuyển khoản'),
         icon: Icons.qr_code_2,
         color: AppColors.primary,
         isCompact: !isDesktop,
       ),
       _statCard(
-        title: 'HIỆN VẬT ĐÓNG GÓP (QUY ĐỔI)',
+        title: appTr('HIỆN VẬT ĐÓNG GÓP (QUY ĐỔI)'),
         value: currencyFormatter.format(
           inKind.fold<double>(
             0,
             (total, receipt) => total + receipt.convertedMonetaryValue,
           ),
         ),
-        subtitle: '${inKind.length} hiện vật đã tiếp nhận',
+        subtitle: appTr('${inKind.length} hiện vật đã tiếp nhận'),
         icon: Icons.inventory_2,
         color: AppColors.amber,
-        footerBadge: '${uiState.clanAssets.length} món trong kho từ đường',
+        footerBadge: appTr(
+          '${uiState.clanAssets.length} món trong kho từ đường',
+        ),
         footerIcon: Icons.account_balance,
         isCompact: !isDesktop,
       ),
       _statCard(
-        title: 'HIỆN VẬT CHỜ XỬ LÝ VÒNG ĐỜI',
-        value: '$pendingCount hiện vật',
-        subtitle: 'Cần phân loại: Dùng cho sự kiện / Nhập kho',
+        title: appTr('HIỆN VẬT CHỜ XỬ LÝ VÒNG ĐỜI'),
+        value: appTr('$pendingCount hiện vật'),
+        subtitle: appTr('Cần phân loại: Dùng cho sự kiện / Nhập kho'),
         icon: Icons.pending_actions,
         color: pendingCount > 0 ? AppColors.danger : AppColors.emerald,
         footerBadge: pendingCount > 0
-            ? 'Cần xử lý sau đại lễ'
-            : 'Đã phân loại xong',
+            ? appTr('Cần xử lý sau đại lễ')
+            : appTr('Đã phân loại xong'),
         footerIcon: Icons.schedule,
         isAlert: pendingCount > 0,
         isCompact: !isDesktop,
@@ -925,11 +932,11 @@ class _ReceiveContributionScreenState
           final wideHeader = box.maxWidth >= 700;
           final wideTable = box.maxWidth >= 900;
 
-          const titleBlock = Column(
+          final titleBlock = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Sổ Cái Đối Soát Đóng Góp Sự Kiện',
+                appTr('Sổ Cái Đối Soát Đóng Góp Sự Kiện'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 17,
@@ -940,7 +947,9 @@ class _ReceiveContributionScreenState
               ),
               SizedBox(height: 3),
               Text(
-                'Danh sách ghi nhận các khoản đóng góp bằng tiền mặt, chuyển khoản và hiện vật.',
+                appTr(
+                  'Danh sách ghi nhận các khoản đóng góp bằng tiền mặt, chuyển khoản và hiện vật.',
+                ),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -974,7 +983,7 @@ class _ReceiveContributionScreenState
                               )
                               .firstOrNull
                               ?.eventName ??
-                          'Tất cả sự kiện',
+                          appTr('Tất cả sự kiện'),
                       clanName: ref
                           .read(clanBankingInfoProvider)
                           .value
@@ -994,7 +1003,7 @@ class _ReceiveContributionScreenState
                   }
                 },
                 icon: const Icon(Icons.download, size: 16),
-                label: const Text('Xuất Sổ Cái PDF'),
+                label: Text(appTr('Xuất Sổ Cái PDF')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.emerald,
                   side: const BorderSide(color: AppColors.emerald),
@@ -1009,7 +1018,7 @@ class _ReceiveContributionScreenState
                 ElevatedButton.icon(
                   onPressed: () => _showAddContributionModal(context),
                   icon: const Icon(Icons.add_circle_outline, size: 18),
-                  label: const Text('Lập Phiếu Đóng Góp Mới'),
+                  label: Text(appTr('Lập Phiếu Đóng Góp Mới')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -1033,7 +1042,7 @@ class _ReceiveContributionScreenState
                     ? Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Expanded(child: titleBlock),
+                          Expanded(child: titleBlock),
                           const SizedBox(width: 12),
                           buttonsWrap,
                         ],
@@ -1063,7 +1072,9 @@ class _ReceiveContributionScreenState
                     color: AppColors.ink,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Tìm theo tên con cháu, mã phiếu thu (PT-...) hoặc tên hiện vật...',
+                    hintText: appTr(
+                      'Tìm theo tên con cháu, mã phiếu thu (PT-...) hoặc tên hiện vật...',
+                    ),
                     hintStyle: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -1117,41 +1128,41 @@ class _ReceiveContributionScreenState
                 child: Row(
                   children: [
                     _buildFilterChip(
-                      'Tất cả',
+                      appTr('Tất cả'),
                       'all',
                       uiState.cashReceipts.length +
                           uiState.inKindReceipts.length,
                     ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('Tiền mặt', 'cash', cashCount),
+                    _buildFilterChip(appTr('Tiền mặt'), 'cash', cashCount),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Chuyển khoản',
+                      appTr('Chuyển khoản'),
                       'bank_transfer',
                       vietqrCount,
                     ),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Hiện vật dâng lễ',
+                      appTr('Hiện vật dâng lễ'),
                       'in_kind',
                       inKindCount,
                     ),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Chờ xử lý cỗ/kho',
+                      appTr('Chờ xử lý cỗ/kho'),
                       'pending',
                       pendingCount,
                       isWarning: pendingCount > 0,
                     ),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Đã dùng cho sự kiện',
+                      appTr('Đã dùng cho sự kiện'),
                       'consumed',
                       uiState.consumedInKindCount,
                     ),
                     const SizedBox(width: 8),
                     _buildFilterChip(
-                      'Đã hoàn trả',
+                      appTr('Đã hoàn trả'),
                       'returned',
                       uiState.returnedInKindCount,
                     ),
@@ -1182,8 +1193,12 @@ class _ReceiveContributionScreenState
                       const SizedBox(height: 14),
                       Text(
                         _keyword.isNotEmpty
-                            ? 'Không tìm thấy khoản đóng góp nào khớp với "$_keyword"'
-                            : 'Không có giao dịch nào trong phân loại này',
+                            ? appTr(
+                                'Không tìm thấy khoản đóng góp nào khớp với "$_keyword"',
+                              )
+                            : appTr(
+                                'Không có giao dịch nào trong phân loại này',
+                              ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
@@ -1203,7 +1218,7 @@ class _ReceiveContributionScreenState
                             });
                           },
                           icon: const Icon(Icons.refresh, size: 16),
-                          label: const Text('Xóa bộ lọc để xem tất cả'),
+                          label: Text(appTr('Xóa bộ lọc để xem tất cả')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
@@ -1277,21 +1292,24 @@ class _ReceiveContributionScreenState
         Container(
           color: AppColors.surfaceSubtle,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: const Row(
+          child: Row(
             children: [
               SizedBox(
                 width: 150,
-                child: Text('MÃ GD / NGÀY', style: headerStyle),
+                child: Text(appTr('MÃ GD / NGÀY'), style: headerStyle),
               ),
               Expanded(
                 flex: 4,
-                child: Text('NGƯỜI NỘP / NỘI DUNG', style: headerStyle),
+                child: Text(appTr('NGƯỜI NỘP / NỘI DUNG'), style: headerStyle),
               ),
-              Expanded(flex: 3, child: Text('HÌNH THỨC', style: headerStyle)),
+              Expanded(
+                flex: 3,
+                child: Text(appTr('HÌNH THỨC'), style: headerStyle),
+              ),
               SizedBox(
                 width: 160,
                 child: Text(
-                  'SỐ TIỀN / QUY ĐỔI',
+                  appTr('SỐ TIỀN / QUY ĐỔI'),
                   textAlign: TextAlign.right,
                   style: headerStyle,
                 ),
@@ -1299,7 +1317,7 @@ class _ReceiveContributionScreenState
               SizedBox(
                 width: 180,
                 child: Text(
-                  'TRẠNG THÁI',
+                  appTr('TRẠNG THÁI'),
                   textAlign: TextAlign.center,
                   style: headerStyle,
                 ),
@@ -1307,7 +1325,7 @@ class _ReceiveContributionScreenState
               SizedBox(
                 width: 120,
                 child: Text(
-                  'TÁC VỤ',
+                  appTr('TÁC VỤ'),
                   textAlign: TextAlign.center,
                   style: headerStyle,
                 ),
@@ -1494,7 +1512,7 @@ class _ReceiveContributionScreenState
                     color: AppColors.emerald.withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -1505,7 +1523,7 @@ class _ReceiveContributionScreenState
                     SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'Đã hoàn tất',
+                        appTr('Đã hoàn tất'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1535,7 +1553,7 @@ class _ReceiveContributionScreenState
                     );
                   },
                   icon: const Icon(Icons.receipt_long, size: 14),
-                  label: const Text('Xem Phiếu'),
+                  label: Text(appTr('Xem Phiếu')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: AppColors.borderStrong),
@@ -1630,7 +1648,9 @@ class _ReceiveContributionScreenState
                         ),
                       ),
                       Text(
-                        'Đóng góp: ${r.payerMemberName ?? r.payerMemberId} • ${r.conversionMethod.displayName}',
+                        appTr(
+                          'Đóng góp: ${r.payerMemberName ?? r.payerMemberId} • ${r.conversionMethod.displayName}',
+                        ),
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -1659,14 +1679,14 @@ class _ReceiveContributionScreenState
                     color: AppColors.amber.withValues(alpha: 0.35),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.inventory_2, size: 13, color: AppColors.amber),
                     SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'Hiện Vật Lễ',
+                        appTr('Hiện Vật Lễ'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1764,7 +1784,7 @@ class _ReceiveContributionScreenState
                     ? ElevatedButton.icon(
                         onPressed: () => _showProcessLifecycleDialog(r),
                         icon: const Icon(Icons.tune, size: 14),
-                        label: const Text('Phân Loại'),
+                        label: Text(appTr('Phân Loại')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -1789,7 +1809,7 @@ class _ReceiveContributionScreenState
                           );
                         },
                         icon: const Icon(Icons.receipt_long, size: 14),
-                        label: const Text('Xem Phiếu'),
+                        label: Text(appTr('Xem Phiếu')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           side: const BorderSide(color: AppColors.borderStrong),
@@ -1826,9 +1846,9 @@ class _ReceiveContributionScreenState
             color: AppColors.surfaceSubtle,
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'KHOẢN ĐÓNG GÓP TIỀN MẶT / CHUYỂN KHOẢN',
+                    appTr('KHOẢN ĐÓNG GÓP TIỀN MẶT / CHUYỂN KHOẢN'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1842,7 +1862,7 @@ class _ReceiveContributionScreenState
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${cashList.length} khoản',
+                  appTr('${cashList.length} khoản'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -1861,9 +1881,9 @@ class _ReceiveContributionScreenState
             color: AppColors.surfaceSubtle,
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'HIỆN VẬT ĐÓNG GÓP (DÂNG LỄ & TÀI SẢN)',
+                    appTr('HIỆN VẬT ĐÓNG GÓP (DÂNG LỄ & TÀI SẢN)'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1877,7 +1897,7 @@ class _ReceiveContributionScreenState
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${inKindList.length} hiện vật',
+                  appTr('${inKindList.length} hiện vật'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -2017,7 +2037,7 @@ class _ReceiveContributionScreenState
                   );
                 },
                 icon: const Icon(Icons.receipt_long, size: 15),
-                label: const Text('Xem Phiếu'),
+                label: Text(appTr('Xem Phiếu')),
                 style: OutlinedButton.styleFrom(
                   backgroundColor: AppColors.surfaceSubtle,
                   foregroundColor: AppColors.primary,
@@ -2128,7 +2148,9 @@ class _ReceiveContributionScreenState
           ),
           const SizedBox(height: 2),
           Text(
-            'Dâng lễ: ${receipt.payerMemberName ?? receipt.payerMemberId} • ${receipt.conversionMethod.displayName}',
+            appTr(
+              'Dâng lễ: ${receipt.payerMemberName ?? receipt.payerMemberId} • ${receipt.conversionMethod.displayName}',
+            ),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               fontSize: 12,
@@ -2161,7 +2183,7 @@ class _ReceiveContributionScreenState
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  child: const Text('Xem Phiếu'),
+                  child: Text(appTr('Xem Phiếu')),
                 ),
                 if (isPending &&
                     ref.watch(
@@ -2180,7 +2202,7 @@ class _ReceiveContributionScreenState
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: const Text('Phân loại'),
+                    child: Text(appTr('Phân loại')),
                   ),
               ],
             ),
@@ -2203,7 +2225,7 @@ class _ReceiveContributionScreenState
     InKindProcessingStatus selectedStatus =
         InKindProcessingStatus.AddedToCommonAssets;
     final locationController = TextEditingController(
-      text: 'Gian thờ chính - Nhà thờ tổ đại gia tộc',
+      text: appTr('Gian thờ chính - Nhà thờ tổ đại gia tộc'),
     );
 
     showTextEditingDialog<void>(
@@ -2223,7 +2245,7 @@ class _ReceiveContributionScreenState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Phân Loại Vòng Đời: ${item.itemName}',
+                    appTr('Phân Loại Vòng Đời: ${item.itemName}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 16,
@@ -2239,8 +2261,10 @@ class _ReceiveContributionScreenState
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Chọn phương án xử lý hiện vật sau khi kết thúc nghi lễ tế tổ:',
+                  Text(
+                    appTr(
+                      'Chọn phương án xử lý hiện vật sau khi kết thúc nghi lễ tế tổ:',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -2250,9 +2274,9 @@ class _ReceiveContributionScreenState
                   const SizedBox(height: 14),
 
                   RadioListTile<InKindProcessingStatus>(
-                    title: const Text('Đã dùng cho sự kiện (Consumed)'),
-                    subtitle: const Text(
-                      'Heo quay, xôi hoa quả chia cho mâm cỗ thụ lộc',
+                    title: Text(appTr('Đã dùng cho sự kiện (Consumed)')),
+                    subtitle: Text(
+                      appTr('Heo quay, xôi hoa quả chia cho mâm cỗ thụ lộc'),
                     ),
                     value: InKindProcessingStatus.Consumed,
                     groupValue: selectedStatus,
@@ -2260,9 +2284,9 @@ class _ReceiveContributionScreenState
                     onChanged: (v) => setDialogState(() => selectedStatus = v!),
                   ),
                   RadioListTile<InKindProcessingStatus>(
-                    title: const Text('Đã hoàn trả gia chủ (Returned)'),
-                    subtitle: const Text(
-                      'Đồ lễ mượn, bàn ghế dâng lễ hoàn trả sau tiệc',
+                    title: Text(appTr('Đã hoàn trả gia chủ (Returned)')),
+                    subtitle: Text(
+                      appTr('Đồ lễ mượn, bàn ghế dâng lễ hoàn trả sau tiệc'),
                     ),
                     value: InKindProcessingStatus.Returned,
                     groupValue: selectedStatus,
@@ -2270,12 +2294,16 @@ class _ReceiveContributionScreenState
                     onChanged: (v) => setDialogState(() => selectedStatus = v!),
                   ),
                   RadioListTile<InKindProcessingStatus>(
-                    title: const Text(
-                      'Nhập tài sản chung Từ Đường (AddedToCommonAssets)',
+                    title: Text(
+                      appTr(
+                        'Nhập tài sản chung Từ Đường (AddedToCommonAssets)',
+                      ),
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text(
-                      'Đồ thờ tự, lư hương, lục bình... lưu vào kho tài sản dòng họ vĩnh viễn',
+                    subtitle: Text(
+                      appTr(
+                        'Đồ thờ tự, lư hương, lục bình... lưu vào kho tài sản dòng họ vĩnh viễn',
+                      ),
                     ),
                     value: InKindProcessingStatus.AddedToCommonAssets,
                     groupValue: selectedStatus,
@@ -2288,8 +2316,10 @@ class _ReceiveContributionScreenState
                     const SizedBox(height: 12),
                     TextField(
                       controller: locationController,
-                      decoration: const InputDecoration(
-                        labelText: 'Vị trí lưu kho / đặt tại Nhà Thờ Tổ *',
+                      decoration: InputDecoration(
+                        labelText: appTr(
+                          'Vị trí lưu kho / đặt tại Nhà Thờ Tổ *',
+                        ),
                         prefixIcon: Icon(Icons.place, color: AppColors.primary),
                         border: OutlineInputBorder(),
                       ),
@@ -2305,7 +2335,7 @@ class _ReceiveContributionScreenState
                   minimumSize: const Size(0, 42),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
-                child: const Text('Hủy'),
+                child: Text(appTr('Hủy')),
               ),
               ElevatedButton.icon(
                 onPressed: isSaving
@@ -2316,7 +2346,9 @@ class _ReceiveContributionScreenState
                             locationController.text.trim().isEmpty) {
                           showErrorMessageBox(
                             context: ctx,
-                            error: 'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                            error: appTr(
+                              'Vui lòng nhập vị trí lưu trữ hiện vật.',
+                            ),
                           );
                           return;
                         }
@@ -2337,8 +2369,10 @@ class _ReceiveContributionScreenState
                           if (!mounted || !ctx.mounted) return;
                           Navigator.of(ctx).pop();
                           ScaffoldMessenger.of(this.context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Đã lưu trạng thái hiện vật.'),
+                            SnackBar(
+                              content: Text(
+                                appTr('Đã lưu trạng thái hiện vật.'),
+                              ),
                             ),
                           );
                         } catch (error) {
@@ -2346,13 +2380,13 @@ class _ReceiveContributionScreenState
                           setDialogState(() => isSaving = false);
                           await showErrorMessageBox(
                             context: ctx,
-                            title: 'Không thể cập nhật hiện vật',
+                            title: appTr('Không thể cập nhật hiện vật'),
                             error: error,
                           );
                         }
                       },
                 icon: const Icon(Icons.check, size: 16),
-                label: const Text('Lưu Trạng Thái'),
+                label: Text(appTr('Lưu Trạng Thái')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -2409,7 +2443,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
       if (mounted) {
         await showErrorMessageBox(
           context: context,
-          title: 'Không thể ghi nhận đóng góp',
+          title: appTr('Không thể ghi nhận đóng góp'),
           error: error,
         );
       }
@@ -2521,12 +2555,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tiếp Nhận Đóng Góp Mới',
+                          appTr('Tiếp Nhận Đóng Góp Mới'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 17,
@@ -2535,7 +2569,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                           ),
                         ),
                         Text(
-                          'Cấp phiếu thu điện tử & ghi sổ cái tức thì',
+                          appTr('Cấp phiếu thu điện tử & ghi sổ cái tức thì'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 12,
@@ -2569,11 +2603,14 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   fontFamily: AppTypography.sans,
                   fontWeight: FontWeight.w700,
                 ),
-                tabs: const [
-                  Tab(icon: Icon(Icons.payments, size: 18), text: 'Tiền Mặt'),
+                tabs: [
+                  Tab(
+                    icon: Icon(Icons.payments, size: 18),
+                    text: appTr('Tiền Mặt'),
+                  ),
                   Tab(
                     icon: Icon(Icons.inventory_2, size: 18),
-                    text: 'Hiện Vật Dâng Lễ',
+                    text: appTr('Hiện Vật Dâng Lễ'),
                   ),
                 ],
               ),
@@ -2604,8 +2641,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         )
         .toList();
     if (events.isEmpty) {
-      return const Center(
-        child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+      return Center(
+        child: Text(
+          appTr('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+        ),
       );
     }
     final effectiveEventId =
@@ -2632,8 +2671,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             value: events.any((e) => e.eventId == effectiveEventId)
                 ? effectiveEventId
                 : (events.isNotEmpty ? events.first.eventId : null),
-            decoration: const InputDecoration(
-              labelText: 'Kỳ Lễ Giỗ / Sự kiện tiếp nhận *',
+            decoration: InputDecoration(
+              labelText: appTr('Kỳ Lễ Giỗ / Sự kiện tiếp nhận *'),
               prefixIcon: Icon(Icons.event_available, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
@@ -2642,7 +2681,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   (ev) => DropdownMenuItem<String>(
                     value: ev.eventId,
                     child: Text(
-                      '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
+                      appTr(
+                        '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -2664,8 +2705,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             style: AppTheme.dropdownTextStyle,
             icon: AppTheme.dropdownIcon,
             value: effectiveSelectedId,
-            decoration: const InputDecoration(
-              labelText: 'Họ và tên con cháu đóng góp (Cây phả hệ) *',
+            decoration: InputDecoration(
+              labelText: appTr('Họ và tên con cháu đóng góp (Cây phả hệ) *'),
               prefixIcon: Icon(Icons.person, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
@@ -2691,9 +2732,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             const SizedBox(height: 12),
             TextField(
               controller: _cashCustomPayerController,
-              decoration: const InputDecoration(
-                labelText: 'Họ và tên người đóng góp ngoài gia phả *',
-                hintText: 'Nhập họ và tên...',
+              decoration: InputDecoration(
+                labelText: appTr('Họ và tên người đóng góp ngoài gia phả *'),
+                hintText: appTr('Nhập họ và tên...'),
                 prefixIcon: Icon(
                   Icons.person_add_alt_1,
                   color: AppColors.primary,
@@ -2711,7 +2752,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(color: AppColors.border),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(
                   Icons.payments_outlined,
@@ -2721,7 +2762,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Hình thức: Tiếp Nhận Tiền Mặt Tại Bàn',
+                    appTr('Hình thức: Tiếp Nhận Tiền Mặt Tại Bàn'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -2745,8 +2786,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 _liveCashWords = parsed > 0 ? _convertToWords(parsed) : '';
               });
             },
-            decoration: const InputDecoration(
-              labelText: 'Số tiền đóng góp (VNĐ) *',
+            decoration: InputDecoration(
+              labelText: appTr('Số tiền đóng góp (VNĐ) *'),
               hintText: 'VD: 2000000',
               prefixIcon: Icon(Icons.monetization_on, color: AppColors.emerald),
               suffixIcon: VndAmountSuffix(),
@@ -2775,8 +2816,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 Expanded(
                   child: Text(
                     _liveCashWords.isNotEmpty
-                        ? 'Số tiền bằng chữ: $_liveCashWords'
-                        : 'Nhập số tiền để xem bằng chữ',
+                        ? appTr('Số tiền bằng chữ: $_liveCashWords')
+                        : appTr('Nhập số tiền để xem bằng chữ'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -2800,9 +2841,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                         parseVndAmount(_cashAmountController.text) ?? 0;
                     if (amount <= 0) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Vui lòng nhập số tiền hợp lệ lớn hơn 0!',
+                            appTr('Vui lòng nhập số tiền hợp lệ lớn hơn 0!'),
                           ),
                           backgroundColor: AppColors.danger,
                         ),
@@ -2814,9 +2855,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     final String finalPayerName;
                     if (_isCashCustomMember) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                            appTr(
+                              'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                            ),
                           ),
                         ),
                       );
@@ -2830,8 +2873,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                           .firstOrNull;
                       if (found == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Vui lòng chọn thành viên đóng góp.'),
+                          SnackBar(
+                            content: Text(
+                              appTr('Vui lòng chọn thành viên đóng góp.'),
+                            ),
                           ),
                         );
                         return;
@@ -2858,8 +2903,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     });
                   },
             icon: const Icon(Icons.check_circle, size: 20),
-            label: const Text(
-              'Xác Nhận & Cấp Phiếu Thu Điện Tử',
+            label: Text(
+              appTr('Xác Nhận & Cấp Phiếu Thu Điện Tử'),
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             style: ElevatedButton.styleFrom(
@@ -2885,8 +2930,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
         )
         .toList();
     if (events.isEmpty) {
-      return const Center(
-        child: Text('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+      return Center(
+        child: Text(
+          appTr('Bạn chưa có quyền ghi nhận đóng góp cho sự kiện nào.'),
+        ),
       );
     }
     final effectiveEventId =
@@ -2913,8 +2960,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             value: events.any((e) => e.eventId == effectiveEventId)
                 ? effectiveEventId
                 : (events.isNotEmpty ? events.first.eventId : null),
-            decoration: const InputDecoration(
-              labelText: 'Kỳ Lễ Giỗ / Sự kiện dâng lễ *',
+            decoration: InputDecoration(
+              labelText: appTr('Kỳ Lễ Giỗ / Sự kiện dâng lễ *'),
               prefixIcon: Icon(Icons.event_available, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
@@ -2923,7 +2970,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   (ev) => DropdownMenuItem<String>(
                     value: ev.eventId,
                     child: Text(
-                      '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
+                      appTr(
+                        '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -2945,8 +2994,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             style: AppTheme.dropdownTextStyle,
             icon: AppTheme.dropdownIcon,
             value: effectiveSelectedId,
-            decoration: const InputDecoration(
-              labelText: 'Họ và tên con cháu đóng góp (Cây phả hệ) *',
+            decoration: InputDecoration(
+              labelText: appTr('Họ và tên con cháu đóng góp (Cây phả hệ) *'),
               prefixIcon: Icon(Icons.person, color: AppColors.primary),
               border: OutlineInputBorder(),
             ),
@@ -2972,9 +3021,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             const SizedBox(height: 12),
             TextField(
               controller: _inKindCustomPayerController,
-              decoration: const InputDecoration(
-                labelText: 'Họ và tên người đóng góp ngoài gia phả *',
-                hintText: 'Nhập họ và tên...',
+              decoration: InputDecoration(
+                labelText: appTr('Họ và tên người đóng góp ngoài gia phả *'),
+                hintText: appTr('Nhập họ và tên...'),
                 prefixIcon: Icon(
                   Icons.person_add_alt_1,
                   color: AppColors.primary,
@@ -2987,9 +3036,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
 
           TextField(
             controller: _itemNameController,
-            decoration: const InputDecoration(
-              labelText: 'Tên vật phẩm / đồ lễ dâng hương *',
-              hintText: 'VD: Bộ đỉnh đồng tam sự chạm khắc',
+            decoration: InputDecoration(
+              labelText: appTr('Tên vật phẩm / đồ lễ dâng hương *'),
+              hintText: appTr('VD: Bộ đỉnh đồng tam sự chạm khắc'),
               prefixIcon: Icon(Icons.inventory_2, color: AppColors.amber),
               border: OutlineInputBorder(),
             ),
@@ -3003,8 +3052,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 child: TextField(
                   controller: _quantityController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Số lượng *',
+                  decoration: InputDecoration(
+                    labelText: appTr('Số lượng *'),
                     hintText: '1',
                     border: OutlineInputBorder(),
                   ),
@@ -3015,9 +3064,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 flex: 2,
                 child: TextField(
                   controller: _unitController,
-                  decoration: const InputDecoration(
-                    labelText: 'Đơn vị tính *',
-                    hintText: 'VD: bộ, món, chiếc',
+                  decoration: InputDecoration(
+                    labelText: appTr('Đơn vị tính *'),
+                    hintText: appTr('VD: bộ, món, chiếc'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -3034,22 +3083,22 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             icon: AppTheme.dropdownIcon,
             isExpanded: true,
             value: _conversionMethod,
-            decoration: const InputDecoration(
-              labelText: 'Phương thức quy đổi giá trị *',
+            decoration: InputDecoration(
+              labelText: appTr('Phương thức quy đổi giá trị *'),
               border: OutlineInputBorder(),
             ),
-            items: const [
+            items: [
               DropdownMenuItem(
                 value: ConversionMethod.BtcBenchmark,
-                child: Text('Định Mức Ban Tổ Chức'),
+                child: Text(appTr('Định Mức Ban Tổ Chức')),
               ),
               DropdownMenuItem(
                 value: ConversionMethod.Invoice,
-                child: Text('Hóa Đơn Mua Hàng Thực Tế'),
+                child: Text(appTr('Hóa Đơn Mua Hàng Thực Tế')),
               ),
               DropdownMenuItem(
                 value: ConversionMethod.Agreement,
-                child: Text('Hội Đồng Gia Tộc Thỏa Thuận'),
+                child: Text(appTr('Hội Đồng Gia Tộc Thỏa Thuận')),
               ),
             ],
             onChanged: (val) {
@@ -3068,8 +3117,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 _liveInKindWords = parsed > 0 ? _convertToWords(parsed) : '';
               });
             },
-            decoration: const InputDecoration(
-              labelText: 'Giá trị quy đổi ước tính (VNĐ) *',
+            decoration: InputDecoration(
+              labelText: appTr('Giá trị quy đổi ước tính (VNĐ) *'),
               hintText: 'VD: 5000000',
               prefixIcon: Icon(Icons.price_check, color: AppColors.amber),
               suffixIcon: VndAmountSuffix(),
@@ -3098,8 +3147,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 Expanded(
                   child: Text(
                     _liveInKindWords.isNotEmpty
-                        ? 'Giá trị bằng chữ: $_liveInKindWords'
-                        : 'Nhập giá trị quy đổi để xem bằng chữ',
+                        ? appTr('Giá trị bằng chữ: $_liveInKindWords')
+                        : appTr('Nhập giá trị quy đổi để xem bằng chữ'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
@@ -3130,7 +3179,9 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                         _itemNameController.text.trim().isEmpty) {
                       showErrorMessageBox(
                         context: context,
-                        error: 'Vui lòng nhập tên và số lượng hiện vật hợp lệ.',
+                        error: appTr(
+                          'Vui lòng nhập tên và số lượng hiện vật hợp lệ.',
+                        ),
                       );
                       return;
                     }
@@ -3139,9 +3190,11 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     final String finalPayerName;
                     if (_isInKindCustomMember) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                            appTr(
+                              'Hệ thống chỉ ghi nhận đóng góp cho thành viên có hồ sơ.',
+                            ),
                           ),
                         ),
                       );
@@ -3155,8 +3208,10 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                           .firstOrNull;
                       if (found == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Vui lòng chọn thành viên đóng góp.'),
+                          SnackBar(
+                            content: Text(
+                              appTr('Vui lòng chọn thành viên đóng góp.'),
+                            ),
                           ),
                         );
                         return;
@@ -3179,7 +3234,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                             quantity: qty,
                             unit: _unitController.text.trim().isNotEmpty
                                 ? _unitController.text.trim()
-                                : 'món',
+                                : appTr('món'),
                             conversionMethod: _conversionMethod,
                             convertedMonetaryValue: val,
                           );
@@ -3188,8 +3243,8 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     });
                   },
             icon: const Icon(Icons.check_circle, size: 20),
-            label: const Text(
-              'Tiếp Nhận Hiện Vật & Xuất Phiếu',
+            label: Text(
+              appTr('Tiếp Nhận Hiện Vật & Xuất Phiếu'),
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             style: ElevatedButton.styleFrom(

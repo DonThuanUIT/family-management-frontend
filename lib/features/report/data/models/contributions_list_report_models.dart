@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bộ lọc loại đóng góp trên Báo cáo Danh sách Đóng góp (US-68).
 enum ContributionReportTypeFilter {
   all(null, 'Tất cả'),
@@ -11,9 +13,10 @@ enum ContributionReportTypeFilter {
   inKind('InKind', 'Hiện vật');
 
   final String? queryValue;
-  final String label;
+  final String _label;
+  String get label => appTr(_label);
 
-  const ContributionReportTypeFilter(this.queryValue, this.label);
+  const ContributionReportTypeFilter(this.queryValue, this._label);
 
   static ContributionReportTypeFilter fromQuery(String? raw) {
     final lower = (raw ?? '').trim().toLowerCase();
@@ -281,12 +284,12 @@ class ContributionReportRowModel {
       contributionId: json['contributionId']?.toString() ?? '',
       contributionDate: _parseDateTime(json['contributionDate']),
       eventId: json['eventId']?.toString() ?? '',
-      eventName: json['eventName']?.toString() ?? 'Sự kiện dòng họ',
+      eventName: json['eventName']?.toString() ?? appTr('Sự kiện dòng họ'),
       memberId: json['memberId']?.toString() ?? '',
       memberFullName:
-          json['memberFullName']?.toString() ?? 'Thành viên dòng họ',
+          json['memberFullName']?.toString() ?? appTr('Thành viên dòng họ'),
       branchId: json['branchId']?.toString() ?? '',
-      branchName: json['branchName']?.toString() ?? 'Chưa xác định chi',
+      branchName: json['branchName']?.toString() ?? appTr('Chưa xác định chi'),
       contributionType: json['contributionType']?.toString() ?? 'Cash',
       cashAmount: _parseNullableDouble(json['cashAmount']),
       paymentMethod: json['paymentMethod']?.toString(),
@@ -307,13 +310,14 @@ class ContributionReportRowModel {
   bool get isCash => contributionType.trim().toLowerCase() == 'cash';
   bool get isInKind => !isCash;
 
-  String get contributionTypeDisplayName => isCash ? 'Tiền mặt' : 'Hiện vật';
+  String get contributionTypeDisplayName =>
+      isCash ? appTr('Tiền mặt') : appTr('Hiện vật');
 
   String get paymentMethodDisplayName {
     final normalized = (paymentMethod ?? '').trim().toLowerCase();
     return switch (normalized) {
-      'cash' => 'Tiền mặt trực tiếp',
-      'banktransfer' => 'Chuyển khoản ngân hàng',
+      'cash' => appTr('Tiền mặt trực tiếp'),
+      'banktransfer' => appTr('Chuyển khoản ngân hàng'),
       _ => paymentMethod ?? '',
     };
   }
@@ -321,9 +325,9 @@ class ContributionReportRowModel {
   String get conversionMethodDisplayName {
     final normalized = (conversionMethod ?? '').trim().toLowerCase();
     return switch (normalized) {
-      'btcbenchmark' => 'Định giá BTC',
-      'invoice' => 'Theo hóa đơn',
-      'agreement' => 'Theo thỏa thuận',
+      'btcbenchmark' => appTr('Định giá BTC'),
+      'invoice' => appTr('Theo hóa đơn'),
+      'agreement' => appTr('Theo thỏa thuận'),
       _ => conversionMethod ?? '',
     };
   }
@@ -331,11 +335,11 @@ class ContributionReportRowModel {
   String get inKindStatusDisplayName {
     final normalized = (inKindStatus ?? '').trim().toLowerCase();
     return switch (normalized) {
-      'pending' => 'Chờ xử lý',
-      'consumed' => 'Đã dùng cho lễ',
-      'returned' => 'Đã trả lại',
-      'addedtocommonassets' => 'Nhập tài sản chung',
-      _ => inKindStatus ?? 'Chờ xử lý',
+      'pending' => appTr('Chờ xử lý'),
+      'consumed' => appTr('Đã dùng cho lễ'),
+      'returned' => appTr('Đã trả lại'),
+      'addedtocommonassets' => appTr('Nhập tài sản chung'),
+      _ => inKindStatus ?? appTr('Chờ xử lý'),
     };
   }
 

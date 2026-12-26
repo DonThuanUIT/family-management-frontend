@@ -14,6 +14,8 @@ import '../widgets/issued_codes_mobile_list.dart';
 import '../widgets/issued_codes_table.dart';
 import '../widgets/pedigree_structure_card.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class ClanInvitesScreen extends ConsumerStatefulWidget {
   final String? initialBranchId;
 
@@ -233,11 +235,11 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
   }
 
   Widget _noticeContent() {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Cơ Chế Phân Cấp Hồ Sơ & Mật Khóa Nhánh Tộc',
+          appTr('Cơ Chế Phân Cấp Hồ Sơ & Mật Khóa Nhánh Tộc'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
@@ -246,7 +248,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         ),
         SizedBox(height: 4),
         Text(
-          'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ năm 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
+          appTr(
+            'Tất cả mã phát hành được ràng buộc trực tiếp với tọa độ phả hệ năm 2026. Con cháu sau khi mở liên kết sẽ kế thừa đúng chi phái mà không cần hội đồng duyệt lại.',
+          ),
           style: TextStyle(
             fontSize: 12,
             height: 1.4,
@@ -262,7 +266,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
     final session = ref.watch(dualRbacSessionProvider);
     final scopedBranchLabel = state.availableBranches.isNotEmpty
         ? state.availableBranches.first.name
-        : (session.branchName.isNotEmpty ? session.branchName : 'Chi quản lý');
+        : (session.branchName.isNotEmpty
+              ? session.branchName
+              : appTr('Chi quản lý'));
 
     return Wrap(
       spacing: 8,
@@ -286,7 +292,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Phạm vi nhánh: $scopedBranchLabel',
+                  appTr('Phạm vi nhánh: $scopedBranchLabel'),
                   style: const TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
@@ -312,7 +318,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                 color: AppColors.inkSecondary,
               ),
               children: [
-                const TextSpan(text: 'Mã Tộc: '),
+                TextSpan(text: appTr('Mã Tộc: ')),
                 TextSpan(
                   text:
                       ref
@@ -338,13 +344,13 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: AppColors.emerald.withAlpha(70)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.lock_reset, size: 14, color: AppColors.emerald),
               SizedBox(width: 4),
               Text(
-                'Xác thực mật mã',
+                appTr('Xác thực mật mã'),
                 style: TextStyle(
                   fontFamily: AppTypography.monoFamily,
                   fontSize: 11,
@@ -371,14 +377,14 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.primary.withAlpha(45)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.badge_outlined, size: 14, color: AppColors.primary),
               SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Quản Trị Thành Viên & Phân Cấp',
+                  appTr('Quản Trị Thành Viên & Phân Cấp'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
@@ -390,8 +396,8 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả',
+        Text(
+          appTr('Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả'),
           style: TextStyle(
             fontFamily: AppTypography.serif,
             fontSize: 24,
@@ -400,8 +406,10 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Định vị trước vị trí con cháu trên cây phả hệ, xuất mã liên kết để con cháu tự nhập vị trí không cần duyệt thủ công.',
+        Text(
+          appTr(
+            'Định vị trước vị trí con cháu trên cây phả hệ, xuất mã liên kết để con cháu tự nhập vị trí không cần duyệt thủ công.',
+          ),
           style: TextStyle(fontSize: 14, color: AppColors.inkSecondary),
         ),
       ],
@@ -487,7 +495,9 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               runSpacing: 8,
               children: [
                 Text(
-                  'Hiển thị ${state.paginatedCodes.length} trong tổng số ${state.filteredCodes.length} mã đã cấp phát',
+                  appTr(
+                    'Hiển thị ${state.paginatedCodes.length} trong tổng số ${state.filteredCodes.length} mã đã cấp phát',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
@@ -508,8 +518,8 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
                         ),
                         minimumSize: const Size(50, 30),
                       ),
-                      child: const Text(
-                        'Trước',
+                      child: Text(
+                        appTr('Trước'),
                         style: TextStyle(fontSize: 12),
                       ),
                     ),
@@ -572,8 +582,8 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
       spacing: 8,
       runSpacing: 4,
       children: [
-        const Text(
-          'Danh Sách Mã Liên Kết Đã Phát Hành',
+        Text(
+          appTr('Danh Sách Mã Liên Kết Đã Phát Hành'),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 15,
@@ -588,7 +598,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            '${state.issuedCodes.length} mã',
+            appTr('${state.issuedCodes.length} mã'),
             style: const TextStyle(
               fontFamily: AppTypography.monoFamily,
               fontSize: 11,
@@ -667,13 +677,13 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         chip(
-          label: 'Tất cả',
+          label: appTr('Tất cả'),
           count: state.issuedCodes.length,
           isSelected: current == null,
           onTap: () => notifier.setCodeStatusFilter(null),
         ),
         chip(
-          label: 'Hoạt Động',
+          label: appTr('Hoạt Động'),
           count: state.activeCount,
           isSelected: current == InvitationCodeStatus.active,
           activeColor: const Color(0xFF006E2A),
@@ -681,7 +691,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               notifier.setCodeStatusFilter(InvitationCodeStatus.active),
         ),
         chip(
-          label: 'Đã Dùng Hết',
+          label: appTr('Đã Dùng Hết'),
           count: state.usedUpCount,
           isSelected: current == InvitationCodeStatus.usedUp,
           activeColor: const Color(0xFF4A148C),
@@ -689,7 +699,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               notifier.setCodeStatusFilter(InvitationCodeStatus.usedUp),
         ),
         chip(
-          label: 'Hết Hạn',
+          label: appTr('Hết Hạn'),
           count: state.expiredCount,
           isSelected: current == InvitationCodeStatus.expired,
           activeColor: const Color(0xFF7A5900),
@@ -697,7 +707,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               notifier.setCodeStatusFilter(InvitationCodeStatus.expired),
         ),
         chip(
-          label: 'Đã Thu Hồi',
+          label: appTr('Đã Thu Hồi'),
           count: state.revokedCount,
           isSelected: current == InvitationCodeStatus.revoked,
           activeColor: const Color(0xFFBA1A1A),
@@ -718,8 +728,8 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         ElevatedButton.icon(
           onPressed: () => CreateGeneralInviteDialog.show(context),
           icon: const Icon(Icons.add_rounded, size: 16),
-          label: const Text(
-            'Tạo Mã Mới',
+          label: Text(
+            appTr('Tạo Mã Mới'),
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
           style: ElevatedButton.styleFrom(
@@ -740,7 +750,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
             controller: _searchController,
             style: const TextStyle(fontSize: 12),
             decoration: InputDecoration(
-              hintText: 'Tìm theo tên hoặc mã...',
+              hintText: appTr('Tìm theo tên hoặc mã...'),
               hintStyle: const TextStyle(
                 fontSize: 12,
                 color: Color(0xFF9E928E),
@@ -771,26 +781,26 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
 
         // Popup filter trạng thái
         PopupMenuButton<InvitationCodeStatus?>(
-          tooltip: 'Lọc trạng thái mã',
+          tooltip: appTr('Lọc trạng thái mã'),
           initialValue: state.codeStatusFilter,
           onSelected: (val) => notifier.setCodeStatusFilter(val),
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: null, child: Text('Tất cả trạng thái')),
+          itemBuilder: (context) => [
+            PopupMenuItem(value: null, child: Text(appTr('Tất cả trạng thái'))),
             PopupMenuItem(
               value: InvitationCodeStatus.active,
-              child: Text('🟢 Hoạt Động'),
+              child: Text(appTr('🟢 Hoạt Động')),
             ),
             PopupMenuItem(
               value: InvitationCodeStatus.usedUp,
-              child: Text('🟣 Đã Dùng Hết'),
+              child: Text(appTr('🟣 Đã Dùng Hết')),
             ),
             PopupMenuItem(
               value: InvitationCodeStatus.expired,
-              child: Text('🟡 Hết Hạn'),
+              child: Text(appTr('🟡 Hết Hạn')),
             ),
             PopupMenuItem(
               value: InvitationCodeStatus.revoked,
-              child: Text('🔴 Đã Thu Hồi'),
+              child: Text(appTr('🔴 Đã Thu Hồi')),
             ),
           ],
           child: Container(

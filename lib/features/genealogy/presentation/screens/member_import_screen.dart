@@ -9,6 +9,8 @@ import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../providers/member_import_provider.dart';
 import '../widgets/member_import_preview_table.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Nhập hàng loạt thành viên từ file Excel (.xlsx) / CSV (.csv) (US-31).
 class MemberImportScreen extends ConsumerWidget {
   const MemberImportScreen({super.key});
@@ -49,8 +51,8 @@ class MemberImportScreen extends ConsumerWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã tải tệp mẫu Excel.'),
+          SnackBar(
+            content: Text(appTr('Đã tải tệp mẫu Excel.')),
             backgroundColor: Colors.green,
           ),
         );
@@ -95,7 +97,9 @@ class MemberImportScreen extends ConsumerWidget {
     final confirmResult = state.confirmResult;
     final resultMessage = confirmResult == null
         ? ''
-        : '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập ${confirmResult.insertedCount} thành viên'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}';
+        : appTr(
+            '${confirmResult.insertedCount == 0 ? 'Không có thành viên nào được nhập' : 'Đã nhập ${confirmResult.insertedCount} thành viên'}${confirmResult.skippedCount > 0 ? ' (bỏ qua ${confirmResult.skippedCount} dòng không hợp lệ).' : '.'}',
+          );
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(
@@ -124,11 +128,11 @@ class MemberImportScreen extends ConsumerWidget {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Nhập danh sách thành viên',
+                          appTr('Nhập danh sách thành viên'),
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -137,7 +141,9 @@ class MemberImportScreen extends ConsumerWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Tải tệp mẫu và điền thông tin. Sau khi chọn tệp, bạn có thể xem và sửa các dòng có lỗi trước khi nhập.',
+                          appTr(
+                            'Tải tệp mẫu và điền thông tin. Sau khi chọn tệp, bạn có thể xem và sửa các dòng có lỗi trước khi nhập.',
+                          ),
                           style: TextStyle(
                             color: Color(0xFF54433E),
                             fontSize: 13,
@@ -159,7 +165,7 @@ class MemberImportScreen extends ConsumerWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.download_outlined),
-                      label: const Text('Tải tệp mẫu Excel'),
+                      label: Text(appTr('Tải tệp mẫu Excel')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _primaryColor,
                         side: const BorderSide(color: _primaryColor),
@@ -209,7 +215,7 @@ class MemberImportScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   state.selectedFileName ??
-                                      'Chưa chọn tệp Excel hoặc CSV.',
+                                      appTr('Chưa chọn tệp Excel hoặc CSV.'),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15,
@@ -219,8 +225,12 @@ class MemberImportScreen extends ConsumerWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   state.selectedFileSizeBytes != null
-                                      ? 'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng'
-                                      : 'Tệp Excel (.xlsx) hoặc CSV (UTF-8), tối đa 5 MB và 1.000 dòng.',
+                                      ? appTr(
+                                          'Dung lượng: ${(state.selectedFileSizeBytes! / 1024).toStringAsFixed(1)} KB • Tối đa 5 MB / 1.000 dòng',
+                                        )
+                                      : appTr(
+                                          'Tệp Excel (.xlsx) hoặc CSV (UTF-8), tối đa 5 MB và 1.000 dòng.',
+                                        ),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Color(0xFF54433E),
@@ -250,8 +260,8 @@ class MemberImportScreen extends ConsumerWidget {
                             : const Icon(Icons.folder_open),
                         label: Text(
                           state.isUploadingPreview
-                              ? 'Đang kiểm tra tệp...'
-                              : 'Chọn tệp Excel hoặc CSV',
+                              ? appTr('Đang kiểm tra tệp...')
+                              : appTr('Chọn tệp Excel hoặc CSV'),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
@@ -337,7 +347,9 @@ class MemberImportScreen extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        'Dòng ${row.rowNumber}: ${row.errors.join('; ')}',
+                        appTr(
+                          'Dòng ${row.rowNumber}: ${row.errors.join('; ')}',
+                        ),
                       ),
                     ),
 
@@ -355,17 +367,17 @@ class MemberImportScreen extends ConsumerWidget {
                         runSpacing: 8,
                         children: [
                           _StatChip(
-                            label: 'Tổng: ${preview.totalRows}',
+                            label: appTr('Tổng: ${preview.totalRows}'),
                             color: Colors.blueGrey.shade700,
                             bgColor: Colors.blueGrey.shade50,
                           ),
                           _StatChip(
-                            label: 'Hợp lệ: ${preview.validCount}',
+                            label: appTr('Hợp lệ: ${preview.validCount}'),
                             color: Colors.green.shade800,
                             bgColor: Colors.green.shade50,
                           ),
                           _StatChip(
-                            label: 'Lỗi: ${preview.errorCount}',
+                            label: appTr('Lỗi: ${preview.errorCount}'),
                             color: Colors.red.shade800,
                             bgColor: Colors.red.shade50,
                           ),
@@ -375,7 +387,7 @@ class MemberImportScreen extends ConsumerWidget {
                         spacing: 8,
                         children: [
                           ChoiceChip(
-                            label: const Text('Tất cả'),
+                            label: Text(appTr('Tất cả')),
                             selected:
                                 state.filterMode == MemberImportFilterMode.all,
                             onSelected: (_) => ref
@@ -383,7 +395,7 @@ class MemberImportScreen extends ConsumerWidget {
                                 .setFilterMode(MemberImportFilterMode.all),
                           ),
                           ChoiceChip(
-                            label: const Text('Hợp lệ'),
+                            label: Text(appTr('Hợp lệ')),
                             selected:
                                 state.filterMode ==
                                 MemberImportFilterMode.validOnly,
@@ -394,7 +406,7 @@ class MemberImportScreen extends ConsumerWidget {
                                 ),
                           ),
                           ChoiceChip(
-                            label: const Text('Bị lỗi'),
+                            label: Text(appTr('Bị lỗi')),
                             selected:
                                 state.filterMode ==
                                 MemberImportFilterMode.errorOnly,
@@ -439,7 +451,9 @@ class MemberImportScreen extends ConsumerWidget {
                                 ),
                               )
                             : const Icon(Icons.playlist_add_check),
-                        label: Text('Nhập ${preview.validCount} thành viên'),
+                        label: Text(
+                          appTr('Nhập ${preview.validCount} thành viên'),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green.shade700,
                           foregroundColor: Colors.white,

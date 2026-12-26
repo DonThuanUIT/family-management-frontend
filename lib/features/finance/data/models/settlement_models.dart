@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/formatters.dart';
 import 'advance_voucher_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái của Phiếu quyết toán chi tiêu thực tế (US-54, US-55, US-56, US-12).
 enum ExpenseSettlementStatusEnum {
   awaitingVerification('ChoDoiSoat', 'Chờ đối soát'),
@@ -12,9 +14,10 @@ enum ExpenseSettlementStatusEnum {
   settled('Settled', 'Đã hoàn tất');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const ExpenseSettlementStatusEnum(this.code, this.displayName);
+  const ExpenseSettlementStatusEnum(this.code, this._displayName);
 
   static ExpenseSettlementStatusEnum fromCode(String? code) {
     if (code == null) return ExpenseSettlementStatusEnum.awaitingVerification;
@@ -170,11 +173,11 @@ class SettlementModel {
 
   String get differenceDescription {
     if (isDeficit) {
-      return 'Quỹ cần chi bù $formattedDifferenceAmount';
+      return appTr('Quỹ cần chi bù $formattedDifferenceAmount');
     } else if (isRefund) {
-      return 'Thành viên hoàn ứng $formattedDifferenceAmount';
+      return appTr('Thành viên hoàn ứng $formattedDifferenceAmount');
     }
-    return 'Khớp hoàn toàn (0 đ)';
+    return appTr('Khớp hoàn toàn (0 đ)');
   }
 
   /// Danh sách URLs nếu hóa đơn được lưu nhiều ảnh cách nhau dấu phẩy hoặc chấm phẩy

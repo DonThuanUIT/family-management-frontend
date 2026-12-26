@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../member_media/presentation/widgets/private_media_image.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Avatar thành viên hiển thị trên sơ đồ Cây Phả Hệ:
 /// - Nếu thành viên đã có `avatarUrl`: tải ảnh bảo mật qua [PrivateMediaImage].
 /// - Nếu chưa có ảnh đại diện: vẽ hình đại diện silhouette mặc định tối giản, sắc nét ở mọi mức zoom.
@@ -47,7 +49,7 @@ class GenealogyMemberAvatar extends StatelessWidget {
                   attachmentId: null,
                   version: avatarUrl.hashCode,
                 ),
-                label: 'Ảnh chân dung $fullName',
+                label: appTr('Ảnh chân dung $fullName'),
                 size: size,
               ),
             ),

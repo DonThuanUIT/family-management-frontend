@@ -7,6 +7,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/task_models.dart';
 import '../providers/task_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class TaskWorkflowActions extends ConsumerStatefulWidget {
   final TaskModel task;
   final bool isClosed;
@@ -41,7 +43,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
         setState(
           () => _error = e is Failure
               ? e.message
-              : 'Không thể lưu công việc. Vui lòng thử lại.',
+              : appTr('Không thể lưu công việc. Vui lòng thử lại.'),
         );
       }
     } finally {
@@ -65,7 +67,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               result.percent,
               result.text,
             ),
-      reject ? 'Đã từ chối công việc' : 'Đã cập nhật tiến độ',
+      reject ? appTr('Đã từ chối công việc') : appTr('Đã cập nhật tiến độ'),
     );
   }
 
@@ -93,7 +95,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
           Row(
             children: [
               Text(
-                'Tiến độ: ${task.progressPercent}%',
+                appTr('Tiến độ: ${task.progressPercent}%'),
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
@@ -114,8 +116,8 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                       color: AppColors.amber.withValues(alpha: 0.35),
                     ),
                   ),
-                  child: const Text(
-                    'Chờ nhận việc',
+                  child: Text(
+                    appTr('Chờ nhận việc'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -146,7 +148,9 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  'Đã nhận: ${AppFormatters.formatDateTime(task.acceptedAt!)}',
+                  appTr(
+                    'Đã nhận: ${AppFormatters.formatDateTime(task.acceptedAt!)}',
+                  ),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: AppColors.inkSecondary,
@@ -157,7 +161,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  'Lý do từ chối: ${task.rejectionReason}',
+                  appTr('Lý do từ chối: ${task.rejectionReason}'),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: AppColors.danger,
@@ -168,7 +172,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  'Ghi chú: ${task.progressNote}',
+                  appTr('Ghi chú: ${task.progressNote}'),
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: AppColors.inkSecondary,
@@ -177,7 +181,9 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               ),
             if (task.completedAt != null)
               Text(
-                'Hoàn thành lúc: ${AppFormatters.formatDateTime(task.completedAt!)}',
+                appTr(
+                  'Hoàn thành lúc: ${AppFormatters.formatDateTime(task.completedAt!)}',
+                ),
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -219,10 +225,10 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                             () => ref
                                 .read(taskListProvider(task.eventId).notifier)
                                 .respond(task.taskId),
-                            'Đã nhận công việc',
+                            appTr('Đã nhận công việc'),
                           ),
                     icon: const Icon(Icons.check_circle_outline, size: 16),
-                    label: const Text('Nhận việc'),
+                    label: Text(appTr('Nhận việc')),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.emerald,
                       backgroundColor: AppColors.emeraldSoft,
@@ -243,7 +249,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                   TextButton.icon(
                     onPressed: _busy ? null : () => _edit(reject: true),
                     icon: const Icon(Icons.cancel_outlined, size: 16),
-                    label: const Text('Từ chối'),
+                    label: Text(appTr('Từ chối')),
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.danger,
                       backgroundColor: AppColors.dangerSoft,
@@ -264,7 +270,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _edit(reject: false),
                     icon: const Icon(Icons.trending_up_rounded, size: 16),
-                    label: const Text('Cập nhật tiến độ'),
+                    label: Text(appTr('Cập nhật tiến độ')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.ink,
                       backgroundColor: AppColors.surface,
@@ -287,10 +293,10 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                             () => ref
                                 .read(taskListProvider(task.eventId).notifier)
                                 .completeTask(task.taskId),
-                            'Đã hoàn thành công việc',
+                            appTr('Đã hoàn thành công việc'),
                           ),
                     icon: const Icon(Icons.task_alt_rounded, size: 16),
-                    label: const Text('Hoàn thành công việc'),
+                    label: Text(appTr('Hoàn thành công việc')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -361,7 +367,9 @@ class _InputState extends State<_WorkInputDialog> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            widget.reject ? 'Từ chối công việc' : 'Cập nhật tiến độ',
+            widget.reject
+                ? appTr('Từ chối công việc')
+                : appTr('Cập nhật tiến độ'),
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -384,15 +392,15 @@ class _InputState extends State<_WorkInputDialog> {
                 TextFormField(
                   controller: _percent,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Tiến độ (%)',
-                    hintText: 'Nhập từ 0 đến 100',
+                  decoration: InputDecoration(
+                    labelText: appTr('Tiến độ (%)'),
+                    hintText: appTr('Nhập từ 0 đến 100'),
                     prefixIcon: Icon(Icons.percent_rounded, size: 18),
                   ),
                   validator: (v) {
                     final n = int.tryParse(v ?? '');
                     return n == null || n < 0 || n > 100
-                        ? 'Nhập số nguyên từ 0 đến 100'
+                        ? appTr('Nhập số nguyên từ 0 đến 100')
                         : null;
                   },
                 ),
@@ -404,15 +412,17 @@ class _InputState extends State<_WorkInputDialog> {
                 maxLength: widget.reject ? 1000 : 2000,
                 decoration: InputDecoration(
                   labelText: widget.reject
-                      ? 'Lý do từ chối *'
-                      : 'Ghi chú tiến độ',
+                      ? appTr('Lý do từ chối *')
+                      : appTr('Ghi chú tiến độ'),
                   hintText: widget.reject
-                      ? 'Nhập lý do không thể nhận công việc...'
-                      : 'Mô tả các hạng mục đã hoàn thành hoặc vướng mắc...',
+                      ? appTr('Nhập lý do không thể nhận công việc...')
+                      : appTr(
+                          'Mô tả các hạng mục đã hoàn thành hoặc vướng mắc...',
+                        ),
                   alignLabelWithHint: true,
                 ),
                 validator: (v) => widget.reject && (v?.trim().isEmpty ?? true)
-                    ? 'Vui lòng nhập lý do từ chối'
+                    ? appTr('Vui lòng nhập lý do từ chối')
                     : null,
               ),
             ],
@@ -423,7 +433,7 @@ class _InputState extends State<_WorkInputDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
+        child: Text(appTr('Hủy')),
       ),
       FilledButton(
         onPressed: () {
@@ -441,7 +451,9 @@ class _InputState extends State<_WorkInputDialog> {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: Text(widget.reject ? 'Từ chối công việc' : 'Lưu tiến độ'),
+        child: Text(
+          widget.reject ? appTr('Từ chối công việc') : appTr('Lưu tiến độ'),
+        ),
       ),
     ],
   );

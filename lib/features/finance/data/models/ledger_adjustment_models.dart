@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/vietnamese_lunar_calendar.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Loại giao dịch trong Sổ cái Quỹ chung bất biến (NFR-01 / US-15 / US-60 / US-62).
 enum LedgerTransactionTypeEnum {
   surplusTransfer('SurplusTransfer', 'Chuyển tiền dư sự kiện'),
@@ -13,9 +15,10 @@ enum LedgerTransactionTypeEnum {
   openingBalanceCarryForward('OpeningBalanceCarryForward', 'Chốt số dư đầu kỳ');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const LedgerTransactionTypeEnum(this.code, this.displayName);
+  const LedgerTransactionTypeEnum(this.code, this._displayName);
 
   static LedgerTransactionTypeEnum fromCode(String? code) {
     if (code == null || code.trim().isEmpty) {
@@ -287,7 +290,7 @@ class LedgerHistoryItemModel {
     final lunar = VietnameseLunarCalendar.convertSolarToLunar(
       createdAt.toLocal(),
     );
-    return '${lunar.toShortAnniversaryString()} ÂL';
+    return appTr('${lunar.toShortAnniversaryString()} ÂL');
   }
 
   factory LedgerHistoryItemModel.fromJson(Map<String, dynamic> json) {

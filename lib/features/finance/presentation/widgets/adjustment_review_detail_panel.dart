@@ -12,6 +12,8 @@ import '../../data/repositories/ledger_repository_impl.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối chi tiết thẩm định 1 Đề xuất bù trừ Sổ cái (US-59).
 class AdjustmentReviewDetailPanel extends ConsumerStatefulWidget {
   final LedgerAdjustmentRequestModel request;
@@ -39,14 +41,14 @@ class _AdjustmentReviewDetailPanelState
   bool _downloadingEvidence = false;
 
   String _spokenWords(double signedAmount) {
-    if (signedAmount == 0) return 'Không đồng chẵn';
+    if (signedAmount == 0) return appTr('Không đồng chẵn');
     final absWords = VietnameseMoneyConverter.toWords(signedAmount.abs());
     final cleanAbs = absWords.isNotEmpty
         ? '${absWords[0].toLowerCase()}${absWords.substring(1)}'
-        : 'không đồng chẵn';
+        : appTr('không đồng chẵn');
     return signedAmount > 0
-        ? 'Cộng (tăng quỹ) $cleanAbs'
-        : 'Trừ (giảm quỹ) $cleanAbs';
+        ? appTr('Cộng (tăng quỹ) $cleanAbs')
+        : appTr('Trừ (giảm quỹ) $cleanAbs');
   }
 
   Future<void> _copyText(String value, String successMessage) async {
@@ -129,7 +131,7 @@ class _AdjustmentReviewDetailPanelState
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Icons.download_outlined, size: 18),
-                      label: const Text('Lưu về máy'),
+                      label: Text(appTr('Lưu về máy')),
                     ),
                   ),
                 ],
@@ -144,7 +146,7 @@ class _AdjustmentReviewDetailPanelState
         if (mounted && saved) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Đã tải xuống biên bản $fileName'),
+              content: Text(appTr('Đã tải xuống biên bản $fileName')),
               backgroundColor: AppTheme.immutableLedgerTeal,
               behavior: SnackBarBehavior.floating,
             ),
@@ -155,7 +157,9 @@ class _AdjustmentReviewDetailPanelState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể mở biên bản: ${formatLedgerFailure(e)}'),
+            content: Text(
+              appTr('Không thể mở biên bản: ${formatLedgerFailure(e)}'),
+            ),
             backgroundColor: const Color(0xFFBA1A1A),
             behavior: SnackBarBehavior.floating,
           ),
@@ -262,7 +266,9 @@ class _AdjustmentReviewDetailPanelState
               ),
               const SizedBox(height: 8),
               Text(
-                'Người lập: ${req.proposedByAccountId} • ${req.formattedCreatedAt}',
+                appTr(
+                  'Người lập: ${req.proposedByAccountId} • ${req.formattedCreatedAt}',
+                ),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF58413F)),
               ),
               const Divider(height: 24, color: Color(0xFFEFECE6)),
@@ -285,7 +291,7 @@ class _AdjustmentReviewDetailPanelState
                       alignment: WrapAlignment.spaceBetween,
                       children: [
                         Text(
-                          'KHOẢN BÙ TRỪ ĐỀ XUẤT',
+                          appTr('KHOẢN BÙ TRỪ ĐỀ XUẤT'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -306,7 +312,9 @@ class _AdjustmentReviewDetailPanelState
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Bằng chữ: ${_spokenWords(req.proposedAdjustmentAmount)}',
+                      appTr(
+                        'Bằng chữ: ${_spokenWords(req.proposedAdjustmentAmount)}',
+                      ),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -384,8 +392,8 @@ class _AdjustmentReviewDetailPanelState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Giải Trình & Biên Bản Đính Kèm',
+              Text(
+                appTr('Giải Trình & Biên Bản Đính Kèm'),
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.bold,
@@ -422,7 +430,7 @@ class _AdjustmentReviewDetailPanelState
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '— Người lập: ${req.proposedByAccountId}',
+                      appTr('— Người lập: ${req.proposedByAccountId}'),
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         fontSize: 12.5,
@@ -477,8 +485,8 @@ class _AdjustmentReviewDetailPanelState
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                '1. GIAO DỊCH GỐC',
+              Text(
+                appTr('1. GIAO DỊCH GỐC'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -517,10 +525,10 @@ class _AdjustmentReviewDetailPanelState
           ),
           const SizedBox(height: 6),
           if (widget.isLoadingOriginal && orig == null)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
               child: Text(
-                'Đang tải diễn giải giao dịch gốc...',
+                appTr('Đang tải diễn giải giao dịch gốc...'),
                 style: TextStyle(
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
@@ -539,13 +547,13 @@ class _AdjustmentReviewDetailPanelState
             ),
           const Divider(height: 20, color: Color(0xFFE6DFD8)),
           _ComparisonMetricRow(
-            label: 'Số tiền gốc:',
+            label: appTr('Số tiền gốc:'),
             value: formatSignedLedgerVnd(req.originalTransactionAmount),
             valueColor: const Color(0xFF1A1C1A),
           ),
           const SizedBox(height: 4),
           _ComparisonMetricRow(
-            label: 'Hiệu lực sau điều chỉnh:',
+            label: appTr('Hiệu lực sau điều chỉnh:'),
             value: formatSignedLedgerVnd(effectiveOriginalAfter),
             valueColor: const Color(0xFF1A1C1A),
           ),
@@ -581,13 +589,13 @@ class _AdjustmentReviewDetailPanelState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Wrap(
+          Wrap(
             spacing: 8,
             runSpacing: 4,
             alignment: WrapAlignment.spaceBetween,
             children: [
               Text(
-                '2. TÁC ĐỘNG QUỸ CHUNG',
+                appTr('2. TÁC ĐỘNG QUỸ CHUNG'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -595,7 +603,7 @@ class _AdjustmentReviewDetailPanelState
                 ),
               ),
               Text(
-                'Chính xác từng đồng',
+                appTr('Chính xác từng đồng'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
@@ -606,19 +614,21 @@ class _AdjustmentReviewDetailPanelState
           ),
           const SizedBox(height: 12),
           _ComparisonMetricRow(
-            label: 'Số dư Quỹ hiện tại:',
+            label: appTr('Số dư Quỹ hiện tại:'),
             value: AppFormatters.formatVnd(widget.currentFundBalance),
             valueColor: const Color(0xFF1A1C1A),
           ),
           const SizedBox(height: 6),
           _ComparisonMetricRow(
-            label: 'Điều chỉnh đề xuất:',
+            label: appTr('Điều chỉnh đề xuất:'),
             value: formatSignedLedgerVnd(req.proposedAdjustmentAmount),
             valueColor: amtColor,
           ),
           const Divider(height: 20, color: Color(0xFFE6DFD8)),
           _ComparisonMetricRow(
-            label: isPending ? 'Số dư Quỹ sau duyệt:' : 'Số dư Quỹ ghi nhận:',
+            label: isPending
+                ? appTr('Số dư Quỹ sau duyệt:')
+                : appTr('Số dư Quỹ ghi nhận:'),
             value: AppFormatters.formatVnd(afterBalance),
             valueColor: isOverdraft
                 ? const Color(0xFFBA1A1A)
@@ -659,7 +669,9 @@ class _AdjustmentReviewDetailPanelState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Số dư Quỹ chung sau điều chỉnh sẽ bị âm (${AppFormatters.formatVnd(projectedFundBalance)}). Hệ thống khóa nút Phê duyệt theo quy tắc Sổ cái bất biến.',
+                    appTr(
+                      'Số dư Quỹ chung sau điều chỉnh sẽ bị âm (${AppFormatters.formatVnd(projectedFundBalance)}). Hệ thống khóa nút Phê duyệt theo quy tắc Sổ cái bất biến.',
+                    ),
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -688,7 +700,9 @@ class _AdjustmentReviewDetailPanelState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Số dư Quỹ chung sau duyệt hợp lệ: Còn ${AppFormatters.formatVnd(projectedFundBalance)} (≥ 0 ₫).',
+                    appTr(
+                      'Số dư Quỹ chung sau duyệt hợp lệ: Còn ${AppFormatters.formatVnd(projectedFundBalance)} (≥ 0 ₫).',
+                    ),
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
@@ -728,8 +742,12 @@ class _AdjustmentReviewDetailPanelState
               Expanded(
                 child: Text(
                   hasEvidence
-                      ? 'Đã đính kèm biên bản chứng từ: Trưởng tộc vui lòng mở xem trước khi phê duyệt.'
-                      : 'Chưa có biên bản đính kèm: Cân nhắc yêu cầu Thủ quỹ bổ sung nếu cần chứng từ đối chiếu.',
+                      ? appTr(
+                          'Đã đính kèm biên bản chứng từ: Trưởng tộc vui lòng mở xem trước khi phê duyệt.',
+                        )
+                      : appTr(
+                          'Chưa có biên bản đính kèm: Cân nhắc yêu cầu Thủ quỹ bổ sung nếu cần chứng từ đối chiếu.',
+                        ),
                   style: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF58413F),
@@ -754,8 +772,8 @@ class _AdjustmentReviewDetailPanelState
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFDFD8D0)),
         ),
-        child: const Text(
-          'Thủ quỹ không đính kèm tệp biên bản cho đề xuất này.',
+        child: Text(
+          appTr('Thủ quỹ không đính kèm tệp biên bản cho đề xuất này.'),
           style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
         ),
       );
@@ -820,8 +838,8 @@ class _AdjustmentReviewDetailPanelState
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'Kho lưu trữ bảo mật nội bộ (Private Storage)',
+                      Text(
+                        appTr('Kho lưu trữ bảo mật nội bộ (Private Storage)'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -855,7 +873,9 @@ class _AdjustmentReviewDetailPanelState
                     )
                   : const Icon(Icons.visibility_outlined, size: 18),
               label: Text(
-                _downloadingEvidence ? 'Đang tải...' : 'Xem / Tải biên bản',
+                _downloadingEvidence
+                    ? appTr('Đang tải...')
+                    : appTr('Xem / Tải biên bản'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -887,9 +907,10 @@ class _AdjustmentReviewDetailPanelState
             ),
           ),
           IconButton(
-            tooltip: 'Sao chép đường dẫn',
+            tooltip: appTr('Sao chép đường dẫn'),
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: () => _copyText(url, 'Đã sao chép đường dẫn biên bản.'),
+            onPressed: () =>
+                _copyText(url, appTr('Đã sao chép đường dẫn biên bản.')),
             icon: const Icon(Icons.copy_rounded, size: 18),
           ),
         ],
@@ -918,7 +939,7 @@ class _AdjustmentReviewDetailPanelState
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -929,7 +950,7 @@ class _AdjustmentReviewDetailPanelState
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Đã Ghi Bút Toán Sổ Cái Bất Biến (SHA-256)',
+                      appTr('Đã Ghi Bút Toán Sổ Cái Bất Biến (SHA-256)'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -963,27 +984,27 @@ class _AdjustmentReviewDetailPanelState
               children: [
                 if (sealed != null) ...[
                   _ComparisonMetricRow(
-                    label: 'Mã giao dịch mới:',
+                    label: appTr('Mã giao dịch mới:'),
                     value: sealed.transactionId,
                     valueColor: AppTheme.immutableLedgerTeal,
                   ),
                   const SizedBox(height: 6),
                 ],
                 _ComparisonMetricRow(
-                  label: 'Người phê duyệt:',
-                  value: req.reviewedByAccountId ?? 'Trưởng tộc',
+                  label: appTr('Người phê duyệt:'),
+                  value: req.reviewedByAccountId ?? appTr('Trưởng tộc'),
                   valueColor: const Color(0xFF1A1C1A),
                 ),
                 if (sealed != null) ...[
                   const SizedBox(height: 6),
                   _ComparisonMetricRow(
-                    label: 'Số dư Quỹ sau ghi sổ:',
+                    label: appTr('Số dư Quỹ sau ghi sổ:'),
                     value: AppFormatters.formatVnd(sealed.runningBalance),
                     valueColor: const Color(0xFF1A1C1A),
                   ),
                   const Divider(height: 20, color: Color(0xFFEFECE6)),
-                  const Text(
-                    'Diễn giải trên Sổ cái:',
+                  Text(
+                    appTr('Diễn giải trên Sổ cái:'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -1002,9 +1023,9 @@ class _AdjustmentReviewDetailPanelState
                     const Divider(height: 20, color: Color(0xFFEFECE6)),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Mã băm khóa cố định (SHA-256):',
+                            appTr('Mã băm khóa cố định (SHA-256):'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -1015,10 +1036,10 @@ class _AdjustmentReviewDetailPanelState
                         TextButton(
                           onPressed: () => _copyText(
                             sealed.recordHash,
-                            'Đã sao chép mã kiểm tra SHA-256.',
+                            appTr('Đã sao chép mã kiểm tra SHA-256.'),
                           ),
-                          child: const Text(
-                            'Sao chép',
+                          child: Text(
+                            appTr('Sao chép'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: AppTheme.immutableLedgerTeal,
@@ -1070,8 +1091,8 @@ class _AdjustmentReviewDetailPanelState
             runSpacing: 4,
             alignment: WrapAlignment.spaceBetween,
             children: [
-              const Text(
-                'Đề Xuất Đã Bị Từ Chối',
+              Text(
+                appTr('Đề Xuất Đã Bị Từ Chối'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -1090,7 +1111,9 @@ class _AdjustmentReviewDetailPanelState
           ),
           const SizedBox(height: 6),
           Text(
-            'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh giao dịch trên Sổ cái.',
+            appTr(
+              'Người xử lý: ${req.reviewedByAccountId ?? 'Trưởng tộc'} • Không phát sinh giao dịch trên Sổ cái.',
+            ),
             style: const TextStyle(fontSize: 13, color: Color(0xFF58413F)),
           ),
           const SizedBox(height: 10),
@@ -1102,7 +1125,7 @@ class _AdjustmentReviewDetailPanelState
               border: Border.all(color: const Color(0xFFFECACA)),
             ),
             child: Text(
-              'Lý do từ chối: ${req.rejectionReason ?? ''}',
+              appTr('Lý do từ chối: ${req.rejectionReason ?? ''}'),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,

@@ -9,6 +9,8 @@ import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AssignRoleBottomSheet extends ConsumerStatefulWidget {
   final RoleScopeType initialScope;
   final String? initialTargetId;
@@ -35,7 +37,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
   final _searchController = TextEditingController();
   final _reasonController = TextEditingController(
-    text: 'Bổ nhiệm nhân sự theo nghị quyết Ban quản lý dòng họ',
+    text: appTr('Bổ nhiệm nhân sự theo nghị quyết Ban quản lý dòng họ'),
   );
 
   bool _isSubmitting = false;
@@ -63,8 +65,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
   Future<void> _submitAssignment() async {
     if (_selectedMemberId == null || _selectedMemberId!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vui lòng chọn thành viên được giao quyền!'),
+        SnackBar(
+          content: Text(appTr('Vui lòng chọn thành viên được giao quyền!')),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -77,8 +79,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
     if (_selectedScope == RoleScopeType.branch) {
       if (_selectedBranchId == null || _selectedBranchId!.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Vui lòng chọn chi nhánh cần bổ nhiệm!'),
+          SnackBar(
+            content: Text(appTr('Vui lòng chọn chi nhánh cần bổ nhiệm!')),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -96,9 +98,11 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
           _selectedEventId!.isEmpty ||
           !openEvents.any((e) => e.eventId == _selectedEventId)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định vai trò!',
+              appTr(
+                'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định vai trò!',
+              ),
             ),
             backgroundColor: AppColors.danger,
           ),
@@ -132,9 +136,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
         SnackBar(
           content: Text(
             success
-                ? 'Đã chỉ định vai trò thành công và lưu vào lịch sử!'
+                ? appTr('Đã chỉ định vai trò thành công và lưu vào lịch sử!')
                 : ref.read(roleManagementProvider).errorMessage ??
-                      'Không thể chỉ định vai trò',
+                      appTr('Không thể chỉ định vai trò'),
           ),
           backgroundColor: success ? AppColors.emerald : AppColors.danger,
         ),
@@ -226,12 +230,12 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Chỉ Định Quyền & Vai trò',
+                            appTr('Chỉ Định Quyền & Vai trò'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -239,7 +243,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                             ),
                           ),
                           Text(
-                            'Cập nhật ma trận phân quyền và lưu vào lịch sử',
+                            appTr(
+                              'Cập nhật ma trận phân quyền và lưu vào lịch sử',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.inkSecondary,
@@ -261,9 +267,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   children: [
                     _buildStepBadge(1),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Chọn Phạm Vi Đảm Trách:',
+                        appTr('Chọn Phạm Vi Đảm Trách:'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
@@ -281,8 +287,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     Expanded(
                       child: _buildScopeCard(
                         scope: RoleScopeType.branch,
-                        title: 'Cấp Chi Nhánh',
-                        subtitle: 'Bổ nhiệm Trưởng Chi',
+                        title: appTr('Cấp Chi Nhánh'),
+                        subtitle: appTr('Bổ nhiệm Trưởng Chi'),
                         icon: Icons.account_tree_outlined,
                       ),
                     ),
@@ -290,8 +296,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     Expanded(
                       child: _buildScopeCard(
                         scope: RoleScopeType.event,
-                        title: 'Cấp Sự Kiện',
-                        subtitle: 'BTC, Thủ Quỹ, Điều Phối',
+                        title: appTr('Cấp Sự Kiện'),
+                        subtitle: appTr('BTC, Thủ Quỹ, Điều Phối'),
                         icon: Icons.festival_outlined,
                       ),
                     ),
@@ -301,8 +307,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
                 // Conditional dropdown based on Scope
                 if (_selectedScope == RoleScopeType.branch) ...[
-                  const Text(
-                    'Chọn Chi Nhánh:',
+                  Text(
+                    appTr('Chọn Chi Nhánh:'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -320,7 +326,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                           (b) => DropdownMenuItem(
                             value: b.branchId,
                             child: Text(
-                              '${b.branchName} ${b.hasRepresentative ? "(Đang có: ${b.representativeFullName})" : "(Khuyết Trưởng Chi)"}',
+                              appTr(
+                                '${b.branchName} ${b.hasRepresentative ? "(Đang có: ${b.representativeFullName})" : "(Khuyết Trưởng Chi)"}',
+                              ),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: b.hasRepresentative
@@ -339,8 +347,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     },
                   ),
                 ] else ...[
-                  const Text(
-                    'Chọn Sự Kiện Cụ Thể:',
+                  Text(
+                    appTr('Chọn Sự Kiện Cụ Thể:'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -353,8 +361,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.borderStrong),
                       ),
-                      child: const Text(
-                        'Không có sự kiện đang mở để chỉ định vai trò (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).',
+                      child: Text(
+                        appTr(
+                          'Không có sự kiện đang mở để chỉ định vai trò (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).',
+                        ),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: AppColors.inkSecondary,
@@ -390,8 +400,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                       },
                     ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Chọn Vai Trò Sự Kiện (Role):',
+                  Text(
+                    appTr('Chọn Vai Trò Sự Kiện (Role):'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
@@ -400,21 +410,21 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                       Expanded(
                         child: _buildRoleChip(
                           AssignableRoleCode.headOfOrganizer,
-                          'Trưởng BTC',
+                          appTr('Trưởng BTC'),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: _buildRoleChip(
                           AssignableRoleCode.eventTreasurer,
-                          'Thủ Quỹ',
+                          appTr('Thủ Quỹ'),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: _buildRoleChip(
                           AssignableRoleCode.organizerMember,
-                          'Thành Viên',
+                          appTr('Thành Viên'),
                         ),
                       ),
                     ],
@@ -432,9 +442,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         children: [
                           _buildStepBadge(2),
                           const SizedBox(width: 8),
-                          const Flexible(
+                          Flexible(
                             child: Text(
-                              'Chọn Thành Viên Thụ Hưởng:',
+                              appTr('Chọn Thành Viên Thụ Hưởng:'),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 12.5,
@@ -447,7 +457,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.verified_user,
@@ -456,7 +466,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                         ),
                         SizedBox(width: 3),
                         Text(
-                          'Chỉ chọn TK Active',
+                          appTr('Chỉ chọn TK Active'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -475,7 +485,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 12),
                   decoration: InputDecoration(
-                    hintText: 'Tìm theo tên hoặc chi tộc...',
+                    hintText: appTr('Tìm theo tên hoặc chi tộc...'),
                     hintStyle: const TextStyle(
                       fontSize: 11.5,
                       color: AppColors.inkMuted,
@@ -503,11 +513,11 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: filteredMembers.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Padding(
                             padding: EdgeInsets.all(16),
                             child: Text(
-                              'Không tìm thấy thành viên nào',
+                              appTr('Không tìm thấy thành viên nào'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.inkMuted,
@@ -530,9 +540,11 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                               onTap: () {
                                 if (isInactive) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.',
+                                        appTr(
+                                          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.',
+                                        ),
                                       ),
                                       backgroundColor: AppColors.danger,
                                     ),
@@ -601,7 +613,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                                           ),
                                           Text(
                                             member.branchName ??
-                                                'Chưa phân chi',
+                                                appTr('Chưa phân chi'),
                                             style: const TextStyle(
                                               fontSize: 10,
                                               color: AppColors.inkMuted,
@@ -623,8 +635,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                                       ),
                                       child: Text(
                                         member.hasActiveAccount
-                                            ? 'Đang hoạt động'
-                                            : 'Chưa kích hoạt',
+                                            ? appTr('Đang hoạt động')
+                                            : appTr('Chưa kích hoạt'),
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
@@ -648,9 +660,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   children: [
                     _buildStepBadge(3),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Lý Do Chỉ Định (Ghi vào lịch sử hệ thống):',
+                        appTr('Lý Do Chỉ Định (Ghi vào lịch sử hệ thống):'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
@@ -666,7 +678,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                   controller: _reasonController,
                   style: const TextStyle(fontSize: 12),
                   decoration: _inputDecoration(
-                    hintText: 'Nhập lý do hoặc căn cứ quyết định...',
+                    hintText: appTr('Nhập lý do hoặc căn cứ quyết định...'),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -689,8 +701,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                           ),
                           side: const BorderSide(color: AppColors.borderStrong),
                         ),
-                        child: const Text(
-                          'Hủy Bỏ',
+                        child: Text(
+                          appTr('Hủy Bỏ'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -728,8 +740,8 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Xác Nhận Chỉ Định',
+                            : Text(
+                                appTr('Xác Nhận Chỉ Định'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

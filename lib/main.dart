@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
+import 'core/l10n/app_translator.dart';
+import 'core/l10n/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'l10n/generated/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,20 +23,24 @@ class FamilyFundApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final locale = ref.watch(appLocaleProvider);
+    AppLocaleStore.currentLocale = locale;
 
     return MaterialApp.router(
-      title: 'FamilyFund • Quản Lý Gia Phả & Quỹ Dòng Họ',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: router,
-      locale: const Locale('vi', 'VN'),
-      supportedLocales: const [Locale('vi', 'VN'), Locale('en', 'US')],
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...AppLocalizations.localizationsDelegates,
         FlutterQuillLocalizations.delegate,
       ],
+      builder: (context, child) => KeyedSubtree(
+        key: ValueKey('locale_${locale.languageCode}'),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

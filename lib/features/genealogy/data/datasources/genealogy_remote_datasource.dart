@@ -11,6 +11,8 @@ import '../models/branch_models.dart';
 import '../models/member_import_models.dart';
 import '../models/privacy_setting_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class GenealogyRemoteDataSource {
   Future<void> updateContact(String memberId, MemberContactRequest request);
   Future<void> createMember(
@@ -120,7 +122,9 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
     final body = status != null && status < 500 ? error.response?.data : null;
     final message = body is Map ? body['message'] : null;
     return DemographicsException(
-      message is String && message.trim().isNotEmpty ? message : fallback,
+      message is String && message.trim().isNotEmpty
+          ? message
+          : appTr(fallback),
       const {},
     );
   }
@@ -142,7 +146,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       throw DemographicsException(
         message is String
             ? message
-            : 'Không thể lưu thành viên. Vui lòng thử lại.',
+            : appTr('Không thể lưu thành viên. Vui lòng thử lại.'),
         errors is Map
             ? errors.map(
                 (key, value) => MapEntry(key.toString(), value.toString()),
@@ -160,12 +164,12 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       if (data != null && data['data'] != null) {
         return BranchDetailDto.fromJson(data['data'] as Map<String, dynamic>);
       }
-      throw Exception('Không nhận được dữ liệu nhánh gốc từ máy chủ');
+      throw Exception(appTr('Không nhận được dữ liệu nhánh gốc từ máy chủ'));
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi tải thông tin nhánh gốc';
+          appTr('Lỗi khi tải thông tin nhánh gốc');
       throw Exception(msg);
     }
   }
@@ -180,12 +184,14 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       if (data != null && data['data'] != null) {
         return BranchDetailDto.fromJson(data['data'] as Map<String, dynamic>);
       }
-      throw Exception('Không nhận được phản hồi sau khi cập nhật nhánh gốc');
+      throw Exception(
+        appTr('Không nhận được phản hồi sau khi cập nhật nhánh gốc'),
+      );
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi cập nhật nhánh gốc';
+          appTr('Lỗi khi cập nhật nhánh gốc');
       throw Exception(msg);
     }
   }
@@ -198,10 +204,12 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       if (data != null && data['data'] != null) {
         return BranchTreeNodeDto.fromJson(data['data'] as Map<String, dynamic>);
       }
-      throw Exception('Không nhận được dữ liệu cây phả hệ');
+      throw Exception(appTr('Không nhận được dữ liệu cây phả hệ'));
     } on DioException catch (e) {
       final msg =
-          e.response?.data?['message'] ?? e.message ?? 'Lỗi khi tải cây phả hệ';
+          e.response?.data?['message'] ??
+          e.message ??
+          appTr('Lỗi khi tải cây phả hệ');
       throw Exception(msg);
     }
   }
@@ -223,7 +231,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi tải thành viên chi nhánh';
+          appTr('Lỗi khi tải thành viên chi nhánh');
       throw Exception(msg);
     }
   }
@@ -240,13 +248,13 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
             )
             .toList();
       }
-      throw const FormatException('Dữ liệu danh sách thành viên không hợp lệ');
+      throw FormatException(appTr('Dữ liệu danh sách thành viên không hợp lệ'));
     } on DioException catch (e) {
       final body = e.response?.data;
       final msg =
           (body is Map ? body['message'] : null) ??
           e.message ??
-          'Lỗi khi tải danh sách thành viên';
+          appTr('Lỗi khi tải danh sách thành viên');
       throw Exception(msg);
     }
   }
@@ -265,12 +273,14 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       if (data != null && data['data'] != null) {
         return BranchDetailDto.fromJson(data['data'] as Map<String, dynamic>);
       }
-      throw Exception('Không nhận được phản hồi sau khi cập nhật chi nhánh');
+      throw Exception(
+        appTr('Không nhận được phản hồi sau khi cập nhật chi nhánh'),
+      );
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi điều chuyển chi nhánh';
+          appTr('Lỗi khi điều chuyển chi nhánh');
       throw Exception(msg);
     }
   }
@@ -286,7 +296,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi điều chuyển thành viên';
+          appTr('Lỗi khi điều chuyển thành viên');
       throw Exception(msg);
     }
   }
@@ -338,7 +348,7 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi tìm kiếm thành viên';
+          appTr('Lỗi khi tìm kiếm thành viên');
       throw Exception(msg);
     }
   }
@@ -353,12 +363,12 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
           data['data'] as Map<String, dynamic>,
         );
       }
-      throw Exception('Không nhận được dữ liệu cài đặt quyền riêng tư');
+      throw Exception(appTr('Không nhận được dữ liệu cài đặt quyền riêng tư'));
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi tải cài đặt quyền riêng tư';
+          appTr('Lỗi khi tải cài đặt quyền riêng tư');
       throw Exception(msg);
     }
   }
@@ -379,13 +389,13 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
         );
       }
       throw Exception(
-        'Không nhận được phản hồi sau khi cập nhật quyền riêng tư',
+        appTr('Không nhận được phản hồi sau khi cập nhật quyền riêng tư'),
       );
     } on DioException catch (e) {
       final msg =
           e.response?.data?['message'] ??
           e.message ??
-          'Lỗi khi cập nhật cài đặt quyền riêng tư';
+          appTr('Lỗi khi cập nhật cài đặt quyền riêng tư');
       throw Exception(msg);
     }
   }
@@ -402,14 +412,18 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
       );
       final data = response.data;
       if (data is! Map || data['success'] != true || data['data'] is! Map) {
-        throw const DemographicsException(
-          'Chưa nhận được xác nhận lưu tình trạng thành viên. Hãy tải lại hồ sơ để kiểm tra.',
+        throw DemographicsException(
+          appTr(
+            'Chưa nhận được xác nhận lưu tình trạng thành viên. Hãy tải lại hồ sơ để kiểm tra.',
+          ),
         );
       }
     } on DioException catch (e) {
       throw _memberWriteError(
         e,
-        fallback: 'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
+        fallback: appTr(
+          'Không lưu được tình trạng thành viên. Vui lòng thử lại.',
+        ),
       );
     }
   }
@@ -428,13 +442,16 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
           bytes[1] != 0x4b ||
           bytes[2] != 3 ||
           bytes[3] != 4) {
-        throw Exception('Không nhận được file Excel mẫu hợp lệ từ máy chủ');
+        throw Exception(
+          appTr('Không nhận được file Excel mẫu hợp lệ từ máy chủ'),
+        );
       }
       return Uint8List.fromList(bytes);
     } on DioException catch (e) {
       final msg = e.response?.data is Map
-          ? (e.response?.data['message']?.toString() ?? 'Lỗi khi tải file mẫu')
-          : (e.message ?? 'Lỗi khi tải file mẫu');
+          ? (e.response?.data['message']?.toString() ??
+                appTr('Lỗi khi tải file mẫu'))
+          : (e.message ?? appTr('Lỗi khi tải file mẫu'));
       throw Exception(msg);
     }
   }
@@ -460,9 +477,9 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
           data['data'] as Map<String, dynamic>,
         );
       }
-      throw Exception('Không nhận được kết quả xem trước từ máy chủ');
+      throw Exception(appTr('Không nhận được kết quả xem trước từ máy chủ'));
     } on DioException catch (e) {
-      throw _memberImportFailure(e, 'Không đọc được tệp thành viên.');
+      throw _memberImportFailure(e, appTr('Không đọc được tệp thành viên.'));
     }
   }
 
@@ -483,9 +500,11 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
           data['data'] as Map<String, dynamic>,
         );
       }
-      throw Exception('Không nhận được phản hồi xác nhận nhập thành viên');
+      throw Exception(
+        appTr('Không nhận được phản hồi xác nhận nhập thành viên'),
+      );
     } on DioException catch (e) {
-      throw _memberImportFailure(e, 'Không thể nhập thành viên.');
+      throw _memberImportFailure(e, appTr('Không thể nhập thành viên.'));
     }
   }
 
@@ -494,13 +513,13 @@ class GenealogyRemoteDataSourceImpl implements GenealogyRemoteDataSource {
     if (response == null) return const NetworkFailure();
     final status = response.statusCode;
     if (status == 401) {
-      return const UnauthorizedFailure(
-        message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      return UnauthorizedFailure(
+        message: appTr('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'),
       );
     }
     if (status == 403) {
-      return const ForbiddenFailure(
-        message: 'Bạn không có quyền nhập thành viên.',
+      return ForbiddenFailure(
+        message: appTr('Bạn không có quyền nhập thành viên.'),
       );
     }
     if (status == 400 || status == 409 || status == 422) {

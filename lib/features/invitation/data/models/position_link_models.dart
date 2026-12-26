@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'invitation_management_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Request DTO để gọi POST /api/v1/branches/{branchId}/virtual-members (US-18).
 class CreateVirtualMemberRequestDto {
   final String fullName;
@@ -371,7 +373,8 @@ class ClaimPositionResponseDto {
       accountId: (json['accountId'] as String?) ?? '',
       phoneNumber: (json['phoneNumber'] as String?) ?? '',
       email: json['email'] as String?,
-      accountStatus: (json['accountStatus'] as String?) ?? 'Đang hoạt động',
+      accountStatus:
+          (json['accountStatus'] as String?) ?? appTr('Đang hoạt động'),
       roles: parsedRoles,
       memberId: (json['memberId'] as String?) ?? '',
       fullName: (json['fullName'] as String?) ?? '',

@@ -20,6 +20,8 @@ import '../widgets/backup_overview_header_card.dart';
 import '../widgets/recovery_history_section.dart';
 import '../widgets/recovery_rehearsal_dialogs.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 typedef SaveBackupArchiveCallback = Future<void> Function(
   Uint8List bytes,
   String baseName,
@@ -71,7 +73,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     if (failure != null) {
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Tạo Sao Lưu',
+        title: appTr('Không Thể Tạo Sao Lưu'),
         error: failure,
       );
       return;
@@ -80,7 +82,9 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Đã tạo bản sao lưu ${created.backupId} (${created.formattedFileSize})',
+            appTr(
+              'Đã tạo bản sao lưu ${created.backupId} (${created.formattedFileSize})',
+            ),
           ),
           backgroundColor: AppColors.emerald,
         ),
@@ -135,7 +139,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     if (failure != null) {
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Tải Tệp Sao Lưu',
+        title: appTr('Không Thể Tải Tệp Sao Lưu'),
         error: failure,
       );
       return;
@@ -143,7 +147,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã tải tệp mã hóa ${result.fileName}'),
+          content: Text(appTr('Đã tải tệp mã hóa ${result.fileName}')),
           backgroundColor: AppColors.emerald,
         ),
       );
@@ -181,7 +185,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
     if (failure != null) {
       await showErrorMessageBox(
         context: context,
-        title: 'Không Thể Chạy Phục Hồi An Toàn',
+        title: appTr('Không Thể Chạy Phục Hồi An Toàn'),
         error: failure,
       );
       return;
@@ -218,8 +222,8 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     }
                   },
                 ),
-                title: const Text(
-                  'Quản Trị Sao Lưu & Phục Hồi',
+                title: Text(
+                  appTr('Quản Trị Sao Lưu & Phục Hồi'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -252,8 +256,8 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       color: AppColors.primary,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Phạm Vi Dành Riêng Cho Quản Trị Viên Hệ Thống',
+                    Text(
+                      appTr('Phạm Vi Dành Riêng Cho Quản Trị Viên Hệ Thống'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 16,
@@ -263,8 +267,10 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác chạy thử khôi phục chỉ dành cho tài khoản Quản trị viên.',
+                    Text(
+                      appTr(
+                        'Tệp sao lưu toàn bộ CSDL chứa dữ liệu của mọi dòng họ và thao tác chạy thử khôi phục chỉ dành cho tài khoản Quản trị viên.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
@@ -286,7 +292,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                         backgroundColor: AppColors.primary,
                       ),
                       icon: const Icon(Icons.home_outlined, size: 18),
-                      label: const Text('Quay Về Trang Chủ'),
+                      label: Text(appTr('Quay Về Trang Chủ')),
                     ),
                   ],
                 ),
@@ -311,7 +317,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
               elevation: 0.5,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
                   size: 18,
@@ -325,11 +331,11 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                   }
                 },
               ),
-              title: const Column(
+              title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Quản Trị Sao Lưu & Phục Hồi',
+                    appTr('Quản Trị Sao Lưu & Phục Hồi'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -340,7 +346,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     ),
                   ),
                   Text(
-                    'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                    appTr('Mã hóa AES-256-GCM • An toàn Sổ cái bất biến'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -353,7 +359,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Làm mới',
+                  tooltip: appTr('Làm mới'),
                   icon: const Icon(Icons.refresh_rounded, size: 20),
                   onPressed: _isBusy ? null : _refreshAll,
                 ),
@@ -402,12 +408,12 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Quản Trị Sao Lưu & Phục Hồi',
+                                  appTr('Quản Trị Sao Lưu & Phục Hồi'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.serif,
                                     fontSize: 17,
@@ -417,7 +423,9 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                                 ),
                                 SizedBox(height: 2),
                                 Text(
-                                  'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                                  appTr(
+                                    'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                                  ),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 12,
@@ -428,7 +436,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Làm mới',
+                            tooltip: appTr('Làm mới'),
                             icon: const Icon(
                               Icons.refresh_rounded,
                               size: 20,
@@ -452,7 +460,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       ),
                     ),
                     error: (err, _) => _ErrorPanel(
-                      title: 'Không thể tải tình trạng sao lưu',
+                      title: appTr('Không thể tải tình trạng sao lưu'),
                       error: err,
                       onRetry: _refreshAll,
                     ),
@@ -477,7 +485,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                       ),
                     ),
                     error: (err, _) => _ErrorPanel(
-                      title: 'Không thể tải lịch sử sao lưu',
+                      title: appTr('Không thể tải lịch sử sao lưu'),
                       error: err,
                       onRetry: _refreshAll,
                     ),
@@ -495,7 +503,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                   recoveriesAsync.when(
                     loading: () => const SizedBox.shrink(),
                     error: (err, _) => _ErrorPanel(
-                      title: 'Không thể tải lịch sử phục hồi thử',
+                      title: appTr('Không thể tải lịch sử phục hồi thử'),
                       error: err,
                       onRetry: _refreshAll,
                     ),
@@ -566,7 +574,7 @@ class _ErrorPanel extends StatelessWidget {
             onPressed: onRetry,
             style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             icon: const Icon(Icons.refresh_rounded, size: 17),
-            label: const Text('Thử lại'),
+            label: Text(appTr('Thử lại')),
           ),
         ],
       ),

@@ -12,6 +12,8 @@ import '../../domain/repositories/genealogy_repository.dart';
 import '../../data/models/branch_models.dart';
 import '../../data/repositories/genealogy_repository_impl.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class RootBranchState {
   final bool isLoading;
   final bool isSaving;
@@ -104,7 +106,7 @@ class RootBranchNotifier extends Notifier<RootBranchState> {
       state = state.copyWith(
         isSaving: false,
         branch: updated,
-        successMessage: 'Cập nhật nhánh gốc thành công!',
+        successMessage: appTr('Cập nhật nhánh gốc thành công!'),
       );
       // Invalidate tree & member providers to refresh cây phả hệ và chi sinh hoạt mới
       ref.invalidate(branchTreeProvider);

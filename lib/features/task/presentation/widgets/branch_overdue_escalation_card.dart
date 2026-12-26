@@ -5,6 +5,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../data/models/task_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ cảnh báo khẩn cấp màu đỏ gửi riêng cho Trưởng chi / Trưởng nhánh (US-47).
 /// Hiển thị danh sách các công việc trễ hạn từ 12 giờ trở lên thuộc chi mình phụ trách,
 /// kèm huy hiệu `⚠️ Trễ [X]h` và nút bấm nhanh "Đôn đốc ngay" chuẩn Stitch W4.
@@ -53,7 +55,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Nhắc tiến độ',
+                    appTr('Nhắc tiến độ'),
                     style: TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 16,
@@ -64,8 +66,10 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   SizedBox(height: 2),
                   Text(
                     onNudge == null
-                        ? 'Chưa hỗ trợ gửi nhắc nhở thủ công. Vui lòng liên hệ trực tiếp.'
-                        : 'Gửi nhắc nhở khẩn tới người phụ trách',
+                        ? appTr(
+                            'Chưa hỗ trợ gửi nhắc nhở thủ công. Vui lòng liên hệ trực tiếp.',
+                          )
+                        : appTr('Gửi nhắc nhở khẩn tới người phụ trách'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -117,7 +121,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Trễ ${overdueHours}h',
+                          appTr('Trễ ${overdueHours}h'),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 10,
@@ -130,7 +134,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Phụ trách: $assigneeName',
+                    appTr('Phụ trách: $assigneeName'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -139,7 +143,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Hạn chót: ${task.formattedDeadline}',
+                    appTr('Hạn chót: ${task.formattedDeadline}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -150,8 +154,8 @@ class BranchOverdueEscalationCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Nội dung tin nhắn nhắc nhở:',
+            Text(
+              appTr('Nội dung tin nhắn nhắc nhở:'),
               style: TextStyle(
                 fontFamily: AppTypography.sans,
                 fontSize: 11.5,
@@ -168,7 +172,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: Text(
-                'Kính gửi $assigneeName, hạng mục "${task.taskName}" đã quá hạn $overdueHours giờ. Đề nghị đồng chí khẩn trương hoàn tất và báo cáo tiến độ tới Trưởng chi.',
+                appTr(
+                  'Kính gửi $assigneeName, hạng mục "${task.taskName}" đã quá hạn $overdueHours giờ. Đề nghị đồng chí khẩn trương hoàn tất và báo cáo tiến độ tới Trưởng chi.',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 11.5,
@@ -182,8 +188,8 @@ class BranchOverdueEscalationCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
-              'Đóng',
+            child: Text(
+              appTr('Đóng'),
               style: TextStyle(color: AppColors.inkSecondary),
             ),
           ),
@@ -195,7 +201,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                     onNudge!(task);
                   },
             icon: const Icon(Icons.send_rounded, size: 15),
-            label: const Text('Gửi Đôn Đốc'),
+            label: Text(appTr('Gửi Đôn Đốc')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
@@ -275,7 +281,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     color: AppColors.danger,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
@@ -285,7 +291,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                       ),
                                       SizedBox(width: 3),
                                       Text(
-                                        'BÁO ĐỘNG VƯỢT CẤP (12H)',
+                                        appTr('BÁO ĐỘNG VƯỢT CẤP (12H)'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 9.5,
@@ -311,7 +317,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                     ),
                                   ),
                                   child: Text(
-                                    '${overdueTasks.length} việc trễ',
+                                    appTr('${overdueTasks.length} việc trễ'),
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 10.5,
@@ -324,7 +330,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              'Cảnh Báo Quá Hạn Thuộc $branchName',
+                              appTr('Cảnh Báo Quá Hạn Thuộc $branchName'),
                               style: const TextStyle(
                                 fontFamily: AppTypography.serif,
                                 fontSize: 14.5,
@@ -350,7 +356,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(color: AppColors.danger.withAlpha(70)),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
@@ -361,7 +367,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Các việc sau đã quá hạn từ 12 giờ. Vui lòng liên hệ trực tiếp với người phụ trách.',
+                            appTr(
+                              'Các việc sau đã quá hạn từ 12 giờ. Vui lòng liên hệ trực tiếp với người phụ trách.',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11,
@@ -436,7 +444,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 3),
                                       Text(
-                                        'Trễ ${overdueHours}h',
+                                        appTr('Trễ ${overdueHours}h'),
                                         style: const TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 10,
@@ -462,7 +470,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    'Phụ trách: $assigneeName',
+                                    appTr('Phụ trách: $assigneeName'),
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -500,7 +508,9 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                               children: [
                                 if (task.advanceBudget > 0)
                                   Text(
-                                    'Tạm ứng: ${task.formattedAdvanceBudget}',
+                                    appTr(
+                                      'Tạm ứng: ${task.formattedAdvanceBudget}',
+                                    ),
                                     style: AppTypography.mono(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w600,
@@ -519,8 +529,8 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                                   ),
                                   label: Text(
                                     onNudge == null
-                                        ? 'Chưa hỗ trợ gửi'
-                                        : 'Nhắc ngay',
+                                        ? appTr('Chưa hỗ trợ gửi')
+                                        : appTr('Nhắc ngay'),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.danger,

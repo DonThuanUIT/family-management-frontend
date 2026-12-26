@@ -7,6 +7,8 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../../event/data/models/event_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Kết quả lựa chọn đối tượng nhận việc từ Assignee Picker.
 class AssigneeSelection {
   final String? memberId;
@@ -35,7 +37,7 @@ class AssigneeSelection {
     if (branchName != null && branchName!.isNotEmpty) {
       return branchName!;
     }
-    return 'Chưa chỉ định';
+    return appTr('Chưa chỉ định');
   }
 }
 
@@ -159,12 +161,12 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           _isLoadingBranches = false;
         });
       } else {
-        throw const FormatException('Dữ liệu cây chi nhánh không hợp lệ');
+        throw FormatException(appTr('Dữ liệu cây chi nhánh không hợp lệ'));
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _branchError = 'Không thể tải cây chi nhánh.';
+        _branchError = appTr('Không thể tải cây chi nhánh.');
         _isLoadingBranches = false;
       });
     }
@@ -234,8 +236,8 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Chọn Đối Tượng Nhận Việc',
+                      Text(
+                        appTr('Chọn Đối Tượng Nhận Việc'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -243,7 +245,9 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                         ),
                       ),
                       Text(
-                        'Tuân thủ bảo mật: Không để lộ SĐT, email, ngày sinh',
+                        appTr(
+                          'Tuân thủ bảo mật: Không để lộ SĐT, email, ngày sinh',
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey.shade600,
@@ -267,14 +271,14 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
             unselectedLabelColor: const Color(0xFF6B5E55),
             indicatorColor: AppTheme.primaryCrimson,
             indicatorWeight: 2.5,
-            tabs: const [
+            tabs: [
               Tab(
                 icon: Icon(Icons.person_outline, size: 18),
-                text: 'Cá Nhân (Gia Phả)',
+                text: appTr('Cá Nhân (Gia Phả)'),
               ),
               Tab(
                 icon: Icon(Icons.account_tree_outlined, size: 18),
-                text: 'Chi Nhánh Gia Đình',
+                text: appTr('Chi Nhánh Gia Đình'),
               ),
             ],
           ),
@@ -310,7 +314,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                       Navigator.pop(context, const AssigneeSelection());
                     },
                     icon: const Icon(Icons.clear, size: 16),
-                    label: const Text('Bỏ chọn người phụ trách'),
+                    label: Text(appTr('Bỏ chọn người phụ trách')),
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.grey.shade700,
                     ),
@@ -330,8 +334,8 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
-                    'Xác Nhận Chọn',
+                  child: Text(
+                    appTr('Xác Nhận Chọn'),
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -373,7 +377,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Tìm theo tên thành viên',
+              hintText: appTr('Tìm theo tên thành viên'),
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
@@ -400,10 +404,10 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Không thể tải danh sách thành viên.'),
+                  Text(appTr('Không thể tải danh sách thành viên.')),
                   TextButton(
                     onPressed: () => ref.invalidate(clanMembersProvider),
-                    child: const Text('Thử lại'),
+                    child: Text(appTr('Thử lại')),
                   ),
                 ],
               ),
@@ -420,7 +424,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                   )
                   .toList();
               if (matches.isEmpty) {
-                return const Center(child: Text('Không tìm thấy thành viên.'));
+                return Center(child: Text(appTr('Không tìm thấy thành viên.')));
               }
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -540,7 +544,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _loadBranchTree,
-                child: const Text('Thử lại'),
+                child: Text(appTr('Thử lại')),
               ),
             ],
           ),
@@ -549,9 +553,9 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
     }
 
     if (_flattenedBranches.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Không có chi nhánh gia phả nào',
+          appTr('Không có chi nhánh gia phả nào'),
           style: TextStyle(fontSize: 13, color: Colors.grey),
         ),
       );
@@ -606,7 +610,9 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                   ),
                 ),
                 subtitle: Text(
-                  'Đời thứ ${b.generationLevel ?? 1} • Đại diện: ${b.representativeName ?? "Chưa có"} • ${b.memberCount} thành viên',
+                  appTr(
+                    'Đời thứ ${b.generationLevel ?? 1} • Đại diện: ${b.representativeName ?? "Chưa có"} • ${b.memberCount} thành viên',
+                  ),
                   style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
                 ),
                 trailing: isSelected

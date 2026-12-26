@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Định dạng tệp xuất cho Báo cáo Sức khỏe Tài chính Dòng họ (US-71).
 enum AnnualFundFlowExportFormat {
   xlsx('xlsx', 'xlsx', 'Excel (.xlsx)', MimeType.microsoftExcel),
@@ -285,7 +287,7 @@ class MonthlyFundBalancePointModel {
   }
 
   String get displayMonthYear =>
-      'Tháng ${month.toString().padLeft(2, '0')}/$year';
+      appTr('Tháng ${month.toString().padLeft(2, '0')}/$year');
   String get formattedIncome => AppFormatters.formatVnd(income.round());
   String get formattedExpense => AppFormatters.formatVnd(expense.round());
   String get formattedClosingBalance =>

@@ -7,6 +7,8 @@ import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 import 'event_personnel_fields.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class CreateEventSheet extends ConsumerStatefulWidget {
   final String? initialEventName;
   final String? initialLunarDate;
@@ -35,7 +37,7 @@ class CreateEventSheet extends ConsumerStatefulWidget {
     final proposedName =
         (suggestion != null && suggestion.eventName.trim().isNotEmpty)
         ? suggestion.eventName.trim()
-        : 'Lễ Đám Giỗ ${anniversary.memberFullName}';
+        : appTr('Lễ Đám Giỗ ${anniversary.memberFullName}');
     final proposedLunar =
         (suggestion?.eventDateLunar?.trim().isNotEmpty == true)
         ? suggestion!.eventDateLunar!.trim()
@@ -48,7 +50,9 @@ class CreateEventSheet extends ConsumerStatefulWidget {
     final proposedDescription =
         (suggestion?.description?.trim().isNotEmpty == true)
         ? suggestion!.description!.trim()
-        : 'Lễ tưởng niệm và cúng giỗ ${anniversary.memberFullName} (${anniversary.deathDateLunar ?? ''}).';
+        : appTr(
+            'Lễ tưởng niệm và cúng giỗ ${anniversary.memberFullName} (${anniversary.deathDateLunar ?? ''}).',
+          );
 
     return CreateEventSheet(
       key: key,
@@ -135,7 +139,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     final firstDate = today.isBefore(selectedDay) ? today : selectedDay;
     final picked = await showDatePicker(
       context: context,
-      locale: const Locale('vi', 'VN'),
+      locale: Localizations.maybeLocaleOf(context) ?? const Locale('vi', 'VN'),
       initialDate: _selectedDate,
       firstDate: firstDate,
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
@@ -161,7 +165,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
         _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
-      locale: const Locale('vi', 'VN'),
+      locale: Localizations.maybeLocaleOf(context) ?? const Locale('vi', 'VN'),
       initialDate: initialDate,
       firstDate: now,
       lastDate: now.add(const Duration(days: 365 * 2)),
@@ -208,18 +212,20 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
 
     if (eventDateTime.isBefore(now)) {
       _showValidationError(
-        'Thời gian tổ vai trò kiện không được ở trong quá khứ.',
+        appTr('Thời gian tổ vai trò kiện không được ở trong quá khứ.'),
       );
       return;
     }
     if (_registrationDeadline != null) {
       if (_registrationDeadline!.isBefore(now)) {
-        _showValidationError('Hạn chót đăng ký không được ở trong quá khứ.');
+        _showValidationError(
+          appTr('Hạn chót đăng ký không được ở trong quá khứ.'),
+        );
         return;
       }
       if (!_registrationDeadline!.isBefore(eventDateTime)) {
         _showValidationError(
-          'Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.',
+          appTr('Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.'),
         );
         return;
       }
@@ -276,10 +282,12 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
           SnackBar(
             content: Text(
               personnelFailed
-                  ? 'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.'
+                  ? appTr(
+                      'Đã tạo sự kiện. Không thể lưu nhân sự. Mở Chỉ định nhân sự của sự kiện để thử lại.',
+                    )
                   : widget.fromAnniversaryReminder
-                  ? 'Khởi tạo kế hoạch tổ chức Đám giỗ thành công!'
-                  : 'Khởi tạo sự kiện mới thành công (bản nháp)!',
+                  ? appTr('Khởi tạo kế hoạch tổ chức Đám giỗ thành công!')
+                  : appTr('Khởi tạo sự kiện mới thành công (bản nháp)!'),
             ),
             backgroundColor: personnelFailed
                 ? const Color(0xFF8A4B08)
@@ -290,7 +298,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
         final errMsg = ref.read(eventListProvider.notifier).lastMutationError;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(errMsg ?? 'Không thể tạo sự kiện. Vui lòng thử lại!'),
+            content: Text(
+              errMsg ?? appTr('Không thể tạo sự kiện. Vui lòng thử lại!'),
+            ),
             backgroundColor: const Color(0xFFB71C1C),
           ),
         );
@@ -349,12 +359,12 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tạo kế hoạch sự kiện',
+                          appTr('Tạo kế hoạch sự kiện'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -362,7 +372,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           ),
                         ),
                         Text(
-                          'Khởi tạo sự kiện và thiết lập nhân sự ban tổ chức',
+                          appTr(
+                            'Khởi tạo sự kiện và thiết lập nhân sự ban tổ chức',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF7A6A60),
@@ -409,8 +421,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Tự động điền từ Thông báo Nhắc Ngày Giỗ',
+                            Text(
+                              appTr('Tự động điền từ Thông báo Nhắc Ngày Giỗ'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -419,7 +431,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Hệ thống đã tự động điền sẵn tên điển lễ, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.',
+                              appTr(
+                                'Hệ thống đã tự động điền sẵn tên điển lễ, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.',
+                              ),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: Colors.amber.shade900,
@@ -438,17 +452,17 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               // 1. Tên sự kiện
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Tên Điển Lễ / Sự Kiện *',
-                  hintText: 'VD: Lễ giỗ tổ Chi 2',
+                decoration: InputDecoration(
+                  labelText: appTr('Tên Điển Lễ / Sự Kiện *'),
+                  hintText: appTr('VD: Lễ giỗ tổ Chi 2'),
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Vui lòng nhập tên sự kiện';
+                    return appTr('Vui lòng nhập tên sự kiện');
                   }
                   if (val.trim().length > 100) {
-                    return 'Tên sự kiện tối đa 100 ký tự';
+                    return appTr('Tên sự kiện tối đa 100 ký tự');
                   }
                   return null;
                 },
@@ -463,8 +477,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Ngày Dương *',
+                        decoration: InputDecoration(
+                          labelText: appTr('Ngày Dương *'),
                           prefixIcon: Icon(
                             Icons.calendar_today_outlined,
                             size: 18,
@@ -483,8 +497,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       onTap: _pickTime,
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Giờ Khai Lễ *',
+                        decoration: InputDecoration(
+                          labelText: appTr('Giờ Khai Lễ *'),
                           prefixIcon: Icon(Icons.access_time, size: 18),
                         ),
                         child: Text(
@@ -501,9 +515,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               // 3. Ngày Âm Lịch Đối Chiếu
               TextFormField(
                 controller: _lunarController,
-                decoration: const InputDecoration(
-                  labelText: 'Ngày Âm Lịch Đối Chiếu',
-                  hintText: 'VD: 10/03 Giáp Thìn',
+                decoration: InputDecoration(
+                  labelText: appTr('Ngày Âm Lịch Đối Chiếu'),
+                  hintText: appTr('VD: 10/03 Giáp Thìn'),
                   prefixIcon: Icon(Icons.auto_stories_outlined, size: 20),
                 ),
               ),
@@ -512,14 +526,14 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               // 4. Địa Điểm Tổ Chức
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Địa Điểm Tổ Chức *',
-                  hintText: 'VD: Từ đường Chi 2, Xã Kim Liên',
+                decoration: InputDecoration(
+                  labelText: appTr('Địa Điểm Tổ Chức *'),
+                  hintText: appTr('VD: Từ đường Chi 2, Xã Kim Liên'),
                   prefixIcon: Icon(Icons.location_on_outlined, size: 20),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Vui lòng nhập địa điểm tổ chức';
+                    return appTr('Vui lòng nhập địa điểm tổ chức');
                   }
                   return null;
                 },
@@ -530,8 +544,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               TextFormField(
                 controller: _budgetController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Dự Toán Ngân Sách (VNĐ)',
+                decoration: InputDecoration(
+                  labelText: appTr('Dự Toán Ngân Sách (VNĐ)'),
                   hintText: '50000000',
                   prefixIcon: Icon(Icons.payments_outlined, size: 20),
                 ),
@@ -549,7 +563,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: 'Hạn đăng ký',
+                          labelText: appTr('Hạn đăng ký'),
                           prefixIcon: const Icon(
                             Icons.timer_outlined,
                             size: 18,
@@ -567,7 +581,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           _registrationDeadline != null
                               ? DateFormat('dd/MM/yyyy HH:mm')
                                     .format(_registrationDeadline!)
-                              : 'Không giới hạn',
+                              : appTr('Không giới hạn'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: _registrationDeadline != null
@@ -585,8 +599,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       key: const Key('create_event_max_capacity_input'),
                       controller: _maxCapacityController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Số người tối đa',
+                      decoration: InputDecoration(
+                        labelText: appTr('Số người tối đa'),
                         hintText: 'VD: 150',
                         prefixIcon: Icon(Icons.groups_outlined, size: 18),
                       ),
@@ -594,7 +608,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         if (val == null || val.trim().isEmpty) return null;
                         final parsed = int.tryParse(val.trim());
                         if (parsed == null || parsed < 1) {
-                          return 'Nhập ít nhất 1 người.';
+                          return appTr('Nhập ít nhất 1 người.');
                         }
                         return null;
                       },
@@ -615,12 +629,12 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
                           child: Text(
-                            'Chỉ Định Nhân Sự Sự Kiện',
+                            appTr('Chỉ Định Nhân Sự Sự Kiện'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -630,7 +644,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          'Trưởng tộc phân công',
+                          appTr('Trưởng tộc phân công'),
                           style: TextStyle(
                             fontSize: 10,
                             color: Color(0xFF8A7A70),
@@ -657,9 +671,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               TextFormField(
                 controller: _descController,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Ghi Chú / Nội Dung Kế Hoạch',
-                  hintText: 'Nghi thức dâng hương, thứ tự đón rước...',
+                decoration: InputDecoration(
+                  labelText: appTr('Ghi Chú / Nội Dung Kế Hoạch'),
+                  hintText: appTr('Nghi thức dâng hương, thứ tự đón rước...'),
                 ),
               ),
               const SizedBox(height: 20),
@@ -687,8 +701,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       )
                     : Text(
                         widget.fromAnniversaryReminder
-                            ? 'Xác Nhận & Tổ Chức Đám Giỗ'
-                            : 'Ban Hành & Lưu Kế Hoạch',
+                            ? appTr('Xác Nhận & Tổ Chức Đám Giỗ')
+                            : appTr('Ban Hành & Lưu Kế Hoạch'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,

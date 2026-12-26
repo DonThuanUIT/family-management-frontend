@@ -1,13 +1,16 @@
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum RoleScopeType {
   branch('BRANCH', 'Chi Nhánh'),
   event('EVENT', 'Sự Kiện');
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
 
-  const RoleScopeType(this.code, this.displayName);
+  const RoleScopeType(this.code, this._displayName);
 
   static RoleScopeType fromCode(String? code) {
     if (code == null) return RoleScopeType.branch;
@@ -33,10 +36,11 @@ enum AssignableRoleCode {
   eventTreasurer('EventTreasurer', 'Thủ Quỹ Sự Kiện', RoleScopeType.event);
 
   final String code;
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
   final RoleScopeType supportedScope;
 
-  const AssignableRoleCode(this.code, this.displayName, this.supportedScope);
+  const AssignableRoleCode(this.code, this._displayName, this.supportedScope);
 
   static AssignableRoleCode fromCode(String? code) {
     if (code == null) return AssignableRoleCode.organizerMember;
@@ -209,7 +213,7 @@ class AuditLogModel {
   bool get isRevoke => actionType.toUpperCase() == 'REVOKE';
 
   String get formattedCreatedAt {
-    if (createdAt == null) return 'Vừa xong';
+    if (createdAt == null) return appTr('Vừa xong');
     return AppFormatters.formatDateTime(createdAt!);
   }
 
@@ -225,9 +229,9 @@ class AuditLogModel {
       auditId: json['auditId'] as String? ?? '',
       clanId: json['clanId'] as String? ?? '',
       actorAccountId: json['actorAccountId'] as String?,
-      actorFullName: json['actorFullName'] as String? ?? 'Quản trị viên',
+      actorFullName: json['actorFullName'] as String? ?? appTr('Quản trị viên'),
       targetMemberId: json['targetMemberId'] as String?,
-      targetFullName: json['targetFullName'] as String? ?? 'Thành viên',
+      targetFullName: json['targetFullName'] as String? ?? appTr('Thành viên'),
       targetAccountId: json['targetAccountId'] as String?,
       actionType: json['actionType'] as String? ?? 'ASSIGN',
       roleCode: json['roleCode'] as String? ?? '',

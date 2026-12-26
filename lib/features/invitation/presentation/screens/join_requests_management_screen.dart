@@ -11,6 +11,8 @@ import '../widgets/join_requests_mobile_list.dart';
 import '../widgets/join_requests_table.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Quản lý Yêu cầu Gia nhập cho Trưởng tộc / Trưởng chi nhánh (US-33 & US-17).
 class JoinRequestsManagementScreen extends ConsumerStatefulWidget {
   final String? initialBranchId;
@@ -194,12 +196,14 @@ class _JoinRequestsManagementScreenState
             ),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
+                  appTr(
+                    'HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
+                  ),
                   style: TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11,
@@ -210,7 +214,9 @@ class _JoinRequestsManagementScreenState
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Trưởng tộc và Trưởng chi nhánh có thẩm quyền xem xét hồ sơ, điều chỉnh lại vị trí nhánh phả hệ nếu ứng viên chọn nhầm trước khi phê duyệt, hoặc từ chối kèm lý do chính thức.',
+                  appTr(
+                    'Trưởng tộc và Trưởng chi nhánh có thẩm quyền xem xét hồ sơ, điều chỉnh lại vị trí nhánh phả hệ nếu ứng viên chọn nhầm trước khi phê duyệt, hoặc từ chối kèm lý do chính thức.',
+                  ),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12.5,
@@ -231,12 +237,12 @@ class _JoinRequestsManagementScreenState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Quản Lý Đơn Xin Gia Nhập',
+                appTr('Quản Lý Đơn Xin Gia Nhập'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 22,
@@ -246,7 +252,9 @@ class _JoinRequestsManagementScreenState
               ),
               SizedBox(height: 4),
               Text(
-                'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ',
+                appTr(
+                  'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ',
+                ),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 13,
@@ -258,7 +266,7 @@ class _JoinRequestsManagementScreenState
         ),
         const SizedBox(width: 8),
         IconButton(
-          tooltip: 'Tải lại danh sách',
+          tooltip: appTr('Tải lại danh sách'),
           onPressed: () =>
               notifier.loadInitialData(initialBranchId: widget.initialBranchId),
           icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
@@ -281,7 +289,7 @@ class _JoinRequestsManagementScreenState
   ) {
     final cards = [
       _KpiCardItem(
-        label: 'Chờ Phê Duyệt',
+        label: appTr('Chờ Phê Duyệt'),
         count: state.pendingCount,
         icon: Icons.hourglass_top_rounded,
         color: const Color(0xFF7A5900),
@@ -294,7 +302,7 @@ class _JoinRequestsManagementScreenState
         ),
       ),
       _KpiCardItem(
-        label: 'Đã Phê Duyệt',
+        label: appTr('Đã Phê Duyệt'),
         count: state.approvedCount,
         icon: Icons.check_circle_outline,
         color: const Color(0xFF006E2A),
@@ -307,7 +315,7 @@ class _JoinRequestsManagementScreenState
         ),
       ),
       _KpiCardItem(
-        label: 'Đã Từ Chối',
+        label: appTr('Đã Từ Chối'),
         count: state.rejectedCount,
         icon: Icons.highlight_off_rounded,
         color: const Color(0xFFBA1A1A),
@@ -320,7 +328,7 @@ class _JoinRequestsManagementScreenState
         ),
       ),
       _KpiCardItem(
-        label: 'Tổng Đơn Toàn Tộc',
+        label: appTr('Tổng Đơn Toàn Tộc'),
         count: state.totalCount,
         icon: Icons.format_list_bulleted,
         color: const Color(0xFF8F482F),
@@ -445,7 +453,7 @@ class _JoinRequestsManagementScreenState
             controller: _searchController,
             onChanged: notifier.setSearchQuery,
             decoration: InputDecoration(
-              hintText: 'Tìm kiếm theo họ tên, số điện thoại, mã đơn...',
+              hintText: appTr('Tìm kiếm theo họ tên, số điện thoại, mã đơn...'),
               hintStyle: const TextStyle(
                 fontSize: 13,
                 color: Color(0xFF85736E),
@@ -494,12 +502,12 @@ class _JoinRequestsManagementScreenState
                 spacing: 6,
                 children: [
                   _buildFilterChip(
-                    label: 'Tất cả (${state.totalCount})',
+                    label: appTr('Tất cả (${state.totalCount})'),
                     isSelected: state.statusFilter == null,
                     onTap: () => notifier.setStatusFilter(null),
                   ),
                   _buildFilterChip(
-                    label: 'Chờ duyệt (${state.pendingCount})',
+                    label: appTr('Chờ duyệt (${state.pendingCount})'),
                     isSelected:
                         state.statusFilter == JoinRequestApprovalStatus.pending,
                     selectedColor: const Color(0xFF7A5900),
@@ -508,7 +516,7 @@ class _JoinRequestsManagementScreenState
                     ),
                   ),
                   _buildFilterChip(
-                    label: 'Đã duyệt (${state.approvedCount})',
+                    label: appTr('Đã duyệt (${state.approvedCount})'),
                     isSelected:
                         state.statusFilter ==
                         JoinRequestApprovalStatus.approved,
@@ -518,7 +526,7 @@ class _JoinRequestsManagementScreenState
                     ),
                   ),
                   _buildFilterChip(
-                    label: 'Đã từ chối (${state.rejectedCount})',
+                    label: appTr('Đã từ chối (${state.rejectedCount})'),
                     isSelected:
                         state.statusFilter ==
                         JoinRequestApprovalStatus.rejected,
@@ -555,15 +563,15 @@ class _JoinRequestsManagementScreenState
                         borderSide: const BorderSide(color: Color(0xFFDAC1BA)),
                       ),
                     ),
-                    hint: const Text(
-                      'Tất cả chi nhánh',
+                    hint: Text(
+                      appTr('Tất cả chi nhánh'),
                       style: TextStyle(fontSize: 12),
                     ),
                     items: [
-                      const DropdownMenuItem<String?>(
+                      DropdownMenuItem<String?>(
                         value: null,
                         child: Text(
-                          'Tất cả chi nhánh',
+                          appTr('Tất cả chi nhánh'),
                           style: TextStyle(fontSize: 12),
                         ),
                       ),

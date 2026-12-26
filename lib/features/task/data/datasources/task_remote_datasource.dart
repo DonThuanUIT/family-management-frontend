@@ -4,6 +4,8 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/task_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Datasource gọi trực tiếp REST API từ Spring Boot Backend (`com.familyfund.event.internal.controller.TaskController`).
 /// Tuân thủ quy tắc 01 & 07: Không thêm fallback mock, không nuốt lỗi.
 class TaskRemoteDataSource {
@@ -52,8 +54,8 @@ class TaskRemoteDataSource {
       (data) => TaskModel.fromJson(data as Map<String, dynamic>),
     );
     return apiResponse.data ??
-        (throw const FormatException(
-          'Máy chủ chưa trả về công việc đã hoàn thành',
+        (throw FormatException(
+          appTr('Máy chủ chưa trả về công việc đã hoàn thành'),
         ));
   }
 
@@ -104,7 +106,9 @@ class TaskRemoteDataSource {
     );
 
     if (apiResponse.data == null) {
-      throw Exception('Không có dữ liệu chi tiết công việc trả về từ máy chủ');
+      throw Exception(
+        appTr('Không có dữ liệu chi tiết công việc trả về từ máy chủ'),
+      );
     }
 
     return TaskModel.fromJson(apiResponse.data!);
@@ -126,7 +130,9 @@ class TaskRemoteDataSource {
     );
 
     if (apiResponse.data == null) {
-      throw Exception('Không nhận được dữ liệu công việc sau khi khởi tạo');
+      throw Exception(
+        appTr('Không nhận được dữ liệu công việc sau khi khởi tạo'),
+      );
     }
 
     return TaskModel.fromJson(apiResponse.data!);
@@ -159,8 +165,10 @@ class TaskRemoteDataSource {
 
     final current = await getTaskDetail(eventId, taskId);
     if (matchesAssignment(current)) return current;
-    throw const ServerFailure(
-      message: 'Máy chủ chưa xác nhận người phụ trách mới. Vui lòng thử lại.',
+    throw ServerFailure(
+      message: appTr(
+        'Máy chủ chưa xác nhận người phụ trách mới. Vui lòng thử lại.',
+      ),
     );
   }
 

@@ -7,6 +7,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/branch_contributions_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Biểu đồ cột xếp chồng so sánh mức đóng góp giữa các chi họ (US-69).
 /// Hỗ trợ chuyển đổi giữa 2 góc nhìn:
 /// - Trực tiếp (chi tự đóng) vs Nhánh con (cộng dồn cấp dưới)
@@ -31,7 +33,7 @@ class _BranchComparisonBarChartCardState
     if (value <= 0) return '0 đ';
     if (value >= 1000000000) {
       final b = value / 1000000000;
-      return '${b.toStringAsFixed(1)} Tỷ';
+      return appTr('${b.toStringAsFixed(1)} Tỷ');
     }
     if (value >= 1000000) {
       final m = value / 1000000;
@@ -43,7 +45,7 @@ class _BranchComparisonBarChartCardState
     if (value >= 1000) {
       return '${(value / 1000).round()}k';
     }
-    return '${value.round()} đ';
+    return appTr('${value.round()} đ');
   }
 
   @override
@@ -76,10 +78,12 @@ class _BranchComparisonBarChartCardState
     final secondaryColor = isDirectSplit
         ? AppColors.gold
         : const Color(0xFFD97706);
-    final primaryLabel = isDirectSplit ? 'Đóng góp trực tiếp' : 'Tiền mặt';
+    final primaryLabel = isDirectSplit
+        ? appTr('Đóng góp trực tiếp')
+        : appTr('Tiền mặt');
     final secondaryLabel = isDirectSplit
-        ? 'Từ các nhánh con'
-        : 'Hiện vật quy đổi';
+        ? appTr('Từ các nhánh con')
+        : appTr('Hiện vật quy đổi');
 
     return Container(
       decoration: BoxDecoration(
@@ -121,12 +125,12 @@ class _BranchComparisonBarChartCardState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Flexible(
+                  Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Biểu Đồ So Sánh Đóng Góp Giữa Các Chi',
+                          appTr('Biểu Đồ So Sánh Đóng Góp Giữa Các Chi'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 14.5,
@@ -135,7 +139,9 @@ class _BranchComparisonBarChartCardState
                           ),
                         ),
                         Text(
-                          'Chạm vào từng cột để xem phân rã trực tiếp, nhánh con và tỷ trọng',
+                          appTr(
+                            'Chạm vào từng cột để xem phân rã trực tiếp, nhánh con và tỷ trọng',
+                          ),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 11.5,
@@ -222,7 +228,7 @@ class _BranchComparisonBarChartCardState
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFEDE6DE)),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.bar_chart_outlined,
@@ -231,7 +237,7 @@ class _BranchComparisonBarChartCardState
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Chưa có chi nhánh nào để hiển thị biểu đồ',
+                    appTr('Chưa có chi nhánh nào để hiển thị biểu đồ'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13,
@@ -325,7 +331,7 @@ class _BranchComparisonBarChartCardState
                     ),
                   ),
                   Text(
-                    'Trực tiếp: ${selectedBranch.formattedDirectTotal}',
+                    appTr('Trực tiếp: ${selectedBranch.formattedDirectTotal}'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -333,7 +339,9 @@ class _BranchComparisonBarChartCardState
                     ),
                   ),
                   Text(
-                    'Nhánh con: ${selectedBranch.formattedDescendantsTotal}',
+                    appTr(
+                      'Nhánh con: ${selectedBranch.formattedDescendantsTotal}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -341,8 +349,12 @@ class _BranchComparisonBarChartCardState
                     ),
                   ),
                   Text(
-                    'Tiền mặt: ${AppFormatters.formatVnd(selectedBranch.recursiveCashAmount.round())} • '
-                    'Hiện vật: ${AppFormatters.formatVnd(selectedBranch.recursiveInKindAmount.round())}',
+                    appTr(
+                          'Tiền mặt: ${AppFormatters.formatVnd(selectedBranch.recursiveCashAmount.round())} • ',
+                        ) +
+                        appTr(
+                          'Hiện vật: ${AppFormatters.formatVnd(selectedBranch.recursiveInKindAmount.round())}',
+                        ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,

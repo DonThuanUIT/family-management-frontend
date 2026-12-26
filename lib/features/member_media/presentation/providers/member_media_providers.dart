@@ -12,6 +12,8 @@ import '../../data/repositories/member_media_repository_impl.dart';
 import '../../data/models/member_media_models.dart';
 import '../../domain/repositories/member_media_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 final mediaSessionProvider = Provider(
   (ref) => (
     ref.watch(privateSessionRevisionProvider),
@@ -140,9 +142,9 @@ class MemberMediaNotifier extends Notifier<MemberMediaState> {
 
   Future<void> _mutate(Future<void> Function(MediaRequest) action) async {
     if (state.busy || state.loading || state.member == null) {
-      throw const MediaFailure(
+      throw MediaFailure(
         code: 'BUSY',
-        message: 'Vui lòng chờ tải hồ sơ xong.',
+        message: appTr('Vui lòng chờ tải hồ sơ xong.'),
       );
     }
     final scope = _scope;

@@ -6,6 +6,8 @@ import '../../data/repositories/event_repository_impl.dart';
 import '../providers/event_providers.dart';
 import 'event_personnel_fields.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AssignPersonnelDialog extends ConsumerStatefulWidget {
   final EventModel event;
 
@@ -64,8 +66,8 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
         SnackBar(
           content: Text(
             ok
-                ? 'Đã lưu chỉ định nhân sự sự kiện.'
-                : 'Có lỗi xảy ra khi lưu chỉ định nhân sự',
+                ? appTr('Đã lưu chỉ định nhân sự sự kiện.')
+                : appTr('Có lỗi xảy ra khi lưu chỉ định nhân sự'),
           ),
           backgroundColor: ok ? const Color(0xFF1B5E20) : Colors.red,
         ),
@@ -89,17 +91,17 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
         final event = snapshot.data;
         if (event == null) {
           return AlertDialog(
-            title: const Text('Phân Định Nhân Sự Sự kiện'),
-            content: const Text('Không thể tải nhân sự hiện tại của sự kiện.'),
+            title: Text(appTr('Phân Định Nhân Sự Sự kiện')),
+            content: Text(appTr('Không thể tải nhân sự hiện tại của sự kiện.')),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Đóng'),
+                child: Text(appTr('Đóng')),
               ),
               TextButton(
                 onPressed: () =>
                     setState(() => _eventDetail = _loadEventDetail()),
-                child: const Text('Thử lại'),
+                child: Text(appTr('Thử lại')),
               ),
             ],
           );
@@ -137,12 +139,12 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Phân Định Nhân Sự Sự kiện',
+                        appTr('Phân Định Nhân Sự Sự kiện'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -150,7 +152,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                         ),
                       ),
                       Text(
-                        'Phân công nhân sự phụ trách theo từng sự kiện',
+                        appTr('Phân công nhân sự phụ trách theo từng sự kiện'),
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF8A7A70),
@@ -176,7 +178,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFFFE0B2)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.lock_outline,
@@ -186,7 +188,9 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Sự kiện đã Đóng Sổ. Quyền hạn đã tự động chuyển sang chế độ Chỉ Đọc (chỉ xem).',
+                        appTr(
+                          'Sự kiện đã Đóng Sổ. Quyền hạn đã tự động chuyển sang chế độ Chỉ Đọc (chỉ xem).',
+                        ),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: Color(0xFFE65100),
@@ -212,7 +216,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Đóng'),
+                    child: Text(appTr('Đóng')),
                   ),
                 ),
                 if (!isClosed) ...[
@@ -238,7 +242,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Lưu Chỉ Định'),
+                          : Text(appTr('Lưu Chỉ Định')),
                     ),
                   ),
                 ],

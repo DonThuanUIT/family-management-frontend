@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/formatters.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Model báo cáo tiền thẩm định điều kiện trước khi khóa sổ sự kiện (US-57).
 /// Quét sạch các điểm nghẽn: chứng từ cần giải trình, tạm ứng chưa tất toán, công việc chưa xong.
 @immutable
@@ -195,7 +197,7 @@ class UnsettledAdvanceItemModel {
 
   String get formattedDeadline => settlementDeadline != null
       ? AppFormatters.formatDate(settlementDeadline!)
-      : 'Chưa đặt';
+      : appTr('Chưa đặt');
 
   factory UnsettledAdvanceItemModel.fromJson(Map<String, dynamic> json) {
     return UnsettledAdvanceItemModel(
@@ -245,7 +247,7 @@ class UncompletedTaskItemModel {
 
   String get formattedDeadline => deadline != null
       ? AppFormatters.formatDate(deadline!)
-      : 'Không có hạn chót';
+      : appTr('Không có hạn chót');
 
   factory UncompletedTaskItemModel.fromJson(Map<String, dynamic> json) {
     return UncompletedTaskItemModel(

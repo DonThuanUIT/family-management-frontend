@@ -19,6 +19,8 @@ import '../widgets/adjustment_evidence_section.dart';
 import '../widgets/disbursement_propose_widgets.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 enum _BeneficiaryInputMode { external, member }
 
 /// Màn hình Đề Xuất Chi Quỹ Chung Cho Việc Lớn (`POST /api/v1/ledger/disbursements`, US-60).
@@ -135,33 +137,33 @@ class _ProposeCommonFundDisbursementScreenState
     List<BranchMemberItem> members,
   ) {
     if (!session.canProposeCommonFundDisbursement) {
-      return 'Phiên hiện tại chỉ có quyền xem.';
+      return appTr('Phiên hiện tại chỉ có quyền xem.');
     }
     if (_titleController.text.trim().isEmpty) {
-      return 'Chưa nhập tiêu đề khoản chi Quỹ chung';
+      return appTr('Chưa nhập tiêu đề khoản chi Quỹ chung');
     }
     if (_amount <= 0) {
-      return 'Số tiền đề xuất chi phải lớn hơn 0 ₫';
+      return appTr('Số tiền đề xuất chi phải lớn hơn 0 ₫');
     }
     if (_amount > balance.availableBalance) {
-      return 'Số tiền vượt quá Số dư Quỹ khả dụng hiện tại';
+      return appTr('Số tiền vượt quá Số dư Quỹ khả dụng hiện tại');
     }
     if (_beneficiaryMode == _BeneficiaryInputMode.external) {
       if (_beneficiaryNameController.text.trim().isEmpty) {
-        return 'Cần nhập tên đơn vị hoặc người thụ hưởng';
+        return appTr('Cần nhập tên đơn vị hoặc người thụ hưởng');
       }
     } else {
       if (_findSelectedMember(members) == null) {
-        return 'Cần chọn thành viên được giao quyền trong Gia phả';
+        return appTr('Cần chọn thành viên được giao quyền trong Gia phả');
       }
     }
     final purpose = _purposeController.text.trim();
     if (purpose.length < 5 || purpose.length > 2000) {
-      return 'Mục đích / lý do chi phải từ 5 đến 2000 ký tự';
+      return appTr('Mục đích / lý do chi phải từ 5 đến 2000 ký tự');
     }
     if (_evidenceMode == EvidenceInputMode.url &&
         !AdjustmentEvidenceSection.isValidExternalUrl(_evidenceUrl)) {
-      return 'Đường dẫn chứng từ không hợp lệ';
+      return appTr('Đường dẫn chứng từ không hợp lệ');
     }
     return null;
   }
@@ -236,8 +238,8 @@ class _ProposeCommonFundDisbursementScreenState
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Đã Gửi Đề Xuất Chi Quỹ Thành Công',
+              Text(
+                appTr('Đã Gửi Đề Xuất Chi Quỹ Thành Công'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 17,
@@ -246,8 +248,10 @@ class _ProposeCommonFundDisbursementScreenState
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo in-app đã được gửi tới Trưởng tộc.',
+              Text(
+                appTr(
+                  'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo in-app đã được gửi tới Trưởng tộc.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
               ),
@@ -263,9 +267,9 @@ class _ProposeCommonFundDisbursementScreenState
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Mã phiếu chi:',
+                            appTr('Mã phiếu chi:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: Color(0xFF58413F),
@@ -297,9 +301,9 @@ class _ProposeCommonFundDisbursementScreenState
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Số tiền đề xuất:',
+                            appTr('Số tiền đề xuất:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: Color(0xFF58413F),
@@ -339,8 +343,8 @@ class _ProposeCommonFundDisbursementScreenState
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Lập Phiếu Mới',
+                    child: Text(
+                      appTr('Lập Phiếu Mới'),
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -362,8 +366,8 @@ class _ProposeCommonFundDisbursementScreenState
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Sang Màn Trưởng Tộc Duyệt',
+                      child: Text(
+                        appTr('Sang Màn Trưởng Tộc Duyệt'),
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     )
@@ -383,8 +387,8 @@ class _ProposeCommonFundDisbursementScreenState
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Xem Lịch Sử',
+                      child: Text(
+                        appTr('Xem Lịch Sử'),
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -442,8 +446,8 @@ class _ProposeCommonFundDisbursementScreenState
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Lịch sử',
+          Text(
+            appTr('Lịch sử'),
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
           ),
           if (overviewState.pendingCount > 0) ...[
@@ -479,7 +483,7 @@ class _ProposeCommonFundDisbursementScreenState
               scrolledUnderElevation: 1,
               shape: const Border(bottom: BorderSide(color: AppColors.border)),
               leading: IconButton(
-                tooltip: 'Quay lại',
+                tooltip: appTr('Quay lại'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(
                   Icons.arrow_back_ios_new,
@@ -488,11 +492,11 @@ class _ProposeCommonFundDisbursementScreenState
                 ),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
-              title: const Column(
+              title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đề xuất chi quỹ chung',
+                    appTr('Đề xuất chi quỹ chung'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -503,7 +507,7 @@ class _ProposeCommonFundDisbursementScreenState
                     ),
                   ),
                   Text(
-                    'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
+                    appTr('Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -570,7 +574,7 @@ class _ProposeCommonFundDisbursementScreenState
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                              tooltip: 'Quay lại',
+                                              tooltip: appTr('Quay lại'),
                                               visualDensity:
                                                   VisualDensity.compact,
                                               icon: const Icon(
@@ -583,13 +587,15 @@ class _ProposeCommonFundDisbursementScreenState
                                                       .maybePop(),
                                             ),
                                             const SizedBox(width: 4),
-                                            const Flexible(
+                                            Flexible(
                                               child: Column(
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    'Đề xuất chi quỹ chung',
+                                                    appTr(
+                                                      'Đề xuất chi quỹ chung',
+                                                    ),
                                                     style: TextStyle(
                                                       fontFamily:
                                                           AppTypography.serif,
@@ -600,7 +606,9 @@ class _ProposeCommonFundDisbursementScreenState
                                                     ),
                                                   ),
                                                   Text(
-                                                    'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
+                                                    appTr(
+                                                      'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu',
+                                                    ),
                                                     style: TextStyle(
                                                       fontSize: 12,
                                                       color: AppColors
@@ -702,14 +710,16 @@ class _ProposeCommonFundDisbursementScreenState
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, color: AppColors.gold, size: 22),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Trưởng chi, Thủ quỹ sự kiện hoặc Quản trị viên mới có quyền lập đề xuất chi Quỹ chung.',
+              appTr(
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Trưởng chi, Thủ quỹ sự kiện hoặc Quản trị viên mới có quyền lập đề xuất chi Quỹ chung.',
+              ),
               style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),
             ),
           ),
@@ -740,7 +750,7 @@ class _ProposeCommonFundDisbursementScreenState
             onPressed: () => ref
                 .read(commonFundOverviewProvider.notifier)
                 .loadOverview(showLoading: true),
-            child: const Text('Thử lại'),
+            child: Text(appTr('Thử lại')),
           ),
         ],
       ),
@@ -782,7 +792,7 @@ class _ProposeCommonFundDisbursementScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepBadge(number: 1),
               SizedBox(width: 10),
@@ -791,7 +801,7 @@ class _ProposeCommonFundDisbursementScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hạng Mục & Tiêu Đề Khoản Chi',
+                      appTr('Hạng Mục & Tiêu Đề Khoản Chi'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -799,7 +809,9 @@ class _ProposeCommonFundDisbursementScreenState
                       ),
                     ),
                     Text(
-                      'Chọn đúng 1 trong 5 danh mục chuẩn Quỹ chung dòng họ',
+                      appTr(
+                        'Chọn đúng 1 trong 5 danh mục chuẩn Quỹ chung dòng họ',
+                      ),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -893,9 +905,9 @@ class _ProposeCommonFundDisbursementScreenState
 
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Tiêu đề khoản chi *',
+                  appTr('Tiêu đề khoản chi *'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
@@ -920,8 +932,9 @@ class _ProposeCommonFundDisbursementScreenState
             maxLength: 255,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText:
-                  'Ví dụ: Trùng tu mái ngói Tiền Đường & thay xà gồ gỗ lim',
+              hintText: appTr(
+                'Ví dụ: Trùng tu mái ngói Tiền Đường & thay xà gồ gỗ lim',
+              ),
               hintStyle: const TextStyle(
                 fontSize: 13.5,
                 color: Color(0xFF8B716E),
@@ -964,7 +977,7 @@ class _ProposeCommonFundDisbursementScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepBadge(number: 2),
               SizedBox(width: 10),
@@ -973,7 +986,7 @@ class _ProposeCommonFundDisbursementScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Số Tiền Chi & Đơn Vị Thụ Hưởng',
+                      appTr('Số Tiền Chi & Đơn Vị Thụ Hưởng'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -981,7 +994,9 @@ class _ProposeCommonFundDisbursementScreenState
                       ),
                     ),
                     Text(
-                      'Đọc số tiền bằng chữ tiếng Việt và chọn người nhận',
+                      appTr(
+                        'Đọc số tiền bằng chữ tiếng Việt và chọn người nhận',
+                      ),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -994,8 +1009,8 @@ class _ProposeCommonFundDisbursementScreenState
           ),
           const SizedBox(height: 14),
 
-          const Text(
-            'Số tiền đề xuất chi (VNĐ) *',
+          Text(
+            appTr('Số tiền đề xuất chi (VNĐ) *'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -1094,7 +1109,7 @@ class _ProposeCommonFundDisbursementScreenState
               ),
               if (_amount > 0)
                 _QuickIncrementChip(
-                  label: 'Xóa số tiền',
+                  label: appTr('Xóa số tiền'),
                   isDanger: true,
                   onTap: () => _setAmountValue(0),
                 ),
@@ -1118,7 +1133,9 @@ class _ProposeCommonFundDisbursementScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bằng chữ: ${VietnameseMoneyConverter.toWords(_amount)}',
+                  appTr(
+                    'Bằng chữ: ${VietnameseMoneyConverter.toWords(_amount)}',
+                  ),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
@@ -1130,9 +1147,9 @@ class _ProposeCommonFundDisbursementScreenState
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Tỷ trọng trên Quỹ khả dụng hiện tại',
+                        appTr('Tỷ trọng trên Quỹ khả dụng hiện tại'),
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF58413F),
@@ -1168,8 +1185,8 @@ class _ProposeCommonFundDisbursementScreenState
 
           const Divider(height: 28, color: Color(0xFFEFECE6)),
 
-          const Text(
-            'Người / Đơn vị thụ hưởng *',
+          Text(
+            appTr('Người / Đơn vị thụ hưởng *'),
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
@@ -1189,7 +1206,7 @@ class _ProposeCommonFundDisbursementScreenState
                 Expanded(
                   child: _SegmentModeButton(
                     key: const Key('beneficiary_mode_external'),
-                    label: 'Đơn vị / Nhà thầu ngoài',
+                    label: appTr('Đơn vị / Nhà thầu ngoài'),
                     selected:
                         _beneficiaryMode == _BeneficiaryInputMode.external,
                     onTap: () => setState(
@@ -1201,7 +1218,7 @@ class _ProposeCommonFundDisbursementScreenState
                 Expanded(
                   child: _SegmentModeButton(
                     key: const Key('beneficiary_mode_member'),
-                    label: 'Thành viên Gia phả',
+                    label: appTr('Thành viên Gia phả'),
                     selected: _beneficiaryMode == _BeneficiaryInputMode.member,
                     onTap: () => setState(() {
                       _beneficiaryMode = _BeneficiaryInputMode.member;
@@ -1223,7 +1240,9 @@ class _ProposeCommonFundDisbursementScreenState
               maxLength: 255,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Ví dụ: CTCP Tu bổ Di tích & Mỹ nghệ Cố Đô hoặc Ông Nguyễn Văn C',
+                hintText: appTr(
+                  'Ví dụ: CTCP Tu bổ Di tích & Mỹ nghệ Cố Đô hoặc Ông Nguyễn Văn C',
+                ),
                 hintStyle: const TextStyle(
                   fontSize: 13.5,
                   color: Color(0xFF8B716E),
@@ -1249,8 +1268,10 @@ class _ProposeCommonFundDisbursementScreenState
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFFDE68A)),
               ),
-              child: const Text(
-                'Đang tải hoặc chưa có danh sách thành viên Gia phả khả dụng.',
+              child: Text(
+                appTr(
+                  'Đang tải hoặc chưa có danh sách thành viên Gia phả khả dụng.',
+                ),
                 style: TextStyle(fontSize: 13, color: Color(0xFF58413F)),
               ),
             )
@@ -1267,7 +1288,7 @@ class _ProposeCommonFundDisbursementScreenState
                   : null,
               isExpanded: true,
               decoration: InputDecoration(
-                hintText: 'Chọn thành viên dòng họ nhận chi hỗ trợ...',
+                hintText: appTr('Chọn thành viên dòng họ nhận chi hỗ trợ...'),
                 filled: true,
                 fillColor: Colors.white,
                 contentPadding: const EdgeInsets.symmetric(
@@ -1310,7 +1331,7 @@ class _ProposeCommonFundDisbursementScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepBadge(number: 3),
               SizedBox(width: 10),
@@ -1319,7 +1340,7 @@ class _ProposeCommonFundDisbursementScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mục Đích Chi & 01 Chứng Từ Đính Kèm',
+                      appTr('Mục Đích Chi & 01 Chứng Từ Đính Kèm'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -1327,7 +1348,9 @@ class _ProposeCommonFundDisbursementScreenState
                       ),
                     ),
                     Text(
-                      'Giải trình rõ căn cứ chi và đính kèm 01 tài liệu chính',
+                      appTr(
+                        'Giải trình rõ căn cứ chi và đính kèm 01 tài liệu chính',
+                      ),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -1342,9 +1365,9 @@ class _ProposeCommonFundDisbursementScreenState
 
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Mục đích / Lý do chi Quỹ chung *',
+                  appTr('Mục đích / Lý do chi Quỹ chung *'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
@@ -1366,7 +1389,7 @@ class _ProposeCommonFundDisbursementScreenState
 
           ActionChip(
             label: Text(
-              '+ Gợi ý mẫu (${_category.displayName})',
+              appTr('+ Gợi ý mẫu (${_category.displayName})'),
               style: const TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -1386,7 +1409,9 @@ class _ProposeCommonFundDisbursementScreenState
             maxLength: 2000,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Ghi rõ hiện trạng, căn cứ dự toán và phạm vi sử dụng khoản chi (tối thiểu 5 ký tự)...',
+              hintText: appTr(
+                'Ghi rõ hiện trạng, căn cứ dự toán và phạm vi sử dụng khoản chi (tối thiểu 5 ký tự)...',
+              ),
               hintStyle: const TextStyle(
                 fontSize: 13.5,
                 color: Color(0xFF8B716E),
@@ -1423,11 +1448,11 @@ class _ProposeCommonFundDisbursementScreenState
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quy trình kiểm soát chi Quỹ chung',
+            appTr('Quy trình kiểm soát chi Quỹ chung'),
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.bold,
@@ -1436,9 +1461,15 @@ class _ProposeCommonFundDisbursementScreenState
           ),
           SizedBox(height: 6),
           Text(
-            '1. Khoản chi phải nhỏ hơn hoặc bằng Số dư khả dụng hiện tại.\n'
-            '2. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền ký duyệt kèm xác thực mật khẩu tài khoản.\n'
-            '3. Sau khi ký duyệt, Sổ cái bất biến (SHA-256) sẽ tự động ghi nhận giao dịch chi.',
+            appTr(
+                  '1. Khoản chi phải nhỏ hơn hoặc bằng Số dư khả dụng hiện tại.\n',
+                ) +
+                appTr(
+                  '2. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền ký duyệt kèm xác thực mật khẩu tài khoản.\n',
+                ) +
+                appTr(
+                  '3. Sau khi ký duyệt, Sổ cái bất biến (SHA-256) sẽ tự động ghi nhận giao dịch chi.',
+                ),
             style: TextStyle(
               fontSize: 12.5,
               color: Color(0xFF58413F),
@@ -1469,7 +1500,7 @@ class _ProposeCommonFundDisbursementScreenState
           Text(
             blockingReason != null
                 ? '• $blockingReason'
-                : '✓ Đủ điều kiện trình Trưởng tộc ký duyệt',
+                : appTr('✓ Đủ điều kiện trình Trưởng tộc ký duyệt'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -1496,8 +1527,8 @@ class _ProposeCommonFundDisbursementScreenState
               ),
             ),
             icon: const Icon(Icons.send_rounded, size: 19),
-            label: const Text(
-              'Gửi Đề Xuất Chi Quỹ',
+            label: Text(
+              appTr('Gửi Đề Xuất Chi Quỹ'),
               style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
             ),
           ),
@@ -1531,9 +1562,9 @@ class _ProposeCommonFundDisbursementScreenState
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Sau chi dự kiến:',
+                    appTr('Sau chi dự kiến:'),
                     style: TextStyle(
                       fontSize: 12.5,
                       color: AppColors.inkSecondary,
@@ -1573,8 +1604,8 @@ class _ProposeCommonFundDisbursementScreenState
                 ),
               ),
               icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text(
-                'Gửi Đề Xuất Chi Quỹ',
+              label: Text(
+                appTr('Gửi Đề Xuất Chi Quỹ'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),

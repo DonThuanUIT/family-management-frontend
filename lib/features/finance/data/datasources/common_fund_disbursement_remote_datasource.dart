@@ -5,6 +5,8 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/common_fund_disbursement_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class CommonFundDisbursementRemoteDataSource {
   Future<CommonFundBalanceModel> getFundBalance();
 
@@ -37,7 +39,7 @@ class CommonFundDisbursementRemoteDataSourceImpl
       final response = await _dio.get('ledger/balance');
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Không thể đọc số dư khả dụng Quỹ chung.',
+        fallbackMessage: appTr('Không thể đọc số dư khả dụng Quỹ chung.'),
       );
       return CommonFundBalanceModel.fromJson(data);
     } on DioException catch (e) {
@@ -56,8 +58,9 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage:
-            'Dữ liệu phản hồi tạo đề xuất chi Quỹ chung không hợp lệ.',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi tạo đề xuất chi Quỹ chung không hợp lệ.',
+        ),
       );
       return CommonFundDisbursementModel.fromJson(data);
     } on DioException catch (e) {
@@ -110,7 +113,9 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage: 'Không tìm thấy đề xuất chi Quỹ chung $requestId.',
+        fallbackMessage: appTr(
+          'Không tìm thấy đề xuất chi Quỹ chung $requestId.',
+        ),
       );
       return CommonFundDisbursementModel.fromJson(data);
     } on DioException catch (e) {
@@ -130,8 +135,9 @@ class CommonFundDisbursementRemoteDataSourceImpl
       );
       final data = _unwrapDataMap(
         response.data,
-        fallbackMessage:
-            'Dữ liệu phản hồi ký duyệt chi Quỹ chung không hợp lệ.',
+        fallbackMessage: appTr(
+          'Dữ liệu phản hồi ký duyệt chi Quỹ chung không hợp lệ.',
+        ),
       );
       return ReviewCommonFundDisbursementResponseModel.fromJson(data);
     } on DioException catch (e) {
@@ -181,26 +187,31 @@ class CommonFundDisbursementRemoteDataSourceImpl
     if (statusCode == 401) {
       return UnauthorizedFailure(
         message:
-            serverMessage ?? 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.',
+            serverMessage ??
+            appTr('Phiên đăng nhập đã hết hạn hoặc không hợp lệ.'),
       );
     }
     if (statusCode == 403) {
       return ForbiddenFailure(
         message:
             serverMessage ??
-            'Bạn không có quyền thực hiện thao tác chi Quỹ chung này.',
+            appTr('Bạn không có quyền thực hiện thao tác chi Quỹ chung này.'),
       );
     }
     if (statusCode == 400 || statusCode == 404 || statusCode == 409) {
       return BusinessInvariantFailure(
-        message: serverMessage ?? 'Dữ liệu yêu cầu chi Quỹ chung không hợp lệ.',
+        message:
+            serverMessage ??
+            appTr('Dữ liệu yêu cầu chi Quỹ chung không hợp lệ.'),
         statusCode: statusCode ?? 400,
       );
     }
     return ServerFailure(
       message:
           serverMessage ??
-          'Lỗi máy chủ khi xử lý chi Quỹ chung (${statusCode ?? 'N/A'}).',
+          appTr(
+            'Lỗi máy chủ khi xử lý chi Quỹ chung (${statusCode ?? 'N/A'}).',
+          ),
       statusCode: statusCode,
     );
   }

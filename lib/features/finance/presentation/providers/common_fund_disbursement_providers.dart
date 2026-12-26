@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_translator.dart';
 import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/common_fund_disbursement_models.dart';
 import '../../data/models/ledger_adjustment_models.dart';
@@ -130,8 +131,9 @@ enum DisbursementReviewStatusFilter {
   rejected('Từ chối'),
   all('Tất cả');
 
-  final String shortLabel;
-  const DisbursementReviewStatusFilter(this.shortLabel);
+  final String _shortLabel;
+  String get shortLabel => appTr(_shortLabel);
+  const DisbursementReviewStatusFilter(this._shortLabel);
 
   CommonFundDisbursementStatusEnum? get matchingStatus {
     switch (this) {

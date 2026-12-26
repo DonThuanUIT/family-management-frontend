@@ -6,6 +6,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/task_models.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ cảnh báo tiến độ và đếm ngược thời hạn chót 24 giờ chuẩn Figma Screen 05 (US-08)
 class TaskDeadlineCountdownCard extends StatefulWidget {
   final TaskModel task;
@@ -85,8 +87,8 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                     size: 16,
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Thời hạn hoàn tất',
+                  Text(
+                    appTr('Thời hạn hoàn tất'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
@@ -117,7 +119,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                 color: Colors.white.withAlpha(25),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -127,7 +129,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Công việc đã hoàn thành đúng hạn',
+                    appTr('Công việc đã hoàn thành đúng hạn'),
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -145,7 +147,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.redAccent.withAlpha(80)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.warning_amber_rounded,
@@ -158,7 +160,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ĐÃ TRỄ HẠN HOÀN THÀNH',
+                          appTr('ĐÃ TRỄ HẠN HOÀN THÀNH'),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -167,7 +169,9 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Báo động vượt cấp đã được gửi tự động tới Ban tổ vai trò kiện.',
+                          appTr(
+                            'Báo động vượt cấp đã được gửi tự động tới Ban tổ vai trò kiện.',
+                          ),
                           style: TextStyle(
                             color: Color(0xFFFFCDD2),
                             fontSize: 11,
@@ -186,7 +190,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                 Expanded(
                   child: _buildCountdownBox(
                     value: days.toString().padLeft(2, '0'),
-                    unit: 'NGÀY',
+                    unit: appTr('NGÀY'),
                     highlight: isWithin24h,
                   ),
                 ),
@@ -194,7 +198,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                 Expanded(
                   child: _buildCountdownBox(
                     value: hours.toString().padLeft(2, '0'),
-                    unit: 'GIỜ',
+                    unit: appTr('GIỜ'),
                     highlight: isWithin24h,
                   ),
                 ),
@@ -202,7 +206,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                 Expanded(
                   child: _buildCountdownBox(
                     value: minutes.toString().padLeft(2, '0'),
-                    unit: 'PHÚT',
+                    unit: appTr('PHÚT'),
                     highlight: isWithin24h,
                   ),
                 ),
@@ -218,14 +222,16 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
               color: Colors.black.withAlpha(40),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.bolt_rounded, color: Color(0xFFFFD54F), size: 16),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Tự động gửi thông báo kiểm tra tiến độ mỗi 24h & báo động Trưởng ban nếu trễ hạn quá 12h.',
+                    appTr(
+                      'Tự động gửi thông báo kiểm tra tiến độ mỗi 24h & báo động Trưởng ban nếu trễ hạn quá 12h.',
+                    ),
                     style: TextStyle(
                       fontSize: 11,
                       color: Color(0xFFFFECB3),

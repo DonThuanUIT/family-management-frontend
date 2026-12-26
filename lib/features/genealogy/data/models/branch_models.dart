@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_translator.dart';
+
 /// Model chi tiết nhánh dòng họ từ Backend API (`BranchDetailResponse`).
 class BranchDetailDto {
   final String branchId;
@@ -253,14 +255,15 @@ class BranchMemberItem {
 
     String? birthDeath;
     if (isDobRestricted) {
-      birthDeath = 'Ngày sinh riêng tư';
+      birthDeath = appTr('Ngày sinh riêng tư');
     } else if (dob != null && dob.isNotEmpty) {
       final year = dob.split('-').first;
       if (isLiving) {
         birthDeath = 'Sinh $year';
       } else {
-        birthDeath =
-            'Năm sinh: $year${deathLunar != null ? ' • Mất: $deathLunar' : ''}';
+        birthDeath = appTr(
+          'Năm sinh: $year${deathLunar != null ? ' • Mất: $deathLunar' : ''}',
+        );
       }
     }
 
@@ -280,7 +283,9 @@ class BranchMemberItem {
       fullName: json['fullName']?.toString() ?? '',
       generation: gen,
       birthDeathInfo: birthDeath,
-      roleInBranch: gen == 1 ? 'Khởi Tổ / Trưởng Tộc' : 'Đời $gen',
+      roleInBranch: gen == 1
+          ? appTr('Khởi Tổ / Trưởng Tộc')
+          : appTr('Đời $gen'),
       gender: json['gender']?.toString().toLowerCase() ?? 'unknown',
       isActivated: !isPlaceholder,
       phone: phone,
@@ -397,16 +402,18 @@ class BranchUiDetail {
     String? description,
   }) {
     final isRoot = node.parentBranchId == null || node.generationLevel == 1;
-    final repName = node.representativeName ?? 'Chưa cập nhật';
+    final repName = node.representativeName ?? appTr('Chưa cập nhật');
     return BranchUiDetail(
       id: node.branchId,
       name: node.branchName,
-      badge: isRoot ? 'KHỞI TỔ • ĐỜI 1' : 'CHI ĐỜI ${node.generationLevel}',
+      badge: isRoot
+          ? appTr('KHỞI TỔ • ĐỜI 1')
+          : appTr('CHI ĐỜI ${node.generationLevel}'),
       code: node.branchId,
       representative: repName,
       representativeSubtext: isRoot
-          ? 'Trưởng Tộc • Đại diện Dòng họ'
-          : 'Đại diện Chi • Đời ${node.generationLevel}',
+          ? appTr('Trưởng Tộc • Đại diện Dòng họ')
+          : appTr('Đại diện Chi • Đời ${node.generationLevel}'),
       representativeId: node.representativeId,
       memberCount: node.memberCount,
       activatedMemberCount: members.where((m) => m.isActivated).isNotEmpty
@@ -416,8 +423,8 @@ class BranchUiDetail {
       description:
           description ??
           (isRoot
-              ? 'Chi nhánh gốc lập gia phả dòng họ.'
-              : 'Chi nhánh trực thuộc phả hệ dòng họ.'),
+              ? appTr('Chi nhánh gốc lập gia phả dòng họ.')
+              : appTr('Chi nhánh trực thuộc phả hệ dòng họ.')),
       successionChain: [repName],
       members: members,
       isRoot: isRoot,

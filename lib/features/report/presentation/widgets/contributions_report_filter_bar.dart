@@ -8,6 +8,8 @@ import '../../../genealogy/data/models/branch_models.dart';
 import '../../data/models/contributions_list_report_models.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class BranchFilterOption {
   final String branchId;
   final String label;
@@ -76,10 +78,10 @@ class ContributionsReportFilterBar extends StatelessWidget {
 
     // Đảm bảo DropdownButton không lỗi nếu eventId chưa có trong events đã tải.
     final eventItems = <DropdownMenuItem<String?>>[
-      const DropdownMenuItem<String?>(
+      DropdownMenuItem<String?>(
         value: null,
         child: Text(
-          'Tất cả sự kiện dòng họ',
+          appTr('Tất cả sự kiện dòng họ'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -98,7 +100,7 @@ class ContributionsReportFilterBar extends StatelessWidget {
         DropdownMenuItem<String?>(
           value: filters.eventId,
           child: Text(
-            'Sự kiện (${filters.eventId})',
+            appTr('Sự kiện (${filters.eventId})'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -106,10 +108,10 @@ class ContributionsReportFilterBar extends StatelessWidget {
     ];
 
     final branchItems = <DropdownMenuItem<String?>>[
-      const DropdownMenuItem<String?>(
+      DropdownMenuItem<String?>(
         value: null,
         child: Text(
-          'Tất cả chi / nhánh',
+          appTr('Tất cả chi / nhánh'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -156,9 +158,9 @@ class ContributionsReportFilterBar extends StatelessWidget {
                 color: AppColors.primary,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Bộ Lọc Bảng Kê Công Đức',
+                  appTr('Bộ Lọc Bảng Kê Công Đức'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13.5,
@@ -171,7 +173,7 @@ class ContributionsReportFilterBar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClearFilters,
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
-                  label: const Text('Xóa lọc', style: TextStyle(fontSize: 12)),
+                  label: Text(appTr('Xóa lọc'), style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -186,7 +188,7 @@ class ContributionsReportFilterBar extends StatelessWidget {
             builder: (context, constraints) {
               final twoCols = constraints.maxWidth >= 680;
               final eventField = _LabeledDropdownField<String?>(
-                label: 'Kỳ lễ / Sự kiện',
+                label: appTr('Kỳ lễ / Sự kiện'),
                 value: filters.eventId,
                 items: eventItems,
                 onChanged: onEventChanged,
@@ -197,10 +199,10 @@ class ContributionsReportFilterBar extends StatelessWidget {
                           managedBranchName != null &&
                               managedBranchName!.trim().isNotEmpty
                           ? managedBranchName!
-                          : 'Chi nhánh bạn quản lý',
+                          : appTr('Chi nhánh bạn quản lý'),
                     )
                   : _LabeledDropdownField<String?>(
-                      label: 'Chi / Nhánh',
+                      label: appTr('Chi / Nhánh'),
                       value: filters.branchId,
                       items: branchItems,
                       onChanged: onBranchChanged,
@@ -236,8 +238,8 @@ class ContributionsReportFilterBar extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Hình thức:',
+                  Text(
+                    appTr('Hình thức:'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -279,12 +281,12 @@ class ContributionsReportFilterBar extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   _DateFilterButton(
-                    prefix: 'Từ:',
+                    prefix: appTr('Từ:'),
                     date: filters.from,
                     onTap: onPickFromDate,
                   ),
                   _DateFilterButton(
-                    prefix: 'Đến:',
+                    prefix: appTr('Đến:'),
                     date: filters.to,
                     onTap: onPickToDate,
                   ),
@@ -380,8 +382,8 @@ class _LockedBranchBadge extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Phạm vi Trưởng chi',
+                Text(
+                  appTr('Phạm vi Trưởng chi'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10.5,
@@ -425,7 +427,7 @@ class _DateFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = date != null
         ? '$prefix ${AppFormatters.formatDate(date!)}'
-        : '$prefix Chọn ngày';
+        : appTr('$prefix Chọn ngày');
 
     return OutlinedButton.icon(
       onPressed: onTap,

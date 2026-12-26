@@ -10,6 +10,8 @@ import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../providers/overdue_advance_providers.dart';
 import '../widgets/overdue_advance_card.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình theo dõi các khoản tạm ứng quá hạn nộp chứng từ dành cho BTC và Thủ quỹ (US-48).
 class OverdueAdvanceVouchersScreen extends ConsumerStatefulWidget {
   final String? eventId;
@@ -54,7 +56,9 @@ class _OverdueAdvanceVouchersScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Quét hoàn tất: ${summary.scannedCount} phiếu được rà soát, ${summary.overdueTransitionedCount} phiếu chuyển sang quá hạn, ${summary.notificationsSentCount} thông báo đã phát.',
+              appTr(
+                'Quét hoàn tất: ${summary.scannedCount} phiếu được rà soát, ${summary.overdueTransitionedCount} phiếu chuyển sang quá hạn, ${summary.notificationsSentCount} thông báo đã phát.',
+              ),
             ),
             backgroundColor: const Color(0xFF047857),
             behavior: SnackBarBehavior.floating,
@@ -65,7 +69,7 @@ class _OverdueAdvanceVouchersScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể quét quá hạn: $e'),
+            content: Text(appTr('Không thể quét quá hạn: $e')),
             backgroundColor: const Color(0xFFBA1A1A),
           ),
         );
@@ -86,7 +90,7 @@ class _OverdueAdvanceVouchersScreenState
     final scanAction = canScan
         ? IconButton(
             key: const Key('manual_scan_button'),
-            tooltip: 'Quét phiếu quá hạn thủ công',
+            tooltip: appTr('Quét phiếu quá hạn thủ công'),
             onPressed: state.isScanning ? null : _manualScan,
             icon: state.isScanning
                 ? const SizedBox(
@@ -98,7 +102,7 @@ class _OverdueAdvanceVouchersScreenState
           )
         : null;
     final refreshAction = IconButton(
-      tooltip: 'Làm mới',
+      tooltip: appTr('Làm mới'),
       onPressed: () {
         ref
             .read(overdueAdvanceListProvider(widget.eventId).notifier)
@@ -125,8 +129,8 @@ class _OverdueAdvanceVouchersScreenState
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Theo Dõi Tạm Ứng Quá Hạn',
+                  Text(
+                    appTr('Theo Dõi Tạm Ứng Quá Hạn'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -139,7 +143,7 @@ class _OverdueAdvanceVouchersScreenState
                   Text(
                     widget.eventName != null && widget.eventName!.isNotEmpty
                         ? widget.eventName!
-                        : 'Nhắc nộp hóa đơn & hoàn ứng',
+                        : appTr('Nhắc nộp hóa đơn & hoàn ứng'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -178,7 +182,7 @@ class _OverdueAdvanceVouchersScreenState
                       child: Row(
                         children: [
                           IconButton(
-                            tooltip: 'Quay lại',
+                            tooltip: appTr('Quay lại'),
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(
                               Icons.arrow_back_ios_new,
@@ -192,8 +196,8 @@ class _OverdueAdvanceVouchersScreenState
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Theo Dõi Tạm Ứng Quá Hạn',
+                                Text(
+                                  appTr('Theo Dõi Tạm Ứng Quá Hạn'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -207,7 +211,7 @@ class _OverdueAdvanceVouchersScreenState
                                   widget.eventName != null &&
                                           widget.eventName!.isNotEmpty
                                       ? widget.eventName!
-                                      : 'Nhắc nộp hóa đơn & hoàn ứng',
+                                      : appTr('Nhắc nộp hóa đơn & hoàn ứng'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -265,7 +269,7 @@ class _OverdueAdvanceVouchersScreenState
                                         )
                                         .loadOverdueVouchers(),
                                     icon: const Icon(Icons.refresh, size: 16),
-                                    label: const Text('Thử lại'),
+                                    label: Text(appTr('Thử lại')),
                                   ),
                                 ],
                               ),
@@ -309,26 +313,26 @@ class _OverdueAdvanceVouchersScreenState
     required bool compact,
   }) {
     final kpi1 = _buildKpiItem(
-      label: 'Tổng tiền quá hạn',
+      label: appTr('Tổng tiền quá hạn'),
       value: AppFormatters.formatVnd(state.totalOverdueAmount),
       valueColor: AppColors.danger,
       isMonospace: true,
     );
     final kpi2 = _buildKpiItem(
-      label: 'Số phiếu trễ',
-      value: '${state.totalOverdueCount} phiếu',
+      label: appTr('Số phiếu trễ'),
+      value: appTr('${state.totalOverdueCount} phiếu'),
       valueColor: AppColors.danger,
     );
     final kpi3 = _buildKpiItem(
-      label: 'Trễ dài nhất',
+      label: appTr('Trễ dài nhất'),
       value: state.maxOverdueDays > 0
-          ? '${state.maxOverdueDays} ngày'
-          : '0 ngày',
+          ? appTr('${state.maxOverdueDays} ngày')
+          : appTr('0 ngày'),
       valueColor: AppColors.primaryDeep,
     );
     final kpi4 = _buildKpiItem(
-      label: 'Người nhận chưa nộp',
-      value: '${state.debtorCount} người',
+      label: appTr('Người nhận chưa nộp'),
+      value: appTr('${state.debtorCount} người'),
       valueColor: AppColors.ink,
     );
 
@@ -444,7 +448,9 @@ class _OverdueAdvanceVouchersScreenState
             controller: _searchController,
             onChanged: _onSearchChanged,
             decoration: InputDecoration(
-              hintText: 'Tìm theo họ tên người nhận, công việc, mã phiếu...',
+              hintText: appTr(
+                'Tìm theo họ tên người nhận, công việc, mã phiếu...',
+              ),
               hintStyle: const TextStyle(
                 fontSize: 12.5,
                 color: Color(0xFF8A7A70),
@@ -544,8 +550,8 @@ class _OverdueAdvanceVouchersScreenState
             const SizedBox(height: 12),
             Text(
               hasSearchOrFilter
-                  ? 'Không tìm thấy khoản tạm ứng nào khớp bộ lọc'
-                  : 'Ngân sách minh bạch & đúng hạn',
+                  ? appTr('Không tìm thấy khoản tạm ứng nào khớp bộ lọc')
+                  : appTr('Ngân sách minh bạch & đúng hạn'),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -555,8 +561,10 @@ class _OverdueAdvanceVouchersScreenState
             const SizedBox(height: 6),
             Text(
               hasSearchOrFilter
-                  ? 'Vui lòng thử tìm với từ khóa hoặc mốc ngày khác'
-                  : 'Hiện không có khoản tạm ứng nào quá hạn nộp chứng từ đối soát.',
+                  ? appTr('Vui lòng thử tìm với từ khóa hoặc mốc ngày khác')
+                  : appTr(
+                      'Hiện không có khoản tạm ứng nào quá hạn nộp chứng từ đối soát.',
+                    ),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B5E55)),
             ),

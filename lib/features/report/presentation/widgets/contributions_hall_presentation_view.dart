@@ -7,6 +7,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Chế độ Trình Chiếu Tại Từ Đường ("BẢNG VÀNG CÔNG ĐỨC") — US-68.
 /// Thiết kế trang trọng khung đỏ sơn mài viền vàng hoàng kim, chữ lớn dễ đọc từ xa
 /// trên TV / máy chiếu hoặc khi in dán bảng tin.
@@ -110,8 +112,8 @@ class _ContributionsHallPresentationViewState
                             ? CrossAxisAlignment.start
                             : CrossAxisAlignment.center,
                         children: [
-                          const Text(
-                            'BẢNG VÀNG CÔNG ĐỨC',
+                          Text(
+                            appTr('BẢNG VÀNG CÔNG ĐỨC'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 22,
@@ -148,8 +150,8 @@ class _ContributionsHallPresentationViewState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
-                              'TỔNG CÔNG ĐỨC',
+                            Text(
+                              appTr('TỔNG CÔNG ĐỨC'),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 10.5,
@@ -175,7 +177,9 @@ class _ContributionsHallPresentationViewState
                               ),
                             ),
                             Text(
-                              '${report.summary.contributionCount} lượt đóng góp',
+                              appTr(
+                                '${report.summary.contributionCount} lượt đóng góp',
+                              ),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,
                                 fontSize: 11,
@@ -210,9 +214,9 @@ class _ContributionsHallPresentationViewState
                 // Nội dung vinh danh
                 Expanded(
                   child: report.rows.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Chưa có dữ liệu công đức để trình chiếu.',
+                            appTr('Chưa có dữ liệu công đức để trình chiếu.'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 16,
@@ -282,7 +286,7 @@ class _ContributionsHallPresentationViewState
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Trang trước',
+                            tooltip: appTr('Trang trước'),
                             onPressed: pageMeta.hasPrevious
                                 ? () => widget.onPageChanged(pageMeta.page - 1)
                                 : null,
@@ -301,8 +305,8 @@ class _ContributionsHallPresentationViewState
                             FilterChip(
                               label: Text(
                                 _autoAdvance
-                                    ? 'Đang tự động chuyển trang'
-                                    : 'Tự động chuyển trang',
+                                    ? appTr('Đang tự động chuyển trang')
+                                    : appTr('Tự động chuyển trang'),
                                 style: const TextStyle(fontSize: 11.5),
                               ),
                               selected: _autoAdvance,
@@ -318,7 +322,7 @@ class _ContributionsHallPresentationViewState
                           OutlinedButton.icon(
                             onPressed: widget.onPrintPdf,
                             icon: const Icon(Icons.print_outlined, size: 17),
-                            label: const Text('In Bảng Tin'),
+                            label: Text(appTr('In Bảng Tin')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
@@ -327,7 +331,7 @@ class _ContributionsHallPresentationViewState
                           FilledButton.icon(
                             onPressed: widget.onExitPresentation,
                             icon: const Icon(Icons.fullscreen_exit, size: 17),
-                            label: const Text('Thoát Trình Chiếu'),
+                            label: Text(appTr('Thoát Trình Chiếu')),
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.primary,
                             ),
@@ -369,10 +373,10 @@ class _ContributionsHallPresentationViewState
             decoration: const BoxDecoration(color: Color(0xFFF9F0DC)),
             children: [
               _honorHeader('STT', alignCenter: true),
-              _honorHeader('Quý Danh Người Đóng góp'),
-              _honorHeader('Chi / Nhánh'),
-              _honorHeader('Nội Dung Công Đức'),
-              _honorHeader('Giá Trị Ghi Sổ', alignRight: true),
+              _honorHeader(appTr('Quý Danh Người Đóng góp')),
+              _honorHeader(appTr('Chi / Nhánh')),
+              _honorHeader(appTr('Nội Dung Công Đức')),
+              _honorHeader(appTr('Giá Trị Ghi Sổ'), alignRight: true),
             ],
           ),
           for (var i = 0; i < rows.length; i++)
@@ -433,8 +437,12 @@ class _ContributionsHallPresentationViewState
                   ),
                   child: Text(
                     rows[i].isCash
-                        ? 'Công đức tiền mặt (${rows[i].paymentMethodDisplayName})'
-                        : '${rows[i].itemName ?? 'Hiện vật'} (${rows[i].formattedQuantityUnit})',
+                        ? appTr(
+                            'Công đức tiền mặt (${rows[i].paymentMethodDisplayName})',
+                          )
+                        : appTr(
+                            '${rows[i].itemName ?? 'Hiện vật'} (${rows[i].formattedQuantityUnit})',
+                          ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 13.5,
@@ -491,7 +499,9 @@ class _ContributionsHallPresentationViewState
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${row.branchName} • ${row.isCash ? row.paymentMethodDisplayName : '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})'}',
+                  appTr(
+                    '${row.branchName} • ${row.isCash ? row.paymentMethodDisplayName : '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})'}',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,

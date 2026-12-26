@@ -10,6 +10,8 @@ import '../providers/settlement_providers.dart';
 import 'confirm_disbursement_dialog.dart';
 import 'submit_settlement_dialog.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Thẻ hiển thị một phiếu tạm ứng sự kiện (US-46).
 /// Tích hợp nút "Xác nhận đã giải ngân" dành riêng cho Thủ quỹ sự kiện.
 class AdvanceVoucherCard extends ConsumerWidget {
@@ -145,8 +147,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              const Text(
-                'Số tiền tạm ứng:',
+              Text(
+                appTr('Số tiền tạm ứng:'),
                 style: TextStyle(fontSize: 12, color: AppColors.inkSecondary),
               ),
               const SizedBox(width: 8),
@@ -175,8 +177,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
                 color: AppColors.inkMuted,
               ),
               const SizedBox(width: 5),
-              const Text(
-                'Người nhận: ',
+              Text(
+                appTr('Người nhận: '),
                 style: TextStyle(fontSize: 11.5, color: AppColors.inkSecondary),
               ),
               Expanded(
@@ -206,7 +208,9 @@ class AdvanceVoucherCard extends ConsumerWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Hạn nộp chứng từ: ${voucher.formattedSettlementDeadline}',
+                  appTr(
+                    'Hạn nộp chứng từ: ${voucher.formattedSettlementDeadline}',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -240,7 +244,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Giao tiền: ${voucher.disbursementNotes!}',
+                      appTr('Giao tiền: ${voucher.disbursementNotes!}'),
                       style: const TextStyle(
                         fontSize: 10.5,
                         color: Color(0xFF4B5563),
@@ -270,8 +274,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
                     }
                   },
                   icon: const Icon(Icons.paid_outlined, size: 15),
-                  label: const Text(
-                    'Xác nhận đã chi tiền',
+                  label: Text(
+                    appTr('Xác nhận đã chi tiền'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -297,8 +301,10 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       hasTreasurerPermission && isSelfAdvance
-                          ? 'Không thể tự xác nhận giải ngân cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).'
-                          : 'Đang chờ Thủ quỹ xác nhận giao tiền...',
+                          ? appTr(
+                              'Không thể tự xác nhận giải ngân cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).',
+                            )
+                          : appTr('Đang chờ Thủ quỹ xác nhận giao tiền...'),
                       style: const TextStyle(
                         fontSize: 11,
                         fontStyle: FontStyle.italic,
@@ -331,8 +337,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
                   }
                 },
                 icon: const Icon(Icons.receipt_long_rounded, size: 15),
-                label: const Text(
-                  'Nộp Quyết Toán Thực Chi & Hóa Đơn',
+                label: Text(
+                  appTr('Nộp Quyết Toán Thực Chi & Hóa Đơn'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -375,8 +381,12 @@ class AdvanceVoucherCard extends ConsumerWidget {
                       child: Text(
                         (settlement?.rejectionReason != null &&
                                 settlement!.rejectionReason!.trim().isNotEmpty)
-                            ? 'Chứng từ bị từ chối: ${settlement.rejectionReason!.trim()}'
-                            : 'Chứng từ bị từ chối — Vui lòng gửi lại minh chứng hợp lệ.',
+                            ? appTr(
+                                'Chứng từ bị từ chối: ${settlement.rejectionReason!.trim()}',
+                              )
+                            : appTr(
+                                'Chứng từ bị từ chối — Vui lòng gửi lại minh chứng hợp lệ.',
+                              ),
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.danger,
@@ -406,8 +416,8 @@ class AdvanceVoucherCard extends ConsumerWidget {
                       }
                     },
                     icon: const Icon(Icons.upload_file_outlined, size: 15),
-                    label: const Text(
-                      'Gửi Lại Chứng Từ Quyết Toán',
+                    label: Text(
+                      appTr('Gửi Lại Chứng Từ Quyết Toán'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -439,7 +449,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                     width: 0.8,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.hourglass_top_rounded,
@@ -449,7 +459,9 @@ class AdvanceVoucherCard extends ConsumerWidget {
                     SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Đã nộp hồ sơ quyết toán — Đang chờ Thủ quỹ đối soát chứng từ.',
+                        appTr(
+                          'Đã nộp hồ sơ quyết toán — Đang chờ Thủ quỹ đối soát chứng từ.',
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF854D0E),

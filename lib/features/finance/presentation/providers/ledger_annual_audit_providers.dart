@@ -12,6 +12,8 @@ import '../../data/repositories/common_fund_disbursement_repository_impl.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../../domain/repositories/ledger_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Trạng thái màn hình Biên bản Kiểm kê Quỹ Hằng Năm (`AnnualAuditUI`).
 @immutable
 class LedgerAnnualAuditState {
@@ -269,7 +271,7 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
       state = state.copyWith(
         isLoadingInitial: false,
         errorMessage: () =>
-            'Không thể tải dữ liệu kiểm kê Quỹ chung. Vui lòng thử lại.',
+            appTr('Không thể tải dữ liệu kiểm kê Quỹ chung. Vui lòng thử lại.'),
       );
     }
   }
@@ -380,8 +382,9 @@ class LedgerAnnualAuditNotifier extends Notifier<LedgerAnnualAuditState> {
       state = state.copyWith(
         isSubmitting: false,
         isUploadingEvidence: false,
-        submitErrorMessage: () =>
-            'Có lỗi xảy ra khi xác nhận biên bản kiểm kê. Vui lòng thử lại.',
+        submitErrorMessage: () => appTr(
+          'Có lỗi xảy ra khi xác nhận biên bản kiểm kê. Vui lòng thử lại.',
+        ),
       );
       return null;
     }

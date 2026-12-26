@@ -10,6 +10,8 @@ import '../../data/models/event_models.dart';
 import '../../data/repositories/event_repository_impl.dart';
 import '../../domain/repositories/event_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventListState {
   final bool isLoading;
   final String? errorMessage;
@@ -121,7 +123,7 @@ class EventListNotifier extends Notifier<EventListState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Không thể tải danh sách sự kiện: ${e.toString()}',
+        errorMessage: appTr('Không thể tải danh sách sự kiện: ${e.toString()}'),
       );
     }
   }
@@ -318,7 +320,7 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
     RegistrationModel registration,
     RegistrationChange change,
   ) async {
-    if (state.isLoading) return 'Vui lòng đợi thao tác trước hoàn tất.';
+    if (state.isLoading) return appTr('Vui lòng đợi thao tác trước hoàn tất.');
     state = const AsyncValue.loading();
     try {
       await ref
@@ -348,7 +350,7 @@ class RegistrationActionNotifier extends Notifier<AsyncValue<void>> {
 
   static String _cleanError(Object error) {
     if (error is Failure && error is! ServerFailure) return error.message;
-    return 'Không thể thực hiện thay đổi đăng ký. Vui lòng thử lại.';
+    return appTr('Không thể thực hiện thay đổi đăng ký. Vui lòng thử lại.');
   }
 }
 

@@ -8,6 +8,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../data/models/event_budget_models.dart';
 import '../providers/event_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Phần Phân Rã Ngân Sách Hạng Mục Công Việc Dạng Thu Gọn (Dense Accordion - US-37).
 class TaskBudgetBreakdownSection extends ConsumerStatefulWidget {
   final String eventId;
@@ -94,9 +96,9 @@ class _TaskBudgetBreakdownSectionState
                     color: primaryColor,
                   ),
                   const SizedBox(width: 6),
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      'Phân Rã Hạng Mục Chi Tiêu',
+                      appTr('Phân Rã Hạng Mục Chi Tiêu'),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
@@ -108,7 +110,7 @@ class _TaskBudgetBreakdownSectionState
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '(${widget.tasks.length} hạng mục)',
+                    appTr('(${widget.tasks.length} hạng mục)'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -128,7 +130,7 @@ class _TaskBudgetBreakdownSectionState
           child: Row(
             children: [
               _buildFilterChip(
-                label: 'Tất cả (${widget.tasks.length})',
+                label: appTr('Tất cả (${widget.tasks.length})'),
                 isSelected: filterCategory == TaskBudgetFilterCategory.all,
                 onSelected: () => ref
                     .read(taskBudgetFilterProvider.notifier)
@@ -137,7 +139,7 @@ class _TaskBudgetBreakdownSectionState
               ),
               const SizedBox(width: 8),
               _buildFilterChip(
-                label: '⚠️ Cần chú ý (${warningTasks.length})',
+                label: appTr('⚠️ Cần chú ý (${warningTasks.length})'),
                 isSelected: filterCategory == TaskBudgetFilterCategory.warning,
                 onSelected: () => ref
                     .read(taskBudgetFilterProvider.notifier)
@@ -146,7 +148,7 @@ class _TaskBudgetBreakdownSectionState
               ),
               const SizedBox(width: 8),
               _buildFilterChip(
-                label: '✅ An toàn (${safeTasks.length})',
+                label: appTr('✅ An toàn (${safeTasks.length})'),
                 isSelected: filterCategory == TaskBudgetFilterCategory.safe,
                 onSelected: () => ref
                     .read(taskBudgetFilterProvider.notifier)
@@ -167,9 +169,9 @@ class _TaskBudgetBreakdownSectionState
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFE5DDD5)),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
-                'Không có hạng mục nào trong bộ lọc này.',
+                appTr('Không có hạng mục nào trong bộ lọc này.'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 12.5,
@@ -251,15 +253,15 @@ class _TaskBudgetBreakdownSectionState
     if (isOver) {
       badgeBg = const Color(0xFFFFEBEE);
       badgeText = criticalRed;
-      badgeLabel = 'VƯỢT TRẦN ${percent.toStringAsFixed(1)}%';
+      badgeLabel = appTr('VƯỢT TRẦN ${percent.toStringAsFixed(1)}%');
     } else if (percent >= 90.0) {
       badgeBg = const Color(0xFFFFF8E1);
       badgeText = const Color(0xFFB8860B);
-      badgeLabel = 'SÁT TRẦN ${percent.toStringAsFixed(1)}%';
+      badgeLabel = appTr('SÁT TRẦN ${percent.toStringAsFixed(1)}%');
     } else {
       badgeBg = const Color(0xFFE8F5E9);
       badgeText = safeGreen;
-      badgeLabel = 'AN TOÀN ${percent.toStringAsFixed(1)}%';
+      badgeLabel = appTr('AN TOÀN ${percent.toStringAsFixed(1)}%');
     }
 
     return Container(
@@ -373,7 +375,9 @@ class _TaskBudgetBreakdownSectionState
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerRight,
                             child: Text(
-                              'Định mức: ${_formatCompact(task.advanceBudget)}',
+                              appTr(
+                                'Định mức: ${_formatCompact(task.advanceBudget)}',
+                              ),
                               style: AppTypography.mono(
                                 fontSize: 10,
                                 color: AppColors.inkMuted,
@@ -417,23 +421,25 @@ class _TaskBudgetBreakdownSectionState
                   const Divider(height: 1, color: Color(0xFFF0EBE6)),
                   const SizedBox(height: 8),
                   _buildDetailRow(
-                    label: 'Tạm ứng đã cấp:',
-                    value:
-                        '${currencyFormatter.format(task.advanceAmount)} (${task.advanceVoucherCount} phiếu)',
+                    label: appTr('Tạm ứng đã cấp:'),
+                    value: appTr(
+                      '${currencyFormatter.format(task.advanceAmount)} (${task.advanceVoucherCount} phiếu)',
+                    ),
                     valueColor: const Color(0xFFB8860B),
                   ),
                   const SizedBox(height: 4),
                   _buildDetailRow(
-                    label: 'Thực chi đã lập:',
-                    value:
-                        '${currencyFormatter.format(task.actualExpenseAmount)} (${task.settlementVoucherCount} hóa đơn)',
+                    label: appTr('Thực chi đã lập:'),
+                    value: appTr(
+                      '${currencyFormatter.format(task.actualExpenseAmount)} (${task.settlementVoucherCount} hóa đơn)',
+                    ),
                     valueColor: primaryColor,
                   ),
                   const SizedBox(height: 4),
                   _buildDetailRow(
                     label: isOver
-                        ? 'Bội chi định mức:'
-                        : 'Dư khả dụng còn lại:',
+                        ? appTr('Bội chi định mức:')
+                        : appTr('Dư khả dụng còn lại:'),
                     value: isOver
                         ? '-${currencyFormatter.format((task.totalCommitted - task.advanceBudget).abs())}'
                         : '+${currencyFormatter.format((task.advanceBudget - task.totalCommitted).clamp(0, double.infinity))}',
@@ -448,8 +454,8 @@ class _TaskBudgetBreakdownSectionState
                         context.push('/events/${widget.eventId}/tasks');
                       },
                       icon: const Icon(Icons.arrow_forward, size: 14),
-                      label: const Text(
-                        'Xem chi tiết công việc',
+                      label: Text(
+                        appTr('Xem chi tiết công việc'),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11,

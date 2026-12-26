@@ -13,6 +13,8 @@ import '../../../task/data/models/task_models.dart';
 import '../../data/models/advance_voucher_models.dart';
 import '../providers/advance_voucher_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Giao diện Lập phiếu tạm ứng (CreateAdvanceVoucherSheet - US-46).
 /// Gắn trực tiếp với hạng mục công việc (TaskModel) và tự động điền sẵn
 /// các thông số định mức ngân sách, người phụ trách, thời hạn đối soát.
@@ -67,8 +69,9 @@ class _CreateAdvanceVoucherSheetState
         : DateTime.now().add(const Duration(days: 3));
 
     _notesController = TextEditingController(
-      text:
-          'Tạm ứng kinh phí thực hiện hạng mục "${task.taskName}". Cam kết nộp hóa đơn/chứng từ đối soát trước ngày ${AppFormatters.formatDate(_settlementDeadline)}.',
+      text: appTr(
+        'Tạm ứng kinh phí thực hiện hạng mục "${task.taskName}". Cam kết nộp hóa đơn/chứng từ đối soát trước ngày ${AppFormatters.formatDate(_settlementDeadline)}.',
+      ),
     );
   }
 
@@ -85,7 +88,7 @@ class _CreateAdvanceVoucherSheetState
       initialDate: _receivedDate,
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      helpText: 'Chọn ngày nhận tiền tạm ứng',
+      helpText: appTr('Chọn ngày nhận tiền tạm ứng'),
     );
     if (picked != null) {
       setState(() => _receivedDate = picked);
@@ -100,7 +103,7 @@ class _CreateAdvanceVoucherSheetState
           : _settlementDeadline,
       firstDate: _receivedDate,
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      helpText: 'Hạn nộp chứng từ / quyết toán',
+      helpText: appTr('Hạn nộp chứng từ / quyết toán'),
     );
     if (picked != null) {
       setState(() => _settlementDeadline = picked);
@@ -116,8 +119,8 @@ class _CreateAdvanceVoucherSheetState
         0;
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Số tiền tạm ứng phải lớn hơn 0 đ'),
+        SnackBar(
+          content: Text(appTr('Số tiền tạm ứng phải lớn hơn 0 đ')),
           backgroundColor: Colors.red,
         ),
       );
@@ -136,8 +139,10 @@ class _CreateAdvanceVoucherSheetState
     );
     if (deadlineDay.isBefore(receivedDay)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hạn nộp chứng từ phải từ ngày nhận tiền trở về sau.'),
+        SnackBar(
+          content: Text(
+            appTr('Hạn nộp chứng từ phải từ ngày nhận tiền trở về sau.'),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -149,7 +154,7 @@ class _CreateAdvanceVoucherSheetState
     if (recipientId == null ||
         members?.any((member) => member.memberId == recipientId) != true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng chọn người nhận tạm ứng.')),
+        SnackBar(content: Text(appTr('Vui lòng chọn người nhận tạm ứng.'))),
       );
       return;
     }
@@ -174,7 +179,9 @@ class _CreateAdvanceVoucherSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã lập phiếu tạm ứng thành công cho "${widget.task.taskName}"!',
+              appTr(
+                'Đã lập phiếu tạm ứng thành công cho "${widget.task.taskName}"!',
+              ),
             ),
             backgroundColor: const Color(0xFF15803D),
             behavior: SnackBarBehavior.floating,
@@ -190,7 +197,7 @@ class _CreateAdvanceVoucherSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Lỗi khi lập phiếu tạm ứng: ${formatErrorMessage(e)}',
+              appTr('Lỗi khi lập phiếu tạm ứng: ${formatErrorMessage(e)}'),
             ),
             backgroundColor: Colors.red,
           ),
@@ -263,8 +270,8 @@ class _CreateAdvanceVoucherSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Lập Phiếu Tạm Ứng Kinh Phí',
+                        Text(
+                          appTr('Lập Phiếu Tạm Ứng Kinh Phí'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -273,7 +280,7 @@ class _CreateAdvanceVoucherSheetState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Hạng mục: ${widget.task.taskName}',
+                          appTr('Hạng mục: ${widget.task.taskName}'),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF6B5E55),
@@ -313,7 +320,9 @@ class _CreateAdvanceVoucherSheetState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Mã việc: ${widget.task.taskId} • Định mức: ${widget.task.formattedAdvanceBudget}',
+                            appTr(
+                              'Mã việc: ${widget.task.taskId} • Định mức: ${widget.task.formattedAdvanceBudget}',
+                            ),
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -321,7 +330,9 @@ class _CreateAdvanceVoucherSheetState
                             ),
                           ),
                           Text(
-                            'Hạn chót công việc: ${widget.task.formattedDeadline}',
+                            appTr(
+                              'Hạn chót công việc: ${widget.task.formattedDeadline}',
+                            ),
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF6B5E55),
@@ -336,8 +347,8 @@ class _CreateAdvanceVoucherSheetState
               const SizedBox(height: 16),
 
               // 3. Người nhận tạm ứng
-              const Text(
-                'Người nhận tạm ứng *',
+              Text(
+                appTr('Người nhận tạm ứng *'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -351,7 +362,7 @@ class _CreateAdvanceVoucherSheetState
                     loading: () => const LinearProgressIndicator(),
                     error: (_, _) => TextButton(
                       onPressed: () => ref.invalidate(clanMembersProvider),
-                      child: const Text('Không thể tải thành viên. Thử lại'),
+                      child: Text(appTr('Không thể tải thành viên. Thử lại')),
                     ),
                     data: (members) => DropdownButtonFormField<String>(
                       initialValue:
@@ -366,8 +377,8 @@ class _CreateAdvanceVoucherSheetState
                       dropdownColor: AppColors.surface,
                       style: AppTheme.dropdownTextStyle,
                       icon: AppTheme.dropdownIcon,
-                      decoration: const InputDecoration(
-                        hintText: 'Chọn người nhận kinh phí',
+                      decoration: InputDecoration(
+                        hintText: appTr('Chọn người nhận kinh phí'),
                         prefixIcon: Icon(Icons.person_outline, size: 20),
                         border: OutlineInputBorder(),
                       ),
@@ -386,15 +397,15 @@ class _CreateAdvanceVoucherSheetState
                           : (value) =>
                                 setState(() => _recipientMemberId = value),
                       validator: (value) => value == null
-                          ? 'Vui lòng chọn người nhận tạm ứng'
+                          ? appTr('Vui lòng chọn người nhận tạm ứng')
                           : null,
                     ),
                   ),
               const SizedBox(height: 14),
 
               // 4. Số tiền tạm ứng
-              const Text(
-                'Số tiền tạm ứng (VNĐ) *',
+              Text(
+                appTr('Số tiền tạm ứng (VNĐ) *'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -406,7 +417,7 @@ class _CreateAdvanceVoucherSheetState
                 controller: _amountController,
                 onChanged: (value) => setState(() => _amountInt = value ?? 0),
                 decoration: InputDecoration(
-                  hintText: 'Nhập số tiền tạm ứng',
+                  hintText: appTr('Nhập số tiền tạm ứng'),
                   prefixIcon: const Icon(Icons.payments_outlined, size: 20),
                   filled: true,
                   fillColor: Colors.white,
@@ -419,7 +430,7 @@ class _CreateAdvanceVoucherSheetState
                   final amount =
                       VndCurrencyTextFormField.amount(val ?? '') ?? 0;
                   if (amount <= 0) {
-                    return 'Số tiền tạm ứng phải lớn hơn 0 đ';
+                    return appTr('Số tiền tạm ứng phải lớn hơn 0 đ');
                   }
                   return null;
                 },
@@ -428,7 +439,9 @@ class _CreateAdvanceVoucherSheetState
                   widget.task.advanceBudget > 0) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Lưu ý: Số tiền tạm ứng (${AppFormatters.formatVnd(_amountInt)}) đang vượt định mức dự toán (${widget.task.formattedAdvanceBudget})',
+                  appTr(
+                    'Lưu ý: Số tiền tạm ứng (${AppFormatters.formatVnd(_amountInt)}) đang vượt định mức dự toán (${widget.task.formattedAdvanceBudget})',
+                  ),
                   style: const TextStyle(
                     fontSize: 11,
                     color: Color(0xFFDC2626),
@@ -445,8 +458,8 @@ class _CreateAdvanceVoucherSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Ngày nhận tiền *',
+                        Text(
+                          appTr('Ngày nhận tiền *'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
@@ -500,8 +513,8 @@ class _CreateAdvanceVoucherSheetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Hạn nộp chứng từ *',
+                        Text(
+                          appTr('Hạn nộp chứng từ *'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
@@ -557,8 +570,8 @@ class _CreateAdvanceVoucherSheetState
               const SizedBox(height: 14),
 
               // 6. Nội dung cam kết & Ghi chú
-              const Text(
-                'Nội dung cam kết & Ghi chú',
+              Text(
+                appTr('Nội dung cam kết & Ghi chú'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -570,7 +583,9 @@ class _CreateAdvanceVoucherSheetState
                 controller: _notesController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'Nội dung cam kết sử dụng và nộp chứng từ...',
+                  hintText: appTr(
+                    'Nội dung cam kết sử dụng và nộp chứng từ...',
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -599,8 +614,8 @@ class _CreateAdvanceVoucherSheetState
                       : const Icon(Icons.check_circle_outline, size: 18),
                   label: Text(
                     _isSubmitting
-                        ? 'Đang lập phiếu...'
-                        : 'Xác Nhận & Lập Phiếu Tạm Ứng',
+                        ? appTr('Đang lập phiếu...')
+                        : appTr('Xác Nhận & Lập Phiếu Tạm Ứng'),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

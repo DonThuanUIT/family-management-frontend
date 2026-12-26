@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/app_translator.dart';
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -249,9 +250,11 @@ String resolveHeritageRouteTitle(String route) {
       route.startsWith('/clan-profile')) {
     return 'Thông tin dòng họ & ngân hàng';
   }
-  if (route.startsWith('/privacy-settings')) return 'Quyền riêng tư cá nhân';
-  if (route.startsWith('/profile')) return 'Hồ sơ cá nhân';
-  return 'Dòng họ Việt Nam';
+  if (route.startsWith('/privacy-settings'))
+    return appTr('Quyền riêng tư cá nhân');
+  if (route.startsWith('/settings')) return appTr('Cài đặt');
+  if (route.startsWith('/profile')) return appTr('Hồ sơ cá nhân');
+  return appTr('Dòng họ Việt Nam');
 }
 
 /// Thanh Navbar điều hướng phía trên chuẩn Sơn Mài & Hoàng Kim.
@@ -289,20 +292,23 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
         session.canAccessOverdueAdvancesMenu ||
         _hasEventOverdueAdvanceRole(session, ref);
 
+    final l10n = context.l10n;
     final fullName = authState.user?.fullName.isNotEmpty == true
         ? authState.user!.fullName
         : (session.fullName.isNotEmpty
               ? session.fullName
-              : (authState.isLoading ? 'Đang tải...' : 'Thành viên'));
+              : (authState.isLoading
+                    ? context.tr('Đang tải...')
+                    : context.tr('Thành viên')));
     final branchRole = (session.isAdmin && session.memberId.isEmpty)
-        ? 'Quản trị viên hệ thống'
+        ? context.tr('Quản trị viên hệ thống')
         : (authState.user?.roles.contains('ROLE_CLAN_HEAD') == true
-              ? 'Trưởng Tộc • Chi Gốc'
+              ? context.tr('Trưởng Tộc • Chi Gốc')
               : (session.branchName.isNotEmpty
                     ? session.branchName
                     : (authState.isLoading
-                          ? 'Đang đồng bộ...'
-                          : 'Dòng họ Việt Nam')));
+                          ? context.tr('Đang đồng bộ...')
+                          : context.tr('Dòng họ Việt Nam'))));
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isWide = screenWidth >= 900;
@@ -343,7 +349,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                               Scaffold.maybeOf(scaffoldCtx)?.hasDrawer ?? false;
                           if (!hasDrawer) return const SizedBox.shrink();
                           return IconButton(
-                            tooltip: 'Mở danh mục chức năng',
+                            tooltip: context.tr('Mở danh mục chức năng'),
                             icon: const Icon(
                               Icons.menu_rounded,
                               color: AppColors.ink,
@@ -423,10 +429,10 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                           ),
                                           child: Text(
                                             fullName.startsWith('Nguyễn')
-                                                ? 'DÒNG HỌ NGUYỄN VIỆT NAM'
+                                                ? '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}'
                                                 : (fullName.startsWith('Lê')
-                                                      ? 'DÒNG HỌ LÊ VIỆT NAM'
-                                                      : 'GIA TỘC VIỆT NAM'),
+                                                      ? '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}'
+                                                      : l10n.navDefaultClanSubtitle),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.mono(
@@ -462,8 +468,8 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 children: navItems.map((item) {
                                   final isActive = currentRoute == item.route;
                                   final displayLabel = isMediumWide
-                                      ? item.label
-                                      : item.shortLabel;
+                                      ? context.tr(item.label)
+                                      : context.tr(item.shortLabel);
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 2,
@@ -543,7 +549,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                     children: [
                       // Notification Bell Button (US-08 & US-39)
                       IconButton(
-                        tooltip: 'Trung tâm thông báo & Cảnh báo tiến độ',
+                        tooltip: l10n.navNotificationsTooltip,
                         icon: Badge(
                           isLabelVisible: unreadSummary.hasUnread,
                           label: Text(
@@ -567,7 +573,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
 
                       // User Profile & Logout Popover
                       PopupMenuButton<String>(
-                        tooltip: 'Tài khoản & Điều hướng',
+                        tooltip: l10n.navAccountTooltip,
                         onSelected: (val) async {
                           if (val == 'logout') {
                             await ref.read(authStateProvider.notifier).logout();
@@ -730,8 +736,16 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                             value: '/privacy-settings',
                             child: _NavPopupRow(
                               icon: Icons.shield_outlined,
-                              label: 'Quyền riêng tư cá nhân',
+                              label: l10n.navPrivacySettingsFull,
                               isActive: currentRoute == '/privacy-settings',
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: '/settings',
+                            child: _NavPopupRow(
+                              icon: Icons.settings_outlined,
+                              label: l10n.navSettings,
+                              isActive: currentRoute == '/settings',
                             ),
                           ),
                           if (!shellTopBarMode && session.canManageRoles)
@@ -753,21 +767,23 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                               ),
                             ),
                           const PopupMenuDivider(),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'logout',
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.logout,
                                   size: 18,
                                   color: AppColors.danger,
                                 ),
-                                SizedBox(width: 10),
+                                const SizedBox(width: 10),
                                 Flexible(
                                   child: Text(
-                                    'Đăng Xuất Dòng Họ',
+                                    l10n.navLogout,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: AppColors.danger),
+                                    style: const TextStyle(
+                                      color: AppColors.danger,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -870,14 +886,15 @@ class _ShellTopBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pageTitle = customTitle ?? resolveHeritageRouteTitle(currentRoute);
+    final pageTitle =
+        customTitle ?? context.tr(resolveHeritageRouteTitle(currentRoute));
 
     if (isWide) {
       return Row(
         children: [
-          const Text(
-            'Dòng họ Việt Nam',
-            style: TextStyle(
+          Text(
+            context.tr('Dòng họ Việt Nam'),
+            style: const TextStyle(
               fontSize: 12.5,
               color: AppColors.inkMuted,
               fontWeight: FontWeight.w500,
@@ -1103,7 +1120,7 @@ class HeritageBottomNavBar extends ConsumerWidget {
                 matchedIndex == i ? navItems[i].activeIcon : navItems[i].icon,
                 size: 22,
               ),
-              label: navItems[i].shortLabel,
+              label: context.tr(navItems[i].shortLabel),
             ),
         ],
       ),

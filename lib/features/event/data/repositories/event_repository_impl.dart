@@ -11,6 +11,8 @@ import '../datasources/event_remote_datasource.dart';
 import '../models/event_budget_models.dart';
 import '../models/event_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventRepositoryImpl implements EventRepository {
   final EventRemoteDataSource _remoteDataSource;
 
@@ -100,7 +102,7 @@ class EventRepositoryImpl implements EventRepository {
       final body = error.response?.data;
       final message = body is Map && body['message'] is String
           ? body['message'] as String
-          : 'Không thể cập nhật đăng ký. Vui lòng thử lại.';
+          : appTr('Không thể cập nhật đăng ký. Vui lòng thử lại.');
       final status = error.response?.statusCode;
       if (status == 401) throw UnauthorizedFailure(message: message);
       if (status == 403) throw ForbiddenFailure(message: message);

@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../data/models/event_models.dart';
 import '../providers/event_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EditEventSheet extends ConsumerStatefulWidget {
   final EventModel event;
 
@@ -66,7 +68,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      locale: const Locale('vi', 'VN'),
+      locale: Localizations.maybeLocaleOf(context) ?? const Locale('vi', 'VN'),
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
@@ -92,7 +94,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
         _registrationDeadline ?? now.add(const Duration(days: 7));
     final pickedDate = await showDatePicker(
       context: context,
-      locale: const Locale('vi', 'VN'),
+      locale: Localizations.maybeLocaleOf(context) ?? const Locale('vi', 'VN'),
       initialDate: initialDate,
       firstDate: DateTime(2020),
       lastDate: now.add(const Duration(days: 365 * 2)),
@@ -136,7 +138,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     if (eventDateTime != widget.event.eventDatetime &&
         eventDateTime.isBefore(now)) {
       _showValidationError(
-        'Thời gian tổ vai trò kiện mới không được ở trong quá khứ.',
+        appTr('Thời gian tổ vai trò kiện mới không được ở trong quá khứ.'),
       );
       return;
     }
@@ -144,13 +146,13 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
       if (_registrationDeadline != widget.event.registrationDeadline &&
           _registrationDeadline!.isBefore(now)) {
         _showValidationError(
-          'Hạn chót đăng ký mới không được ở trong quá khứ.',
+          appTr('Hạn chót đăng ký mới không được ở trong quá khứ.'),
         );
         return;
       }
       if (!_registrationDeadline!.isBefore(eventDateTime)) {
         _showValidationError(
-          'Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.',
+          appTr('Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.'),
         );
         return;
       }
@@ -196,8 +198,10 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
         SnackBar(
           content: Text(
             success
-                ? 'Đã cập nhật sự kiện thành công! Nếu có thay đổi lịch trình, thông báo đã được phát.'
-                : (errMsg ?? 'Lỗi khi cập nhật sự kiện!'),
+                ? appTr(
+                    'Đã cập nhật sự kiện thành công! Nếu có thay đổi lịch trình, thông báo đã được phát.',
+                  )
+                : (errMsg ?? appTr('Lỗi khi cập nhật sự kiện!')),
           ),
           backgroundColor: success ? const Color(0xFF1B5E20) : Colors.red,
         ),
@@ -253,12 +257,12 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Cập Nhật Sự Kiện & Lịch Trình',
+                          appTr('Cập Nhật Sự Kiện & Lịch Trình'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -266,7 +270,9 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                           ),
                         ),
                         Text(
-                          'Tự động phát thông báo khi đổi ngày/giờ/địa điểm',
+                          appTr(
+                            'Tự động phát thông báo khi đổi ngày/giờ/địa điểm',
+                          ),
                           style: TextStyle(
                             fontSize: 11,
                             color: Color(0xFF7A6A60),
@@ -285,12 +291,12 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
 
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Tên Điển Lễ / Sự Kiện *',
+                decoration: InputDecoration(
+                  labelText: appTr('Tên Điển Lễ / Sự Kiện *'),
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Nhập tên sự kiện'
+                    ? appTr('Nhập tên sự kiện')
                     : null,
               ),
               const SizedBox(height: 14),
@@ -302,8 +308,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Ngày Dương *',
+                        decoration: InputDecoration(
+                          labelText: appTr('Ngày Dương *'),
                           prefixIcon: Icon(
                             Icons.calendar_today_outlined,
                             size: 18,
@@ -322,8 +328,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       onTap: _pickTime,
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Giờ Khai Lễ *',
+                        decoration: InputDecoration(
+                          labelText: appTr('Giờ Khai Lễ *'),
                           prefixIcon: Icon(Icons.access_time, size: 18),
                         ),
                         child: Text(
@@ -339,8 +345,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
 
               TextFormField(
                 controller: _lunarController,
-                decoration: const InputDecoration(
-                  labelText: 'Ngày Âm Lịch',
+                decoration: InputDecoration(
+                  labelText: appTr('Ngày Âm Lịch'),
                   prefixIcon: Icon(Icons.auto_stories_outlined, size: 20),
                 ),
               ),
@@ -348,12 +354,12 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
 
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
-                  labelText: 'Địa Điểm Tổ Chức *',
+                decoration: InputDecoration(
+                  labelText: appTr('Địa Điểm Tổ Chức *'),
                   prefixIcon: Icon(Icons.location_on_outlined, size: 20),
                 ),
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Nhập địa điểm tổ chức'
+                    ? appTr('Nhập địa điểm tổ chức')
                     : null,
               ),
               const SizedBox(height: 14),
@@ -361,8 +367,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
               TextFormField(
                 controller: _budgetController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Dự Toán Ngân Sách (VNĐ)',
+                decoration: InputDecoration(
+                  labelText: appTr('Dự Toán Ngân Sách (VNĐ)'),
                   prefixIcon: Icon(Icons.payments_outlined, size: 20),
                 ),
               ),
@@ -378,7 +384,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: 'Hạn đăng ký',
+                          labelText: appTr('Hạn đăng ký'),
                           prefixIcon: const Icon(
                             Icons.timer_outlined,
                             size: 18,
@@ -396,7 +402,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                           _registrationDeadline != null
                               ? DateFormat('dd/MM/yyyy HH:mm')
                                     .format(_registrationDeadline!)
-                              : 'Không giới hạn',
+                              : appTr('Không giới hạn'),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: _registrationDeadline != null
@@ -414,8 +420,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       key: const Key('edit_event_max_capacity_input'),
                       controller: _maxCapacityController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Số người tối đa',
+                      decoration: InputDecoration(
+                        labelText: appTr('Số người tối đa'),
                         hintText: 'VD: 150',
                         prefixIcon: Icon(Icons.groups_outlined, size: 18),
                       ),
@@ -423,7 +429,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                         if (val == null || val.trim().isEmpty) return null;
                         final parsed = int.tryParse(val.trim());
                         if (parsed == null || parsed < 1) {
-                          return 'Nhập ít nhất 1 người.';
+                          return appTr('Nhập ít nhất 1 người.');
                         }
                         return null;
                       },
@@ -436,8 +442,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
               TextFormField(
                 controller: _descController,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Ghi Chú Kế Hoạch',
+                decoration: InputDecoration(
+                  labelText: appTr('Ghi Chú Kế Hoạch'),
                 ),
               ),
               const SizedBox(height: 20),
@@ -461,8 +467,8 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Lưu Cập Nhật & Phát Thông Báo',
+                    : Text(
+                        appTr('Lưu Cập Nhật & Phát Thông Báo'),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,

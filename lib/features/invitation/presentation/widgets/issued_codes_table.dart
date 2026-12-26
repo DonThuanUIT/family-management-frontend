@@ -12,6 +12,8 @@ import 'extend_invite_dialog.dart';
 import 'revoke_invite_dialog.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng danh sách các mã mời đã phát hành kèm trạng thái, số lượt đã dùng,
 /// nút Thu hồi mã, Gia hạn hoặc Tạo mã mới (US-34 & AC-06).
 class IssuedCodesTable extends ConsumerWidget {
@@ -25,12 +27,12 @@ class IssuedCodesTable extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 48),
         alignment: Alignment.center,
-        child: const Column(
+        child: Column(
           children: [
             Icon(Icons.search_off, size: 44, color: Color(0xFFDAC1BA)),
             SizedBox(height: 12),
             Text(
-              'Không tìm thấy mã mời nào phù hợp với bộ lọc hiện tại.',
+              appTr('Không tìm thấy mã mời nào phù hợp với bộ lọc hiện tại.'),
               style: TextStyle(fontSize: 13.5, color: Color(0xFF54433E)),
             ),
           ],
@@ -71,10 +73,10 @@ class IssuedCodesTable extends ConsumerWidget {
                   headingRowColor: WidgetStateProperty.all(
                     const Color(0xFFF0EDEB),
                   ),
-                  columns: const [
+                  columns: [
                     DataColumn(
                       label: Text(
-                        'MÃ MỜI',
+                        appTr('MÃ MỜI'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -86,7 +88,7 @@ class IssuedCodesTable extends ConsumerWidget {
                     ),
                     DataColumn(
                       label: Text(
-                        'LOẠI MÃ',
+                        appTr('LOẠI MÃ'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -98,7 +100,7 @@ class IssuedCodesTable extends ConsumerWidget {
                     ),
                     DataColumn(
                       label: Text(
-                        'ĐỐI TƯỢNG / PHÂN NHÁNH',
+                        appTr('ĐỐI TƯỢNG / PHÂN NHÁNH'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -110,7 +112,7 @@ class IssuedCodesTable extends ConsumerWidget {
                     ),
                     DataColumn(
                       label: Text(
-                        'SỐ LƯỢT DÙNG (USED / MAX)',
+                        appTr('SỐ LƯỢT DÙNG (USED / MAX)'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -122,7 +124,7 @@ class IssuedCodesTable extends ConsumerWidget {
                     ),
                     DataColumn(
                       label: Text(
-                        'HẠN HIỆU LỰC',
+                        appTr('HẠN HIỆU LỰC'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -134,7 +136,7 @@ class IssuedCodesTable extends ConsumerWidget {
                     ),
                     DataColumn(
                       label: Text(
-                        'TRẠNG THÁI',
+                        appTr('TRẠNG THÁI'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -144,9 +146,9 @@ class IssuedCodesTable extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const DataColumn(
+                    DataColumn(
                       label: Text(
-                        'THAO TÁC',
+                        appTr('THAO TÁC'),
                         style: TextStyle(
                           fontFamily: AppTypography.monoFamily,
                           fontSize: 11,
@@ -180,7 +182,7 @@ class IssuedCodesTable extends ConsumerWidget {
                               const SizedBox(width: 4),
                               IconButton(
                                 icon: const Icon(Icons.copy_rounded, size: 14),
-                                tooltip: 'Sao chép mã',
+                                tooltip: appTr('Sao chép mã'),
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(
                                   minWidth: 24,
@@ -194,7 +196,9 @@ class IssuedCodesTable extends ConsumerWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Đã sao chép mã mời: ${item.code}',
+                                        appTr(
+                                          'Đã sao chép mã mời: ${item.code}',
+                                        ),
                                       ),
                                       duration: const Duration(seconds: 2),
                                       backgroundColor: const Color(0xFF8F482F),
@@ -221,7 +225,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       color: const Color(0xFFBAE6FD),
                                     ),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
@@ -231,7 +235,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       ),
                                       SizedBox(width: 4),
                                       Text(
-                                        'Mã Chung Gia Phả',
+                                        appTr('Mã Chung Gia Phả'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.monoFamily,
                                           fontSize: 10.5,
@@ -254,7 +258,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       color: const Color(0xFFE9D5FF),
                                     ),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
@@ -264,7 +268,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                       ),
                                       SizedBox(width: 4),
                                       Text(
-                                        'Vị Trí Đích Danh',
+                                        appTr('Vị Trí Đích Danh'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.monoFamily,
                                           fontSize: 10.5,
@@ -314,7 +318,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        'Đời ${item.generation}',
+                                        appTr('Đời ${item.generation}'),
                                         style: const TextStyle(
                                           fontFamily: AppTypography.monoFamily,
                                           fontSize: 9.5,
@@ -353,7 +357,9 @@ class IssuedCodesTable extends ConsumerWidget {
                                   ),
                                 ),
                                 child: Text(
-                                  '${item.usedCount} / ${item.maxUses} lượt',
+                                  appTr(
+                                    '${item.usedCount} / ${item.maxUses} lượt',
+                                  ),
                                   style: TextStyle(
                                     fontFamily: AppTypography.monoFamily,
                                     fontSize: 12,
@@ -397,7 +403,7 @@ class IssuedCodesTable extends ConsumerWidget {
                               Text(
                                 item.expiresAt != null
                                     ? dateFormat.format(item.expiresAt!)
-                                    : 'Vô thời hạn',
+                                    : appTr('Vô thời hạn'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.monoFamily,
                                   fontSize: 12,
@@ -455,8 +461,8 @@ class IssuedCodesTable extends ConsumerWidget {
                               const SizedBox(height: 3),
                               Text(
                                 item.isActivated
-                                    ? '✓ Đã Kích Hoạt'
-                                    : 'Chờ Kích Hoạt',
+                                    ? appTr('✓ Đã Kích Hoạt')
+                                    : appTr('Chờ Kích Hoạt'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.monoFamily,
                                   fontSize: 10,
@@ -489,8 +495,8 @@ class IssuedCodesTable extends ConsumerWidget {
                                   size: 13,
                                   color: Color(0xFF006E2A),
                                 ),
-                                label: const Text(
-                                  'Gia Hạn',
+                                label: Text(
+                                  appTr('Gia Hạn'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -525,8 +531,8 @@ class IssuedCodesTable extends ConsumerWidget {
                                     size: 13,
                                     color: Color(0xFFBA1A1A),
                                   ),
-                                  label: const Text(
-                                    'Thu Hồi',
+                                  label: Text(
+                                    appTr('Thu Hồi'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -551,7 +557,7 @@ class IssuedCodesTable extends ConsumerWidget {
 
                               // Menu thêm (Sao chép link, Cấp lại / Tái tạo mã, Xem cây)
                               PopupMenuButton<String>(
-                                tooltip: 'Thao tác khác',
+                                tooltip: appTr('Thao tác khác'),
                                 icon: const Icon(
                                   Icons.more_vert,
                                   size: 16,
@@ -570,7 +576,9 @@ class IssuedCodesTable extends ConsumerWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'Đã sao chép liên kết mời: ${item.shareableUrl}',
+                                          appTr(
+                                            'Đã sao chép liên kết mời: ${item.shareableUrl}',
+                                          ),
                                         ),
                                         backgroundColor: const Color(
                                           0xFF8F482F,
@@ -586,7 +594,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                   }
                                 },
                                 itemBuilder: (context) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'copy',
                                     child: Row(
                                       children: [
@@ -597,13 +605,13 @@ class IssuedCodesTable extends ConsumerWidget {
                                         ),
                                         SizedBox(width: 8),
                                         Text(
-                                          'Sao chép liên kết',
+                                          appTr('Sao chép liên kết'),
                                           style: TextStyle(fontSize: 12),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'regenerate',
                                     child: Row(
                                       children: [
@@ -614,14 +622,14 @@ class IssuedCodesTable extends ConsumerWidget {
                                         ),
                                         SizedBox(width: 8),
                                         Text(
-                                          'Tái tạo mã mới',
+                                          appTr('Tái tạo mã mới'),
                                           style: TextStyle(fontSize: 12),
                                         ),
                                       ],
                                     ),
                                   ),
                                   if (item.isActivated)
-                                    const PopupMenuItem(
+                                    PopupMenuItem(
                                       value: 'view_tree',
                                       child: Row(
                                         children: [
@@ -632,7 +640,7 @@ class IssuedCodesTable extends ConsumerWidget {
                                           ),
                                           SizedBox(width: 8),
                                           Text(
-                                            'Xem vị trí cây',
+                                            appTr('Xem vị trí cây'),
                                             style: TextStyle(fontSize: 12),
                                           ),
                                         ],
@@ -657,8 +665,8 @@ class IssuedCodesTable extends ConsumerWidget {
 
   Widget _buildRemainingDaysText(PositionLinkItemModel item) {
     if (item.expiresAt == null) {
-      return const Text(
-        'Không giới hạn',
+      return Text(
+        appTr('Không giới hạn'),
         style: TextStyle(fontSize: 10, color: Color(0xFF756864)),
       );
     }
@@ -666,8 +674,8 @@ class IssuedCodesTable extends ConsumerWidget {
     final diff = item.expiresAt!.difference(now).inDays;
 
     if (diff < 0) {
-      return const Text(
-        'Đã hết hạn',
+      return Text(
+        appTr('Đã hết hạn'),
         style: TextStyle(
           fontSize: 10,
           color: Color(0xFFBA1A1A),
@@ -675,8 +683,8 @@ class IssuedCodesTable extends ConsumerWidget {
         ),
       );
     } else if (diff == 0) {
-      return const Text(
-        'Hết hạn hôm nay',
+      return Text(
+        appTr('Hết hạn hôm nay'),
         style: TextStyle(
           fontSize: 10,
           color: Color(0xFFE65100),
@@ -685,7 +693,7 @@ class IssuedCodesTable extends ConsumerWidget {
       );
     } else {
       return Text(
-        'Còn $diff ngày',
+        appTr('Còn $diff ngày'),
         style: const TextStyle(fontSize: 10, color: Color(0xFF006E2A)),
       );
     }

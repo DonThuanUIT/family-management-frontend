@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/backup_admin_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Remote data source gọi API `/api/v1/admin/backups` (US-74).
 class BackupAdminRemoteDataSource {
   final Dio _dio;
@@ -39,7 +41,7 @@ class BackupAdminRemoteDataSource {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Không nhận được nội dung tệp sao lưu.');
+      throw FormatException(appTr('Không nhận được nội dung tệp sao lưu.'));
     }
 
     final disposition = response.headers.value('content-disposition') ?? '';
@@ -86,7 +88,7 @@ class BackupAdminRemoteDataSource {
       }
       return body;
     }
-    throw const FormatException('Dữ liệu quản trị sao lưu không hợp lệ.');
+    throw FormatException(appTr('Dữ liệu quản trị sao lưu không hợp lệ.'));
   }
 
   List<dynamic> _extractList(Object? body) {
@@ -96,10 +98,10 @@ class BackupAdminRemoteDataSource {
         if (body['success'] == true && body['data'] is List) {
           return body['data'] as List;
         }
-        throw const FormatException('Máy chủ trả về dữ liệu không hợp lệ.');
+        throw FormatException(appTr('Máy chủ trả về dữ liệu không hợp lệ.'));
       }
       if (body['data'] is List) return body['data'] as List;
     }
-    throw const FormatException('Danh sách phục hồi thử không hợp lệ.');
+    throw FormatException(appTr('Danh sách phục hồi thử không hợp lệ.'));
   }
 }

@@ -1,3 +1,5 @@
+import '../../core/l10n/app_translator.dart';
+
 /// Tiện ích chuyển đổi số tiền thành chữ tiếng Việt chuẩn xác theo ngữ pháp kế toán & ngân hàng.
 /// Ví dụ: 80000009 -> "Tám mươi triệu không trăm linh chín đồng chẵn"
 class VietnameseMoneyConverter {
@@ -28,11 +30,11 @@ class VietnameseMoneyConverter {
   /// Chuyển đổi số tiền VNĐ sang văn bản chữ tiếng Việt
   static String toWords(num? amount) {
     if (amount == null || amount == 0) {
-      return 'Không đồng chẵn';
+      return appTr('Không đồng chẵn');
     }
 
     var value = amount.abs().toInt();
-    if (value == 0) return 'Không đồng chẵn';
+    if (value == 0) return appTr('Không đồng chẵn');
 
     // Chia thành các nhóm 3 chữ số từ phải sang trái
     final groups = <int>[];
@@ -63,14 +65,16 @@ class VietnameseMoneyConverter {
     }
 
     if (parts.isEmpty) {
-      return 'Không đồng chẵn';
+      return appTr('Không đồng chẵn');
     }
 
     var result = parts.join(' ').trim();
     // Viết hoa chữ cái đầu tiên và thêm hậu tố "đồng chẵn"
-    result = '${result[0].toUpperCase()}${result.substring(1)} đồng chẵn';
+    result = appTr(
+      '${result[0].toUpperCase()}${result.substring(1)} đồng chẵn',
+    );
     if (amount < 0) {
-      result = 'Âm $result';
+      result = appTr('Âm $result');
     }
     return result;
   }
@@ -85,23 +89,23 @@ class VietnameseMoneyConverter {
 
     // Đọc hàng trăm
     if (hundreds > 0 || hasHigherGroup) {
-      sb.add('${_digits[hundreds]} trăm');
+      sb.add(appTr('${_digits[hundreds]} trăm'));
     }
 
     // Đọc hàng chục và đơn vị
     if (tens > 1) {
-      sb.add('${_digits[tens]} mươi');
+      sb.add(appTr('${_digits[tens]} mươi'));
       if (ones == 1) {
-        sb.add('mốt');
+        sb.add(appTr('mốt'));
       } else if (ones == 5) {
-        sb.add('lăm');
+        sb.add(appTr('lăm'));
       } else if (ones > 0) {
         sb.add(_digits[ones]);
       }
     } else if (tens == 1) {
-      sb.add('mười');
+      sb.add(appTr('mười'));
       if (ones == 5) {
-        sb.add('lăm');
+        sb.add(appTr('lăm'));
       } else if (ones > 0) {
         sb.add(_digits[ones]);
       }

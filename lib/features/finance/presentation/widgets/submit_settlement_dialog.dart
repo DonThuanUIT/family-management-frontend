@@ -15,6 +15,8 @@ import '../../data/models/advance_voucher_models.dart';
 import '../../data/models/settlement_models.dart';
 import '../providers/settlement_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Hộp thoại nộp hồ sơ quyết toán chi tiêu thực tế cho người nhận tạm ứng (Task #190 - US-54).
 class SubmitSettlementDialog extends ConsumerStatefulWidget {
   final AdvanceVoucherModel voucher;
@@ -121,8 +123,8 @@ class _SubmitSettlementDialogState
       if (mounted) {
         showErrorMessageBox(
           context: context,
-          error: 'Không thể chọn tệp ảnh: $e',
-          title: 'Lỗi chọn tệp',
+          error: appTr('Không thể chọn tệp ảnh: $e'),
+          title: appTr('Lỗi chọn tệp'),
         );
       }
     }
@@ -139,8 +141,10 @@ class _SubmitSettlementDialogState
             widget.initialSettlement!.invoiceAttachmentUrls.contains(text))) {
       showErrorMessageBox(
         context: context,
-        error: 'Vui lòng nhập đường dẫn HTTP hoặc HTTPS của chứng từ mới.',
-        title: 'Chứng từ chưa hợp lệ',
+        error: appTr(
+          'Vui lòng nhập đường dẫn HTTP hoặc HTTPS của chứng từ mới.',
+        ),
+        title: appTr('Chứng từ chưa hợp lệ'),
       );
       return false;
     }
@@ -157,8 +161,8 @@ class _SubmitSettlementDialogState
     if (_calculatedActual < 0) {
       showErrorMessageBox(
         context: context,
-        error: 'Số tiền chi tiêu thực tế không thể âm.',
-        title: 'Dữ liệu không hợp lệ',
+        error: appTr('Số tiền chi tiêu thực tế không thể âm.'),
+        title: appTr('Dữ liệu không hợp lệ'),
       );
       return;
     }
@@ -167,8 +171,8 @@ class _SubmitSettlementDialogState
       if (_isResubmission) {
         showErrorMessageBox(
           context: context,
-          error: 'Vui lòng đính kèm chứng từ mới trước khi gửi lại.',
-          title: 'Thiếu chứng từ mới',
+          error: appTr('Vui lòng đính kèm chứng từ mới trước khi gửi lại.'),
+          title: appTr('Thiếu chứng từ mới'),
         );
         return;
       }
@@ -178,24 +182,26 @@ class _SubmitSettlementDialogState
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Row(
+          title: Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: amberColor, size: 22),
               SizedBox(width: 8),
               Text(
-                'Chưa đính kèm hóa đơn',
+                appTr('Chưa đính kèm hóa đơn'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ],
           ),
-          content: const Text(
-            'Bạn chưa tải lên ảnh hóa đơn hoặc chứng từ chi tiêu. Thủ quỹ có thể yêu cầu giải trình hoặc từ chối chứng từ nếu thiếu minh chứng.\n\nBạn có chắc chắn muốn nộp hồ sơ quyết toán?',
+          content: Text(
+            appTr(
+              'Bạn chưa tải lên ảnh hóa đơn hoặc chứng từ chi tiêu. Thủ quỹ có thể yêu cầu giải trình hoặc từ chối chứng từ nếu thiếu minh chứng.\n\nBạn có chắc chắn muốn nộp hồ sơ quyết toán?',
+            ),
             style: TextStyle(fontSize: 13, height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Bổ sung ảnh'),
+              child: Text(appTr('Bổ sung ảnh')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -203,7 +209,7 @@ class _SubmitSettlementDialogState
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Tiếp tục nộp'),
+              child: Text(appTr('Tiếp tục nộp')),
             ),
           ],
         ),
@@ -234,7 +240,7 @@ class _SubmitSettlementDialogState
       if (mounted) {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             backgroundColor: Color(0xFF047857),
             content: Row(
               children: [
@@ -242,7 +248,9 @@ class _SubmitSettlementDialogState
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Đã nộp hồ sơ quyết toán thành công! Trạng thái chuyển sang "Chờ đối soát".',
+                    appTr(
+                      'Đã nộp hồ sơ quyết toán thành công! Trạng thái chuyển sang "Chờ đối soát".',
+                    ),
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -256,7 +264,7 @@ class _SubmitSettlementDialogState
         showErrorMessageBox(
           context: context,
           error: e,
-          title: 'Nộp quyết toán thất bại',
+          title: appTr('Nộp quyết toán thất bại'),
         );
       }
     } finally {
@@ -313,8 +321,8 @@ class _SubmitSettlementDialogState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Nộp Quyết Toán & Chứng Từ Thực Chi',
+                        Text(
+                          appTr('Nộp Quyết Toán & Chứng Từ Thực Chi'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 15.5,
@@ -324,7 +332,9 @@ class _SubmitSettlementDialogState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Phiếu tạm ứng: ${widget.voucher.advanceVoucherId}',
+                          appTr(
+                            'Phiếu tạm ứng: ${widget.voucher.advanceVoucherId}',
+                          ),
                           style: AppTypography.mono(
                             fontSize: 11.5,
                             color: AppColors.inkMuted,
@@ -369,8 +379,8 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Hạng mục công việc:',
+                                Text(
+                                  appTr('Hạng mục công việc:'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,
@@ -379,7 +389,8 @@ class _SubmitSettlementDialogState
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    widget.voucher.taskName ?? 'Chưa xác định',
+                                    widget.voucher.taskName ??
+                                        appTr('Chưa xác định'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.end,
@@ -396,8 +407,8 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Người nhận tạm ứng:',
+                                Text(
+                                  appTr('Người nhận tạm ứng:'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.inkSecondary,
@@ -424,8 +435,8 @@ class _SubmitSettlementDialogState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Số tiền đã nhận tạm ứng:',
+                                Text(
+                                  appTr('Số tiền đã nhận tạm ứng:'),
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -454,8 +465,8 @@ class _SubmitSettlementDialogState
                       const SizedBox(height: 18),
 
                       // Input số tiền thực chi
-                      const Text(
-                        'Số tiền thực chi thực tế (VNĐ) *',
+                      Text(
+                        appTr('Số tiền thực chi thực tế (VNĐ) *'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -474,7 +485,7 @@ class _SubmitSettlementDialogState
                           );
                         },
                         decoration: InputDecoration(
-                          hintText: 'Nhập số tiền thực chi...',
+                          hintText: appTr('Nhập số tiền thực chi...'),
                           suffixIcon: const VndAmountSuffix(),
                           filled: true,
                           fillColor: Colors.white,
@@ -498,11 +509,11 @@ class _SubmitSettlementDialogState
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Vui lòng nhập số tiền thực chi';
+                            return appTr('Vui lòng nhập số tiền thực chi');
                           }
                           final clean = value.replaceAll(RegExp(r'[^0-9]'), '');
                           if (double.tryParse(clean) == null) {
-                            return 'Số tiền không hợp lệ';
+                            return appTr('Số tiền không hợp lệ');
                           }
                           return null;
                         },
@@ -554,10 +565,14 @@ class _SubmitSettlementDialogState
                                 children: [
                                   Text(
                                     _difference > 0
-                                        ? 'CHI BÙ: Thực chi vượt tạm ứng'
+                                        ? appTr('CHI BÙ: Thực chi vượt tạm ứng')
                                         : (_difference < 0
-                                              ? 'HOÀN ỨNG: Thực chi ít hơn tạm ứng'
-                                              : 'ĐỐI SOÁT KHỚP ĐÚNG HOÀN TOÀN'),
+                                              ? appTr(
+                                                  'HOÀN ỨNG: Thực chi ít hơn tạm ứng',
+                                                )
+                                              : appTr(
+                                                  'ĐỐI SOÁT KHỚP ĐÚNG HOÀN TOÀN',
+                                                )),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -571,10 +586,16 @@ class _SubmitSettlementDialogState
                                   const SizedBox(height: 2),
                                   Text(
                                     _difference > 0
-                                        ? 'Quỹ sự kiện cần chi trả thêm: ${AppFormatters.formatVnd(_difference.round())}'
+                                        ? appTr(
+                                            'Quỹ sự kiện cần chi trả thêm: ${AppFormatters.formatVnd(_difference.round())}',
+                                          )
                                         : (_difference < 0
-                                              ? 'Thành viên cần nộp lại cho quỹ: ${AppFormatters.formatVnd(_difference.abs().round())}'
-                                              : 'Số tiền thực tế vừa khớp đúng với khoản tạm ứng ban đầu.'),
+                                              ? appTr(
+                                                  'Thành viên cần nộp lại cho quỹ: ${AppFormatters.formatVnd(_difference.abs().round())}',
+                                                )
+                                              : appTr(
+                                                  'Số tiền thực tế vừa khớp đúng với khoản tạm ứng ban đầu.',
+                                                )),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -591,8 +612,8 @@ class _SubmitSettlementDialogState
                       const SizedBox(height: 18),
 
                       // Ghi chú chi tiêu giải trình
-                      const Text(
-                        'Ghi chú giải trình chi tiêu',
+                      Text(
+                        appTr('Ghi chú giải trình chi tiêu'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -604,7 +625,9 @@ class _SubmitSettlementDialogState
                         controller: _notesController,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText: 'Mô tả chi tiết các khoản chi, lý do vượt ngân sách (nếu có)...',
+                          hintText: appTr(
+                            'Mô tả chi tiết các khoản chi, lý do vượt ngân sách (nếu có)...',
+                          ),
                           hintStyle: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF9E8F84),
@@ -636,8 +659,8 @@ class _SubmitSettlementDialogState
                           Expanded(
                             child: Text(
                               _isResubmission
-                                  ? 'Chứng từ mới'
-                                  : 'Ảnh hóa đơn / Biên lai thanh toán',
+                                  ? appTr('Chứng từ mới')
+                                  : appTr('Ảnh hóa đơn / Biên lai thanh toán'),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -651,8 +674,8 @@ class _SubmitSettlementDialogState
                               Icons.add_photo_alternate_outlined,
                               size: 16,
                             ),
-                            label: const Text(
-                              'Chọn ảnh từ máy',
+                            label: Text(
+                              appTr('Chọn ảnh từ máy'),
                               style: TextStyle(fontSize: 12),
                             ),
                             style: TextButton.styleFrom(
@@ -710,7 +733,9 @@ class _SubmitSettlementDialogState
                             child: TextFormField(
                               controller: _urlController,
                               decoration: InputDecoration(
-                                hintText: 'Hoặc dán URL hóa đơn/biên lai (https://...)',
+                                hintText: appTr(
+                                  'Hoặc dán URL hóa đơn/biên lai (https://...)',
+                                ),
                                 hintStyle: const TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF9E8F84),
@@ -746,8 +771,8 @@ class _SubmitSettlementDialogState
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: const Text(
-                              'Thêm link',
+                            child: Text(
+                              appTr('Thêm link'),
                               style: TextStyle(fontSize: 12),
                             ),
                           ),
@@ -840,7 +865,7 @@ class _SubmitSettlementDialogState
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Hủy'),
+                    child: Text(appTr('Hủy')),
                   ),
                   const SizedBox(width: 10),
                   ElevatedButton.icon(
@@ -857,10 +882,10 @@ class _SubmitSettlementDialogState
                         : const Icon(Icons.send_rounded, size: 16),
                     label: Text(
                       _isSubmitting
-                          ? 'Đang gửi hồ sơ...'
+                          ? appTr('Đang gửi hồ sơ...')
                           : (_isResubmission
-                                ? 'Gửi lại chứng từ'
-                                : 'Gửi Hồ Sơ Quyết Toán'),
+                                ? appTr('Gửi lại chứng từ')
+                                : appTr('Gửi Hồ Sơ Quyết Toán')),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(

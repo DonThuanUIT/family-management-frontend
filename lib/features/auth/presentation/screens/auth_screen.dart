@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Xác thực, Kích hoạt hồ sơ ảo (`PositionLinkCode`) & Cấu hình Dual-RBAC.
 class AuthScreen extends ConsumerWidget {
   const AuthScreen({super.key});
@@ -12,7 +14,7 @@ class AuthScreen extends ConsumerWidget {
     final session = ref.watch(dualRbacSessionProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Quản lý tài khoản & phân quyền')),
+      appBar: AppBar(title: Text(appTr('Quản lý tài khoản & phân quyền'))),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Center(
@@ -28,17 +30,21 @@ class AuthScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Hồ sơ & Tài khoản hiện tại',
+                          appTr('Hồ sơ & Tài khoản hiện tại'),
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
-                        Text('Họ tên: ${session.fullName}'),
-                        Text('Mã thành viên (MEMBER): ${session.memberId}'),
+                        Text(appTr('Họ tên: ${session.fullName}')),
                         Text(
-                          'Mã tài khoản (USER_ACCOUNT): ${session.accountId}',
+                          appTr('Mã thành viên (MEMBER): ${session.memberId}'),
                         ),
-                        Text('Chi nhánh: ${session.branchName}'),
+                        Text(
+                          appTr(
+                            'Mã tài khoản (USER_ACCOUNT): ${session.accountId}',
+                          ),
+                        ),
+                        Text(appTr('Chi nhánh: ${session.branchName}')),
                       ],
                     ),
                   ),
@@ -51,7 +57,7 @@ class AuthScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '1. Phân quyền vai trò chính trong dòng họ',
+                          appTr('1. Phân quyền vai trò chính trong dòng họ'),
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -78,7 +84,9 @@ class AuthScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '2. Phân quyền Động Theo Sự kiện (EVENT_PERSONNEL)',
+                          appTr(
+                            '2. Phân quyền Động Theo Sự kiện (EVENT_PERSONNEL)',
+                          ),
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -90,11 +98,17 @@ class AuthScreen extends ConsumerWidget {
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.event_available),
                                 title: Text(
-                                  'Sự kiện: ${ctx.eventId} • ${ctx.role.displayName}',
+                                  appTr(
+                                    'Sự kiện: ${ctx.eventId} • ${ctx.role.displayName}',
+                                  ),
                                 ),
                                 subtitle: Text(
-                                  'Trạng thái: ${ctx.eventStatus.displayName} | '
-                                  'Chế độ chỉ đọc (is_read_only): ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
+                                  appTr(
+                                        'Trạng thái: ${ctx.eventStatus.displayName} | ',
+                                      ) +
+                                      appTr(
+                                        'Chế độ chỉ đọc (is_read_only): ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
+                                      ),
                                 ),
                               ),
                             ),

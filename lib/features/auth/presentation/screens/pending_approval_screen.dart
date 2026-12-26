@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/heritage_bronze_drum_background.dart';
 import '../../data/models/auth_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class PendingApprovalScreen extends StatelessWidget {
   final JoinRequestResponseDto? joinRequest;
 
@@ -46,8 +48,8 @@ class PendingApprovalScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Text(
-                      'Hồ Sơ Đã Ghi Vào Sổ đóng góp',
+                    Text(
+                      appTr('Hồ Sơ Đã Ghi Vào Sổ đóng góp'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 22,
@@ -56,8 +58,10 @@ class PendingApprovalScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Đang chờ Trưởng tộc / Trưởng chi đối soát & phê duyệt',
+                    Text(
+                      appTr(
+                        'Đang chờ Trưởng tộc / Trưởng chi đối soát & phê duyệt',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -93,9 +97,9 @@ class PendingApprovalScreen extends StatelessWidget {
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'Thông Tin Hồ Sơ Đăng Ký',
+                                    appTr('Thông Tin Hồ Sơ Đăng Ký'),
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
@@ -116,8 +120,8 @@ class PendingApprovalScreen extends StatelessWidget {
                                       color: const Color(0xFFFFEEBA),
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Chờ Duyệt',
+                                  child: Text(
+                                    appTr('Chờ Duyệt'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -130,24 +134,24 @@ class PendingApprovalScreen extends StatelessWidget {
                             const Divider(height: 20),
                             _buildDetailRow(
                               context,
-                              'Mã hồ sơ:',
+                              appTr('Mã hồ sơ:'),
                               joinRequest!.requestId,
                               isCopyable: true,
                             ),
                             _buildDetailRow(
                               context,
-                              'Họ và tên:',
+                              appTr('Họ và tên:'),
                               joinRequest!.fullName,
                             ),
                             if (joinRequest!.phoneNumber != null)
                               _buildDetailRow(
                                 context,
-                                'Số điện thoại:',
+                                appTr('Số điện thoại:'),
                                 joinRequest!.phoneNumber!,
                               ),
                             _buildDetailRow(
                               context,
-                              'Chi nhánh đề xuất:',
+                              appTr('Chi nhánh đề xuất:'),
                               joinRequest!.targetBranchName ??
                                   joinRequest!.targetBranchId,
                             ),
@@ -156,18 +160,20 @@ class PendingApprovalScreen extends StatelessWidget {
                                 joinRequest!.proposedNewBranchName != null)
                               _buildDetailRow(
                                 context,
-                                'Nhánh mới đề xuất:',
+                                appTr('Nhánh mới đề xuất:'),
                                 joinRequest!.proposedNewBranchName!,
                               ),
                             _buildDetailRow(
                               context,
-                              'Đời thứ đề xuất:',
-                              'Đời thứ ${joinRequest!.proposedGeneration}',
+                              appTr('Đời thứ đề xuất:'),
+                              appTr(
+                                'Đời thứ ${joinRequest!.proposedGeneration}',
+                              ),
                             ),
                             if (joinRequest!.createdAt != null)
                               _buildDetailRow(
                                 context,
-                                'Thời gian gửi:',
+                                appTr('Thời gian gửi:'),
                                 joinRequest!.createdAt!
                                     .replaceFirst('T', ' ')
                                     .substring(0, 16),
@@ -192,7 +198,7 @@ class PendingApprovalScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
@@ -204,7 +210,7 @@ class PendingApprovalScreen extends StatelessWidget {
                               ),
                               SizedBox(width: 8),
                               Text(
-                                'Quy Trình Gia Nhập Phả Hệ',
+                                appTr('Quy Trình Gia Nhập Phả Hệ'),
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -215,9 +221,15 @@ class PendingApprovalScreen extends StatelessWidget {
                           ),
                           Divider(height: 20),
                           Text(
-                            '1. Thông tin đăng ký của bạn đã được chuyển tới Ban quản lý dòng họ.\n'
-                            '2. Trưởng tộc hoặc Trưởng chi sẽ đối soát danh tính để gắn đúng thế hệ và chi phái trên cây phả hệ.\n'
-                            '3. Khi hồ sơ được phê duyệt, bạn có thể đăng nhập bằng Số điện thoại & Mật khẩu đã tạo.',
+                            appTr(
+                                  '1. Thông tin đăng ký của bạn đã được chuyển tới Ban quản lý dòng họ.\n',
+                                ) +
+                                appTr(
+                                  '2. Trưởng tộc hoặc Trưởng chi sẽ đối soát danh tính để gắn đúng thế hệ và chi phái trên cây phả hệ.\n',
+                                ) +
+                                appTr(
+                                  '3. Khi hồ sơ được phê duyệt, bạn có thể đăng nhập bằng Số điện thoại & Mật khẩu đã tạo.',
+                                ),
                             style: TextStyle(
                               fontSize: 13,
                               color: Color(0xFF3A2B24),
@@ -240,8 +252,8 @@ class PendingApprovalScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Text(
-                          'Đến Màn Hình Đăng Nhập',
+                        child: Text(
+                          appTr('Đến Màn Hình Đăng Nhập'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -252,8 +264,8 @@ class PendingApprovalScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: () => context.go('/welcome'),
-                      child: const Text(
-                        'Về Màn Hình Chính',
+                      child: Text(
+                        appTr('Về Màn Hình Chính'),
                         style: TextStyle(
                           color: Color(0xFF7A1518),
                           fontWeight: FontWeight.w600,
@@ -307,7 +319,7 @@ class PendingApprovalScreen extends StatelessWidget {
                       Clipboard.setData(ClipboardData(text: value));
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Đã sao chép mã: $value'),
+                          content: Text(appTr('Đã sao chép mã: $value')),
                           duration: const Duration(seconds: 2),
                         ),
                       );

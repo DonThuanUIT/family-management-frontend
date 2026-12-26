@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/position_link_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class PedigreeStructureCard extends ConsumerWidget {
   const PedigreeStructureCard({super.key});
 
@@ -13,7 +15,7 @@ class PedigreeStructureCard extends ConsumerWidget {
     final selectedBranch = state.selectedBranch;
     final memberName = state.memberName.trim().isNotEmpty
         ? state.memberName.trim()
-        : 'Chưa có trưởng chi';
+        : appTr('Chưa có trưởng chi');
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -46,14 +48,14 @@ class PedigreeStructureCard extends ConsumerWidget {
                   color: const Color(0xFFEBE6E0),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Wrap(
+                child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   runSpacing: 4,
                   children: [
                     Text(
-                      'CƠ CẤU VỊ TRÍ CÂY',
+                      appTr('CƠ CẤU VỊ TRÍ CÂY'),
                       style: TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
@@ -63,7 +65,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '100% Khớp Mã',
+                      appTr('100% Khớp Mã'),
                       style: TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 11.5,
@@ -87,7 +89,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.account_tree_outlined,
@@ -96,7 +98,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          'Mô Thức Ghép Nhánh',
+                          appTr('Mô Thức Ghép Nhánh'),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
@@ -127,8 +129,8 @@ class PedigreeStructureCard extends ConsumerWidget {
                                 fontFamily: AppTypography.sans,
                               ),
                               children: [
-                                const TextSpan(
-                                  text: 'Gốc Chi: ',
+                                TextSpan(
+                                  text: appTr('Gốc Chi: '),
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 TextSpan(text: selectedBranch.rootAncestor),
@@ -162,8 +164,8 @@ class PedigreeStructureCard extends ConsumerWidget {
                                   fontFamily: AppTypography.sans,
                                 ),
                                 children: [
-                                  const TextSpan(
-                                    text: 'Trưởng Nhánh: ',
+                                  TextSpan(
+                                    text: appTr('Trưởng Nhánh: '),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -201,15 +203,16 @@ class PedigreeStructureCard extends ConsumerWidget {
                                   fontFamily: AppTypography.sans,
                                 ),
                                 children: [
-                                  const TextSpan(
-                                    text: 'Vị Trí Đích: ',
+                                  TextSpan(
+                                    text: appTr('Vị Trí Đích: '),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   TextSpan(
-                                    text:
-                                        '$memberName (Đời ${state.generation} - Thành viên)',
+                                    text: appTr(
+                                      '$memberName (Đời ${state.generation} - Thành viên)',
+                                    ),
                                   ),
                                 ],
                               ),
@@ -224,8 +227,10 @@ class PedigreeStructureCard extends ConsumerWidget {
               const SizedBox(height: 14),
 
               // 3. Explanatory text
-              const Text(
-                'Mã mời có thời hạn bảo mật trong 14 ngày. Sau khi hoàn tất xác minh danh tính qua CCCD/Sinh trắc học họ tộc, hồ sơ sẽ tự động ghi danh vào lịch sử hương ước số #2026-DK.',
+              Text(
+                appTr(
+                  'Mã mời có thời hạn bảo mật trong 14 ngày. Sau khi hoàn tất xác minh danh tính qua CCCD/Sinh trắc học họ tộc, hồ sơ sẽ tự động ghi danh vào lịch sử hương ước số #2026-DK.',
+                ),
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.5,
@@ -249,7 +254,7 @@ class PedigreeStructureCard extends ConsumerWidget {
               spacing: 6,
               runSpacing: 4,
               children: [
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -259,7 +264,7 @@ class PedigreeStructureCard extends ConsumerWidget {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Mã hóa SHA-256',
+                      appTr('Mã hóa SHA-256'),
                       style: TextStyle(
                         fontFamily: AppTypography.monoFamily,
                         fontSize: 11,
@@ -270,7 +275,9 @@ class PedigreeStructureCard extends ConsumerWidget {
                   ],
                 ),
                 Text(
-                  'Ký số: ${selectedBranch.id.toUpperCase().replaceAll('-', '_')}',
+                  appTr(
+                    'Ký số: ${selectedBranch.id.toUpperCase().replaceAll('-', '_')}',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11,

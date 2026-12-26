@@ -6,6 +6,8 @@ import '../providers/branch_recursive_contribution_providers.dart';
 import 'branch_contribution_breakdown_bottom_sheet.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Widget hiển thị tóm tắt đóng góp đệ quy trên từng nút nhánh của Cây Phả Hệ (US-11).
 /// - Mặc định ẩn, chỉ hiển thị khi người dùng bật công tắc "Xem công đức" trên Cây.
 /// - Nếu số tiền = 0đ: hiển thị badge xám mờ "Chưa ghi nhận cúng tiến • 0đ".
@@ -61,7 +63,7 @@ class BranchContributionPill extends ConsumerWidget {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             SizedBox(
               width: 12,
               height: 12,
@@ -73,7 +75,7 @@ class BranchContributionPill extends ConsumerWidget {
             SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Đang tải công đức đệ quy...',
+                appTr('Đang tải công đức đệ quy...'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -103,7 +105,7 @@ class BranchContributionPill extends ConsumerWidget {
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
+              children: [
                 Expanded(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -116,7 +118,7 @@ class BranchContributionPill extends ConsumerWidget {
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Chưa ghi nhận đóng góp',
+                          appTr('Chưa ghi nhận đóng góp'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -152,8 +154,8 @@ class BranchContributionPill extends ConsumerWidget {
                 filterState.selectedEventName!.isNotEmpty
             ? filterState.selectedEventName!
             : (filterState.selectedYear != null
-                  ? 'NĂM ${filterState.selectedYear}'
-                  : 'TOÀN BỘ NĂM');
+                  ? appTr('NĂM ${filterState.selectedYear}')
+                  : appTr('TOÀN BỘ NĂM'));
 
         return Container(
           margin: const EdgeInsets.only(top: 10),
@@ -204,7 +206,9 @@ class BranchContributionPill extends ConsumerWidget {
                                   const SizedBox(width: 5),
                                   Expanded(
                                     child: Text(
-                                      'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
+                                      appTr(
+                                        'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
+                                      ),
                                       style: const TextStyle(
                                         fontFamily: AppTypography.sans,
                                         fontSize: 10,
@@ -222,9 +226,9 @@ class BranchContributionPill extends ConsumerWidget {
                             const SizedBox(width: 4),
                             Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
+                              children: [
                                 Text(
-                                  'Cơ cấu',
+                                  appTr('Cơ cấu'),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
@@ -248,8 +252,8 @@ class BranchContributionPill extends ConsumerWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                '∑ Tổng đóng góp:',
+                              Text(
+                                appTr('∑ Tổng đóng góp:'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 10.5,
@@ -280,8 +284,8 @@ class BranchContributionPill extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
                             children: [
-                              const Text(
-                                '∑ Tổng đóng góp:',
+                              Text(
+                                appTr('∑ Tổng đóng góp:'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 11.5,
@@ -358,7 +362,9 @@ class BranchContributionPill extends ConsumerWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    'Tự thân: ${_formatCompact(summary.directTotalAmount)} (${directPercent.toStringAsFixed(0)}%)',
+                                    appTr(
+                                      'Tự thân: ${_formatCompact(summary.directTotalAmount)} (${directPercent.toStringAsFixed(0)}%)',
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -384,7 +390,9 @@ class BranchContributionPill extends ConsumerWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    'Nhánh con: ${_formatCompact(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(0)}%)',
+                                    appTr(
+                                      'Nhánh con: ${_formatCompact(summary.descendantsTotalAmount)} (${descendantsPercent.toStringAsFixed(0)}%)',
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -412,7 +420,7 @@ class BranchContributionPill extends ConsumerWidget {
 
   static String _formatCompact(double amount) {
     if (amount >= 1000000000) {
-      return '${(amount / 1000000000).toStringAsFixed(1)} tỷ';
+      return appTr('${(amount / 1000000000).toStringAsFixed(1)} tỷ');
     }
     if (amount >= 1000000) {
       return '${(amount / 1000000).toStringAsFixed(1)} tr';
@@ -420,6 +428,6 @@ class BranchContributionPill extends ConsumerWidget {
     if (amount >= 1000) {
       return '${(amount / 1000).toStringAsFixed(0)} k';
     }
-    return '${amount.toStringAsFixed(0)} đ';
+    return appTr('${amount.toStringAsFixed(0)} đ');
   }
 }

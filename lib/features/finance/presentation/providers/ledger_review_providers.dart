@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/app_translator.dart';
 import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
@@ -14,8 +15,9 @@ enum LedgerReviewStatusFilter {
   rejected('Từ chối'),
   all('Tất cả');
 
-  final String shortLabel;
-  const LedgerReviewStatusFilter(this.shortLabel);
+  final String _shortLabel;
+  String get shortLabel => appTr(_shortLabel);
+  const LedgerReviewStatusFilter(this._shortLabel);
 
   LedgerAdjustmentStatusEnum? get matchingStatus {
     switch (this) {

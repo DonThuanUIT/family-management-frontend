@@ -9,6 +9,8 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../../data/repositories/ledger_repository_impl.dart';
 import '../../domain/repositories/ledger_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Chuẩn hóa thông báo lỗi Sổ cái thân thiện, không lộ chuỗi Exception kỹ thuật thô.
 String formatLedgerFailure(Object error) {
   return formatErrorMessage(error);
@@ -22,8 +24,9 @@ enum ImmutableLedgerFilter {
   adjustmentTransaction('Phiếu điều chỉnh chênh lệch'),
   hasAdjustments('Có điều chỉnh');
 
-  final String label;
-  const ImmutableLedgerFilter(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const ImmutableLedgerFilter(this._label);
 
   LedgerTransactionTypeEnum? get transactionTypeFilter {
     switch (this) {
@@ -52,8 +55,9 @@ enum ImmutableLedgerPeriod {
   thisYear('Năm nay'),
   custom('Tùy chọn ngày...');
 
-  final String label;
-  const ImmutableLedgerPeriod(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const ImmutableLedgerPeriod(this._label);
 
   static String _formatApiDate(DateTime dt) {
     final y = dt.year.toString().padLeft(4, '0');
@@ -315,7 +319,8 @@ class ImmutableLedgerNotifier extends Notifier<ImmutableLedgerState> {
     if (pageData == null) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: () => historyError ?? 'Không thể tải Sổ cái Quỹ chung.',
+        errorMessage: () =>
+            historyError ?? appTr('Không thể tải Sổ cái Quỹ chung.'),
         integrityReport: () => report ?? state.integrityReport,
         auditErrorMessage: () => auditError,
       );

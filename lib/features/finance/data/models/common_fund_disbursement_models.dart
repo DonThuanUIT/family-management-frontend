@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/formatters.dart';
 import 'ledger_adjustment_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Danh mục khoản chi Quỹ chung cho việc lớn (`CommonFundExpenseCategory`, US-60).
 enum CommonFundExpenseCategoryEnum {
   templeMaintenance(
@@ -37,15 +39,19 @@ enum CommonFundExpenseCategoryEnum {
   );
 
   final String code;
-  final String displayName;
-  final String shortDescription;
-  final String purposeSuggestion;
+  final String _displayName;
+  final String _shortDescription;
+  final String _purposeSuggestion;
+
+  String get displayName => appTr(_displayName);
+  String get shortDescription => appTr(_shortDescription);
+  String get purposeSuggestion => appTr(_purposeSuggestion);
 
   const CommonFundExpenseCategoryEnum(
     this.code,
-    this.displayName,
-    this.shortDescription,
-    this.purposeSuggestion,
+    this._displayName,
+    this._shortDescription,
+    this._purposeSuggestion,
   );
 
   static CommonFundExpenseCategoryEnum fromCode(String? code) {

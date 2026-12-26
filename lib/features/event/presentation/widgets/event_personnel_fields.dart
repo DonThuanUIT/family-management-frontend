@@ -6,6 +6,8 @@ import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class EventPersonnelFields extends ConsumerWidget {
   const EventPersonnelFields({
     super.key,
@@ -31,10 +33,10 @@ class EventPersonnelFields extends ConsumerWidget {
           error: (_, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Không thể tải danh sách thành viên dòng họ.'),
+              Text(appTr('Không thể tải danh sách thành viên dòng họ.')),
               TextButton(
                 onPressed: () => ref.invalidate(clanMembersProvider),
-                child: const Text('Thử lại'),
+                child: Text(appTr('Thử lại')),
               ),
             ],
           ),
@@ -43,19 +45,19 @@ class EventPersonnelFields extends ConsumerWidget {
               for (final member in members) member.memberId: member,
             };
             if (membersById.isEmpty) {
-              return const Text('Chưa có thành viên trong dòng họ này.');
+              return Text(appTr('Chưa có thành viên trong dòng họ này.'));
             }
             return Column(
               children: [
                 _buildDropdown(
-                  label: 'Trưởng Ban Tổ Chức (Tối đa 1)',
+                  label: appTr('Trưởng Ban Tổ Chức (Tối đa 1)'),
                   selectedId: headOfOrganizer,
                   members: membersById,
                   onChanged: onHeadChanged,
                 ),
                 const SizedBox(height: 8),
                 _buildDropdown(
-                  label: 'Thủ Quỹ Sự Kiện (Tối đa 1)',
+                  label: appTr('Thủ Quỹ Sự Kiện (Tối đa 1)'),
                   selectedId: treasurer,
                   members: membersById,
                   onChanged: onTreasurerChanged,

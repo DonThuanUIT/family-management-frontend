@@ -1,9 +1,14 @@
+import '../../core/l10n/app_translator.dart';
+
 /// Các lớp biểu diễn lỗi nghiệp vụ và hạ tầng trong tầng Domain (Clean Architecture).
 sealed class Failure {
-  final String message;
+  final String _message;
   final int? statusCode;
 
-  const Failure({required this.message, this.statusCode});
+  String get message => appTr(_message);
+
+  const Failure({required String message, this.statusCode})
+    : _message = message;
 
   @override
   String toString() => message;

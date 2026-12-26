@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_translator.dart';
+
 /// 1. Vai trò Tĩnh Toàn cục (Global Static RBAC - lưu tại `SYSTEM_ROLE` & `ACCOUNT_ROLE`).
 enum SystemRole {
   roleAdmin('ROLE_ADMIN', 'Quản trị hệ thống'),
@@ -8,8 +10,9 @@ enum SystemRole {
   roleMember('ROLE_MEMBER', 'Thành viên / Con cháu');
 
   final String code;
-  final String displayName;
-  const SystemRole(this.code, this.displayName);
+  final String _displayName;
+  String get displayName => appTr(_displayName);
+  const SystemRole(this.code, this._displayName);
 
   static SystemRole fromCode(String code) {
     return SystemRole.values.firstWhere(
@@ -26,8 +29,9 @@ enum EventContextualRole {
   organizerMember('OrganizerMember', 'Thành Viên Ban Tổ Chức');
 
   final String code;
-  final String displayName;
-  const EventContextualRole(this.code, this.displayName);
+  final String _displayName;
+  String get displayName => appTr(_displayName);
+  const EventContextualRole(this.code, this._displayName);
 
   static EventContextualRole? fromCode(String? code) {
     if (code == null) return null;
@@ -48,8 +52,9 @@ enum EventLifecycleStatus {
   closed('Closed', 'Đã khóa sổ');
 
   final String code;
-  final String displayName;
-  const EventLifecycleStatus(this.code, this.displayName);
+  final String _displayName;
+  String get displayName => appTr(_displayName);
+  const EventLifecycleStatus(this.code, this._displayName);
 
   static EventLifecycleStatus fromCode(String? code) {
     if (code == null) return EventLifecycleStatus.draft;
@@ -68,8 +73,9 @@ enum PortalWorkspaceMode {
   memberPortal('Thành viên / Con cháu'),
   managementPortal('Quản trị / Trưởng tộc & BTC');
 
-  final String label;
-  const PortalWorkspaceMode(this.label);
+  final String _label;
+  String get label => appTr(_label);
+  const PortalWorkspaceMode(this._label);
 }
 
 /// Quyền hạn ngữ cảnh của người dùng trong một sự kiện cụ thể.

@@ -9,6 +9,8 @@ import '../../data/models/member_media_models.dart';
 import '../providers/member_media_providers.dart';
 import 'media_dialog_shell.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class _UploadDraft {
   final SelectedMediaFile file;
   String key = newUploadKey();
@@ -93,9 +95,9 @@ class _AttachmentEditorDialogState
       final files = await ref.read(memberFileActionsProvider).pick();
       if (!mounted || files.isEmpty) return;
       if (_drafts.length + files.length > 20) {
-        throw const MediaFailure(
+        throw MediaFailure(
           code: 'FILE_LIMIT',
-          message: 'Chọn tối đa 20 file trong một lượt.',
+          message: appTr('Chọn tối đa 20 file trong một lượt.'),
         );
       }
       for (final file in files) {
@@ -109,9 +111,9 @@ class _AttachmentEditorDialogState
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = const MediaFailure(
+          () => _error = MediaFailure(
             code: 'PICK_FAILED',
-            message: 'Không thể mở file đã chọn.',
+            message: appTr('Không thể mở file đã chọn.'),
           ),
         );
       }
@@ -121,9 +123,9 @@ class _AttachmentEditorDialogState
   }
 
   String? _validateTitle(String? value) => value == null || value.trim().isEmpty
-      ? 'Vui lòng nhập tên tư liệu.'
+      ? appTr('Vui lòng nhập tên tư liệu.')
       : value.trim().runes.length > 150
-      ? 'Tên tối đa 150 ký tự.'
+      ? appTr('Tên tối đa 150 ký tự.')
       : null;
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
@@ -135,9 +137,9 @@ class _AttachmentEditorDialogState
                 draft.description.text.runes.length > 1000)) {
           setState(() {
             _active = i;
-            _error = const MediaFailure(
+            _error = MediaFailure(
               code: 'INVALID_METADATA',
-              message: 'Hãy kiểm tra tên và mô tả cho từng file.',
+              message: appTr('Hãy kiểm tra tên và mô tả cho từng file.'),
             );
           });
           return;
@@ -200,9 +202,11 @@ class _AttachmentEditorDialogState
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = const MediaFailure(
+          () => _error = MediaFailure(
             code: 'FILE_READ_FAILED',
-            message: 'Không thể đọc file trên thiết bị. Hãy chọn file khác.',
+            message: appTr(
+              'Không thể đọc file trên thiết bị. Hãy chọn file khác.',
+            ),
           ),
         );
       }
@@ -240,7 +244,9 @@ class _AttachmentEditorDialogState
           : _title.text != _attachment!.title ||
                 _description.text != (_attachment!.description ?? '') ||
                 _visibility != _attachment!.visibility,
-      title: _attachment == null ? 'Thêm tư liệu gia sử' : 'Chỉnh sửa tư liệu',
+      title: _attachment == null
+          ? appTr('Thêm tư liệu gia sử')
+          : appTr('Chỉnh sửa tư liệu'),
       busy: _busy,
       actions: [
         FilledButton(
@@ -252,12 +258,12 @@ class _AttachmentEditorDialogState
               : _save,
           child: Text(
             _busy
-                ? 'Đang lưu…'
+                ? appTr('Đang lưu…')
                 : _attachment != null
-                ? 'Lưu thay đổi'
+                ? appTr('Lưu thay đổi')
                 : draft?.attempted == true
-                ? 'Thử tải lại'
-                : 'Tải tư liệu',
+                ? appTr('Thử tải lại')
+                : appTr('Tải tư liệu'),
           ),
         ),
       ],
@@ -267,14 +273,16 @@ class _AttachmentEditorDialogState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_attachment == null) ...[
-              const Text(
-                'PDF, JPEG hoặc PNG · Tối đa 10 MiB mỗi file. Tải lần lượt để giảm dung lượng bộ nhớ.',
+              Text(
+                appTr(
+                  'PDF, JPEG hoặc PNG · Tối đa 10 MiB mỗi file. Tải lần lượt để giảm dung lượng bộ nhớ.',
+                ),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _pick,
                 icon: const Icon(Icons.upload_file),
-                label: const Text('Chọn tư liệu từ thiết bị'),
+                label: Text(appTr('Chọn tư liệu từ thiết bị')),
               ),
               if (_drafts.isNotEmpty)
                 Wrap(
@@ -283,7 +291,9 @@ class _AttachmentEditorDialogState
                     for (var i = 0; i < _drafts.length; i++)
                       ChoiceChip(
                         label: Text(
-                          '${i + 1}. ${_drafts[i].complete ? 'Đã tải' : 'File'}',
+                          appTr(
+                            '${i + 1}. ${_drafts[i].complete ? 'Đã tải' : 'File'}',
+                          ),
                         ),
                         selected: _active == i,
                         onSelected: _busy
@@ -301,8 +311,10 @@ class _AttachmentEditorDialogState
                   child: Text(draft.file.name),
                 ),
               if (draft?.attempted == true)
-                const Text(
-                  'Thông tin đã khóa để thử lại an toàn. Để đổi nội dung, hãy đóng và tạo lượt tải mới.',
+                Text(
+                  appTr(
+                    'Thông tin đã khóa để thử lại an toàn. Để đổi nội dung, hãy đóng và tạo lượt tải mới.',
+                  ),
                 ),
             ],
             if (_attachment != null || draft != null) ...[
@@ -310,7 +322,7 @@ class _AttachmentEditorDialogState
                 key: ValueKey(('title', _active)),
                 controller: draft?.title ?? _title,
                 enabled: !locked,
-                decoration: const InputDecoration(labelText: 'Tên tư liệu *'),
+                decoration: InputDecoration(labelText: appTr('Tên tư liệu *')),
                 maxLength: 150,
                 validator: _validateTitle,
               ),
@@ -319,14 +331,14 @@ class _AttachmentEditorDialogState
                 key: ValueKey(('description', _active)),
                 controller: draft?.description ?? _description,
                 enabled: !locked,
-                decoration: const InputDecoration(
-                  labelText: 'Mô tả (không bắt buộc)',
+                decoration: InputDecoration(
+                  labelText: appTr('Mô tả (không bắt buộc)'),
                 ),
                 minLines: 2,
                 maxLines: 4,
                 maxLength: 1000,
                 validator: (v) => (v?.runes.length ?? 0) > 1000
-                    ? 'Mô tả tối đa 1.000 ký tự.'
+                    ? appTr('Mô tả tối đa 1.000 ký tự.')
                     : null,
               ),
               const SizedBox(height: 12),
@@ -360,7 +372,7 @@ class _AttachmentEditorDialogState
                         draft.attempted = false;
                         _error = null;
                       }),
-                child: const Text('Tạo lượt tải mới (giữ thông tin đã nhập)'),
+                child: Text(appTr('Tạo lượt tải mới (giữ thông tin đã nhập)')),
               ),
             if (_error != null)
               MediaError(

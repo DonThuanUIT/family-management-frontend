@@ -9,6 +9,8 @@ import '../../../../core/files/member_file_actions.dart';
 import '../providers/member_media_providers.dart';
 import 'media_dialog_shell.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class PortraitDialog extends ConsumerStatefulWidget {
   final String memberId;
   const PortraitDialog({super.key, required this.memberId});
@@ -62,9 +64,9 @@ class _PortraitDialogState extends ConsumerState<PortraitDialog> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = const MediaFailure(
+          () => _error = MediaFailure(
             code: 'INVALID_MEDIA_FILE',
-            message: 'Không thể đọc ảnh đã chọn.',
+            message: appTr('Không thể đọc ảnh đã chọn.'),
           ),
         );
       }
@@ -87,9 +89,9 @@ class _PortraitDialogState extends ConsumerState<PortraitDialog> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = const MediaFailure(
+          () => _error = MediaFailure(
             code: 'INVALID_MEDIA_FILE',
-            message: 'Không thể xử lý ảnh. Hãy chọn ảnh khác.',
+            message: appTr('Không thể xử lý ảnh. Hãy chọn ảnh khác.'),
           ),
         );
       }
@@ -114,7 +116,7 @@ class _PortraitDialogState extends ConsumerState<PortraitDialog> {
 
   @override
   Widget build(BuildContext context) => MediaDialogShell(
-    title: 'Thay ảnh chân dung',
+    title: appTr('Thay ảnh chân dung'),
     busy: _busy,
     dirty: _source != null,
     actions: [
@@ -132,20 +134,22 @@ class _PortraitDialogState extends ConsumerState<PortraitDialog> {
                   _crop.crop();
                 }
               },
-        child: Text(_busy ? 'Đang xử lý…' : 'Lưu ảnh'),
+        child: Text(_busy ? appTr('Đang xử lý…') : appTr('Lưu ảnh')),
       ),
     ],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'JPEG hoặc PNG · Tối đa 5 MiB. Chọn khung vuông để làm ảnh đại diện.',
+        Text(
+          appTr(
+            'JPEG hoặc PNG · Tối đa 5 MiB. Chọn khung vuông để làm ảnh đại diện.',
+          ),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _busy ? null : _pick,
           icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('Chọn ảnh'),
+          label: Text(appTr('Chọn ảnh')),
         ),
         if (_source != null)
           SizedBox(
@@ -167,9 +171,9 @@ class _PortraitDialogState extends ConsumerState<PortraitDialog> {
                   case CropFailure():
                     setState(() {
                       _busy = false;
-                      _error = const MediaFailure(
+                      _error = MediaFailure(
                         code: 'CROP_FAILED',
-                        message: 'Không thể cắt ảnh. Hãy thử ảnh khác.',
+                        message: appTr('Không thể cắt ảnh. Hãy thử ảnh khác.'),
                       );
                     });
                 }

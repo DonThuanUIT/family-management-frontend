@@ -19,6 +19,8 @@ import '../widgets/adjustment_evidence_section.dart';
 import '../widgets/ledger_annual_audit_widgets.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Biên Bản Kiểm Kê Quỹ Hằng Năm (`AnnualAuditUI`):
 /// - Nhập số tiền thực tế đếm được (+ Bảng tính nhanh tùy chọn), đối chiếu trực tiếp với `running_balance`.
 /// - Nếu khớp `0 ₫`: Trưởng tộc xác nhận chốt số dư đầu kỳ mới (`OpeningBalanceCarryForward`) niêm phong SHA-256.
@@ -104,7 +106,9 @@ class _AnnualLedgerAuditScreenState
     if (_evidenceMode == EvidenceInputMode.url &&
         !AdjustmentEvidenceSection.isValidExternalUrl(_evidenceUrl)) {
       _showSnackBar(
-        'Đường dẫn chứng từ không hợp lệ (chỉ hỗ trợ http:// hoặc https://).',
+        appTr(
+          'Đường dẫn chứng từ không hợp lệ (chỉ hỗ trợ http:// hoặc https://).',
+        ),
         isError: true,
       );
       return;
@@ -113,7 +117,7 @@ class _AnnualLedgerAuditScreenState
     final effectiveRefId =
         _selectedReferenceTxId ??
         state.latestTransaction?.transactionId ??
-        'giao dịch mới nhất';
+        appTr('giao dịch mới nhất');
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -147,11 +151,15 @@ class _AnnualLedgerAuditScreenState
 
     if (created.isMatched) {
       _showSnackBar(
-        'Đã chốt kiểm kê năm ${created.auditYear} khớp số dư & chốt số dư đầu kỳ ${created.nextPeriodYear}.',
+        appTr(
+          'Đã chốt kiểm kê năm ${created.auditYear} khớp số dư & chốt số dư đầu kỳ ${created.nextPeriodYear}.',
+        ),
       );
     } else {
       _showSnackBar(
-        'Phát hiện lệch ${formatSignedLedgerVnd(created.discrepancyAmount)} — Đã tự động tạo đề xuất ${created.adjustmentRequestId ?? ''}.',
+        appTr(
+          'Phát hiện lệch ${formatSignedLedgerVnd(created.discrepancyAmount)} — Đã tự động tạo đề xuất ${created.adjustmentRequestId ?? ''}.',
+        ),
       );
     }
   }
@@ -161,7 +169,7 @@ class _AnnualLedgerAuditScreenState
       url,
     );
     if (fileName == null) {
-      _showSnackBar('Đường dẫn tham chiếu ngoài: $url');
+      _showSnackBar(appTr('Đường dẫn tham chiếu ngoài: $url'));
       return;
     }
     try {
@@ -179,10 +187,10 @@ class _AnnualLedgerAuditScreenState
           .save(bytes, fileName, mime);
       if (!mounted) return;
       if (saved) {
-        _showSnackBar('Đã tải tệp chứng từ $fileName.');
+        _showSnackBar(appTr('Đã tải tệp chứng từ $fileName.'));
       } else {
         _showSnackBar(
-          'Không thể lưu tệp chứng từ $fileName trên thiết bị.',
+          appTr('Không thể lưu tệp chứng từ $fileName trên thiết bị.'),
           isError: true,
         );
       }
@@ -264,8 +272,8 @@ class _AnnualLedgerAuditScreenState
       elevation: 0,
       surfaceTintColor: AppColors.surface,
       shape: const Border(bottom: BorderSide(color: AppColors.border)),
-      title: const Text(
-        'Biên Bản Kiểm Kê Quỹ',
+      title: Text(
+        appTr('Biên Bản Kiểm Kê Quỹ'),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -318,7 +326,7 @@ class _AnnualLedgerAuditScreenState
                         if (isInsideShell) ...[
                           IconButton(
                             key: const Key('annual_audit_back_button'),
-                            tooltip: 'Quay lại Sổ cái',
+                            tooltip: appTr('Quay lại Sổ cái'),
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(
                               Icons.arrow_back_ios_new,
@@ -351,8 +359,8 @@ class _AnnualLedgerAuditScreenState
                                       context.go('/finance/ledger');
                                     }
                                   },
-                                  child: const Text(
-                                    'Sổ Cái Quỹ Chung (SHA-256)',
+                                  child: Text(
+                                    appTr('Sổ Cái Quỹ Chung (SHA-256)'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -367,8 +375,8 @@ class _AnnualLedgerAuditScreenState
                                     color: AppColors.inkMuted,
                                   ),
                                 ),
-                                const Text(
-                                  'Kiểm kê quỹ hằng năm',
+                                Text(
+                                  appTr('Kiểm kê quỹ hằng năm'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -379,7 +387,7 @@ class _AnnualLedgerAuditScreenState
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Biên Bản Kiểm Kê Quỹ Hằng Năm',
+                              appTr('Biên Bản Kiểm Kê Quỹ Hằng Năm'),
                               style: TextStyle(
                                 fontFamily: AppTypography.serif,
                                 fontSize: isDesktop ? 20 : 17.5,
@@ -395,8 +403,8 @@ class _AnnualLedgerAuditScreenState
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isDesktop) ...[
-                          const Text(
-                            'Kỳ kiểm kê:',
+                          Text(
+                            appTr('Kỳ kiểm kê:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -425,14 +433,16 @@ class _AnnualLedgerAuditScreenState
                       _TabChip(
                         key: const Key('annual_audit_tab_form'),
                         icon: Icons.assignment_turned_in_outlined,
-                        label: 'Thực hiện kiểm kê',
+                        label: appTr('Thực hiện kiểm kê'),
                         selected: _activeTab == 0,
                         onTap: () => setState(() => _activeTab = 0),
                       ),
                       _TabChip(
                         key: const Key('annual_audit_tab_history'),
                         icon: Icons.history_edu_outlined,
-                        label: 'Lịch sử biên bản (${state.audits.length})',
+                        label: appTr(
+                          'Lịch sử biên bản (${state.audits.length})',
+                        ),
                         selected: _activeTab == 1,
                         onTap: () => setState(() => _activeTab = 1),
                       ),
@@ -479,7 +489,7 @@ class _AnnualLedgerAuditScreenState
           ),
           items: [
             for (final y in state.availableYears)
-              DropdownMenuItem<int>(value: y, child: Text('Năm $y')),
+              DropdownMenuItem<int>(value: y, child: Text(appTr('Năm $y'))),
           ],
           onChanged: (year) {
             if (year == null) return;
@@ -517,7 +527,7 @@ class _AnnualLedgerAuditScreenState
     bool isDesktop,
   ) {
     if (state.isLoadingInitial) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 64),
         child: Center(
           child: Column(
@@ -525,7 +535,7 @@ class _AnnualLedgerAuditScreenState
               CircularProgressIndicator(color: Color(0xFF8B1E1E)),
               SizedBox(height: 12),
               Text(
-                'Đang đối soát số dư Sổ cái & chuỗi SHA-256...',
+                appTr('Đang đối soát số dư Sổ cái & chuỗi SHA-256...'),
                 style: TextStyle(fontSize: 13, color: Color(0xFF54433E)),
               ),
             ],
@@ -565,7 +575,7 @@ class _AnnualLedgerAuditScreenState
                 foregroundColor: Colors.white,
               ),
               icon: const Icon(Icons.refresh, size: 17),
-              label: const Text('Thử lại'),
+              label: Text(appTr('Thử lại')),
             ),
           ],
         ),
@@ -721,13 +731,13 @@ class _AnnualLedgerAuditScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Wrap(
+              Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
                   Text(
-                    '1. Số tiền thực tế đếm được (VNĐ) *',
+                    appTr('1. Số tiền thực tế đếm được (VNĐ) *'),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -735,7 +745,7 @@ class _AnnualLedgerAuditScreenState
                     ),
                   ),
                   Text(
-                    'Tiền mặt két + Số dư tài khoản quỹ',
+                    appTr('Tiền mặt két + Số dư tài khoản quỹ'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -757,7 +767,7 @@ class _AnnualLedgerAuditScreenState
                   color: AppColors.ink,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Nhập tổng số tiền thực kiểm...',
+                  hintText: appTr('Nhập tổng số tiền thực kiểm...'),
                   hintStyle: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -798,8 +808,8 @@ class _AnnualLedgerAuditScreenState
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
-                    'Điền nhanh:',
+                  Text(
+                    appTr('Điền nhanh:'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -809,7 +819,9 @@ class _AnnualLedgerAuditScreenState
                   ActionChip(
                     key: const Key('annual_audit_fill_matched_chip'),
                     label: Text(
-                      '= Sổ cái (${AppFormatters.formatVnd(state.systemBalance)})',
+                      appTr(
+                        '= Sổ cái (${AppFormatters.formatVnd(state.systemBalance)})',
+                      ),
                     ),
                     labelStyle: const TextStyle(
                       fontSize: 11.5,
@@ -822,7 +834,7 @@ class _AnnualLedgerAuditScreenState
                   ),
                   if (_actualBalance != null)
                     ActionChip(
-                      label: const Text('Xóa'),
+                      label: Text(appTr('Xóa')),
                       labelStyle: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -844,7 +856,9 @@ class _AnnualLedgerAuditScreenState
           onApplyTotal: (total) {
             _setActualAmount(total);
             _showSnackBar(
-              'Đã áp dụng ${AppFormatters.formatVnd(total)} vào Số tiền thực tế đếm được.',
+              appTr(
+                'Đã áp dụng ${AppFormatters.formatVnd(total)} vào Số tiền thực tế đếm được.',
+              ),
             );
           },
         ),
@@ -862,8 +876,8 @@ class _AnnualLedgerAuditScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Giao dịch gốc đối chiếu cho Đề xuất điều chỉnh',
+                Text(
+                  appTr('Giao dịch gốc đối chiếu cho Đề xuất điều chỉnh'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -871,8 +885,10 @@ class _AnnualLedgerAuditScreenState
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Khi có độ lệch, hệ thống mặc định gắn đề xuất điều chỉnh vào giao dịch mới nhất hoặc giao dịch bạn chỉ định:',
+                Text(
+                  appTr(
+                    'Khi có độ lệch, hệ thống mặc định gắn đề xuất điều chỉnh vào giao dịch mới nhất hoặc giao dịch bạn chỉ định:',
+                  ),
                   style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 10),
@@ -913,7 +929,9 @@ class _AnnualLedgerAuditScreenState
                     DropdownMenuItem<String?>(
                       value: null,
                       child: Text(
-                        'Tự động — Giao dịch mới nhất (${state.latestTransaction?.transactionId ?? '—'})',
+                        appTr(
+                          'Tự động — Giao dịch mới nhất (${state.latestTransaction?.transactionId ?? '—'})',
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -947,8 +965,8 @@ class _AnnualLedgerAuditScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '2. Ghi chú biên bản kiểm kê (Tùy chọn)',
+              Text(
+                appTr('2. Ghi chú biên bản kiểm kê (Tùy chọn)'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -963,7 +981,9 @@ class _AnnualLedgerAuditScreenState
                 maxLength: 2000,
                 style: const TextStyle(fontSize: 13, color: AppColors.ink),
                 decoration: InputDecoration(
-                  hintText: 'Ghi rõ nơi kiểm đếm (két sắt từ đường / sao kê ngân hàng) hoặc nguyên nhân chênh lệch nếu có...',
+                  hintText: appTr(
+                    'Ghi rõ nơi kiểm đếm (két sắt từ đường / sao kê ngân hàng) hoặc nguyên nhân chênh lệch nếu có...',
+                  ),
                   filled: true,
                   fillColor: AppColors.canvas,
                   border: OutlineInputBorder(

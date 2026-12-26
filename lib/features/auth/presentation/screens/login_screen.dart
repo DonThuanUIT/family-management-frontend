@@ -17,6 +17,8 @@ import '../../data/datasources/biometric_session_storage.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/auth_editorial_panel.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class LoginScreen extends ConsumerStatefulWidget {
   final String? initialInviteCode;
   final int initialTabIndex;
@@ -183,8 +185,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           SnackBar(
             content: Text(
               biometricsEnabled
-                  ? 'Đăng nhập thành công vào dòng họ!'
-                  : 'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.',
+                  ? appTr('Đăng nhập thành công vào dòng họ!')
+                  : appTr(
+                      'Đã đăng nhập. Thiết bị chưa bật được sinh trắc học.',
+                    ),
             ),
             backgroundColor: AppColors.emerald,
             duration: const Duration(seconds: 2),
@@ -232,8 +236,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.primary),
           tooltip: Navigator.of(context).canPop()
-              ? 'Quay lại'
-              : 'Về trang chào mừng & đăng ký',
+              ? appTr('Quay lại')
+              : appTr('Về trang chào mừng & đăng ký'),
           onPressed: () {
             if (Navigator.of(context).canPop()) {
               context.pop();
@@ -250,8 +254,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               size: 18,
               color: AppColors.primary,
             ),
-            label: const Text(
-              'Đăng Ký',
+            label: Text(
+              appTr('Đăng Ký'),
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.bold,
@@ -377,8 +381,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                           ),
-                          const Text(
-                            'GIA PHẢ & QUỸ DÒNG HỌ',
+                          Text(
+                            appTr('GIA PHẢ & QUỸ DÒNG HỌ'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -392,8 +396,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'Gìn giữ cội nguồn • Minh bạch tài chính gia tộc',
+                      Text(
+                        appTr(
+                          'Gìn giữ cội nguồn • Minh bạch tài chính gia tộc',
+                        ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 11.5,
@@ -422,8 +428,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Header
-        const Text(
-          'Chào mừng con cháu',
+        Text(
+          appTr('Chào mừng con cháu'),
           style: TextStyle(
             fontFamily: AppTypography.serif,
             fontSize: 22,
@@ -432,8 +438,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Nhập mã mời để vào vị trí phả hệ hoặc đăng nhập tài khoản',
+        Text(
+          appTr('Nhập mã mời để vào vị trí phả hệ hoặc đăng nhập tài khoản'),
           style: TextStyle(fontSize: 13.5, color: AppColors.inkSecondary),
         ),
         const SizedBox(height: 20),
@@ -485,7 +491,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Gia Nhập Bằng Mã Mời',
+                            appTr('Gia Nhập Bằng Mã Mời'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: _selectedTab == 0
@@ -539,7 +545,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Đăng Nhập Mật Khẩu',
+                            appTr('Đăng Nhập Mật Khẩu'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: _selectedTab == 1
@@ -605,8 +611,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Expanded(
             child: Text(
               _backendReady
-                  ? 'Máy chủ đã sẵn sàng'
-                  : 'Đang đánh thức máy chủ… Đã chờ $_healthWaitLabel. Trên gói miễn phí có thể mất vài phút.',
+                  ? appTr('Máy chủ đã sẵn sàng')
+                  : appTr(
+                      'Đang đánh thức máy chủ… Đã chờ $_healthWaitLabel. Trên gói miễn phí có thể mất vài phút.',
+                    ),
               style: TextStyle(
                 color: color,
                 fontSize: 12,
@@ -626,8 +634,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Đăng Nhập Gia Tộc',
+          Text(
+            appTr('Đăng Nhập Gia Tộc'),
             style: TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 18,
@@ -636,8 +644,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Truy cập phả hệ & sổ quỹ dòng họ của bạn',
+          Text(
+            appTr('Truy cập phả hệ & sổ quỹ dòng họ của bạn'),
             style: TextStyle(fontSize: 12.5, color: AppColors.inkSecondary),
           ),
           const SizedBox(height: 12),
@@ -651,8 +659,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ],
 
           // Input 1: SĐT hoặc Email
-          const Text(
-            'Số điện thoại hoặc Email *',
+          Text(
+            appTr('Số điện thoại hoặc Email *'),
             style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 13,
@@ -665,7 +673,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'VD: 0901234567 hoặc email@domain.com',
+              hintText: appTr('VD: 0901234567 hoặc email@domain.com'),
               prefixIcon: const Icon(
                 Icons.phone_android_outlined,
                 size: 18,
@@ -677,7 +685,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Vui lòng nhập số điện thoại hoặc email';
+                return appTr('Vui lòng nhập số điện thoại hoặc email');
               }
               return null;
             },
@@ -685,8 +693,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 14),
 
           // Input 2: Mật khẩu
-          const Text(
-            'Mật khẩu *',
+          Text(
+            appTr('Mật khẩu *'),
             style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 13,
@@ -699,7 +707,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             obscureText: _obscurePassword,
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Nhập mật khẩu tài khoản',
+              hintText: appTr('Nhập mật khẩu tài khoản'),
               prefixIcon: const Icon(
                 Icons.lock_outline,
                 size: 18,
@@ -725,7 +733,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Vui lòng nhập mật khẩu';
+                return appTr('Vui lòng nhập mật khẩu');
               }
               return null;
             },
@@ -752,16 +760,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                   ),
                   const SizedBox(width: 4),
-                  const Text(
-                    'Ghi nhớ',
+                  Text(
+                    appTr('Ghi nhớ'),
                     style: TextStyle(fontSize: 12.5, color: AppColors.ink),
                   ),
                 ],
               ),
               GestureDetector(
                 onTap: () => context.push('/forgot-password'),
-                child: const Text(
-                  'Quên mật khẩu?',
+                child: Text(
+                  appTr('Quên mật khẩu?'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -798,12 +806,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   )
                 : !_backendReady
-                ? const Text(
-                    'Đang kết nối máy chủ…',
+                ? Text(
+                    appTr('Đang kết nối máy chủ…'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   )
-                : const Text(
-                    'Đăng Nhập Vào Dòng Họ',
+                : Text(
+                    appTr('Đăng Nhập Vào Dòng Họ'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
           ),
@@ -816,7 +824,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ? null
                     : _submitBiometrics,
                 icon: const Icon(Icons.fingerprint, size: 18),
-                label: const Text('Đăng nhập bằng sinh trắc học'),
+                label: Text(appTr('Đăng nhập bằng sinh trắc học')),
               )
             else
               Row(
@@ -828,10 +836,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : (value) => setState(
                             () => _enableBiometrics = value ?? false,
                           ),
-                    semanticLabel: 'Bật sinh trắc học trên thiết bị này',
+                    semanticLabel: appTr('Bật sinh trắc học trên thiết bị này'),
                   ),
-                  const Flexible(
-                    child: Text('Bật sinh trắc học trên thiết bị này'),
+                  Flexible(
+                    child: Text(appTr('Bật sinh trắc học trên thiết bị này')),
                   ),
                 ],
               ),
@@ -851,14 +859,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 color: const Color(0xFFD6C8BF).withValues(alpha: 0.8),
               ),
             ),
-            const Flexible(
+            Flexible(
               flex: 8,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 10),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'CHƯA CÓ TÀI KHOẢN GIA TỘC?',
+                    appTr('CHƯA CÓ TÀI KHOẢN GIA TỘC?'),
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
@@ -888,10 +896,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             color: AppColors.primary,
             size: 18,
           ),
-          label: const FittedBox(
+          label: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Đăng ký tạo dòng họ mới (Trưởng tộc)',
+              appTr('Đăng ký tạo dòng họ mới (Trưởng tộc)'),
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 13,
@@ -918,10 +926,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             color: AppColors.inkSecondary,
             size: 18,
           ),
-          label: const FittedBox(
+          label: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)',
+              appTr('Gia Nhập Bằng Mã Mời Gia Tộc (Thành Viên)'),
               style: TextStyle(
                 color: AppColors.ink,
                 fontSize: 13,
@@ -949,8 +957,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               size: 15,
               color: AppColors.inkMuted,
             ),
-            label: const Text(
-              'Xem trang giới thiệu & hướng dẫn đăng ký',
+            label: Text(
+              appTr('Xem trang giới thiệu & hướng dẫn đăng ký'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -997,10 +1005,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Expanded(
                 child: Text(
                   isPending
-                      ? 'Tài khoản đang chờ duyệt'
+                      ? appTr('Tài khoản đang chờ duyệt')
                       : isDeactivated
-                      ? 'Tài khoản chưa được kích hoạt'
-                      : 'Đăng nhập không thành công',
+                      ? appTr('Tài khoản chưa được kích hoạt')
+                      : appTr('Đăng nhập không thành công'),
                   style: TextStyle(
                     color: isPending
                         ? const Color(0xFF8B6B23)
@@ -1015,9 +1023,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 6),
           Text(
             isPending
-                ? 'Hồ sơ đề xuất gia nhập dòng họ của bạn đang được Trưởng tộc / Trưởng chi xem xét đối soát.'
+                ? appTr(
+                    'Hồ sơ đề xuất gia nhập dòng họ của bạn đang được Trưởng tộc / Trưởng chi xem xét đối soát.',
+                  )
                 : isDeactivated
-                ? 'Tài khoản đã bị từ chối hoặc tạm khóa. Vui lòng liên hệ Ban quản trị dòng họ để được hỗ trợ.'
+                ? appTr(
+                    'Tài khoản đã bị từ chối hoặc tạm khóa. Vui lòng liên hệ Ban quản trị dòng họ để được hỗ trợ.',
+                  )
                 : rawError,
             style: TextStyle(
               color: isPending
@@ -1040,8 +1052,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: const Text(
-                  'Xem quy trình & trạng thái phê duyệt',
+                child: Text(
+                  appTr('Xem quy trình & trạng thái phê duyệt'),
                   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                 ),
               ),

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/death_anniversary_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class DeathAnniversaryRemoteDataSource {
   DeathAnniversaryRemoteDataSource(this._dio);
 
@@ -12,8 +14,8 @@ class DeathAnniversaryRemoteDataSource {
   T _readData<T>(Response<dynamic> response, T Function(Object?) parse) {
     final body = response.data;
     if (body is! Map<String, dynamic> || body['success'] != true) {
-      throw const FormatException(
-        'Máy chủ trả về dữ liệu ngày giỗ âm lịch không hợp lệ',
+      throw FormatException(
+        appTr('Máy chủ trả về dữ liệu ngày giỗ âm lịch không hợp lệ'),
       );
     }
     return parse(body['data']);
@@ -32,7 +34,7 @@ class DeathAnniversaryRemoteDataSource {
     );
     return _readData(response, (data) {
       if (data is! List) {
-        throw const FormatException('Danh sách ngày giỗ không hợp lệ');
+        throw FormatException(appTr('Danh sách ngày giỗ không hợp lệ'));
       }
       return data
           .whereType<Map<String, dynamic>>()
@@ -49,7 +51,7 @@ class DeathAnniversaryRemoteDataSource {
     );
     return _readData(response, (data) {
       if (data is! List) {
-        throw const FormatException('Lịch sử nhắc giỗ không hợp lệ');
+        throw FormatException(appTr('Lịch sử nhắc giỗ không hợp lệ'));
       }
       return data
           .whereType<Map<String, dynamic>>()
@@ -67,7 +69,7 @@ class DeathAnniversaryRemoteDataSource {
     );
     return _readData(response, (data) {
       if (data is! Map<String, dynamic>) {
-        throw const FormatException('Kết quả đối chiếu ngày giỗ không hợp lệ');
+        throw FormatException(appTr('Kết quả đối chiếu ngày giỗ không hợp lệ'));
       }
       return DeathAnniversaryScanResultDto.fromJson(data);
     });

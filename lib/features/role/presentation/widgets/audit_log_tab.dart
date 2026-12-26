@@ -8,6 +8,8 @@ import '../../../../core/widgets/adaptive_modal.dart';
 import '../../data/models/role_models.dart';
 import '../providers/role_providers.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class AuditLogTab extends ConsumerWidget {
   const AuditLogTab({super.key});
 
@@ -33,7 +35,7 @@ class AuditLogTab extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Row(
                       children: [
                         Icon(
@@ -44,7 +46,7 @@ class AuditLogTab extends ConsumerWidget {
                         SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'LỊCH SỬ PHÂN QUYỀN',
+                            appTr('LỊCH SỬ PHÂN QUYỀN'),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
@@ -69,8 +71,8 @@ class AuditLogTab extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Text(
-                        'Thời gian thực',
+                      Text(
+                        appTr('Thời gian thực'),
                         style: TextStyle(
                           fontSize: 10,
                           color: AppColors.inkSecondary,
@@ -93,8 +95,10 @@ class AuditLogTab extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(32),
                   alignment: Alignment.center,
-                  child: const Text(
-                    'Chưa có lượt thao tác nào được ghi nhận vào lịch sử hệ thống.',
+                  child: Text(
+                    appTr(
+                      'Chưa có lượt thao tác nào được ghi nhận vào lịch sử hệ thống.',
+                    ),
                     style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                   ),
                 )
@@ -179,7 +183,9 @@ class AuditLogTab extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              isAssign ? 'Chỉ Định Vai Trò' : 'Thu Hồi Vai Trò',
+                              isAssign
+                                  ? appTr('Chỉ Định Vai Trò')
+                                  : appTr('Thu Hồi Vai Trò'),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11,
@@ -217,8 +223,8 @@ class AuditLogTab extends ConsumerWidget {
                       ),
                       TextSpan(
                         text: isAssign
-                            ? ' đã chỉ định '
-                            : ' đã thu hồi vai trò ',
+                            ? appTr(' đã chỉ định ')
+                            : appTr(' đã thu hồi vai trò '),
                       ),
                       TextSpan(
                         text: log.roleDisplayName.isNotEmpty
@@ -229,14 +235,14 @@ class AuditLogTab extends ConsumerWidget {
                           color: AppColors.primary,
                         ),
                       ),
-                      const TextSpan(text: ' của '),
+                      TextSpan(text: appTr(' của ')),
                       TextSpan(
                         text: log.targetFullName,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       if (log.scopeName != null &&
                           log.scopeName!.isNotEmpty) ...[
-                        const TextSpan(text: ' tại '),
+                        TextSpan(text: appTr(' tại ')),
                         TextSpan(
                           text: log.scopeName!,
                           style: const TextStyle(
@@ -264,7 +270,7 @@ class AuditLogTab extends ConsumerWidget {
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Text(
-                      '“Lý do: ${log.description!}”',
+                      appTr('“Lý do: ${log.description!}”'),
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontStyle: FontStyle.italic,

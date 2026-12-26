@@ -5,6 +5,8 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/profile_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 abstract class ProfileRemoteDataSource {
   Future<UserProfileDto> getMyProfile();
   Future<UserProfileDto> updateContactProfile(
@@ -33,11 +35,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Không thể tải thông tin hồ sơ cá nhân',
+            : appTr('Không thể tải thông tin hồ sơ cá nhân'),
       );
     } on DioException catch (e) {
       throw Exception(
-        _extractErrorMessage(e, 'Lỗi khi tải thông tin hồ sơ cá nhân'),
+        _extractErrorMessage(e, appTr('Lỗi khi tải thông tin hồ sơ cá nhân')),
       );
     }
   }
@@ -59,11 +61,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       throw Exception(
         apiResponse.message.isNotEmpty
             ? apiResponse.message
-            : 'Không nhận được phản hồi sau khi cập nhật hồ sơ',
+            : appTr('Không nhận được phản hồi sau khi cập nhật hồ sơ'),
       );
     } on DioException catch (e) {
       throw Exception(
-        _extractErrorMessage(e, 'Lỗi khi cập nhật thông tin liên lạc'),
+        _extractErrorMessage(e, appTr('Lỗi khi cập nhật thông tin liên lạc')),
       );
     }
   }
@@ -84,12 +86,12 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         throw Exception(
           apiResponse.message.isNotEmpty
               ? apiResponse.message
-              : 'Đổi mật khẩu không thành công',
+              : appTr('Đổi mật khẩu không thành công'),
         );
       }
     } on DioException catch (e) {
       throw Exception(
-        _extractErrorMessage(e, 'Lỗi khi thực hiện đổi mật khẩu'),
+        _extractErrorMessage(e, appTr('Lỗi khi thực hiện đổi mật khẩu')),
       );
     }
   }
@@ -113,7 +115,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||
         e.response == null) {
-      return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
+      return appTr('Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.');
     }
     return fallback;
   }

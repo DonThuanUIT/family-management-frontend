@@ -7,6 +7,8 @@ import '../../../../core/utils/vietnamese_money_converter.dart';
 import '../../data/models/ledger_adjustment_models.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khối Bước 2: Chọn chiều Cộng/Trừ Quỹ chung, nhập số tiền và đọc bằng chữ tiếng Việt.
 class AdjustmentAmountInputCard extends StatefulWidget {
   final int direction; // 1 = Cộng vào Quỹ, -1 = Trừ khỏi Quỹ
@@ -90,14 +92,14 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
   }
 
   String _spokenWords(double signedAmount) {
-    if (signedAmount == 0) return 'Không đồng chẵn';
+    if (signedAmount == 0) return appTr('Không đồng chẵn');
     final absWords = VietnameseMoneyConverter.toWords(signedAmount.abs());
     final cleanAbs = absWords.isNotEmpty
         ? '${absWords[0].toLowerCase()}${absWords.substring(1)}'
-        : 'không đồng chẵn';
+        : appTr('không đồng chẵn');
     return signedAmount > 0
-        ? 'Cộng (tăng quỹ) $cleanAbs'
-        : 'Trừ (giảm quỹ) $cleanAbs';
+        ? appTr('Cộng (tăng quỹ) $cleanAbs')
+        : appTr('Trừ (giảm quỹ) $cleanAbs');
   }
 
   @override
@@ -122,7 +124,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               _StepCircle(number: 2),
               SizedBox(width: 10),
@@ -131,7 +133,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Số Tiền Điều Chỉnh (+/-)',
+                      appTr('Số Tiền Điều Chỉnh (+/-)'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
@@ -139,7 +141,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                       ),
                     ),
                     Text(
-                      'Chọn chiều tác động lên Số dư Quỹ chung',
+                      appTr('Chọn chiều tác động lên Số dư Quỹ chung'),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF58413F),
@@ -159,8 +161,8 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                 child: _DirectionOptionButton(
                   key: const Key('dir_plus_button'),
                   sign: '+',
-                  title: 'Cộng vào Quỹ',
-                  subtitle: 'Ghi tăng số dư',
+                  title: appTr('Cộng vào Quỹ'),
+                  subtitle: appTr('Ghi tăng số dư'),
                   isSelected: isPlus,
                   activeColor: AppTheme.immutableLedgerTeal,
                   activeBackground: const Color(0xFFECFDF5),
@@ -172,8 +174,8 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                 child: _DirectionOptionButton(
                   key: const Key('dir_minus_button'),
                   sign: '−',
-                  title: 'Trừ khỏi Quỹ',
-                  subtitle: 'Ghi giảm số dư',
+                  title: appTr('Trừ khỏi Quỹ'),
+                  subtitle: appTr('Ghi giảm số dư'),
                   isSelected: !isPlus,
                   activeColor: const Color(0xFFBA1A1A),
                   activeBackground: const Color(0xFFFEF2F2),
@@ -184,8 +186,8 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
           ),
           const SizedBox(height: 14),
 
-          const Text(
-            'Nhập số tiền điều chỉnh (VNĐ)',
+          Text(
+            appTr('Nhập số tiền điều chỉnh (VNĐ)'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -278,7 +280,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
               ),
               if (widget.amount > 0)
                 _QuickAmountChip(
-                  label: 'Xóa số tiền',
+                  label: appTr('Xóa số tiền'),
                   isDanger: true,
                   onTap: () => widget.onAmountChanged(0),
                 ),
@@ -313,7 +315,7 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'BẰNG CHỮ',
+                        appTr('BẰNG CHỮ'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -350,13 +352,13 @@ class _AdjustmentAmountInputCardState extends State<AdjustmentAmountInputCard> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFFECACA)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.info_outline, size: 18, color: Color(0xFFBA1A1A)),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Số tiền đề xuất điều chỉnh phải lớn hơn 0 ₫.',
+                      appTr('Số tiền đề xuất điều chỉnh phải lớn hơn 0 ₫.'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -421,8 +423,8 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Mô Phỏng Tác Động Sổ Cái',
+              Text(
+                appTr('Mô Phỏng Tác Động Sổ Cái'),
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.bold,
@@ -436,8 +438,8 @@ class LedgerImpactPreviewCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: const Color(0xFFE6DFD8)),
                 ),
-                child: const Text(
-                  'Chính xác từng đồng',
+                child: Text(
+                  appTr('Chính xác từng đồng'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -450,13 +452,13 @@ class LedgerImpactPreviewCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           _MetricRow(
-            label: 'Số dư Quỹ chung hiện tại:',
+            label: appTr('Số dư Quỹ chung hiện tại:'),
             value: AppFormatters.formatVnd(currentFundBalance),
             valueColor: const Color(0xFF1A1C1A),
           ),
           const SizedBox(height: 8),
           _MetricRow(
-            label: 'Khoản điều chỉnh đề xuất:',
+            label: appTr('Khoản điều chỉnh đề xuất:'),
             value: formatSignedLedgerVnd(signedAdjustmentAmount),
             valueColor: adjColor,
           ),
@@ -477,9 +479,9 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Số dư Quỹ dự kiến sau duyệt:',
+                    appTr('Số dư Quỹ dự kiến sau duyệt:'),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -510,8 +512,8 @@ class LedgerImpactPreviewCard extends StatelessWidget {
           const SizedBox(height: 10),
 
           if (selectedTransaction != null) ...[
-            const Text(
-              'HIỆU LỰC TRÊN GIAO DỊCH GỐC',
+            Text(
+              appTr('HIỆU LỰC TRÊN GIAO DỊCH GỐC'),
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
@@ -520,7 +522,7 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             _MetricRow(
-              label: 'Giá trị hiện tại:',
+              label: appTr('Giá trị hiện tại:'),
               value: formatSignedLedgerVnd(
                 selectedTransaction!.netAdjustedAmount,
               ),
@@ -528,15 +530,17 @@ class LedgerImpactPreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             _MetricRow(
-              label: 'Sau giao dịch lần này:',
+              label: appTr('Sau giao dịch lần này:'),
               value: formatSignedLedgerVnd(
                 selectedTransaction!.netAdjustedAmount + signedAdjustmentAmount,
               ),
               valueColor: const Color(0xFF1A1C1A),
             ),
           ] else
-            const Text(
-              'Chọn giao dịch gốc ở Bước 1 để xem hiệu lực ròng trên giao dịch.',
+            Text(
+              appTr(
+                'Chọn giao dịch gốc ở Bước 1 để xem hiệu lực ròng trên giao dịch.',
+              ),
               style: TextStyle(
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
@@ -567,8 +571,8 @@ class LedgerImpactPreviewCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Cảnh báo: Số dư Quỹ chung bị âm!',
+                        Text(
+                          appTr('Cảnh báo: Số dư Quỹ chung bị âm!'),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
@@ -577,7 +581,9 @@ class LedgerImpactPreviewCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Số dư dự kiến (${AppFormatters.formatVnd(projectedFundBalance)}) nhỏ hơn 0 ₫. Quy định Sổ cái bất biến không cho phép phê duyệt giao dịch làm âm Quỹ chung.',
+                          appTr(
+                            'Số dư dự kiến (${AppFormatters.formatVnd(projectedFundBalance)}) nhỏ hơn 0 ₫. Quy định Sổ cái bất biến không cho phép phê duyệt giao dịch làm âm Quỹ chung.',
+                          ),
                           style: const TextStyle(
                             fontSize: 13,
                             color: Color(0xFF93000A),

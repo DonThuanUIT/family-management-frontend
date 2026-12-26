@@ -19,6 +19,8 @@ import '../../../event/presentation/providers/event_providers.dart';
 import '../../../shared/presentation/widgets/heritage_nav_bar.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Mục Thông Tin & Cấu Hình Dòng Họ (Clan Settings & Information)
 /// Tách rời tài khoản ngân hàng thụ hưởng dòng họ khỏi hồ sơ cá nhân.
 /// Tích hợp lưu trữ bảng định giá benchmark hiện vật cúng tiến (US-10).
@@ -129,18 +131,18 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           fontWeight: FontWeight.normal,
                           fontSize: 14,
                         ),
-                        tabs: const [
+                        tabs: [
                           Tab(
                             icon: Icon(Icons.account_balance, size: 20),
-                            text: 'Tài Khoản Ngân Hàng & VietQR',
+                            text: appTr('Tài Khoản Ngân Hàng & VietQR'),
                           ),
                           Tab(
                             icon: Icon(Icons.price_check, size: 20),
-                            text: 'Định Giá Benchmark Hiện Vật',
+                            text: appTr('Định Giá Benchmark Hiện Vật'),
                           ),
                           Tab(
                             icon: Icon(Icons.assured_workload, size: 20),
-                            text: 'Hồ Sơ & Lược Sử Dòng Họ',
+                            text: appTr('Hồ Sơ & Lược Sử Dòng Họ'),
                           ),
                         ],
                       ),
@@ -215,8 +217,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           const SizedBox(width: 5),
           Text(
             isClanHead
-                ? 'Quyền Quản Trị: Trưởng Tộc'
-                : 'Chế Độ Xem: Thành Viên',
+                ? appTr('Quyền Quản Trị: Trưởng Tộc')
+                : appTr('Chế Độ Xem: Thành Viên'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -271,8 +273,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         crossAxisAlignment: WrapCrossAlignment.center,
                         alignment: WrapAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Thông Tin & Cấu Hình Dòng Họ',
+                          Text(
+                            appTr('Thông Tin & Cấu Hình Dòng Họ'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 20,
@@ -285,8 +287,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
+                      Text(
+                        appTr(
+                          'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
+                        ),
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.sidebarMuted,
@@ -306,9 +310,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   children: [
                     emblem,
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Thông Tin & Cấu Hình Dòng Họ',
+                        appTr('Thông Tin & Cấu Hình Dòng Họ'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 18,
@@ -323,8 +327,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 const SizedBox(height: 10),
                 badge,
                 const SizedBox(height: 10),
-                const Text(
-                  'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
+                Text(
+                  appTr(
+                    'Quản lý tài khoản ngân hàng thụ hưởng VietQR chính thức và bảng định mức giá tham chiếu quy đổi hiện vật đóng góp của toàn Dòng họ.',
+                  ),
                   style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.sidebarMuted,
@@ -362,14 +368,16 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       data: (banking) {
         final qrUrl =
             (banking.bankAccountNumber.isNotEmpty && banking.bankBin.isNotEmpty)
-            ? 'https://img.vietqr.io/image/${banking.bankBin}-${banking.bankAccountNumber}-${banking.qrTemplate}.png?amount=0&addInfo=${Uri.encodeComponent(banking.clanName ?? 'Đóng góp dòng họ')}&accountName=${Uri.encodeComponent(banking.bankAccountName)}'
+            ? appTr(
+                'https://img.vietqr.io/image/${banking.bankBin}-${banking.bankAccountNumber}-${banking.qrTemplate}.png?amount=0&addInfo=${Uri.encodeComponent(banking.clanName ?? 'Đóng góp dòng họ')}&accountName=${Uri.encodeComponent(banking.bankAccountName)}',
+              )
             : null;
 
         final editBtn = isClanHead
             ? ElevatedButton.icon(
                 onPressed: () => _showEditClanBankingDialog(context, banking),
                 icon: const Icon(Icons.edit_note, size: 18),
-                label: const Text('Cập Nhật Tài Khoản'),
+                label: Text(appTr('Cập Nhật Tài Khoản')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -414,12 +422,14 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tài Khoản Ngân Hàng Thụ Hưởng Chính Thức Của Dòng Họ',
+                              appTr(
+                                'Tài Khoản Ngân Hàng Thụ Hưởng Chính Thức Của Dòng Họ',
+                              ),
                               style: TextStyle(
                                 fontFamily: AppTypography.serif,
                                 fontSize: 16,
@@ -429,7 +439,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                             ),
                             SizedBox(height: 2),
                             Text(
-                              'Được dùng làm tài khoản thụ hưởng khi con cháu quét mã VietQR dâng lễ hoặc đóng góp trực tuyến.',
+                              appTr(
+                                'Được dùng làm tài khoản thụ hưởng khi con cháu quét mã VietQR dâng lễ hoặc đóng góp trực tuyến.',
+                              ),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.inkMuted,
@@ -472,7 +484,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.shield_outlined,
@@ -482,7 +494,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Tài khoản ngân hàng thụ hưởng này được xác thực và bảo mật 100%. Mọi biến động số dư từ chuyển khoản quét VietQR đều tự động đồng bộ vào Sổ Cái Gia Tộc.',
+                              appTr(
+                                'Tài khoản ngân hàng thụ hưởng này được xác thực và bảo mật 100%. Mọi biến động số dư từ chuyển khoản quét VietQR đều tự động đồng bộ vào Sổ Cái Gia Tộc.',
+                              ),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.inkSecondary,
@@ -506,24 +520,27 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       children: [
         _buildInfoTile(
           icon: Icons.account_balance,
-          label: 'Ngân hàng thụ hưởng',
-          value:
-              '${banking.bankName ?? "Napas 247"} (Mã BIN: ${banking.bankBin})',
+          label: appTr('Ngân hàng thụ hưởng'),
+          value: appTr(
+            '${banking.bankName ?? "Napas 247"} (Mã BIN: ${banking.bankBin})',
+          ),
         ),
         const SizedBox(height: 10),
         _buildInfoTile(
           icon: Icons.numbers,
-          label: 'Số tài khoản thụ hưởng',
+          label: appTr('Số tài khoản thụ hưởng'),
           value: banking.bankAccountNumber.isNotEmpty
               ? banking.bankAccountNumber
-              : 'Chưa cấu hình số tài khoản',
+              : appTr('Chưa cấu hình số tài khoản'),
           isMonospace: true,
           copyable: banking.bankAccountNumber.isNotEmpty,
           onCopy: () {
             Clipboard.setData(ClipboardData(text: banking.bankAccountNumber));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Đã sao chép số tài khoản vào bộ nhớ tạm!'),
+              SnackBar(
+                content: Text(
+                  appTr('Đã sao chép số tài khoản vào bộ nhớ tạm!'),
+                ),
                 backgroundColor: AppColors.emerald,
               ),
             );
@@ -532,18 +549,18 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
         const SizedBox(height: 10),
         _buildInfoTile(
           icon: Icons.person_pin,
-          label: 'Tên chủ tài khoản thụ hưởng',
+          label: appTr('Tên chủ tài khoản thụ hưởng'),
           value: banking.bankAccountName.isNotEmpty
               ? banking.bankAccountName
-              : 'HỘI ĐỒNG GIA TỘC DÒNG HỌ',
+              : appTr('HỘI ĐỒNG GIA TỘC DÒNG HỌ'),
           isMonospace: true,
         ),
         const SizedBox(height: 10),
         _buildInfoTile(
           icon: Icons.qr_code,
-          label: 'Mẫu hiển thị VietQR',
+          label: appTr('Mẫu hiển thị VietQR'),
           value: banking.qrTemplate == 'compact2'
-              ? 'Chuẩn VietQR Vector (Đầy đủ thông tin)'
+              ? appTr('Chuẩn VietQR Vector (Đầy đủ thông tin)')
               : banking.qrTemplate,
         ),
       ],
@@ -563,13 +580,13 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.qr_code_2, color: AppColors.primary, size: 18),
               SizedBox(width: 6),
               Text(
-                'Mã VietQR Dòng Họ',
+                appTr('Mã VietQR Dòng Họ'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
@@ -606,16 +623,16 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               width: 200,
               height: 200,
               color: AppColors.surface,
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Chưa có mã QR',
+                  appTr('Chưa có mã QR'),
                   style: TextStyle(color: AppColors.inkMuted),
                 ),
               ),
             ),
           const SizedBox(height: 10),
-          const Text(
-            'Quét bằng App mọi ngân hàng\n(Napas 247 nhận tiền tức thì)',
+          Text(
+            appTr('Quét bằng App mọi ngân hàng\n(Napas 247 nhận tiền tức thì)'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 10.5,
@@ -644,7 +661,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
         ? ElevatedButton.icon(
             onPressed: () => _showAddBenchmarkDialog(context),
             icon: const Icon(Icons.add_circle_outline, size: 18),
-            label: const Text('Thêm Định Mức Mới'),
+            label: Text(appTr('Thêm Định Mức Mới')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.emerald,
               foregroundColor: Colors.white,
@@ -673,10 +690,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               isDense: true,
               isExpanded: true,
               items: [
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: null,
                   child: Text(
-                    'Tất cả định mức của Dòng họ',
+                    appTr('Tất cả định mức của Dòng họ'),
                     style: TextStyle(fontSize: 13),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -729,12 +746,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bảng Định Mức Giá Tham Chiếu Quy Đổi Hiện Vật',
+                      appTr('Bảng Định Mức Giá Tham Chiếu Quy Đổi Hiện Vật'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 16,
@@ -744,7 +761,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Định mức do Ban Tổ Chức & Hội Đồng Gia Tộc ban hành để quy đổi hiện vật đóng góp thành giá trị tương đương.',
+                      appTr(
+                        'Định mức do Ban Tổ Chức & Hội Đồng Gia Tộc ban hành để quy đổi hiện vật đóng góp thành giá trị tương đương.',
+                      ),
                       style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                     ),
                   ],
@@ -779,8 +798,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         color: AppColors.primary,
                       ),
                       const SizedBox(width: 10),
-                      const Text(
-                        'Sự kiện áp dụng:',
+                      Text(
+                        appTr('Sự kiện áp dụng:'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12.5,
@@ -794,7 +813,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.celebration_outlined,
@@ -803,7 +822,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           ),
                           SizedBox(width: 8),
                           Text(
-                            'Sự kiện áp dụng:',
+                            appTr('Sự kiện áp dụng:'),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 12.5,
@@ -854,8 +873,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         color: AppColors.inkMuted,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Chưa có định mức hiện vật nào được ban hành cho sự kiện này.',
+                      Text(
+                        appTr(
+                          'Chưa có định mức hiện vật nào được ban hành cho sự kiện này.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
@@ -864,8 +885,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Các hiện vật đóng góp chưa có trong định mức có thể quy đổi theo phương thức Hóa đơn thực tế (Invoice) hoặc Thỏa thuận (Agreement).',
+                      Text(
+                        appTr(
+                          'Các hiện vật đóng góp chưa có trong định mức có thể quy đổi theo phương thức Hóa đơn thực tế (Invoice) hoặc Thỏa thuận (Agreement).',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -877,7 +900,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ElevatedButton.icon(
                           onPressed: () => _showAddBenchmarkDialog(context),
                           icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Ban Hành Định Mức Đầu Tiên'),
+                          label: Text(appTr('Ban Hành Định Mức Đầu Tiên')),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.emerald,
                             foregroundColor: Colors.white,
@@ -954,7 +977,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                             ),
                                           ),
                                           child: Text(
-                                            'Đơn vị: ${item.unit}',
+                                            appTr('Đơn vị: ${item.unit}'),
                                             style: const TextStyle(
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w600,
@@ -972,7 +995,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                         size: 18,
                                         color: AppColors.danger,
                                       ),
-                                      tooltip: 'Xóa định mức này',
+                                      tooltip: appTr('Xóa định mức này'),
                                       visualDensity: VisualDensity.compact,
                                       onPressed: () => _confirmDeleteBenchmark(
                                         context,
@@ -986,8 +1009,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
-                                    'Đơn giá định mức:',
+                                  Text(
+                                    appTr('Đơn giá định mức:'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.inkMuted,
@@ -1010,7 +1033,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                               Text(
                                 item.note?.isNotEmpty == true
                                     ? item.note!
-                                    : 'Định mức tiêu chuẩn lễ giỗ',
+                                    : appTr('Định mức tiêu chuẩn lễ giỗ'),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.inkSecondary,
@@ -1046,7 +1069,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 Expanded(
                                   flex: 4,
                                   child: Text(
-                                    'TÊN HIỆN VẬT ĐÓNG GÓP',
+                                    appTr('TÊN HIỆN VẬT ĐÓNG GÓP'),
                                     style: AppTypography.mono(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1057,7 +1080,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 Expanded(
                                   flex: 2,
                                   child: Text(
-                                    'ĐƠN VỊ TÍNH',
+                                    appTr('ĐƠN VỊ TÍNH'),
                                     style: AppTypography.mono(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1068,7 +1091,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 Expanded(
                                   flex: 3,
                                   child: Text(
-                                    'ĐƠN GIÁ ĐỊNH MỨC',
+                                    appTr('ĐƠN GIÁ ĐỊNH MỨC'),
                                     style: AppTypography.mono(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1079,7 +1102,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                 Expanded(
                                   flex: 4,
                                   child: Text(
-                                    'QUY CHUẨN & GHI CHÚ',
+                                    appTr('QUY CHUẨN & GHI CHÚ'),
                                     style: AppTypography.mono(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1188,7 +1211,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                       child: Text(
                                         item.note?.isNotEmpty == true
                                             ? item.note!
-                                            : 'Định mức tiêu chuẩn lễ giỗ',
+                                            : appTr(
+                                                'Định mức tiêu chuẩn lễ giỗ',
+                                              ),
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.inkSecondary,
@@ -1204,7 +1229,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                                                 size: 18,
                                                 color: AppColors.danger,
                                               ),
-                                              tooltip: 'Xóa định mức này',
+                                              tooltip: appTr(
+                                                'Xóa định mức này',
+                                              ),
                                               onPressed: () =>
                                                   _confirmDeleteBenchmark(
                                                     context,
@@ -1255,7 +1282,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   editProfile: true,
                 ),
                 icon: const Icon(Icons.edit, size: 16),
-                label: const Text('Chỉnh Sửa Hồ Sơ'),
+                label: Text(appTr('Chỉnh Sửa Hồ Sơ')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -1290,12 +1317,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Hồ Sơ Danh Tính & Lược Sử Dòng Họ',
+                          appTr('Hồ Sơ Danh Tính & Lược Sử Dòng Họ'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -1305,7 +1332,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Thông tin người lập họ, nhà thờ họ, năm thành lập và quy ước dòng họ.',
+                          appTr(
+                            'Thông tin người lập họ, nhà thờ họ, năm thành lập và quy ước dòng họ.',
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.inkMuted,
@@ -1327,36 +1356,36 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               const Divider(height: 32),
               _buildInfoTile(
                 icon: Icons.shield,
-                label: 'Tên dòng họ chính thức',
-                value: clan.clanName ?? 'Chưa cập nhật',
+                label: appTr('Tên dòng họ chính thức'),
+                value: clan.clanName ?? appTr('Chưa cập nhật'),
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.person_outline,
-                label: 'Khởi tổ / Thủy tổ dòng họ',
+                label: appTr('Khởi tổ / Thủy tổ dòng họ'),
                 value: clan.ancestorName ?? 'Nguyễn Khởi Tổ',
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.location_on_outlined,
-                label: 'Địa chỉ Từ Đường tổ / Nơi phát tích',
-                value: clan.originLocation ?? 'Chưa cập nhật',
+                label: appTr('Địa chỉ Từ Đường tổ / Nơi phát tích'),
+                value: clan.originLocation ?? appTr('Chưa cập nhật'),
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.calendar_month_outlined,
-                label: 'Năm khởi lập dòng họ',
+                label: appTr('Năm khởi lập dòng họ'),
                 value: clan.establishedYear != null
                     ? '${clan.establishedYear}'
-                    : 'Chưa cập nhật',
+                    : appTr('Chưa cập nhật'),
               ),
               const SizedBox(height: 12),
               _buildInfoTile(
                 icon: Icons.menu_book_outlined,
-                label: 'Lược sử & quy ước dòng họ',
+                label: appTr('Lược sử & quy ước dòng họ'),
                 value: clan.description?.isNotEmpty == true
                     ? clan.description!
-                    : 'Chưa có lược sử dòng họ.',
+                    : appTr('Chưa có lược sử dòng họ.'),
               ),
             ],
           ),
@@ -1419,7 +1448,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
             IconButton(
               icon: const Icon(Icons.copy, size: 16, color: AppColors.primary),
               onPressed: onCopy,
-              tooltip: 'Sao chép',
+              tooltip: appTr('Sao chép'),
             ),
           ],
         ],
@@ -1521,8 +1550,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               Expanded(
                 child: Text(
                   editProfile
-                      ? 'Chỉnh sửa hồ sơ dòng họ'
-                      : 'Chỉnh sửa tài khoản ngân hàng',
+                      ? appTr('Chỉnh sửa hồ sơ dòng họ')
+                      : appTr('Chỉnh sửa tài khoản ngân hàng'),
                   style: const TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -1545,7 +1574,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 children: [
                   if (!editProfile) ...[
                     Text(
-                      'THÔNG TIN TÀI KHOẢN NGÂN HÀNG THỤ HƯỞNG',
+                      appTr('THÔNG TIN TÀI KHOẢN NGÂN HÀNG THỤ HƯỞNG'),
                       style: AppTypography.mono(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -1561,8 +1590,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       dropdownColor: AppColors.surface,
                       style: AppTheme.dropdownTextStyle,
                       icon: AppTheme.dropdownIcon,
-                      decoration: const InputDecoration(
-                        labelText: 'Ngân hàng thụ hưởng (chuẩn VietQR) *',
+                      decoration: InputDecoration(
+                        labelText: appTr(
+                          'Ngân hàng thụ hưởng (chuẩn VietQR) *',
+                        ),
                         prefixIcon: Icon(
                           Icons.account_balance_outlined,
                           size: 18,
@@ -1579,7 +1610,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           DropdownMenuItem(
                             value: selectedBankBin,
                             child: Text(
-                              'Ngân hàng khác ($selectedBankBin)',
+                              appTr('Ngân hàng khác ($selectedBankBin)'),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -1604,9 +1635,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     TextField(
                       controller: accNumCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Số tài khoản ngân hàng thụ hưởng *',
-                        hintText: 'Nhập số tài khoản dòng họ...',
+                      decoration: InputDecoration(
+                        labelText: appTr('Số tài khoản ngân hàng thụ hưởng *'),
+                        hintText: appTr('Nhập số tài khoản dòng họ...'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1618,10 +1649,13 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     TextField(
                       controller: accNameCtrl,
                       textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(
-                        labelText: 'Tên chủ tài khoản thụ hưởng (In hoa) *',
-                        hintText:
-                            'Ví dụ: NGUYEN TRONG HOANG HOAC DONG HO NGUYEN',
+                      decoration: InputDecoration(
+                        labelText: appTr(
+                          'Tên chủ tài khoản thụ hưởng (In hoa) *',
+                        ),
+                        hintText: appTr(
+                          'Ví dụ: NGUYEN TRONG HOANG HOAC DONG HO NGUYEN',
+                        ),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1632,7 +1666,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     const SizedBox(height: 16),
                   ] else ...[
                     Text(
-                      'THÔNG TIN HỒ SƠ & LƯỢC SỬ DÒNG HỌ',
+                      appTr('THÔNG TIN HỒ SƠ & LƯỢC SỬ DÒNG HỌ'),
                       style: AppTypography.mono(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -1642,8 +1676,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     const SizedBox(height: 10),
                     TextField(
                       controller: clanNameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Tên Dòng Họ Chính Thức',
+                      decoration: InputDecoration(
+                        labelText: appTr('Tên Dòng Họ Chính Thức'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1654,8 +1688,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     const SizedBox(height: 12),
                     TextField(
                       controller: ancestorCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Khởi Tổ / Thủy Tổ',
+                      decoration: InputDecoration(
+                        labelText: appTr('Khởi Tổ / Thủy Tổ'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1666,8 +1700,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     const SizedBox(height: 12),
                     TextField(
                       controller: originCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Địa chỉ Từ Đường tổ',
+                      decoration: InputDecoration(
+                        labelText: appTr('Địa chỉ Từ Đường tổ'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1679,8 +1713,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     TextField(
                       controller: yearCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Năm thành lập / Khởi lập',
+                      decoration: InputDecoration(
+                        labelText: appTr('Năm thành lập / Khởi lập'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1692,8 +1726,8 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                     TextField(
                       controller: descCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Lược sử & quy ước dòng họ',
+                      decoration: InputDecoration(
+                        labelText: appTr('Lược sử & quy ước dòng họ'),
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.all(10),
                       ),
@@ -1706,7 +1740,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           actions: [
             OutlinedButton(
               onPressed: isSubmitting ? null : () => Navigator.of(ctx).pop(),
-              child: const Text('Hủy'),
+              child: Text(appTr('Hủy')),
             ),
             ElevatedButton(
               onPressed: isSubmitting
@@ -1719,25 +1753,30 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       if (bin.length != 6 || int.tryParse(bin) == null) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Chưa Chọn Ngân Hàng',
-                          message:
-                              'Vui lòng chọn ngân hàng thụ hưởng chuẩn VietQR!',
+                          title: appTr('Chưa Chọn Ngân Hàng'),
+                          message: appTr(
+                            'Vui lòng chọn ngân hàng thụ hưởng chuẩn VietQR!',
+                          ),
                         );
                         return;
                       }
                       if (accNum.isEmpty) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Thiếu Số Tài Khoản',
-                          message: 'Vui lòng nhập số tài khoản ngân hàng thụ hưởng của dòng họ!',
+                          title: appTr('Thiếu Số Tài Khoản'),
+                          message: appTr(
+                            'Vui lòng nhập số tài khoản ngân hàng thụ hưởng của dòng họ!',
+                          ),
                         );
                         return;
                       }
                       if (accName.isEmpty) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Thiếu Tên Chủ Tài Khoản',
-                          message: 'Vui lòng nhập họ và tên chủ tài khoản ngân hàng!',
+                          title: appTr('Thiếu Tên Chủ Tài Khoản'),
+                          message: appTr(
+                            'Vui lòng nhập họ và tên chủ tài khoản ngân hàng!',
+                          ),
                         );
                         return;
                       }
@@ -1766,9 +1805,11 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         if (context.mounted) {
                           Navigator.of(ctx).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Cập nhật thông tin dòng họ & tài khoản ngân hàng thành công!',
+                                appTr(
+                                  'Cập nhật thông tin dòng họ & tài khoản ngân hàng thành công!',
+                                ),
                               ),
                               backgroundColor: AppColors.emerald,
                             ),
@@ -1781,7 +1822,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         if (ctx.mounted) {
                           showErrorMessageBox(
                             context: ctx,
-                            title: 'Lỗi Cập Nhật Tài Khoản Dòng Họ',
+                            title: appTr('Lỗi Cập Nhật Tài Khoản Dòng Họ'),
                             error: e,
                           );
                         }
@@ -1800,7 +1841,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Lưu Thay Đổi'),
+                  : Text(appTr('Lưu Thay Đổi')),
             ),
           ],
         ),
@@ -1841,9 +1882,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Ban Hành Định Mức Hiện Vật Đóng góp',
+                  appTr('Ban Hành Định Mức Hiện Vật Đóng góp'),
                   style: TextStyle(
                     fontFamily: AppTypography.serif,
                     fontSize: 16,
@@ -1861,8 +1902,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Định mức này sẽ được hệ thống áp dụng tự động khi tiếp nhận hiện vật đóng góp theo chuẩn BTC.',
+                  Text(
+                    appTr(
+                      'Định mức này sẽ được hệ thống áp dụng tự động khi tiếp nhận hiện vật đóng góp theo chuẩn BTC.',
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.inkSecondary,
@@ -1871,9 +1914,11 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   const SizedBox(height: 14),
                   TextField(
                     controller: itemCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Tên hiện vật / đồ lễ cúng *',
-                      hintText: 'Ví dụ: Heo quay nguyên con, Mâm xôi gà...',
+                    decoration: InputDecoration(
+                      labelText: appTr('Tên hiện vật / đồ lễ cúng *'),
+                      hintText: appTr(
+                        'Ví dụ: Heo quay nguyên con, Mâm xôi gà...',
+                      ),
                       border: OutlineInputBorder(),
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 12,
@@ -1887,9 +1932,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       final isCompact = MediaQuery.sizeOf(ctx).width < 480;
                       final unitField = TextField(
                         controller: unitCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Đơn vị tính *',
-                          hintText: 'Ví dụ: con, mâm, bộ, bức...',
+                        decoration: InputDecoration(
+                          labelText: appTr('Đơn vị tính *'),
+                          hintText: appTr('Ví dụ: con, mâm, bộ, bức...'),
                           border: OutlineInputBorder(),
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 12,
@@ -1900,9 +1945,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       final priceField = TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Đơn giá định mức (VNĐ) *',
-                          hintText: 'Ví dụ: 4000000',
+                        decoration: InputDecoration(
+                          labelText: appTr('Đơn giá định mức (VNĐ) *'),
+                          hintText: appTr('Ví dụ: 4000000'),
                           border: OutlineInputBorder(),
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 12,
@@ -1932,10 +1977,11 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                   TextField(
                     controller: noteCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Quy chuẩn & Ghi chú định mức',
-                      hintText:
-                          'Ví dụ: Heo quay từ 15-20kg loại 1 đóng góp tế tổ...',
+                    decoration: InputDecoration(
+                      labelText: appTr('Quy chuẩn & Ghi chú định mức'),
+                      hintText: appTr(
+                        'Ví dụ: Heo quay từ 15-20kg loại 1 đóng góp tế tổ...',
+                      ),
                       border: OutlineInputBorder(),
                       contentPadding: EdgeInsets.all(10),
                     ),
@@ -1947,7 +1993,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
           actions: [
             OutlinedButton(
               onPressed: isSubmitting ? null : () => Navigator.of(ctx).pop(),
-              child: const Text('Hủy'),
+              child: Text(appTr('Hủy')),
             ),
             ElevatedButton(
               onPressed: isSubmitting
@@ -1962,26 +2008,30 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       if (name.isEmpty) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Thiếu Tên Hiện Vật',
-                          message:
-                              'Vui lòng nhập tên hiện vật / đồ lễ đóng góp!',
+                          title: appTr('Thiếu Tên Hiện Vật'),
+                          message: appTr(
+                            'Vui lòng nhập tên hiện vật / đồ lễ đóng góp!',
+                          ),
                         );
                         return;
                       }
                       if (unit.isEmpty) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Thiếu Đơn Vị Tính',
-                          message: 'Vui lòng nhập đơn vị tính (ví dụ: con, mâm, kg, bình)!',
+                          title: appTr('Thiếu Đơn Vị Tính'),
+                          message: appTr(
+                            'Vui lòng nhập đơn vị tính (ví dụ: con, mâm, kg, bình)!',
+                          ),
                         );
                         return;
                       }
                       if (price == null || price <= 0) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Định Mức Giá Không Hợp Lệ',
-                          message:
-                              'Đơn giá định mức quy đổi phải lớn hơn 0 VNĐ!',
+                          title: appTr('Định Mức Giá Không Hợp Lệ'),
+                          message: appTr(
+                            'Đơn giá định mức quy đổi phải lớn hơn 0 VNĐ!',
+                          ),
                         );
                         return;
                       }
@@ -1990,9 +2040,10 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                       if (eventIdToUse == null || eventIdToUse.isEmpty) {
                         showWarningMessageBox(
                           context: ctx,
-                          title: 'Thiếu sự kiện',
-                          message:
-                              'Vui lòng chọn sự kiện trước khi tạo định mức.',
+                          title: appTr('Thiếu sự kiện'),
+                          message: appTr(
+                            'Vui lòng chọn sự kiện trước khi tạo định mức.',
+                          ),
                         );
                         return;
                       }
@@ -2019,7 +2070,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Đã ban hành định mức cho "$name" thành công!',
+                                appTr(
+                                  'Đã ban hành định mức cho "$name" thành công!',
+                                ),
                               ),
                               backgroundColor: AppColors.emerald,
                             ),
@@ -2032,7 +2085,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         if (ctx.mounted) {
                           showErrorMessageBox(
                             context: ctx,
-                            title: 'Lỗi Tạo Định Mức Benchmark',
+                            title: appTr('Lỗi Tạo Định Mức Benchmark'),
                             error: e,
                           );
                         }
@@ -2051,7 +2104,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Ban Hành Định Mức'),
+                  : Text(appTr('Ban Hành Định Mức')),
             ),
           ],
         ),
@@ -2068,15 +2121,17 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Xác Nhận Xóa Định Mức'),
+        title: Text(appTr('Xác Nhận Xóa Định Mức')),
         content: Text(
-          'Bạn có chắc chắn muốn xóa định mức giá của "${item.itemName}" (${currencyFormatter.format(item.unitPrice)}/${item.unit}) không?',
+          appTr(
+            'Bạn có chắc chắn muốn xóa định mức giá của "${item.itemName}" (${currencyFormatter.format(item.unitPrice)}/${item.unit}) không?',
+          ),
           style: const TextStyle(fontSize: 13),
         ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -2091,7 +2146,9 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Đã xóa định mức "${item.itemName}"!'),
+                      content: Text(
+                        appTr('Đã xóa định mức "${item.itemName}"!'),
+                      ),
                       backgroundColor: AppColors.primary,
                     ),
                   );
@@ -2111,7 +2168,7 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xóa Định Mức'),
+            child: Text(appTr('Xóa Định Mức')),
           ),
         ],
       ),

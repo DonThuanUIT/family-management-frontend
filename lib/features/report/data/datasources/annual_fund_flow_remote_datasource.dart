@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/annual_fund_flow_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Remote data source gọi API Báo cáo Sức khỏe Tài chính Dòng họ (US-71).
 class AnnualFundFlowRemoteDataSource {
   final Dio _dio;
@@ -36,7 +38,7 @@ class AnnualFundFlowRemoteDataSource {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Không nhận được dữ liệu tệp xuất báo cáo.');
+      throw FormatException(appTr('Không nhận được dữ liệu tệp xuất báo cáo.'));
     }
     return Uint8List.fromList(data);
   }
@@ -51,8 +53,8 @@ class AnnualFundFlowRemoteDataSource {
       }
       return body;
     }
-    throw const FormatException(
-      'Dữ liệu báo cáo sức khỏe tài chính không hợp lệ.',
+    throw FormatException(
+      appTr('Dữ liệu báo cáo sức khỏe tài chính không hợp lệ.'),
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/member_import_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng xem trước danh sách thành viên nhập từ Excel/CSV (US-31).
 /// Tô đỏ nổi bật các dòng bị lỗi kèm danh sách nguyên nhân cụ thể.
 class MemberImportPreviewTable extends StatelessWidget {
@@ -20,8 +22,8 @@ class MemberImportPreviewTable extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFDAC1BA)),
         ),
-        child: const Text(
-          'Không có dòng nào khớp với bộ lọc.',
+        child: Text(
+          appTr('Không có dòng nào khớp với bộ lọc.'),
           style: TextStyle(color: Color(0xFF54433E)),
         ),
       );
@@ -41,67 +43,70 @@ class MemberImportPreviewTable extends StatelessWidget {
           dataRowMinHeight: 52,
           dataRowMaxHeight: 110,
           columnSpacing: 18,
-          columns: const [
+          columns: [
             DataColumn(
               label: Text(
-                'Dòng',
+                appTr('Dòng'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Trạng thái',
+                appTr('Trạng thái'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Mã thành viên',
+                appTr('Mã thành viên'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Họ và tên',
+                appTr('Họ và tên'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Ngày sinh',
+                appTr('Ngày sinh'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Giới tính',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-            DataColumn(
-              label: Text('Đời', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            DataColumn(
-              label: Text(
-                'Mã nhánh',
+                appTr('Giới tính'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Tình trạng',
+                appTr('Đời'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Ngày mất và giỗ âm lịch',
+                appTr('Mã nhánh'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                'Nguyên nhân lỗi',
+                appTr('Tình trạng'),
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                appTr('Ngày mất và giỗ âm lịch'),
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                appTr('Nguyên nhân lỗi'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -153,7 +158,7 @@ class MemberImportPreviewTable extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isError ? 'Lỗi' : 'Hợp lệ',
+                          isError ? appTr('Lỗi') : appTr('Hợp lệ'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -166,7 +171,7 @@ class MemberImportPreviewTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                DataCell(Text(row.memberId ?? 'Tự cấp')),
+                DataCell(Text(row.memberId ?? appTr('Tự cấp'))),
                 DataCell(
                   Text(
                     row.fullName ?? '—',
@@ -189,7 +194,11 @@ class MemberImportPreviewTable extends StatelessWidget {
                   ),
                 ),
                 DataCell(
-                  Text(row.status == 'Deceased' ? 'Đã mất' : 'Còn sống'),
+                  Text(
+                    row.status == 'Deceased'
+                        ? appTr('Đã mất')
+                        : appTr('Còn sống'),
+                  ),
                 ),
                 DataCell(Text(deathText)),
                 DataCell(
@@ -204,8 +213,8 @@ class MemberImportPreviewTable extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                             ),
                           )
-                        : const Text(
-                            'Không có lỗi',
+                        : Text(
+                            appTr('Không có lỗi'),
                             style: TextStyle(fontSize: 12, color: Colors.green),
                           ),
                   ),
@@ -221,8 +230,8 @@ class MemberImportPreviewTable extends StatelessWidget {
   static String _formatGender(String? gender) {
     return switch (gender) {
       'Male' => 'Nam',
-      'Female' => 'Nữ',
-      'Other' => 'Khác',
+      'Female' => appTr('Nữ'),
+      'Other' => appTr('Khác'),
       _ => gender ?? '—',
     };
   }

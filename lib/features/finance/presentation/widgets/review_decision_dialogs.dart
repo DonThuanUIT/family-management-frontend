@@ -6,6 +6,8 @@ import '../../data/models/ledger_adjustment_models.dart';
 import '../providers/ledger_adjustment_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 const List<String> _kApproveDescriptionChips = [
   'Phê duyệt theo biên bản đối soát thực tế của Ban Tổ Chức.',
   'Đồng ý ghi nhận giao dịch điều chỉnh vào Sổ cái Quỹ chung.',
@@ -78,7 +80,9 @@ class _ApproveLedgerAdjustmentDialogState
     final password = _passwordController.text;
     if (password.trim().isEmpty) {
       setState(() {
-        _errorMessage = 'Vui lòng nhập mật khẩu xác thực của Trưởng tộc để phê duyệt & ghi Sổ cái.';
+        _errorMessage = appTr(
+          'Vui lòng nhập mật khẩu xác thực của Trưởng tộc để phê duyệt & ghi Sổ cái.',
+        );
       });
       return;
     }
@@ -135,12 +139,12 @@ class _ApproveLedgerAdjustmentDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Xác Nhận Phê Duyệt & Ghi Sổ Cái',
+                  appTr('Xác Nhận Phê Duyệt & Ghi Sổ Cái'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -148,7 +152,9 @@ class _ApproveLedgerAdjustmentDialogState
                   ),
                 ),
                 Text(
-                  'Giao dịch sau khi ghi vào Sổ cái bất biến không thể sửa hay xóa',
+                  appTr(
+                    'Giao dịch sau khi ghi vào Sổ cái bất biến không thể sửa hay xóa',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -173,13 +179,13 @@ class _ApproveLedgerAdjustmentDialogState
                 child: Column(
                   children: [
                     _DialogSummaryRow(
-                      label: 'Mã đề xuất:',
+                      label: appTr('Mã đề xuất:'),
                       value: widget.request.requestId,
                       isMonospace: true,
                     ),
                     const SizedBox(height: 6),
                     _DialogSummaryRow(
-                      label: 'Khoản điều chỉnh:',
+                      label: appTr('Khoản điều chỉnh:'),
                       value: formatSignedLedgerVnd(
                         widget.request.proposedAdjustmentAmount,
                       ),
@@ -188,7 +194,7 @@ class _ApproveLedgerAdjustmentDialogState
                     ),
                     const Divider(height: 18, color: Color(0xFFE6DFD8)),
                     _DialogSummaryRow(
-                      label: 'Số dư Quỹ mới sau ghi sổ:',
+                      label: appTr('Số dư Quỹ mới sau ghi sổ:'),
                       value: AppFormatters.formatVnd(projected),
                       valueColor: AppTheme.immutableLedgerTeal,
                       isMonospace: true,
@@ -206,8 +212,10 @@ class _ApproveLedgerAdjustmentDialogState
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
-                child: const Text(
-                  'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một giao dịch mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.',
+                child: Text(
+                  appTr(
+                    'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một giao dịch mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.',
+                  ),
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF58413F),
@@ -219,9 +227,9 @@ class _ApproveLedgerAdjustmentDialogState
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Diễn giải giao dịch Sổ cái (Tùy chọn)',
+                      appTr('Diễn giải giao dịch Sổ cái (Tùy chọn)'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -248,7 +256,7 @@ class _ApproveLedgerAdjustmentDialogState
                     .map(
                       (chip) => ActionChip(
                         label: Text(
-                          chip,
+                          appTr(chip),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -262,10 +270,11 @@ class _ApproveLedgerAdjustmentDialogState
                         onPressed: _submitting
                             ? null
                             : () => setState(() {
+                                final text = appTr(chip);
                                 _descController.value = TextEditingValue(
-                                  text: chip,
+                                  text: text,
                                   selection: TextSelection.collapsed(
-                                    offset: chip.length,
+                                    offset: text.length,
                                   ),
                                 );
                               }),
@@ -283,7 +292,9 @@ class _ApproveLedgerAdjustmentDialogState
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ lý do của Thủ quỹ...',
+                  hintText: appTr(
+                    'Bỏ trống nếu muốn hệ thống tự động ghép diễn giải từ lý do của Thủ quỹ...',
+                  ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -299,8 +310,8 @@ class _ApproveLedgerAdjustmentDialogState
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Mật khẩu xác nhận (Trưởng tộc / Admin) *',
+              Text(
+                appTr('Mật khẩu xác nhận (Trưởng tộc / Admin) *'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
@@ -321,8 +332,9 @@ class _ApproveLedgerAdjustmentDialogState
                   }
                 },
                 decoration: InputDecoration(
-                  hintText:
-                      'Nhập mật khẩu tài khoản để khóa cố định SHA-256...',
+                  hintText: appTr(
+                    'Nhập mật khẩu tài khoản để khóa cố định SHA-256...',
+                  ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -333,7 +345,9 @@ class _ApproveLedgerAdjustmentDialogState
                     color: Color(0xFF58413F),
                   ),
                   suffixIcon: IconButton(
-                    tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    tooltip: _obscurePassword
+                        ? appTr('Hiện mật khẩu')
+                        : appTr('Ẩn mật khẩu'),
                     onPressed: _submitting
                         ? null
                         : () => setState(
@@ -399,8 +413,8 @@ class _ApproveLedgerAdjustmentDialogState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Quay lại kiểm tra',
+              child: Text(
+                appTr('Quay lại kiểm tra'),
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -432,8 +446,8 @@ class _ApproveLedgerAdjustmentDialogState
                   : const Icon(Icons.check_rounded, size: 18),
               label: Text(
                 _submitting
-                    ? 'Đang khóa cố định...'
-                    : 'Xác Nhận Phê Duyệt & Ghi Sổ Cái',
+                    ? appTr('Đang khóa cố định...')
+                    : appTr('Xác Nhận Phê Duyệt & Ghi Sổ Cái'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -554,12 +568,12 @@ class _RejectLedgerAdjustmentDialogState
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Từ Chối Đề Xuất Bù Trừ',
+                  appTr('Từ Chối Đề Xuất Bù Trừ'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -567,7 +581,9 @@ class _RejectLedgerAdjustmentDialogState
                   ),
                 ),
                 Text(
-                  'Bắt buộc ghi rõ lý do để Thủ quỹ đối chiếu hoặc lập lại đề xuất',
+                  appTr(
+                    'Bắt buộc ghi rõ lý do để Thủ quỹ đối chiếu hoặc lập lại đề xuất',
+                  ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
               ],
@@ -590,7 +606,7 @@ class _RejectLedgerAdjustmentDialogState
                   border: Border.all(color: const Color(0xFFE6DFD8)),
                 ),
                 child: _DialogSummaryRow(
-                  label: 'Đề xuất bị từ chối:',
+                  label: appTr('Đề xuất bị từ chối:'),
                   value:
                       '${widget.request.requestId} (${formatSignedLedgerVnd(widget.request.proposedAdjustmentAmount)})',
                   isMonospace: true,
@@ -600,9 +616,9 @@ class _RejectLedgerAdjustmentDialogState
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Lý do từ chối *',
+                      appTr('Lý do từ chối *'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -629,7 +645,7 @@ class _RejectLedgerAdjustmentDialogState
                     .map(
                       (chip) => ActionChip(
                         label: Text(
-                          chip,
+                          appTr(chip),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -640,7 +656,9 @@ class _RejectLedgerAdjustmentDialogState
                         ),
                         backgroundColor: const Color(0xFFFAF9F6),
                         side: const BorderSide(color: Color(0xFFE6DFD8)),
-                        onPressed: _submitting ? null : () => _appendChip(chip),
+                        onPressed: _submitting
+                            ? null
+                            : () => _appendChip(appTr(chip)),
                       ),
                     )
                     .toList(),
@@ -655,8 +673,9 @@ class _RejectLedgerAdjustmentDialogState
                 maxLength: 2000,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText:
-                      'Nhập tối thiểu 5 ký tự giải thích rõ lý do từ chối...',
+                  hintText: appTr(
+                    'Nhập tối thiểu 5 ký tự giải thích rõ lý do từ chối...',
+                  ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
                     color: Color(0xFF8B716E),
@@ -681,8 +700,8 @@ class _RejectLedgerAdjustmentDialogState
 
               if (!isValid) ...[
                 const SizedBox(height: 6),
-                const Text(
-                  'Bắt buộc nhập lý do từ chối (tối thiểu 5 ký tự).',
+                Text(
+                  appTr('Bắt buộc nhập lý do từ chối (tối thiểu 5 ký tự).'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -731,8 +750,8 @@ class _RejectLedgerAdjustmentDialogState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Hủy bỏ',
+              child: Text(
+                appTr('Hủy bỏ'),
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -765,7 +784,9 @@ class _RejectLedgerAdjustmentDialogState
                     )
                   : const Icon(Icons.close_rounded, size: 18),
               label: Text(
-                _submitting ? 'Đang xử lý...' : 'Xác Nhận Từ Chối',
+                _submitting
+                    ? appTr('Đang xử lý...')
+                    : appTr('Xác Nhận Từ Chối'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),

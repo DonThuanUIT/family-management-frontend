@@ -7,13 +7,17 @@ import '../error/failures.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
+import '../../core/l10n/app_translator.dart';
+
 /// Chuyển đổi các ngoại lệ hệ thống (Failure, DioException, Exception, Socket...)
 /// thành thông điệp cụ thể, rõ ràng, thân thiện với người dùng.
 String formatErrorMessage(dynamic error) {
-  if (error == null) return 'Đã có lỗi không xác định xảy ra.';
+  if (error == null) return appTr('Đã có lỗi không xác định xảy ra.');
   if (error is String) {
     final trimmed = error.trim();
-    return trimmed.isEmpty ? 'Đã có lỗi không xác định xảy ra.' : trimmed;
+    return trimmed.isEmpty
+        ? appTr('Đã có lỗi không xác định xảy ra.')
+        : trimmed;
   }
   if (error is Failure) return error.message;
 
@@ -35,29 +39,50 @@ String formatErrorMessage(dynamic error) {
     final statusCode = response?.statusCode;
     if (statusCode != null) {
       return switch (statusCode) {
-        400 => 'Yêu cầu không hợp lệ (400). Vui lòng kiểm tra lại thông tin đã nhập.',
-        401 => 'Phiên đăng nhập đã hết hạn (401). Vui lòng đăng nhập lại.',
-        403 => 'Bạn không có quyền thực hiện thao tác này (403). Vui lòng liên hệ Trưởng tộc hoặc Quản trị viên.',
-        404 => 'Không tìm thấy dữ liệu yêu cầu trên máy chủ (404).',
-        409 => 'Dữ liệu bị xung đột hoặc đã tồn tại (409). Vui lòng tải lại trang và thử lại.',
-        422 => 'Dữ liệu nhập vào chưa đáp ứng quy tắc nghiệp vụ (422). Vui lòng kiểm tra lại.',
-        500 => 'Máy chủ gặp lỗi nội bộ khi xử lý yêu cầu (500). Vui lòng thử lại sau giây lát.',
-        502 || 503 || 504 =>
+        400 => appTr(
+          'Yêu cầu không hợp lệ (400). Vui lòng kiểm tra lại thông tin đã nhập.',
+        ),
+        401 => appTr(
+          'Phiên đăng nhập đã hết hạn (401). Vui lòng đăng nhập lại.',
+        ),
+        403 => appTr(
+          'Bạn không có quyền thực hiện thao tác này (403). Vui lòng liên hệ Trưởng tộc hoặc Quản trị viên.',
+        ),
+        404 => appTr('Không tìm thấy dữ liệu yêu cầu trên máy chủ (404).'),
+        409 => appTr(
+          'Dữ liệu bị xung đột hoặc đã tồn tại (409). Vui lòng tải lại trang và thử lại.',
+        ),
+        422 => appTr(
+          'Dữ liệu nhập vào chưa đáp ứng quy tắc nghiệp vụ (422). Vui lòng kiểm tra lại.',
+        ),
+        500 => appTr(
+          'Máy chủ gặp lỗi nội bộ khi xử lý yêu cầu (500). Vui lòng thử lại sau giây lát.',
+        ),
+        502 || 503 || 504 => appTr(
           'Hệ thống máy chủ đang tạm bận hoặc bảo trì ($statusCode). Vui lòng thử lại sau.',
-        _ =>
+        ),
+        _ => appTr(
           'Máy chủ không thể xử lý yêu cầu (Mã $statusCode). Vui lòng thử lại.',
+        ),
       };
     }
 
     return switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => 'Kết nối tới máy chủ quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.',
-      DioExceptionType.connectionError => 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng hoặc trạng thái dịch vụ.',
-      DioExceptionType.badCertificate =>
+      DioExceptionType.receiveTimeout => appTr(
+        'Kết nối tới máy chủ quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.',
+      ),
+      DioExceptionType.connectionError => appTr(
+        'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng hoặc trạng thái dịch vụ.',
+      ),
+      DioExceptionType.badCertificate => appTr(
         'Chứng chỉ bảo mật kết nối máy chủ không hợp lệ.',
-      DioExceptionType.cancel => 'Yêu cầu đã bị hủy.',
-      _ => 'Không thể liên lạc với máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
+      ),
+      DioExceptionType.cancel => appTr('Yêu cầu đã bị hủy.'),
+      _ => appTr(
+        'Không thể liên lạc với máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
+      ),
     };
   }
 
@@ -66,13 +91,17 @@ String formatErrorMessage(dynamic error) {
       str.contains('Connection refused') ||
       str.contains('Failed host lookup') ||
       str.contains('Network is unreachable')) {
-    return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng.';
+    return appTr(
+      'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại kết nối mạng.',
+    );
   }
   if (str.startsWith('Exception: ')) {
     return str.substring('Exception: '.length).trim();
   }
   if (str.startsWith('FormatException: ')) {
-    return 'Định dạng dữ liệu không hợp lệ: ${str.substring('FormatException: '.length).trim()}';
+    return appTr(
+      'Định dạng dữ liệu không hợp lệ: ${str.substring('FormatException: '.length).trim()}',
+    );
   }
   return str;
 }
@@ -199,7 +228,7 @@ Future<void> showAppMessageBox({
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          title,
+                          appTr(title),
                           style: const TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 16,
@@ -220,7 +249,7 @@ Future<void> showAppMessageBox({
                           color: AppColors.inkMuted,
                         ),
                         visualDensity: VisualDensity.compact,
-                        tooltip: 'Đóng',
+                        tooltip: appTr('Đóng'),
                       ),
                     ],
                   ),
@@ -264,7 +293,7 @@ Future<void> showAppMessageBox({
                           ),
                         ),
                         child: Text(
-                          positiveText,
+                          appTr(positiveText),
                           style: const TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 13.5,
@@ -295,9 +324,9 @@ Future<void> showErrorMessageBox({
   return showAppMessageBox(
     context: context,
     severity: AppMessageSeverity.error,
-    title: title,
+    title: appTr(title),
     message: formatErrorMessage(error),
-    positiveText: positiveText,
+    positiveText: appTr(positiveText),
     onConfirm: onConfirm,
   );
 }
@@ -313,9 +342,9 @@ Future<void> showWarningMessageBox({
   return showAppMessageBox(
     context: context,
     severity: AppMessageSeverity.warning,
-    title: title,
+    title: appTr(title),
     message: message,
-    positiveText: positiveText,
+    positiveText: appTr(positiveText),
     onConfirm: onConfirm,
   );
 }
@@ -331,9 +360,9 @@ Future<void> showSuccessMessageBox({
   return showAppMessageBox(
     context: context,
     severity: AppMessageSeverity.success,
-    title: title,
+    title: appTr(title),
     message: message,
-    positiveText: positiveText,
+    positiveText: appTr(positiveText),
     onConfirm: onConfirm,
   );
 }
@@ -404,8 +433,8 @@ class AppMessageBanner extends StatelessWidget {
                 minimumSize: const Size(0, 32),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
-              child: const Text(
-                'Thử lại',
+              child: Text(
+                appTr('Thử lại'),
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
               ),
             ),

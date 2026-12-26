@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasources/auth_remote_datasource.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 class PasswordRecoveryIssueDialog extends ConsumerStatefulWidget {
   const PasswordRecoveryIssueDialog({super.key});
 
@@ -50,7 +52,7 @@ class _PasswordRecoveryIssueDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Cấp mã khôi phục mật khẩu'),
+      title: Text(appTr('Cấp mã khôi phục mật khẩu')),
       content: SizedBox(
         width: 360,
         child: SingleChildScrollView(
@@ -62,14 +64,16 @@ class _PasswordRecoveryIssueDialogState
                 TextField(
                   controller: _identifier,
                   enabled: !_issuing,
-                  decoration: const InputDecoration(
-                    labelText: 'Số điện thoại hoặc email',
+                  decoration: InputDecoration(
+                    labelText: appTr('Số điện thoại hoặc email'),
                   ),
                   onChanged: (_) => setState(() {}),
                 )
               else ...[
-                const Text(
-                  'Xác minh người yêu cầu trước khi chuyển mã qua kênh riêng. Mã dùng một lần trong 15 phút.',
+                Text(
+                  appTr(
+                    'Xác minh người yêu cầu trước khi chuyển mã qua kênh riêng. Mã dùng một lần trong 15 phút.',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SelectableText(_code!),
@@ -82,19 +86,19 @@ class _PasswordRecoveryIssueDialogState
       actions: [
         TextButton(
           onPressed: _issuing ? null : () => Navigator.of(context).pop(),
-          child: const Text('Đóng'),
+          child: Text(appTr('Đóng')),
         ),
         if (_code == null)
           FilledButton(
             onPressed: _issuing || _identifier.text.trim().isEmpty
                 ? null
                 : _issue,
-            child: Text(_issuing ? 'Đang cấp…' : 'Cấp mã'),
+            child: Text(_issuing ? appTr('Đang cấp…') : appTr('Cấp mã')),
           )
         else
           FilledButton(
             onPressed: () => Clipboard.setData(ClipboardData(text: _code!)),
-            child: const Text('Sao chép mã'),
+            child: Text(appTr('Sao chép mã')),
           ),
       ],
     );

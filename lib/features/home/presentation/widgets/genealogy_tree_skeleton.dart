@@ -5,6 +5,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import 'genealogy_tree_connectors.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Khung xương tải dữ liệu (Skeleton Loading) cho Cây Phả Hệ Trực Quan
 /// chuẩn "Sơn Mài & Hoàng Kim", ngăn hiển thị nhầm cây mặc định khi mới đăng nhập.
 class GenealogyTreeSkeleton extends StatefulWidget {
@@ -204,7 +206,7 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
         border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.cardShadow,
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
@@ -218,7 +220,7 @@ class _GenealogyTreeSkeletonState extends State<GenealogyTreeSkeleton>
           SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Đang tải cấu trúc cây phả hệ dòng họ...',
+              appTr('Đang tải cấu trúc cây phả hệ dòng họ...'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: AppTypography.sans,

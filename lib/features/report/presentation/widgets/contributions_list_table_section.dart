@@ -6,6 +6,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng kê công đức trang trọng thích ứng Desktop (Bảng nhiều cột) & Mobile (Thẻ),
 /// kèm điều khiển phân trang.
 class ContributionsListTableSection extends StatelessWidget {
@@ -92,12 +94,12 @@ class ContributionsListTableSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Flexible(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bảng Kê Công Đức Trang Trọng',
+                            appTr('Bảng Kê Công Đức Trang Trọng'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 15,
@@ -106,7 +108,9 @@ class ContributionsListTableSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Ghi danh minh bạch từng khoản tiền mặt và hiện vật đóng góp',
+                            appTr(
+                              'Ghi danh minh bạch từng khoản tiền mặt và hiện vật đóng góp',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -120,7 +124,9 @@ class ContributionsListTableSection extends StatelessWidget {
                 ),
                 if (report.generatedAt != null)
                   Text(
-                    'Tổng hợp: ${AppFormatters.formatDateTime(report.generatedAt!)}',
+                    appTr(
+                      'Tổng hợp: ${AppFormatters.formatDateTime(report.generatedAt!)}',
+                    ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11,
@@ -181,8 +187,10 @@ class ContributionsListTableSection extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Trang ${pageMeta.displayPage}/${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} '
-                    '• Tổng ${pageMeta.totalElements} phiếu đóng góp',
+                    'Trang ${pageMeta.displayPage}/${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} ' +
+                        appTr(
+                          '• Tổng ${pageMeta.totalElements} phiếu đóng góp',
+                        ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -198,8 +206,8 @@ class ContributionsListTableSection extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Số dòng:',
+                          Text(
+                            appTr('Số dòng:'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -242,7 +250,7 @@ class ContributionsListTableSection extends StatelessWidget {
                             ? () => onPageChanged(pageMeta.page - 1)
                             : null,
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                        label: const Text('Trước'),
+                        label: Text(appTr('Trước')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
@@ -316,12 +324,12 @@ class _DesktopCeremonialTable extends StatelessWidget {
             decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
             children: [
               _headerCell('STT', alignCenter: true),
-              _headerCell('Người Đóng góp & Chi'),
-              _headerCell('Sự Kiện & Thời Gian'),
-              _headerCell('Tiền Mặt'),
-              _headerCell('Hiện Vật & Tình Trạng'),
-              _headerCell('Số Biên Lai'),
-              _headerCell('Tổng Tiền', alignRight: true),
+              _headerCell(appTr('Người Đóng góp & Chi')),
+              _headerCell(appTr('Sự Kiện & Thời Gian')),
+              _headerCell(appTr('Tiền Mặt')),
+              _headerCell(appTr('Hiện Vật & Tình Trạng')),
+              _headerCell(appTr('Số Biên Lai')),
+              _headerCell(appTr('Tổng Tiền'), alignRight: true),
             ],
           ),
           for (var i = 0; i < rows.length; i++)
@@ -336,7 +344,7 @@ class _DesktopCeremonialTable extends StatelessWidget {
                   vertical: 12,
                 ),
                 child: Text(
-                  'TỔNG HỢP (${summary.contributionCount} PHIẾU)',
+                  appTr('TỔNG HỢP (${summary.contributionCount} PHIẾU)'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -367,7 +375,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
                   vertical: 12,
                 ),
                 child: Text(
-                  'Quy đổi: ${AppFormatters.formatVnd(summary.inKindTotal.round())}',
+                  appTr(
+                    'Quy đổi: ${AppFormatters.formatVnd(summary.inKindTotal.round())}',
+                  ),
                   style: const TextStyle(
                     fontFamily: AppTypography.monoFamily,
                     fontSize: 11.5,
@@ -515,7 +525,9 @@ class _DesktopCeremonialTable extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})',
+                      appTr(
+                        '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit})',
+                      ),
                       style: const TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 12,
@@ -789,7 +801,9 @@ class _MobileContributionCard extends StatelessWidget {
                 Text(
                   row.isCash
                       ? '${row.paymentMethodDisplayName} • ${AppFormatters.formatVnd((row.cashAmount ?? row.totalMonetaryValue).round())}'
-                      : '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit}) • Quy đổi ${AppFormatters.formatVnd((row.convertedMonetaryValue ?? row.totalMonetaryValue).round())}',
+                      : appTr(
+                          '${row.itemName ?? 'Hiện vật'} (${row.formattedQuantityUnit}) • Quy đổi ${AppFormatters.formatVnd((row.convertedMonetaryValue ?? row.totalMonetaryValue).round())}',
+                        ),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 12,
@@ -837,7 +851,7 @@ class _EmptyReportState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: const [
+      children: [
         Icon(
           Icons.volunteer_activism_outlined,
           size: 40,
@@ -845,7 +859,7 @@ class _EmptyReportState extends StatelessWidget {
         ),
         SizedBox(height: 10),
         Text(
-          'Chưa có khoản đóng góp nào phù hợp bộ lọc',
+          appTr('Chưa có khoản đóng góp nào phù hợp bộ lọc'),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 14,
@@ -856,7 +870,9 @@ class _EmptyReportState extends StatelessWidget {
         ),
         SizedBox(height: 4),
         Text(
-          'Hãy thử mở rộng khoảng ngày hoặc bỏ bớt điều kiện lọc để xem toàn bộ công đức.',
+          appTr(
+            'Hãy thử mở rộng khoảng ngày hoặc bỏ bớt điều kiện lọc để xem toàn bộ công đức.',
+          ),
           style: TextStyle(
             fontFamily: AppTypography.sans,
             fontSize: 12,

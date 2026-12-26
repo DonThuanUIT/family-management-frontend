@@ -13,6 +13,8 @@ import '../../data/models/position_link_models.dart';
 import '../../data/repositories/position_link_repository_impl.dart';
 import '../../domain/repositories/position_link_repository.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Item nhánh trong dropdown chọn chi
 class BranchSelectItem {
   final String id;
@@ -58,7 +60,7 @@ List<BranchSelectItem> filterBranchTreeForSession(
         BranchSelectItem(
           id: branch.branchId,
           name: branch.branchName,
-          leaderName: branch.representativeName ?? 'Chưa có đại diện',
+          leaderName: branch.representativeName ?? appTr('Chưa có đại diện'),
           baseGeneration: branch.generationLevel,
           rootAncestor: branch.branchName,
           hasRepresentative: hasRep,
@@ -139,9 +141,9 @@ class ClanInvitesState {
 
   BranchSelectItem get selectedBranch {
     if (availableBranches.isEmpty) {
-      return const BranchSelectItem(
+      return BranchSelectItem(
         id: '',
-        name: 'Chưa có chi nhánh',
+        name: appTr('Chưa có chi nhánh'),
         leaderName: '',
         baseGeneration: 0,
         rootAncestor: '',
@@ -298,7 +300,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     } catch (_) {
       if (ref.mounted) {
         state = state.copyWith(
-          errorMessage: 'Không thể tải danh sách chi nhánh.',
+          errorMessage: appTr('Không thể tải danh sách chi nhánh.'),
         );
       }
     }
@@ -345,7 +347,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       );
     } catch (_) {
       if (ref.mounted) {
-        state = state.copyWith(errorMessage: 'Không thể tải danh sách mã mời.');
+        state = state.copyWith(
+          errorMessage: appTr('Không thể tải danh sách mã mời.'),
+        );
       }
     }
   }
@@ -420,13 +424,13 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         issuedCodes: updated,
-        successMessage: 'Đã thu hồi mã mời $inviteCode thành công!',
+        successMessage: appTr('Đã thu hồi mã mời $inviteCode thành công!'),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'Lỗi khi thu hồi mã mời: ${e.toString()}',
+        errorMessage: appTr('Lỗi khi thu hồi mã mời: ${e.toString()}'),
       );
       return false;
     }
@@ -483,14 +487,15 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
       state = state.copyWith(
         isSubmitting: false,
         issuedCodes: updatedList,
-        successMessage:
-            'Đã gia hạn mã $inviteCode thêm $additionalDays ngày thành công!',
+        successMessage: appTr(
+          'Đã gia hạn mã $inviteCode thêm $additionalDays ngày thành công!',
+        ),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'Lỗi khi gia hạn mã mời: ${e.toString()}',
+        errorMessage: appTr('Lỗi khi gia hạn mã mời: ${e.toString()}'),
       );
       return false;
     }
@@ -511,7 +516,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
           state.availableBranches.any((b) => b.id == normalizedBranchId);
       if (!isAllowedBranch) {
         state = state.copyWith(
-          errorMessage: 'Trưởng chi chỉ được tạo mã mời chung trong phạm vi chi nhánh mình quản lý.',
+          errorMessage: appTr(
+            'Trưởng chi chỉ được tạo mã mời chung trong phạm vi chi nhánh mình quản lý.',
+          ),
         );
         return false;
       }
@@ -540,13 +547,15 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         currentShareableUrl: normalizedUrl,
         currentInviteCode: newItem.code,
         currentPage: 1,
-        successMessage: 'Đã tạo mã mời chung mới "${newItem.code}" thành công!',
+        successMessage: appTr(
+          'Đã tạo mã mời chung mới "${newItem.code}" thành công!',
+        ),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'Lỗi khi tạo mã mời mới: ${e.toString()}',
+        errorMessage: appTr('Lỗi khi tạo mã mời mới: ${e.toString()}'),
       );
       return false;
     }
@@ -590,14 +599,15 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         issuedCodes: updatedList,
         currentShareableUrl: normalizedUrl,
         currentInviteCode: newItem.code,
-        successMessage:
-            'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
+        successMessage: appTr(
+          'Đã tái tạo và cấp mã mới "${newItem.code}" thay thế mã cũ!',
+        ),
       );
       return true;
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'Lỗi khi tái tạo mã mời: ${e.toString()}',
+        errorMessage: appTr('Lỗi khi tái tạo mã mời: ${e.toString()}'),
       );
       return false;
     }
@@ -626,13 +636,13 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     if (!state.availableBranches.any(
       (branch) => branch.id == state.selectedBranchId,
     )) {
-      state = state.copyWith(errorMessage: 'Vui lòng chọn chi nhánh.');
+      state = state.copyWith(errorMessage: appTr('Vui lòng chọn chi nhánh.'));
       return false;
     }
     final trimmedName = state.memberName.trim();
     if (trimmedName.isEmpty) {
       state = state.copyWith(
-        errorMessage: 'Vui lòng nhập tên thành viên dự kiến',
+        errorMessage: appTr('Vui lòng nhập tên thành viên dự kiến'),
       );
       return false;
     }
@@ -671,7 +681,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
             : state.selectedBranch.name.split(' - ').first,
         generation: result.member.generation,
         fullName: result.member.fullName,
-        issuedBy: 'Trưởng Tộc / Trưởng Chi',
+        issuedBy: appTr('Trưởng Tộc / Trưởng Chi'),
         createdAt: DateTime.now(),
         isActivated: false,
         shareableUrl: newUrl,
@@ -682,8 +692,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         isSubmitting: false,
         currentShareableUrl: newUrl,
         currentInviteCode: newCode,
-        successMessage:
-            'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $newCode thành công!',
+        successMessage: appTr(
+          'Đã tạo hồ sơ chờ sẵn và phát hành mã liên kết $newCode thành công!',
+        ),
         issuedCodes: [newItem, ...state.issuedCodes],
         currentPage: 1,
       );
@@ -691,7 +702,7 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: 'Không thể tạo hồ sơ và mã liên kết: $e',
+        errorMessage: appTr('Không thể tạo hồ sơ và mã liên kết: $e'),
       );
       return false;
     }

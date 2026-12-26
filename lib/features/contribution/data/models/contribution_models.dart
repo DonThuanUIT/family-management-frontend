@@ -1,3 +1,5 @@
+import '../../../../core/l10n/app_translator.dart';
+
 // ignore_for_file: constant_identifier_names
 
 export 'branch_recursive_contribution_models.dart';
@@ -6,8 +8,9 @@ enum PaymentMethod {
   Cash('Tiền mặt'),
   BankTransfer('Chuyển khoản VietQR');
 
-  final String displayName;
-  const PaymentMethod(this.displayName);
+  final String _displayName;
+  String get displayName => appTr(_displayName);
+  const PaymentMethod(this._displayName);
 
   static PaymentMethod fromString(String? val) {
     if (val == null) return PaymentMethod.Cash;
@@ -26,8 +29,9 @@ enum ConversionMethod {
   Invoice('Theo hóa đơn thực tế'),
   Agreement('Thỏa thuận gia tộc');
 
-  final String displayName;
-  const ConversionMethod(this.displayName);
+  final String _displayName;
+  String get displayName => appTr(_displayName);
+  const ConversionMethod(this._displayName);
 
   static ConversionMethod fromString(String? val) {
     if (val == null) return ConversionMethod.Agreement;
@@ -46,11 +50,12 @@ enum InKindProcessingStatus {
   Returned('Đã hoàn trả', 0xFF0277BD, 0xFFE1F5FE),
   AddedToCommonAssets('Đã nhập kho từ đường', 0xFF2E7D32, 0xFFE8F5E9);
 
-  final String displayName;
+  final String _displayName;
+  String get displayName => appTr(_displayName);
   final int colorValue;
   final int bgColorValue;
   const InKindProcessingStatus(
-    this.displayName,
+    this._displayName,
     this.colorValue,
     this.bgColorValue,
   );
@@ -85,7 +90,7 @@ class MemberAllocationDto {
     return MemberAllocationDto(
       memberId: (json['memberId'] ?? '') as String,
       memberName: (json['memberName'] ?? '') as String,
-      generation: (json['generation'] ?? 'Thành viên') as String,
+      generation: (json['generation'] ?? appTr('Thành viên')) as String,
       amount: ((json['recordedAmount'] ?? json['amount'] ?? 0) as num)
           .toDouble(),
       percentage: ((json['percentage'] ?? 100.0) as num).toDouble(),
@@ -246,7 +251,7 @@ class InKindElectronicReceiptDto {
       receiverAccountId: (json['receiverAccountId'] ?? '') as String,
       itemName: (json['itemName'] ?? '') as String,
       quantity: ((json['quantity'] ?? 1) as num).toDouble(),
-      unit: (json['unit'] ?? 'món') as String,
+      unit: (json['unit'] ?? appTr('món')) as String,
       conversionMethod: ConversionMethod.fromString(
         json['conversionMethod']?.toString(),
       ),
@@ -346,10 +351,10 @@ class ClanAssetDto {
       assetId: (json['assetId'] ?? '') as String,
       assetName: (json['assetName'] ?? '') as String,
       quantity: ((json['quantity'] ?? 1) as num).toInt(),
-      unit: (json['unit'] ?? 'món') as String,
+      unit: (json['unit'] ?? appTr('món')) as String,
       assessedValue: ((json['assessedValue'] ?? 0) as num).toDouble(),
       storageLocation:
-          (json['storageLocation'] ?? 'Nhà thờ từ đường tổ') as String,
+          (json['storageLocation'] ?? appTr('Nhà thờ từ đường tổ')) as String,
       originContributionId: json['originContributionId'] as String?,
       originDonorName: json['originDonorName'] as String?,
       createdAt: date,

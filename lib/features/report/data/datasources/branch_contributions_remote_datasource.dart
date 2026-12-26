@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response.dart';
 import '../models/branch_contributions_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Remote data source gọi API Báo cáo Đóng góp theo Nhánh (US-69).
 class BranchContributionsRemoteDataSource {
   final Dio _dio;
@@ -38,7 +40,7 @@ class BranchContributionsRemoteDataSource {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Không nhận được dữ liệu tệp xuất báo cáo.');
+      throw FormatException(appTr('Không nhận được dữ liệu tệp xuất báo cáo.'));
     }
     return Uint8List.fromList(data);
   }
@@ -53,6 +55,6 @@ class BranchContributionsRemoteDataSource {
       }
       return body;
     }
-    throw const FormatException('Dữ liệu báo cáo theo nhánh không hợp lệ.');
+    throw FormatException(appTr('Dữ liệu báo cáo theo nhánh không hợp lệ.'));
   }
 }

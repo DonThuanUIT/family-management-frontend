@@ -8,6 +8,8 @@ import 'report_hub_screen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// US-20 supplies event selection; the US-14 report is reused unchanged.
 class TransparencyReportEntryScreen extends ConsumerStatefulWidget {
   final String? initialEventId;
@@ -28,7 +30,7 @@ class _TransparencyReportEntryScreenState
 
   @override
   Widget build(BuildContext context) => ReportScaffold(
-    title: const Text('Thu chi minh bạch sau sự kiện'),
+    title: Text(appTr('Thu chi minh bạch sau sự kiện')),
     body: ref
         .watch(reportEventsProvider)
         .when(
@@ -41,9 +43,9 @@ class _TransparencyReportEntryScreenState
           data: (events) {
             final closed = events.where((e) => e.isClosed).toList();
             if (closed.isEmpty) {
-              return const Center(
+              return Center(
                 child: Text(
-                  'Chưa có sự kiện đã khóa sổ để xem báo cáo minh bạch.',
+                  appTr('Chưa có sự kiện đã khóa sổ để xem báo cáo minh bạch.'),
                 ),
               );
             }
@@ -63,8 +65,8 @@ class _TransparencyReportEntryScreenState
                     key: ValueKey(selected),
                     initialValue: selected,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Chọn sự kiện đã khóa sổ',
+                    decoration: InputDecoration(
+                      labelText: appTr('Chọn sự kiện đã khóa sổ'),
                       border: OutlineInputBorder(),
                     ),
                     items: closed
@@ -83,8 +85,10 @@ class _TransparencyReportEntryScreenState
                 ),
                 Expanded(
                   child: selected == null
-                      ? const Center(
-                          child: Text('Chọn sự kiện để xem báo cáo chỉ đọc.'),
+                      ? Center(
+                          child: Text(
+                            appTr('Chọn sự kiện để xem báo cáo chỉ đọc.'),
+                          ),
                         )
                       : EventTransparencyReportScreen(
                           key: ValueKey(selected),

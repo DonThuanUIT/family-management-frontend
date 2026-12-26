@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/contributions_list_report_models.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// 3 thẻ KPI tổng hợp trên TOÀN BỘ tập dữ liệu đóng góp đã lọc (US-68).
 class ContributionsReportSummaryBar extends StatelessWidget {
   final ContributionsReportSummaryModel summary;
@@ -17,9 +19,9 @@ class ContributionsReportSummaryBar extends StatelessWidget {
       builder: (context, constraints) {
         final cashCard = _SummaryKpiCard(
           icon: Icons.payments_outlined,
-          title: 'Tổng Thu Tiền Mặt',
+          title: appTr('Tổng Thu Tiền Mặt'),
           amountText: AppFormatters.formatVnd(summary.cashTotal.round()),
-          countText: '${summary.cashCount} phiếu tiền mặt / CK',
+          countText: appTr('${summary.cashCount} phiếu tiền mặt / CK'),
           accentColor: AppColors.emerald,
           bgColor: AppColors.emeraldSoft,
           borderColor: const Color(0xFFC9EAD0),
@@ -27,9 +29,9 @@ class ContributionsReportSummaryBar extends StatelessWidget {
 
         final inKindCard = _SummaryKpiCard(
           icon: Icons.inventory_2_outlined,
-          title: 'Tổng Quy Đổi Hiện Vật',
+          title: appTr('Tổng Quy Đổi Hiện Vật'),
           amountText: AppFormatters.formatVnd(summary.inKindTotal.round()),
-          countText: '${summary.inKindCount} lượt đóng góp hiện vật',
+          countText: appTr('${summary.inKindCount} lượt đóng góp hiện vật'),
           accentColor: AppColors.amber,
           bgColor: AppColors.goldSoft,
           borderColor: const Color(0xFFF2D7A0),
@@ -37,9 +39,11 @@ class ContributionsReportSummaryBar extends StatelessWidget {
 
         final grandTotalCard = _SummaryKpiCard(
           icon: Icons.workspace_premium_outlined,
-          title: 'Tổng Cộng Công Đức',
+          title: appTr('Tổng Cộng Công Đức'),
           amountText: AppFormatters.formatVnd(summary.grandTotal.round()),
-          countText: '${summary.contributionCount} phiếu trong danh sách',
+          countText: appTr(
+            '${summary.contributionCount} phiếu trong danh sách',
+          ),
           accentColor: AppColors.primary,
           bgColor: AppColors.primarySoft,
           borderColor: const Color(0xFFEBC5C5),

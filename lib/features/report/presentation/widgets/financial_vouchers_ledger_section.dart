@@ -7,6 +7,8 @@ import '../../data/models/financial_vouchers_report_models.dart';
 import 'invoice_preview_dialog.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Bảng kê chi tiết chứng từ tài chính sự kiện (US-70):
 /// - Desktop: Bảng nhiều cột (Loại, Mã phiếu, Ngày lập, Người liên quan, Số tiền, Trạng thái tất toán)
 /// - Mobile: Thẻ thích ứng dùng Wrap chống tràn ngang
@@ -154,12 +156,12 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Flexible(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Bảng Kê Chi Tiết Chứng Từ Tài Chính',
+                            appTr('Bảng Kê Chi Tiết Chứng Từ Tài Chính'),
                             style: TextStyle(
                               fontFamily: AppTypography.serif,
                               fontSize: 15,
@@ -168,7 +170,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Tạm ứng, thu công đức và chi quyết toán của sự kiện (mới nhất trước)',
+                            appTr(
+                              'Tạm ứng, thu công đức và chi quyết toán của sự kiện (mới nhất trước)',
+                            ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -192,8 +196,10 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   ),
                   child: Text(
                     searchQuery.trim().isEmpty
-                        ? '${pageMeta.totalElements} chứng từ'
-                        : '${rows.length} / ${report.vouchers.length} trên trang',
+                        ? appTr('${pageMeta.totalElements} chứng từ')
+                        : appTr(
+                            '${rows.length} / ${report.vouchers.length} trên trang',
+                          ),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 11.5,
@@ -207,7 +213,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
           ),
 
           if (rows.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 38, horizontal: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -219,7 +225,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'Không có chứng từ nào khớp bộ lọc hiện tại',
+                    appTr('Không có chứng từ nào khớp bộ lọc hiện tại'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 14,
@@ -230,7 +236,9 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Hãy thử chuyển về Tất cả chứng từ hoặc xóa từ khóa tìm kiếm.',
+                    appTr(
+                      'Hãy thử chuyển về Tất cả chứng từ hoặc xóa từ khóa tìm kiếm.',
+                    ),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -279,8 +287,8 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                 children: [
                   Text(
                     'Trang ${pageMeta.page + 1} / '
-                    '${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} '
-                    '• Tổng ${pageMeta.totalElements} chứng từ',
+                            '${pageMeta.totalPages == 0 ? 1 : pageMeta.totalPages} ' +
+                        appTr('• Tổng ${pageMeta.totalElements} chứng từ'),
                     style: const TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12,
@@ -296,8 +304,8 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'Số dòng:',
+                          Text(
+                            appTr('Số dòng:'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11.5,
@@ -340,7 +348,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                             ? () => onPageChanged(pageMeta.page - 1)
                             : null,
                         icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                        label: const Text('Trước'),
+                        label: Text(appTr('Trước')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(
@@ -402,12 +410,12 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
           TableRow(
             decoration: const BoxDecoration(color: Color(0xFFF6EFE3)),
             children: [
-              _headerCell('Loại'),
-              _headerCell('Mã Phiếu'),
-              _headerCell('Ngày Lập'),
-              _headerCell('Người Liên Quan & Hạng Mục'),
-              _headerCell('Số Tiền', alignRight: true),
-              _headerCell('Trạng Thái Tất Toán'),
+              _headerCell(appTr('Loại')),
+              _headerCell(appTr('Mã Phiếu')),
+              _headerCell(appTr('Ngày Lập')),
+              _headerCell(appTr('Người Liên Quan & Hạng Mục')),
+              _headerCell(appTr('Số Tiền'), alignRight: true),
+              _headerCell(appTr('Trạng Thái Tất Toán')),
             ],
           ),
           for (var i = 0; i < rows.length; i++)
@@ -485,7 +493,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               ),
               if (row.isOverdue)
                 Text(
-                  'Hạn: ${row.formattedDeadline}',
+                  appTr('Hạn: ${row.formattedDeadline}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10.5,
@@ -556,8 +564,8 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                 ),
               ),
               if (row.isReturnedInKind)
-                const Text(
-                  'Không tính thu',
+                Text(
+                  appTr('Không tính thu'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10,
@@ -583,7 +591,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               ),
               if (row.hasInvoice)
                 IconButton(
-                  tooltip: 'Xem chứng từ hóa đơn',
+                  tooltip: appTr('Xem chứng từ hóa đơn'),
                   onPressed: () => InvoicePreviewDialog.show(
                     context,
                     settlementVoucherId: row.voucherId,
@@ -733,7 +741,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                             icon: statusStyle.$4,
                           ),
                           Text(
-                            'Lập: ${row.formattedIssuedDateOnly}',
+                            appTr('Lập: ${row.formattedIssuedDateOnly}'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 11,
@@ -755,8 +763,8 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
                             attachmentUrls: row.invoiceAttachments,
                           ),
                           icon: const Icon(Icons.attach_file_rounded, size: 15),
-                          label: const Text(
-                            'Xem hóa đơn',
+                          label: Text(
+                            appTr('Xem hóa đơn'),
                             style: TextStyle(fontSize: 11.5),
                           ),
                           style: TextButton.styleFrom(

@@ -20,6 +20,8 @@ import '../widgets/immutable_ledger_detail_panel.dart';
 import '../widgets/immutable_ledger_widgets.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Màn hình Sổ Cái Quỹ Chung Bất Biến (`ImmutableLedgerScreen`, US-61 / US-62):
 /// - Bảng lịch sử dòng tiền kèm cột `Biến động` & `Số dư lũy kế` tức thời.
 /// - Tag liên kết nhảy nhanh giữa bút toán gốc ↔ bút toán bù trừ (tự cuộn + highlight).
@@ -92,8 +94,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         initialDateRange: current.customFrom != null && current.customTo != null
             ? DateTimeRange(start: current.customFrom!, end: current.customTo!)
             : null,
-        helpText: 'Chọn khoảng thời gian đối chiếu Sổ cái',
-        saveText: 'Áp dụng',
+        helpText: appTr('Chọn khoảng thời gian đối chiếu Sổ cái'),
+        saveText: appTr('Áp dụng'),
       );
       if (!mounted || picked == null) return;
       await notifier.setPeriod(
@@ -111,7 +113,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Đã sao chép SHA-256: ${shortLedgerHashCompact(hash)}'),
+        content: Text(
+          appTr('Đã sao chép SHA-256: ${shortLedgerHashCompact(hash)}'),
+        ),
         backgroundColor: AppColors.ink,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -130,7 +134,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         SnackBar(
           content: Text(
             state.auditErrorMessage ??
-                'Không thể kiểm toán chuỗi SHA-256 lúc này.',
+                appTr('Không thể kiểm toán chuỗi SHA-256 lúc này.'),
           ),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
@@ -143,8 +147,12 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       SnackBar(
         content: Text(
           report.valid
-              ? 'Kiểm toán thành công: ${report.verifiedEntries}/${report.totalEntries} khối khớp chuỗi SHA-256.'
-              : 'Cảnh báo: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256!',
+              ? appTr(
+                  'Kiểm toán thành công: ${report.verifiedEntries}/${report.totalEntries} khối khớp chuỗi SHA-256.',
+                )
+              : appTr(
+                  'Cảnh báo: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256!',
+                ),
         ),
         backgroundColor: report.valid ? AppColors.tealLedger : AppColors.danger,
         behavior: SnackBarBehavior.floating,
@@ -193,7 +201,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Đã nhảy tới giao dịch $targetTxId'),
+            content: Text(appTr('Đã nhảy tới giao dịch $targetTxId')),
             backgroundColor: AppColors.ink,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -209,7 +217,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'Giao dịch $targetTxId nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
+            appTr(
+              'Giao dịch $targetTxId nằm ngoài bộ lọc hiện tại — đã mở thẳng chi tiết.',
+            ),
           ),
           backgroundColor: AppColors.ink,
           behavior: SnackBarBehavior.floating,
@@ -376,7 +386,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  state.auditErrorMessage ?? 'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
+                                  state.auditErrorMessage ??
+                                      appTr(
+                                        'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
+                                      ),
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
@@ -391,7 +404,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                                   Icons.verified_user_outlined,
                                   size: 16,
                                 ),
-                                label: const Text('Kiểm toán lại'),
+                                label: Text(appTr('Kiểm toán lại')),
                               ),
                             ],
                           ),
@@ -429,7 +442,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                               Icons.monitor_heart_outlined,
                               size: 16,
                             ),
-                            label: const Text('Báo Cáo Sức Khỏe Tài Chính'),
+                            label: Text(appTr('Báo Cáo Sức Khỏe Tài Chính')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               backgroundColor: AppColors.goldSoft,
@@ -546,8 +559,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Sổ quỹ chung',
+              Text(
+                appTr('Sổ quỹ chung'),
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
                   fontSize: 17,
@@ -557,10 +570,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               ),
               HeritageStatusBadge(
                 label: isBroken
-                    ? 'Cảnh báo SHA-256'
+                    ? appTr('Cảnh báo SHA-256')
                     : (isVerified
-                          ? 'Không thể sửa/xóa • SHA-256'
-                          : 'Chưa xác minh SHA-256'),
+                          ? appTr('Không thể sửa/xóa • SHA-256')
+                          : appTr('Chưa xác minh SHA-256')),
                 tone: isBroken
                     ? HeritageBadgeTone.danger
                     : (isVerified
@@ -607,12 +620,14 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                         ),
                       )
                     : const Icon(Icons.fact_check_outlined, size: 15),
-                label: Text(state.isAuditing ? 'Đang kiểm...' : 'Kiểm toán'),
+                label: Text(
+                  state.isAuditing ? appTr('Đang kiểm...') : appTr('Kiểm toán'),
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () => context.push('/finance/ledger/annual-audit'),
                 icon: const Icon(Icons.assignment_turned_in_outlined, size: 15),
-                label: const Text('Kiểm kê hằng năm'),
+                label: Text(appTr('Kiểm kê hằng năm')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.tealLedger,
                   backgroundColor: AppColors.surface,
@@ -636,7 +651,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                   onPressed: () =>
                       context.push('/finance/ledger/propose-adjustment'),
                   icon: const Icon(Icons.balance_outlined, size: 15),
-                  label: const Text('Đề xuất điều chỉnh'),
+                  label: Text(appTr('Đề xuất điều chỉnh')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     backgroundColor: AppColors.goldSoft,
@@ -692,8 +707,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Lịch sử dòng tiền khóa cố định',
+                        Text(
+                          appTr('Lịch sử dòng tiền khóa cố định'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 15.5,
@@ -712,7 +727,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
-                            '${state.totalElements} giao dịch',
+                            appTr('${state.totalElements} giao dịch'),
                             style: AppTypography.mono(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -781,7 +796,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -792,7 +807,9 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.',
+                        appTr(
+                          'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.',
+                        ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
                           fontSize: 12,
@@ -804,10 +821,14 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 ),
                 Text(
                   isBroken
-                      ? 'Cảnh báo • ${state.integrityReport!.brokenLinks.length} sai lệch SHA-256'
+                      ? appTr(
+                          'Cảnh báo • ${state.integrityReport!.brokenLinks.length} sai lệch SHA-256',
+                        )
                       : (isVerified
-                            ? 'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256'
-                            : 'Chưa xác minh SHA-256'),
+                            ? appTr(
+                                'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256',
+                              )
+                            : appTr('Chưa xác minh SHA-256')),
                   style: AppTypography.mono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -973,7 +994,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
-      child: Text(isDesc ? 'Mới nhất ↓' : 'Cũ nhất ↑'),
+      child: Text(isDesc ? appTr('Mới nhất ↓') : appTr('Cũ nhất ↑')),
     );
   }
 
@@ -994,7 +1015,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         isDense: true,
         filled: true,
         fillColor: AppColors.canvas,
-        hintText: 'Tìm mã GD, nội dung, SHA-256...',
+        hintText: appTr('Tìm mã GD, nội dung, SHA-256...'),
         hintStyle: const TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 12.5,
@@ -1098,7 +1119,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                             .read(immutableLedgerProvider.notifier)
                             .goToPage(state.page - 1)
                       : null,
-                  child: const Text('Trước'),
+                  child: Text(appTr('Trước')),
                 ),
                 OutlinedButton(
                   onPressed: state.page + 1 < state.totalPages
@@ -1140,7 +1161,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Thử lại'),
+            child: Text(appTr('Thử lại')),
           ),
         ],
       ),
@@ -1164,8 +1185,8 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
           const SizedBox(height: 10),
           Text(
             hasFilter
-                ? 'Không tìm thấy giao dịch phù hợp bộ lọc'
-                : 'Sổ cái Quỹ chung chưa có giao dịch nào',
+                ? appTr('Không tìm thấy giao dịch phù hợp bộ lọc')
+                : appTr('Sổ cái Quỹ chung chưa có giao dịch nào'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppTypography.sans,
@@ -1187,7 +1208,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.border),
               ),
-              child: const Text('Xóa bộ lọc'),
+              child: Text(appTr('Xóa bộ lọc')),
             ),
           ],
         ],
