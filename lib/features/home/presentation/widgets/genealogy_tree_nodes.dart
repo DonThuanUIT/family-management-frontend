@@ -10,6 +10,8 @@ import '../../../genealogy/data/models/branch_models.dart';
 import 'genealogy_member_avatar.dart';
 import 'genealogy_tree_connectors.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 const double kRootNodeWidth = 312.0;
 const double kBranchNodeWidth = 198.0;
 const double kMemberNodeWidth = 180.0;
@@ -386,7 +388,7 @@ class RootAncestorNodeCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    node.rootTag,
+                                    appTr(node.rootTag),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -437,8 +439,8 @@ class RootAncestorNodeCard extends StatelessWidget {
                     _CircleToggleButton(
                       isCollapsed: isCollapsed,
                       tooltip: isCollapsed
-                          ? 'Mở toàn bộ đời sau'
-                          : 'Thu gọn đời sau',
+                          ? appTr('Mở toàn bộ đời sau')
+                          : appTr('Thu gọn đời sau'),
                       onTap: onToggleCollapse!,
                     ),
                   ],
@@ -617,8 +619,8 @@ class BranchPortraitNodeCard extends StatelessWidget {
                               ),
                               child: Text(
                                 node.generation == 1
-                                    ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
-                                    : '★ VỊ TRÍ CỦA BẠN',
+                                    ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
+                                    : appTr('★ VỊ TRÍ CỦA BẠN'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -656,7 +658,7 @@ class BranchPortraitNodeCard extends StatelessWidget {
                             behavior: HitTestBehavior.opaque,
                             onTap: onTap,
                             child: Text(
-                              '${node.descendantCount} con cháu',
+                              appTr('${node.descendantCount} con cháu'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -671,7 +673,9 @@ class BranchPortraitNodeCard extends StatelessWidget {
                         if (onToggleCollapse != null)
                           _CircleToggleButton(
                             isCollapsed: isCollapsed,
-                            tooltip: isCollapsed ? 'Mở nhánh' : 'Thu gọn nhánh',
+                            tooltip: isCollapsed
+                                ? appTr('Mở nhánh')
+                                : appTr('Thu gọn nhánh'),
                             size: 30,
                             onTap: onToggleCollapse!,
                           ),
@@ -833,8 +837,8 @@ class DescendantMemberNodeCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(color: AppColors.goldBright),
                               ),
-                              child: const Text(
-                                '★ VỊ TRÍ CỦA BẠN',
+                              child: Text(
+                                appTr('★ VỊ TRÍ CỦA BẠN'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -865,8 +869,10 @@ class DescendantMemberNodeCard extends StatelessWidget {
                             onTap: onTap,
                             child: Text(
                               onToggleCollapse != null
-                                  ? '${node.descendantCount} con cháu'
-                                  : (node.isDeceased ? 'Đã mất' : 'Đương sống'),
+                                  ? appTr('${node.descendantCount} con cháu')
+                                  : (node.isDeceased
+                                        ? appTr('Đã mất')
+                                        : appTr('Đương sống')),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -883,7 +889,9 @@ class DescendantMemberNodeCard extends StatelessWidget {
                         if (onToggleCollapse != null)
                           _CircleToggleButton(
                             isCollapsed: isCollapsed,
-                            tooltip: isCollapsed ? 'Mở nhánh' : 'Thu gọn nhánh',
+                            tooltip: isCollapsed
+                                ? appTr('Mở nhánh')
+                                : appTr('Thu gọn nhánh'),
                             size: 26,
                             onTap: onToggleCollapse!,
                           )
@@ -949,7 +957,7 @@ class GenerationBridgeNode extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Đời Thứ ${node.generation}',
+                  appTr('Đời Thứ ${node.generation}'),
                   style: const TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 11,
@@ -958,8 +966,8 @@ class GenerationBridgeNode extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Chưa rõ cha/mẹ',
+                Text(
+                  appTr('Chưa rõ cha/mẹ'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 10,

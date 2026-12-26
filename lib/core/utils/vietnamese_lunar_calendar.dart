@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/l10n/app_translator.dart';
+
 /// Model biểu diễn ngày tháng Âm lịch Việt Nam (US-27).
 class VietnameseLunarDate {
   final int day;
@@ -22,7 +24,7 @@ class VietnameseLunarDate {
   String toShortAnniversaryString() {
     final dayStr = day.toString().padLeft(2, '0');
     final monthStr = month.toString().padLeft(2, '0');
-    final leapStr = isLeap ? ' Nhuận ' : ' ';
+    final leapStr = isLeap ? appTr(' Nhuận ') : ' ';
     return '$dayStr/$monthStr$leapStr$canChiYear';
   }
 
@@ -30,8 +32,10 @@ class VietnameseLunarDate {
   String toFullAnniversaryString() {
     final dayStr = day.toString().padLeft(2, '0');
     final monthStr = month.toString().padLeft(2, '0');
-    final leapStr = isLeap ? ' (nhuận)' : '';
-    return 'Ngày $dayStr tháng $monthStr$leapStr năm $canChiYear (Âm lịch)';
+    final leapStr = isLeap ? appTr(' (nhuận)') : '';
+    return appTr(
+      'Ngày $dayStr tháng $monthStr$leapStr năm $canChiYear (Âm lịch)',
+    );
   }
 }
 
@@ -120,7 +124,7 @@ class VietnameseLunarCalendar {
     final canChi = getCanChiYear(lYear);
     final dayStr = lDay.toString().padLeft(2, '0');
     final monthStr = lMonth.toString().padLeft(2, '0');
-    final leapStr = isLeap ? ' Nhuận ' : ' ';
+    final leapStr = isLeap ? appTr(' Nhuận ') : ' ';
     final formatted = '$dayStr/$monthStr$leapStr$canChi';
 
     return VietnameseLunarDate(

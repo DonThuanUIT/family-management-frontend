@@ -1,3 +1,5 @@
+import '../../core/l10n/app_translator.dart';
+
 /// Chuẩn hóa cấu trúc phản hồi REST API từ Backend Spring Boot
 /// theo quy chuẩn `.antigravityrules`: `code`, `message`, `data`, `timestamp`.
 class ApiResponse<T> {
@@ -24,7 +26,7 @@ class ApiResponse<T> {
         body['data'] is Map<String, dynamic>) {
       return parse(body['data'] as Map<String, dynamic>);
     }
-    throw const FormatException('Máy chủ trả về dữ liệu không hợp lệ.');
+    throw FormatException(appTr('Máy chủ trả về dữ liệu không hợp lệ.'));
   }
 
   factory ApiResponse.fromJson(

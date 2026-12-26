@@ -4,6 +4,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'heritage_card.dart';
 
+import '../../core/l10n/app_translator.dart';
+
 /// Thanh tìm kiếm & lọc gọn gàng một dòng (tự cuộn ngang trên màn hẹp).
 class HeritageFilterBar extends StatelessWidget {
   final TextEditingController? searchController;
@@ -32,7 +34,7 @@ class HeritageFilterBar extends StatelessWidget {
             controller: searchController,
             onChanged: onSearchChanged,
             decoration: InputDecoration(
-              hintText: searchHint,
+              hintText: appTr(searchHint),
               prefixIcon: const Icon(
                 Icons.search,
                 size: 19,

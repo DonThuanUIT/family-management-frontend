@@ -24,6 +24,8 @@ import '../../../contribution/presentation/providers/branch_recursive_contributi
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
+import '../../../../core/l10n/app_translator.dart';
+
 /// Nền lưới chấm giấy dó ấm cho canvas Cây Phả Hệ.
 class _DotGridPainter extends CustomPainter {
   const _DotGridPainter();
@@ -238,7 +240,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         birthDeathInfo: member.dateOfBirth != null
             ? 'Sinh ${member.dateOfBirth!.split('-').first}'
             : null,
-        roleInBranch: 'Đời ${member.generation}',
+        roleInBranch: appTr('Đời ${member.generation}'),
         isActivated: !member.isPlaceholder,
       );
       if (member.branchId != null) {
@@ -250,7 +252,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Đã định vị & làm nổi bật: ${member.fullName} (Đời ${member.generation})',
+          appTr(
+            'Đã định vị & làm nổi bật: ${member.fullName} (Đời ${member.generation})',
+          ),
         ),
         backgroundColor: const Color(0xFF006E2A),
         duration: const Duration(seconds: 2),
@@ -335,17 +339,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _popoverRow(Icons.person, 'Người đại diện', detail.representative),
+            _popoverRow(
+              Icons.person,
+              appTr('Người đại diện'),
+              detail.representative,
+            ),
             const SizedBox(height: 8),
             _popoverRow(
               Icons.groups,
-              'Tổng thành viên',
-              '${detail.memberCount} thành viên (${detail.activatedMemberCount} đã kích hoạt)',
+              appTr('Tổng thành viên'),
+              appTr(
+                '${detail.memberCount} thành viên (${detail.activatedMemberCount} đã kích hoạt)',
+              ),
             ),
             const SizedBox(height: 8),
-            _popoverRow(Icons.qr_code, 'Mã chi phái', detail.code),
+            _popoverRow(Icons.qr_code, appTr('Mã chi phái'), detail.code),
             const SizedBox(height: 8),
-            _popoverRow(Icons.info_outline, 'Mô tả', detail.description),
+            _popoverRow(Icons.info_outline, appTr('Mô tả'), detail.description),
           ],
         ),
         actions: [
@@ -358,18 +368,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final ok = await showDialog<bool>(
                         context: context,
                         builder: (d) => AlertDialog(
-                          title: const Text('Xóa nhánh'),
+                          title: Text(appTr('Xóa nhánh')),
                           content: Text(
-                            'Xóa nhánh “${detail.name}”? Thao tác này không thể hoàn tác.',
+                            appTr(
+                              'Xóa nhánh “${detail.name}”? Thao tác này không thể hoàn tác.',
+                            ),
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(d, false),
-                              child: const Text('Hủy'),
+                              child: Text(appTr('Hủy')),
                             ),
                             FilledButton(
                               onPressed: () => Navigator.pop(d, true),
-                              child: const Text('Xóa'),
+                              child: Text(appTr('Xóa')),
                             ),
                           ],
                         ),
@@ -384,7 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Không thể xóa nhánh: $e'),
+                                content: Text(appTr('Không thể xóa nhánh: $e')),
                               ),
                             );
                           }
@@ -395,8 +407,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: const Icon(Icons.delete_outline),
               label: Text(
                 detail.memberCount == 0 && _hasNoChildren(rootTree, detail.id)
-                    ? 'Xóa nhánh'
-                    : 'Nhánh còn dữ liệu',
+                    ? appTr('Xóa nhánh')
+                    : appTr('Nhánh còn dữ liệu'),
               ),
             ),
           if (canEditTree)
@@ -420,13 +432,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Không thể tạo nhánh con: $e')),
+                      SnackBar(
+                        content: Text(appTr('Không thể tạo nhánh con: $e')),
+                      ),
                     );
                   }
                 }
               },
               icon: const Icon(Icons.add),
-              label: const Text('Tạo nhánh con'),
+              label: Text(appTr('Tạo nhánh con')),
             ),
           if (canTransferThisBranch)
             OutlinedButton.icon(
@@ -435,7 +449,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 _showTransferDialog(rootTree, initialBranchId: detail.id);
               },
               icon: const Icon(Icons.swap_horiz, size: 16),
-              label: const Text('Điều Chuyển Nhánh'),
+              label: Text(appTr('Điều Chuyển Nhánh')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF8F482F),
                 side: const BorderSide(color: Color(0xFF8F482F)),
@@ -454,7 +468,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               backgroundColor: const Color(0xFF8F482F),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xem Danh Sách'),
+            child: Text(appTr('Xem Danh Sách')),
           ),
         ],
       ),
@@ -500,20 +514,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final value = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Tạo nhánh con'),
+        title: Text(appTr('Tạo nhánh con')),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Tên nhánh'),
+          decoration: InputDecoration(labelText: appTr('Tên nhánh')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d),
-            child: const Text('Hủy'),
+            child: Text(appTr('Hủy')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(d, controller.text),
-            child: const Text('Tạo'),
+            child: Text(appTr('Tạo')),
           ),
         ],
       ),
@@ -629,7 +643,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Lỗi tải cây phả hệ: $err',
+                        appTr('Lỗi tải cây phả hệ: $err'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: AppTypography.sans,
@@ -641,7 +655,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ElevatedButton.icon(
                         onPressed: () => ref.refresh(branchTreeProvider),
                         icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('Thử lại'),
+                        label: Text(appTr('Thử lại')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: kPrimaryColor,
                           foregroundColor: Colors.white,
@@ -684,15 +698,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ?.fullName ??
                           (rootMembers.isNotEmpty
                               ? rootMembers.first.fullName
-                              : 'Chưa cập nhật'));
+                              : appTr('Chưa cập nhật')));
 
                 // Xác định nhánh được chọn để hiển thị ở Sidebar
                 final BranchUiDetail selectedDetail;
                 if (_selectedMember != null) {
                   selectedDetail = BranchUiDetail(
                     id: activeBranchId,
-                    name: 'Hồ Sơ: ${_selectedMember!.fullName}',
-                    badge: 'ĐỜI ${_selectedMember!.generation}',
+                    name: appTr('Hồ Sơ: ${_selectedMember!.fullName}'),
+                    badge: appTr('ĐỜI ${_selectedMember!.generation}'),
                     code: _selectedMember!.memberId,
                     representative: _selectedMember!.fullName,
                     representativeId: _findDemographicsBranch(
@@ -701,12 +715,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     )?.representativeId,
                     representativeSubtext:
                         _selectedMember!.birthDeathInfo ??
-                        'Thành viên Đời ${_selectedMember!.generation}',
+                        appTr('Thành viên Đời ${_selectedMember!.generation}'),
                     memberCount: 1,
                     activatedMemberCount: _selectedMember!.isActivated ? 1 : 0,
                     fundAmount: '0 đ',
-                    description:
-                        'Hồ sơ thành viên chính thức thuộc phả hệ dòng họ ${tree.clanName}.',
+                    description: appTr(
+                      'Hồ sơ thành viên chính thức thuộc phả hệ dòng họ ${tree.clanName}.',
+                    ),
                     members: [_selectedMember!],
                     isRoot: false,
                   );
@@ -720,11 +735,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     id: tree.branchId,
                     name: tree.branchName,
                     badge: isRootCurrentUser
-                        ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
-                        : 'CỤ KHỞI TỔ • ĐỜI 1',
+                        ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
+                        : appTr('CỤ KHỞI TỔ • ĐỜI 1'),
                     code: tree.branchId,
                     representative: effectiveRootRepresentative,
-                    representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
+                    representativeSubtext: appTr(
+                      'Trưởng Tộc • Đại diện Dòng họ',
+                    ),
                     representativeId: tree.representativeId,
                     memberCount: tree.memberCount,
                     activatedMemberCount:
@@ -732,7 +749,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ? rootMembers.where((m) => m.isActivated).length
                         : tree.memberCount,
                     fundAmount: '0 đ',
-                    description: rootBranchState.branch?.description ?? 'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                    description:
+                        rootBranchState.branch?.description ??
+                        appTr(
+                          'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                        ),
                     successionChain: [effectiveRootRepresentative],
                     members: rootMembers,
                     isRoot: true,
@@ -767,13 +788,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : (childMembers
                                 .firstWhereOrNull(
                                   (m) =>
-                                      m.roleInBranch.contains('Trưởng') ||
+                                      m.roleInBranch.contains(
+                                        appTr('Trưởng'),
+                                      ) ||
                                       m.generation == childNode.generationLevel,
                                 )
                                 ?.fullName ??
                             (childMembers.isNotEmpty
                                 ? childMembers.first.fullName
-                                : 'Chưa cập nhật'));
+                                : appTr('Chưa cập nhật')));
 
                   final isChildCurrentUser =
                       currentMemberId == childNode.representativeId ||
@@ -784,12 +807,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     id: childNode.branchId,
                     name: childNode.branchName,
                     badge: isChildCurrentUser
-                        ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI'
-                        : 'Chi ${childNode.branchName} • Đời ${childNode.generationLevel}',
+                        ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI')
+                        : appTr(
+                            'Chi ${childNode.branchName} • Đời ${childNode.generationLevel}',
+                          ),
                     code: childNode.branchId,
                     representative: effectiveChildRep,
-                    representativeSubtext:
-                        'Đại diện Chi • Đời ${childNode.generationLevel}',
+                    representativeSubtext: appTr(
+                      'Đại diện Chi • Đời ${childNode.generationLevel}',
+                    ),
                     representativeId: childNode.representativeId,
                     memberCount: childNode.memberCount,
                     activatedMemberCount:
@@ -799,8 +825,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ? activeBranchMembers.where((m) => m.isActivated).length
                         : childNode.memberCount,
                     fundAmount: '0 đ',
-                    description:
-                        'Chi nhánh trực thuộc phả hệ dòng họ ${tree.clanName}.',
+                    description: appTr(
+                      'Chi nhánh trực thuộc phả hệ dòng họ ${tree.clanName}.',
+                    ),
                     successionChain: [
                       effectiveRootRepresentative,
                       effectiveChildRep,
@@ -821,11 +848,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   id: tree.branchId,
                   name: tree.branchName,
                   badge: isRootCurrentUser
-                      ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC'
-                      : 'CỤ KHỞI TỔ • ĐỜI 1',
+                      ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
+                      : appTr('CỤ KHỞI TỔ • ĐỜI 1'),
                   code: tree.branchId,
                   representative: effectiveRootRepresentative,
-                  representativeSubtext: 'Trưởng Tộc • Đại diện Dòng họ',
+                  representativeSubtext: appTr('Trưởng Tộc • Đại diện Dòng họ'),
                   representativeId: tree.representativeId,
                   memberCount: tree.memberCount,
                   activatedMemberCount:
@@ -833,7 +860,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ? rootMembers.where((m) => m.isActivated).length
                       : tree.memberCount,
                   fundAmount: '0 đ',
-                  description: rootBranchState.branch?.description ?? 'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                  description:
+                      rootBranchState.branch?.description ??
+                      appTr(
+                        'Chi nhánh gốc lập gia phả dòng họ, nơi quy tụ toàn thể con cháu.',
+                      ),
                   members: rootMembers,
                   isRoot: true,
                 );
@@ -983,7 +1014,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 children: [
                                   IconButton(
                                     onPressed: () => _zoom(1.25),
-                                    tooltip: 'Phóng to (+)',
+                                    tooltip: appTr('Phóng to (+)'),
                                     icon: const Icon(
                                       Icons.add,
                                       size: 20,
@@ -992,7 +1023,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ),
                                   IconButton(
                                     onPressed: () => _zoom(0.8),
-                                    tooltip: 'Thu nhỏ (-)',
+                                    tooltip: appTr('Thu nhỏ (-)'),
                                     icon: const Icon(
                                       Icons.remove,
                                       size: 20,
@@ -1001,7 +1032,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ),
                                   IconButton(
                                     onPressed: _resetZoom,
-                                    tooltip: 'Căn giữa cây phả hệ',
+                                    tooltip: appTr('Căn giữa cây phả hệ'),
                                     icon: const Icon(
                                       Icons.center_focus_strong,
                                       size: 20,
@@ -1014,8 +1045,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         () => _isSidebarOpen = !_isSidebarOpen,
                                       ),
                                       tooltip: _isSidebarOpen
-                                          ? 'Thu gọn bảng chi tiết'
-                                          : 'Mở bảng chi tiết',
+                                          ? appTr('Thu gọn bảng chi tiết')
+                                          : appTr('Mở bảng chi tiết'),
                                       icon: Icon(
                                         _isSidebarOpen
                                             ? Icons.view_sidebar
@@ -1126,7 +1157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       textInputAction: TextInputAction.search,
       decoration:
           fieldDecoration(
-            'Tìm theo tên hoặc mã thành viên',
+            appTr('Tìm theo tên hoặc mã thành viên'),
             Icons.search,
           ).copyWith(
             suffixIcon: _isSearching
@@ -1139,7 +1170,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   )
                 : _searchController.text.isNotEmpty
                 ? IconButton(
-                    tooltip: 'Xóa tìm kiếm',
+                    tooltip: appTr('Xóa tìm kiếm'),
                     icon: const Icon(Icons.close, size: 18),
                     onPressed: () {
                       _searchController.clear();
@@ -1203,8 +1234,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           label: Text(
                             _isFullTreeExpanded
-                                ? 'Thu Gọn Sơ Đồ'
-                                : 'Hiện Đầy Đủ Cây (Tất Cả Đời)',
+                                ? appTr('Thu Gọn Sơ Đồ')
+                                : appTr('Hiện Đầy Đủ Cây (Tất Cả Đời)'),
                           ),
                         ),
                         OutlinedButton.icon(
@@ -1218,8 +1249,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           label: Text(
                             contribution.isContributionViewEnabled
-                                ? 'Ẩn đóng góp'
-                                : 'Xem Công Đức Đệ Quy',
+                                ? appTr('Ẩn đóng góp')
+                                : appTr('Xem Công Đức Đệ Quy'),
                           ),
                         ),
                       ],
@@ -1249,21 +1280,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             style: AppTheme.dropdownTextStyle,
                             icon: AppTheme.dropdownIcon,
                             initialValue: _selectedGenerationFilter,
-                            hint: const Text(
-                              'Tất cả đời',
+                            hint: Text(
+                              appTr('Tất cả đời'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             decoration: fieldDecoration(
-                              'Thế hệ',
+                              appTr('Thế hệ'),
                               Icons.filter_list,
                             ),
                             isExpanded: true,
                             items: [
-                              const DropdownMenuItem(
+                              DropdownMenuItem(
                                 value: null,
                                 child: Text(
-                                  'Tất cả đời',
+                                  appTr('Tất cả đời'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -1271,7 +1302,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               for (int g = 1; g <= 10; g++)
                                 DropdownMenuItem(
                                   value: g,
-                                  child: Text('Đời $g'),
+                                  child: Text(appTr('Đời $g')),
                                 ),
                             ],
                             onChanged: (value) {
@@ -1285,7 +1316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             style: outline,
                             onPressed: () => _showTransferDialog(tree),
                             icon: const Icon(Icons.swap_horiz, size: 18),
-                            label: const Text('Điều Chuyển'),
+                            label: Text(appTr('Điều Chuyển')),
                           ),
                         if (events != null)
                           SizedBox(
@@ -1298,16 +1329,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               icon: AppTheme.dropdownIcon,
                               key: ValueKey(selectedEvent?.eventId),
                               initialValue: selectedEvent?.eventId,
-                              hint: const Text('Tất cả sự kiện'),
+                              hint: Text(appTr('Tất cả sự kiện')),
                               decoration: fieldDecoration(
-                                'Sự kiện',
+                                appTr('Sự kiện'),
                                 Icons.event_outlined,
                               ),
                               isExpanded: true,
                               items: [
-                                const DropdownMenuItem(
+                                DropdownMenuItem(
                                   value: null,
-                                  child: Text('Tất cả sự kiện'),
+                                  child: Text(appTr('Tất cả sự kiện')),
                                 ),
                                 for (final event in events)
                                   DropdownMenuItem(
@@ -1353,7 +1384,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           title: Text(member.fullName),
                           subtitle: Text(
-                            'Đời ${member.generation} · ${member.branchName ?? member.memberId}',
+                            appTr(
+                              'Đời ${member.generation} · ${member.branchName ?? member.memberId}',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () =>
@@ -1480,7 +1513,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _handleSelectBranch(
       branchId,
       branch.copyWith(
-        name: 'Hồ sơ ${member.fullName}',
+        name: appTr('Hồ sơ ${member.fullName}'),
         members: [member],
         representative: member.fullName,
       ),
@@ -1492,9 +1525,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _shortBranchTag(String branchName) {
     final trimmed = branchName.trim();
     if (trimmed.isEmpty) return 'Chi';
-    if (trimmed.toLowerCase().contains('chi gốc') ||
-        trimmed.toLowerCase().contains('đại tôn')) {
-      return 'Chi gốc';
+    if (trimmed.toLowerCase().contains(appTr('chi gốc')) ||
+        trimmed.toLowerCase().contains(appTr('đại tôn'))) {
+      return appTr('Chi gốc');
     }
     final split = trimmed.split(RegExp(r'\s+[-—–]\s+'));
     return split.first.trim().isNotEmpty ? split.first.trim() : trimmed;
@@ -1508,16 +1541,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           return '$birthYear – ${m.deathDate!.year}';
         }
         if (m.deathDateLunar != null && m.deathDateLunar!.trim().isNotEmpty) {
-          return '$birthYear • Mất ${m.deathDateLunar!.trim()}';
+          return appTr('$birthYear • Mất ${m.deathDateLunar!.trim()}');
         }
-        return '$birthYear – Đã mất';
+        return appTr('$birthYear – Đã mất');
       }
       return 'Sinh $birthYear';
     }
     if (m.birthDeathInfo != null && m.birthDeathInfo!.trim().isNotEmpty) {
       return m.birthDeathInfo!.trim();
     }
-    return fallback ?? (m.isDeceased ? 'Đã mất' : 'Đời ${m.generation}');
+    return fallback ??
+        (m.isDeceased ? appTr('Đã mất') : appTr('Đời ${m.generation}'));
   }
 
   GenealogyTreeDisplayNode _buildMemberLeafNode(
@@ -1533,7 +1567,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return GenealogyTreeDisplayNode(
       id: member.memberId,
       kind: GenealogyDisplayNodeKind.memberLeaf,
-      pillLabel: pillLabelOverride ?? 'Đời ${member.generation}',
+      pillLabel: pillLabelOverride ?? appTr('Đời ${member.generation}'),
       fullName: member.fullName,
       subtitle: _formatMemberLifespan(member),
       branchName: branchName,
@@ -1660,9 +1694,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final bridgeNode = GenealogyTreeDisplayNode(
       id: '${scopeKey}__BRIDGE_GEN_$expectedGeneration',
       kind: GenealogyDisplayNodeKind.generationBridge,
-      pillLabel: 'Đời $expectedGeneration',
-      fullName: 'Đời Thứ $expectedGeneration',
-      subtitle: 'Chưa rõ cha/mẹ',
+      pillLabel: appTr('Đời $expectedGeneration'),
+      fullName: appTr('Đời Thứ $expectedGeneration'),
+      subtitle: appTr('Chưa rõ cha/mẹ'),
       branchName: branchName,
       branchId: branchId,
       generation: expectedGeneration,
@@ -1696,7 +1730,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ) ??
         childMembers.firstWhereOrNull(
           (m) =>
-              m.roleInBranch.contains('Trưởng') ||
+              m.roleInBranch.contains(appTr('Trưởng')) ||
               m.generation == child.generationLevel,
         ) ??
         childMembers.firstOrNull;
@@ -1705,7 +1739,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (child.representativeName != null &&
             child.representativeName!.trim().isNotEmpty)
         ? child.representativeName!
-        : (childRepMember?.fullName ?? 'Chưa cập nhật');
+        : (childRepMember?.fullName ?? appTr('Chưa cập nhật'));
 
     final isChildCurrentUser =
         (currentMemberId.isNotEmpty &&
@@ -1718,18 +1752,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       id: child.branchId,
       name: child.branchName,
       badge: isChildCurrentUser
-          ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI'
-          : 'Chi ${child.branchName} • Đời ${child.generationLevel}',
+          ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI')
+          : appTr('Chi ${child.branchName} • Đời ${child.generationLevel}'),
       code: child.branchId,
       representative: effectiveRepresentative,
-      representativeSubtext: 'Đại diện Chi • Đời ${child.generationLevel}',
+      representativeSubtext: appTr(
+        'Đại diện Chi • Đời ${child.generationLevel}',
+      ),
       representativeId: child.representativeId,
       memberCount: child.memberCount,
       activatedMemberCount: childMembers.where((m) => m.isActivated).isNotEmpty
           ? childMembers.where((m) => m.isActivated).length
           : child.memberCount,
       fundAmount: '0 đ',
-      description: 'Chi nhánh trực thuộc phả hệ dòng họ.',
+      description: appTr('Chi nhánh trực thuộc phả hệ dòng họ.'),
       members: childMembers,
       isRoot: false,
       generationLevel: child.generationLevel,
@@ -1758,8 +1794,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       currentMemberId: currentMemberId,
       currentUserName: currentUserName,
       pillBuilder: (m) => m.generation <= child.generationLevel
-          ? 'Đời ${m.generation} • $shortTag'
-          : 'Đời ${m.generation}',
+          ? appTr('Đời ${m.generation} • $shortTag')
+          : appTr('Đời ${m.generation}'),
     );
 
     // Thành viên cùng đời với Chi (legacy) được nâng lên ngang hàng Chi ở nhánh cha,
@@ -1814,9 +1850,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final branchNode = GenealogyTreeDisplayNode(
       id: child.branchId,
       kind: GenealogyDisplayNodeKind.branchHead,
-      pillLabel: 'Đời Thứ ${child.generationLevel} • $shortTag',
+      pillLabel: appTr('Đời Thứ ${child.generationLevel} • $shortTag'),
       fullName: effectiveRepresentative,
-      subtitle: 'Đại diện $shortTag',
+      subtitle: appTr('Đại diện $shortTag'),
       branchName: child.branchName,
       branchId: child.branchId,
       memberId: childRepMember?.memberId ?? child.representativeId,
@@ -1917,9 +1953,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final daiTonNode = GenealogyTreeDisplayNode(
         id: '${tree.branchId}__DAI_TON',
         kind: GenealogyDisplayNodeKind.branchHead,
-        pillLabel: 'Đời Thứ $daiTonGen • ${_shortBranchTag(tree.branchName)}',
+        pillLabel: appTr(
+          'Đời Thứ $daiTonGen • ${_shortBranchTag(tree.branchName)}',
+        ),
         fullName: rootUiDetail.representative,
-        subtitle: 'Trưởng Tộc',
+        subtitle: appTr('Trưởng Tộc'),
         branchName: tree.branchName,
         branchId: tree.branchId,
         memberId: rootRepMember?.memberId ?? tree.representativeId,
@@ -1939,7 +1977,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return GenealogyTreeDisplayNode(
         id: tree.branchId,
         kind: GenealogyDisplayNodeKind.rootAncestor,
-        rootTag: 'Thủy Tổ',
+        rootTag: appTr('Thủy Tổ'),
         fullName: foundingAncestor.fullName,
         subtitle: _formatMemberLifespan(
           foundingAncestor,
@@ -1996,7 +2034,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return GenealogyTreeDisplayNode(
       id: tree.branchId,
       kind: GenealogyDisplayNodeKind.rootAncestor,
-      rootTag: isRootCurrentUser ? '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC' : 'Thủy Tổ',
+      rootTag: isRootCurrentUser
+          ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
+          : appTr('Thủy Tổ'),
       fullName: rootUiDetail.representative,
       subtitle: rootRepMember != null
           ? _formatMemberLifespan(rootRepMember, fallback: tree.branchName)
