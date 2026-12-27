@@ -184,12 +184,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Chỉnh sửa đăng ký'), findsOneWidget);
+      expect(find.text('Sửa đăng ký'), findsOneWidget);
       expect(find.text('Hủy đăng ký'), findsOneWidget);
 
-      await tester.tap(find.text('Chỉnh sửa đăng ký'));
+      await tester.tap(find.text('Sửa đăng ký'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Lưu Thay Đổi'));
+      await tester.tap(find.text('Lưu thay đổi'));
       await tester.pumpAndSettle();
       expect(fakeRepo.updateCalled, isTrue);
 
@@ -234,7 +234,7 @@ void main() {
       expect(find.textContaining('liên hệ Ban tổ chức'), findsOneWidget);
 
       final editBtn = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Chỉnh sửa đăng ký'),
+        find.widgetWithText(OutlinedButton, 'Sửa đăng ký'),
       );
       final cancelBtn = tester.widget<OutlinedButton>(
         find.widgetWithText(OutlinedButton, 'Hủy đăng ký'),

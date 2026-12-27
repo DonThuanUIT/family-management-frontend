@@ -378,4 +378,18 @@ const Map<String, String> kAuthEn = {
   '“Cây có cội mới nở cành xanh ngọn,\nNước có nguồn mới bể rộng sông sâu.”': '“A tree with deep roots blooms with lush green branches,\nWater from a spring flows into vast seas and deep rivers.”',
   '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”': '“A tree with deep roots blooms with lush green branches, water from a spring flows into vast seas and deep rivers.”',
   '• Đời thứ 3': '• Generation 3',
+  'Tài khoản và dòng họ': 'Account and family',
+  'Xem thông tin dòng họ': 'View family details',
+  'Thông tin liên hệ': 'Contact details',
+  'Bạn có thể thay đổi số điện thoại, email và địa chỉ tại đây.':
+      'You can update your phone number, email and address here.',
+  'Đổi mật khẩu': 'Change password',
+  'Nhập mật khẩu hiện tại rồi chọn mật khẩu mới.':
+      'Enter your current password, then choose a new one.',
+  'Vui lòng nhập đúng địa chỉ email.': 'Enter a valid email address.',
+  'Hai mật khẩu mới chưa giống nhau.': 'The new passwords do not match.',
+  'Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.':
+      'Enter a 10-digit phone number starting with 0.',
+  'Mật khẩu mới * (ít nhất 6 ký tự)': 'New password * (at least 6 characters)',
+  'Lưu mật khẩu mới': 'Save new password',
 };

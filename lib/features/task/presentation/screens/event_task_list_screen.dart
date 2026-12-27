@@ -119,7 +119,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(appTr('Xác nhận hoàn thành')),
+          title: Text(appTr('Bạn đã làm xong việc này?')),
           content: Text(
             appTr('Đánh dấu công việc “${task.taskName}” đã hoàn thành?'),
           ),
@@ -203,7 +203,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
       }).toList();
       displayBranchName = session.branchName.isNotEmpty
           ? session.branchName
-          : appTr('Chi Nhánh Phụ Trách');
+          : appTr('Nhánh phụ trách');
     }
 
     return Scaffold(
@@ -217,7 +217,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    appTr('Hạng Mục Công Việc Chuẩn Bị'),
+                    appTr('Công việc cần chuẩn bị'),
                     style: TextStyle(
                       fontFamily: AppTypography.serif,
                       fontSize: 15.5,
@@ -258,7 +258,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                       onPressed: () => _openCreateTask(event),
                       icon: const Icon(Icons.add_task, size: 16),
                       label: Text(
-                        appTr('Tạo Công Việc'),
+                        appTr('Thêm công việc'),
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -328,11 +328,11 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                   ),
                   const SizedBox(height: 6),
                   HeritagePageHeader(
-                    title: appTr('Hạng Mục Công Việc Chuẩn Bị'),
+                    title: appTr('Công việc cần chuẩn bị'),
                     subtitle: event != null
                         ? '${event.eventName} • ${event.formattedSolarDayMonth}'
                         : appTr(
-                            'Phân công phụ trách và theo dõi tiến độ chuẩn bị sự kiện',
+                            'Giao việc và theo dõi tiến độ chuẩn bị sự kiện.',
                           ),
                     actions: [
                       OutlinedButton.icon(
@@ -350,7 +350,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                           onPressed: () => _openCreateTask(event),
                           icon: const Icon(Icons.add_task, size: 16),
                           label: Text(
-                            appTr('Tạo Công Việc'),
+                            appTr('Thêm công việc'),
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -449,7 +449,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
                         Expanded(
                           child: Text(
                             appTr(
-                              'Bạn đang xem danh sách công việc ở chế độ Thành viên. Chỉ Ban tổ chức, Trưởng tộc hoặc Quản trị viên mới có quyền tạo và điều chuyển công việc.',
+                              'Để thêm việc hoặc đổi người phụ trách, hãy liên hệ Ban tổ chức, Trưởng tộc hoặc quản trị viên.',
                             ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
@@ -652,7 +652,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
         value: appTr('${state.totalCount} việc'),
         subtitle: state.unassignedCount > 0
             ? appTr('${state.unassignedCount} chưa giao')
-            : appTr('Đã phân công đủ'),
+            : appTr('Đã giao hết việc'),
         icon: Icons.assignment_outlined,
         accentColor: AppColors.ink,
       ),
@@ -1051,7 +1051,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            appTr('Chưa có hạng mục công việc nào'),
+            appTr('Chưa có công việc nào'),
             style: TextStyle(
               fontFamily: AppTypography.serif,
               fontSize: 15.5,
@@ -1061,7 +1061,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            appTr('Sự kiện này chưa có công việc chuẩn bị nào được phân công.'),
+            appTr('Chưa có việc nào được giao cho sự kiện này.'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppTypography.sans,
@@ -1074,7 +1074,7 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
             ElevatedButton.icon(
               onPressed: () => _openCreateTask(event),
               icon: const Icon(Icons.add, size: 16),
-              label: Text(appTr('Tạo công việc')),
+              label: Text(appTr('Thêm công việc')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

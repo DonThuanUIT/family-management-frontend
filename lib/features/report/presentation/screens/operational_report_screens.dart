@@ -180,7 +180,7 @@ class _OperationalReportScreenState
         value: '',
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
-          child: Text(appTr('Tất cả các nhánh bạn được xem')),
+          child: Text(appTr('Tất cả nhánh có thể xem')),
         ),
       ),
     ];
@@ -243,9 +243,11 @@ class _OperationalReportScreenState
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                appTr(
-                  'Đời nhánh ${b.generation ?? 'chưa xác định'} · ${b.id} · ${b.members.length} thành viên trực tiếp',
-                ),
+                appTrArgs('Đời {generation} · {count} thành viên trong nhánh', {
+                  'generation':
+                      b.generation?.toString() ?? appTr('Chưa xác định'),
+                  'count': b.members.length.toString(),
+                }),
               ),
               _people(b.members),
             ],
@@ -277,7 +279,7 @@ class _OperationalReportScreenState
             children: [
               options.when(
                 data: (s) => _dropdown(
-                  appTr('Phạm vi nhánh'),
+                  appTr('Chọn nhánh gia đình'),
                   _branch ?? '',
                   _branches(s.branches),
                   (v) => setState(() => _branch = v == '' ? null : v),
@@ -299,7 +301,7 @@ class _OperationalReportScreenState
                 _MemberBreakdown(living: r.living, deceased: r.deceased),
               _actions(),
               if (widget.kind == 'genealogy' && r.branches.isEmpty)
-                Text(appTr('Chưa có dữ liệu gia phả cho lựa chọn này.')),
+                Text(appTr('Chưa có thông tin gia phả cho các nhánh đã chọn.')),
               if (widget.kind != 'genealogy' &&
                   r.groups.length > 1 &&
                   r.total > 0)
@@ -334,7 +336,7 @@ class _OperationalReportScreenState
               if (widget.kind == 'members' &&
                   r.total == 0 &&
                   r.branches.isNotEmpty)
-                Text(appTr('Chưa có thành viên trong phạm vi đã chọn.')),
+                Text(appTr('Chưa tìm thấy thành viên phù hợp.')),
             ],
           ),
         );
@@ -400,9 +402,15 @@ class _OperationalReportScreenState
                 ),
               ),
               Text(
-                appTr(
-                  'Tiến độ trung bình: ${r.averageProgress?.toStringAsFixed(1) ?? 'Chưa xác định'}${r.averageProgress == null ? '' : '%'} (${r.knownProgress} công việc có dữ liệu)',
-                ),
+                r.averageProgress == null
+                    ? appTr('Chưa có thông tin về tiến độ trung bình.')
+                    : appTrArgs(
+                        'Tiến độ trung bình của {count} công việc đã cập nhật: {percent}%',
+                        {
+                          'count': r.knownProgress.toString(),
+                          'percent': r.averageProgress!.toStringAsFixed(1),
+                        },
+                      ),
               ),
               if (r.total > 0)
                 _ReportBar(
@@ -412,7 +420,7 @@ class _OperationalReportScreenState
                 ),
               _actions(),
               if (r.tasks.isEmpty)
-                Text(appTr('Chưa có công việc trong phạm vi đã chọn.')),
+                Text(appTr('Chưa có công việc phù hợp với lựa chọn của bạn.')),
               for (final t in r.tasks)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -438,11 +446,7 @@ class _OperationalReportScreenState
                         ),
                         if (t.note.isNotEmpty) Text(t.note),
                         Text(appTr('Hoàn thành lúc: ${_date(t.completedAt)}')),
-                        Text(
-                          appTr(
-                            'Trễ hạn: ${t.delay == null ? 'Chưa xác định' : '${t.delay} phút'}',
-                          ),
-                        ),
+                        Text(formatTaskDelay(t.delay)),
                       ],
                     ),
                   ),
@@ -487,10 +491,10 @@ class _OperationalReportScreenState
             if (widget.kind == 'members')
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _dropdown(appTr('Nhóm thành viên'), _group, [
+                child: _dropdown(appTr('Cách nhóm thành viên'), _group, [
                   DropdownMenuItem(
                     value: 'generation',
-                    child: Text(appTr('Theo đời')),
+                    child: Text(appTr('Theo thế hệ')),
                   ),
                   DropdownMenuItem(
                     value: 'branch',
@@ -537,7 +541,7 @@ class _OperationalReportScreenState
                                 ),
                                 const SizedBox(height: 12),
                                 _dropdown(
-                                  appTr('Trạng thái công việc'),
+                                  appTr('Tình trạng công việc'),
                                   _status ?? '',
                                   [
                                     DropdownMenuItem(
@@ -574,6 +578,21 @@ class _OperationalReportScreenState
       ),
     );
   }
+}
+
+String formatTaskDelay(int? minutes) {
+  if (minutes == null) return appTr('Chưa rõ thời gian quá hạn');
+  if (minutes <= 0) return appTr('Không quá hạn');
+  final duration = Duration(minutes: minutes);
+  final days = duration.inDays;
+  final hours = duration.inHours % 24;
+  final rest = duration.inMinutes % 60;
+  final parts = [
+    if (days > 0) appTrArgs('{n} ngày', {'n': days.toString()}),
+    if (hours > 0) appTrArgs('{n} giờ', {'n': hours.toString()}),
+    if (rest > 0) appTrArgs('{n} phút', {'n': rest.toString()}),
+  ];
+  return appTrArgs('Quá hạn {duration}', {'duration': parts.join(' ')});
 }
 
 class _ReportBar extends StatelessWidget {

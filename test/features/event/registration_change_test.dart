@@ -172,11 +172,18 @@ void main() {
         ..status = cancel ? 'RegistrationClosed' : 'RegistrationOpen';
       await mount(t, repo, 390);
       expect(find.text('Yêu cầu thay đổi đăng ký'), findsNothing);
-      await tap(t, cancel ? 'Yêu cầu hủy đăng ký' : 'Yêu cầu chỉnh sửa');
+      await tap(t, cancel ? 'Xin hủy đăng ký' : 'Xin sửa đăng ký');
       await tap(t, 'Gửi yêu cầu');
       expect(find.text('Vui lòng nhập lý do.'), findsOneWidget);
       await t.enterText(find.byType(TextFormField).last, 'Change');
       if (!cancel) {
+        await t.enterText(find.byType(TextFormField).first, '2147483648');
+        await tap(t, 'Gửi yêu cầu');
+        expect(
+          find.text('Số bạn nhập quá lớn. Vui lòng kiểm tra lại.'),
+          findsOneWidget,
+        );
+        expect(repo.sent, isNull);
         await t.enterText(find.byType(TextFormField).first, '1');
         await tap(t, 'Gửi yêu cầu');
         expect(repo.sent, isNull);
@@ -188,7 +195,14 @@ void main() {
         cancel ? 'request-cancellation' : 'request-modification',
       );
       if (!cancel) expect(repo.sent?.body['proposedTotalAttendees'], 3);
-      expect(find.textContaining('Đang chờ duyệt'), findsOneWidget);
+      expect(
+        find.text(
+          cancel
+              ? 'Đang chờ Ban tổ chức duyệt yêu cầu hủy'
+              : 'Đang chờ Ban tổ chức duyệt thay đổi',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Gửi yêu cầu'), findsNothing);
     });
   }
@@ -200,7 +214,7 @@ void main() {
       await mount(t, repo, approve ? 390 : 1280);
       await tap(t, 'Yêu cầu thay đổi đăng ký');
       if (!approve) expect(find.text('Đề xuất'), findsOneWidget);
-      await tap(t, approve ? 'Phê duyệt' : 'Từ chối');
+      await tap(t, approve ? 'Duyệt' : 'Từ chối');
       if (!approve) {
         await tap(t, 'Xác nhận từ chối');
         expect(repo.sent, isNull);
@@ -219,7 +233,7 @@ void main() {
     (t) async {
       final repo = Repository()..fail = true;
       await mount(t, repo, 390);
-      await tap(t, 'Yêu cầu hủy đăng ký');
+      await tap(t, 'Xin hủy đăng ký');
       await t.enterText(find.byType(TextFormField), 'Change');
       await tap(t, 'Gửi yêu cầu');
       expect(

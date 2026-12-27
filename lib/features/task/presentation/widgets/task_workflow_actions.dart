@@ -67,7 +67,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
               result.percent,
               result.text,
             ),
-      reject ? appTr('Đã từ chối công việc') : appTr('Đã cập nhật tiến độ'),
+      reject ? appTr('Đã từ chối công việc') : appTr('Đã lưu tiến độ.'),
     );
   }
 
@@ -225,7 +225,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                             () => ref
                                 .read(taskListProvider(task.eventId).notifier)
                                 .respond(task.taskId),
-                            appTr('Đã nhận công việc'),
+                            appTr('Đã nhận việc'),
                           ),
                     icon: const Icon(Icons.check_circle_outline, size: 16),
                     label: Text(appTr('Nhận việc')),
@@ -296,7 +296,7 @@ class _WorkflowState extends ConsumerState<TaskWorkflowActions> {
                             appTr('Đã hoàn thành công việc'),
                           ),
                     icon: const Icon(Icons.task_alt_rounded, size: 16),
-                    label: Text(appTr('Hoàn thành công việc')),
+                    label: Text(appTr('Đánh dấu hoàn thành')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -368,7 +368,7 @@ class _InputState extends State<_WorkInputDialog> {
         Expanded(
           child: Text(
             widget.reject
-                ? appTr('Từ chối công việc')
+                ? appTr('Từ chối nhận việc')
                 : appTr('Cập nhật tiến độ'),
             style: const TextStyle(
               fontSize: 17,
@@ -400,7 +400,7 @@ class _InputState extends State<_WorkInputDialog> {
                   validator: (v) {
                     final n = int.tryParse(v ?? '');
                     return n == null || n < 0 || n > 100
-                        ? appTr('Nhập số nguyên từ 0 đến 100')
+                        ? appTr('Nhập từ 0 đến 100, không dùng số thập phân.')
                         : null;
                   },
                 ),
@@ -413,16 +413,18 @@ class _InputState extends State<_WorkInputDialog> {
                 decoration: InputDecoration(
                   labelText: widget.reject
                       ? appTr('Lý do từ chối *')
-                      : appTr('Ghi chú tiến độ'),
+                      : appTr('Ghi chú công việc'),
                   hintText: widget.reject
-                      ? appTr('Nhập lý do không thể nhận công việc...')
+                      ? appTr('Vì sao bạn không thể nhận việc này?')
                       : appTr(
                           'Mô tả các hạng mục đã hoàn thành hoặc vướng mắc...',
                         ),
                   alignLabelWithHint: true,
                 ),
                 validator: (v) => widget.reject && (v?.trim().isEmpty ?? true)
-                    ? appTr('Vui lòng nhập lý do từ chối')
+                    ? appTr(
+                        'Hãy cho Ban tổ chức biết lý do bạn không thể nhận việc.',
+                      )
                     : null,
               ),
             ],
@@ -452,7 +454,7 @@ class _InputState extends State<_WorkInputDialog> {
           ),
         ),
         child: Text(
-          widget.reject ? appTr('Từ chối công việc') : appTr('Lưu tiến độ'),
+          widget.reject ? appTr('Từ chối nhận việc') : appTr('Lưu tiến độ'),
         ),
       ),
     ],

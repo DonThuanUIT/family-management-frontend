@@ -218,14 +218,12 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     }
     if (_registrationDeadline != null) {
       if (_registrationDeadline!.isBefore(now)) {
-        _showValidationError(
-          appTr('Hạn chót đăng ký không được ở trong quá khứ.'),
-        );
+        _showValidationError(appTr('Hãy chọn hạn đăng ký từ hiện tại trở đi.'));
         return;
       }
       if (!_registrationDeadline!.isBefore(eventDateTime)) {
         _showValidationError(
-          appTr('Hạn chót đăng ký phải trước thời gian diễn ra sự kiện.'),
+          appTr('Hạn đăng ký phải trước khi sự kiện bắt đầu.'),
         );
         return;
       }
@@ -563,7 +561,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: appTr('Hạn đăng ký'),
+                          labelText: appTr('Hạn đăng ký tham dự'),
                           prefixIcon: const Icon(
                             Icons.timer_outlined,
                             size: 18,
@@ -600,8 +598,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       controller: _maxCapacityController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: appTr('Số người tối đa'),
-                        hintText: 'VD: 150',
+                        labelText: appTr('Số người tham dự tối đa'),
+                        hintText: appTr('Để trống nếu không giới hạn'),
                         prefixIcon: Icon(Icons.groups_outlined, size: 18),
                       ),
                       validator: (val) {

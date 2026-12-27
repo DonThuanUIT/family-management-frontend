@@ -223,7 +223,7 @@ void main() {
       expect(
         tester
             .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Chỉnh sửa đăng ký'),
+              find.widgetWithText(OutlinedButton, 'Sửa đăng ký'),
             )
             .onPressed,
         isNotNull,
@@ -313,7 +313,7 @@ void main() {
       expect(
         tester
             .widget<ElevatedButton>(
-              find.widgetWithText(ElevatedButton, 'Đăng Ký Tham Dự'),
+              find.widgetWithText(ElevatedButton, 'Đăng ký tham dự'),
             )
             .onPressed,
         isNotNull,

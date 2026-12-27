@@ -388,7 +388,7 @@ void main() {
     repo.pendingEvents!.completeError(Exception('Synthetic'));
     await t.pumpAndSettle();
     expect(
-      find.textContaining('Không tải được danh sách sự kiện'),
+      find.textContaining('Chưa tải được danh sách sự kiện'),
       findsOneWidget,
     );
     repo.pendingEvents = null;
@@ -416,10 +416,7 @@ void main() {
       path: '/reports/financial-vouchers',
     );
     await t.pumpAndSettle();
-    expect(
-      find.text('Bạn chưa có quyền truy cập báo cáo này.'),
-      findsOneWidget,
-    );
+    expect(find.text('Bạn không có quyền xem báo cáo này.'), findsOneWidget);
     await t.tap(find.text('Về trang Báo cáo'));
     await t.pumpAndSettle();
     expect(find.byType(ReportHubScreen), findsOneWidget);

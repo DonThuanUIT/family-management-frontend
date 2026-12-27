@@ -160,7 +160,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
         setState(() {
           _error = error is DemographicsException
               ? error.message
-              : appTr('Không thể lưu thông tin thành viên. Vui lòng thử lại.');
+              : appTr('Chưa lưu được thông tin. Vui lòng thử lại.');
           if (error is DemographicsException) _fields = error.fields;
           _busy = false;
         });
@@ -195,7 +195,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
           final member = matches.first;
           if (!widget.contactOnly && member.isDateOfBirthRestricted) {
             return Text(
-              appTr('Không đủ quyền đọc dữ liệu thành viên để chỉnh sửa.'),
+              appTr('Bạn không có quyền sửa thông tin của thành viên này.'),
             );
           }
           return _fieldsForm();
@@ -330,6 +330,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
             keyboardType: TextInputType.datetime,
             decoration: InputDecoration(
               labelText: appTr('Ngày sinh (không bắt buộc)'),
+              hintText: '15/08/1990',
               errorText: _fields['dateOfBirth'],
             ),
             validator: (v) {
@@ -337,7 +338,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               try {
                 final date = DateFormat('dd/MM/yyyy').parseStrict(v.trim());
                 if (date.isAfter(DateTime.now())) {
-                  return appTr('Ngày sinh không được ở tương lai');
+                  return appTr('Ngày sinh không được sau hôm nay.');
                 }
                 if (_member?.deathDate != null &&
                     date.isAfter(_member!.deathDate!)) {
@@ -345,7 +346,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 }
                 return null;
               } catch (_) {
-                return appTr('Ngày sinh không hợp lệ');
+                return appTr('Nhập ngày sinh theo mẫu 15/08/1990.');
               }
             },
           ),
@@ -362,7 +363,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               errorText: _fields['gender'],
             ),
             items: [
-              DropdownMenuItem(value: 'Male', child: Text('Nam')),
+              DropdownMenuItem(value: 'Male', child: Text(appTr('Nam'))),
               DropdownMenuItem(value: 'Female', child: Text(appTr('Nữ'))),
               DropdownMenuItem(value: 'Other', child: Text(appTr('Khác'))),
             ],
@@ -377,7 +378,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
             enabled: !_busy && !_saved,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-              labelText: appTr('Đời'),
+              labelText: appTr('Đời thứ'),
               errorText: _fields['generation'],
             ),
             validator: (v) {
@@ -385,7 +386,7 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               if (generation == null ||
                   generation < 1 ||
                   generation > 2147483647) {
-                return appTr('Đời phải là số nguyên hợp lệ từ 1 trở lên');
+                return appTr('Nhập đời thứ bằng số nguyên từ 1 trở lên.');
               }
               int? branchGeneration(BranchTreeNodeDto node) {
                 if (node.branchId == widget.branchId) {
@@ -401,7 +402,9 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
               final tree = ref.read(branchTreeProvider).value;
               final minimum = tree == null ? 1 : branchGeneration(tree) ?? 1;
               return generation < minimum
-                  ? appTr('Đời không được nhỏ hơn đời nhánh ($minimum)')
+                  ? appTrArgs('Nhập đời thứ từ {min} trở lên.', {
+                      'min': minimum.toString(),
+                    })
                   : null;
             },
           ),
@@ -433,13 +436,13 @@ class _EditState extends ConsumerState<EditMemberDemographicsDialog> {
                 isExpanded: true,
                 initialValue: effectiveValue,
                 decoration: InputDecoration(
-                  labelText: appTr('Cha / Mẹ trực tiếp (tùy chọn)'),
+                  labelText: appTr('Cha hoặc mẹ (không bắt buộc)'),
                   errorText: _fields['parentMemberId'],
                 ),
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
-                    child: Text(appTr('Chưa gắn cha/mẹ')),
+                    child: Text(appTr('Chưa chọn cha mẹ')),
                   ),
                   ...parentOptions.map(
                     (m) => DropdownMenuItem<String?>(

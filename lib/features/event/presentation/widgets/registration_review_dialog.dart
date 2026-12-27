@@ -79,7 +79,7 @@ class RegistrationReviewDialog extends ConsumerWidget {
                     return Center(
                       child: Text(
                         appTr(
-                          'Bạn không thể xét duyệt yêu cầu của sự kiện này.',
+                          'Bạn không có quyền duyệt yêu cầu cho sự kiện này.',
                         ),
                       ),
                     );
@@ -158,7 +158,7 @@ class _RequestCard extends StatelessWidget {
               row.representativeMemberName,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            Text(cancel ? appTr('Hủy đăng ký') : appTr('Chỉnh sửa đăng ký')),
+            Text(cancel ? appTr('Hủy đăng ký') : appTr('Sửa đăng ký')),
             const Divider(),
             LayoutBuilder(
               builder: (_, constraints) {
@@ -196,7 +196,7 @@ class _RequestCard extends StatelessWidget {
                 FilledButton(
                   onPressed: () =>
                       showChangeForm(context, row, RegistrationAction.approve),
-                  child: Text(appTr('Phê duyệt')),
+                  child: Text(appTr('Duyệt')),
                 ),
               ],
             ),

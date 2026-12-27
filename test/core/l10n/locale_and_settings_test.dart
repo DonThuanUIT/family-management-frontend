@@ -78,6 +78,30 @@ class _StubTokenStorage extends SecureTokenStorage {
 }
 
 void main() {
+  test(
+    'English copy covers account, family, registration, task and report labels',
+    () {
+      const en = Locale('en');
+      expect(appTrForLocale('Lưu mật khẩu mới', en), 'Save new password');
+      expect(
+        appTrForLocale('Thêm nhiều thành viên', en),
+        'Add multiple members',
+      );
+      expect(appTrForLocale('Xin hủy đăng ký', en), 'Request cancellation');
+      expect(appTrForLocale('Công việc cần chuẩn bị', en), 'Preparation tasks');
+      expect(
+        appTrForLocale('Chọn nhánh gia đình', en),
+        'Choose a family branch',
+      );
+      expect(
+        appTrArgs('Còn {left} trong tổng số {total} chỗ.', {
+          'left': '3',
+          'total': '5',
+        }, en),
+        '3 of 5 places left.',
+      );
+    },
+  );
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(_ensureBundledAppFontsLoaded);
 

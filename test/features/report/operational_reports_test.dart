@@ -149,6 +149,13 @@ Future<void> choose(WidgetTester t, String label, String text) async {
 }
 
 void main() {
+  test('task delay retains minutes and distinguishes missing values', () {
+    expect(formatTaskDelay(null), 'Chưa rõ thời gian quá hạn');
+    expect(formatTaskDelay(0), 'Không quá hạn');
+    expect(formatTaskDelay(59), 'Quá hạn 59 phút');
+    expect(formatTaskDelay(1440), 'Quá hạn 1 ngày');
+    expect(formatTaskDelay(1502), 'Quá hạn 1 ngày 1 giờ 2 phút');
+  });
   for (final width in [390.0, 840.0, 1280.0]) {
     testWidgets('tree hierarchy at $width', (t) async {
       await showReport(t, FakeOperationalRepo(), width: width);
@@ -162,8 +169,8 @@ void main() {
     final repo = FakeOperationalRepo();
     await showReport(t, repo, kind: 'members');
     await t.pumpAndSettle();
-    await choose(t, 'Nhóm thành viên', 'Theo nhánh');
-    await choose(t, 'Phạm vi nhánh', 'Nhánh gốc → Nhánh con');
+    await choose(t, 'Cách nhóm thành viên', 'Theo nhánh');
+    await choose(t, 'Chọn nhánh gia đình', 'Nhánh gốc → Nhánh con');
     expect(repo.last?.branchId, 'B2');
     expect(repo.last?.groupBy, 'branch');
     await t.tap(find.text('Tải XLSX'));
@@ -179,7 +186,7 @@ void main() {
     repo.pending!.complete(const GenealogyReportModel(0, 0, 0, [], []));
     await t.pumpAndSettle();
     expect(
-      find.text('Chưa có dữ liệu gia phả cho lựa chọn này.'),
+      find.text('Chưa có thông tin gia phả cho các nhánh đã chọn.'),
       findsOneWidget,
     );
   });
@@ -246,9 +253,9 @@ void main() {
       await t.pumpAndSettle();
       await choose(t, 'Chọn sự kiện', 'Sự kiện thử');
       expect(find.text('Hoàn thành lúc: Chưa xác định'), findsOneWidget);
-      expect(find.text('Trễ hạn: Chưa xác định'), findsOneWidget);
+      expect(find.text('Chưa rõ thời gian quá hạn'), findsOneWidget);
       expect(t.takeException(), isNull);
-      await choose(t, 'Trạng thái công việc', 'Đã hoàn thành');
+      await choose(t, 'Tình trạng công việc', 'Đã hoàn thành');
       expect(repo.last?.status, 'Completed');
       await t.ensureVisible(find.text('Tải CSV'));
       await t.tap(find.text('Tải CSV'));
@@ -282,11 +289,11 @@ void main() {
     await t.pumpAndSettle();
     await choose(t, 'Chọn sự kiện', 'Sự kiện thử');
     expect(
-      find.text('Chưa có công việc trong phạm vi đã chọn.'),
+      find.text('Chưa có công việc phù hợp với lựa chọn của bạn.'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Tiến độ trung bình: Chưa xác định'),
+      find.textContaining('Chưa có thông tin về tiến độ trung bình.'),
       findsOneWidget,
     );
   });

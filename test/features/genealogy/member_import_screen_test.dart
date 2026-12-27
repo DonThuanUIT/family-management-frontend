@@ -180,8 +180,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Hợp lệ'), findsOneWidget);
-      expect(find.text('Lỗi'), findsOneWidget);
+      expect(find.text('Có thể thêm'), findsOneWidget);
+      expect(find.text('Cần sửa'), findsOneWidget);
       expect(find.text('• Thiếu mã nhánh (branch_id)'), findsOneWidget);
 
       final dataTable = tester.widget<DataTable>(find.byType(DataTable));
@@ -215,7 +215,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final confirmButton = find.text('Nhập 1 thành viên');
+    final confirmButton = find.text('Thêm 1 thành viên');
     expect(confirmButton, findsOneWidget);
 
     await tester.ensureVisible(confirmButton);
@@ -223,6 +223,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fakeRepo.confirmCalled, isTrue);
-    expect(find.textContaining('Đã nhập 1 thành viên'), findsOneWidget);
+    expect(find.textContaining('Đã thêm 1 thành viên'), findsOneWidget);
   });
 }

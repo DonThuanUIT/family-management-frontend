@@ -104,11 +104,11 @@ void main() {
       await tester.pumpWidget(createTestWidget(testMember));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ghi Nhận Tình Trạng Sinh / Tử'), findsOneWidget);
+      expect(find.text('Cập nhật tình trạng thành viên'), findsOneWidget);
       expect(find.text('Nguyễn Văn An • Đời 3'), findsOneWidget);
-      expect(find.text('Còn Sống'), findsOneWidget);
-      expect(find.text('Đã Mất'), findsOneWidget);
-      expect(find.text('Lưu Cập Nhật'), findsOneWidget);
+      expect(find.text('Còn sống'), findsOneWidget);
+      expect(find.text('Đã mất'), findsOneWidget);
+      expect(find.text('Lưu thay đổi'), findsOneWidget);
     });
 
     testWidgets(
@@ -127,18 +127,18 @@ void main() {
         await tester.pumpAndSettle();
 
         // Bấm vào tab "Đã Mất"
-        final daMatButton = find.text('Đã Mất');
+        final daMatButton = find.text('Đã mất');
         await tester.tap(daMatButton);
         await tester.pumpAndSettle();
 
         // Phải hiển thị trường chọn ngày mất và xem trước ngày giỗ âm lịch
-        expect(find.text('Ngày mất (Dương lịch) *'), findsOneWidget);
-        expect(find.text('Ngày Giỗ Tự Động (Âm Lịch):'), findsOneWidget);
+        expect(find.text('Ngày mất (dương lịch) *'), findsOneWidget);
+        expect(find.text('Ngày giỗ âm lịch'), findsOneWidget);
         expect(find.text('Nơi an táng (không bắt buộc)'), findsOneWidget);
         expect(find.textContaining('Hưởng thọ:'), findsOneWidget);
         expect(
           find.textContaining(
-            'Chính sách phả hệ: Nút thành viên trên cây gia phả',
+            'Thông tin trên gia phả và lịch sử đóng góp vẫn được giữ lại.',
           ),
           findsOneWidget,
         );
@@ -171,7 +171,7 @@ void main() {
         await tester.enterText(burialField, 'Khu lăng mộ tổ họ Nguyễn');
 
         // Bấm Lưu Cập Nhật
-        final saveBtn = find.text('Lưu Cập Nhật');
+        final saveBtn = find.text('Lưu thay đổi');
         await tester.ensureVisible(saveBtn);
         await tester.tap(saveBtn);
         await tester.pumpAndSettle();
@@ -198,12 +198,16 @@ void main() {
         await tester.pumpAndSettle();
 
         // Bấm chuyển về "Còn Sống"
-        final conSongBtn = find.text('Còn Sống');
+        final conSongBtn = find.text('Còn sống');
         await tester.tap(conSongBtn);
         await tester.pumpAndSettle();
 
+        expect(
+          find.textContaining('ngày mất, ngày giỗ và nơi an táng sẽ bị xóa'),
+          findsOneWidget,
+        );
         // Bấm Lưu
-        final saveBtn = find.text('Lưu Cập Nhật');
+        final saveBtn = find.text('Lưu thay đổi');
         await tester.ensureVisible(saveBtn);
         await tester.tap(saveBtn);
         await tester.pumpAndSettle();

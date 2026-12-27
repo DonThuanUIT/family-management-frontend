@@ -147,7 +147,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Tiến độ: 60%'), findsOneWidget);
         expect(repo.note, 'Đã chuẩn bị vật tư');
-        await tester.tap(find.text('Hoàn thành công việc'));
+        await tester.tap(find.text('Đánh dấu hoàn thành'));
         await tester.pumpAndSettle();
         expect(find.text('Tiến độ: 100%'), findsOneWidget);
         expect(find.textContaining('Hoàn thành lúc:'), findsOneWidget);
@@ -163,12 +163,15 @@ void main() {
     await mount(tester, repo);
     await tester.tap(find.text('Từ chối'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Từ chối công việc'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Từ chối nhận việc'));
     await tester.pumpAndSettle();
-    expect(find.text('Vui lòng nhập lý do từ chối'), findsOneWidget);
+    expect(
+      find.text('Hãy cho Ban tổ chức biết lý do bạn không thể nhận việc.'),
+      findsOneWidget,
+    );
     expect(repo.writes, 0);
     await tester.enterText(find.byType(TextFormField), 'Không thể tham gia');
-    await tester.tap(find.widgetWithText(FilledButton, 'Từ chối công việc'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Từ chối nhận việc'));
     await tester.pumpAndSettle();
     expect(repo.reason, 'Không thể tham gia');
     expect(repo.mockTasks.first.status, TaskStatusEnum.unassigned);
@@ -229,7 +232,7 @@ void main() {
       await tester.tap(find.text('Từ chối'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Không thể nhận việc');
-      await tester.tap(find.widgetWithText(FilledButton, 'Từ chối công việc'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Từ chối nhận việc'));
       await tester.pumpAndSettle();
       expect(find.byType(TaskWorkflowActions), findsNothing);
       expect(find.text('Đã từ chối công việc'), findsOneWidget);
