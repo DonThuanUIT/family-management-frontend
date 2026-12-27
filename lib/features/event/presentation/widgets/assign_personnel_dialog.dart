@@ -91,7 +91,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
         final event = snapshot.data;
         if (event == null) {
           return AlertDialog(
-            title: Text(appTr('Phân Định Nhân Sự Sự kiện')),
+            title: Text(appTr('Phân Công Nhân Sự Sự Kiện')),
             content: Text(appTr('Không thể tải nhân sự hiện tại của sự kiện.')),
             actions: [
               TextButton(
@@ -144,7 +144,7 @@ class _AssignPersonnelDialogState extends ConsumerState<AssignPersonnelDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Phân Định Nhân Sự Sự kiện'),
+                        appTr('Phân Công Nhân Sự Sự Kiện'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,

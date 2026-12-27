@@ -300,8 +300,6 @@ const Map<String, String> kGenealogyMediaEn = {
   'Nhập danh sách thành viên': 'Import member list',
   'Nhập email hợp lệ': 'Enter a valid email',
   'Nhập họ tên từ 1 đến 100 ký tự': 'Enter a full name of 1 to 100 characters',
-  'Nhập ngày sinh theo định dạng yyyy-MM-dd.':
-      'Enter date of birth in yyyy-MM-dd format.',
   'Nhập số tài khoản dòng họ...': 'Enter clan bank account number...',
   'Nhập số điện thoại Việt Nam hợp lệ': 'Enter a valid Vietnamese phone number',
   'Nhập tên nhánh gốc, ví dụ: Chi Gốc Chi gốc Nam Trung':
@@ -548,4 +546,6 @@ const Map<String, String> kGenealogyMediaEn = {
       'The current avatar will be removed from this profile.',
   '• Tự động chuyển quyền đăng nhập tương ứng sang tài khoản mới.':
       '• Automatically transfers login access to the new account.',
+  'Nhập ngày sinh theo định dạng dd/MM/yyyy.':
+      'Please enter date of birth in dd/MM/yyyy format.',
 };

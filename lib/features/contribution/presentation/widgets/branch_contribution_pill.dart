@@ -75,7 +75,7 @@ class BranchContributionPill extends ConsumerWidget {
             SizedBox(width: 8),
             Flexible(
               child: Text(
-                appTr('Đang tải công đức đệ quy...'),
+                appTr('Đang tải tổng đóng góp theo chi...'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -207,7 +207,7 @@ class BranchContributionPill extends ConsumerWidget {
                                   Expanded(
                                     child: Text(
                                       appTr(
-                                        'CÔNG ĐỨC ĐỆ QUY (${eventLabel.toUpperCase()})',
+                                        'TỔNG ĐÓNG GÓP THEO CHI (${eventLabel.toUpperCase()})',
                                       ),
                                       style: const TextStyle(
                                         fontFamily: AppTypography.sans,

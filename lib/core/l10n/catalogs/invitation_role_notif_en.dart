@@ -50,15 +50,11 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Chưa kích hoạt': 'Not activated',
   'Chưa phân chi': 'Unassigned branch',
   'Chỉ chưa đọc:': 'Unread only:',
-  'Chỉ chọn TK Active': 'Active accounts only',
   'Chỉ Định Quyền & Vai trò': 'Assign Permissions & Roles',
   'Chỉ Định Quyền Mới': 'Assign New Role',
   'Chỉ Định Vai Trò': 'Assign Role',
   'Chọn Chi Nhánh:': 'Select Branch:',
-  'Chọn Phạm Vi Đảm Trách:': 'Select Assignment Scope:',
   'Chọn Sự Kiện Cụ Thể:': 'Select Specific Event:',
-  'Chọn Thành Viên Thụ Hưởng:': 'Select Member:',
-  'Chọn Vai Trò Sự Kiện (Role):': 'Select Event Role:',
   'Chờ Kích Hoạt': 'Pending Activation',
   'Chờ Phê Duyệt': 'Pending Approval',
   'Công Việc': 'Tasks',
@@ -75,8 +71,6 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Cấp Sự Kiện': 'Event Level',
   'Cần bổ sung minh chứng gia phả trực hệ':
       'Additional proof of direct lineage required',
-  'Cập nhật ma trận phân quyền và lưu vào lịch sử':
-      'Update permission matrix and save to logs',
   'Cập nhật số lượt dùng tối đa:': 'Update max uses:',
   'Cụ Thế hệ trước': 'Prior-generation ancestor',
   'Danh Sách Mã Liên Kết Đã Phát Hành': 'Issued Link Codes',
@@ -117,7 +111,6 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Hồ sơ đã được Trưởng chi tạo sẵn trên phả hệ':
       'Profile pre-created on the family tree by the Branch Head',
   'Khi từ chối, tài khoản tạm của ứng viên sẽ bị vô hiệu hóa an toàn và lý do sẽ được lưu vào biên bản kiểm toán.': 'Upon rejection, the applicant\'s temporary account will be safely disabled and the reason recorded in the audit log.',
-  'Khuyết Trưởng Chi': 'Vacant Branch Head',
   'Không có': 'None',
   'Không có sự kiện đang mở để chỉ định vai trò (các sự kiện đã khóa sổ ở chế độ Chỉ đọc).': 'No open events available for role assignment (closed events are Read-only).',
   'Không có yêu cầu gia nhập nào': 'No join requests',
@@ -213,7 +206,6 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Quy Ước Bổ Nhiệm Trưởng Chi': 'Branch Head Appointment Policy',
   'Quản Lý Đơn Xin Gia Nhập': 'Join Request Management',
   'Quản Trị Thành Viên & Phân Cấp': 'Member & Hierarchy Management',
-  'RBAC 2.0 • Ghi log tự động': 'RBAC 2.0 • Auto-logged',
   'Sao chép link': 'Copy link',
   'Sao chép liên kết': 'Copy link',
   'Sau khi thu hồi, mã mời này sẽ chuyển sang trạng thái "Đã Thu Hồi". Con cháu sẽ không thể sử dụng mã này để đăng ký hoặc nhận vị trí.': 'After revocation, this invite code will change to "Revoked". Descendants will no longer be able to use it to register or claim a position.',
@@ -241,8 +233,6 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Thu hồi quyền hạn': 'Revoke permissions',
   'Thu hồi vai trò Trưởng Chi': 'Revoke Branch Head role',
   'Thu đóng góp, ghi sổ công đức, chi trả tổ chức sự kiện': 'Collect contributions, record ledger entries, and disburse event expenses',
-  'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.':
-      'This member\'s account is not active! Please select an Active member.',
   'Thành viên xin thôi nhiệm vụ': 'Member requested to step down',
   'Thêm Thủ Quỹ': 'Add Treasurer',
   'Thêm thời gian hiệu lực:': 'Extend validity by:',
@@ -252,7 +242,6 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Thời gian thực': 'Real-time',
   'Thời hạn hiệu lực:': 'Validity period:',
   'Thủ Quỹ': 'Treasurer',
-  'Thủ Quỹ Sự Kiện (Treasurer)': 'Event Treasurer (Treasurer)',
   'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ':
       'Review, verify, and approve new members joining the family tree',
   'Toàn dòng họ': 'Entire clan',
@@ -261,9 +250,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Trung Tâm Thông Báo Gia Tộc': 'Clan Notification Center',
   'Trước': 'Previous',
   'Trưởng BTC': 'Committee Head',
-  'Trưởng Ban Tổ Chức (Head)': 'Head of Organizing Committee (Head)',
   'Trưởng Chi': 'Branch Head',
-  'Trưởng Chi (ROLE_BRANCH_HEAD) đại diện cho nhánh phụ trách phả hệ và thu chi nội bộ chi. Bắt buộc thành viên phải có tài khoản đã kích hoạt (Active).': 'Branch Head (ROLE_BRANCH_HEAD) manages genealogy and internal finances for their branch. Requires an Active account.',
   'Trưởng Chi / Nhánh': 'Branch Head / Branch',
   'Trưởng Nhánh: ': 'Branch Head: ',
   'Trưởng Tộc / Trưởng Chi': 'Clan Head / Branch Head',
@@ -387,4 +374,15 @@ const Map<String, String> kInvitationRoleNotifEn = {
   '🟡 Hết Hạn': '🟡 Expired',
   '🟢 Hoạt Động': '🟢 Active',
   '🟣 Đã Dùng Hết': '🟣 Exhausted',
+  'Phân quyền chặt chẽ • Tự động lưu lịch sử':
+      'Strict permissions • Auto-logged history',
+  'Cập nhật phân quyền và lưu vào lịch sử':
+      'Update permissions and log to history',
+  'Chọn phạm vi phân quyền:': 'Select Assignment Scope:',
+  'Chọn vai trò trong sự kiện:': 'Select Event Role:',
+  'Chọn thành viên được phân quyền:': 'Select Member to Assign:',
+  'Chỉ chọn tài khoản đang hoạt động': 'Active accounts only',
+  'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên đã kích hoạt.': 'This member\'s account is not active yet. Please select an activated member.',
+  'Trưởng chi đại diện cho nhánh phụ trách gia phả và thu chi nội bộ chi. Thành viên cần có tài khoản đã kích hoạt.': 'Branch Heads manage genealogy and internal finances for their branch. Members must have an activated account.',
+  'Chưa có Trưởng chi': 'No Branch Head',
 };

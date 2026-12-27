@@ -36,14 +36,8 @@ class AuthScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(appTr('Họ tên: ${session.fullName}')),
-                        Text(
-                          appTr('Mã thành viên (MEMBER): ${session.memberId}'),
-                        ),
-                        Text(
-                          appTr(
-                            'Mã tài khoản (USER_ACCOUNT): ${session.accountId}',
-                          ),
-                        ),
+                        Text(appTr('Mã thành viên: ${session.memberId}')),
+                        Text(appTr('Mã tài khoản: ${session.accountId}')),
                         Text(appTr('Chi nhánh: ${session.branchName}')),
                       ],
                     ),
@@ -67,7 +61,7 @@ class AuthScreen extends ConsumerWidget {
                           runSpacing: 8,
                           children: session.globalRoles.map((role) {
                             return Chip(
-                              label: Text('${role.displayName} (${role.code})'),
+                              label: Text(role.displayName),
                               avatar: const Icon(Icons.check_circle_outline),
                             );
                           }).toList(),
@@ -84,9 +78,7 @@ class AuthScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          appTr(
-                            '2. Phân quyền Động Theo Sự kiện (EVENT_PERSONNEL)',
-                          ),
+                          appTr('2. Phân quyền theo sự kiện'),
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -107,7 +99,7 @@ class AuthScreen extends ConsumerWidget {
                                         'Trạng thái: ${ctx.eventStatus.displayName} | ',
                                       ) +
                                       appTr(
-                                        'Chế độ chỉ đọc (is_read_only): ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
+                                        'Chế độ chỉ xem: ${ctx.isEffectiveReadOnly ? "BẬT" : "TẮT"}',
                                       ),
                                 ),
                               ),

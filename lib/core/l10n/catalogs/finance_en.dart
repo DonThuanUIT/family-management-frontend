@@ -13,7 +13,6 @@ const Map<String, String> kFinanceEn = {
   '3. Sau khi ký duyệt, Sổ cái bất biến (SHA-256) sẽ tự động ghi nhận giao dịch chi.': '3. After approval, the Immutable Ledger (SHA-256) will automatically record the disbursement transaction.',
   'BIÊN BẢN ĐÍNH KÈM': 'ATTACHED REPORT',
   'BIẾN ĐỘNG': 'CHANGE',
-  'Biên Bản Khớp Số Dư (Matched)': 'Matched Balance Audit Report (Matched)',
   'Biên Bản Kiểm Kê Quỹ': 'Fund Audit Report',
   'Biên Bản Kiểm Kê Quỹ Hằng Năm': 'Annual Fund Audit Report',
   'Biên Bản Phát Hiện Độ Lệch': 'Discrepancy Audit Report',
@@ -34,7 +33,6 @@ const Map<String, String> kFinanceEn = {
   'Bảng lịch sử dòng tiền, số dư sau giao dịch tức thời & nhảy nhanh liên kết điều chỉnh • Đã loại bỏ hoàn toàn Sửa/Xóa.': 'Cash flow history, real-time running balance & quick jump to adjustment links • Edit/Delete completely disabled.',
   'Bảng tính nhanh (Tiền mặt + Ngân hàng)': 'Quick Counter (Cash + Bank)',
   'Bảo trì nhà thờ, ngói, gỗ lim': 'Hall maintenance, roof tiles, ironwood',
-  'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.': 'Tap any row to inspect the 64-character SHA-256 verification • Strictly no Edit/Delete.',
   'Bất biến': 'Immutable',
   'Bắt buộc ghi rõ lý do để Thủ quỹ đối chiếu hoặc lập lại đề xuất': 'A clear reason is required so the Treasurer can reconcile or resubmit the request',
   'Bắt buộc ghi rõ lý do để người lập hoàn thiện hoặc đối chiếu':
@@ -62,10 +60,8 @@ const Map<String, String> kFinanceEn = {
   'Chi quỹ chung': 'Common Fund Disbursement',
   'Chi tiết ›': 'Details ›',
   'Chi trao thưởng khuyến học & khuyến tài cho con cháu đạt thành tích xuất sắc năm học.': 'Scholarship and talent awards for descendants with outstanding academic achievements.',
-  'Chi tổ chức nghi lễ Đại lễ Giỗ Tổ Xuân cấp Thủy tộc và đón tiếp con cháu về dâng hương.': 'Ceremonial costs for the Spring Ancestor Commemoration and welcoming descendants to offer incense.',
   'Chuyển khoản (VietQR)': 'Bank Transfer (VietQR)',
   'Chuyển tiền dư sự kiện': 'Transfer Event Surplus',
-  'Chuỗi khóa cố định SHA-256': 'Immutable SHA-256 Chain',
   'Chênh lệch': 'Discrepancy',
   'Chênh lệch kiểm kê quỹ': 'Fund audit discrepancy',
   'Chính xác từng đồng': 'Exact to the dong',
@@ -88,10 +84,7 @@ const Map<String, String> kFinanceEn = {
   'Chưa nộp': 'Not Submitted',
   'Chưa quyết toán': 'Unsettled',
   'Chưa xác minh SHA-256': 'SHA-256 Unverified',
-  'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.': 'The SHA-256 hash chain for the Ledger is unverified. Tap "Re-audit" to check integrity.',
   'Chưa đính kèm hóa đơn': 'No receipt attached',
-  'Chế độ Thành viên — Chỉ đọc (RBAC)': 'Member Mode — Read-Only (RBAC)',
-  'Chỉ Trưởng tộc (CLAN_HEAD) hoặc Quản trị viên (ADMIN) mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.': 'Only the Clan Head (CLAN_HEAD) or Admin (ADMIN) can enter counted amounts and finalize annual audit reports. You can still monitor the Ledger balance and view the full audit history.',
   'Chỉ đọc': 'Read-only',
   'Chọn Giao Dịch Gốc Từ Sổ Cái': 'Select Original Transaction From Ledger',
   'Chọn biên bản PDF hoặc ảnh chụp chứng từ':
@@ -168,7 +161,6 @@ const Map<String, String> kFinanceEn = {
   'Duyệt quyết toán': 'Approve Settlement',
   'Duyệt Điều chỉnh': 'Approve Adjustment',
   'Duyệt Đối Soát Quyết Toán': 'Approve Settlement Review',
-  'Dán đường dẫn (URL)': 'Paste link (URL)',
   'Dữ liệu hồ sơ quyết toán không hợp lệ': 'Invalid settlement record data',
   'Dữ liệu không hợp lệ': 'Invalid data',
   'Dữ liệu kiểm toán chuỗi SHA-256 Sổ cái không hợp lệ':
@@ -229,7 +221,6 @@ const Map<String, String> kFinanceEn = {
   'Giải trình rõ căn cứ chi và đính kèm 01 tài liệu chính':
       'Explain the disbursement basis and attach 1 primary document',
   'Giải trình điều chỉnh nghiệp vụ khác theo biên bản họp Ban Thường Trực dòng họ.': 'Explanation for other operational adjustments per Standing Committee meeting minutes.',
-  'Giỗ Tổ, lễ hội cấp Thủy tộc': 'Ancestor Commemoration & clan festivals',
   'Gõ số tờ hoặc bấm ±': 'Enter bill count or tap ±',
   'Gợi ý chèn nhanh lý do (không ghi đè nội dung đã nhập):':
       'Quick reason presets (will not overwrite existing text):',
@@ -238,7 +229,6 @@ const Map<String, String> kFinanceEn = {
   'Gửi lời nhắc thu hồi chứng từ và hoàn ứng':
       'Send reminder for receipts and refund',
   'Gửi Đôn Đốc Ngay': 'Send Reminder Now',
-  'Gửi Đề Xuất Bù Trừ': 'Submit Adjustment Request',
   'Gửi Đề Xuất Chi Quỹ': 'Submit Disbursement Request',
   'HIỆU LỰC TRÊN GIAO DỊCH GỐC': 'EFFECT ON ORIGINAL TRANSACTION',
   'HOÀN ỨNG: Thực chi ít hơn tạm ứng': 'REFUND: Actual spent less than advance',
@@ -264,18 +254,14 @@ const Map<String, String> kFinanceEn = {
   'Hạng mục sự kiện': 'Event task',
   'Hệ thống': 'System',
   'Hệ thống giữ nguyên sổ cái hiện tại và tự động sinh đề xuất điều chỉnh chờ phê duyệt.': 'The system keeps the current ledger unchanged and auto-generates a pending adjustment request.',
-  'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.': 'The system never edits or deletes the original transaction. After Clan Head approval, a new adjustment entry is appended to the SHA-256 hash chain and updates the Common Fund balance.',
   'Hỗ trợ PDF, JPG, PNG tối đa 10 MB hoặc dán đường dẫn lưu trữ':
       'Supports PDF, JPG, PNG up to 10 MB or paste a storage URL',
   'Hỗ trợ con cháu gặp khó khăn': 'Support for descendants in hardship',
   'Hủy kiểm tra lại': 'Cancel Re-check',
-  'KHOẢN BÙ TRỪ ĐỀ XUẤT': 'PROPOSED ADJUSTMENT',
-  'KHỐI & THỜI GIAN': 'BLOCK & TIME',
   'Khen thưởng học sinh, sinh viên': 'Awards for students & scholars',
   'Khi có độ lệch, hệ thống mặc định gắn đề xuất điều chỉnh vào giao dịch mới nhất hoặc giao dịch bạn chỉ định:': 'When a discrepancy occurs, the system links the adjustment request to the latest transaction or one you specify:',
   'Khi khớp số dư, hệ thống khóa giao dịch chốt đầu kỳ vào chuỗi đối chiếu SHA-256, đảm bảo bất biến .': 'When matched, the system locks the opening balance entry into the SHA-256 chain to ensure immutability.',
   'Khi từ chối, khoản chi sẽ chuyển trạng thái "Cần giải trình". sự kiện sẽ bị KHÓA CỨNG không thể kết thúc cho đến khi khoản chi này được giải quyết hợp lệ.': 'When rejected, this expense moves to "Clarification Needed". The event is HARD-LOCKED from closing until this expense is properly resolved.',
-  'Kho lưu trữ bảo mật nội bộ (Private Storage)': 'Internal Private Storage',
   'Khoản chi việc lớn & điều chỉnh âm':
       'Major disbursements & negative adjustments',
   'Khoản chi việc lớn • Trưởng tộc ký duyệt mật khẩu':
@@ -283,8 +269,6 @@ const Map<String, String> kFinanceEn = {
   'Khoản chi đề xuất:': 'Proposed disbursement:',
   'Khoản điều chỉnh đề xuất:': 'Proposed adjustment:',
   'Khoản điều chỉnh:': 'Adjustment:',
-  'Khóa cố định Sổ cái Bất biến (OpeningBalanceCarryForward)':
-      'Lock Immutable Ledger (OpeningBalanceCarryForward)',
   'Không có ghi chú': 'No notes',
   'Không có hồ sơ quyết toán nào trong danh mục này':
       'No settlement records in this category',
@@ -336,11 +320,6 @@ const Map<String, String> kFinanceEn = {
   'Khớp số dư tuyệt đối': 'Exact Balance Match',
   'Khớp toàn vẹn': 'Integrity Verified',
   'Kiểm kê hằng năm': 'Annual Audit',
-  'Kiểm toán': 'Audit',
-  'Kiểm toán chuỗi': 'Chain Audit',
-  'Kiểm toán chuỗi SHA-256': 'SHA-256 Chain Audit',
-  'Kiểm toán lại': 'Re-audit',
-  'Kiểm tra & khóa dữ liệu Sổ quỹ': 'Verify & lock Common Fund Ledger',
   'Kiểm tra & xác nhận mật khẩu': 'Review & confirm password',
   'Kiểm tra Khóa Sổ Sự Kiện': 'Check Event Closing Lock',
   'Kiểm tra kỹ số liệu trước khi trình Trưởng tộc phê duyệt':
@@ -362,24 +341,17 @@ const Map<String, String> kFinanceEn = {
       'Rejection reason must be at least 5 characters',
   'Lý do yêu cầu giải trình:': 'Clarification request reason:',
   'Lưu về máy': 'Save to device',
-  'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một giao dịch mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.': 'Immutable Ledger (SHA-256) security notice: A new transaction will be appended to the clan\'s hash chain. This cannot be undone once confirmed.',
   'Lập Phiếu Mới': 'New Voucher',
   'Lập Phiếu Tạm Ứng Kinh Phí': 'Create Advance Voucher',
   'Lập Phiếu Tạm Ứng Mới': 'New Advance Voucher',
   'Lập Đề Xuất Mới': 'New Request',
-  'Lịch Sử Đề Xuất Bù Trừ Sổ Cái': 'Ledger Adjustment Request History',
   'Lịch Sử Đề Xuất Chi Quỹ Chung': 'Common Fund Disbursement History',
   'Lịch sử biên bản': 'Report History',
-  'Lịch sử dòng tiền khóa cố định': 'Immutable cash flow history',
   'Lịch sử kiểm kê đã công khai': 'Published audit history',
   'Lỗi chọn tệp': 'File selection error',
   'Lỗi kiểm tra điều kiện tiên quyết — Thử tải lại':
       'Prerequisite check error — Retry',
-  'Maker-Checker: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.': 'Maker-Checker: The requester cannot approve or reject their own disbursement.',
-  'Maker-Checker: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.': 'Maker-Checker: The requester cannot approve or reject their own request.',
   'Minh chứng hóa đơn đính kèm:': 'Attached receipt evidence:',
-  'MÃ BĂM KHỐI TRƯỚC (previousHash)': 'PREVIOUS BLOCK HASH (previousHash)',
-  'MÃ BĂM NIÊM PHONG (recordHash)': 'SEALED HASH (recordHash)',
   'MÃ GD / NGÀY': 'TX ID / DATE',
   'Máy chủ phản hồi quá lâu. Vui lòng thử lại.':
       'Server timed out. Please try again.',
@@ -387,7 +359,6 @@ const Map<String, String> kFinanceEn = {
       'Server returned invalid settlement data.',
   'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.':
       'Server error. Please try again later.',
-  'Mã băm khóa cố định (SHA-256):': 'Immutable hash (SHA-256):',
   'Mã giao dịch Sổ cái:': 'Ledger transaction ID:',
   'Mã giao dịch gốc:': 'Original transaction ID:',
   'Mã giao dịch mới:': 'New transaction ID:',
@@ -402,8 +373,6 @@ const Map<String, String> kFinanceEn = {
   'Mô tả chi tiết các khoản chi, lý do vượt ngân sách (nếu có)...':
       'Detail expenses and any reason for exceeding the budget...',
   'Mật khẩu tài khoản Trưởng tộc *': 'Clan Head Account Password *',
-  'Mật khẩu xác nhận (Trưởng tộc / Admin) *':
-      'Confirmation Password (Clan Head / Admin) *',
   'Mật khẩu xác nhận không được để trống khi phê duyệt chi Quỹ chung.': 'Confirmation password is required to approve a Common Fund disbursement.',
   'Mọi trạng thái': 'All Statuses',
   'Mới nhất ↓': 'Newest ↓',
@@ -418,10 +387,6 @@ const Map<String, String> kFinanceEn = {
   'Mục đích / lý do chi phải từ 5 đến 2000 ký tự':
       'Purpose / reason must be between 5 and 2000 characters',
   'NIÊM PHONG SHA-256': 'SHA-256 SEAL',
-  'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.': 'Maker-Checker policy: You created this disbursement request and cannot approve or reject it.',
-  'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.': 'Maker-Checker policy: You created this request and cannot approve or reject it.',
-  'Nguyên tắc Sổ cái Bất biến (SHA-256)':
-      'Immutable Ledger Principle (SHA-256)',
   'Ngày nhận tiền *': 'Receipt Date *',
   'Ngân sách minh bạch & đúng hạn': 'Transparent & on-time budget',
   'Người / Đơn vị thụ hưởng *': 'Beneficiary / Vendor *',
@@ -436,12 +401,8 @@ const Map<String, String> kFinanceEn = {
   'Người phê duyệt:': 'Approver:',
   'Người đề xuất không đính kèm tài liệu chứng từ cho phiếu chi này.':
       'The requester did not attach supporting documents to this voucher.',
-  'Nhấn để chọn file từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)':
-      'Tap to choose a file • Max 10 MB (.pdf, .jpg, .png)',
   'Nhập chi tiết nguyên nhân sai lệch, số hóa đơn/biên bản đối chiếu hoặc quyết định của Ban Tổ Chức...': 'Enter discrepancy details, receipt/report number, or Organizing Committee decision...',
   'Nhập ghi chú đối soát...': 'Enter reconciliation notes...',
-  'Nhập mật khẩu tài khoản để khóa cố định SHA-256...':
-      'Enter account password to seal with SHA-256...',
   'Nhập mật khẩu tài khoản để ký duyệt...':
       'Enter account password to sign off...',
   'Nhập nội dung nhắc nhở...': 'Enter reminder message...',
@@ -467,22 +428,17 @@ const Map<String, String> kFinanceEn = {
   'Nộp Quyết Toán Thực Chi & Hóa Đơn':
       'Submit Actual Expense Settlement & Receipt',
   'Nộp quyết toán thất bại': 'Settlement submission failed',
-  'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT BÙ TRỪ':
-      'DISCREPANCY DETECTED • ADJUSTMENT CREATED',
   'Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.':
       'Read-only session — No permission to approve or reject.',
   'Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.':
       'Read-only session — No permission to approve or reject.',
   'Phiên hiện tại chỉ có quyền xem.': 'Current session is view-only.',
-  'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.': 'Current session is view-only. Only Clan Head (ROLE_CLAN_HEAD) or Admin (ROLE_ADMIN) may approve or reject Common Fund disbursements.',
-  'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.': 'Current session is view-only. Only Clan Head (ROLE_CLAN_HEAD) or Admin (ROLE_ADMIN) may approve or reject Ledger adjustment requests.',
   'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Quản trị viên, hoặc Thủ quỹ / Trưởng BTC của sự kiện gắn với giao dịch gốc mới có quyền lập đề xuất điều chỉnh Sổ cái.': 'Current session is view-only. Only the Clan Head, Admin, or the linked event\'s Treasurer / Head of Organizing Committee may propose a Ledger adjustment.',
   'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc, Trưởng chi, Thủ quỹ sự kiện hoặc Quản trị viên mới có quyền lập đề xuất chi Quỹ chung.': 'Current session is view-only. Only the Clan Head, Branch Head, Event Treasurer, or Admin may create a Common Fund disbursement request.',
   'Phiếu Tạm Ứng Kinh Phí': 'Advance Voucher',
   'Phiếu bị từ chối:': 'Rejected voucher:',
   'Phiếu Đề Xuất Chi Đã Bị Từ Chối': 'Disbursement Request Rejected',
   'Phiếu điều chỉnh chênh lệch': 'Discrepancy Adjustment Request',
-  'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo in-app đã được gửi tới Trưởng tộc.': 'The request is now Pending Clan Head approval and an in-app notification has been sent.',
   'Phát hiện lệch': 'Discrepancy Found',
   'Phát hiện thiếu quỹ': 'Shortage Found',
   'Phát hiện thừa quỹ': 'Surplus Found',
@@ -518,8 +474,6 @@ const Map<String, String> kFinanceEn = {
   'Sao chép đường dẫn': 'Copy URL',
   'Sau chi dự kiến:': 'Projected after:',
   'Sau giao dịch lần này:': 'After this transaction:',
-  'So sánh trực tiếp với running_balance mới nhất':
-      'Compared directly against the latest running_balance',
   'Sẵn sàng tải lên khi gửi': 'Ready to upload on submit',
   'SỐ DƯ LŨY KẾ': 'RUNNING BALANCE',
   'SỐ DƯ QUỸ HIỆN TẠI': 'CURRENT FUND BALANCE',
@@ -543,10 +497,6 @@ const Map<String, String> kFinanceEn = {
   'Số dư Quỹ sau ghi sổ:': 'Balance after posting:',
   'Số dư Quỹ: ': 'Fund balance: ',
   'Số dư Sổ cái': 'Ledger Balance',
-  'Số dư Sổ cái (running_balance)': 'Ledger Balance (running_balance)',
-  'Số dư Sổ cái (running_balance):': 'Ledger Balance (running_balance):',
-  'Số dư Sổ cái hiện tại (running_balance)':
-      'Current Ledger Balance (running_balance)',
   'Số dư dự kiến sau chi:': 'Projected balance after:',
   'Số dư sau giao dịch': 'Running balance',
   'Số dư tài khoản ngân hàng quỹ họ (theo sao kê thực tế)':
@@ -632,13 +582,8 @@ const Map<String, String> kFinanceEn = {
   'Tiếp tục nộp': 'Proceed to Submit',
   'Tiền mặt': 'Cash',
   'Tiền mặt két + Số dư tài khoản quỹ': 'Cash in safe + Fund bank balance',
-  'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ':
-      'Clan Head reviews & locks Ledger data',
   'Trưởng tộc kiểm tra chứng từ và nhập Mật khẩu tài khoản để ký duyệt.':
       'Clan Head reviews documents and enters account password to sign off.',
-  'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ':
-      'Clan Head reviews, verifies password & locks Ledger data',
-  'Trưởng tộc nhập mật khẩu tài khoản để xuất Quỹ chung & ghi Sổ cái SHA-256': 'Clan Head enters account password to disburse & record to SHA-256 Ledger',
   'Trễ 1-3 ngày': '1-3 days late',
   'Trễ 4-7 ngày': '4-7 days late',
   'Trễ > 7 ngày': '> 7 days late',
@@ -658,7 +603,6 @@ const Map<String, String> kFinanceEn = {
   'Tùy chọn ngày...': 'Pick dates...',
   'Tạm ứng ban đầu': 'Initial Advance',
   'Tải chứng từ': 'Upload Evidence',
-  'Tải file từ máy': 'Upload from device',
   'Tải lại Sổ cái': 'Reload Ledger',
   'Tất cả danh mục chi': 'All categories',
   'Tất cả kỳ': 'All Periods',
@@ -673,7 +617,6 @@ const Map<String, String> kFinanceEn = {
   'Tổng tiền quá hạn': 'Total Overdue',
   'Tổng tạm tính:': 'Subtotal:',
   'Từ Chối Chứng Từ Quyết Toán': 'Reject Settlement Evidence',
-  'Từ Chối Đề Xuất Bù Trừ': 'Reject Adjustment Request',
   'Từ Chối Đề Xuất Chi Quỹ Chung': 'Reject Disbursement Request',
   'Từ chối chứng từ thất bại': 'Evidence rejection failed',
   'Từ tiền còn dư & giao dịch điều chỉnh dương':
@@ -716,7 +659,6 @@ const Map<String, String> kFinanceEn = {
   'Xác Nhận & Lập Phiếu Tạm Ứng': 'Confirm & Create Advance Voucher',
   'Xác Nhận Chi Bù Tiền Thiếu': 'Confirm Reimbursement',
   'Xác Nhận Gửi Phiếu Chi': 'Confirm & Submit Voucher',
-  'Xác Nhận Gửi Đề Xuất Bù Trừ': 'Confirm & Submit Adjustment',
   'Xác Nhận Gửi Đề Xuất Chi Quỹ': 'Confirm & Submit Disbursement',
   'Xác Nhận Hoàn Ứng (Thu Hồi Tiền Thừa)': 'Confirm Refund (Collect Surplus)',
   'Xác Nhận Phê Duyệt & Ghi Sổ Cái': 'Confirm Approval & Post to Ledger',
@@ -726,13 +668,11 @@ const Map<String, String> kFinanceEn = {
   'Xác nhận Duyệt': 'Confirm Approval',
   'Xác nhận chi bù': 'Confirm Reimbursement',
   'Xác nhận chênh lệch thất bại': 'Discrepancy confirmation failed',
-  'Xác nhận chốt & Khóa cố định SHA-256': 'Confirm & Lock SHA-256',
   'Xác nhận ghi nhận lệch & Tạo Đề xuất điều chỉnh':
       'Record Discrepancy & Create Adjustment',
   'Xác nhận hoàn ứng': 'Confirm Refund',
   'Xác nhận tạo Đề xuất điều chỉnh': 'Confirm Adjustment Creation',
   'Xác nhận đã chi tiền': 'Confirm Handover',
-  'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi giao dịch chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.': 'Mandatory 2-step verification: Once your password is verified, the disbursement is permanently posted to the Ledger (SHA-256) and cannot be undone.',
   'Xóa bộ lọc': 'Clear filters',
   'Xóa số tiền': 'Clear amount',
   'Xóa từ khóa': 'Clear search',
@@ -757,14 +697,10 @@ const Map<String, String> kFinanceEn = {
   'Đang gửi đề xuất chi Quỹ chung...': 'Submitting disbursement request...',
   'Đang gửi đề xuất điều chỉnh...': 'Submitting adjustment request...',
   'Đang gửi...': 'Sending...',
-  'Đang khóa cố định...': 'Locking...',
-  'Đang kiểm toán...': 'Auditing...',
   'Đang kiểm...': 'Checking...',
   'Đang lập phiếu...': 'Creating voucher...',
   'Đang tải biên bản chứng từ...': 'Loading report...',
   'Đang tải biên bản...': 'Loading report...',
-  'Đang tải chi tiết chữ ký băm SHA-256 từ Sổ cái...':
-      'Loading SHA-256 hash signature from Ledger...',
   'Đang tải danh sách hồ sơ quyết toán từ máy chủ...':
       'Loading settlement records from server...',
   'Đang tải diễn giải giao dịch gốc...':
@@ -780,13 +716,8 @@ const Map<String, String> kFinanceEn = {
   'Điều chỉnh phần chênh lệch giữa sổ cái hệ thống và biên bản kiểm kê quỹ thực tế.': 'Adjust the discrepancy between the system ledger and the physical audit report.',
   'Điều chỉnh sai lệch số liệu khi đối soát sao kê ngân hàng và sổ thu tiền mặt tại từ đường.': 'Adjust discrepancies found when reconciling the bank statement and ancestral hall cash book.',
   'Điều chỉnh đề xuất:': 'Proposed adjustment:',
-  'Đã Ghi Bút Toán Sổ Cái Bất Biến (SHA-256)':
-      'Posted to Immutable Ledger (SHA-256)',
-  'Đã Gửi Đề Xuất Bù Trừ Thành Công': 'Adjustment Request Submitted',
   'Đã Gửi Đề Xuất Chi Quỹ Thành Công': 'Disbursement Request Submitted',
   'Đã Hoàn Tất Tất Toán': 'Settlement Completed',
-  'Đã Ký Duyệt & Ghi Sổ Cái Bất Biến (SHA-256)':
-      'Approved & Posted to Immutable Ledger (SHA-256)',
   'Đã chi bù': 'Reimbursed',
   'Đã duyệt': 'Approved',
   'Đã duyệt & Ghi sổ cái': 'Approved & Posted',
@@ -849,14 +780,82 @@ const Map<String, String> kFinanceEn = {
       'Approved to post adjustment transaction to the Common Fund Ledger.',
   'Đồng ý xuất quỹ thực hiện việc lớn của dòng họ.':
       'Approved to disburse funds for this major clan activity.',
-  'Đổi file': 'Change file',
   'Độ lệch': 'Discrepancy',
   'Độ lệch đối chiếu': 'Reconciliation discrepancy',
   'Độ lệch đối soát': 'Reconciliation discrepancy',
   'Độ lệch đối soát:': 'Reconciliation discrepancy:',
   'Ảnh hóa đơn / Biên lai thanh toán': 'Invoice / Receipt Image',
-  '↓ Không khớp liên kết chuỗi': '↓ Chain link mismatch',
-  '↓ Nối chuỗi hợp lệ': '↓ Valid chain link',
   '✓ Đủ điều kiện trình Trưởng tộc ký duyệt':
       '✓ Ready to submit for Clan Head sign-off',
+  'Giỗ Tổ, lễ hội toàn dòng họ': 'Ancestor Commemoration & clan-wide festivals',
+  'Chi tổ chức lễ Giỗ Tổ Xuân toàn dòng họ và đón tiếp con cháu về dâng hương.': 'Costs for hosting the clan-wide Spring Ancestor Commemoration and welcoming descendants.',
+  'Chưa xác minh mã SHA-256 cho Sổ cái. Bấm "Kiểm tra lại" để kiểm tra toàn vẹn.': 'SHA-256 verification has not been run yet. Tap "Re-verify" to check integrity.',
+  'Lịch sử dòng tiền không thể chỉnh sửa': 'Tamper-proof cash flow history',
+  'Bấm vào từng dòng để xem mã xác thực SHA-256 • Không cho phép Sửa hoặc Xóa.': 'Tap any row to view its SHA-256 verification code • Editing and deleting are disabled.',
+  'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo trên ứng dụng đã được gửi tới Trưởng tộc.': 'The proposal is pending Clan Head approval and an in-app notification has been sent.',
+  'Đã Gửi Đề Xuất Điều Chỉnh Thành Công': 'Adjustment Proposal Submitted',
+  'Nguyên tắc Sổ cái không thể chỉnh sửa (SHA-256)':
+      'Read-only Ledger Principle (SHA-256)',
+  'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được ghi nhận (xác thực SHA-256) và cập nhật Số dư Quỹ chung.': 'Original transactions are never edited or deleted. Once approved by the Clan Head, a new adjustment entry is recorded (SHA-256 verified) and updates the Common Fund balance.',
+  'Gửi Đề Xuất Điều Chỉnh': 'Submit Adjustment Proposal',
+  'Trưởng tộc kiểm tra, xác thực mật khẩu & ghi Sổ quỹ':
+      'Clan Head reviews, confirms password & posts to ledger',
+  'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.': 'Read-only session. Only the Clan Head or Administrator can approve or reject Common Fund disbursements.',
+  'Nguyên tắc kiểm soát chéo: Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.': 'Dual-control rule: You submitted this disbursement proposal and cannot approve or reject it yourself.',
+  'Kiểm soát chéo: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.':
+      'Dual-control: The proposer cannot approve or reject their own request.',
+  'Kiểm tra & ghi nhận vào Sổ quỹ': 'Review & post to ledger',
+  'Trưởng tộc kiểm tra & ghi nhận vào Sổ quỹ':
+      'Clan Head reviews & posts to ledger',
+  'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.': 'Read-only session. Only the Clan Head or Administrator can approve or reject ledger adjustments.',
+  'Nguyên tắc kiểm soát chéo: Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.': 'Dual-control rule: You submitted this proposal and cannot approve or reject it yourself.',
+  'Kiểm soát chéo: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.':
+      'Dual-control: The proposer cannot approve or reject their own request.',
+  'Xác Nhận Gửi Đề Xuất Điều Chỉnh': 'Confirm Adjustment Proposal',
+  'Tải tệp từ máy': 'Upload file',
+  'Dán đường dẫn': 'Paste link',
+  'Nhấn để chọn tệp từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)':
+      'Tap to choose a file from your device • Max 10 MB (.pdf, .jpg, .png)',
+  'Đổi tệp': 'Change file',
+  'Lịch Sử Đề Xuất Điều Chỉnh Sổ Cái': 'Ledger Adjustment Proposal History',
+  'KHOẢN ĐIỀU CHỈNH ĐỀ XUẤT': 'PROPOSED ADJUSTMENT AMOUNT',
+  'Kho lưu trữ bảo mật nội bộ': 'Private internal storage',
+  'Đã Ghi Giao Dịch Điều Chỉnh Vào Sổ Cái (SHA-256)':
+      'Adjustment Recorded in Ledger (SHA-256)',
+  'Mã xác thực SHA-256:': 'SHA-256 Verification Code:',
+  'Đã Ký Duyệt & Ghi Sổ Cái (SHA-256)':
+      'Approved & Recorded in Ledger (SHA-256)',
+  'Đang tải mã xác thực SHA-256 từ Sổ cái...':
+      'Loading SHA-256 verification code from ledger...',
+  'Trưởng tộc nhập mật khẩu tài khoản để duyệt chi Quỹ chung & lưu Sổ cái': 'Clan Head enters account password to approve disbursement & record in ledger',
+  'Xác thực bảo mật: Sau khi nhập đúng mật khẩu, hệ thống sẽ ghi nhận khoản chi vào Sổ cái (xác thực SHA-256) và không thể hoàn tác.': 'Security verification: After entering the correct password, the disbursement is recorded in the ledger (SHA-256 verified) and cannot be undone.',
+  'MÃ KIỂM CHỨNG TRƯỚC': 'PREVIOUS VERIFICATION CODE',
+  'Bản ghi đầu tiên': 'First record',
+  '↓ Không khớp mã kiểm chứng': '↓ Verification code mismatch',
+  '↓ Khớp chuỗi xác thực': '↓ Verification chain matched',
+  'MÃ XÁC THỰC SHA-256': 'SHA-256 VERIFICATION CODE',
+  'Kiểm tra toàn vẹn': 'Verify Integrity',
+  'STT & THỜI GIAN': 'NO. & TIME',
+  'Kiểm tra chuỗi SHA-256': 'Verify SHA-256 Chain',
+  'So sánh trực tiếp với số dư sổ quỹ mới nhất':
+      'Compared directly against the latest ledger balance',
+  'Số dư Sổ cái hiện tại': 'Current Ledger Balance',
+  'Khi khớp số dư, hệ thống lưu giao dịch chốt đầu kỳ vào sổ quỹ có xác thực SHA-256, đảm bảo không thể chỉnh sửa.': 'When balances match, the system records the opening balance entry (SHA-256 verified) so it cannot be edited.',
+  'Số dư Sổ cái hiện tại:': 'Current Ledger Balance:',
+  'Xác nhận chốt sổ & Lưu SHA-256': 'Confirm Closing & Save SHA-256',
+  'Đã lưu giao dịch chốt số dư đầu kỳ (SHA-256)':
+      'Opening balance carry-forward saved (SHA-256)',
+  'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT ĐIỀU CHỈNH':
+      'DISCREPANCY DETECTED • ADJUSTMENT PROPOSAL CREATED',
+  'Chế độ Thành viên — Chỉ xem': 'Member Mode — Read-Only',
+  'Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.': 'Only the Clan Head or Administrator can enter counted amounts and confirm annual audit reports. You can view the ledger balance and audit history.',
+  'Biên Bản Khớp Số Dư': 'Matched Balance Audit Report',
+  'Mã xác thực SHA-256': 'SHA-256 Verification Code',
+  'Lưu ý bảo mật Sổ cái (SHA-256): Hệ thống sẽ tạo giao dịch điều chỉnh mới và lưu cố định vào sổ quỹ. Sau khi xác nhận không thể hủy bỏ.': 'Ledger security note (SHA-256): A new adjustment entry will be permanently recorded in the ledger. This cannot be undone.',
+  'Mật khẩu xác nhận (Trưởng tộc / Quản trị viên) *':
+      'Confirmation Password (Clan Head / Admin) *',
+  'Nhập mật khẩu tài khoản để xác nhận & lưu sổ...':
+      'Enter account password to confirm & record...',
+  'Đang xác nhận & lưu sổ...': 'Confirming & recording...',
+  'Từ Chối Đề Xuất Điều Chỉnh': 'Reject Adjustment Proposal',
 };

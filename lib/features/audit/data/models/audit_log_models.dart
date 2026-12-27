@@ -278,18 +278,18 @@ class DiffFieldComparison {
       case 'ROLE_ADMIN':
         return appTr('Quyền quản trị hệ thống');
       case 'roleCode':
-        return appTr('Mã vai trò (roleCode)');
+        return appTr('Mã vai trò');
       case 'roleName':
       case 'roleDisplayName':
         return appTr('Tên chức vụ / vai trò');
       case 'scopeType':
-        return appTr('Cấp độ phân quyền (scopeType)');
+        return appTr('Phạm vi phân quyền');
       case 'scopeId':
-        return appTr('Mã chi / sự kiện (scopeId)');
+        return appTr('Mã chi / sự kiện');
       case 'scopeName':
         return appTr('Tên chi / sự kiện được phân công');
       case 'accountId':
-        return appTr('Mã tài khoản (accountId)');
+        return appTr('Mã tài khoản');
       case 'memberId':
         return appTr('Mã thành viên gia phả');
       case 'fullName':

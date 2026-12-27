@@ -138,7 +138,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
     if (eventDateTime != widget.event.eventDatetime &&
         eventDateTime.isBefore(now)) {
       _showValidationError(
-        appTr('Thời gian tổ vai trò kiện mới không được ở trong quá khứ.'),
+        appTr('Thời gian tổ chức sự kiện mới không được ở trong quá khứ.'),
       );
       return;
     }
@@ -292,7 +292,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: appTr('Tên Điển Lễ / Sự Kiện *'),
+                  labelText: appTr('Tên sự kiện *'),
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
                 validator: (val) => val == null || val.trim().isEmpty
@@ -329,7 +329,7 @@ class _EditEventSheetState extends ConsumerState<EditEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: appTr('Giờ Khai Lễ *'),
+                          labelText: appTr('Giờ bắt đầu *'),
                           prefixIcon: Icon(Icons.access_time, size: 18),
                         ),
                         child: Text(

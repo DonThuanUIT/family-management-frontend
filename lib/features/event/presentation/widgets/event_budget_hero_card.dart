@@ -180,7 +180,7 @@ class EventBudgetHeroCard extends StatelessWidget {
                 ),
                 _buildDivider(),
                 _buildMetricCol(
-                  label: appTr('Tạm Ứng Lưu Động'),
+                  label: appTr('Tạm ứng đã cấp'),
                   value: _formatCompact(budget.totalAdvanceAmount),
                   color: const Color(0xFFB8860B),
                 ),
@@ -202,7 +202,7 @@ class EventBudgetHeroCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  appTr('Tiến độ tiêu dùng'),
+                  appTr('Tiến độ chi tiêu'),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: AppTypography.sans,

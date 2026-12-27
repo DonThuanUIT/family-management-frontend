@@ -701,7 +701,7 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                 value: '/admin/backups',
                                 child: _NavPopupRow(
                                   icon: Icons.backup_outlined,
-                                  label: 'Sao Lưu CSDL',
+                                  label: 'Sao lưu dữ liệu',
                                   isActive: currentRoute == '/admin/backups',
                                 ),
                               ),

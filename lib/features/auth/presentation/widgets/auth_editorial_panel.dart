@@ -185,7 +185,7 @@ class AuthEditorialPanel extends StatelessWidget {
                     _buildTrustPillar(
                       icon: Icons.celebration,
                       text: appTr(
-                        'Tổ vai trò kiện và phân bổ ngân sách rõ ràng',
+                        'Tổ chức sự kiện và phân bổ ngân sách rõ ràng',
                       ),
                     ),
                   ],

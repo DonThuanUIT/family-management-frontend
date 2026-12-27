@@ -243,9 +243,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                             ),
                           ),
                           Text(
-                            appTr(
-                              'Cập nhật ma trận phân quyền và lưu vào lịch sử',
-                            ),
+                            appTr('Cập nhật phân quyền và lưu vào lịch sử'),
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.inkSecondary,
@@ -269,7 +267,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        appTr('Chọn Phạm Vi Đảm Trách:'),
+                        appTr('Chọn phạm vi phân quyền:'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
@@ -327,7 +325,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                             value: b.branchId,
                             child: Text(
                               appTr(
-                                '${b.branchName} ${b.hasRepresentative ? "(Đang có: ${b.representativeFullName})" : "(Khuyết Trưởng Chi)"}',
+                                '${b.branchName} ${b.hasRepresentative ? "(Đang có: ${b.representativeFullName})" : "(Chưa có Trưởng chi)"}',
                               ),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -401,7 +399,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     ),
                   const SizedBox(height: 10),
                   Text(
-                    appTr('Chọn Vai Trò Sự Kiện (Role):'),
+                    appTr('Chọn vai trò trong sự kiện:'),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
@@ -434,30 +432,31 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                 const SizedBox(height: 16),
 
                 // Step 2: Chọn Thành Viên
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          _buildStepBadge(2),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              appTr('Chọn Thành Viên Thụ Hưởng:'),
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.ink,
-                              ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildStepBadge(2),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            appTr('Chọn thành viên được phân quyền:'),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.ink,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.verified_user,
@@ -465,12 +464,14 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                           color: AppColors.emerald,
                         ),
                         SizedBox(width: 3),
-                        Text(
-                          appTr('Chỉ chọn TK Active'),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.emerald,
+                        Flexible(
+                          child: Text(
+                            appTr('Chỉ chọn tài khoản đang hoạt động'),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald,
+                            ),
                           ),
                         ),
                       ],
@@ -543,7 +544,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                                     SnackBar(
                                       content: Text(
                                         appTr(
-                                          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.',
+                                          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên đã kích hoạt.',
                                         ),
                                       ),
                                       backgroundColor: AppColors.danger,

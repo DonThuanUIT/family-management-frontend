@@ -148,10 +148,10 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
         content: Text(
           report.valid
               ? appTr(
-                  'Kiểm toán thành công: ${report.verifiedEntries}/${report.totalEntries} khối khớp chuỗi SHA-256.',
+                  'Kiểm tra thành công: ${report.verifiedEntries}/${report.totalEntries} giao dịch khớp mã SHA-256.',
                 )
               : appTr(
-                  'Cảnh báo: Phát hiện ${report.brokenLinks.length} sai lệch chuỗi SHA-256!',
+                  'Cảnh báo: Phát hiện ${report.brokenLinks.length} giao dịch sai lệch dữ liệu SHA-256!',
                 ),
         ),
         backgroundColor: report.valid ? AppColors.tealLedger : AppColors.danger,
@@ -388,7 +388,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                                 child: Text(
                                   state.auditErrorMessage ??
                                       appTr(
-                                        'Chưa xác minh chuỗi băm SHA-256 cho Sổ cái. Bấm "Kiểm toán lại" để kiểm tra toàn vẹn.',
+                                        'Chưa xác minh mã SHA-256 cho Sổ cái. Bấm "Kiểm tra lại" để kiểm tra toàn vẹn.',
                                       ),
                                   style: const TextStyle(
                                     fontSize: 12.5,
@@ -404,7 +404,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                                   Icons.verified_user_outlined,
                                   size: 16,
                                 ),
-                                label: Text(appTr('Kiểm toán lại')),
+                                label: Text(appTr('Kiểm tra lại')),
                               ),
                             ],
                           ),
@@ -621,7 +621,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                       )
                     : const Icon(Icons.fact_check_outlined, size: 15),
                 label: Text(
-                  state.isAuditing ? appTr('Đang kiểm...') : appTr('Kiểm toán'),
+                  state.isAuditing ? appTr('Đang kiểm...') : appTr('Kiểm tra'),
                 ),
               ),
               OutlinedButton.icon(
@@ -708,7 +708,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          appTr('Lịch sử dòng tiền khóa cố định'),
+                          appTr('Lịch sử dòng tiền không thể chỉnh sửa'),
                           style: TextStyle(
                             fontFamily: AppTypography.serif,
                             fontSize: 15.5,
@@ -808,7 +808,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                     Flexible(
                       child: Text(
                         appTr(
-                          'Bấm vào từng dòng để xem chứng thực SHA-256 64 ký tự • Tuyệt đối không có Sửa/Xóa.',
+                          'Bấm vào từng dòng để xem mã xác thực SHA-256 • Không cho phép Sửa hoặc Xóa.',
                         ),
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
@@ -822,11 +822,11 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                 Text(
                   isBroken
                       ? appTr(
-                          'Cảnh báo • ${state.integrityReport!.brokenLinks.length} sai lệch SHA-256',
+                          'Cảnh báo • ${state.integrityReport!.brokenLinks.length} giao dịch sai lệch SHA-256',
                         )
                       : (isVerified
                             ? appTr(
-                                'Toàn vẹn • $verifiedCount/$totalCount khối SHA-256',
+                                'Toàn vẹn • $verifiedCount/$totalCount giao dịch SHA-256',
                               )
                             : appTr('Chưa xác minh SHA-256')),
                   style: AppTypography.mono(

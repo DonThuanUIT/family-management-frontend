@@ -477,7 +477,7 @@ class _RegisterMemberScreenState extends ConsumerState<RegisterMemberScreen> {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      appTr('SỔ GHI NHẬN ĐÓNG GÓP'),
+                      appTr('HỒ SƠ GIA NHẬP GIA PHẢ'),
                       style: TextStyle(
                         color: Color(0xFFE2AA36),
                         fontSize: 12,

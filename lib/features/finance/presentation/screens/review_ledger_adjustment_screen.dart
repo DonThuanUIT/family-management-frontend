@@ -212,7 +212,7 @@ class _ReviewLedgerAdjustmentScreenState
         (state.currentFundBalance + selected.proposedAdjustmentAmount < 0);
 
     final mobileSubtitle = _mobileShowingDetail
-        ? appTr('Kiểm tra & khóa dữ liệu Sổ quỹ')
+        ? appTr('Kiểm tra & ghi nhận vào Sổ quỹ')
         : appTr('Chọn đề xuất cần kiểm tra');
 
     return Scaffold(
@@ -257,7 +257,7 @@ class _ReviewLedgerAdjustmentScreenState
                   ),
                   Text(
                     isStandaloneDesktop
-                        ? appTr('Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ')
+                        ? appTr('Trưởng tộc kiểm tra & ghi nhận vào Sổ quỹ')
                         : mobileSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -338,7 +338,7 @@ class _ReviewLedgerAdjustmentScreenState
                             Text(
                               desktopLayout
                                   ? appTr(
-                                      'Trưởng tộc kiểm tra & khóa dữ liệu Sổ quỹ',
+                                      'Trưởng tộc kiểm tra & ghi nhận vào Sổ quỹ',
                                     )
                                   : mobileSubtitle,
                               maxLines: 1,
@@ -544,7 +544,7 @@ class _ReviewLedgerAdjustmentScreenState
           Expanded(
             child: Text(
               appTr(
-                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.',
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền phê duyệt hoặc từ chối đề xuất điều chỉnh Sổ cái.',
               ),
               style: TextStyle(
                 fontSize: 13.5,
@@ -841,7 +841,7 @@ class _ReviewLedgerAdjustmentScreenState
         ? appTr('Phiên chỉ xem — Không có quyền phê duyệt hoặc từ chối.')
         : isSelfProposal
         ? appTr(
-            'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.',
+            'Nguyên tắc kiểm soát chéo: Bạn là người lập đề xuất này nên không thể tự phê duyệt hoặc từ chối.',
           )
         : isOverdraft
         ? appTr('Không thể phê duyệt do làm âm Quỹ chung; chỉ có thể Từ chối.')
@@ -981,7 +981,7 @@ class _ReviewLedgerAdjustmentScreenState
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
                   appTr(
-                    'Maker-Checker: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.',
+                    'Kiểm soát chéo: Người lập đề xuất không thể tự phê duyệt hoặc từ chối.',
                   ),
                   style: TextStyle(
                     fontSize: 12,

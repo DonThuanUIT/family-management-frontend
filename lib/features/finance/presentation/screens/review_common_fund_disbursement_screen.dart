@@ -255,7 +255,7 @@ class _ReviewCommonFundDisbursementScreenState
                   Text(
                     isStandaloneDesktop
                         ? appTr(
-                            'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ',
+                            'Trưởng tộc kiểm tra, xác thực mật khẩu & ghi Sổ quỹ',
                           )
                         : mobileSubtitle,
                     maxLines: 1,
@@ -337,7 +337,7 @@ class _ReviewCommonFundDisbursementScreenState
                             Text(
                               desktopLayout
                                   ? appTr(
-                                      'Trưởng tộc kiểm tra, xác thực mật khẩu & khóa dữ liệu Sổ quỹ',
+                                      'Trưởng tộc kiểm tra, xác thực mật khẩu & ghi Sổ quỹ',
                                     )
                                   : mobileSubtitle,
                               maxLines: 1,
@@ -537,7 +537,7 @@ class _ReviewCommonFundDisbursementScreenState
           Expanded(
             child: Text(
               appTr(
-                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc (ROLE_CLAN_HEAD) hoặc Quản trị viên (ROLE_ADMIN) mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.',
+                'Phiên hiện tại chỉ có quyền xem. Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền ký duyệt hoặc từ chối phiếu chi Quỹ chung.',
               ),
               style: TextStyle(
                 fontSize: 13.5,
@@ -880,7 +880,7 @@ class _ReviewCommonFundDisbursementScreenState
         ? appTr('Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.')
         : isSelfProposal
         ? appTr(
-            'Nguyên tắc Kiểm soát chéo (Maker-Checker): Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.',
+            'Nguyên tắc kiểm soát chéo: Bạn là người lập đề xuất chi này nên không thể tự ký duyệt hoặc từ chối.',
           )
         : isOverdraft
         ? appTr('Số dư Quỹ khả dụng không đủ; hệ thống khóa nút Ký duyệt.')
@@ -1020,7 +1020,7 @@ class _ReviewCommonFundDisbursementScreenState
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
                   appTr(
-                    'Maker-Checker: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.',
+                    'Kiểm soát chéo: Người lập đề xuất chi không thể tự ký duyệt hoặc từ chối.',
                   ),
                   style: TextStyle(
                     fontSize: 12,

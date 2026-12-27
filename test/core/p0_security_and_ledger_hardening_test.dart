@@ -672,7 +672,7 @@ void main() {
         expect(approveBtn.onPressed, isNull);
         expect(rejectBtn.onPressed, isNull);
         expect(
-          find.textContaining('Nguyên tắc Kiểm soát chéo (Maker-Checker)'),
+          find.textContaining('Nguyên tắc kiểm soát chéo'),
           findsOneWidget,
         );
       },

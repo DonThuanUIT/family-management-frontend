@@ -8,6 +8,245 @@ class _DynamicEnRule {
 final List<_DynamicEnRule> _kDynamicEnRules = [
   _DynamicEnRule(
     RegExp(
+      '^Thao\\ tác\\ bị\\ giới\\ hạn:\\ Bạn\\ chỉ\\ có\\ quyền\\ (.*?)\\ trong\\ phạm\\ vi\\ chi\\ nhánh\\ bạn\\ đại\\ diện\\ quản\\ lý\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Action restricted: You only have permission to ' +
+        (m.group(1) ?? '') +
+        ' within the branch you manage.',
+  ),
+  _DynamicEnRule(
+    RegExp('^Đã\\ tạm\\ khóa\\ tài\\ khoản\\ (.*?)\\.\$', dotAll: true),
+    (m) => 'Suspended account ' + (m.group(1) ?? '') + '.',
+  ),
+  _DynamicEnRule(
+    RegExp('^Đã\\ mở\\ khóa\\ tài\\ khoản\\ (.*?)\\.\$', dotAll: true),
+    (m) => 'Reactivated account ' + (m.group(1) ?? '') + '.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Dòng\\ họ\\ "(.*?)"\\ \\((.*?)\\)\\ sẽ\\ chuyển\\ sang\\ trạng\\ thái\\ tạm\\ ngưng\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Clan "' +
+        (m.group(1) ?? '') +
+        '" (' +
+        (m.group(2) ?? '') +
+        ') will be suspended.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Đã\\ chuyển\\ dòng\\ họ\\ (.*?)\\ sang\\ trạng\\ thái\\ tạm\\ ngưng\\.\$',
+      dotAll: true,
+    ),
+    (m) => 'Suspended clan ' + (m.group(1) ?? '') + '.',
+  ),
+  _DynamicEnRule(
+    RegExp('^Đã\\ kích\\ hoạt\\ lại\\ dòng\\ họ\\ (.*?)\\.\$', dotAll: true),
+    (m) => 'Reactivated clan ' + (m.group(1) ?? '') + '.',
+  ),
+  _DynamicEnRule(
+    RegExp('^Đang\\ làm\\ việc\\ với\\ dòng\\ họ:\\ (.*?)\$', dotAll: true),
+    (m) => 'Active clan: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Lỗi\\ kết\\ nối\\ máy\\ chủ:\\ (.*?)\$', dotAll: true),
+    (m) => 'Server connection error: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Mã\\ thành\\ viên:\\ (.*?)\$', dotAll: true),
+    (m) => 'Member ID: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Mã\\ tài\\ khoản:\\ (.*?)\$', dotAll: true),
+    (m) => 'Account ID: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Chế\\ độ\\ chỉ\\ xem:\\ (.*?)\$', dotAll: true),
+    (m) => 'Read-only mode: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Mã\\ xác\\ thực\\ thử\\ nghiệm:\\ (.*?)\$', dotAll: true),
+    (m) => 'Test verification code: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^TỔNG\\ ĐÓNG\\ GÓP\\ THEO\\ CHI\\ \\((.*?)\\)\$', dotAll: true),
+    (m) => 'BRANCH CONTRIBUTION SUMMARY (' + (m.group(1) ?? '') + ')',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Kiểm\\ tra\\ thành\\ công:\\ (.*?)/(.*?)\\ giao\\ dịch\\ khớp\\ mã\\ SHA\\-256\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Verification passed: ' +
+        (m.group(1) ?? '') +
+        '/' +
+        (m.group(2) ?? '') +
+        ' transactions match SHA-256.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Cảnh\\ báo:\\ Phát\\ hiện\\ (.*?)\\ giao\\ dịch\\ sai\\ lệch\\ dữ\\ liệu\\ SHA\\-256!\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Warning: Detected ' +
+        (m.group(1) ?? '') +
+        ' transactions with SHA-256 discrepancies!',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Cảnh\\ báo\\ •\\ (.*?)\\ giao\\ dịch\\ sai\\ lệch\\ SHA\\-256\$',
+      dotAll: true,
+    ),
+    (m) => 'Warning • ' + (m.group(1) ?? '') + ' SHA-256 discrepancies',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Toàn\\ vẹn\\ •\\ (.*?)/(.*?)\\ giao\\ dịch\\ SHA\\-256\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Verified • ' +
+        (m.group(1) ?? '') +
+        '/' +
+        (m.group(2) ?? '') +
+        ' transactions SHA-256',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Bất\\ biến\\ •\\ (.*?)/(.*?)\\ giao\\ dịch\\ SHA\\-256\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Immutable • ' +
+        (m.group(1) ?? '') +
+        '/' +
+        (m.group(2) ?? '') +
+        ' transactions SHA-256',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Giao\\ dịch\\ (.*?)\\ \\(dòng\\ \\#(.*?)\\):\\ (.*?)\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Transaction ' +
+        (m.group(1) ?? '') +
+        ' (row #' +
+        (m.group(2) ?? '') +
+        '): ' +
+        (m.group(3) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Kiểm\\ tra\\ giao\\ dịch\\ \\#(.*?)\$', dotAll: true),
+    (m) => 'Inspect transaction #' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Giao\\ dịch\\ \\#(.*?)\$', dotAll: true),
+    (m) => 'Transaction #' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Tại\\ giao\\ dịch\\ \\#(.*?)\$', dotAll: true),
+    (m) => 'At transaction #' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^GIAO\\ DỊCH\\ ĐIỀU\\ CHỈNH\\ LIÊN\\ QUAN\\ \\((.*?)\\)\$',
+      dotAll: true,
+    ),
+    (m) => 'RELATED ADJUSTMENTS (' + (m.group(1) ?? '') + ')',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^SHA\\-256:\\ Toàn\\ vẹn\\ (.*?)/(.*?)\\ giao\\ dịch\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'SHA-256: Verified ' +
+        (m.group(1) ?? '') +
+        '/' +
+        (m.group(2) ?? '') +
+        ' transactions',
+  ),
+  _DynamicEnRule(
+    RegExp('^SHA\\-256:\\ (.*?)\\ giao\\ dịch\\ sai\\ lệch\$', dotAll: true),
+    (m) => 'SHA-256: ' + (m.group(1) ?? '') + ' discrepant transactions',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Hệ\\ thống\\ phát\\ hiện\\ (.*?)\\ giao\\ dịch\\ có\\ dấu\\ hiệu\\ sai\\ lệch\\ dữ\\ liệu\\.\\ Không\\ thể\\ thực\\ hiện\\ kiểm\\ kê\\ năm\\ cho\\ tới\\ khi\\ kiểm\\ tra\\ lại\\ toàn\\ vẹn\\ dữ\\ liệu\\.\$',
+      dotAll: true,
+    ),
+    (m) => 'Detected ' + (m.group(1) ?? '') + ' transactions with potential data discrepancies. Annual audit cannot proceed until integrity is re-verified.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Hiện\\ còn\\ (.*?)\\ đề\\ xuất\\ điều\\ chỉnh\\ và\\ (.*?)\\ đề\\ xuất\\ chi\\ Quỹ\\ chung\\ đang\\ chờ\\ duyệt\\.\\ Vui\\ lòng\\ xử\\ lý\\ dứt\\ điểm\\ trước\\ khi\\ chốt\\ sổ\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'There are still ' +
+        (m.group(1) ?? '') +
+        ' adjustment proposals and ' +
+        (m.group(2) ?? '') +
+        ' disbursement requests pending approval. Please resolve them before closing the books.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Hệ\\ quả:\\ Ghi\\ nối\\ giao\\ dịch\\ chốt\\ số\\ dư\\ đầu\\ kỳ\\ \\((.*?)\\)\\ làm\\ số\\ dư\\ đầu\\ kỳ\\ năm\\ (.*?)\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'Result: Records an opening balance carry-forward (' +
+        (m.group(1) ?? '') +
+        ') for year ' +
+        (m.group(2) ?? '') +
+        '.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Sau\\ khi\\ xác\\ nhận,\\ hệ\\ thống\\ ghi\\ giao\\ dịch\\ chốt\\ số\\ dư\\ đầu\\ kỳ\\ \\((.*?)\\)\\ có\\ xác\\ thực\\ SHA\\-256\\ và\\ khóa\\ sổ\\ năm\\ (.*?)\\.\\ Thao\\ tác\\ này\\ không\\ thể\\ sửa\\ hoặc\\ xóa\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'After confirmation, the opening balance carry-forward (' +
+        (m.group(1) ?? '') +
+        ') is saved with SHA-256 verification and year ' +
+        (m.group(2) ?? '') +
+        ' is closed. This action cannot be edited or deleted.',
+  ),
+  _DynamicEnRule(
+    RegExp(
+      '^Hệ\\ thống\\ sẽ\\ tạo\\ Đề\\ xuất\\ điều\\ chỉnh\\ trị\\ giá\\ (.*?)\\ gắn\\ vào\\ giao\\ dịch\\ (.*?)\\ ở\\ trạng\\ thái\\ chờ\\ duyệt\\.\\ Sổ\\ năm\\ (.*?)\\ chỉ\\ chốt\\ sau\\ khi\\ điều\\ chỉnh\\ được\\ phê\\ duyệt\\.\$',
+      dotAll: true,
+    ),
+    (m) =>
+        'The system will create a pending adjustment proposal of ' +
+        (m.group(1) ?? '') +
+        ' linked to transaction ' +
+        (m.group(2) ?? '') +
+        '. Year ' +
+        (m.group(3) ?? '') +
+        ' will only close after the adjustment is approved.',
+  ),
+  _DynamicEnRule(
+    RegExp('^Mã\\ kiểm\\ chứng\\ trước:\\ (.*?)\$', dotAll: true),
+    (m) => 'Previous verification code: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^Mã\\ kiểm\\ chứng\\ hiện\\ tại:\\ (.*?)\$', dotAll: true),
+    (m) => 'Current verification code: ' + (m.group(1) ?? ''),
+  ),
+  _DynamicEnRule(
+    RegExp('^(.*?)\\ \\(Chưa\\ có\\ Trưởng\\ chi\\)\$', dotAll: true),
+    (m) => (m.group(1) ?? '') + ' (No Branch Head)',
+  ),
+  _DynamicEnRule(
+    RegExp(
       '^Kính\\ gửi\\ anh/chị\\ (.*?),\\ khoản\\ tạm\\ ứng\\ kinh\\ phí\\ (.*?)\\ cho\\ hạng\\ mục\\ "(.*?)"\\ đã\\ quá\\ hạn\\ nộp\\ chứng\\ từ\\ đối\\ soát\\ (.*?)\\ \\(hạn\\ chót:\\ (.*?)\\)\\.\\ Ban\\ Tổ\\ Chức\\ và\\ Thủ\\ quỹ\\ trân\\ trọng\\ đề\\ nghị\\ anh/chị\\ khẩn\\ trương\\ nộp\\ hóa\\ đơn/biên\\ lai\\ đối\\ soát\\ hoặc\\ hoàn\\ trả\\ kinh\\ phí\\ còn\\ dư\\ để\\ hoàn\\ tất\\ quyết\\ toán\\ sự\\ kiện\\.\$',
       dotAll: true,
     ),

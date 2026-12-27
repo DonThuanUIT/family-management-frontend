@@ -28,8 +28,8 @@ enum CommonFundExpenseCategoryEnum {
   ceremony(
     'Ceremony',
     'Đại lễ dòng họ',
-    'Giỗ Tổ, lễ hội cấp Thủy tộc',
-    'Chi tổ chức nghi lễ Đại lễ Giỗ Tổ Xuân cấp Thủy tộc và đón tiếp con cháu về dâng hương.',
+    'Giỗ Tổ, lễ hội toàn dòng họ',
+    'Chi tổ chức lễ Giỗ Tổ Xuân toàn dòng họ và đón tiếp con cháu về dâng hương.',
   ),
   other(
     'Other',

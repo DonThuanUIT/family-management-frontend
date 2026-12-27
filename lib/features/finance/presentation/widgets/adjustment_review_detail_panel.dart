@@ -291,7 +291,7 @@ class _AdjustmentReviewDetailPanelState
                       alignment: WrapAlignment.spaceBetween,
                       children: [
                         Text(
-                          appTr('KHOẢN BÙ TRỪ ĐỀ XUẤT'),
+                          appTr('KHOẢN ĐIỀU CHỈNH ĐỀ XUẤT'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -839,7 +839,7 @@ class _AdjustmentReviewDetailPanelState
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        appTr('Kho lưu trữ bảo mật nội bộ (Private Storage)'),
+                        appTr('Kho lưu trữ bảo mật nội bộ'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -950,7 +950,7 @@ class _AdjustmentReviewDetailPanelState
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      appTr('Đã Ghi Bút Toán Sổ Cái Bất Biến (SHA-256)'),
+                      appTr('Đã Ghi Giao Dịch Điều Chỉnh Vào Sổ Cái (SHA-256)'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -1025,7 +1025,7 @@ class _AdjustmentReviewDetailPanelState
                       children: [
                         Expanded(
                           child: Text(
-                            appTr('Mã băm khóa cố định (SHA-256):'),
+                            appTr('Mã xác thực SHA-256:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,

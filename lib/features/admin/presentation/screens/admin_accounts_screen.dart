@@ -34,6 +34,37 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
     super.dispose();
   }
 
+  String _displayAccountStatus(String status) {
+    switch (status.toLowerCase()) {
+      case 'active':
+        return appTr('Đang hoạt động');
+      case 'suspended':
+        return appTr('Tạm ngưng');
+      case 'deactivated':
+        return appTr('Đã khóa');
+      case 'pendingapproval':
+      case 'pending_approval':
+        return appTr('Chờ phê duyệt');
+      default:
+        return status;
+    }
+  }
+
+  String _displayRoleName(String role) {
+    switch (role) {
+      case 'ROLE_ADMIN':
+        return appTr('Quản trị viên');
+      case 'ROLE_CLAN_HEAD':
+        return appTr('Trưởng tộc');
+      case 'ROLE_BRANCH_HEAD':
+        return appTr('Trưởng chi');
+      case 'ROLE_MEMBER':
+        return appTr('Thành viên');
+      default:
+        return role;
+    }
+  }
+
   Future<void> _toggleAccountStatus(AdminAccountSummaryModel account) async {
     if (_isMutating) return;
     final nextStatus = account.isActive ? 'Suspended' : 'Active';
@@ -83,9 +114,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              appTr(
-                'Đã cập nhật trạng thái tài khoản ${account.accountId} sang $nextStatus.',
-              ),
+              account.isActive
+                  ? appTr('Đã tạm khóa tài khoản ${account.accountId}.')
+                  : appTr('Đã mở khóa tài khoản ${account.accountId}.'),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -222,12 +253,12 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                         for (final option in [
                           (label: appTr('Mọi vai trò'), value: null),
                           (label: appTr('Quản trị viên'), value: 'ROLE_ADMIN'),
-                          (label: 'ROLE_CLAN_HEAD', value: 'ROLE_CLAN_HEAD'),
+                          (label: appTr('Trưởng tộc'), value: 'ROLE_CLAN_HEAD'),
                           (
-                            label: 'ROLE_BRANCH_HEAD',
+                            label: appTr('Trưởng chi'),
                             value: 'ROLE_BRANCH_HEAD',
                           ),
-                          (label: 'ROLE_MEMBER', value: 'ROLE_MEMBER'),
+                          (label: appTr('Thành viên'), value: 'ROLE_MEMBER'),
                         ])
                           ChoiceChip(
                             label: Text(option.label),
@@ -254,7 +285,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                         for (final option in [
                           (label: appTr('Tất cả trạng thái'), value: null),
                           (label: appTr('Đang hoạt động'), value: 'Active'),
-                          (label: 'Suspended', value: 'Suspended'),
+                          (label: appTr('Tạm ngưng'), value: 'Suspended'),
                           (label: appTr('Đã khóa'), value: 'Deactivated'),
                         ])
                           ChoiceChip(
@@ -402,7 +433,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                   .map(
                                                     (r) => Chip(
                                                       label: Text(
-                                                        r,
+                                                        _displayRoleName(r),
                                                         style: const TextStyle(
                                                           fontSize: 10.5,
                                                         ),
@@ -416,7 +447,9 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                           ),
                                           DataCell(
                                             HeritageStatusBadge(
-                                              label: acc.accountStatus,
+                                              label: _displayAccountStatus(
+                                                acc.accountStatus,
+                                              ),
                                               tone: acc.isActive
                                                   ? HeritageBadgeTone.emerald
                                                   : HeritageBadgeTone.danger,
@@ -513,7 +546,10 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                     ),
                                                   ),
                                                   HeritageStatusBadge(
-                                                    label: acc.accountStatus,
+                                                    label:
+                                                        _displayAccountStatus(
+                                                          acc.accountStatus,
+                                                        ),
                                                     tone: acc.isActive
                                                         ? HeritageBadgeTone
                                                               .emerald
@@ -538,7 +574,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                                     .map(
                                                       (r) => Chip(
                                                         label: Text(
-                                                          r,
+                                                          _displayRoleName(r),
                                                           style:
                                                               const TextStyle(
                                                                 fontSize: 10.5,

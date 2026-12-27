@@ -47,7 +47,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
         content: Text(
           clan.isActive
               ? appTr(
-                  'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái Suspended.',
+                  'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ chuyển sang trạng thái tạm ngưng.',
                 )
               : appTr(
                   'Dòng họ "${clan.clanName}" (${clan.clanId}) sẽ được kích hoạt trở lại.',
@@ -84,9 +84,11 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              appTr(
-                'Đã cập nhật trạng thái dòng họ ${clan.clanId} sang $nextStatus.',
-              ),
+              clan.isActive
+                  ? appTr(
+                      'Đã chuyển dòng họ ${clan.clanId} sang trạng thái tạm ngưng.',
+                    )
+                  : appTr('Đã kích hoạt lại dòng họ ${clan.clanId}.'),
             ),
             backgroundColor: AppColors.emerald,
           ),
@@ -166,7 +168,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                             Expanded(
                               child: Text(
                                 appTr(
-                                  'Ngữ cảnh X-Clan-Id hiện tại: $selectedClanId',
+                                  'Đang làm việc với dòng họ: $selectedClanId',
                                 ),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
@@ -196,7 +198,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                         for (final option in [
                           (label: appTr('Tất cả'), value: null),
                           (label: appTr('Đang hoạt động'), value: 'Active'),
-                          (label: 'Suspended', value: 'Suspended'),
+                          (label: appTr('Tạm ngưng'), value: 'Suspended'),
                         ])
                           ChoiceChip(
                             label: Text(option.label),
@@ -314,7 +316,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                 HeritageStatusBadge(
                                                   label: clan.isActive
                                                       ? appTr('Đang hoạt động')
-                                                      : 'Suspended',
+                                                      : appTr('Tạm ngưng'),
                                                   tone: clan.isActive
                                                       ? HeritageBadgeTone
                                                             .emerald
@@ -340,7 +342,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                                 clan.clanId
                                                             ? appTr('Đang chọn')
                                                             : appTr(
-                                                                'Chọn ngữ cảnh',
+                                                                'Chọn làm việc',
                                                               ),
                                                       ),
                                                     ),
@@ -395,7 +397,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                               HeritageStatusBadge(
                                                 label: clan.isActive
                                                     ? appTr('Đang hoạt động')
-                                                    : 'Suspended',
+                                                    : appTr('Tạm ngưng'),
                                                 tone: clan.isActive
                                                     ? HeritageBadgeTone.emerald
                                                     : HeritageBadgeTone.danger,
@@ -438,7 +440,7 @@ class _AdminClansScreenState extends ConsumerState<AdminClansScreen> {
                                                 child: Text(
                                                   selectedClanId == clan.clanId
                                                       ? appTr('Đang chọn')
-                                                      : appTr('Chọn ngữ cảnh'),
+                                                      : appTr('Chọn làm việc'),
                                                 ),
                                               ),
                                               ElevatedButton(

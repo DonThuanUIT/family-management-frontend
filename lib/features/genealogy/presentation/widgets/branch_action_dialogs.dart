@@ -81,12 +81,29 @@ class _AddMemberToBranchDialogState
     super.dispose();
   }
 
+  DateTime? _parseBirthDate(String input) {
+    for (final pattern in const ['dd/MM/yyyy', 'yyyy-MM-dd']) {
+      try {
+        return DateFormat(pattern).parseStrict(input);
+      } on FormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
 
     try {
-      final birthDate = _birthYearController.text.trim();
+      final rawBirthDate = _birthYearController.text.trim();
+      final parsedBirthDate = rawBirthDate.isEmpty
+          ? null
+          : _parseBirthDate(rawBirthDate);
+      final birthDate = parsedBirthDate == null
+          ? null
+          : DateFormat('yyyy-MM-dd').format(parsedBirthDate);
       await ref
           .read(memberDemographicsProvider.notifier)
           .createMember(
@@ -99,7 +116,7 @@ class _AddMemberToBranchDialogState
                 'female': 'Female',
                 'other': 'Other',
               }[_gender]!,
-              dateOfBirth: birthDate.isEmpty ? null : birthDate,
+              dateOfBirth: birthDate,
               phoneNumber: _phoneController.text,
               email: _emailController.text,
               parentMemberId: _selectedParentMemberId,
@@ -256,7 +273,7 @@ class _AddMemberToBranchDialogState
                             items: [
                               DropdownMenuItem(
                                 value: 'male',
-                                child: Text('Nam'),
+                                child: Text(appTr('Nam')),
                               ),
                               DropdownMenuItem(
                                 value: 'female',
@@ -353,7 +370,7 @@ class _AddMemberToBranchDialogState
                       keyboardType: TextInputType.datetime,
                       decoration: InputDecoration(
                         labelText: appTr('Ngày sinh (tùy chọn)'),
-                        hintText: 'yyyy-MM-dd',
+                        hintText: 'dd/MM/yyyy',
                         prefixIcon: Icon(
                           Icons.calendar_today_outlined,
                           size: 18,
@@ -363,16 +380,14 @@ class _AddMemberToBranchDialogState
                       validator: (value) {
                         final date = value?.trim() ?? '';
                         if (date.isEmpty) return null;
-                        try {
-                          if (DateFormat('yyyy-MM-dd')
-                              .parseStrict(date)
-                              .isAfter(DateTime.now())) {
-                            return appTr('Ngày sinh không được ở tương lai.');
-                          }
-                        } on FormatException {
+                        final parsed = _parseBirthDate(date);
+                        if (parsed == null) {
                           return appTr(
-                            'Nhập ngày sinh theo định dạng yyyy-MM-dd.',
+                            'Nhập ngày sinh theo định dạng dd/MM/yyyy.',
                           );
+                        }
+                        if (parsed.isAfter(DateTime.now())) {
+                          return appTr('Ngày sinh không được ở tương lai.');
                         }
                         return null;
                       },

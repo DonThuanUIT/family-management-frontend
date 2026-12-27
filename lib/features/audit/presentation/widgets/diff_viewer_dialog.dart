@@ -350,7 +350,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         ),
                         tabs: [
                           Tab(text: appTr('So Sánh Trực Quan')),
-                          Tab(text: appTr('{ } Dữ Liệu Gốc (Raw JSON)')),
+                          Tab(text: appTr('{ } Dữ liệu gốc')),
                         ],
                       ),
                     ),
@@ -418,7 +418,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                           Flexible(
                             child: Text(
                               appTr(
-                                'Bản ghi kiểm toán bất biến (Audit Immutability) • Chống giả mạo',
+                                'Bản ghi lịch sử cố định • Chống chỉnh sửa',
                               ),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -466,9 +466,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                         SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            appTr(
-                              'Bản ghi kiểm toán bất biến (Audit Immutability)',
-                            ),
+                            appTr('Bản ghi lịch sử cố định'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -835,10 +833,10 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
     const encoder = JsonEncoder.withIndent('  ');
     final oldJsonStr = detail.oldValue != null
         ? encoder.convert(detail.oldValue)
-        : appTr('null (Không có dữ liệu trước thao tác)');
+        : appTr('Không có dữ liệu trước thao tác');
     final newJsonStr = detail.newValue != null
         ? encoder.convert(detail.newValue)
-        : appTr('null (Dữ liệu đã bị xóa)');
+        : appTr('Dữ liệu đã bị xóa');
 
     if (widget.isDesktop) {
       return Row(
@@ -847,7 +845,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           Expanded(
             child: _jsonPanel(
               context,
-              appTr('DỮ LIỆU CŨ (old_value JSON)'),
+              appTr('DỮ LIỆU TRƯỚC THAY ĐỔI'),
               oldJsonStr,
               AppColors.danger,
             ),
@@ -856,7 +854,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           Expanded(
             child: _jsonPanel(
               context,
-              appTr('DỮ LIỆU MỚI (new_value JSON)'),
+              appTr('DỮ LIỆU SAU THAY ĐỔI'),
               newJsonStr,
               AppColors.emerald,
             ),
@@ -869,14 +867,14 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
           children: [
             _jsonPanel(
               context,
-              appTr('DỮ LIỆU CŨ (old_value JSON)'),
+              appTr('DỮ LIỆU TRƯỚC THAY ĐỔI'),
               oldJsonStr,
               AppColors.danger,
             ),
             const SizedBox(height: 12),
             _jsonPanel(
               context,
-              appTr('DỮ LIỆU MỚI (new_value JSON)'),
+              appTr('DỮ LIỆU SAU THAY ĐỔI'),
               newJsonStr,
               AppColors.emerald,
             ),
@@ -945,7 +943,9 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     Clipboard.setData(ClipboardData(text: jsonContent));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(appTr('Đã sao chép JSON vào clipboard!')),
+                        content: Text(
+                          appTr('Đã sao chép dữ liệu vào bộ nhớ tạm!'),
+                        ),
                         duration: Duration(seconds: 1),
                       ),
                     );

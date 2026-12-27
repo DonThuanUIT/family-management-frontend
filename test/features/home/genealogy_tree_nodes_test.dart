@@ -90,7 +90,7 @@ void main() {
       const rootNode = GenealogyTreeDisplayNode(
         id: 'BR_ROOT',
         kind: GenealogyDisplayNodeKind.rootAncestor,
-        rootTag: 'Thủy Tổ',
+        rootTag: 'Cụ tổ',
         fullName: 'Cụ Nguyễn Đức Minh',
         subtitle: '1845 – 1912',
         branchName: 'Chi Gốc (Đại Tôn)',
@@ -136,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('genealogy-root-card')), findsOneWidget);
-      expect(find.text('Thủy Tổ'), findsOneWidget);
+      expect(find.text('Cụ tổ'), findsOneWidget);
       expect(find.text('Cụ Nguyễn Đức Minh'), findsOneWidget);
       expect(find.text('1845 – 1912'), findsOneWidget);
       expect(find.text('Đời Thứ 2 • Chi 1'), findsOneWidget);
@@ -212,7 +212,7 @@ void main() {
       const rootNode = GenealogyTreeDisplayNode(
         id: 'BR_ROOT',
         kind: GenealogyDisplayNodeKind.rootAncestor,
-        rootTag: 'Thủy Tổ',
+        rootTag: 'Cụ tổ',
         fullName: 'Cụ Nguyễn Đức Minh',
         subtitle: '1845 – 1912',
         branchName: 'Chi Gốc (Đại Tôn)',

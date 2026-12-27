@@ -162,7 +162,7 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    appTr('Quyền Hạn Trưởng Tộc (Clan Head)'),
+                                    appTr('Quyền hạn Trưởng tộc'),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,

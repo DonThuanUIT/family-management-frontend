@@ -210,7 +210,7 @@ class DualRbacSession {
       return null;
     }
     if (isBranchHead) {
-      return 'Thao tác bị giới hạn: Bạn chỉ có quyền $actionName trong phạm vi chi nhánh bạn đại diện quản lý (ROLE_BRANCH_HEAD).';
+      return 'Thao tác bị giới hạn: Bạn chỉ có quyền $actionName trong phạm vi chi nhánh bạn đại diện quản lý.';
     }
     return 'Bạn cần quyền Trưởng tộc hoặc Trưởng chi nhánh để $actionName.';
   }

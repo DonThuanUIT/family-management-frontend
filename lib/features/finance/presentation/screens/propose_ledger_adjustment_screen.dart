@@ -258,7 +258,7 @@ class _ProposeLedgerAdjustmentScreenState
               ),
               const SizedBox(height: 14),
               Text(
-                appTr('Đã Gửi Đề Xuất Bù Trừ Thành Công'),
+                appTr('Đã Gửi Đề Xuất Điều Chỉnh Thành Công'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTypography.serif,
@@ -1270,7 +1270,7 @@ class _ProposeLedgerAdjustmentScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appTr('Nguyên tắc Sổ cái Bất biến (SHA-256)'),
+                  appTr('Nguyên tắc Sổ cái không thể chỉnh sửa (SHA-256)'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -1280,7 +1280,7 @@ class _ProposeLedgerAdjustmentScreenState
                 SizedBox(height: 4),
                 Text(
                   appTr(
-                    'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được nối vào chuỗi băm SHA-256 và cập nhật Số dư Quỹ chung.',
+                    'Hệ thống không sửa hay xóa giao dịch gốc. Sau khi Trưởng tộc phê duyệt, một giao dịch điều chỉnh mới sẽ được ghi nhận (xác thực SHA-256) và cập nhật Số dư Quỹ chung.',
                   ),
                   style: TextStyle(
                     fontSize: 13,
@@ -1329,7 +1329,7 @@ class _ProposeLedgerAdjustmentScreenState
             ),
             icon: const Icon(Icons.send_rounded, size: 18),
             label: Text(
-              appTr('Gửi Đề Xuất Bù Trừ'),
+              appTr('Gửi Đề Xuất Điều Chỉnh'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ),
@@ -1427,7 +1427,7 @@ class _ProposeLedgerAdjustmentScreenState
               ),
               icon: const Icon(Icons.send_rounded, size: 18),
               label: Text(
-                appTr('Gửi Đề Xuất Bù Trừ'),
+                appTr('Gửi Đề Xuất Điều Chỉnh'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ),

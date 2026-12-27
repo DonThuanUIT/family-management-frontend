@@ -250,7 +250,7 @@ class _ProposeCommonFundDisbursementScreenState
               const SizedBox(height: 6),
               Text(
                 appTr(
-                  'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo in-app đã được gửi tới Trưởng tộc.',
+                  'Phiếu đề xuất đang ở trạng thái Chờ Trưởng tộc duyệt và thông báo trên ứng dụng đã được gửi tới Trưởng tộc.',
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, color: Color(0xFF58413F)),

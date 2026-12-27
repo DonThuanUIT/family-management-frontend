@@ -95,7 +95,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
         _previewData = null;
         _positionLinkPreview = null;
         _errorMessage = appTr(
-          'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).',
+          'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời hợp lệ.',
         );
       });
       return;

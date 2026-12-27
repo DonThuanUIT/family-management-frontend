@@ -94,9 +94,11 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               ? Icons.verified_user_outlined
               : Icons.help_outline_rounded);
     final badgeText = isBroken
-        ? appTr('Cảnh báo • ${report!.brokenLinks.length} sai lệch SHA-256')
+        ? appTr(
+            'Cảnh báo • ${report!.brokenLinks.length} giao dịch sai lệch SHA-256',
+          )
         : (isVerified
-              ? appTr('Bất biến • $verifiedCount/$totalCount khối SHA-256')
+              ? appTr('Bất biến • $verifiedCount/$totalCount giao dịch SHA-256')
               : appTr('Chưa xác minh SHA-256'));
 
     final badge = Container(
@@ -161,7 +163,7 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
             )
           : const Icon(Icons.fact_check_outlined, size: 17),
       label: Text(
-        isAuditing ? appTr('Đang kiểm toán...') : appTr('Kiểm toán chuỗi'),
+        isAuditing ? appTr('Đang kiểm tra...') : appTr('Kiểm tra toàn vẹn'),
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
@@ -602,7 +604,7 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 appTr(
-                  'Giao dịch ${firstBroken.transactionId} (khối #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
+                  'Giao dịch ${firstBroken.transactionId} (dòng #${firstBroken.chainIndex + 1}): ${firstBroken.reason}',
                 ),
                 style: const TextStyle(
                   fontSize: 12,
@@ -627,7 +629,9 @@ class ImmutableLedgerBrokenAlertBanner extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            child: Text(appTr('Kiểm tra khối #${firstBroken.chainIndex + 1}')),
+            child: Text(
+              appTr('Kiểm tra giao dịch #${firstBroken.chainIndex + 1}'),
+            ),
           );
 
           if (isCompact) {
@@ -823,7 +827,7 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
                       border: Border.all(color: const Color(0xFF99F6E4)),
                     ),
                     child: Text(
-                      appTr('Khối #$totalElements'),
+                      appTr('Giao dịch #$totalElements'),
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
@@ -1030,7 +1034,7 @@ class ImmutableLedgerDesktopTable extends StatelessWidget {
                       SizedBox(
                         width: 185,
                         child: Text(
-                          appTr('KHỐI & THỜI GIAN'),
+                          appTr('STT & THỜI GIAN'),
                           style: TextStyle(
                             fontFamily: AppTypography.monoFamily,
                             fontSize: 11,
@@ -1458,7 +1462,7 @@ class _DesktopLedgerRow extends StatelessWidget {
                           if (blockNumber != null) ...[
                             const SizedBox(height: 3),
                             Text(
-                              appTr('Tại khối #$blockNumber'),
+                              appTr('Tại giao dịch #$blockNumber'),
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 color: AppColors.inkMuted,

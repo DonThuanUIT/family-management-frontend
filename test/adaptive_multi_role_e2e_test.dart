@@ -871,10 +871,10 @@ void main() {
 
           expect(find.byType(FloatingActionButton), findsNothing);
           expect(find.byType(BottomNavigationBar), findsNothing);
-          expect(find.text('Tạo Lễ Mới'), findsOneWidget);
+          expect(find.text('Tạo Sự Kiện Mới'), findsOneWidget);
 
-          // Tap Tạo Lễ Mới -> CreateEventSheet inside Dialog
-          await tester.tap(find.text('Tạo Lễ Mới'));
+          // Tap Tạo Sự Kiện Mới -> CreateEventSheet inside Dialog
+          await tester.tap(find.text('Tạo Sự Kiện Mới'));
           await tester.pumpAndSettle();
           expect(find.byType(CreateEventSheet), findsOneWidget);
           expect(find.byType(Dialog), findsOneWidget);
@@ -1138,11 +1138,11 @@ void main() {
         await _pumpFrames(tester, 200);
 
         // Mobile: Card Stack shown, table headers hidden
-        expect(find.text('Xem So Sánh Chi Tiết (Diff)'), findsOneWidget);
+        expect(find.text('Xem chi tiết thay đổi'), findsOneWidget);
         expect(find.text('THỜI ĐIỂM'), findsNothing);
 
-        await tester.ensureVisible(find.text('Xem So Sánh Chi Tiết (Diff)'));
-        await tester.tap(find.text('Xem So Sánh Chi Tiết (Diff)'));
+        await tester.ensureVisible(find.text('Xem chi tiết thay đổi'));
+        await tester.tap(find.text('Xem chi tiết thay đổi'));
         await _pumpFrames(tester, 200);
         expect(find.byType(DiffViewerDialog), findsOneWidget);
         expect(find.byType(Dialog), findsNothing);
@@ -1156,7 +1156,7 @@ void main() {
         expect(find.text('THỜI ĐIỂM'), findsOneWidget);
         expect(find.text('NỘI DUNG TÓM TẮT'), findsOneWidget);
 
-        await tester.tap(find.text('Xem Diff'));
+        await tester.tap(find.text('Xem thay đổi'));
         await _pumpFrames(tester, 200);
         expect(find.byType(DiffViewerDialog), findsOneWidget);
         expect(find.byType(Dialog), findsOneWidget);

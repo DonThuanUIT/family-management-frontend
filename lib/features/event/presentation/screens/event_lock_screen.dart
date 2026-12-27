@@ -488,7 +488,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                     // Điều kiện 3: Toàn bộ công việc sự kiện đã hoàn thành (0 task chưa xong)
                     _buildChecklistCriterion(
                       title: appTr(
-                        '3. Toàn bộ công việc tổ vai trò kiện đã hoàn thành',
+                        '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành',
                       ),
                       subtitle: appTr(
                         'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Done.',

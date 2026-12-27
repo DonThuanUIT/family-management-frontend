@@ -181,7 +181,7 @@ class _HeritageShowcasePanel extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       appTr(
-                        'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ vai trò kiện chung của dòng họ dành cho mọi thế hệ con cháu.',
+                        'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ chức sự kiện chung của dòng họ dành cho mọi thế hệ con cháu.',
                       ),
                       style: TextStyle(
                         fontSize: 13.5,
@@ -212,7 +212,7 @@ class _HeritageShowcasePanel extends StatelessWidget {
                     SizedBox(height: 14),
                     _PillarItem(
                       icon: Icons.celebration_outlined,
-                      title: appTr('Tổ vai trò kiện chu đáo'),
+                      title: appTr('Tổ chức sự kiện chu đáo'),
                       subtitle: appTr(
                         'Lịch âm dương nhắc giỗ tổ, phân việc BTC và dự toán ngân sách.',
                       ),

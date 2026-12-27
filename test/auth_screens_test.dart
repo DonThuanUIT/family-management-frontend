@@ -122,7 +122,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('SỔ GHI NHẬN ĐÓNG GÓP'), findsOneWidget);
+      expect(find.text('HỒ SƠ GIA NHẬP GIA PHẢ'), findsOneWidget);
       expect(find.text('Ghi Tên Vào Gia Phả'), findsWidgets);
       expect(find.text('Họ và tên khai sinh *'), findsOneWidget);
       expect(find.text('Số điện thoại liên lạc *'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tạo dòng họ'), findsOneWidget);
-    expect(find.text('Quyền Hạn Trưởng Tộc (Clan Head)'), findsOneWidget);
+    expect(find.text('Quyền hạn Trưởng tộc'), findsOneWidget);
     expect(find.text('1. Thông Tin Dòng Họ'), findsOneWidget);
     expect(find.text('2. Thông Tin Trưởng Tộc'), findsOneWidget);
     expect(find.text('Đăng Ký & Xác Thực OTP'), findsOneWidget);

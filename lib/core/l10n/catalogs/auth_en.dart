@@ -4,8 +4,6 @@ const Map<String, String> kAuthEn = {
       '1. Primary Clan Role Permissions',
   '1. Thông Tin Dòng Họ': '1. Clan Information',
   '1. Thông tin đăng ký của bạn đã được chuyển tới Ban quản lý dòng họ.\n': '1. Your registration details have been submitted to the Clan Management Board.\n',
-  '2. Phân quyền Động Theo Sự kiện (EVENT_PERSONNEL)':
-      '2. Dynamic Event Permissions (EVENT_PERSONNEL)',
   '2. Thông Tin Trưởng Tộc': '2. Clan Head Information',
   '2. Trưởng tộc hoặc Trưởng chi sẽ đối soát danh tính để gắn đúng thế hệ và chi phái trên cây phả hệ.\n': '2. The Clan Head or Branch Head will verify your identity to place you in the right generation and branch on the family tree.\n',
   '3. Khi hồ sơ được phê duyệt, bạn có thể đăng nhập bằng Số điện thoại & Mật khẩu đã tạo.': '3. Once approved, you can sign in with the phone number & password you created.',
@@ -84,12 +82,10 @@ const Map<String, String> kAuthEn = {
   'Họ và tên Trưởng tộc *': 'Clan Head full name *',
   'Họ và tên khai sinh *': 'Legal full name *',
   'Họ và tên:': 'Full name:',
-  'Hồ Sơ Đã Ghi Vào Sổ đóng góp': 'Profile Recorded in Contribution Ledger',
   'Hồ sơ & Tài khoản hiện tại': 'Current Profile & Account',
   'Hồ sơ đề xuất gia nhập dòng họ của bạn đang được Trưởng tộc / Trưởng chi xem xét đối soát.': 'Your clan join request is currently under review by the Clan Head / Branch Head.',
   'Khác': 'Other',
   'Khôi phục mật khẩu': 'Password Recovery',
-  'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ vai trò kiện chung của dòng họ dành cho mọi thế hệ con cháu.': 'A shared space to preserve multi-generational genealogy, maintain transparent contributions, and organize clan events for all descendants.',
   'Không nhận được phản hồi sau khi cập nhật hồ sơ':
       'No response received after updating profile',
   'Không thể gửi mã OTP': 'Unable to send OTP code',
@@ -131,7 +127,6 @@ const Map<String, String> kAuthEn = {
   'Mã mời chung ghi danh vào phả hệ':
       'General invite code for genealogy registration',
   'Mã mời không hợp lệ. Mã mời chỉ gồm chữ cái, chữ số và dấu gạch ngang/gạch dưới.': 'Invalid invite code. Only letters, numbers, hyphens, and underscores are allowed.',
-  'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời có chứa mã (?code=...).': 'Invalid invite code. Please enter a code or paste an invite link containing (?code=...).',
   'Mã mời:': 'Invite Code:',
   'Mã này đã được gán sẵn tên và vị trí phả hệ. Bạn có thể kích hoạt tài khoản trực tiếp ngay lập tức mà không cần gửi đơn chờ Trưởng tộc phê duyệt.': 'This code is pre-assigned to a name and genealogy position. You can activate your account immediately without waiting for Clan Head approval.',
   'Mã xác thực OTP (6 chữ số) *': 'OTP Verification Code (6 digits) *',
@@ -188,7 +183,6 @@ const Map<String, String> kAuthEn = {
   'Quay lại chỉnh sửa thông tin đăng ký': 'Back to edit registration details',
   'Quay lại đăng nhập': 'Back to sign in',
   'Quy Trình Gia Nhập Phả Hệ': 'Genealogy Onboarding Process',
-  'Quyền Hạn Trưởng Tộc (Clan Head)': 'Clan Head Permissions',
   'Quyền bảo vệ danh dự & sự minh bạch của dòng họ được đảm bảo.':
       'The clan\'s honor, privacy, and transparency are protected.',
   'Quê quán / Gốc tích': 'Ancestral hometown / Origin',
@@ -209,7 +203,6 @@ const Map<String, String> kAuthEn = {
   'Số điện thoại liên lạc *': 'Contact phone number *',
   'Số điện thoại đăng nhập *': 'Sign-in phone number *',
   'Số điện thoại:': 'Phone number:',
-  'SỔ GHI NHẬN ĐÓNG GÓP': 'CONTRIBUTION LEDGER',
   'Sổ cái kiểm toán bất biến đối soát 1:1 sao kê ngân hàng':
       'Immutable audit ledger reconciled 1:1 with bank statements',
   'Sổ quỹ chung minh bạch': 'Transparent common fund ledger',
@@ -247,9 +240,6 @@ const Map<String, String> kAuthEn = {
   'Tối thiểu 6 ký tự': 'Minimum 6 characters',
   'Tối thiểu 6 ký tự để đăng nhập sau này':
       'Minimum 6 characters for future sign-in',
-  'Tổ vai trò kiện chu đáo': 'Well-organized clan events',
-  'Tổ vai trò kiện và phân bổ ngân sách rõ ràng':
-      'Well-organized events and clear budget allocation',
   'Tự phục vụ bảo mật tài khoản cá nhân':
       'Self-service personal account security',
   'Tự động khớp vào cây phả hệ qua mã liên kết thế hệ':
@@ -378,4 +368,13 @@ const Map<String, String> kAuthEn = {
   '“Cây có cội mới nở cành xanh ngọn,\nNước có nguồn mới bể rộng sông sâu.”': '“A tree with deep roots blooms with lush green branches,\nWater from a spring flows into vast seas and deep rivers.”',
   '“Cây có gốc mới nở cành xanh ngọn, nước có nguồn mới biển rộng sông sâu.”': '“A tree with deep roots blooms with lush green branches, water from a spring flows into vast seas and deep rivers.”',
   '• Đời thứ 3': '• Generation 3',
+  '2. Phân quyền theo sự kiện': '2. Event-Level Permissions',
+  'Mã mời không hợp lệ. Vui lòng nhập mã mời hoặc dán liên kết mời hợp lệ.': 'Invalid invite code. Please enter an invite code or paste a valid invite link.',
+  'Hồ Sơ Gia Nhập Đã Được Ghi Nhận': 'Join Request Recorded',
+  'Quyền hạn Trưởng tộc': 'Clan Head Permissions',
+  'HỒ SƠ GIA NHẬP GIA PHẢ': 'GENEALOGY JOIN APPLICATION',
+  'Tổ chức sự kiện và phân bổ ngân sách rõ ràng':
+      'Well-organized events and clear budget allocation',
+  'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ chức sự kiện chung của dòng họ dành cho mọi thế hệ con cháu.': 'A shared space to preserve multi-generational genealogy, maintain transparent contributions, and organize clan events for all descendants.',
+  'Tổ chức sự kiện chu đáo': 'Well-organized clan events',
 };

@@ -579,7 +579,7 @@ void main() {
   );
 
   testWidgets(
-    'Clicking Kiểm toán chuỗi invokes verifyLedgerIntegrity and shows broken-link banner',
+    'Clicking Kiểm tra toàn vẹn invokes verifyLedgerIntegrity and shows broken-link banner',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -617,7 +617,7 @@ void main() {
         verifiedAt: DateTime(2026, 11, 27, 16, 5),
       );
 
-      await tester.tap(find.text('Kiểm toán chuỗi'));
+      await tester.tap(find.text('Kiểm tra toàn vẹn'));
       await tester.pumpAndSettle();
 
       expect(repo.verifyCallCount, 2);
@@ -625,7 +625,7 @@ void main() {
         find.text('Cảnh báo bảo mật: Phát hiện 1 sai lệch chuỗi SHA-256'),
         findsOneWidget,
       );
-      expect(find.text('Kiểm tra khối #3'), findsOneWidget);
+      expect(find.text('Kiểm tra giao dịch #3'), findsOneWidget);
       expect(find.text('Sai lệch'), findsOneWidget);
     },
   );
@@ -660,7 +660,7 @@ void main() {
       expect(find.text('Chứng thực chuỗi SHA-256'), findsOneWidget);
       expect(find.text(hash2), findsOneWidget);
       expect(find.text(hash1), findsOneWidget);
-      expect(find.text('BÚT TOÁN BÙ TRỪ LIÊN QUAN (1)'), findsOneWidget);
+      expect(find.text('GIAO DỊCH ĐIỀU CHỈNH LIÊN QUAN (1)'), findsOneWidget);
       // Expect 2 buttons with text 'Đề xuất bù trừ' (banner + drawer footer)
       expect(find.text('Đề xuất điều chỉnh'), findsNWidgets(2));
 

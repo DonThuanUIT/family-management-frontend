@@ -125,10 +125,10 @@ class AnnualAuditPreFlightStrip extends StatelessWidget {
                 ? Icons.help_outline_rounded
                 : Icons.warning_amber_rounded),
       label: isShaValid
-          ? appTr('SHA-256: Toàn vẹn $verifiedEntries/$totalEntries khối')
+          ? appTr('SHA-256: Toàn vẹn $verifiedEntries/$totalEntries giao dịch')
           : (isShaUnverified
                 ? appTr('SHA-256: Chưa xác minh (không thể chốt)')
-                : appTr('SHA-256: $brokenLinksCount điểm gãy')),
+                : appTr('SHA-256: $brokenLinksCount giao dịch sai lệch')),
       bg: isShaValid
           ? const Color(0xFFECFDF5)
           : (isShaUnverified
@@ -303,7 +303,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     appTr(
-                      'Hệ thống phát hiện $brokenLinksCount điểm gãy chuỗi mã băm. Không thể thực hiện kiểm kê năm cho tới khi điều tra toàn vẹn dữ liệu.',
+                      'Hệ thống phát hiện $brokenLinksCount giao dịch có dấu hiệu sai lệch dữ liệu. Không thể thực hiện kiểm kê năm cho tới khi kiểm tra lại toàn vẹn dữ liệu.',
                     ),
                     style: const TextStyle(
                       fontSize: 12.5,
@@ -324,7 +324,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.shield_outlined, size: 16),
-              label: Text(appTr('Kiểm toán chuỗi SHA-256')),
+              label: Text(appTr('Kiểm tra chuỗi SHA-256')),
             ),
           ],
         ),
@@ -365,7 +365,7 @@ class AnnualAuditPreFlightBlockerBanner extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   appTr(
-                    'Hiện còn $pendingAdjustmentCount đề xuất điều chỉnh và $pendingDisbursementCount đề xuất chi Quỹ chung ở trạng thái Pending. Vui lòng xử lý dứt điểm trước khi chốt sổ.',
+                    'Hiện còn $pendingAdjustmentCount đề xuất điều chỉnh và $pendingDisbursementCount đề xuất chi Quỹ chung đang chờ duyệt. Vui lòng xử lý dứt điểm trước khi chốt sổ.',
                   ),
                   style: const TextStyle(
                     fontSize: 12.5,
@@ -956,7 +956,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
       ctaColor = const Color(0xFF8B1E1E);
       ctaIcon = Icons.lock_outline_rounded;
       outcomeHint = appTr(
-        'Hệ quả: Ghi nối giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(systemBalance)}) làm số dư đầu kỳ năm ${selectedYear + 1}.',
+        'Hệ quả: Ghi nối giao dịch chốt số dư đầu kỳ (${AppFormatters.formatVnd(systemBalance)}) làm số dư đầu kỳ năm ${selectedYear + 1}.',
       );
     }
 
@@ -999,7 +999,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      appTr('So sánh trực tiếp với running_balance mới nhất'),
+                      appTr('So sánh trực tiếp với số dư sổ quỹ mới nhất'),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: Color(0xFF78655C),
@@ -1037,7 +1037,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appTr('Số dư Sổ cái (running_balance)'),
+                      appTr('Số dư Sổ cái hiện tại'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1201,7 +1201,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   appTr(
-                    'Khi khớp số dư, hệ thống khóa giao dịch chốt đầu kỳ vào chuỗi đối chiếu SHA-256, đảm bảo bất biến .',
+                    'Khi khớp số dư, hệ thống lưu giao dịch chốt đầu kỳ vào sổ quỹ có xác thực SHA-256, đảm bảo không thể chỉnh sửa.',
                   ),
                   style: TextStyle(
                     fontSize: 11.5,
@@ -1275,7 +1275,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                   ),
                 ),
                 _MiniOutcomeBadge(
-                  label: 'Matched',
+                  label: appTr('Khớp số dư'),
                   color: const Color(0xFF0F766E),
                   border: const Color(0xFF99F6E4),
                 ),
@@ -1333,7 +1333,7 @@ class AnnualAuditReconcilePanel extends StatelessWidget {
                 ),
               ),
               _MiniOutcomeBadge(
-                label: 'DiscrepancyDetected',
+                label: appTr('Phát hiện lệch'),
                 color: fg,
                 border: border,
               ),
@@ -1447,7 +1447,7 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
               child: Column(
                 children: [
                   _ConfirmRow(
-                    label: appTr('Số dư Sổ cái (running_balance):'),
+                    label: appTr('Số dư Sổ cái hiện tại:'),
                     value: AppFormatters.formatVnd(systemBalance),
                   ),
                   const SizedBox(height: 8),
@@ -1485,10 +1485,10 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
               child: Text(
                 isMatched
                     ? appTr(
-                        'Sau khi xác nhận, hệ thống ghi giao dịch OpeningBalanceCarryForward (${AppFormatters.formatVnd(actualBalance)}) nối chuỗi SHA-256 và khóa chốt năm $auditYear. Thao tác này không thể sửa hoặc xóa.',
+                        'Sau khi xác nhận, hệ thống ghi giao dịch chốt số dư đầu kỳ (${AppFormatters.formatVnd(actualBalance)}) có xác thực SHA-256 và khóa sổ năm $auditYear. Thao tác này không thể sửa hoặc xóa.',
                       )
                     : appTr(
-                        'Hệ thống sẽ tạo Đề xuất điều chỉnh trị giá ${formatSignedLedgerVnd(diff)} gắn vào giao dịch $referenceTransactionId ở trạng thái Pending. Sổ năm $auditYear chỉ chốt sau khi điều chỉnh được phê duyệt.',
+                        'Hệ thống sẽ tạo Đề xuất điều chỉnh trị giá ${formatSignedLedgerVnd(diff)} gắn vào giao dịch $referenceTransactionId ở trạng thái chờ duyệt. Sổ năm $auditYear chỉ chốt sau khi điều chỉnh được phê duyệt.',
                       ),
                 style: TextStyle(
                   fontSize: 12.5,
@@ -1529,7 +1529,7 @@ class AnnualAuditConfirmDialog extends StatelessWidget {
           ),
           child: Text(
             isMatched
-                ? appTr('Xác nhận chốt & Khóa cố định SHA-256')
+                ? appTr('Xác nhận chốt sổ & Lưu SHA-256')
                 : appTr('Xác nhận tạo Đề xuất điều chỉnh'),
           ),
         ),
@@ -1768,7 +1768,7 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             children: [
                               Text(
                                 appTr(
-                                  'Khóa cố định Sổ cái Bất biến (OpeningBalanceCarryForward)',
+                                  'Đã lưu giao dịch chốt số dư đầu kỳ (SHA-256)',
                                 ),
                                 style: TextStyle(
                                   fontSize: 12.5,
@@ -1804,7 +1804,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                               closing.recordHash.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             Text(
-                              'previousHash: ${shortLedgerHash(closing.previousHash)}',
+                              appTr(
+                                'Mã kiểm chứng trước: ${shortLedgerHash(closing.previousHash)}',
+                              ),
                               style: AppTypography.mono(
                                 fontSize: 11.5,
                                 color: AppColors.inkSecondary,
@@ -1812,7 +1814,9 @@ class AnnualAuditSealedReceiptCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'recordHash: ${shortLedgerHash(closing.recordHash)}',
+                              appTr(
+                                'Mã kiểm chứng hiện tại: ${shortLedgerHash(closing.recordHash)}',
+                              ),
                               style: AppTypography.mono(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -1985,7 +1989,7 @@ class AnnualAuditDiscrepancyResultCard extends StatelessWidget {
                           ),
                           child: Text(
                             appTr(
-                              'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT BÙ TRỪ',
+                              'PHÁT HIỆN LỆCH SỐ DƯ • ĐÃ TẠO ĐỀ XUẤT ĐIỀU CHỈNH',
                             ),
                             style: TextStyle(
                               fontSize: 11,
@@ -2289,7 +2293,7 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFDFD8D0)),
                 ),
                 child: Text(
-                  appTr('Chế độ Thành viên — Chỉ đọc (RBAC)'),
+                  appTr('Chế độ Thành viên — Chỉ xem'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
@@ -2309,7 +2313,7 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 appTr(
-                  'Chỉ Trưởng tộc (CLAN_HEAD) hoặc Quản trị viên (ADMIN) mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.',
+                  'Chỉ Trưởng tộc hoặc Quản trị viên mới có quyền nhập số kiểm đếm và xác nhận chốt biên bản kiểm kê hằng năm. Bạn có thể theo dõi số dư Sổ cái và tra cứu minh bạch toàn bộ Lịch sử biên bản.',
                 ),
                 style: TextStyle(
                   fontSize: 13,
@@ -2332,7 +2336,7 @@ class AnnualAuditMemberReadOnlyCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          appTr('Số dư Sổ cái hiện tại (running_balance)'),
+                          appTr('Số dư Sổ cái hiện tại'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -2834,7 +2838,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             isMatched
-                ? appTr('Biên Bản Khớp Số Dư (Matched)')
+                ? appTr('Biên Bản Khớp Số Dư')
                 : appTr('Biên Bản Phát Hiện Độ Lệch'),
             style: const TextStyle(
               fontFamily: AppTypography.serif,
@@ -2980,7 +2984,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Chuỗi khóa cố định SHA-256'),
+                        appTr('Mã xác thực SHA-256'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -2989,7 +2993,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'previousHash: ${closing.previousHash}',
+                        appTr('Mã kiểm chứng trước: ${closing.previousHash}'),
                         style: AppTypography.mono(
                           fontSize: 11,
                           color: AppColors.inkSecondary,
@@ -2997,7 +3001,7 @@ class AnnualAuditDetailDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'recordHash: ${closing.recordHash}',
+                        appTr('Mã kiểm chứng hiện tại: ${closing.recordHash}'),
                         style: AppTypography.mono(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
