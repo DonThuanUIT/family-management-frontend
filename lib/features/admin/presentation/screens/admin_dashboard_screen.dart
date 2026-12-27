@@ -50,7 +50,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                       HeritagePageHeader(
                         title: appTr('Cổng Quản Trị Hệ Thống'),
                         subtitle: appTr(
-                          'Theo dõi toàn cảnh đa dòng họ, tài khoản, quỹ chung và vận hành sao lưu CSDL.',
+                          'Theo dõi toàn cảnh đa dòng họ, tài khoản, quỹ chung và vận hành sao lưu dữ liệu.',
                         ),
                         badges: [
                           HeritageStatusBadge(
@@ -219,7 +219,9 @@ class _DashboardBody extends ConsumerWidget {
             _QuickNavCard(
               icon: Icons.assured_workload_outlined,
               title: appTr('Quản Lý Dòng Họ'),
-              subtitle: appTr('Tra cứu, tạm ngưng / kích hoạt, chọn ngữ cảnh'),
+              subtitle: appTr(
+                'Tra cứu, tạm ngưng / kích hoạt, chọn dòng họ làm việc',
+              ),
               onTap: () => context.go('/admin/clans'),
               width: isDesktop ? 290 : double.infinity,
             ),

@@ -127,7 +127,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    appTr('Lỗi kết nối máy chủ API: $err'),
+                                    appTr('Lỗi kết nối máy chủ: $err'),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontFamily: AppTypography.sans,
@@ -1043,7 +1043,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                             ),
                           ),
 
-                          // Nút Xem Diff
+                          // Nút Xem thay đổi
                           SizedBox(
                             width: 110,
                             child: Align(
@@ -1057,7 +1057,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   Icons.compare_arrows,
                                   size: 14,
                                 ),
-                                label: const Text('Xem Diff'),
+                                label: const Text('Xem thay đổi'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.primary,
                                   side: const BorderSide(
@@ -1266,12 +1266,12 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Nút Xem Diff lớn chuẩn 48px trên Mobile
+              // Nút Xem thay đổi lớn chuẩn 48px trên Mobile
               OutlinedButton.icon(
                 onPressed: () =>
                     showDiffViewer(context: context, auditId: item.auditId),
                 icon: const Icon(Icons.compare_arrows, size: 18),
-                label: Text(appTr('Xem So Sánh Chi Tiết (Diff)')),
+                label: Text(appTr('Xem chi tiết thay đổi')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.primary, width: 1.5),

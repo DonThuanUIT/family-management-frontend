@@ -151,7 +151,7 @@ class _ApproveDisbursementPasswordDialogState
                 ),
                 Text(
                   appTr(
-                    'Trưởng tộc nhập mật khẩu tài khoản để xuất Quỹ chung & ghi Sổ cái SHA-256',
+                    'Trưởng tộc nhập mật khẩu tài khoản để duyệt chi Quỹ chung & lưu Sổ cái',
                   ),
                   style: TextStyle(fontSize: 12, color: Color(0xFF58413F)),
                 ),
@@ -211,7 +211,7 @@ class _ApproveDisbursementPasswordDialogState
                 ),
                 child: Text(
                   appTr(
-                    'Xác thực lớp 2 bắt buộc: Sau khi xác nhận mật khẩu đúng, hệ thống sẽ ghi giao dịch chi bất biến vào Sổ cái (SHA-256) và không thể hoàn tác.',
+                    'Xác thực bảo mật: Sau khi nhập đúng mật khẩu, hệ thống sẽ ghi nhận khoản chi vào Sổ cái (xác thực SHA-256) và không thể hoàn tác.',
                   ),
                   style: TextStyle(
                     fontSize: 12.5,

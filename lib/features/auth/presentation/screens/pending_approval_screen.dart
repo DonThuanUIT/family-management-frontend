@@ -49,7 +49,7 @@ class PendingApprovalScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      appTr('Hồ Sơ Đã Ghi Vào Sổ đóng góp'),
+                      appTr('Hồ Sơ Gia Nhập Đã Được Ghi Nhận'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 22,

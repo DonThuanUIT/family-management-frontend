@@ -251,7 +251,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
               elevation: 4,
               icon: const Icon(Icons.add, size: 20),
               label: Text(
-                appTr('Khởi Điển Sự Kiện'),
+                appTr('Tạo Sự Kiện Mới'),
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ),
@@ -415,7 +415,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                 ),
                                 child: Text(
                                   appTr(
-                                    '${eventState.events.length} Điển Lễ Niên Vụ',
+                                    '${eventState.events.length} sự kiện trong năm',
                                   ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
@@ -498,7 +498,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           ),
                           child: Text(
                             appTr(
-                              '${eventState.events.length} Điển Lễ Niên Vụ',
+                              '${eventState.events.length} sự kiện trong năm',
                             ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
@@ -685,7 +685,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
     final createBtn = ElevatedButton.icon(
       onPressed: _openCreateEventSheet,
       icon: const Icon(Icons.add, size: 16),
-      label: Text(appTr('Tạo Lễ Mới')),
+      label: Text(appTr('Tạo Sự Kiện Mới')),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

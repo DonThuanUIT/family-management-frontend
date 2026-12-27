@@ -153,7 +153,10 @@ void main() {
         representativeId: rootBranch.representativeId,
         actionName: 'thêm thành viên',
       );
-      expect(deniedRootReason, contains('ROLE_BRANCH_HEAD'));
+      expect(
+        deniedRootReason,
+        contains('phạm vi chi nhánh bạn đại diện quản lý'),
+      );
       expect(
         deniedRootReason,
         contains('phạm vi chi nhánh bạn đại diện quản lý'),

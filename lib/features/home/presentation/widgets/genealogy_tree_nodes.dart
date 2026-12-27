@@ -52,7 +52,7 @@ class GenealogyTreeDisplayNode {
     required this.id,
     required this.kind,
     this.pillLabel,
-    this.rootTag = 'Thủy Tổ',
+    this.rootTag = 'Cụ tổ',
     required this.fullName,
     required this.subtitle,
     required this.branchName,
@@ -872,7 +872,7 @@ class DescendantMemberNodeCard extends StatelessWidget {
                                   ? appTr('${node.descendantCount} con cháu')
                                   : (node.isDeceased
                                         ? appTr('Đã mất')
-                                        : appTr('Đương sống')),
+                                        : appTr('Còn sống')),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

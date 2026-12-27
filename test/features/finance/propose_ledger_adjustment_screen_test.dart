@@ -430,7 +430,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Xác Nhận Gửi Đề Xuất Bù Trừ'), findsOneWidget);
+      expect(find.text('Xác Nhận Gửi Đề Xuất Điều Chỉnh'), findsOneWidget);
       await tester.tap(
         find.byKey(const Key('confirm_submit_adjustment_button')),
       );
@@ -451,7 +451,7 @@ void main() {
       await tester.tap(find.text('Xem Lịch Sử'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Lịch Sử Đề Xuất Bù Trừ Sổ Cái'), findsOneWidget);
+      expect(find.text('Lịch Sử Đề Xuất Điều Chỉnh Sổ Cái'), findsOneWidget);
       expect(find.text('LAR00NEW123456789'), findsOneWidget);
       expect(
         find.textContaining('Chưa đính kèm biên bản xác nhận'),

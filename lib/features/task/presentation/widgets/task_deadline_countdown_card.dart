@@ -170,7 +170,7 @@ class _TaskDeadlineCountdownCardState extends State<TaskDeadlineCountdownCard> {
                         SizedBox(height: 2),
                         Text(
                           appTr(
-                            'Báo động vượt cấp đã được gửi tự động tới Ban tổ vai trò kiện.',
+                            'Báo động vượt cấp đã được gửi tự động tới Ban tổ chức sự kiện.',
                           ),
                           style: TextStyle(
                             color: Color(0xFFFFCDD2),

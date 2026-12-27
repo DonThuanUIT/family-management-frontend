@@ -214,7 +214,7 @@ class _ApproveLedgerAdjustmentDialogState
                 ),
                 child: Text(
                   appTr(
-                    'Lưu ý bảo mật Sổ cái bất biến (SHA-256): Hệ thống sẽ tạo một giao dịch mới và nối vào chuỗi băm của dòng họ. Sau khi xác nhận không thể hủy bỏ.',
+                    'Lưu ý bảo mật Sổ cái (SHA-256): Hệ thống sẽ tạo giao dịch điều chỉnh mới và lưu cố định vào sổ quỹ. Sau khi xác nhận không thể hủy bỏ.',
                   ),
                   style: TextStyle(
                     fontSize: 12.5,
@@ -311,7 +311,7 @@ class _ApproveLedgerAdjustmentDialogState
               ),
               const SizedBox(height: 14),
               Text(
-                appTr('Mật khẩu xác nhận (Trưởng tộc / Admin) *'),
+                appTr('Mật khẩu xác nhận (Trưởng tộc / Quản trị viên) *'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
@@ -333,7 +333,7 @@ class _ApproveLedgerAdjustmentDialogState
                 },
                 decoration: InputDecoration(
                   hintText: appTr(
-                    'Nhập mật khẩu tài khoản để khóa cố định SHA-256...',
+                    'Nhập mật khẩu tài khoản để xác nhận & lưu sổ...',
                   ),
                   hintStyle: const TextStyle(
                     fontSize: 13.5,
@@ -446,7 +446,7 @@ class _ApproveLedgerAdjustmentDialogState
                   : const Icon(Icons.check_rounded, size: 18),
               label: Text(
                 _submitting
-                    ? appTr('Đang khóa cố định...')
+                    ? appTr('Đang xác nhận & lưu sổ...')
                     : appTr('Xác Nhận Phê Duyệt & Ghi Sổ Cái'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
@@ -573,7 +573,7 @@ class _RejectLedgerAdjustmentDialogState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appTr('Từ Chối Đề Xuất Bù Trừ'),
+                  appTr('Từ Chối Đề Xuất Điều Chỉnh'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

@@ -133,7 +133,7 @@ void main() {
 
       await tester.pump();
       expect(find.byType(BranchContributionPill), findsOneWidget);
-      expect(find.text('CÔNG ĐỨC ĐỆ QUY'), findsNothing);
+      expect(find.text('TỔNG ĐÓNG GÓP THEO CHI'), findsNothing);
       expect(find.byType(SizedBox), findsWidgets);
     });
 
@@ -215,7 +215,7 @@ void main() {
       );
 
       await tester.pumpAndSettle();
-      expect(find.textContaining('CÔNG ĐỨC ĐỆ QUY'), findsOneWidget);
+      expect(find.textContaining('TỔNG ĐÓNG GÓP THEO CHI'), findsOneWidget);
       expect(find.text('∑ Tổng đóng góp:'), findsOneWidget);
       expect(find.text('Cơ cấu'), findsOneWidget);
     });
@@ -333,7 +333,7 @@ void main() {
 
       expect(find.text('Tổng hợp đóng góp theo chi'), findsOneWidget);
       expect(find.text('Công thức tính tổng nhánh:'), findsOneWidget);
-      expect(find.text('Phân Rã Đóng Góp Thành Phần'), findsOneWidget);
+      expect(find.text('Chi tiết đóng góp từng phần'), findsOneWidget);
       expect(find.text('Chi Bác Tuấn'), findsOneWidget);
       expect(
         find.text('Xác nhận Sổ đóng góp theo chi (PDF Dấu Đỏ)'),

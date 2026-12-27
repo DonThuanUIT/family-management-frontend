@@ -254,7 +254,7 @@ void main() {
       expect(find.text('Chuyển Bước →'), findsNothing);
       expect(find.text('Xem Lịch sử'), findsNothing);
 
-      // 3. RegistrationOpen past deadline -> "Hết Hạn Ghi Danh"
+      // 3. RegistrationOpen past deadline -> "Hết hạn đăng ký"
       await tester.pumpWidget(
         cardFor(
           EventModel(
@@ -270,7 +270,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Hết Hạn Ghi Danh'), findsOneWidget);
+      expect(find.text('Hết hạn đăng ký'), findsOneWidget);
     },
   );
 

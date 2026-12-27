@@ -98,7 +98,7 @@ class _TaskBudgetBreakdownSectionState
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      appTr('Phân Rã Hạng Mục Chi Tiêu'),
+                      appTr('Chi Tiết Hạng Mục Chi Tiêu'),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
@@ -438,7 +438,7 @@ class _TaskBudgetBreakdownSectionState
                   const SizedBox(height: 4),
                   _buildDetailRow(
                     label: isOver
-                        ? appTr('Bội chi định mức:')
+                        ? appTr('Chi vượt dự toán:')
                         : appTr('Dư khả dụng còn lại:'),
                     value: isOver
                         ? '-${currencyFormatter.format((task.totalCommitted - task.advanceBudget).abs())}'

@@ -36,7 +36,6 @@ const Map<String, String> kContributionEn = {
   'Bỏ chọn tất cả': 'Deselect all',
   'Bỏ lọc': 'Clear filter',
   'CHI TIẾT CÁC KHOẢN ĐÓNG GÓP': 'CONTRIBUTION DETAILS',
-  'CHI TIẾT PHÂN RÃ': 'ALLOCATION BREAKDOWN',
   'CHUYỂN KHOẢN': 'BANK TRANSFER',
   'CHỌN VẬT PHẨM XEM TRƯỚC TEM:': 'SELECT ITEM TO PREVIEW TAG:',
   'CHỜ XỬ LÝ': 'PENDING',
@@ -227,7 +226,6 @@ const Map<String, String> kContributionEn = {
   'Nhà bia tổ dòng họ': 'Clan Stele House',
   'Nhà thờ từ đường tổ': 'Ancestral Hall',
   'Nhánh ': 'Branch ',
-  'Nhánh lá hiện tại chưa có nhánh con trực thuộc bên dưới. 100% công đức thuộc tự thân chi nhánh.': 'This leaf branch has no sub-branches beneath it. 100% of contributions belong directly to this branch.',
   'Nhấn "Tạo Mã VietQR" để sinh mã QR động':
       'Tap "Generate VietQR" to create a dynamic QR code',
   'Nhập Kho Từ Đường': 'Store in Ancestral Hall',
@@ -245,7 +243,6 @@ const Map<String, String> kContributionEn = {
   'PHIẾU THU CÔNG ĐỨC DÒNG HỌ': 'CLAN CONTRIBUTION RECEIPT',
   'PHÂN LOẠI HIỆN TRẠNG TỪNG MÓN:': 'CLASSIFY CONDITION PER ITEM:',
   'Phân Loại': 'Classify',
-  'Phân Rã Đóng Góp Thành Phần': 'Contribution Component Breakdown',
   'Phân bổ chi tiết hiện trạng cho từng vật phẩm trong bộ':
       'Assign detailed condition status to each item in the set',
   'Phân bổ thành viên trong gia đình': 'Family member allocation',
@@ -436,7 +433,6 @@ const Map<String, String> kContributionEn = {
   'ĐANG DÂNG LỄ (PENDING)': 'PENDING OFFERING',
   'Đang kiểm tra...': 'Checking...',
   'Đang tạo mã VietQR...': 'Generating VietQR...',
-  'Đang tải công đức đệ quy...': 'Loading recursive contributions...',
   'Đang tải lịch sử công đức & đóng góp từ hệ thống...':
       'Loading contribution history...',
   'Đang tải ảnh sao kê...': 'Loading statement image...',
@@ -490,4 +486,9 @@ const Map<String, String> kContributionEn = {
   '∑ Tổng đóng góp:': '∑ Total Contributions:',
   '★ CHỨNG THỰC ★': '★ CERTIFIED ★',
   '＋ Thêm Thành Viên Trong Gia Đình / Nhóm': '＋ Add Family / Group Member',
+  'CHI TIẾT ĐÓNG GÓP': 'CONTRIBUTION BREAKDOWN',
+  'Chi tiết đóng góp từng phần': 'Component Contribution Details',
+  'Chi nhánh này chưa có nhánh con bên dưới. 100% là đóng góp trực tiếp của chi nhánh.': 'This branch has no sub-branches beneath it. 100% of contributions come directly from this branch.',
+  'Đang tải tổng đóng góp theo chi...':
+      'Loading branch contribution summary...',
 };

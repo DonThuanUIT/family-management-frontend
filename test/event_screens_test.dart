@@ -102,9 +102,9 @@ void main() {
 
       // 3. Search & Quick Action Bar
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('Tạo Lễ Mới'), findsOneWidget);
+      expect(find.text('Tạo Sự Kiện Mới'), findsWidgets);
       expect(find.textContaining('Tất cả'), findsOneWidget);
-      expect(find.text('Đang mở đăng ký'), findsOneWidget);
+      expect(find.text('Đang mở đăng ký'), findsWidgets);
 
       // 4. Events Feed
       expect(find.text('Đại Lễ Giỗ Tiền Tổ & Thượng Điền'), findsOneWidget);
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap on "Đang mở ghi danh" tab
-    await tester.tap(find.text('Đang mở đăng ký'));
+    await tester.tap(find.text('Đang mở đăng ký').first);
     await tester.pumpAndSettle();
 
     // Only "Đại Lễ Giỗ Tiền Tổ" should be visible
@@ -178,17 +178,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap "Tạo Lễ Mới" button
-    await tester.tap(find.text('Tạo Lễ Mới'));
+    // Tap "Tạo Sự Kiện Mới" button
+    await tester.tap(find.text('Tạo Sự Kiện Mới').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(CreateEventSheet), findsOneWidget);
     expect(find.text('Tạo kế hoạch sự kiện'), findsOneWidget);
-    expect(find.text('Tên Điển Lễ / Sự Kiện *'), findsOneWidget);
+    expect(find.text('Tên sự kiện *'), findsOneWidget);
     expect(find.text('Ngày Dương *'), findsOneWidget);
-    expect(find.text('Giờ Khai Lễ *'), findsOneWidget);
+    expect(find.text('Giờ bắt đầu *'), findsOneWidget);
     expect(find.text('Địa Điểm Tổ Chức *'), findsOneWidget);
-    expect(find.text('Ban Hành & Lưu Kế Hoạch'), findsOneWidget);
+    expect(find.text('Lưu kế hoạch sự kiện'), findsOneWidget);
   });
 
   testWidgets(
@@ -282,7 +282,7 @@ void main() {
       await tester.tap(find.byTooltip('Chỉ định nhân sự BTC').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Phân Định Nhân Sự Sự kiện'), findsOneWidget);
+      expect(find.text('Phân Công Nhân Sự Sự Kiện'), findsOneWidget);
       expect(find.text('Trưởng Ban Tổ Chức (Tối đa 1)'), findsOneWidget);
       expect(find.text('Thủ Quỹ Sự Kiện (Tối đa 1)'), findsOneWidget);
       expect(find.text('Lưu Chỉ Định'), findsOneWidget);
@@ -322,8 +322,8 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(find.text('Sự kiện dòng họ'), findsWidgets);
 
-      // Tap Tạo Lễ Mới on Desktop -> opens centered Dialog instead of BottomSheet
-      await tester.tap(find.text('Tạo Lễ Mới'));
+      // Tap Tạo Sự Kiện Mới on Desktop -> opens centered Dialog instead of BottomSheet
+      await tester.tap(find.text('Tạo Sự Kiện Mới').first);
       await tester.pumpAndSettle();
 
       expect(find.byType(Dialog), findsOneWidget);
@@ -351,16 +351,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Mobile FAB & Tạo Lễ Mới must be hidden for regular ROLE_MEMBER
+      // Mobile FAB & Tạo Sự Kiện Mới must be hidden for regular ROLE_MEMBER
       expect(find.byType(FloatingActionButton), findsNothing);
-      expect(find.text('Tạo Lễ Mới'), findsNothing);
+      expect(find.text('Tạo Sự Kiện Mới'), findsNothing);
       expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
       expect(find.text('Chuyển Bước →'), findsNothing);
 
       // Desktop viewport check too
       tester.view.physicalSize = const Size(1440, 900);
       await tester.pumpAndSettle();
-      expect(find.text('Tạo Lễ Mới'), findsNothing);
+      expect(find.text('Tạo Sự Kiện Mới'), findsNothing);
       expect(find.byTooltip('Chỉ định nhân sự BTC'), findsNothing);
       expect(find.text('Chuyển Bước →'), findsNothing);
 

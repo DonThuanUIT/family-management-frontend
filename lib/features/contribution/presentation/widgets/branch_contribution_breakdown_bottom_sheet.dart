@@ -141,7 +141,7 @@ class _BranchContributionBreakdownBottomSheetState
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          appTr('CHI TIẾT PHÂN RÃ'),
+                          appTr('CHI TIẾT ĐÓNG GÓP'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
                             fontSize: 10,
@@ -283,7 +283,7 @@ class _BranchContributionBreakdownBottomSheetState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          appTr('Phân Rã Đóng Góp Thành Phần'),
+                          appTr('Chi tiết đóng góp từng phần'),
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppTypography.sans,
@@ -346,7 +346,7 @@ class _BranchContributionBreakdownBottomSheetState
                           Expanded(
                             child: Text(
                               appTr(
-                                'Nhánh lá hiện tại chưa có nhánh con trực thuộc bên dưới. 100% công đức thuộc tự thân chi nhánh.',
+                                'Chi nhánh này chưa có nhánh con bên dưới. 100% là đóng góp trực tiếp của chi nhánh.',
                               ),
                               style: TextStyle(
                                 fontFamily: AppTypography.sans,

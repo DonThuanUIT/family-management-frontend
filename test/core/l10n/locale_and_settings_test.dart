@@ -182,6 +182,62 @@ void main() {
       expect(appTr('Thu quỹ'), 'Receive');
       expect(appTr('Mã mời'), 'Invites');
     });
+
+    test('updated vietnamese labels and admin fallback translate cleanly', () {
+      AppLocaleStore.currentLocale = AppLocaleStore.vietnamese;
+      expect(appTr('3 sự kiện trong năm'), '3 sự kiện trong năm');
+      expect(appTr('Xem tổng đóng góp theo chi'), 'Xem tổng đóng góp theo chi');
+      expect(appTr('Tên cụ tổ (nếu rõ)'), 'Tên cụ tổ (nếu rõ)');
+      expect(appTr('VD: Cụ Nguyễn Văn A'), 'VD: Cụ Nguyễn Văn A');
+      expect(appTr('Toàn hệ thống'), 'Toàn hệ thống');
+      expect(
+        'ACC-1 • 0901234567 • ${appTr('Toàn hệ thống')}',
+        'ACC-1 • 0901234567 • Toàn hệ thống',
+      );
+
+      AppLocaleStore.currentLocale = AppLocaleStore.english;
+      expect(appTr('3 sự kiện trong năm'), '3 Annual Events');
+      expect(
+        appTr('Xem tổng đóng góp theo chi'),
+        'View Branch Contribution Summary',
+      );
+      expect(appTr('Tên cụ tổ (nếu rõ)'), 'Founding Ancestor Name (if known)');
+      expect(appTr('VD: Cụ Nguyễn Văn A'), 'e.g., Ancestor Nguyễn Văn A');
+      expect(appTr('Toàn hệ thống'), 'System-Wide');
+      expect(
+        'ACC-1 • 0901234567 • ${appTr('Toàn hệ thống')}',
+        'ACC-1 • 0901234567 • System-Wide',
+      );
+    });
+
+    test('polished wording and jargon-free labels translate cleanly', () {
+      AppLocaleStore.currentLocale = AppLocaleStore.vietnamese;
+      expect(appTr('Tổ chức sự kiện chu đáo'), 'Tổ chức sự kiện chu đáo');
+      expect(appTr('Số dư Sổ cái hiện tại'), 'Số dư Sổ cái hiện tại');
+      expect(appTr('Xem thay đổi'), 'Xem thay đổi');
+      expect(
+        appTr('TỔNG ĐÓNG GÓP THEO CHI (NĂM 2026)'),
+        'TỔNG ĐÓNG GÓP THEO CHI (NĂM 2026)',
+      );
+      expect(appTr('Chưa có Trưởng chi'), 'Chưa có Trưởng chi');
+      expect(appTr('Cụ tổ'), 'Cụ tổ');
+      expect(
+        appTr('Đang làm việc với dòng họ: CLAN_1'),
+        'Đang làm việc với dòng họ: CLAN_1',
+      );
+
+      AppLocaleStore.currentLocale = AppLocaleStore.english;
+      expect(appTr('Tổ chức sự kiện chu đáo'), 'Well-organized clan events');
+      expect(appTr('Số dư Sổ cái hiện tại'), 'Current Ledger Balance');
+      expect(appTr('Xem thay đổi'), 'View Changes');
+      expect(
+        appTr('TỔNG ĐÓNG GÓP THEO CHI (NĂM 2026)'),
+        'BRANCH CONTRIBUTION SUMMARY (NĂM 2026)',
+      );
+      expect(appTr('Chưa có Trưởng chi'), 'No Branch Head');
+      expect(appTr('Cụ tổ'), 'Founding Ancestor');
+      expect(appTr('Đang làm việc với dòng họ: CLAN_1'), 'Active clan: CLAN_1');
+    });
   });
 
   group('SettingsScreen language switching and responsive layout', () {

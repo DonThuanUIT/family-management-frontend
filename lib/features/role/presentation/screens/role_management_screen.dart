@@ -323,12 +323,17 @@ class _RoleManagementScreenState extends ConsumerState<RoleManagementScreen> {
                               ),
                             ),
                             SizedBox(width: 6),
-                            Text(
-                              appTr('RBAC 2.0 • Ghi log tự động'),
-                              style: TextStyle(
-                                fontFamily: AppTypography.sans,
-                                fontSize: 11.5,
-                                color: AppColors.inkSecondary,
+                            Flexible(
+                              child: Text(
+                                appTr(
+                                  'Phân quyền chặt chẽ • Tự động lưu lịch sử',
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.sans,
+                                  fontSize: 11.5,
+                                  color: AppColors.inkSecondary,
+                                ),
                               ),
                             ),
                           ],

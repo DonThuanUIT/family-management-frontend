@@ -121,7 +121,7 @@ class ImmutableLedgerDetailPanel extends StatelessWidget {
                               border: Border.all(color: AppColors.border),
                             ),
                             child: Text(
-                              appTr('Khối #$blockNumber'),
+                              appTr('Giao dịch #$blockNumber'),
                               style: const TextStyle(
                                 fontFamily: AppTypography.monoFamily,
                                 fontSize: 11.5,
@@ -468,8 +468,10 @@ class _Sha256ProofCard extends StatelessWidget {
           const SizedBox(height: 10),
 
           _HashBox(
-            label: appTr('MÃ BĂM KHỐI TRƯỚC (previousHash)'),
-            hashValue: previousHash.isEmpty ? 'GENESIS' : previousHash,
+            label: appTr('MÃ KIỂM CHỨNG TRƯỚC'),
+            hashValue: (previousHash.isEmpty || previousHash == 'GENESIS')
+                ? appTr('Bản ghi đầu tiên')
+                : previousHash,
             borderColor: AppColors.border,
             onCopy: () =>
                 onCopyHash(previousHash.isEmpty ? 'GENESIS' : previousHash),
@@ -480,8 +482,8 @@ class _Sha256ProofCard extends StatelessWidget {
             child: Center(
               child: Text(
                 isBroken
-                    ? appTr('↓ Không khớp liên kết chuỗi')
-                    : appTr('↓ Nối chuỗi hợp lệ'),
+                    ? appTr('↓ Không khớp mã kiểm chứng')
+                    : appTr('↓ Khớp chuỗi xác thực'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -492,7 +494,7 @@ class _Sha256ProofCard extends StatelessWidget {
           ),
 
           _HashBox(
-            label: appTr('MÃ BĂM NIÊM PHONG (recordHash)'),
+            label: appTr('MÃ XÁC THỰC SHA-256'),
             hashValue: recordHash,
             borderColor: borderColor,
             onCopy: () => onCopyHash(recordHash),
@@ -815,7 +817,7 @@ class _AdjustmentLinksCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            appTr('BÚT TOÁN BÙ TRỪ LIÊN QUAN (${adjustments.length})'),
+            appTr('GIAO DỊCH ĐIỀU CHỈNH LIÊN QUAN (${adjustments.length})'),
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,

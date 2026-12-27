@@ -519,7 +519,7 @@ class EventCard extends StatelessWidget {
         border: Border.all(color: AppColors.primary.withAlpha(65)),
       ),
       child: Text(
-        appTr('Đại Lễ Trọng Điểm'),
+        appTr('Sự kiện lớn'),
         style: TextStyle(
           fontFamily: AppTypography.sans,
           fontSize: 9.5,
@@ -544,11 +544,11 @@ class EventCard extends StatelessWidget {
       bg = AppColors.dangerSoft;
       text = AppColors.danger;
       borderColor = AppColors.danger.withAlpha(80);
-      label = appTr('Hết Hạn Ghi Danh');
+      label = appTr('Hết hạn đăng ký');
     } else if (isOpen) {
       bg = AppColors.emeraldSoft;
       text = AppColors.emerald;
-      label = appTr('Đang Mở Ghi Danh');
+      label = appTr('Đang mở đăng ký');
     } else if (event.status == 'Ongoing') {
       bg = AppColors.goldSoft;
       text = AppColors.goldText;

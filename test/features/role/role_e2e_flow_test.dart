@@ -268,7 +268,7 @@ void main() {
       expect(find.text('Chi 1 (Trưởng Nam)'), findsOneWidget);
       expect(find.text('Đã Bổ Nhiệm'), findsOneWidget);
       expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
-      expect(find.text('Khuyết Trưởng Chi'), findsOneWidget);
+      expect(find.text('Chưa có Trưởng chi'), findsOneWidget);
 
       // 3. Tap "+ Bổ Nhiệm" on Chi 2
       final boNhiemBtn = find.widgetWithText(ElevatedButton, 'Bổ Nhiệm');
@@ -289,7 +289,7 @@ void main() {
       // Verify Error SnackBar shows up
       expect(
         find.text(
-          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên có trạng thái Active.',
+          'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên đã kích hoạt.',
         ),
         findsOneWidget,
       );
@@ -358,7 +358,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:'), findsOneWidget);
-      expect(find.text('Trưởng Ban Tổ Chức (Head)'), findsOneWidget);
+      expect(find.text('Trưởng Ban Tổ Chức'), findsOneWidget);
 
       // 13. Revoke role in Event: Tap Revoke icon on Head of Organizer
       final revokeBtn = find.byTooltip('Thu hồi quyền hạn').first;

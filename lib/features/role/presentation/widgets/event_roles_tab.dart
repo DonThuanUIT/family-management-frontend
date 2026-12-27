@@ -210,7 +210,7 @@ class EventRolesTab extends ConsumerWidget {
               // 1. Trưởng Ban Tổ Chức (HeadOfOrganizer)
               _buildSectionCard(
                 context: context,
-                title: appTr('Trưởng Ban Tổ Chức (Head)'),
+                title: appTr('Trưởng Ban Tổ Chức'),
                 icon: Icons.gavel,
                 iconColor: AppColors.primary,
                 actionWidget: (!currentEvent.isClosed && headOfOrg == null)
@@ -263,7 +263,7 @@ class EventRolesTab extends ConsumerWidget {
               // 2. Thủ Quỹ Sự Kiện (EventTreasurer)
               _buildSectionCard(
                 context: context,
-                title: appTr('Thủ Quỹ Sự Kiện (Treasurer)'),
+                title: appTr('Thủ Quỹ Sự Kiện'),
                 icon: Icons.account_balance_wallet_outlined,
                 iconColor: AppColors.goldText,
                 actionWidget: currentEvent.isClosed

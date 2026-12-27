@@ -154,7 +154,7 @@ class _AdjustmentEvidenceSectionState
               Expanded(
                 child: _ModeTab(
                   key: const Key('evidence_tab_file'),
-                  label: appTr('Tải file từ máy'),
+                  label: appTr('Tải tệp từ máy'),
                   selected: widget.mode == EvidenceInputMode.file,
                   onTap: () => widget.onModeChanged(EvidenceInputMode.file),
                 ),
@@ -163,7 +163,7 @@ class _AdjustmentEvidenceSectionState
               Expanded(
                 child: _ModeTab(
                   key: const Key('evidence_tab_url'),
-                  label: appTr('Dán đường dẫn (URL)'),
+                  label: appTr('Dán đường dẫn'),
                   selected: widget.mode == EvidenceInputMode.url,
                   onTap: () => widget.onModeChanged(EvidenceInputMode.url),
                 ),
@@ -308,7 +308,7 @@ class _AdjustmentEvidenceSectionState
             const SizedBox(height: 3),
             Text(
               appTr(
-                'Nhấn để chọn file từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)',
+                'Nhấn để chọn tệp từ thiết bị • Tối đa 10 MB (.pdf, .jpg, .png)',
               ),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: Color(0xFF58413F)),
@@ -422,7 +422,7 @@ class _AdjustmentEvidenceSectionState
                   ),
                 ),
                 child: Text(
-                  appTr('Đổi file'),
+                  appTr('Đổi tệp'),
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ),

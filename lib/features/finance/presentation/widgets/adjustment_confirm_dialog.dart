@@ -172,7 +172,7 @@ class _AdjustmentConfirmDialogState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appTr('Xác Nhận Gửi Đề Xuất Bù Trừ'),
+                  appTr('Xác Nhận Gửi Đề Xuất Điều Chỉnh'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

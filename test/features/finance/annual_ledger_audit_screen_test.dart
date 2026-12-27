@@ -386,7 +386,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Biên Bản Kiểm Kê Quỹ Hằng Năm'), findsOneWidget);
-      expect(find.text('SHA-256: Toàn vẹn 2/2 khối'), findsOneWidget);
+      expect(find.text('SHA-256: Toàn vẹn 2/2 giao dịch'), findsOneWidget);
       expect(find.text('Đề xuất chờ duyệt: 0'), findsOneWidget);
 
       // Mở bảng tính nhanh, nhập số dư ngân hàng + 100 tờ 500k -> áp dụng tổng
@@ -552,7 +552,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Chế độ Thành viên — Chỉ đọc (RBAC)'), findsOneWidget);
+      expect(find.text('Chế độ Thành viên — Chỉ xem'), findsOneWidget);
       expect(find.byKey(const Key('annual_audit_submit_btn')), findsNothing);
       expect(tester.takeException(), isNull);
 
@@ -564,7 +564,7 @@ void main() {
       await tester.tap(find.text('AUD2025MATCH0001'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Biên Bản Khớp Số Dư (Matched)'), findsOneWidget);
+      expect(find.text('Biên Bản Khớp Số Dư'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -6,14 +6,9 @@ const Map<String, String> kEventTaskEn = {
   '2. Hệ thống sẽ tự động chốt số liệu và phát sinh bản ghi CHUYỂN TIỀN DƯ VỀ QUỸ CHUNG vào Quỹ Chung của Dòng họ trên Sổ Cái Bất Biến (IMMUTABLE_LEDGER).\n\n': '2. The system will automatically finalize balances and record a SURPLUS TRANSFER TO COMMON FUND entry in the Clan Common Fund on the Immutable Ledger (IMMUTABLE_LEDGER).\n\n',
   '2. Toàn bộ phiếu tạm ứng đã tất toán hoàn tất':
       '2. All advance vouchers have been fully settled',
-  '3. Toàn bộ công việc tổ vai trò kiện đã hoàn thành':
-      '3. All event organizing tasks have been completed',
-  'Ban Hành & Lưu Kế Hoạch': 'Publish & Save Plan',
   'Ban Tổ Chức & Thủ Quỹ': 'Organizing Committee & Treasurer',
   'BÁO ĐỘNG VƯỢT CẤP (12H)': 'ESCALATION ALERT (12H)',
   'Báo Cáo Quyết Toán Minh Bạch': 'Transparent Settlement Report',
-  'Báo động vượt cấp đã được gửi tự động tới Ban tổ vai trò kiện.':
-      'Escalation alert was automatically sent to the Organizing Committee.',
   'Bạn có chắc chắn muốn tiến hành khóa sổ sự kiện này?':
       'Are you sure you want to close the books for this event?',
   'Bạn không có quyền xem yêu cầu.':
@@ -29,7 +24,6 @@ const Map<String, String> kEventTaskEn = {
   'Bảng Điều Khiển Ngân Sách': 'Budget Dashboard',
   'Bảng điều khiển ngân sách': 'Budget dashboard',
   'Bỏ chọn người phụ trách': 'Clear assignee',
-  'Bội chi định mức:': 'Over budget:',
   'Checklist Kiểm tra Điều Kiện Khóa Sổ': 'Event Closing Checklist',
   'Chi / Nhánh': 'Branch / Sub-branch',
   'Chi Nhánh Gia Đình': 'Family Branch',
@@ -127,7 +121,6 @@ const Map<String, String> kEventTaskEn = {
   'Ghi chú ăn uống': 'Dietary notes',
   'Ghi nhận trên hệ thống thông báo': 'Logged in notification system',
   'Giải ngân': 'Disburse',
-  'Giờ Khai Lễ *': 'Start Time *',
   'Gán người nhận': 'Assign',
   'Gửi lại chứng từ': 'Resubmit voucher',
   'Gửi nhắc nhở khẩn tới người phụ trách': 'Send urgent reminder to assignee',
@@ -151,12 +144,10 @@ const Map<String, String> kEventTaskEn = {
   'Hạn chót:': 'Deadline:',
   'Hạn đăng ký': 'Registration deadline',
   'Hạng Mục Công Việc Chuẩn Bị': 'Preparation Tasks',
-  'Hết Hạn Ghi Danh': 'Registration Closed',
   'Hệ thống đang quét toàn diện điều kiện khóa sổ sự kiện...':
       'Scanning all event closing requirements...',
   'Hệ thống đã phát hiện các điểm nghẽn chặn khóa sổ theo quy định minh bạch tài chính gia tộc.':
       'Blocking issues were detected under clan financial transparency rules.',
-  'Hệ thống đã tự động điền sẵn tên điển lễ, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.': 'Ceremony name, lunar/solar dates, and venue have been auto-filled. Please review and confirm.',
   'Hộ gia đình bạn chưa có lượt đăng ký tham dự sự kiện này.':
       'Your household has not registered for this event yet.',
   'Hộ gia đình của bạn chưa đăng ký tham gia sự kiện này':
@@ -223,7 +214,6 @@ const Map<String, String> kEventTaskEn = {
       'New event draft created successfully!',
   'Khởi tạo sự kiện và thiết lập nhân sự ban tổ chức':
       'Create event and assign Organizing Committee staff',
-  'Khởi Điển Sự Kiện': 'Launch Event',
   'Kiểm tra khóa sổ': 'Closing check',
   'Kế hoạch sự kiện trong năm': 'Annual event schedule',
   'Kết quả đối chiếu ngày giỗ không hợp lệ':
@@ -297,14 +287,12 @@ const Map<String, String> kEventTaskEn = {
   'Nội dung tin nhắn nhắc nhở:': 'Reminder message:',
   'Nộp quyết toán': 'Submit settlement',
   'PHÚT': 'MIN',
-  'Phân Rã Hạng Mục Chi Tiêu': 'Expense Breakdown',
   'Phân công': 'Assign',
   'Phân công công việc': 'Assign task',
   'Phân công lại': 'Reassign',
   'Phân công nhân sự phụ trách theo từng sự kiện': 'Assign staff to each event',
   'Phân công phụ trách và theo dõi tiến độ chuẩn bị sự kiện':
       'Assign owners and track event preparation progress',
-  'Phân Định Nhân Sự Sự kiện': 'Assign Event Roles',
   'Phê duyệt': 'Approve',
   'Phê duyệt yêu cầu': 'Approve request',
   'Phương tiện': 'Transport',
@@ -351,10 +339,6 @@ const Map<String, String> kEventTaskEn = {
   'Thông Báo Sự kiện Đã Phát': 'Sent Event Notifications',
   'Thông báo sự kiện': 'Event notifications',
   'Thặng Dư Kết Chuyển': 'Surplus Transfer',
-  'Thời gian tổ vai trò kiện không được ở trong quá khứ.':
-      'Event date and time cannot be in the past.',
-  'Thời gian tổ vai trò kiện mới không được ở trong quá khứ.':
-      'New event date and time cannot be in the past.',
   'Thời gian ĐK': 'Reg. time',
   'Thời hạn hoàn tất': 'Due date',
   'Thủ Quỹ Sự Kiện (Tối đa 1)': 'Event Treasurer (Max 1)',
@@ -366,7 +350,6 @@ const Map<String, String> kEventTaskEn = {
   'Tiến độ chuẩn bị hậu cần': 'Logistics preparation progress',
   'Tiến độ giải ngân đang nằm trong tầm kiểm soát':
       'Disbursement pace is within budget',
-  'Tiến độ tiêu dùng': 'Budget utilization',
   'Toàn bộ quyền hạn thao tác chuẩn bị sự kiện đã tự động chuyển sang Chế độ Chỉ đọc. Nút tạo và gán việc đã bị khóa.': 'All event preparation actions are now Read-only. Creating and assigning tasks are locked.',
   'Tra Cứu Ngân Sách & Công Việc': 'Budget & Task Lookup',
   'Trong mốc nhắc (≤ 14 ngày)': 'Within reminder window (≤ 14 days)',
@@ -379,17 +362,14 @@ const Map<String, String> kEventTaskEn = {
   'Tên công việc không được để trống': 'Task name is required',
   'Tên công việc tối đa 100 ký tự': 'Task name must be at most 100 characters',
   'Tên sự kiện tối đa 100 ký tự': 'Event name must be at most 100 characters',
-  'Tên Điển Lễ / Sự Kiện *': 'Ceremony / Event Name *',
   'Tìm sự kiện, địa điểm, ngày âm...': 'Search event, venue, lunar date...',
   'Tìm theo tên công việc hoặc người phụ trách':
       'Search by task name or assignee',
   'Tìm theo tên thành viên': 'Search by member name',
-  'Tạm Ứng Lưu Động': 'Active Advances',
   'Tạm ứng': 'Advance',
   'Tạm ứng đã cấp:': 'Advance issued:',
   'Tạm ứng:': 'Advance:',
   'Tạo Công Việc': 'Create Task',
-  'Tạo Lễ Mới': 'New Event',
   'Tạo công việc': 'Create task',
   'Tạo kế hoạch sự kiện': 'Create event plan',
   'Tạo việc': 'Add task',
@@ -473,7 +453,6 @@ const Map<String, String> kEventTaskEn = {
   'Âm Lịch': 'Lunar',
   'Đang Diễn Ra': 'Ongoing',
   'Đang Mở': 'Open',
-  'Đang Mở Ghi Danh': 'Open for Registration',
   'Đang chờ duyệt chỉnh sửa': 'Edit pending approval',
   'Đang chờ duyệt hủy đăng ký': 'Cancellation pending approval',
   'Đang khóa sổ và kết chuyển tiền còn dư...':
@@ -527,7 +506,6 @@ const Map<String, String> kEventTaskEn = {
       'Registration is only cancelled after Organizing Committee approval.',
   'Đăng ký tham dự của gia đình': 'Your household registration',
   'ĐẠT': 'PASS',
-  'Đại Lễ Trọng Điểm': 'Major Ceremony',
   'Đại diện hộ': 'Household Rep.',
   'Đến hạn': 'Due',
   'Đề xuất': 'Proposed',
@@ -540,6 +518,25 @@ const Map<String, String> kEventTaskEn = {
   '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”': '“Remember your roots, unite generations, and preserve our clan traditions together.”',
   '• Năm 2026': '• 2026',
   '⚠️ LƯU Ý BẢO MẬT & BẤT BIẾN:': '⚠️ SECURITY & IMMUTABILITY NOTICE:',
+  'Tạo Sự Kiện Mới': 'Create Event',
+  '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành':
+      '3. All event organization tasks are completed',
+  'Phân Công Nhân Sự Sự Kiện': 'Assign Event Personnel',
+  'Thời gian tổ chức sự kiện không được ở trong quá khứ.':
+      'Event start time cannot be in the past.',
+  'Hệ thống đã tự động điền sẵn tên sự kiện, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.': 'The system has pre-filled the event name, lunar/solar dates, and venue. Please review and confirm.',
+  'Tên sự kiện *': 'Event Name *',
+  'Giờ bắt đầu *': 'Start Time *',
+  'Lưu kế hoạch sự kiện': 'Save Event Plan',
+  'Thời gian tổ chức sự kiện mới không được ở trong quá khứ.':
+      'Updated event start time cannot be in the past.',
+  'Tạm ứng đã cấp': 'Advances Issued',
+  'Tiến độ chi tiêu': 'Spending Progress',
+  'Sự kiện lớn': 'Major Event',
+  'Hết hạn đăng ký': 'Registration Closed',
+  'Chi Tiết Hạng Mục Chi Tiêu': 'Expense Item Breakdown',
+  'Chi vượt dự toán:': 'Over budget:',
+  'Báo động vượt cấp đã được gửi tự động tới Ban tổ chức sự kiện.': 'An escalation alert has been automatically sent to the Organizing Committee.',
   'Đăng ký tham dự': 'Register to attend',
   'Xác nhận đăng ký': 'Confirm registration',
   'Sửa đăng ký': 'Edit registration',

@@ -210,7 +210,7 @@ void main() {
       expect(find.text('Nguyễn Văn Bình'), findsOneWidget);
 
       expect(find.text('Chi 2 (Định Chi)'), findsOneWidget);
-      expect(find.text('Khuyết Trưởng Chi'), findsOneWidget);
+      expect(find.text('Chưa có Trưởng chi'), findsOneWidget);
       expect(find.text('Bổ Nhiệm'), findsOneWidget);
     });
 
@@ -225,8 +225,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('CHỌN SỰ KIỆN PHÂN BỔ NHÂN SỰ:'), findsOneWidget);
-      expect(find.text('Trưởng Ban Tổ Chức (Head)'), findsOneWidget);
-      expect(find.text('Thủ Quỹ Sự Kiện (Treasurer)'), findsOneWidget);
+      expect(find.text('Trưởng Ban Tổ Chức'), findsOneWidget);
+      expect(find.text('Thủ Quỹ Sự Kiện'), findsOneWidget);
       expect(find.text('Thành Viên Ban Tổ Chức'), findsOneWidget);
 
       // Tap Nhật Ký tab

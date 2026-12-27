@@ -91,7 +91,7 @@ class BranchRolesTab extends ConsumerWidget {
                           SizedBox(height: 2),
                           Text(
                             appTr(
-                              'Trưởng Chi (ROLE_BRANCH_HEAD) đại diện cho nhánh phụ trách phả hệ và thu chi nội bộ chi. Bắt buộc thành viên phải có tài khoản đã kích hoạt (Active).',
+                              'Trưởng chi đại diện cho nhánh phụ trách gia phả và thu chi nội bộ chi. Thành viên cần có tài khoản đã kích hoạt.',
                             ),
                             style: TextStyle(
                               fontSize: 11,
@@ -253,7 +253,7 @@ class BranchRolesTab extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  hasRep ? appTr('Đã Bổ Nhiệm') : appTr('Khuyết Trưởng Chi'),
+                  hasRep ? appTr('Đã Bổ Nhiệm') : appTr('Chưa có Trưởng chi'),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -324,7 +324,7 @@ class BranchRolesTab extends ConsumerWidget {
                                   ),
                                   SizedBox(width: 2),
                                   Text(
-                                    'TK Active',
+                                    'Đã kích hoạt',
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,

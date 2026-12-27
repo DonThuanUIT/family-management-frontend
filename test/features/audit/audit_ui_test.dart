@@ -186,7 +186,7 @@ void main() {
       expect(find.text('NỘI DUNG TÓM TẮT'), findsNothing);
 
       // Mobile cards have full-width button
-      expect(find.text('Xem So Sánh Chi Tiết (Diff)'), findsOneWidget);
+      expect(find.text('Xem chi tiết thay đổi'), findsOneWidget);
     });
 
     testWidgets(
@@ -217,22 +217,20 @@ void main() {
 
         // Check dialog elements
         expect(find.text('So Sánh Trực Quan'), findsOneWidget);
-        expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
+        expect(find.text('{ } Dữ liệu gốc'), findsOneWidget);
         expect(
-          find.text(
-            'Bản ghi kiểm toán bất biến (Audit Immutability) • Chống giả mạo',
-          ),
+          find.text('Bản ghi lịch sử cố định • Chống chỉnh sửa'),
           findsOneWidget,
         );
         expect(find.text('Đóng cửa sổ'), findsOneWidget);
 
         // Switch to Raw JSON tab
-        await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.tap(find.text('{ } Dữ liệu gốc'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
-        expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
+        expect(find.text('DỮ LIỆU TRƯỚC THAY ĐỔI'), findsOneWidget);
+        expect(find.text('DỮ LIỆU SAU THAY ĐỔI'), findsOneWidget);
       },
     );
 
@@ -264,21 +262,18 @@ void main() {
 
         // Visual diff is rendered on mobile
         expect(find.text('So Sánh Trực Quan'), findsOneWidget);
-        expect(find.text('{ } Dữ Liệu Gốc (Raw JSON)'), findsOneWidget);
-        expect(
-          find.text('Bản ghi kiểm toán bất biến (Audit Immutability)'),
-          findsOneWidget,
-        );
+        expect(find.text('{ } Dữ liệu gốc'), findsOneWidget);
+        expect(find.text('Bản ghi lịch sử cố định'), findsOneWidget);
         expect(find.text('Đóng cửa sổ'), findsOneWidget);
 
         // Switch to Raw JSON on mobile
-        await tester.ensureVisible(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.ensureVisible(find.text('{ } Dữ liệu gốc'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('{ } Dữ Liệu Gốc (Raw JSON)'));
+        await tester.tap(find.text('{ } Dữ liệu gốc'));
         await tester.pumpAndSettle();
 
-        expect(find.text('DỮ LIỆU CŨ (old_value JSON)'), findsOneWidget);
-        expect(find.text('DỮ LIỆU MỚI (new_value JSON)'), findsOneWidget);
+        expect(find.text('DỮ LIỆU TRƯỚC THAY ĐỔI'), findsOneWidget);
+        expect(find.text('DỮ LIỆU SAU THAY ĐỔI'), findsOneWidget);
       },
     );
 
@@ -346,7 +341,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       final auditDiffButton = find
-          .widgetWithText(OutlinedButton, 'Xem Diff')
+          .widgetWithText(OutlinedButton, 'Xem thay đổi')
           .first;
       await tester.ensureVisible(auditDiffButton);
       await tester.tap(auditDiffButton);

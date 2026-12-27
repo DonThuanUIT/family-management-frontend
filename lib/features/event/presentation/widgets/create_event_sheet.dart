@@ -212,7 +212,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
 
     if (eventDateTime.isBefore(now)) {
       _showValidationError(
-        appTr('Thời gian tổ vai trò kiện không được ở trong quá khứ.'),
+        appTr('Thời gian tổ chức sự kiện không được ở trong quá khứ.'),
       );
       return;
     }
@@ -430,7 +430,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                             const SizedBox(height: 3),
                             Text(
                               appTr(
-                                'Hệ thống đã tự động điền sẵn tên điển lễ, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.',
+                                'Hệ thống đã tự động điền sẵn tên sự kiện, ngày giỗ âm/dương lịch và địa điểm. Ban tổ chức vui lòng kiểm tra và xác nhận.',
                               ),
                               style: TextStyle(
                                 fontSize: 11.5,
@@ -451,7 +451,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: appTr('Tên Điển Lễ / Sự Kiện *'),
+                  labelText: appTr('Tên sự kiện *'),
                   hintText: appTr('VD: Lễ giỗ tổ Chi 2'),
                   prefixIcon: Icon(Icons.celebration_outlined, size: 20),
                 ),
@@ -496,7 +496,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: appTr('Giờ Khai Lễ *'),
+                          labelText: appTr('Giờ bắt đầu *'),
                           prefixIcon: Icon(Icons.access_time, size: 18),
                         ),
                         child: Text(
@@ -700,7 +700,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     : Text(
                         widget.fromAnniversaryReminder
                             ? appTr('Xác Nhận & Tổ Chức Đám Giỗ')
-                            : appTr('Ban Hành & Lưu Kế Hoạch'),
+                            : appTr('Lưu kế hoạch sự kiện'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,

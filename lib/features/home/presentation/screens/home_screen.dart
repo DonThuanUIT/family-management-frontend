@@ -736,7 +736,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     name: tree.branchName,
                     badge: isRootCurrentUser
                         ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
-                        : appTr('CỤ KHỞI TỔ • ĐỜI 1'),
+                        : appTr('CỤ TỔ • ĐỜI 1'),
                     code: tree.branchId,
                     representative: effectiveRootRepresentative,
                     representativeSubtext: appTr(
@@ -849,7 +849,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   name: tree.branchName,
                   badge: isRootCurrentUser
                       ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
-                      : appTr('CỤ KHỞI TỔ • ĐỜI 1'),
+                      : appTr('CỤ TỔ • ĐỜI 1'),
                   code: tree.branchId,
                   representative: effectiveRootRepresentative,
                   representativeSubtext: appTr('Trưởng Tộc • Đại diện Dòng họ'),
@@ -1250,7 +1250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           label: Text(
                             contribution.isContributionViewEnabled
                                 ? appTr('Ẩn đóng góp')
-                                : appTr('Xem Công Đức Đệ Quy'),
+                                : appTr('Xem tổng đóng góp theo chi'),
                           ),
                         ),
                       ],
@@ -1977,7 +1977,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return GenealogyTreeDisplayNode(
         id: tree.branchId,
         kind: GenealogyDisplayNodeKind.rootAncestor,
-        rootTag: appTr('Thủy Tổ'),
+        rootTag: appTr('Cụ tổ'),
         fullName: foundingAncestor.fullName,
         subtitle: _formatMemberLifespan(
           foundingAncestor,
@@ -2036,7 +2036,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       kind: GenealogyDisplayNodeKind.rootAncestor,
       rootTag: isRootCurrentUser
           ? appTr('★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC')
-          : appTr('Thủy Tổ'),
+          : appTr('Cụ tổ'),
       fullName: rootUiDetail.representative,
       subtitle: rootRepMember != null
           ? _formatMemberLifespan(rootRepMember, fallback: tree.branchName)

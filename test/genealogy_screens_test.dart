@@ -604,7 +604,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Thủy Tổ'), findsOneWidget);
+      expect(find.text('Cụ tổ'), findsOneWidget);
       expect(find.text('Cụ Nguyễn Đức Minh'), findsOneWidget);
       expect(find.text('1845 – 1912'), findsOneWidget);
       expect(find.text('Đời Thứ 1 • Chi gốc'), findsOneWidget);

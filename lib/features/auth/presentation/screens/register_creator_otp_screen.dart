@@ -439,9 +439,7 @@ class _RegisterCreatorOtpScreenState
                           _debugOtpCode!.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          appTr(
-                            'Chế độ dev (chưa cấu hình SMTP/SMS): $_debugOtpCode',
-                          ),
+                          appTr('Mã xác thực thử nghiệm: $_debugOtpCode'),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.emerald,

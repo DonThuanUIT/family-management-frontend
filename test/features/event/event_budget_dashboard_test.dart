@@ -188,7 +188,7 @@ void main() {
       expect(find.text('Vượt trần'), findsOneWidget);
       expect(find.textContaining('+22.500.000'), findsOneWidget);
       expect(find.text('Dự Toán Ban Đầu'), findsOneWidget);
-      expect(find.text('Tạm Ứng Lưu Động'), findsOneWidget);
+      expect(find.text('Tạm ứng đã cấp'), findsOneWidget);
       expect(find.text('Thực Chi Đã Lập'), findsOneWidget);
       expect(find.textContaining('109.0%'), findsOneWidget);
     });
@@ -229,7 +229,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check header and chips
-      expect(find.text('Phân Rã Hạng Mục Chi Tiêu'), findsOneWidget);
+      expect(find.text('Chi Tiết Hạng Mục Chi Tiêu'), findsOneWidget);
       expect(find.text('Tất cả (2)'), findsOneWidget);
       expect(find.text('⚠️ Cần chú ý (2)'), findsOneWidget);
       expect(find.text('✅ An toàn (0)'), findsOneWidget);
@@ -246,7 +246,7 @@ void main() {
       // Expanded details
       expect(find.text('Tạm ứng đã cấp:'), findsOneWidget);
       expect(find.text('Thực chi đã lập:'), findsOneWidget);
-      expect(find.text('Bội chi định mức:'), findsOneWidget);
+      expect(find.text('Chi vượt dự toán:'), findsOneWidget);
       expect(find.text('Xem chi tiết công việc'), findsOneWidget);
     });
   });

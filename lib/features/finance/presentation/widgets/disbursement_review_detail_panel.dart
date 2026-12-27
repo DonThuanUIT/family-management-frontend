@@ -505,7 +505,7 @@ class _DisbursementReviewDetailPanelState
           const Divider(height: 20, color: Color(0xFFE6DFD8)),
           _MetricPairRow(
             label: appTr('Loại giao dịch ghi sổ:'),
-            value: 'CommonFundDisbursement',
+            value: appTr('Chi quỹ chung'),
             valueColor: Color(0xFF58413F),
           ),
         ],
@@ -791,7 +791,7 @@ class _DisbursementReviewDetailPanelState
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        appTr('Kho lưu trữ bảo mật nội bộ (Private Storage)'),
+                        appTr('Kho lưu trữ bảo mật nội bộ'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -902,7 +902,7 @@ class _DisbursementReviewDetailPanelState
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      appTr('Đã Ký Duyệt & Ghi Sổ Cái Bất Biến (SHA-256)'),
+                      appTr('Đã Ký Duyệt & Ghi Sổ Cái (SHA-256)'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -950,7 +950,7 @@ class _DisbursementReviewDetailPanelState
                 if (widget.isLoadingLedgerDetail && sealed == null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    appTr('Đang tải chi tiết chữ ký băm SHA-256 từ Sổ cái...'),
+                    appTr('Đang tải mã xác thực SHA-256 từ Sổ cái...'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontStyle: FontStyle.italic,
@@ -987,7 +987,7 @@ class _DisbursementReviewDetailPanelState
                       children: [
                         Expanded(
                           child: Text(
-                            appTr('Mã băm khóa cố định (SHA-256):'),
+                            appTr('Mã xác thực SHA-256:'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,

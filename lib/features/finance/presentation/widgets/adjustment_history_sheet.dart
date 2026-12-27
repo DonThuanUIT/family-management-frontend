@@ -58,7 +58,7 @@ class AdjustmentHistorySheet extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          appTr('Lịch Sử Đề Xuất Bù Trừ Sổ Cái'),
+                          appTr('Lịch Sử Đề Xuất Điều Chỉnh Sổ Cái'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
