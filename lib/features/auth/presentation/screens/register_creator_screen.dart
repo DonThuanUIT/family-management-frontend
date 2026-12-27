@@ -370,8 +370,8 @@ class _RegisterCreatorScreenState extends ConsumerState<RegisterCreatorScreen> {
             TextFormField(
               controller: _ancestorNameController,
               decoration: InputDecoration(
-                labelText: appTr('Danh tính Thủy Tổ (nếu rõ)'),
-                hintText: appTr('VD: Cụ Thủy Tổ Nguyễn Quý Công'),
+                labelText: appTr('Tên cụ tổ (nếu rõ)'),
+                hintText: appTr('VD: Cụ Nguyễn Văn A'),
               ),
             ),
             const SizedBox(height: 14),

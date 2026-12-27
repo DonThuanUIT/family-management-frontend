@@ -524,9 +524,7 @@ class _AdminAccountsScreenState extends ConsumerState<AdminAccountsScreen> {
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                appTr(
-                                                  '${acc.accountId} • ${acc.phoneNumber} • ${acc.clanId ?? "Toàn hệ thống"}',
-                                                ),
+                                                '${acc.accountId} • ${acc.phoneNumber} • ${acc.clanId ?? appTr('Toàn hệ thống')}',
                                                 style: const TextStyle(
                                                   fontSize: 12,
                                                   color: AppColors.inkSecondary,

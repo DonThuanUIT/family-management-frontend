@@ -415,7 +415,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                 ),
                                 child: Text(
                                   appTr(
-                                    '${eventState.events.length} Điển Lễ Niên Vụ',
+                                    '${eventState.events.length} sự kiện trong năm',
                                   ),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
@@ -498,7 +498,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           ),
                           child: Text(
                             appTr(
-                              '${eventState.events.length} Điển Lễ Niên Vụ',
+                              '${eventState.events.length} sự kiện trong năm',
                             ),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,

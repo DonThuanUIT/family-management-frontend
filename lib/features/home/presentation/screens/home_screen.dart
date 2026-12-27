@@ -1250,7 +1250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           label: Text(
                             contribution.isContributionViewEnabled
                                 ? appTr('Ẩn đóng góp')
-                                : appTr('Xem Công Đức Đệ Quy'),
+                                : appTr('Xem tổng đóng góp theo chi'),
                           ),
                         ),
                       ],

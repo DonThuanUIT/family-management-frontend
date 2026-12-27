@@ -39,7 +39,6 @@ const Map<String, String> kAuthEn = {
       'Contact information updated successfully.',
   'CỔNG THÀNH VIÊN DÒNG HỌ': 'CLAN MEMBER PORTAL',
   'DI SẢN & GIA TỘC': 'HERITAGE & CLAN',
-  'Danh tính Thủy Tổ (nếu rõ)': 'Founding Ancestor (if known)',
   'Dành cho Trưởng tộc, người khởi lập dòng họ':
       'For Clan Heads founding a new clan',
   'Dòng họ tiếp nhận:': 'Receiving clan:',
@@ -239,6 +238,7 @@ const Map<String, String> kAuthEn = {
   'Tài khoản đã bị từ chối hoặc tạm khóa. Vui lòng liên hệ Ban quản trị dòng họ để được hỗ trợ.': 'Account has been rejected or suspended. Please contact the Clan Management Board for assistance.',
   'Tên Dòng Họ *': 'Clan Name *',
   'Tên chi nhánh mới đề xuất *': 'Proposed new branch name *',
+  'Tên cụ tổ (nếu rõ)': 'Founding Ancestor Name (if known)',
   'Tôi cam kết là đại diện có thẩm quyền của dòng họ và chịu trách nhiệm về tính trung thực của gia phả.': 'I confirm I am an authorized representative of the clan and take responsibility for the accuracy of the genealogy.',
   'Tôi cam kết thông tin khai báo là chính xác và đồng ý tuân thủ quy ước dòng họ.': 'I confirm the provided information is accurate and agree to abide by clan bylaws.',
   'Tạm đình chỉ': 'Suspended',
@@ -259,7 +259,7 @@ const Map<String, String> kAuthEn = {
   'VD: Chi 3 - Nhánh Giáp Ất': 'e.g., Branch 3 - Giáp Ất Line',
   'VD: Con trai thứ 2 của ông Lê Văn Nam, thuộc dòng dõi cụ Lê Hữu Hưng...':
       'e.g., 2nd son of Mr. Lê Văn Nam, descendant of elder Lê Hữu Hưng...',
-  'VD: Cụ Thủy Tổ Nguyễn Quý Công': 'e.g., Founding Ancestor Nguyễn Quý Công',
+  'VD: Cụ Nguyễn Văn A': 'e.g., Ancestor Nguyễn Văn A',
   'VD: Nguyễn Thị Mai Anh': 'e.g., Nguyễn Thị Mai Anh',
   'VD: Nguyễn Trọng Hoàng': 'e.g., Nguyễn Trọng Hoàng',
   'VD: Nguyễn Tộc, Trần Tộc, Lê Đại Gia':

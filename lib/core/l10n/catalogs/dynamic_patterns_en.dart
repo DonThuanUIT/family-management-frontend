@@ -3121,8 +3121,8 @@ final List<_DynamicEnRule> _kDynamicEnRules = [
     (m) => 'Code copied: ' + (m.group(1) ?? ''),
   ),
   _DynamicEnRule(
-    RegExp('^(.*?)\\ Điển\\ Lễ\\ Niên\\ Vụ\$', dotAll: true),
-    (m) => (m.group(1) ?? '') + ' Annual Ceremonies',
+    RegExp('^(.*?)\\ sự\\ kiện\\ trong\\ năm\$', dotAll: true),
+    (m) => (m.group(1) ?? '') + ' Annual Events',
   ),
   _DynamicEnRule(
     RegExp('^Mã\\ số\\ biên\\ lai:\\ (.*?)\$', dotAll: true),

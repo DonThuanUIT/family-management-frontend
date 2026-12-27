@@ -160,7 +160,7 @@ const Map<String, String> kCoreSharedHomeEn = {
   'Tổng quan hệ thống': 'System Overview',
   'Tổng thành viên': 'Total Members',
   'Tỵ': 'Tỵ',
-  'Xem Công Đức Đệ Quy': 'View Descendant Contributions',
+  'Xem tổng đóng góp theo chi': 'View Branch Contribution Summary',
   'Xem Danh Sách': 'View List',
   'Xóa': 'Delete',
   'Xóa nhánh': 'Delete Branch',
