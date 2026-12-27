@@ -89,8 +89,10 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
     Navigator.pop(
       context,
       review
-          ? appTr('Đã xử lý yêu cầu.')
-          : appTr('Đã gửi yêu cầu đến Ban tổ chức.'),
+          ? action == RegistrationAction.approve
+                ? appTr('Đã duyệt yêu cầu.')
+                : appTr('Đã từ chối yêu cầu.')
+          : appTr('Đã gửi yêu cầu. Vui lòng chờ Ban tổ chức duyệt.'),
     );
   }
 
@@ -105,9 +107,15 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
     decoration: InputDecoration(labelText: label),
     validator: (raw) {
       final n = int.tryParse(raw?.trim() ?? '', radix: 10);
-      return n == null || n < min || n > 2147483647
-          ? appTr('Nhập số nguyên từ $min đến 2147483647.')
-          : null;
+      if (n != null && n > 2147483647) {
+        return appTr('Số bạn nhập quá lớn. Vui lòng kiểm tra lại.');
+      }
+      if (n == null || n < min) {
+        return min == 1
+            ? appTr('Nhập số người tham dự, ít nhất 1 người.')
+            : appTr('Nhập số nguyên từ 0 trở lên.');
+      }
+      return null;
     },
     onSaved: (v) => save(int.parse(v!.trim())),
   );
@@ -126,9 +134,9 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
             : session.memberId.isNotEmpty &&
                   session.memberId == r.representativeMemberId);
     final title = switch (action) {
-      RegistrationAction.modify => appTr('Yêu cầu chỉnh sửa'),
-      RegistrationAction.cancel => appTr('Yêu cầu hủy đăng ký'),
-      RegistrationAction.approve => appTr('Phê duyệt yêu cầu'),
+      RegistrationAction.modify => appTr('Xin sửa đăng ký'),
+      RegistrationAction.cancel => appTr('Xin hủy đăng ký'),
+      RegistrationAction.approve => appTr('Duyệt yêu cầu'),
       RegistrationAction.reject => appTr('Từ chối yêu cầu'),
     };
     return PopScope(
@@ -147,7 +155,7 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
                 if (!allowed && !busy)
                   Text(
                     appTr(
-                      'Chưa thể xác nhận quyền thao tác. Vui lòng quay lại và tải lại sự kiện.',
+                      'Chưa kiểm tra được quyền của bạn. Hãy mở lại sự kiện và thử lại.',
                     ),
                   )
                 else ...[
@@ -159,11 +167,15 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
                       min: 1,
                     ),
                     number(
-                      appTr('Suất chay'),
+                      appTr('Số suất ăn chay'),
                       r.vegetarianMeals,
                       (n) => veg = n,
                     ),
-                    number(appTr('Suất mặn'), r.savoryMeals, (n) => savory = n),
+                    number(
+                      appTr('Số suất ăn mặn'),
+                      r.savoryMeals,
+                      (n) => savory = n,
+                    ),
                     TextFormField(
                       initialValue: r.dietaryRequirements,
                       maxLength: 255,
@@ -183,14 +195,17 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
                   ] else if (!review)
                     Text(
                       appTr(
-                        'Đăng ký chỉ bị hủy sau khi Ban tổ chức phê duyệt.',
+                        'Bạn vẫn có tên trong danh sách cho đến khi Ban tổ chức đồng ý hủy.',
                       ),
                     )
                   else
                     Text(
-                      appTr(
-                        '${r.representativeMemberName} · ${r.status == "PendingCancellation" ? "Hủy đăng ký" : "Chỉnh sửa đăng ký"}',
-                      ),
+                      [
+                        r.representativeMemberName,
+                        r.status == 'PendingCancellation'
+                            ? appTr('Hủy đăng ký')
+                            : appTr('Sửa đăng ký'),
+                      ].join(' · '),
                     ),
                   if (action != RegistrationAction.approve)
                     TextFormField(

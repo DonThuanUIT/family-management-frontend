@@ -260,7 +260,7 @@ class _EventLogisticsDashboardScreenState
                             }
                           },
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: Text(appTr('Quay lại Danh sách Sự kiện')),
+                          label: Text(appTr('Về danh sách sự kiện')),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.inkSecondary,
                           ),
@@ -357,8 +357,10 @@ class _EventLogisticsDashboardScreenState
           const SizedBox(height: 6),
           Text(
             summary.branchName != null && summary.branchName!.isNotEmpty
-                ? appTr('Phạm vi đang lọc: ${summary.branchName}')
-                : appTr('Phạm vi đang lọc: Toàn bộ chi/nhánh dòng họ'),
+                ? appTrArgs('Đang xem: {branch}', {
+                    'branch': summary.branchName.toString(),
+                  })
+                : appTr('Đang xem tất cả các nhánh'),
             style: const TextStyle(
               fontFamily: AppTypography.sans,
               color: AppColors.goldSoft,
@@ -391,9 +393,9 @@ class _EventLogisticsDashboardScreenState
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        appTr(
-                          'Quy đổi dự kiến: $estimatedTables mâm (6 người/mâm)',
-                        ),
+                        appTrArgs('Dự kiến cần {count} mâm, mỗi mâm 6 người.', {
+                          'count': estimatedTables.toString(),
+                        }),
                         style: AppTypography.mono(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -520,7 +522,7 @@ class _EventLogisticsDashboardScreenState
                             ),
                           )
                         : const Icon(Icons.download_rounded, size: 18),
-                    label: Text(appTr('Xuất danh sách điểm danh/chia cỗ')),
+                    label: Text(appTr('Tải danh sách điểm danh và suất ăn')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.emerald,
                       foregroundColor: Colors.white,
@@ -636,35 +638,35 @@ class _EventLogisticsDashboardScreenState
     final cards = [
       _KpiItem(
         key: const Key('kpi_total_registrations'),
-        label: appTr('Số hộ gia đình'),
+        label: appTr('Số gia đình đăng ký'),
         value: summary.totalRegistrations.toString(),
         icon: Icons.family_restroom_rounded,
         color: AppColors.primary,
       ),
       _KpiItem(
         key: const Key('kpi_total_attendees'),
-        label: appTr('Tổng số cá nhân'),
+        label: appTr('Tổng số người'),
         value: summary.totalAttendees.toString(),
         icon: Icons.groups_rounded,
         color: AppColors.tealLedger,
       ),
       _KpiItem(
         key: const Key('kpi_total_savory_meals'),
-        label: appTr('Tổng suất cỗ mặn'),
+        label: appTr('Suất ăn mặn'),
         value: summary.totalSavoryMeals.toString(),
         icon: Icons.restaurant_rounded,
         color: AppColors.amber,
       ),
       _KpiItem(
         key: const Key('kpi_total_vegetarian_meals'),
-        label: appTr('Tổng suất cỗ chay'),
+        label: appTr('Suất ăn chay'),
         value: summary.totalVegetarianMeals.toString(),
         icon: Icons.eco_rounded,
         color: AppColors.emerald,
       ),
       _KpiItem(
         key: const Key('kpi_total_shuttle_seats'),
-        label: appTr('Chỗ ngồi xe đưa đón'),
+        label: appTr('Số chỗ cần trên xe'),
         value: summary.totalShuttleSeats.toString(),
         icon: Icons.directions_bus_rounded,
         color: AppColors.goldText,
@@ -710,7 +712,7 @@ class _EventLogisticsDashboardScreenState
             const SizedBox(height: 8),
             Text(
               appTr(
-                'Danh sách theo từng hộ đăng ký, không phải số người thực tế đã điểm danh. Một hộ tương ứng một đăng ký đại diện.',
+                'Mỗi gia đình đăng ký một lần. Số người đăng ký có thể khác với số người thực tế đến dự.',
               ),
             ),
             if (summary.registrations.isEmpty)
@@ -738,7 +740,9 @@ class _EventLogisticsDashboardScreenState
                   if (item.unnamedAttendees > 0)
                     ListTile(
                       title: Text(
-                        appTr('${item.unnamedAttendees} người chưa khai tên'),
+                        appTrArgs('{count} người chưa có họ tên', {
+                          'count': item.unnamedAttendees.toString(),
+                        }),
                       ),
                       dense: true,
                     ),
@@ -787,9 +791,7 @@ class _EventLogisticsDashboardScreenState
               padding: EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  appTr(
-                    'Chưa có hộ gia đình nào đăng ký trong phạm vi chi/nhánh này.',
-                  ),
+                  appTr('Chưa có gia đình nào đăng ký trong nhánh này.'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     color: AppColors.inkMuted,
@@ -814,8 +816,8 @@ class _EventLogisticsDashboardScreenState
                   DataColumn(label: Text(appTr('Đại diện hộ'))),
                   DataColumn(label: Text(appTr('Chi / Nhánh'))),
                   DataColumn(label: Text(appTr('Số người')), numeric: true),
-                  DataColumn(label: Text(appTr('Cỗ mặn')), numeric: true),
-                  DataColumn(label: Text(appTr('Cỗ chay')), numeric: true),
+                  DataColumn(label: Text(appTr('Suất mặn')), numeric: true),
+                  DataColumn(label: Text(appTr('Suất chay')), numeric: true),
                   DataColumn(label: Text(appTr('Chỗ xe')), numeric: true),
                   DataColumn(label: Text(appTr('Ghi chú ăn uống'))),
                   DataColumn(label: Text(appTr('Phương tiện'))),

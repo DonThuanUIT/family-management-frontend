@@ -20,7 +20,7 @@ class MemberLifeStatusSection extends ConsumerWidget {
         ),
         error: (_, _) => TextButton(
           onPressed: () => ref.invalidate(clanMembersProvider),
-          child: Text(appTr('Thử lại tình trạng thành viên')),
+          child: Text(appTr('Tải lại thông tin')),
         ),
         data: (members) {
           final found = members.where((m) => m.memberId == memberId);

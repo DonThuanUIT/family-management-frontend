@@ -87,7 +87,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: notifier.loadSettings,
                 icon: const Icon(Icons.refresh),
-                label: Text(appTr('Không tải được quyền riêng tư. Thử lại')),
+                label: Text(appTr('Tải lại cài đặt quyền riêng tư')),
               ),
             )
           : RefreshIndicator(
@@ -174,7 +174,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 SizedBox(height: 4),
                 Text(
                   appTr(
-                    'Ngày sinh, số điện thoại và email được giữ riêng theo mặc định. Khi bật chia sẻ, các thành viên trong dòng họ có thể xem mục đó. Trưởng tộc, Trưởng chi và người được cấp quyền vẫn có thể xem theo phạm vi phụ trách.',
+                    'Ngày sinh, số điện thoại và email mặc định được ẩn.\nBật mục nào thì mọi người trong dòng họ có thể xem mục đó.\nTrưởng tộc, Trưởng chi và người được cấp quyền vẫn có thể xem thông tin trong phạm vi mình quản lý.',
                   ),
                   style: TextStyle(
                     fontSize: 12.5,
@@ -211,7 +211,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             Padding(
               padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
               child: Text(
-                appTr('Tùy chọn chia sẻ thông tin'),
+                appTr('Thông tin muốn chia sẻ'),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
                   fontSize: 15,
@@ -222,7 +222,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
             ),
             const Divider(height: 1, color: AppColors.surfaceSubtle),
             _buildSwitchItem(
-              title: appTr('Chia sẻ ngày sinh'),
+              title: appTr('Hiện ngày sinh'),
               subtitle: appTr(
                 'Thành viên trong dòng họ có thể xem ngày sinh của bạn.',
               ),
@@ -236,7 +236,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: appTr('Chia sẻ số điện thoại'),
+              title: appTr('Hiện số điện thoại'),
               subtitle: appTr(
                 'Thành viên trong dòng họ có thể xem số điện thoại của bạn.',
               ),
@@ -250,7 +250,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
               indent: 56,
             ),
             _buildSwitchItem(
-              title: appTr('Chia sẻ email'),
+              title: appTr('Hiện email'),
               subtitle: appTr(
                 'Thành viên trong dòng họ có thể xem địa chỉ email của bạn.',
               ),
@@ -318,7 +318,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
         : value.trim();
     final name = userName?.isNotEmpty == true
         ? userName!
-        : appTr('Thành viên gia tộc');
+        : appTr('Thành viên dòng họ');
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -402,7 +402,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                   visibleText: profile.dateOfBirth == null
                       ? appTr('Chưa cập nhật')
                       : AppFormatters.formatDate(profile.dateOfBirth!),
-                  restrictedText: appTr('Ngày sinh riêng tư'),
+                  restrictedText: appTr('Đã ẩn ngày sinh'),
                 ),
                 const SizedBox(height: 6),
                 _buildPreviewRow(

@@ -173,7 +173,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
         'Không còn thời điểm hợp lệ để đặt hạn chót trước sự kiện.',
       );
     } else if (!deadline.isAfter(now)) {
-      _clientDeadlineError = appTr('Hãy chọn hạn chót sau thời điểm hiện tại.');
+      _clientDeadlineError = appTr('Hãy chọn thời hạn sau thời điểm hiện tại.');
     } else if (!deadline.isBefore(eventTime)) {
       _clientDeadlineError = appTr(
         'Hạn chót phải trước ngày diễn ra sự kiện (${AppFormatters.formatDateTime(eventTime)})',
@@ -312,7 +312,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Tạo công việc'),
+                        appTr('Thêm công việc'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -362,7 +362,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return appTr('Tên công việc không được để trống');
+                          return appTr('Hãy nhập tên công việc.');
                         }
                         if (val.trim().length > 100) {
                           return appTr('Tên công việc tối đa 100 ký tự');
@@ -392,7 +392,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                       controller: _budgetController,
                       enabled: !_isSubmitting,
                       decoration: InputDecoration(
-                        labelText: appTr('Ngân sách tạm ứng dự kiến (VNĐ)'),
+                        labelText: appTr('Số tiền dự kiến tạm ứng (đồng)'),
                         prefixIcon: Icon(Icons.payments_outlined, size: 20),
                         helperMaxLines: 3,
                         helperText: appTr(
@@ -404,7 +404,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
 
                     // Hạn chót
                     Text(
-                      appTr('Hạn chót hoàn thành *'),
+                      appTr('Hạn hoàn thành *'),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
@@ -617,7 +617,7 @@ class _CreateTaskDialogState extends ConsumerState<CreateTaskDialog> {
                           ),
                         )
                       : Text(
-                          appTr('Tạo công việc'),
+                          appTr('Thêm công việc'),
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

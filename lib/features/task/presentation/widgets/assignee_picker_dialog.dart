@@ -37,7 +37,7 @@ class AssigneeSelection {
     if (branchName != null && branchName!.isNotEmpty) {
       return branchName!;
     }
-    return appTr('Chưa chỉ định');
+    return appTr('Chưa giao');
   }
 }
 
@@ -237,7 +237,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Chọn Đối Tượng Nhận Việc'),
+                        appTr('Giao việc cho ai?'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -274,11 +274,11 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
             tabs: [
               Tab(
                 icon: Icon(Icons.person_outline, size: 18),
-                text: appTr('Cá Nhân (Gia Phả)'),
+                text: appTr('Thành viên'),
               ),
               Tab(
                 icon: Icon(Icons.account_tree_outlined, size: 18),
-                text: appTr('Chi Nhánh Gia Đình'),
+                text: appTr('Nhánh gia đình'),
               ),
             ],
           ),
@@ -335,7 +335,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
                     ),
                   ),
                   child: Text(
-                    appTr('Xác Nhận Chọn'),
+                    appTr('Xác nhận'),
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -555,7 +555,7 @@ class _AssigneePickerDialogState extends ConsumerState<AssigneePickerDialog>
     if (_flattenedBranches.isEmpty) {
       return Center(
         child: Text(
-          appTr('Không có chi nhánh gia phả nào'),
+          appTr('Chưa có nhánh gia đình nào'),
           style: TextStyle(fontSize: 13, color: Colors.grey),
         ),
       );

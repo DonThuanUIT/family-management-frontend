@@ -44,7 +44,7 @@ class _AttendanceReportScreenState
     });
     final events = ref.watch(attendanceReportEventsProvider);
     return ReportScaffold(
-      title: Text(appTr('Danh sách đăng ký tham dự')),
+      title: Text(appTr('Danh sách người đăng ký tham dự')),
       body: events.when(
         skipLoadingOnRefresh: false,
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -66,7 +66,9 @@ class _AttendanceReportScreenState
               : null;
           return list.isEmpty
               ? Center(
-                  child: Text(appTr('Chưa có sự kiện để xem đăng ký tham dự.')),
+                  child: Text(
+                    appTr('Chưa có sự kiện nào để xem danh sách đăng ký.'),
+                  ),
                 )
               : Column(
                   children: [

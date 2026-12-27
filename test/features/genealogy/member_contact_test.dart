@@ -204,15 +204,23 @@ void main() {
       await open(tester, repo, create: true);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).at(0), 'New member');
+      await tester.enterText(find.byType(TextFormField).at(2), '31/02/1990');
+      await tester.ensureVisible(find.text('Thêm thành viên'));
+      await tester.tap(find.text('Thêm thành viên'));
+      await tester.pumpAndSettle();
+      expect(repo.created, isNull);
+      expect(find.text('Nhập ngày sinh theo mẫu 15/08/1990.'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).at(2), '15/08/1990');
       await tester.ensureVisible(find.byType(TextFormField).at(3));
       await tester.enterText(find.byType(TextFormField).at(3), '0982222222');
       await tester.enterText(
         find.byType(TextFormField).at(4),
         'new@example.test',
       );
-      await tester.ensureVisible(find.text('Thêm Thành Viên'));
-      await tester.tap(find.text('Thêm Thành Viên'));
+      await tester.ensureVisible(find.text('Thêm thành viên'));
+      await tester.tap(find.text('Thêm thành viên'));
       await tester.pumpAndSettle();
+      expect(repo.created!.toJson()['dateOfBirth'], '1990-08-15');
       expect(repo.created!.toJson()['phoneNumber'], '0982222222');
       expect(repo.created!.toJson()['email'], 'new@example.test');
       expect(find.byType(AddMemberToBranchDialog), findsNothing);

@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Người đại diện'), findsNothing);
     await tester.tap(find.text('Thành viên thường'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xác Nhận Chọn'));
+    await tester.tap(find.text('Xác nhận'));
     await tester.pumpAndSettle();
 
     expect(picked?.memberId, 'MEM_B');

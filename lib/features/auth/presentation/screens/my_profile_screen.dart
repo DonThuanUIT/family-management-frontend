@@ -676,7 +676,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appTr('Tài Khoản & Thông Tin Dòng Họ'),
+                      appTr('Tài khoản và dòng họ'),
                       style: TextStyle(
                         fontFamily: AppTypography.serif,
                         fontSize: 16,
@@ -730,7 +730,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               onPressed: () => context.push('/clan-info'),
               icon: const Icon(Icons.arrow_forward, size: 18),
               label: Text(
-                appTr('Đến Trang Thông Tin Dòng Họ'),
+                appTr('Xem thông tin dòng họ'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -790,7 +790,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Thông Tin Liên Lạc Cá Nhân'),
+                        appTr('Thông tin liên hệ'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 16,
@@ -800,7 +800,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                       ),
                       Text(
                         appTr(
-                          'Thành viên được tự do cập nhật địa chỉ, SĐT và Email',
+                          'Bạn có thể thay đổi số điện thoại, email và địa chỉ tại đây.',
                         ),
                         style: TextStyle(
                           fontSize: 12,
@@ -850,7 +850,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 final phoneRegex = RegExp(r'^0[35789][0-9]{8}$');
                 if (!phoneRegex.hasMatch(cleaned)) {
                   return appTr(
-                    'Số điện thoại không hợp lệ (cần 10 chữ số, bắt đầu bằng 0)',
+                    'Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.',
                   );
                 }
                 return null;
@@ -892,7 +892,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
                   );
                   if (!emailRegex.hasMatch(val.trim())) {
-                    return appTr('Định dạng email không hợp lệ');
+                    return appTr('Vui lòng nhập đúng địa chỉ email.');
                   }
                 }
                 return null;
@@ -967,7 +967,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 label: Text(
                   state.isUpdatingContact
                       ? appTr('Đang lưu...')
-                      : appTr('Lưu Thông Tin Liên Lạc'),
+                      : appTr('Lưu thay đổi'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -1029,7 +1029,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Đổi Mật Khẩu Đăng Nhập'),
+                        appTr('Đổi mật khẩu'),
                         style: TextStyle(
                           fontFamily: AppTypography.serif,
                           fontSize: 16,
@@ -1038,7 +1038,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                         ),
                       ),
                       Text(
-                        appTr('Tự phục vụ bảo mật tài khoản cá nhân'),
+                        appTr('Nhập mật khẩu hiện tại rồi chọn mật khẩu mới.'),
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.inkMuted,
@@ -1109,7 +1109,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               controller: _newPasswordController,
               obscureText: _obscureNewPassword,
               decoration: InputDecoration(
-                labelText: appTr('Mật khẩu mới * (Tối thiểu 6 ký tự)'),
+                labelText: appTr('Mật khẩu mới * (ít nhất 6 ký tự)'),
                 hintText: appTr('Nhập mật khẩu mới an toàn'),
                 prefixIcon: const Icon(
                   Icons.lock_outline,
@@ -1217,7 +1217,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   return appTr('Vui lòng xác nhận lại mật khẩu mới');
                 }
                 if (val != _newPasswordController.text) {
-                  return appTr('Mật khẩu xác nhận không khớp với mật khẩu mới');
+                  return appTr('Hai mật khẩu mới chưa giống nhau.');
                 }
                 return null;
               },
@@ -1257,7 +1257,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 label: Text(
                   state.isChangingPassword
                       ? appTr('Đang xử lý...')
-                      : appTr('Cập Nhật Mật Khẩu'),
+                      : appTr('Lưu mật khẩu mới'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(

@@ -49,7 +49,7 @@ class ReportHubScreen extends ConsumerWidget {
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Text(
                             appTr(
-                              'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ mà mình có quyền truy cập.',
+                              'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ được phép xem.',
                             ),
                           ),
                         )
@@ -124,9 +124,9 @@ class ReportHubScreen extends ConsumerWidget {
                                                 ) &&
                                                 !permissions.hasValue
                                           ? appTr(
-                                              'Chưa kiểm tra được quyền xem',
+                                              'Chưa kiểm tra được quyền xem báo cáo',
                                             )
-                                          : appTr('Chưa có quyền truy cập'),
+                                          : appTr('Bạn chưa được phép xem'),
                                     ),
                                   ),
                                 ],
@@ -155,11 +155,7 @@ class ReportIntegrationError extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          appTr(
-            'Không tải được danh sách sự kiện để kiểm tra quyền xem báo cáo.',
-          ),
-        ),
+        Text(appTr('Chưa tải được danh sách sự kiện. Vui lòng thử lại.')),
         TextButton(onPressed: onRetry, child: Text(appTr('Thử lại'))),
       ],
     ),
@@ -210,7 +206,7 @@ class ReportEntryGuard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(appTr('Bạn chưa có quyền truy cập báo cáo này.')),
+          Text(appTr('Bạn không có quyền xem báo cáo này.')),
           Text(report.access),
           TextButton(
             onPressed: () => context.go('/reports'),

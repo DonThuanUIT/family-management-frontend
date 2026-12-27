@@ -540,4 +540,101 @@ const Map<String, String> kEventTaskEn = {
   '“Uống nước nhớ nguồn, gắn kết các thế hệ và cùng gìn giữ truyền thống dòng họ.”': '“Remember your roots, unite generations, and preserve our clan traditions together.”',
   '• Năm 2026': '• 2026',
   '⚠️ LƯU Ý BẢO MẬT & BẤT BIẾN:': '⚠️ SECURITY & IMMUTABILITY NOTICE:',
+  'Đăng ký tham dự': 'Register to attend',
+  'Xác nhận đăng ký': 'Confirm registration',
+  'Sửa đăng ký': 'Edit registration',
+  'Số người tham dự *': 'Number of attendees *',
+  'Số suất ăn chay': 'Vegetarian meals',
+  'Số suất ăn mặn': 'Non-vegetarian meals',
+  'Gia đình bạn đi bằng gì?': 'How will your family travel?',
+  'Yêu cầu về ăn uống hoặc dị ứng': 'Dietary needs or allergies',
+  'Nhập số nguyên từ 0 trở lên.': 'Enter a whole number of 0 or more.',
+  'Gia đình bạn chưa đăng ký tham dự.': 'Your family has not registered yet.',
+  'Đang chờ Ban tổ chức duyệt yêu cầu hủy':
+      'Waiting for the organizers to approve cancellation',
+  'Đã hết thời gian tự sửa hoặc hủy đăng ký. Bạn có thể gửi yêu cầu để Ban tổ chức duyệt.': 'You can no longer edit or cancel directly. Ask the organizers to approve your request.',
+  'Nếu hủy, gia đình bạn sẽ không còn trong danh sách tham dự.':
+      'Canceling removes your family from the attendance list.',
+  'Xin sửa đăng ký': 'Request a change',
+  'Xin hủy đăng ký': 'Request cancellation',
+  'Duyệt yêu cầu': 'Approve request',
+  'Đã gửi yêu cầu. Vui lòng chờ Ban tổ chức duyệt.':
+      'Request sent. Please wait for the organizers to review it.',
+  'Chưa kiểm tra được quyền của bạn. Hãy mở lại sự kiện và thử lại.':
+      'Could not check your permissions. Reopen the event and try again.',
+  'Bạn vẫn có tên trong danh sách cho đến khi Ban tổ chức đồng ý hủy.':
+      'You remain registered until the organizers approve cancellation.',
+  'Bạn không có quyền duyệt yêu cầu cho sự kiện này.':
+      'You cannot review requests for this event.',
+  'Tổng số người': 'Total attendees',
+  'Số gia đình đăng ký': 'Registered families',
+  'Số chỗ cần trên xe': 'Shuttle seats needed',
+  'Tải danh sách điểm danh và suất ăn': 'Download attendance and meal list',
+  'Mỗi gia đình đăng ký một lần. Số người đăng ký có thể khác với số người thực tế đến dự.': 'Each family registers once. The number registered may differ from actual attendance.',
+  'Chưa có gia đình nào đăng ký trong nhánh này.':
+      'No families in this branch have registered yet.',
+  'Về danh sách sự kiện': 'Back to events',
+  'Hạn đăng ký tham dự': 'Registration deadline',
+  'Số người tham dự tối đa': 'Maximum attendees',
+  'Hãy chọn hạn đăng ký từ hiện tại trở đi.':
+      'Choose a registration deadline from now onward.',
+  'Hãy chọn hạn đăng ký mới từ hiện tại trở đi.':
+      'Choose a new registration deadline from now onward.',
+  'Hạn đăng ký phải trước khi sự kiện bắt đầu.':
+      'Registration must close before the event starts.',
+  'Thêm công việc': 'Add task',
+  'Công việc cần chuẩn bị': 'Preparation tasks',
+  'Giao việc và theo dõi tiến độ chuẩn bị sự kiện.':
+      'Assign tasks and track preparations.',
+  'Nhánh phụ trách': 'Responsible branch',
+  'Đã giao hết việc': 'All tasks assigned',
+  'Chưa có công việc nào': 'No tasks yet',
+  'Chưa có việc nào được giao cho sự kiện này.':
+      'No tasks have been assigned for this event.',
+  'Để thêm việc hoặc đổi người phụ trách, hãy liên hệ Ban tổ chức, Trưởng tộc hoặc quản trị viên.': 'To add a task or change who is responsible, contact the organizers, clan head or an administrator.',
+  'Bạn đã làm xong việc này?': 'Have you finished this task?',
+  'Giao việc': 'Assign task',
+  'Đã giao việc.': 'Task assigned.',
+  'Khi bạn giao việc, người phụ trách sẽ nhận được thông báo.':
+      'The assignee will be notified when you assign the task.',
+  'Hãy chọn thời hạn sau thời điểm hiện tại.': 'Choose a future deadline.',
+  'Hãy nhập tên công việc.': 'Enter a task name.',
+  'Số tiền dự kiến tạm ứng (đồng)': 'Estimated advance (VND)',
+  'Hạn hoàn thành *': 'Due date and time *',
+  'Giao việc cho ai?': 'Who will handle this task?',
+  'Nhánh gia đình': 'Family branch',
+  'Chưa có nhánh gia đình nào': 'No family branches yet',
+  'Đã nhận việc': 'Task accepted',
+  'Từ chối nhận việc': 'Decline task',
+  'Vì sao bạn không thể nhận việc này?':
+      'Why are you unable to take this task?',
+  'Hãy cho Ban tổ chức biết lý do bạn không thể nhận việc.':
+      'Tell the organizers why you cannot take this task.',
+  'Nhập từ 0 đến 100, không dùng số thập phân.':
+      'Enter a whole number from 0 to 100.',
+  'Ghi chú công việc': 'Task notes',
+  'Đã lưu tiến độ.': 'Progress saved.',
+  'Đã duyệt yêu cầu.': 'Request approved.',
+  'Đã từ chối yêu cầu.': 'Request declined.',
+  'Số bạn nhập quá lớn. Vui lòng kiểm tra lại.':
+      'This number is too large. Please check it.',
+  'Bạn đăng ký {people} người nhưng đã chọn {meals} suất ăn. Vui lòng giảm số suất ăn.': 'You selected {meals} meals for {people} people. Please reduce the number of meals.',
+  'Sự kiện đã đủ {count} người tham dự.':
+      'All {count} places have been filled.',
+  'Đã hết chỗ': 'No places left',
+  'Còn {left} trong tổng số {total} chỗ.': '{left} of {total} places left.',
+  'Đang xem: {branch}': 'Showing: {branch}',
+  'Đang xem tất cả các nhánh': 'Showing all branches',
+  'Dự kiến cần {count} mâm, mỗi mâm 6 người.':
+      'Estimated tables: {count}, seating 6 people each.',
+  '{count} người chưa có họ tên': 'People without names: {count}',
+  'Để trống nếu không giới hạn': 'Leave blank for no limit',
+  'Đã đủ người': 'Full',
+  'Đang chờ Ban tổ chức duyệt thay đổi':
+      'Waiting for the organizers to approve changes',
+  'Đăng ký trước của gia đình bạn đã bị hủy.':
+      'Your family’s previous registration was canceled.',
+  'Giao lại': 'Reassign',
+  'Quá hạn từ 12 giờ': 'At least 12 hours overdue',
+  'Hạn hoàn thành: {date}': 'Due: {date}',
 };

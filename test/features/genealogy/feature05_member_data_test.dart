@@ -254,8 +254,8 @@ void main() {
       );
       await t.tap(find.text('Mở'));
       await t.pumpAndSettle();
-      await t.ensureVisible(find.text('Lưu Cập Nhật'));
-      await t.tap(find.text('Lưu Cập Nhật'));
+      await t.ensureVisible(find.text('Lưu thay đổi'));
+      await t.tap(find.text('Lưu thay đổi'));
       await t.pump();
       await t.binding.handlePopRoute();
       await t.pump();
@@ -266,7 +266,7 @@ void main() {
       expect(find.byType(UpdateLifeStatusDialog), findsOneWidget);
       expect(find.textContaining('Không lưu được tình trạng'), findsOneWidget);
       repo.life = null;
-      await t.tap(find.text('Lưu Cập Nhật'));
+      await t.tap(find.text('Lưu thay đổi'));
       await t.pumpAndSettle();
       expect(repo.writes, 2);
       expect(find.byType(UpdateLifeStatusDialog), findsNothing);
@@ -308,11 +308,11 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(
-        find.textContaining('Không có thành viên nào được nhập'),
+        find.textContaining('Chưa thêm được thành viên nào.'),
         findsOneWidget,
       );
       expect(find.text('Dòng 2: Mã đã tồn tại'), findsOneWidget);
-      expect(find.textContaining('Đã nhập'), findsNothing);
+      expect(find.textContaining('Đã thêm'), findsNothing);
     },
   );
   test(
@@ -371,7 +371,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.text('Nhập danh sách thành viên'), findsOneWidget);
+      expect(find.text('Thêm nhiều thành viên'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }

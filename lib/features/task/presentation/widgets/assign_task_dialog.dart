@@ -103,7 +103,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text(appTr('Đã phân công công việc.')),
+                Text(appTr('Đã giao việc.')),
               ],
             ),
             backgroundColor: Color(0xFF047857),
@@ -162,7 +162,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        appTr('Phân công công việc'),
+                        appTr('Giao việc'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -171,7 +171,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                       ),
                       Text(
                         appTr(
-                          'Công việc sẽ chuyển sang Đang thực hiện và người được giao sẽ nhận thông báo.',
+                          'Khi bạn giao việc, người phụ trách sẽ nhận được thông báo.',
                         ),
                         style: TextStyle(
                           fontSize: 11,
@@ -212,9 +212,9 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    appTr(
-                      'Mã việc: ${widget.task.taskId} • Hạn chót: ${widget.task.formattedDeadline}',
-                    ),
+                    appTrArgs('Hạn hoàn thành: {date}', {
+                      'date': widget.task.formattedDeadline,
+                    }),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF8A7A70),
@@ -356,7 +356,7 @@ class _AssignTaskDialogState extends ConsumerState<AssignTaskDialog> {
                           ),
                         )
                       : Text(
-                          appTr('Lưu phân công'),
+                          appTr('Giao việc'),
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                 ),

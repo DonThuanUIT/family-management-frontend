@@ -293,7 +293,7 @@ void main() {
         expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
 
         // Stitch W4 Notice Box
-        expect(find.text('QUÁ HẠN TỪ 12 GIỜ'), findsOneWidget);
+        expect(find.text('Quá hạn từ 12 giờ'), findsOneWidget);
         expect(
           find.textContaining('Vui lòng liên hệ người phụ trách'),
           findsOneWidget,

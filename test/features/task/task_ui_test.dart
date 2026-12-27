@@ -257,7 +257,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Header & Event Information
-      expect(find.text('Hạng Mục Công Việc Chuẩn Bị'), findsOneWidget);
+      expect(find.text('Công việc cần chuẩn bị'), findsOneWidget);
       expect(find.text('Đại Lễ Giỗ Tổ Tiên Lạc'), findsOneWidget);
 
       // 2. Action buttons for authorized user in Open event
@@ -376,17 +376,17 @@ void main() {
           .loadTasks();
       await tester.pumpAndSettle();
 
-      final reassign = find.text('Phân công lại');
+      final reassign = find.text('Giao lại');
       await tester.ensureVisible(reassign);
       await tester.tap(reassign);
       await tester.pumpAndSettle();
-      final save = find.widgetWithText(ElevatedButton, 'Lưu phân công');
+      final save = find.widgetWithText(ElevatedButton, 'Giao việc');
       expect(tester.widget<ElevatedButton>(save).onPressed, isNull);
       await tester.tap(find.text('Chọn lại'));
       await tester.pumpAndSettle();
       expect(find.text('Bỏ chọn người phụ trách'), findsNothing);
       await tester.tap(find.text('Người phụ trách mới'));
-      await tester.tap(find.text('Xác Nhận Chọn'));
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
 
       await tester.tap(save);
@@ -517,7 +517,7 @@ void main() {
 
       // 2. Create task floating button must NOT be rendered
       expect(find.text('Tạo việc'), findsNothing);
-      expect(find.text('Tạo Công Việc'), findsNothing);
+      expect(find.text('Thêm công việc'), findsNothing);
     },
   );
 
@@ -542,7 +542,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có hạng mục công việc nào'), findsOneWidget);
-    expect(find.text('Tạo công việc'), findsOneWidget);
+    expect(find.text('Chưa có công việc nào'), findsOneWidget);
+    expect(find.text('Thêm công việc'), findsOneWidget);
   });
 }
