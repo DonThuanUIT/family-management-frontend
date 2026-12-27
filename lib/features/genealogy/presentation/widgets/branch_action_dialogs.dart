@@ -202,7 +202,7 @@ class _AddMemberToBranchDialogState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                appTr('Thêm Thành Viên Vào Chi'),
+                                appTr('Thêm thành viên vào chi'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 16,
@@ -303,7 +303,10 @@ class _AddMemberToBranchDialogState
                               final numVal = int.tryParse(val ?? '');
                               final minGen = _minAllowedGeneration;
                               if (numVal == null || numVal < minGen) {
-                                return appTr('Từ Đời $minGen trở xuống');
+                                return appTrArgs(
+                                  'Nhập đời thứ từ {min} trở lên.',
+                                  {'min': minGen.toString()},
+                                );
                               }
                               return null;
                             },
@@ -321,15 +324,13 @@ class _AddMemberToBranchDialogState
                       isExpanded: true,
                       initialValue: _selectedParentMemberId,
                       decoration: InputDecoration(
-                        labelText: appTr('Cha / Mẹ trực tiếp (tùy chọn)'),
+                        labelText: appTr('Cha hoặc mẹ (không bắt buộc)'),
                         border: OutlineInputBorder(),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
-                          child: Text(
-                            appTr('Chưa gắn cha/mẹ (Tự xếp theo Đời)'),
-                          ),
+                          child: Text(appTr('Chưa chọn cha mẹ (xếp theo đời)')),
                         ),
                         ...widget.branch.members.map(
                           (m) => DropdownMenuItem<String?>(
@@ -369,8 +370,8 @@ class _AddMemberToBranchDialogState
                       controller: _birthYearController,
                       keyboardType: TextInputType.datetime,
                       decoration: InputDecoration(
-                        labelText: appTr('Ngày sinh (tùy chọn)'),
-                        hintText: 'dd/MM/yyyy',
+                        labelText: appTr('Ngày sinh (không bắt buộc)'),
+                        hintText: '15/08/1990',
                         prefixIcon: Icon(
                           Icons.calendar_today_outlined,
                           size: 18,
@@ -382,12 +383,10 @@ class _AddMemberToBranchDialogState
                         if (date.isEmpty) return null;
                         final parsed = _parseBirthDate(date);
                         if (parsed == null) {
-                          return appTr(
-                            'Nhập ngày sinh theo định dạng dd/MM/yyyy.',
-                          );
+                          return appTr('Nhập ngày sinh theo mẫu 15/08/1990.');
                         }
                         if (parsed.isAfter(DateTime.now())) {
-                          return appTr('Ngày sinh không được ở tương lai.');
+                          return appTr('Ngày sinh không được sau hôm nay.');
                         }
                         return null;
                       },
@@ -453,7 +452,7 @@ class _AddMemberToBranchDialogState
                           label: Text(
                             _isSubmitting
                                 ? appTr('Đang lưu...')
-                                : appTr('Thêm Thành Viên'),
+                                : appTr('Thêm thành viên'),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _kPrimaryColor,

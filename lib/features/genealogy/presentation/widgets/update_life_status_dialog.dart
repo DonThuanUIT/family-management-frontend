@@ -69,7 +69,7 @@ class _UpdateLifeStatusDialogState
           : (initialDate.isBefore(firstDate) ? firstDate : initialDate),
       firstDate: firstDate,
       lastDate: now,
-      helpText: appTr('CHỌN NGÀY MẤT (DƯƠNG LỊCH)'),
+      helpText: appTr('Chọn ngày mất (dương lịch)'),
       cancelText: appTr('HỦY'),
       confirmText: appTr('CHỌN'),
       builder: (context, child) {
@@ -153,7 +153,7 @@ class _UpdateLifeStatusDialogState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            appTr('Ghi Nhận Tình Trạng Sinh / Tử'),
+                            appTr('Cập nhật tình trạng thành viên'),
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -232,7 +232,7 @@ class _UpdateLifeStatusDialogState
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  appTr('Còn Sống'),
+                                  appTr('Còn sống'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: !_isDeceased
@@ -286,7 +286,7 @@ class _UpdateLifeStatusDialogState
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  appTr('Đã Mất'),
+                                  appTr('Đã mất'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: _isDeceased
@@ -336,7 +336,7 @@ class _UpdateLifeStatusDialogState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  appTr('Ngày mất (Dương lịch) *'),
+                                  appTr('Ngày mất (dương lịch) *'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Color(0xFF7D6E66),
@@ -386,7 +386,7 @@ class _UpdateLifeStatusDialogState
                               ),
                               SizedBox(width: 6),
                               Text(
-                                appTr('Ngày Giỗ Tự Động (Âm Lịch):'),
+                                appTr('Ngày giỗ âm lịch'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -473,7 +473,7 @@ class _UpdateLifeStatusDialogState
                         Expanded(
                           child: Text(
                             appTr(
-                              'Chính sách phả hệ: Nút thành viên trên cây gia phả và toàn bộ lịch sử đóng góp quỹ dòng họ được bảo lưu vĩnh viễn. Tài khoản đăng nhập (nếu có) sẽ tự động bị khóa.',
+                              'Thông tin trên gia phả và lịch sử đóng góp vẫn được giữ lại. Nếu thành viên có tài khoản, hệ thống sẽ khóa tài khoản đó.',
                             ),
                             style: TextStyle(
                               fontSize: 11.5,
@@ -505,7 +505,7 @@ class _UpdateLifeStatusDialogState
                         Expanded(
                           child: Text(
                             appTr(
-                              'Khi chọn "Còn Sống", các thông tin ngày mất và ngày giỗ âm lịch sẽ được xóa. Tài khoản của thành viên sẽ được mở lại trạng thái hoạt động.',
+                              'Khi lưu là “Còn sống”, ngày mất, ngày giỗ và nơi an táng sẽ bị xóa. Nếu tài khoản đã bị khóa do ghi nhận thành viên đã mất, tài khoản sẽ được mở lại.',
                             ),
                             style: TextStyle(
                               fontSize: 12,
@@ -648,7 +648,7 @@ class _UpdateLifeStatusDialogState
                       label: Text(
                         isLoading
                             ? appTr('Đang lưu...')
-                            : appTr('Lưu Cập Nhật'),
+                            : appTr('Lưu thay đổi'),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(

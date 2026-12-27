@@ -411,4 +411,42 @@ const Map<String, String> kReportEn = {
       'Compare direct figures, sub-branch totals, and each branch\'s share',
   'Đối soát đệ quy nhánh': 'Recursive branch reconciliation',
   'đang chờ đối soát hoặc giải trình nên chưa cộng vào tổng thực chi.': 'pending reconciliation or explanation and not yet included in total actual expenses.',
+  'Bạn chưa được phép xem': 'Access not granted',
+  'Chưa kiểm tra được quyền xem báo cáo': 'Could not check report access',
+  'Bạn không có quyền xem báo cáo này.':
+      'You do not have permission to view this report.',
+  'Chưa tải được danh sách sự kiện. Vui lòng thử lại.':
+      'Could not load events. Please try again.',
+  'Chưa có sự kiện. Bạn vẫn có thể xem các báo cáo gia phả và quỹ được phép xem.': 'No events yet. You can still view the family tree and fund reports available to you.',
+  'Chọn nhánh gia đình': 'Choose a family branch',
+  'Tất cả nhánh có thể xem': 'All available branches',
+  'Chưa có thông tin gia phả cho các nhánh đã chọn.':
+      'No family tree information for the selected branches.',
+  'Chưa tìm thấy thành viên phù hợp.': 'No matching members.',
+  'Cách nhóm thành viên': 'Group members by',
+  'Theo thế hệ': 'By generation',
+  'Tình trạng công việc': 'Task status',
+  'Chưa có công việc phù hợp với lựa chọn của bạn.':
+      'No tasks match your selection.',
+  'Chưa có sự kiện nào để xem danh sách đăng ký.':
+      'No events to view registrations for yet.',
+  'Danh sách người đăng ký tham dự': 'Registered attendees',
+  'Xem thành viên theo thế hệ hoặc theo nhánh.':
+      'View members by generation or branch.',
+  'Xem người và gia đình đã đăng ký theo sự kiện và nhánh.':
+      'See who registered, by event and branch.',
+  'Xem việc đã xong, đang làm và quá hạn theo sự kiện.':
+      'View completed, ongoing and overdue tasks by event.',
+  'Đời {generation} · {count} thành viên trong nhánh':
+      'Generation {generation} · Direct members: {count}',
+  'Chưa có thông tin về tiến độ trung bình.':
+      'Average progress is not available yet.',
+  'Tiến độ trung bình của {count} công việc đã cập nhật: {percent}%':
+      'Average progress across {count} tasks with updates: {percent}%',
+  'Chưa rõ thời gian quá hạn': 'Delay unknown',
+  'Không quá hạn': 'Not overdue',
+  '{n} ngày': '{n} d',
+  '{n} giờ': '{n} h',
+  '{n} phút': '{n} min',
+  'Quá hạn {duration}': 'Overdue by {duration}',
 };

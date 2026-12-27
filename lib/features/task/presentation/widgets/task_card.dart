@@ -620,7 +620,7 @@ class _TaskCardView extends StatelessWidget {
                                         ],
                                       )
                                     : Text(
-                                        appTr('Chưa chỉ định'),
+                                        appTr('Chưa giao'),
                                         style: TextStyle(
                                           fontFamily: AppTypography.sans,
                                           fontSize: 11,
@@ -665,7 +665,7 @@ class _TaskCardView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    appTr('QUÁ HẠN TỪ 12 GIỜ'),
+                                    appTr('Quá hạn từ 12 giờ'),
                                     style: TextStyle(
                                       fontFamily: AppTypography.sans,
                                       fontSize: 9.5,
@@ -906,8 +906,8 @@ class _TaskCardView extends StatelessWidget {
                                 ),
                                 label: Text(
                                   task.hasAssignee
-                                      ? appTr('Phân công lại')
-                                      : appTr('Gán người nhận'),
+                                      ? appTr('Giao lại')
+                                      : appTr('Giao việc'),
                                   style: const TextStyle(fontSize: 11),
                                 ),
                                 style: OutlinedButton.styleFrom(

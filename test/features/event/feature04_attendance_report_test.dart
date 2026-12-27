@@ -164,7 +164,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('attendees_R1')));
       await t.pumpAndSettle();
       expect(find.text('Người đi kèm tổng hợp'), findsOneWidget);
-      expect(find.text('2 người chưa khai tên'), findsOneWidget);
+      expect(find.text('2 người chưa có họ tên'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }

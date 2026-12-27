@@ -82,7 +82,7 @@ class MemberImportPreviewTable extends StatelessWidget {
             ),
             DataColumn(
               label: Text(
-                appTr('Đời'),
+                appTr('Đời thứ'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -106,7 +106,7 @@ class MemberImportPreviewTable extends StatelessWidget {
             ),
             DataColumn(
               label: Text(
-                appTr('Nguyên nhân lỗi'),
+                appTr('Nội dung cần sửa'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -158,7 +158,7 @@ class MemberImportPreviewTable extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isError ? appTr('Lỗi') : appTr('Hợp lệ'),
+                          isError ? appTr('Cần sửa') : appTr('Có thể thêm'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -171,7 +171,7 @@ class MemberImportPreviewTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                DataCell(Text(row.memberId ?? appTr('Tự cấp'))),
+                DataCell(Text(row.memberId ?? appTr('Tự tạo mã'))),
                 DataCell(
                   Text(
                     row.fullName ?? '—',
@@ -229,7 +229,7 @@ class MemberImportPreviewTable extends StatelessWidget {
 
   static String _formatGender(String? gender) {
     return switch (gender) {
-      'Male' => 'Nam',
+      'Male' => appTr('Nam'),
       'Female' => appTr('Nữ'),
       'Other' => appTr('Khác'),
       _ => gender ?? '—',

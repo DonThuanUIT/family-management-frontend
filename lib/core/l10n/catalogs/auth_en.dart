@@ -377,4 +377,18 @@ const Map<String, String> kAuthEn = {
       'Well-organized events and clear budget allocation',
   'Không gian lưu giữ gia phả truyền đời, minh bạch công đức tài chính và tổ chức sự kiện chung của dòng họ dành cho mọi thế hệ con cháu.': 'A shared space to preserve multi-generational genealogy, maintain transparent contributions, and organize clan events for all descendants.',
   'Tổ chức sự kiện chu đáo': 'Well-organized clan events',
+  'Tài khoản và dòng họ': 'Account and family',
+  'Xem thông tin dòng họ': 'View family details',
+  'Thông tin liên hệ': 'Contact details',
+  'Bạn có thể thay đổi số điện thoại, email và địa chỉ tại đây.':
+      'You can update your phone number, email and address here.',
+  'Đổi mật khẩu': 'Change password',
+  'Nhập mật khẩu hiện tại rồi chọn mật khẩu mới.':
+      'Enter your current password, then choose a new one.',
+  'Vui lòng nhập đúng địa chỉ email.': 'Enter a valid email address.',
+  'Hai mật khẩu mới chưa giống nhau.': 'The new passwords do not match.',
+  'Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.':
+      'Enter a 10-digit phone number starting with 0.',
+  'Mật khẩu mới * (ít nhất 6 ký tự)': 'New password * (at least 6 characters)',
+  'Lưu mật khẩu mới': 'Save new password',
 };

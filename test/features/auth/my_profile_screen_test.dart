@@ -192,18 +192,18 @@ void main() {
         expect(find.text('Đời thứ 4'), findsOneWidget);
 
         // Section 2: Liên lạc có thể chỉnh sửa
-        expect(find.text('Thông Tin Liên Lạc Cá Nhân'), findsOneWidget);
+        expect(find.text('Thông tin liên hệ'), findsOneWidget);
         expect(find.text('0912345678'), findsOneWidget);
         expect(find.text('thanhvien@dongho.vn'), findsWidgets);
         expect(find.text('123 Đường Láng, Đống Đa, Hà Nội'), findsOneWidget);
-        expect(find.text('Lưu Thông Tin Liên Lạc'), findsOneWidget);
+        expect(find.text('Lưu thay đổi'), findsOneWidget);
 
         // Section 3: Đổi mật khẩu
-        expect(find.text('Đổi Mật Khẩu Đăng Nhập'), findsOneWidget);
+        expect(find.text('Lưu mật khẩu mới'), findsOneWidget);
         expect(find.text('Mật khẩu hiện tại *'), findsOneWidget);
-        expect(find.text('Mật khẩu mới * (Tối thiểu 6 ký tự)'), findsOneWidget);
+        expect(find.text('Mật khẩu mới * (ít nhất 6 ký tự)'), findsOneWidget);
         expect(find.text('Nhập lại mật khẩu mới *'), findsOneWidget);
-        expect(find.text('Cập Nhật Mật Khẩu'), findsOneWidget);
+        expect(find.text('Lưu mật khẩu mới'), findsOneWidget);
       },
     );
 
@@ -223,7 +223,7 @@ void main() {
       await tester.enterText(phoneField, '0988776655');
 
       // Bấm nút Lưu Thông Tin Liên Lạc
-      final saveBtn = find.text('Lưu Thông Tin Liên Lạc');
+      final saveBtn = find.text('Lưu thay đổi');
       await tester.ensureVisible(saveBtn);
       await tester.tap(saveBtn);
       await tester.pumpAndSettle();
@@ -252,13 +252,13 @@ void main() {
         '12345',
       ); // Không đúng định dạng 10 số bắt đầu bằng 0
 
-      final saveBtn = find.text('Lưu Thông Tin Liên Lạc');
+      final saveBtn = find.text('Lưu thay đổi');
       await tester.ensureVisible(saveBtn);
       await tester.tap(saveBtn);
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Số điện thoại không hợp lệ (cần 10 chữ số, bắt đầu bằng 0)'),
+        find.text('Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng số 0.'),
         findsOneWidget,
       );
     });
@@ -275,13 +275,13 @@ void main() {
         );
         final newPassField = find.widgetWithText(
           TextFormField,
-          'Mật khẩu mới * (Tối thiểu 6 ký tự)',
+          'Mật khẩu mới * (ít nhất 6 ký tự)',
         );
         final confirmPassField = find.widgetWithText(
           TextFormField,
           'Nhập lại mật khẩu mới *',
         );
-        final changePassBtn = find.text('Cập Nhật Mật Khẩu');
+        final changePassBtn = find.text('Lưu mật khẩu mới');
 
         await tester.ensureVisible(currentPassField);
         await tester.enterText(currentPassField, 'oldPass123');
@@ -293,10 +293,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Báo lỗi không khớp
-        expect(
-          find.text('Mật khẩu xác nhận không khớp với mật khẩu mới'),
-          findsOneWidget,
-        );
+        expect(find.text('Hai mật khẩu mới chưa giống nhau.'), findsOneWidget);
 
         // Sửa lại cho khớp
         await tester.enterText(confirmPassField, 'newPass678');

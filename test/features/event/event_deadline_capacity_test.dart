@@ -85,10 +85,10 @@ void main() {
         find.byKey(const Key('registration_remaining_slots_row')),
         findsOneWidget,
       );
-      expect(find.text('Số chỗ còn lại: 15 / 50 chỗ'), findsOneWidget);
+      expect(find.text('Còn 15 trong tổng số 50 chỗ.'), findsOneWidget);
 
       final button = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Đăng Ký Tham Dự'),
+        find.widgetWithText(ElevatedButton, 'Đăng ký tham dự'),
       );
       expect(button.onPressed, isNotNull);
     },
@@ -124,10 +124,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Đã hết hạn đăng ký'), findsOneWidget);
-      expect(find.text('Đã hết chỗ (0 / 50 chỗ)'), findsOneWidget);
+      expect(find.text('Đã hết chỗ'), findsOneWidget);
 
       final button = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Đã Hết Hạn Đăng Ký'),
+        find.widgetWithText(ElevatedButton, 'Đã hết hạn'),
       );
       expect(button.onPressed, isNull);
     },
@@ -151,8 +151,8 @@ void main() {
         find.byKey(const Key('create_event_max_capacity_input')),
         findsOneWidget,
       );
-      expect(find.text('Hạn đăng ký'), findsOneWidget);
-      expect(find.text('Số người tối đa'), findsOneWidget);
+      expect(find.text('Hạn đăng ký tham dự'), findsOneWidget);
+      expect(find.text('Số người tham dự tối đa'), findsOneWidget);
     },
   );
 
