@@ -299,7 +299,7 @@ class JoinRequestsTable extends ConsumerWidget {
                                     const SizedBox(width: 6),
                                     // Nút Duyệt
                                     Tooltip(
-                                      message: appTr('Phê duyệt gia nhập ngay'),
+                                      message: appTr('Duyệt gia nhập ngay'),
                                       child: ElevatedButton(
                                         onPressed: () =>
                                             JoinRequestDetailDialog.show(
@@ -418,7 +418,7 @@ class JoinRequestsTable extends ConsumerWidget {
       case JoinRequestApprovalStatus.approved:
         bg = const Color(0xFFE8F5E9);
         fg = const Color(0xFF006E2A);
-        label = appTr('Đã Phê Duyệt');
+        label = appTr('Đã Duyệt');
         icon = Icons.check_circle_outline;
         break;
       case JoinRequestApprovalStatus.rejected:

@@ -72,7 +72,7 @@ class AnnualFundFlowFilterBar extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  appTr('Khoảng Năm Tài Chính Sổ Cái'),
+                  appTr('Khoảng Năm Tài Chính Quỹ Chung'),
                   style: TextStyle(
                     fontFamily: AppTypography.sans,
                     fontSize: 13.5,

@@ -302,7 +302,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                     child: Text(
                       hasTreasurerPermission && isSelfAdvance
                           ? appTr(
-                              'Không thể tự xác nhận giải ngân cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).',
+                              'Không thể tự xác nhận giao tiền cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).',
                             )
                           : appTr('Đang chờ Thủ quỹ xác nhận giao tiền...'),
                       style: const TextStyle(
@@ -338,7 +338,7 @@ class AdvanceVoucherCard extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.receipt_long_rounded, size: 15),
                 label: Text(
-                  appTr('Nộp Quyết Toán Thực Chi & Hóa Đơn'),
+                  appTr('Nộp Hóa Đơn & Quyết Toán Chi Tiêu'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(

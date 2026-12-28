@@ -346,7 +346,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                     ),
                   ),
                   Text(
-                    appTr('Mã hóa AES-256-GCM • An toàn Sổ cái bất biến'),
+                    appTr('Sao lưu có mã hóa • Bảo vệ an toàn Sổ quỹ chung'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -424,7 +424,7 @@ class _BackupAdminScreenState extends ConsumerState<BackupAdminScreen> {
                                 SizedBox(height: 2),
                                 Text(
                                   appTr(
-                                    'Mã hóa AES-256-GCM • An toàn Sổ cái bất biến',
+                                    'Sao lưu có mã hóa • Bảo vệ an toàn Sổ quỹ chung',
                                   ),
                                   style: TextStyle(
                                     fontFamily: AppTypography.sans,

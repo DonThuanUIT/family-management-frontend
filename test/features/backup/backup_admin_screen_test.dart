@@ -247,11 +247,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Quản Trị Sao Lưu & Phục Hồi'), findsOneWidget);
-      expect(find.text('Mã hóa AES-256-GCM đang hoạt động'), findsOneWidget);
+      expect(find.text('Chế độ sao lưu mã hóa đang bật'), findsOneWidget);
       expect(find.text('Tạo Sao Lưu Thủ Công'), findsOneWidget);
       expect(find.text('Phục Hồi An Toàn Gần Nhất'), findsOneWidget);
       expect(find.text('BKP_2026_0420_01'), findsOneWidget);
-      expect(find.text('Nhật Ký Diễn Tập Phục Hồi An Toàn'), findsOneWidget);
+      expect(find.text('Lịch Sử Chạy Thử Khôi Phục An Toàn'), findsOneWidget);
     },
   );
 

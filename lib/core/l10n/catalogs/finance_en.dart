@@ -133,7 +133,7 @@ const Map<String, String> kFinanceEn = {
   'Có điều chỉnh': 'Adjusted',
   'Cũ nhất ↑': 'Oldest ↑',
   'CẢNH BÁO CHẶN KHÓA SỔ SỰ KIỆN': 'EVENT CLOSING BLOCK WARNING',
-  'CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ': 'OVERDUE ADVANCE EVIDENCE WARNING',
+  'CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP HÓA ĐƠN': 'OVERDUE ADVANCE EVIDENCE WARNING',
   'Cảnh báo SHA-256': 'SHA-256 Warning',
   'Cảnh báo: Số dư Quỹ chung bị âm!':
       'Warning: Common Fund balance is negative!',
@@ -228,7 +228,7 @@ const Map<String, String> kFinanceEn = {
   'Gửi Lại Chứng Từ Quyết Toán': 'Resubmit Settlement Evidence',
   'Gửi lời nhắc thu hồi chứng từ và hoàn ứng':
       'Send reminder for receipts and refund',
-  'Gửi Đôn Đốc Ngay': 'Send Reminder Now',
+  'Gửi Nhắc Nhở Ngay': 'Send Reminder Now',
   'Gửi Đề Xuất Chi Quỹ': 'Submit Disbursement Request',
   'HIỆU LỰC TRÊN GIAO DỊCH GỐC': 'EFFECT ON ORIGINAL TRANSACTION',
   'HOÀN ỨNG: Thực chi ít hơn tạm ứng': 'REFUND: Actual spent less than advance',
@@ -299,7 +299,7 @@ const Map<String, String> kFinanceEn = {
       'Unable to load settlement record. Please try again.',
   'Không thể tải thành viên. Thử lại': 'Unable to load members. Retry',
   'Không thể tải tệp hóa đơn': 'Unable to load receipt file',
-  'Không thể tự xác nhận giải ngân cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).': 'You cannot confirm handover for your own advance (requires another Treasurer / Clan Head).',
+  'Không thể tự xác nhận giao tiền cho khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc xác nhận).': 'You cannot confirm handover for your own advance (requires another Treasurer / Clan Head).',
   'Không thể tự đối soát khoản tạm ứng của chính mình (cần Thủ quỹ khác / Trưởng tộc duyệt)': 'You cannot review your own advance (requires another Treasurer / Clan Head).',
   'Không thể đọc số dư khả dụng Quỹ chung.':
       'Unable to read available Common Fund balance.',
@@ -425,7 +425,7 @@ const Map<String, String> kFinanceEn = {
   'Nội dung giải trình *': 'Explanation *',
   'Nội dung thông điệp nhắc nhở:': 'Reminder message:',
   'Nộp Quyết Toán & Chứng Từ Thực Chi': 'Submit Settlement & Actual Receipts',
-  'Nộp Quyết Toán Thực Chi & Hóa Đơn':
+  'Nộp Hóa Đơn & Quyết Toán Chi Tiêu':
       'Submit Actual Expense Settlement & Receipt',
   'Nộp quyết toán thất bại': 'Settlement submission failed',
   'Phiên chỉ xem — Không có quyền ký duyệt hoặc từ chối.':
@@ -469,7 +469,7 @@ const Map<String, String> kFinanceEn = {
   'Sai lệch băm!': 'Hash mismatch!',
   'Sai sót số liệu đối soát': 'Reconciliation figure error',
   'Sang Màn Trưởng Tộc Duyệt': 'Go to Clan Head Approvals',
-  'Sao chép SHA-256': 'Copy SHA-256',
+  'Sao chép mã kiểm tra': 'Copy SHA-256',
   'Sao chép mã kiểm tra SHA-256 đầy đủ': 'Copy full SHA-256 checksum',
   'Sao chép đường dẫn': 'Copy URL',
   'Sau chi dự kiến:': 'Projected after:',
@@ -652,7 +652,7 @@ const Map<String, String> kFinanceEn = {
   'Xem / Tải chứng từ': 'View / Download Evidence',
   'Xem Lịch Sử': 'View History',
   'Xem Lịch sử biên bản →': 'View Report History →',
-  'Xem danh sách & Nhắc nhở thu hồi': 'View list & Send reminders',
+  'Xem danh sách & Nhắc nộp': 'View list & Send reminders',
   'Xem lịch sử biên bản': 'View report history',
   'Xem trên Sổ cái': 'View in Ledger',
   'Xác Nhận & Gửi Đề Xuất': 'Confirm & Submit Request',
@@ -748,7 +748,7 @@ const Map<String, String> kFinanceEn = {
   'Đóng khoản tạm ứng sang "Settled" (Đã hoàn tất)':
       'Close advance voucher as "Settled"',
   'Đôn Đốc Quyết Toán Tạm Ứng': 'Advance Settlement Reminder',
-  'Đôn Đốc Thu Hồi': 'Send Reminder',
+  'Nhắc Nộp Hóa Đơn': 'Send Reminder',
   'Đơn vị / Cá nhân:': 'Vendor / Individual:',
   'Đơn vị / Nhà thầu ngoài': 'External Vendor / Contractor',
   'Đường dẫn biên bản không hợp lệ': 'Invalid report URL',

@@ -205,7 +205,7 @@ void main() {
         expect(find.textContaining('Kính gửi Nguyễn Văn Em'), findsOneWidget);
 
         // Confirm send
-        await tester.tap(find.text('Gửi Đôn Đốc'));
+        await tester.tap(find.text('Gửi Nhắc Nhở'));
         await tester.pumpAndSettle();
 
         // Callback invoked and SnackBar displayed

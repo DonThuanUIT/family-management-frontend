@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Check header & titles
-    expect(find.text('Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả'), findsOneWidget);
+    expect(find.text('Cấp Mã Mời & Tạo Hồ Sơ Gia Phả'), findsOneWidget);
     expect(find.text('Tạo Mã Liên Kết Thành Viên Mới'), findsOneWidget);
     expect(find.text('CƠ CẤU VỊ TRÍ CÂY'), findsOneWidget);
     expect(find.text('Danh Sách Mã Liên Kết Đã Phát Hành'), findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Check mobile card list renders items
-    expect(find.text('Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả'), findsOneWidget);
+    expect(find.text('Cấp Mã Mời & Tạo Hồ Sơ Gia Phả'), findsOneWidget);
     expect(find.text('LE-CHI2-DOI5-9821'), findsOneWidget);
     expect(find.text('LE-CHI2-DOI5-7731'), findsOneWidget);
   });

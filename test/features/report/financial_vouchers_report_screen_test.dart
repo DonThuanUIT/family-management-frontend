@@ -248,7 +248,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Báo Cáo Chứng Từ Tài Chính'), findsOneWidget);
       expect(find.text('Tổng Thu Sự Kiện'), findsOneWidget);
-      expect(find.text('Tổng Chi Tất Toán'), findsOneWidget);
+      expect(find.text('Tổng Chi Đã Duyệt'), findsOneWidget);
       expect(find.text('Cân Đối Thu — Chi'), findsOneWidget);
       expect(find.text('Tổng Số Chứng Từ'), findsOneWidget);
       expect(find.text('Bảng Kê Theo Loại Chứng Từ'), findsOneWidget);

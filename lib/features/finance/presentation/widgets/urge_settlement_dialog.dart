@@ -342,7 +342,7 @@ class _UrgeSettlementDialogState extends ConsumerState<UrgeSettlementDialog> {
                 )
               : const Icon(Icons.send_rounded, size: 15),
           label: Text(
-            _isSending ? appTr('Đang gửi...') : appTr('Gửi Đôn Đốc Ngay'),
+            _isSending ? appTr('Đang gửi...') : appTr('Gửi Nhắc Nhở Ngay'),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,

@@ -56,7 +56,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Chọn Chi Nhánh:': 'Select Branch:',
   'Chọn Sự Kiện Cụ Thể:': 'Select Specific Event:',
   'Chờ Kích Hoạt': 'Pending Activation',
-  'Chờ Phê Duyệt': 'Pending Approval',
+  'Chờ Duyệt': 'Pending Approval',
   'Công Việc': 'Tasks',
   'Công việc (Task)': 'Task',
   'CƠ CẤU VỊ TRÍ CÂY': 'TREE POSITION STRUCTURE',
@@ -66,7 +66,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Cảnh báo tiến độ công việc 24h & thông tri sự kiện':
       '24h task progress alerts & event notices',
   'Cấp Chi Nhánh': 'Branch Level',
-  'Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả':
+  'Cấp Mã Mời & Tạo Hồ Sơ Gia Phả':
       'Issue Invite Code & Initialize Genealogy Profile',
   'Cấp Sự Kiện': 'Event Level',
   'Cần bổ sung minh chứng gia phả trực hệ':
@@ -102,7 +102,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Hạn dùng hiện tại:': 'Current expiration:',
   'Hết Hạn': 'Expired',
   'Hết hạn hôm nay': 'Expires today',
-  'HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT':
+  'HỆ THỐNG DUYỆT ĐƠN GIA NHẬP GIA PHẢ • BẢO MẬT PHÂN QUYỀN':
       'GENEALOGY ONBOARDING APPROVAL SYSTEM • SECURE DUAL-RBAC',
   'Hệ thống kiểm toán & thông báo bất biến FamilyFund Heritage 2026':
       'FamilyFund Heritage 2026 immutable audit & notification system',
@@ -200,7 +200,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
       'Issue invite codes to join the genealogy or a branch',
   'Phân nhánh áp dụng:': 'Applicable branch:',
   'Phê Duyệt Đơn': 'Approve Request',
-  'Phê duyệt gia nhập ngay': 'Approve join immediately',
+  'Duyệt gia nhập ngay': 'Approve join immediately',
   'Phụ trách điều phối & hậu cần sự kiện':
       'Coordinates event operations & logistics',
   'Quy Ước Bổ Nhiệm Trưởng Chi': 'Branch Head Appointment Policy',
@@ -242,7 +242,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Thời gian thực': 'Real-time',
   'Thời hạn hiệu lực:': 'Validity period:',
   'Thủ Quỹ': 'Treasurer',
-  'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ':
+  'Tiếp nhận, kiểm tra và duyệt thành viên mới vào cây gia phả dòng họ':
       'Review, verify, and approve new members joining the family tree',
   'Toàn dòng họ': 'Entire clan',
   'Toàn quyền điều phối đại lễ & phê duyệt chi phí':
@@ -318,7 +318,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Xác Nhận Thu Hồi': 'Confirm Revocation',
   'Xác Nhận Từ Chối': 'Confirm Rejection',
   'Xác nhận thu hồi vai trò ': 'Confirm revoking role ',
-  'Xác thực mật mã': 'Cryptographic verification',
+  'Bảo mật mã mời': 'Cryptographic verification',
   'cảnh báo tiến độ': 'progress alert',
   'giỗ': 'death anniversary',
   'hạn chót': 'deadline',
@@ -341,7 +341,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Đánh dấu đã đọc': 'Mark as read',
   'Đã Bổ Nhiệm': 'Appointed',
   'Đã Dùng Hết': 'Exhausted',
-  'Đã Phê Duyệt': 'Approved',
+  'Đã Duyệt': 'Approved',
   'Đã Thu Hồi': 'Revoked',
   'Đã Từ Chối': 'Rejected',
   'Đã chỉ định vai trò thành công và lưu vào lịch sử!':

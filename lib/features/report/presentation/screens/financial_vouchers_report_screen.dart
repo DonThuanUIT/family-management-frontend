@@ -430,7 +430,7 @@ class _FinancialVouchersReportScreenState
                     subtitle: eventTitle,
                     badges: [
                       HeritageStatusBadge(
-                        label: appTr('Chứng từ đối soát 1:1'),
+                        label: appTr('Đối chiếu từng hóa đơn'),
                         tone: HeritageBadgeTone.gold,
                         icon: Icons.receipt_long_outlined,
                       ),

@@ -330,7 +330,7 @@ class JoinRequestsMobileList extends ConsumerWidget {
       case JoinRequestApprovalStatus.approved:
         bg = const Color(0xFFE8F5E9);
         fg = const Color(0xFF006E2A);
-        label = appTr('Đã Phê Duyệt');
+        label = appTr('Đã Duyệt');
         icon = Icons.check_circle_outline;
         break;
       case JoinRequestApprovalStatus.rejected:

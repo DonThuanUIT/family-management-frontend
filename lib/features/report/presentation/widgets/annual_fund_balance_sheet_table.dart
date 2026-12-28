@@ -194,7 +194,7 @@ class AnnualFundBalanceSheetTable extends StatelessWidget {
             children: [
               _headerCell(appTr('Năm Tài Chính')),
               _headerCell(appTr('Đầu Kỳ'), alignRight: true),
-              _headerCell(appTr('Thặng Dư Sự Kiện'), alignRight: true),
+              _headerCell(appTr('Tiền Dư Sự Kiện'), alignRight: true),
               _headerCell(appTr('Tổng Thu Quỹ'), alignRight: true),
               _headerCell(appTr('Chi Việc Lớn'), alignRight: true),
               _headerCell(appTr('Số Dư Cuối Kỳ'), alignRight: true),

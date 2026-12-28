@@ -315,7 +315,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
 
                   const SizedBox(height: 12),
 
-                  // 5. Action Bar: Nút Đôn Đốc Thu Hồi
+                  // 5. Action Bar: Nút Nhắc Nộp Hóa Đơn
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -335,7 +335,7 @@ class OverdueAdvanceCard extends ConsumerWidget {
                             size: 14,
                           ),
                           label: Text(
-                            appTr('Đôn Đốc Thu Hồi'),
+                            appTr('Nhắc Nộp Hóa Đơn'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,

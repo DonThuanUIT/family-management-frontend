@@ -202,7 +202,7 @@ class _JoinRequestsManagementScreenState
               children: [
                 Text(
                   appTr(
-                    'HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT',
+                    'HỆ THỐNG DUYỆT ĐƠN GIA NHẬP GIA PHẢ • BẢO MẬT PHÂN QUYỀN',
                   ),
                   style: TextStyle(
                     fontFamily: AppTypography.monoFamily,
@@ -253,7 +253,7 @@ class _JoinRequestsManagementScreenState
               SizedBox(height: 4),
               Text(
                 appTr(
-                  'Tiếp nhận, kiểm tra và phê duyệt thành viên mới vào cây gia phả dòng họ',
+                  'Tiếp nhận, kiểm tra và duyệt thành viên mới vào cây gia phả dòng họ',
                 ),
                 style: TextStyle(
                   fontFamily: AppTypography.sans,
@@ -289,7 +289,7 @@ class _JoinRequestsManagementScreenState
   ) {
     final cards = [
       _KpiCardItem(
-        label: appTr('Chờ Phê Duyệt'),
+        label: appTr('Chờ Duyệt'),
         count: state.pendingCount,
         icon: Icons.hourglass_top_rounded,
         color: const Color(0xFF7A5900),
@@ -302,7 +302,7 @@ class _JoinRequestsManagementScreenState
         ),
       ),
       _KpiCardItem(
-        label: appTr('Đã Phê Duyệt'),
+        label: appTr('Đã Duyệt'),
         count: state.approvedCount,
         icon: Icons.check_circle_outline,
         color: const Color(0xFF006E2A),

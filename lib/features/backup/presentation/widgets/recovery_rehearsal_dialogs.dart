@@ -45,7 +45,7 @@ Future<bool> showSafeRestoreConfirmDialog(
             children: [
               Text(
                 appTr(
-                  'Hệ thống sẽ chạy thử giải mã AES-256-GCM và nạp thử $target vào một schema tạm để kiểm chứng dữ liệu.',
+                  'Hệ thống sẽ chạy thử giải mã và nạp thử $target vào một vùng dữ liệu tạm để kiểm chứng an toàn.',
                 ),
                 style: const TextStyle(
                   fontFamily: AppTypography.sans,
@@ -65,7 +65,7 @@ Future<bool> showSafeRestoreConfirmDialog(
                 child: Text(
                   appTr('• Không ghi đè hay xóa dữ liệu vận hành hiện tại.\n') +
                       appTr(
-                        '• Kiểm tra tính toàn vẹn SHA-256 và toàn bộ chuỗi hash Sổ cái bất biến.\n',
+                        '• Kiểm tra tính toàn vẹn tệp sao lưu và toàn bộ chuỗi Sổ quỹ chung.\n',
                       ) +
                       appTr(
                         '• Tự động dọn sạch schema tạm ngay sau khi có kết quả.',
@@ -154,18 +154,12 @@ Future<void> showRecoveryResultDialog(
                 ),
               ),
               const SizedBox(height: 10),
+              _ResultRow(appTr('Toàn vẹn tệp:'), result.integrityOk == true),
               _ResultRow(
-                appTr('Toàn vẹn SHA-256:'),
-                result.integrityOk == true,
-              ),
-              _ResultRow(
-                appTr('Giải mã AES-256-GCM:'),
+                appTr('Giải mã an toàn:'),
                 result.decryptionOk == true,
               ),
-              _ResultRow(
-                appTr('Chuỗi hash Sổ cái:'),
-                result.chainValid == true,
-              ),
+              _ResultRow(appTr('Chuỗi Sổ quỹ:'), result.chainValid == true),
               const SizedBox(height: 8),
               Text(
                 appTr('Số liệu đối chiếu: ${result.tableCount ?? 0} bảng • ') +

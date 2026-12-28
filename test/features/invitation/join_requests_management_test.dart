@@ -464,13 +464,13 @@ void main() {
         // Verify title & badges
         expect(find.text('Quản Lý Đơn Xin Gia Nhập'), findsOneWidget);
         expect(
-          find.text('HỆ THỐNG PHÊ DUYỆT GIA NHẬP PHẢ HỆ • DUAL-RBAC BẢO MẬT'),
+          find.text('HỆ THỐNG DUYỆT ĐƠN GIA NHẬP GIA PHẢ • BẢO MẬT PHÂN QUYỀN'),
           findsOneWidget,
         );
 
         // Verify KPI cards
-        expect(find.text('Chờ Phê Duyệt'), findsOneWidget);
-        expect(find.text('Đã Phê Duyệt'), findsWidgets);
+        expect(find.text('Chờ Duyệt'), findsWidgets);
+        expect(find.text('Đã Duyệt'), findsWidgets);
         expect(find.text('Đã Từ Chối'), findsWidgets);
         expect(find.text('Tổng Đơn Toàn Tộc'), findsOneWidget);
 
