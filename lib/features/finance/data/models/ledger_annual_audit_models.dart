@@ -83,9 +83,9 @@ int _parseAuditInt(dynamic raw, [int fallback = 0]) {
 }
 
 DateTime _parseAuditDateTime(dynamic raw) {
-  if (raw is DateTime) return raw;
+  if (raw is DateTime) return raw.toLocal();
   if (raw is String && raw.trim().isNotEmpty) {
-    return DateTime.tryParse(raw.trim()) ?? DateTime.now();
+    return DateTime.tryParse(raw.trim())?.toLocal() ?? DateTime.now();
   }
   return DateTime.now();
 }

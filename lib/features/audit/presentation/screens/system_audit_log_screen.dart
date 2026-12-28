@@ -909,7 +909,7 @@ class _SystemAuditLogScreenState extends ConsumerState<SystemAuditLogScreen> {
                                   ),
                                 ),
                                 Text(
-                                  _dateFormat.format(item.createdAt),
+                                  _dateFormat.format(item.createdAt.toLocal()),
                                   style: const TextStyle(
                                     fontSize: 11.5,
                                     color: AppColors.inkSecondary,

@@ -31,7 +31,7 @@ DateTime? _parseDateTime(Object? raw) {
   if (raw == null) return null;
   final s = raw.toString().trim();
   if (s.isEmpty) return null;
-  return DateTime.tryParse(s);
+  return DateTime.tryParse(s)?.toLocal();
 }
 
 String _formatBytes(int? bytes) {

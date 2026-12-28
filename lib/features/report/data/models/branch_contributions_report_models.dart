@@ -68,7 +68,7 @@ DateTime? _parseDateTime(Object? raw) {
   if (raw == null) return null;
   final str = raw.toString().trim();
   if (str.isEmpty) return null;
-  return DateTime.tryParse(str);
+  return DateTime.tryParse(str)?.toLocal();
 }
 
 /// Bộ lọc áp dụng trên Báo cáo Đóng góp theo Nhánh (US-69).

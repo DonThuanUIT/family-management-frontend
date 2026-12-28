@@ -221,7 +221,7 @@ class AuditLogModel {
     DateTime? parsedDate;
     if (json['createdAt'] != null) {
       if (json['createdAt'] is String) {
-        parsedDate = DateTime.tryParse(json['createdAt'] as String);
+        parsedDate = DateTime.tryParse(json['createdAt'] as String)?.toLocal();
       }
     }
 

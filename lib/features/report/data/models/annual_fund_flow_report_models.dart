@@ -48,7 +48,7 @@ DateTime? _parseDateTime(Object? raw) {
   if (raw == null) return null;
   final str = raw.toString().trim();
   if (str.isEmpty) return null;
-  return DateTime.tryParse(str);
+  return DateTime.tryParse(str)?.toLocal();
 }
 
 /// Bộ lọc khoảng năm tài chính cho Báo cáo Sức khỏe Tài chính Dòng họ (US-71).

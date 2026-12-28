@@ -16,5 +16,5 @@ class AppFormatters {
   static String formatVnd(num amount) => _vndFormat.format(amount);
   static String formatDate(DateTime date) => _dateFormat.format(date);
   static String formatDateTime(DateTime dateTime) =>
-      _dateTimeFormat.format(dateTime);
+      _dateTimeFormat.format(dateTime.toLocal());
 }

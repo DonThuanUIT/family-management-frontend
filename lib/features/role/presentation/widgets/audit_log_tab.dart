@@ -130,7 +130,16 @@ class AuditLogTab extends ConsumerWidget {
 
   Widget _buildTimelineItem(AuditLogModel log) {
     final isAssign = log.isAssign;
-    final dotColor = isAssign ? AppColors.emerald : AppColors.danger;
+    final isRevoke = log.isRevoke;
+    final dotColor = isAssign
+        ? AppColors.emerald
+        : (isRevoke ? AppColors.danger : AppColors.tealLedger);
+    final actionIcon = isAssign
+        ? Icons.add_moderator
+        : (isRevoke ? Icons.remove_moderator : Icons.history_edu);
+    final actionTitle = isAssign
+        ? appTr('Chỉ Định Vai Trò')
+        : (isRevoke ? appTr('Thu Hồi Vai Trò') : appTr('Thao tác khác'));
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,19 +182,11 @@ class AuditLogTab extends ConsumerWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          Icon(
-                            isAssign
-                                ? Icons.add_moderator
-                                : Icons.remove_moderator,
-                            size: 13,
-                            color: dotColor,
-                          ),
+                          Icon(actionIcon, size: 13, color: dotColor),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              isAssign
-                                  ? appTr('Chỉ Định Vai Trò')
-                                  : appTr('Thu Hồi Vai Trò'),
+                              actionTitle,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11,
@@ -216,43 +217,85 @@ class AuditLogTab extends ConsumerWidget {
                       color: AppColors.ink,
                       height: 1.35,
                     ),
-                    children: [
-                      TextSpan(
-                        text: log.actorFullName,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(
-                        text: isAssign
-                            ? appTr(' đã chỉ định ')
-                            : appTr(' đã thu hồi vai trò '),
-                      ),
-                      TextSpan(
-                        text: log.roleDisplayName.isNotEmpty
-                            ? log.roleDisplayName
-                            : log.roleCode,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      TextSpan(text: appTr(' của ')),
-                      TextSpan(
-                        text: log.targetFullName,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      if (log.scopeName != null &&
-                          log.scopeName!.isNotEmpty) ...[
-                        TextSpan(text: appTr(' tại ')),
-                        TextSpan(
-                          text: log.scopeName!,
-                          style: const TextStyle(
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.goldText,
-                          ),
-                        ),
-                      ],
-                      const TextSpan(text: '.'),
-                    ],
+                    children: isAssign || isRevoke
+                        ? [
+                            TextSpan(
+                              text: log.actorFullName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextSpan(
+                              text: isAssign
+                                  ? appTr(' đã chỉ định ')
+                                  : appTr(' đã thu hồi vai trò '),
+                            ),
+                            TextSpan(
+                              text: log.roleDisplayName.isNotEmpty
+                                  ? log.roleDisplayName
+                                  : log.roleCode,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            TextSpan(text: appTr(' của ')),
+                            TextSpan(
+                              text: log.targetFullName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            if (log.scopeName != null &&
+                                log.scopeName!.isNotEmpty) ...[
+                              TextSpan(text: appTr(' tại ')),
+                              TextSpan(
+                                text: log.scopeName!,
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.goldText,
+                                ),
+                              ),
+                            ],
+                            const TextSpan(text: '.'),
+                          ]
+                        : [
+                            TextSpan(
+                              text: log.actorFullName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextSpan(text: appTr(' đã thực hiện ')),
+                            TextSpan(
+                              text: log.actionType,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.tealLedger,
+                              ),
+                            ),
+                            if (log.targetFullName.isNotEmpty) ...[
+                              const TextSpan(text: ' • '),
+                              TextSpan(
+                                text: log.targetFullName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                            if (log.scopeName != null &&
+                                log.scopeName!.isNotEmpty) ...[
+                              TextSpan(text: appTr(' tại ')),
+                              TextSpan(
+                                text: log.scopeName!,
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.goldText,
+                                ),
+                              ),
+                            ],
+                            const TextSpan(text: '.'),
+                          ],
                   ),
                 ),
 

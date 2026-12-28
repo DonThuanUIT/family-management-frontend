@@ -73,7 +73,7 @@ DateTime? _parseDateTime(Object? raw) {
   if (raw == null) return null;
   final str = raw.toString().trim();
   if (str.isEmpty) return null;
-  return DateTime.tryParse(str);
+  return DateTime.tryParse(str)?.toLocal();
 }
 
 /// Tham số truy vấn cho `GET /api/v1/reports/financial-vouchers` (US-70).
