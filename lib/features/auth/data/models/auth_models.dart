@@ -402,6 +402,7 @@ class AuthTokenResponseDto {
   final String? email;
   final String fullName;
   final String? clanId;
+  final String? clanName;
   final String? memberId;
   final List<String> roles;
 
@@ -415,9 +416,40 @@ class AuthTokenResponseDto {
     this.email,
     required this.fullName,
     this.clanId,
+    this.clanName,
     this.memberId,
     required this.roles,
   });
+
+  AuthTokenResponseDto copyWith({
+    String? accessToken,
+    String? refreshToken,
+    String? tokenType,
+    int? expiresIn,
+    String? accountId,
+    String? phoneNumber,
+    String? email,
+    String? fullName,
+    String? clanId,
+    String? clanName,
+    String? memberId,
+    List<String>? roles,
+  }) {
+    return AuthTokenResponseDto(
+      accessToken: accessToken ?? this.accessToken,
+      refreshToken: refreshToken ?? this.refreshToken,
+      tokenType: tokenType ?? this.tokenType,
+      expiresIn: expiresIn ?? this.expiresIn,
+      accountId: accountId ?? this.accountId,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      email: email ?? this.email,
+      fullName: fullName ?? this.fullName,
+      clanId: clanId ?? this.clanId,
+      clanName: clanName ?? this.clanName,
+      memberId: memberId ?? this.memberId,
+      roles: roles ?? this.roles,
+    );
+  }
 
   factory AuthTokenResponseDto.fromJson(Map<String, dynamic> json) {
     final rawRoles = json['roles'];
@@ -438,6 +470,7 @@ class AuthTokenResponseDto {
       email: json['email'] as String?,
       fullName: (json['fullName'] as String?) ?? '',
       clanId: json['clanId'] as String?,
+      clanName: json['clanName'] as String?,
       memberId: json['memberId'] as String?,
       roles: parsedRoles,
     );

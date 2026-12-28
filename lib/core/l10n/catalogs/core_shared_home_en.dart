@@ -217,6 +217,7 @@ const Map<String, String> kCoreSharedHomeEn = {
   '★ VỊ TRÍ CỦA BẠN • TRƯỞNG CHI': '★ YOUR POSITION • BRANCH HEAD',
   '★ VỊ TRÍ CỦA BẠN • TRƯỞNG TỘC': '★ YOUR POSITION • CLAN HEAD',
   'CỤ TỔ • ĐỜI 1': 'FOUNDING ANCESTOR • GEN 1',
+  'CỤ KHỞI TỔ • ĐỜI 1': 'FOUNDING ANCESTOR • GEN 1',
   'Cụ tổ': 'Founding Ancestor',
   'Sao lưu dữ liệu': 'Data Backup',
 };

@@ -61,7 +61,8 @@ class AuditLogItemModel {
       description: json['description'] as String?,
       ipAddress: json['ipAddress'] as String?,
       createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['createdAt'].toString())?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
       hasDiff: json['hasDiff'] as bool? ?? false,
     );
@@ -218,7 +219,8 @@ class AuditLogDetailModel {
       newValue: json['newValue'] as Map<String, dynamic>?,
       ipAddress: json['ipAddress'] as String?,
       createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['createdAt'].toString())?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
     );
   }

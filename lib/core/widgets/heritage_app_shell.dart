@@ -122,13 +122,19 @@ class _HeritageAppShellState extends ConsumerState<HeritageAppShell> {
         ? authState.user!.fullName
         : session.fullName;
     final l10n = context.l10n;
+    final resolvedClanName =
+        (authState.user?.clanName?.trim().isNotEmpty == true)
+        ? authState.user!.clanName!.trim()
+        : session.clanName.trim();
     final clanSubtitle = (session.isAdmin && session.memberId.isEmpty)
         ? l10n.navAdminPortalSubtitle
-        : (fullName.startsWith('Nguyễn')
-              ? '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}'
-              : (fullName.startsWith('Lê')
-                    ? '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}'
-                    : l10n.navDefaultClanSubtitle));
+        : (resolvedClanName.isNotEmpty
+              ? resolvedClanName.toUpperCase()
+              : (fullName.startsWith('Nguyễn')
+                    ? '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}'
+                    : (fullName.startsWith('Lê')
+                          ? '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}'
+                          : l10n.navDefaultClanSubtitle)));
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final eventState = ref.watch(eventListProvider);

@@ -123,8 +123,8 @@ class ProgressReportTask {
         j['progressNote'] as String? ?? '',
         (j['progressPercent'] as num?)?.toInt(),
         (j['delayMinutes'] as num?)?.toInt(),
-        DateTime.tryParse(j['deadline'] as String? ?? ''),
-        DateTime.tryParse(j['completedAt'] as String? ?? ''),
+        DateTime.tryParse(j['deadline'] as String? ?? '')?.toLocal(),
+        DateTime.tryParse(j['completedAt'] as String? ?? '')?.toLocal(),
       );
 }
 

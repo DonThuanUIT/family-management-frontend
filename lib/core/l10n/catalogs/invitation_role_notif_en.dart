@@ -385,4 +385,7 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Thành viên chưa kích hoạt tài khoản! Vui lòng chọn thành viên đã kích hoạt.': 'This member\'s account is not active yet. Please select an activated member.',
   'Trưởng chi đại diện cho nhánh phụ trách gia phả và thu chi nội bộ chi. Thành viên cần có tài khoản đã kích hoạt.': 'Branch Heads manage genealogy and internal finances for their branch. Members must have an activated account.',
   'Chưa có Trưởng chi': 'No Branch Head',
+  'Sắp tới': 'Upcoming',
+  'Đang có': 'Current',
+  ' đã thực hiện ': ' performed ',
 };

@@ -62,7 +62,7 @@ DateTime? _parseDateTime(Object? raw) {
   if (raw == null) return null;
   final str = raw.toString().trim();
   if (str.isEmpty) return null;
-  return DateTime.tryParse(str);
+  return DateTime.tryParse(str)?.toLocal();
 }
 
 bool _parseBool(Object? raw, {bool fallback = false}) {

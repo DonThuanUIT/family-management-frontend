@@ -229,14 +229,15 @@ class EventNotificationModel {
       title: (json['title'] as String?) ?? '',
       contentChanges: json['contentChanges'] as String?,
       sentTime: json['sentTime'] != null
-          ? DateTime.tryParse(json['sentTime'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['sentTime'].toString())?.toLocal() ??
+                DateTime.now()
           : DateTime.now(),
       triggeredBy: json['triggeredBy'] as String?,
     );
   }
 
   String get formattedSentTime {
-    return DateFormat('HH:mm - dd/MM/yyyy').format(sentTime);
+    return DateFormat('HH:mm - dd/MM/yyyy').format(sentTime.toLocal());
   }
 }
 

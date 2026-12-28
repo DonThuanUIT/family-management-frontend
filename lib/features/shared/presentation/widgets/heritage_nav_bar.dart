@@ -428,11 +428,30 @@ class HeritageNavBar extends ConsumerWidget implements PreferredSizeWidget {
                                             ),
                                           ),
                                           child: Text(
-                                            fullName.startsWith('Nguyễn')
-                                                ? '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}'
-                                                : (fullName.startsWith('Lê')
-                                                      ? '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}'
-                                                      : l10n.navDefaultClanSubtitle),
+                                            (() {
+                                              final resolvedClanName =
+                                                  (authState.user?.clanName
+                                                          ?.trim()
+                                                          .isNotEmpty ==
+                                                      true)
+                                                  ? authState.user!.clanName!
+                                                        .trim()
+                                                  : session.clanName.trim();
+                                              if (resolvedClanName.isNotEmpty) {
+                                                return resolvedClanName
+                                                    .toUpperCase();
+                                              }
+                                              if (fullName.startsWith(
+                                                'Nguyễn',
+                                              )) {
+                                                return '${l10n.navClanSubtitlePrefix} NGUYỄN ${l10n.navClanSubtitleSuffix}';
+                                              }
+                                              if (fullName.startsWith('Lê')) {
+                                                return '${l10n.navClanSubtitlePrefix} LÊ ${l10n.navClanSubtitleSuffix}';
+                                              }
+                                              return l10n
+                                                  .navDefaultClanSubtitle;
+                                            })(),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.mono(

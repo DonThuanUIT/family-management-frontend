@@ -1404,11 +1404,15 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                                 const SizedBox(height: 2),
                                 Row(
                                   children: [
-                                    Text(
-                                      member.roleInBranch,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xFF6B584E),
+                                    Flexible(
+                                      child: Text(
+                                        member.roleInBranch,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF6B584E),
+                                        ),
                                       ),
                                     ),
                                     if (isDeceased &&

@@ -217,7 +217,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                     const SizedBox(height: 6),
                     Text(
                       appTr(
-                        'Mã kiểm toán: ${detail.auditId} • ${dateFormat.format(detail.createdAt)} • IP: ${detail.ipAddress ?? "N/A"}',
+                        'Mã kiểm toán: ${detail.auditId} • ${dateFormat.format(detail.createdAt.toLocal())} • IP: ${detail.ipAddress ?? "N/A"}',
                       ),
                       style: const TextStyle(
                         fontSize: 12.5,

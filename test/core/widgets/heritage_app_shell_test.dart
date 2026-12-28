@@ -1124,4 +1124,36 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'HeritageAppShell displays loaded clanName instead of surname fallback',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const tranSession = DualRbacSession(
+        accountId: 'ACC_TRAN',
+        memberId: 'MEM_TRAN',
+        fullName: 'Trần Minh Quân',
+        branchName: 'Chi 1',
+        clanName: 'Dòng Họ Trần Nam Định',
+        globalRoles: {SystemRole.roleClanHead, SystemRole.roleMember},
+      );
+
+      await tester.pumpWidget(
+        buildShell(
+          location: '/home',
+          session: tranSession,
+          child: const Center(child: Text('Tran Home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('DÒNG HỌ TRẦN NAM ĐỊNH'), findsOneWidget);
+      expect(find.text('DÒNG HỌ NGUYỄN VIỆT NAM'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
