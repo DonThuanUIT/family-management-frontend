@@ -201,7 +201,7 @@ class BranchOverdueEscalationCard extends StatelessWidget {
                     onNudge!(task);
                   },
             icon: const Icon(Icons.send_rounded, size: 15),
-            label: Text(appTr('Gửi Đôn Đốc')),
+            label: Text(appTr('Gửi Nhắc Nhở')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,

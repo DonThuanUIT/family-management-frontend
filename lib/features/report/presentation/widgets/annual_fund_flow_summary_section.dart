@@ -123,7 +123,7 @@ class AnnualFundFlowSummarySection extends StatelessWidget {
                       children: [
                         Text(
                           isConsistent
-                              ? appTr('Khớp Sổ Cái Bất Biến (SHA-256)')
+                              ? appTr('Đã Khớp Sổ Quỹ Chung')
                               : appTr('Phát Hiện Chênh Lệch Khớp Sổ Cái'),
                           style: TextStyle(
                             fontFamily: AppTypography.sans,

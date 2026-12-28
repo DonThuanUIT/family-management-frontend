@@ -350,7 +350,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
               Icon(Icons.lock_reset, size: 14, color: AppColors.emerald),
               SizedBox(width: 4),
               Text(
-                appTr('Xác thực mật mã'),
+                appTr('Bảo mật mã mời'),
                 style: TextStyle(
                   fontFamily: AppTypography.monoFamily,
                   fontSize: 11,
@@ -397,7 +397,7 @@ class _ClanInvitesScreenState extends ConsumerState<ClanInvitesScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          appTr('Cấp Mã Mời & Khởi Tạo Hồ Sơ Gia Phả'),
+          appTr('Cấp Mã Mời & Tạo Hồ Sơ Gia Phả'),
           style: TextStyle(
             fontFamily: AppTypography.serif,
             fontSize: 24,

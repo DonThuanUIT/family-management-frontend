@@ -68,7 +68,7 @@ class BackupHistorySection extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          appTr('Đã sao chép mã kiểm chứng SHA-256 của bản sao lưu'),
+          appTr('Đã sao chép mã kiểm tra toàn vẹn của bản sao lưu'),
         ),
         backgroundColor: AppColors.sidebarBg,
         duration: Duration(seconds: 2),
@@ -134,7 +134,7 @@ class BackupHistorySection extends StatelessWidget {
                           ),
                           Text(
                             appTr(
-                              'Lưu trữ định dạng AES-256-GCM (.ffbk), tải về kiểm chứng hoặc chạy thử khôi phục an toàn',
+                              'Lưu trữ tệp sao lưu mã hóa (.ffbk), tải về lưu trữ hoặc chạy thử khôi phục an toàn',
                             ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
@@ -317,7 +317,7 @@ class BackupHistorySection extends StatelessWidget {
               _headerCell(appTr('Bản Sao Lưu & Nguồn Tạo')),
               _headerCell(appTr('Thời Điểm & Thời Lượng')),
               _headerCell(appTr('Quy Mô & Sổ Cái')),
-              _headerCell(appTr('Mã Hóa & SHA-256')),
+              _headerCell(appTr('Bảo Mật & Toàn Vẹn')),
               _headerCell(appTr('Trạng Thái')),
               _headerCell(appTr('Thao Tác An Toàn'), alignRight: true),
             ],
@@ -477,7 +477,7 @@ class BackupHistorySection extends StatelessWidget {
                   ),
                   if (run.sha256Digest != null && run.sha256Digest!.isNotEmpty)
                     IconButton(
-                      tooltip: appTr('Sao chép SHA-256'),
+                      tooltip: appTr('Sao chép mã kiểm tra'),
                       onPressed: () => _copySha256(context, run.sha256Digest!),
                       icon: const Icon(Icons.copy_rounded, size: 14),
                       visualDensity: VisualDensity.compact,

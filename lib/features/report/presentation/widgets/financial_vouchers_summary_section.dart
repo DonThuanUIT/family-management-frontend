@@ -104,7 +104,7 @@ class FinancialVouchersSummarySection extends StatelessWidget {
 
     final expenseCard = _BalanceKpiCard(
       icon: Icons.payments_outlined,
-      title: appTr('Tổng Chi Tất Toán'),
+      title: appTr('Tổng Chi Đã Duyệt'),
       valueText: summary.formattedTotalExpense,
       subtitle: summary.pendingExpense > 0
           ? appTr('Chờ đối soát: ${summary.formattedPendingExpense}')

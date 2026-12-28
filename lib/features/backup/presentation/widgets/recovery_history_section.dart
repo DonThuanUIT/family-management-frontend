@@ -44,7 +44,7 @@ class RecoveryHistorySection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appTr('Nhật Ký Diễn Tập Phục Hồi An Toàn'),
+                      appTr('Lịch Sử Chạy Thử Khôi Phục An Toàn'),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 14,
@@ -54,7 +54,7 @@ class RecoveryHistorySection extends StatelessWidget {
                     ),
                     Text(
                       appTr(
-                        'Giải mã và nạp thử vào schema tạm để kiểm tra chuỗi hash Sổ cái trước khi vận hành thực tế',
+                        'Giải mã và nạp thử vào vùng dữ liệu tạm để kiểm tra tính toàn vẹn Sổ quỹ trước khi dùng thật',
                       ),
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
@@ -186,8 +186,8 @@ class _RecoveryRowCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _CheckChip(appTr('Toàn vẹn SHA-256'), run.integrityOk == true),
-              _CheckChip(appTr('Giải mã AES-256'), run.decryptionOk == true),
+              _CheckChip(appTr('Toàn vẹn dữ liệu'), run.integrityOk == true),
+              _CheckChip(appTr('Giải mã an toàn'), run.decryptionOk == true),
               _CheckChip(appTr('Chuỗi Sổ cái'), run.chainValid == true),
               Text(
                 appTr(

@@ -81,7 +81,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
           ? appTr(
               '${latest.tableCount ?? 0} bảng • ${latest.ledgerEntryCount ?? 0} giao dịch Sổ cái',
             )
-          : appTr('Chưa có dữ liệu đối chiếu chuỗi hash'),
+          : appTr('Chưa có dữ liệu kiểm tra toàn vẹn'),
       accentColor: latest?.chainValid == false
           ? AppColors.danger
           : AppColors.tealLedger,
@@ -155,7 +155,7 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                         children: [
                           Text(
                             encryptionOk
-                                ? appTr('Mã hóa AES-256-GCM đang hoạt động')
+                                ? appTr('Chế độ sao lưu mã hóa đang bật')
                                 : appTr('Chưa cấu hình khóa mã hóa sao lưu'),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,
@@ -170,10 +170,10 @@ class BackupOverviewHeaderCard extends StatelessWidget {
                           Text(
                             encryptionOk
                                 ? appTr(
-                                    'Bản sao lưu được nén, ký kiểm tra SHA-256 và chạy thử khôi phục trên schema cô lập, không ghi đè dữ liệu Sổ cái.',
+                                    'Bản sao lưu được nén, kiểm tra toàn vẹn và chạy thử khôi phục trên vùng tách biệt, không ghi đè dữ liệu Sổ quỹ.',
                                   )
                                 : appTr(
-                                    'Hệ thống từ chối tạo bản sao lưu không mã hóa khi thiếu biến cấu hình APP_BACKUP_PASSPHRASE.',
+                                    'Hệ thống từ chối tạo bản sao lưu không mã hóa khi chưa cấu hình mật khẩu bảo vệ máy chủ.',
                                   ),
                             style: TextStyle(
                               fontFamily: AppTypography.sans,

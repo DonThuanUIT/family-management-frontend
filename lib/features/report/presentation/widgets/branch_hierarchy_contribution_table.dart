@@ -263,7 +263,7 @@ class _BranchHierarchyContributionTableState
               _headerCell(appTr('Thành Viên'), alignCenter: true),
               _headerCell(appTr('Trực Tiếp'), alignRight: true),
               _headerCell(appTr('Nhánh Con'), alignRight: true),
-              _headerCell(appTr('Tổng Đệ Quy'), alignRight: true),
+              _headerCell(appTr('Tổng Cả Nhánh'), alignRight: true),
               _headerCell(appTr('Tỷ Trọng'), alignRight: true),
             ],
           ),

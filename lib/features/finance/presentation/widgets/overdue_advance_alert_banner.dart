@@ -68,7 +68,7 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appTr('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'),
+                  appTr('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP HÓA ĐƠN'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -124,7 +124,7 @@ class OverdueAdvanceAlertBanner extends ConsumerWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          appTr('Xem danh sách & Nhắc nhở thu hồi'),
+                          appTr('Xem danh sách & Nhắc nộp'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

@@ -125,7 +125,7 @@ const Map<String, String> kEventTaskEn = {
   'Gửi lại chứng từ': 'Resubmit voucher',
   'Gửi nhắc nhở khẩn tới người phụ trách': 'Send urgent reminder to assignee',
   'Gửi yêu cầu': 'Submit request',
-  'Gửi Đôn Đốc': 'Send Reminder',
+  'Gửi Nhắc Nhở': 'Send Reminder',
   'Hiện chưa thể đăng ký cho sự kiện này. Hãy liên hệ Ban tổ chức nếu cần hỗ trợ.': 'Registration is currently unavailable for this event. Contact the Organizing Committee for help.',
   'Hiện tại': 'Now',
   'Hoàn Thành Việc': 'Complete Task',

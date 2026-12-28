@@ -417,7 +417,7 @@ class _BranchContributionsReportScreenState
                       actions: [
                         ?backBtn,
                         HeritageStatusBadge(
-                          label: appTr('Đối soát đệ quy nhánh'),
+                          label: appTr('Tổng hợp cả nhánh con'),
                           tone: HeritageBadgeTone.gold,
                           icon: Icons.account_tree_outlined,
                         ),
@@ -510,7 +510,7 @@ class _BranchContributionsReportScreenState
                               SizedBox(height: 12),
                               Text(
                                 appTr(
-                                  'Đang tổng hợp đóng góp đệ quy theo nhánh...',
+                                  'Đang tổng hợp đóng góp theo từng nhánh...',
                                 ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,

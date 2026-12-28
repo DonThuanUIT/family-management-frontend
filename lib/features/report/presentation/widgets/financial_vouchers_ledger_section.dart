@@ -415,7 +415,7 @@ class FinancialVouchersLedgerSection extends StatelessWidget {
               _headerCell(appTr('Ngày Lập')),
               _headerCell(appTr('Người Liên Quan & Hạng Mục')),
               _headerCell(appTr('Số Tiền'), alignRight: true),
-              _headerCell(appTr('Trạng Thái Tất Toán')),
+              _headerCell(appTr('Trạng Thái Quyết Toán')),
             ],
           ),
           for (var i = 0; i < rows.length; i++)
