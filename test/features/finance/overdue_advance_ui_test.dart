@@ -230,7 +230,7 @@ void main() {
   });
 
   group('OverdueAdvanceCard & UrgeSettlementDialog (AC-02)', () {
-    testWidgets('clicking "Đôn Đốc Thu Hồi" opens dialog and confirms send', (
+    testWidgets('clicking "Nhắc Nộp Hóa Đơn" opens dialog and confirms send', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(800, 1200);
@@ -262,7 +262,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Đôn Đốc Thu Hồi'), findsOneWidget);
+      expect(find.text('Nhắc Nộp Hóa Đơn'), findsOneWidget);
 
       final urgeBtn = find.byKey(const Key('urge_button_ADV_OVERDUE_01'));
       await tester.tap(urgeBtn);
@@ -275,7 +275,7 @@ void main() {
         findsWidgets,
       );
 
-      final sendBtn = find.widgetWithText(ElevatedButton, 'Gửi Đôn Đốc Ngay');
+      final sendBtn = find.widgetWithText(ElevatedButton, 'Gửi Nhắc Nhở Ngay');
       expect(sendBtn, findsOneWidget);
 
       await tester.tap(sendBtn);
@@ -315,10 +315,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'),
-        findsOneWidget,
-      );
+      expect(find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP HÓA ĐƠN'), findsOneWidget);
       expect(find.textContaining('3.500.000'), findsWidgets);
       expect(
         find.byKey(const Key('open_overdue_advances_button')),
@@ -343,7 +340,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP CHỨNG TỪ'), findsNothing);
+      expect(find.text('CẢNH BÁO TẠM ỨNG QUÁ HẠN NỘP HÓA ĐƠN'), findsNothing);
     });
   });
 }

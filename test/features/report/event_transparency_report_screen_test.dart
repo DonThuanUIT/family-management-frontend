@@ -190,7 +190,7 @@ void main() {
 
       expect(find.text('Tổng thu tiền mặt'), findsOneWidget);
       expect(find.text('Tổng thực chi'), findsOneWidget);
-      expect(find.text('Thặng Dư Tiền Mặt'), findsOneWidget);
+      expect(find.text('Tiền Mặt Còn Dư'), findsOneWidget);
       expect(find.text('Giá Trị Hiện Vật Quy Đổi'), findsOneWidget);
       expect(find.text('1. Chi Tiết Thu Công Đức'), findsOneWidget);
       expect(find.text('2. Chi tiết thực chi đã hoàn tất (2)'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
       await _pumpScreen(tester, repo: repo, viewportSize: const Size(390, 844));
 
       expect(find.text('Báo cáo tạm tính • Chỉ đọc'), findsOneWidget);
-      expect(find.text('Thâm Hụt Tiền Mặt'), findsOneWidget);
+      expect(find.text('Tiền Mặt Bị Thiếu'), findsOneWidget);
       expect(find.textContaining('đang chờ đối soát'), findsOneWidget);
       expect(find.text('Chưa có khoản chi nào đã tất toán'), findsOneWidget);
     },

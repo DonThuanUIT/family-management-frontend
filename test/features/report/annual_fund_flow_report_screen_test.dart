@@ -236,7 +236,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Sức Khỏe Tài Chính Dòng Họ'), findsOneWidget);
-      expect(find.text('Khớp Sổ Cái Bất Biến (SHA-256)'), findsOneWidget);
+      expect(find.text('Đã Khớp Sổ Quỹ Chung'), findsOneWidget);
       expect(find.text('Số Dư Quỹ Chung Hiện Tại'), findsOneWidget);
       expect(find.text('Tổng Thu Quỹ Chung'), findsOneWidget);
       expect(find.text('Tổng Chi Việc Lớn'), findsOneWidget);
