@@ -1801,6 +1801,12 @@ class _ClanInformationScreenState extends ConsumerState<ClanInformationScreen>
                         await ref
                             .read(contributionUiProvider.notifier)
                             .updateClanBankingInfo(req);
+                        if (req.clanName != null &&
+                            req.clanName!.trim().isNotEmpty) {
+                          ref
+                              .read(authStateProvider.notifier)
+                              .updateClanName(req.clanName!.trim());
+                        }
 
                         if (context.mounted) {
                           Navigator.of(ctx).pop();

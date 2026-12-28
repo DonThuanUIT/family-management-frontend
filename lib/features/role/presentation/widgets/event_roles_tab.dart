@@ -152,9 +152,7 @@ class EventRolesTab extends ConsumerWidget {
                             (e) => DropdownMenuItem(
                               value: e.eventId,
                               child: Text(
-                                appTr(
-                                  '${e.eventName} (${e.eventDateLunar ?? "Sắp tới"})',
-                                ),
+                                '${e.eventName} (${e.eventDateLunar ?? appTr("Sắp tới")})',
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),

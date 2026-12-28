@@ -3,6 +3,7 @@ class UserProfileDto {
   final String accountId;
   final String? memberId;
   final String? clanId;
+  final String? clanName;
   final String? accountStatus;
   final List<String> roles;
 
@@ -23,6 +24,7 @@ class UserProfileDto {
     required this.accountId,
     this.memberId,
     this.clanId,
+    this.clanName,
     this.accountStatus,
     this.roles = const [],
     required this.phoneNumber,
@@ -41,6 +43,7 @@ class UserProfileDto {
       accountId: json['accountId']?.toString() ?? '',
       memberId: json['memberId']?.toString(),
       clanId: json['clanId']?.toString(),
+      clanName: json['clanName']?.toString(),
       accountStatus: json['accountStatus']?.toString(),
       roles:
           (json['roles'] as List<dynamic>?)
@@ -66,6 +69,7 @@ class UserProfileDto {
       'accountId': accountId,
       'memberId': memberId,
       'clanId': clanId,
+      'clanName': clanName,
       'accountStatus': accountStatus,
       'roles': roles,
       'phoneNumber': phoneNumber,
@@ -84,6 +88,7 @@ class UserProfileDto {
     String? accountId,
     String? memberId,
     String? clanId,
+    String? clanName,
     String? accountStatus,
     List<String>? roles,
     String? phoneNumber,
@@ -100,6 +105,7 @@ class UserProfileDto {
       accountId: accountId ?? this.accountId,
       memberId: memberId ?? this.memberId,
       clanId: clanId ?? this.clanId,
+      clanName: clanName ?? this.clanName,
       accountStatus: accountStatus ?? this.accountStatus,
       roles: roles ?? this.roles,
       phoneNumber: phoneNumber ?? this.phoneNumber,

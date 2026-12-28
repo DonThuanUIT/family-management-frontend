@@ -128,6 +128,7 @@ class DualRbacSession {
   final String memberId;
   final String fullName;
   final String branchName;
+  final String clanName;
   final String? managedBranchId;
   final Set<SystemRole> globalRoles;
   final Map<String, List<EventPermissionContext>> eventRolesByEventId;
@@ -138,6 +139,7 @@ class DualRbacSession {
     required this.memberId,
     required this.fullName,
     required this.branchName,
+    this.clanName = '',
     this.managedBranchId,
     required this.globalRoles,
     this.eventRolesByEventId = const {},
@@ -688,6 +690,7 @@ class DualRbacSession {
     String? memberId,
     String? fullName,
     String? branchName,
+    String? clanName,
     String? managedBranchId,
     Set<SystemRole>? globalRoles,
     Map<String, List<EventPermissionContext>>? eventRolesByEventId,
@@ -698,6 +701,7 @@ class DualRbacSession {
       memberId: memberId ?? this.memberId,
       fullName: fullName ?? this.fullName,
       branchName: branchName ?? this.branchName,
+      clanName: clanName ?? this.clanName,
       managedBranchId: managedBranchId ?? this.managedBranchId,
       globalRoles: globalRoles ?? this.globalRoles,
       eventRolesByEventId: eventRolesByEventId ?? this.eventRolesByEventId,

@@ -324,9 +324,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                           (b) => DropdownMenuItem(
                             value: b.branchId,
                             child: Text(
-                              appTr(
-                                '${b.branchName} ${b.hasRepresentative ? "(Đang có: ${b.representativeFullName})" : "(Chưa có Trưởng chi)"}',
-                              ),
+                              '${b.branchName} ${b.hasRepresentative ? "(${appTr("Đang có")}: ${b.representativeFullName})" : "(${appTr("Chưa có Trưởng chi")})"}',
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: b.hasRepresentative

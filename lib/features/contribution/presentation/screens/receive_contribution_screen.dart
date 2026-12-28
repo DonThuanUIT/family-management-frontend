@@ -2681,9 +2681,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   (ev) => DropdownMenuItem<String>(
                     value: ev.eventId,
                     child: Text(
-                      appTr(
-                        '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
-                      ),
+                      '${ev.eventName} (${EventLifecycleStatus.fromCode(ev.status).displayName})',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -2970,9 +2968,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                   (ev) => DropdownMenuItem<String>(
                     value: ev.eventId,
                     child: Text(
-                      appTr(
-                        '${ev.eventName} (${ev.status == "ONGOING" ? "Đang diễn ra" : ev.status})',
-                      ),
+                      '${ev.eventName} (${EventLifecycleStatus.fromCode(ev.status).displayName})',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

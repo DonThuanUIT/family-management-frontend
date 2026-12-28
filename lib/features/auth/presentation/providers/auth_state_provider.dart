@@ -70,6 +70,7 @@ class AuthNotifier extends Notifier<AuthState> {
       email: profile.email,
       fullName: profile.fullName ?? '',
       clanId: profile.clanId,
+      clanName: profile.clanName,
       memberId: profile.memberId,
       roles: profile.roles,
     );
@@ -223,15 +224,37 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   void _setLoggedInUser(AuthTokenResponseDto user, UserProfileDto? profile) {
+    final resolvedClanName =
+        (user.clanName?.trim().isNotEmpty == true
+                ? user.clanName
+                : profile?.clanName)
+            ?.trim() ??
+        '';
+    final effectiveUser =
+        (resolvedClanName.isNotEmpty && user.clanName != resolvedClanName)
+        ? user.copyWith(clanName: resolvedClanName)
+        : user;
     ref.read(dualRbacSessionProvider.notifier).state = DualRbacSession(
-      accountId: user.accountId,
-      memberId: user.memberId ?? '',
-      fullName: user.fullName,
+      accountId: effectiveUser.accountId,
+      memberId: effectiveUser.memberId ?? '',
+      fullName: effectiveUser.fullName,
       branchName: profile?.branchName ?? '',
+      clanName: resolvedClanName,
       managedBranchId: profile?.branchId,
-      globalRoles: user.roles.map(SystemRole.fromCode).toSet(),
+      globalRoles: effectiveUser.roles.map(SystemRole.fromCode).toSet(),
     );
-    state = AuthState(status: AuthStatus.authenticated, user: user);
+    state = AuthState(status: AuthStatus.authenticated, user: effectiveUser);
+  }
+
+  void updateClanName(String clanName) {
+    final trimmed = clanName.trim();
+    if (trimmed.isEmpty) return;
+    final currentUser = state.user;
+    if (currentUser != null) {
+      state = state.copyWith(user: currentUser.copyWith(clanName: trimmed));
+    }
+    final rbacNotifier = ref.read(dualRbacSessionProvider.notifier);
+    rbacNotifier.state = rbacNotifier.state.copyWith(clanName: trimmed);
   }
 
   Future<void> registerCreator(RegisterCreatorRequestDto request) async {
