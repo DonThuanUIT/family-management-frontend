@@ -69,11 +69,8 @@ final settlementByAdvanceProvider =
     }, retry: (_, _) => null);
 
 /// Provider tổng hợp danh sách phiếu tạm ứng và hồ sơ quyết toán trong sự kiện
-final eventSettlementsProvider =
-    FutureProvider.family<List<AdvanceSettlementAuditItem>, String>((
-      ref,
-      eventId,
-    ) async {
+final eventSettlementsProvider = FutureProvider.autoDispose
+    .family<List<AdvanceSettlementAuditItem>, String>((ref, eventId) async {
       final advanceDs = ref.watch(advanceVoucherRemoteDataSourceProvider);
       final settlementDs = ref.watch(settlementRemoteDataSourceProvider);
 

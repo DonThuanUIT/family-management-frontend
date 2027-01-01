@@ -146,7 +146,7 @@ void main() {
                     'message': lookupCount == 1
                         ? 'Access denied'
                         : 'Không tìm thấy phiếu quyết toán',
-                    if (lookupCount > 1) 'errorCode': 'SETTLEMENT_NOT_FOUND',
+                    if (lookupCount > 1) 'code': 'SETTLEMENT_NOT_FOUND',
                   },
                 ),
               ),

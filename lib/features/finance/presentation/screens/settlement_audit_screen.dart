@@ -1284,7 +1284,14 @@ class _SettlementAuditScreenState extends ConsumerState<SettlementAuditScreen>
 
                       // Nút Duyệt quyết toán (Task #193)
                       ElevatedButton.icon(
-                        onPressed: () => _handleReconcileDirect(context, item),
+                        onPressed:
+                            item.actualExpenseAmount > 0 &&
+                                !(item.settlement?.invoiceAttachmentUrls.any(
+                                      (r) => _storedReceiptFileName(r) != null,
+                                    ) ??
+                                    false)
+                            ? null
+                            : () => _handleReconcileDirect(context, item),
                         icon: const Icon(Icons.check_rounded, size: 14),
                         label: Text(
                           appTr('Duyệt quyết toán'),

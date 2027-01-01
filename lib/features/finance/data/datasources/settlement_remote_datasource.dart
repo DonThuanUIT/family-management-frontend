@@ -189,10 +189,13 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
       response = await _dio.get('settlements/by-advance/$encodedId');
     } on DioException catch (error) {
       final body = error.response?.data;
+      final errorCode = body is Map<String, dynamic>
+          ? (body['code'] ?? body['errorCode'])
+          : null;
       if (error.response?.statusCode == 404 &&
           body is Map<String, dynamic> &&
           body['success'] == false &&
-          body['errorCode'] == 'SETTLEMENT_NOT_FOUND') {
+          errorCode == 'SETTLEMENT_NOT_FOUND') {
         return null;
       }
       rethrow;

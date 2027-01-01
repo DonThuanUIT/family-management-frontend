@@ -308,6 +308,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
     final session = ref.watch(dualRbacSessionProvider);
     final isDesktop = MediaQuery.of(context).size.width >= 900;
     final canProposeBanner = session.canAccessLedgerAdjustmentProposal;
+    final canPerformAnnualAudit = session.canPerformAnnualLedgerAudit;
 
     return Scaffold(
       backgroundColor: HeritageShellScope.scaffoldBackgroundColor(context),
@@ -346,12 +347,18 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                           onProposeAdjustment: () => context.push(
                             '/finance/ledger/propose-adjustment',
                           ),
-                          onOpenAnnualAudit: () =>
-                              context.push('/finance/ledger/annual-audit'),
+                          onOpenAnnualAudit: canPerformAnnualAudit
+                              ? () =>
+                                    context.push('/finance/ledger/annual-audit')
+                              : null,
                         ),
                         const SizedBox(height: 16),
                       ] else ...[
-                        _buildMobileHeaderCard(state, canProposeBanner),
+                        _buildMobileHeaderCard(
+                          state,
+                          canProposeBanner,
+                          canPerformAnnualAudit,
+                        ),
                         const SizedBox(height: 10),
                       ],
                       if (state.integrityReport != null &&
@@ -540,6 +547,7 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
   Widget _buildMobileHeaderCard(
     ImmutableLedgerState state,
     bool canProposeBanner,
+    bool canPerformAnnualAudit,
   ) {
     final isBroken =
         state.integrityReport != null && !state.integrityReport!.valid;
@@ -624,28 +632,32 @@ class _ImmutableLedgerScreenState extends ConsumerState<ImmutableLedgerScreen> {
                   state.isAuditing ? appTr('Đang kiểm...') : appTr('Kiểm tra'),
                 ),
               ),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/finance/ledger/annual-audit'),
-                icon: const Icon(Icons.assignment_turned_in_outlined, size: 15),
-                label: Text(appTr('Kiểm kê hằng năm')),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.tealLedger,
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.tealLedger),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
+              if (canPerformAnnualAudit)
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/finance/ledger/annual-audit'),
+                  icon: const Icon(
+                    Icons.assignment_turned_in_outlined,
+                    size: 15,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  textStyle: const TextStyle(
-                    fontFamily: AppTypography.sans,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                  label: Text(appTr('Kiểm kê hằng năm')),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.tealLedger,
+                    backgroundColor: AppColors.surface,
+                    side: const BorderSide(color: AppColors.tealLedger),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    textStyle: const TextStyle(
+                      fontFamily: AppTypography.sans,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
               if (canProposeBanner)
                 OutlinedButton.icon(
                   onPressed: () =>
