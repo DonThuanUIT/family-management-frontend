@@ -128,13 +128,10 @@ class EventRolesTab extends ConsumerWidget {
                       borderRadius: AppTheme.dropdownBorderRadius,
                       dropdownColor: AppColors.surface,
                       icon: AppTheme.dropdownIcon,
+                      key: ValueKey(selectedEventId),
                       initialValue: selectedEventId,
                       isExpanded: true,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.ink,
-                      ),
+                      style: AppTheme.dropdownTextStyle,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,
