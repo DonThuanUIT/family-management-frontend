@@ -114,9 +114,7 @@ class TaskListNotifier extends Notifier<TaskListState> {
         ),
       ),
     );
-    final sessionAccountId = ref.watch(
-      dualRbacSessionProvider.select((s) => s.accountId),
-    );
+    ref.watch(dualRbacSessionProvider.select((s) => s.accountId));
     final isLoggedOut = auth.status == AuthStatus.unauthenticated;
     if (isLoggedOut) {
       return const TaskListState(isLoading: false);

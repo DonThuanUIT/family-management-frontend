@@ -83,9 +83,7 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
 
   @override
   TaskAdvanceVouchersState build() {
-    final session = ref.watch(
-      dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)),
-    );
+    ref.watch(dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)));
     final auth = ref.watch(
       authStateProvider.select(
         (s) => (status: s.status, isAuthenticated: s.isAuthenticated),
