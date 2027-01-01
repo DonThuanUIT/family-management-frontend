@@ -491,7 +491,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         '3. Toàn bộ công việc tổ chức sự kiện đã hoàn thành',
                       ),
                       subtitle: appTr(
-                        'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Done.',
+                        'Tất cả hạng mục hậu cần, lễ tế, khánh tiết đã chuyển trạng thái Hoàn thành.',
                       ),
                       isPassed: precheck.uncompletedTaskCount == 0,
                       blockingCount: precheck.uncompletedTaskCount,
@@ -1160,7 +1160,7 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
                         const SizedBox(height: 2),
                         Text(
                           appTr(
-                            'Phụ trách: ${t.assignedMemberName ?? "Chưa phân công"} | Trạng thái: ${t.status}',
+                            'Phụ trách: ${t.assignedMemberName ?? "Chưa phân công"} | Trạng thái: ${_formatTaskStatusLabel(t.status)}',
                           ),
                           style: const TextStyle(
                             fontSize: 11,
@@ -1352,6 +1352,28 @@ class _EventLockScreenState extends ConsumerState<EventLockScreen> {
         ],
       ),
     );
+  }
+
+  String _formatTaskStatusLabel(String status) {
+    switch (status.trim()) {
+      case 'Pending':
+      case 'Todo':
+      case 'NotStarted':
+      case 'Assigned':
+        return appTr('Chưa bắt đầu');
+      case 'Accepted':
+      case 'InProgress':
+        return appTr('Đang thực hiện');
+      case 'Completed':
+      case 'Done':
+        return appTr('Hoàn thành');
+      case 'Rejected':
+        return appTr('Từ chối');
+      case 'Overdue':
+        return appTr('Quá hạn');
+      default:
+        return appTr(status);
+    }
   }
 
   Widget _buildMetricTile(String label, String value, Color color) {

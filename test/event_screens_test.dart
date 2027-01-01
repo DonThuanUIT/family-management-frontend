@@ -94,7 +94,8 @@ void main() {
       expect(find.text('Vũ Tộc Tiên Lạc'), findsOneWidget);
 
       // 2. Hero KPI metrics
-      expect(find.text('Kế hoạch sự kiện trong năm'), findsOneWidget);
+      expect(find.text('Kế hoạch sự kiện'), findsOneWidget);
+      expect(find.text('• 2026'), findsOneWidget);
       expect(find.text('Đang Mở'), findsOneWidget);
       expect(find.text('Dự Toán'), findsWidgets);
       expect(find.text('Hoàn Thành Việc'), findsOneWidget);

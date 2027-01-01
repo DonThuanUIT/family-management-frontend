@@ -242,7 +242,7 @@ class EventNotificationModel {
 }
 
 /// Model Sự Kiện Dòng Họ (`events`).
-class EventModel {
+class EventModel implements EventPersonnelSnapshot {
   final String eventId;
   final String eventName;
   final String? description;
@@ -255,6 +255,8 @@ class EventModel {
   final DateTime updatedAt;
   final DateTime? closedAt;
   final List<EventPersonnelModel> personnel;
+  @override
+  final bool includesPersonnel;
 
   // Metadata mở rộng phục vụ hiển thị UI sinh động
   final int registeredHouseholds;
@@ -282,6 +284,7 @@ class EventModel {
     required this.updatedAt,
     this.closedAt,
     this.personnel = const [],
+    this.includesPersonnel = true,
     this.registeredHouseholds = 0,
     this.banquetTables = 0,
     this.completedTasks = 0,
@@ -395,6 +398,7 @@ class EventModel {
           ? DateTime.tryParse(json['closedAt'].toString())?.toLocal()
           : null,
       personnel: personnelList,
+      includesPersonnel: json['personnel'] != null,
       registeredHouseholds:
           (json['registeredHouseholds'] as num?)?.toInt() ?? 0,
       banquetTables: (json['banquetTables'] as num?)?.toInt() ?? 0,
@@ -454,6 +458,7 @@ class EventModel {
       updatedAt: DateTime.now(),
       closedAt: status == 'Closed' ? (closedAt ?? DateTime.now()) : closedAt,
       personnel: personnel ?? this.personnel,
+      includesPersonnel: personnel != null || includesPersonnel,
       registeredHouseholds: registeredHouseholds ?? this.registeredHouseholds,
       banquetTables: banquetTables ?? this.banquetTables,
       completedTasks: completedTasks ?? this.completedTasks,

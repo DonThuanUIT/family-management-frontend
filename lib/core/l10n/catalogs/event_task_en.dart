@@ -215,6 +215,7 @@ const Map<String, String> kEventTaskEn = {
   'Khởi tạo sự kiện và thiết lập nhân sự ban tổ chức':
       'Create event and assign Organizing Committee staff',
   'Kiểm tra khóa sổ': 'Closing check',
+  'Kế hoạch sự kiện': 'Event schedule',
   'Kế hoạch sự kiện trong năm': 'Annual event schedule',
   'Kết quả đối chiếu ngày giỗ không hợp lệ':
       'Invalid death anniversary reconciliation result',

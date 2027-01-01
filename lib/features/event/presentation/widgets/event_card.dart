@@ -602,6 +602,7 @@ class EventCard extends StatelessWidget {
   }
 
   Widget _buildDualCalendarBox(bool isClosed) {
+    final lunar = event.eventDateLunar?.replaceAll('Âm Lịch', '').trim();
     return Container(
       width: 74,
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -615,8 +616,7 @@ class EventCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            event.eventDateLunar?.replaceAll(appTr('Âm Lịch'), '').trim() ??
-                '10/03',
+            lunar == null || lunar.isEmpty ? '—' : lunar,
             style: AppTypography.mono(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,

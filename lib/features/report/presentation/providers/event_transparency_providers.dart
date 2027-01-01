@@ -9,4 +9,4 @@ final eventTransparencyReportProvider = FutureProvider.autoDispose
       return ref
           .watch(eventTransparencyRepositoryProvider)
           .getTransparencyReport(eventId);
-    });
+    }, retry: (_, _) => null);

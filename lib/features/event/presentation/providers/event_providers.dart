@@ -56,6 +56,15 @@ class EventListState {
     }).toList();
   }
 
+  String get yearRange {
+    final years =
+        events.map((event) => event.eventDatetime.year).toSet().toList()
+          ..sort();
+    if (years.isEmpty) return '';
+    if (years.length == 1) return years.first.toString();
+    return '${years.first}–${years.last}';
+  }
+
   // KPI Metrics
   int get openEventsCount => events
       .where((e) => e.status == 'RegistrationOpen' || e.status == 'Ongoing')
@@ -100,6 +109,7 @@ class EventListState {
 
 class EventListNotifier extends Notifier<EventListState> {
   EventRepository get _repository => ref.read(eventRepositoryProvider);
+  int _request = 0;
   String? _lastMutationError;
 
   String? get lastMutationError => _lastMutationError;
@@ -107,20 +117,24 @@ class EventListNotifier extends Notifier<EventListState> {
   @override
   EventListState build() {
     ref.watch(privateSessionRevisionProvider);
+    _request++;
     return const EventListState();
   }
 
   Future<void> loadEvents({bool showLoading = false}) async {
+    final request = ++_request;
     if (state.events.isEmpty || showLoading) {
       state = state.copyWith(isLoading: true, errorMessage: null);
     }
     try {
       final list = await _repository.getEvents();
+      if (!ref.mounted || request != _request) return;
       ref
           .read(dualRbacSessionProvider.notifier)
           .syncEventRolesFromEvents(list, pruneMissingEvents: true);
       state = state.copyWith(isLoading: false, events: list);
     } catch (e) {
+      if (!ref.mounted || request != _request) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: appTr('Không thể tải danh sách sự kiện: ${e.toString()}'),
@@ -247,8 +261,9 @@ final pendingRegistrationsProvider = FutureProvider.autoDispose
       return ref.watch(eventRepositoryProvider).pendingRegistrations(id);
     }, retry: (_, _) => null);
 
-final myRegistrationProvider =
-    FutureProvider.family<RegistrationModel?, String>((ref, eventId) async {
+// Another session can approve changes while the event dialog is closed.
+final myRegistrationProvider = FutureProvider.autoDispose
+    .family<RegistrationModel?, String>((ref, eventId) async {
       final repo = ref.watch(eventRepositoryProvider);
       ref.watch(dualRbacSessionProvider);
       return repo.getMyRegistration(eventId);
