@@ -148,6 +148,7 @@ const Map<String, String> kAuthEn = {
   'Mật khẩu tối thiểu 6 ký tự': 'Minimum 6 characters',
   'Mật khẩu xác nhận không khớp với mật khẩu mới':
       'Confirmation password does not match the new password',
+  'Dòng họ hiện đang bị tạm ngưng hoạt động. Vui lòng liên hệ quản trị viên hệ thống.': 'This clan is currently suspended. Please contact the system administrator.',
   'Mỗi gia tộc có một mã mời hoặc liên kết riêng do Trưởng tộc / Trưởng chi phát hành để tiếp nhận con cháu vào cây gia phả.': 'Each clan has a unique invite code or link issued by the Clan Head / Branch Head to welcome descendants into the family tree.',
   'Ngày sinh': 'Date of birth',
   'Ngày tháng năm sinh (Dương lịch) *': 'Date of birth (Solar) *',

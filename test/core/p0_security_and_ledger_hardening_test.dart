@@ -572,6 +572,54 @@ void main() {
         ),
         '/finance/ledger',
       );
+      expect(
+        resolveAppRouteRedirect(
+          path: '/finance/disbursements/review',
+          isDebugMode: false,
+          auth: authed,
+          session: const DualRbacSession(
+            accountId: 'ACC_ADM',
+            memberId: 'MEM_ADM',
+            fullName: 'System Admin',
+            branchName: 'Chi Gốc',
+            globalRoles: {SystemRole.roleAdmin},
+          ),
+        ),
+        '/finance/ledger',
+      );
+      expect(
+        resolveAppRouteRedirect(
+          path: '/finance/disbursements/review',
+          isDebugMode: false,
+          auth: authed,
+          session: clanHeadSession,
+        ),
+        isNull,
+      );
+      expect(
+        resolveAppRouteRedirect(
+          path: '/finance/ledger/annual-audit',
+          isDebugMode: false,
+          auth: authed,
+          session: const DualRbacSession(
+            accountId: 'ACC_MEM',
+            memberId: 'MEM_MEM',
+            fullName: 'Member',
+            branchName: 'Chi 2',
+            globalRoles: {SystemRole.roleMember},
+          ),
+        ),
+        '/finance/ledger',
+      );
+      expect(
+        resolveAppRouteRedirect(
+          path: '/finance/ledger/annual-audit',
+          isDebugMode: false,
+          auth: authed,
+          session: clanHeadSession,
+        ),
+        isNull,
+      );
     });
   });
 

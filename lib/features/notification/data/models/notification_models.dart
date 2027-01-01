@@ -84,13 +84,19 @@ class NotificationModel {
   /// Kiểm tra xem thông báo này có phải cảnh báo tiến độ hạn chót (US-08)
   bool get isTaskDeadlineWarning {
     if (category != NotificationCategoryEnum.task) return false;
+    if (isTaskOverdue12HEscalation) return false;
+    if (metadata?['alertLevel'] == 'Reminder24H') return true;
     final lowerTitle = title.toLowerCase();
     final lowerContent = content.toLowerCase();
-    return lowerTitle.contains(appTr('cảnh báo tiến độ')) ||
-        lowerTitle.contains(appTr('tiến độ')) ||
-        lowerContent.contains(appTr('24 giờ')) ||
-        lowerContent.contains(appTr('hạn chót')) ||
-        lowerTitle.contains(appTr('nhắc nhở'));
+    return lowerTitle.contains('cảnh báo tiến độ') ||
+        lowerTitle.contains('progress warning') ||
+        lowerTitle.contains('progress alert') ||
+        lowerTitle.contains('nhắc nhở tiến độ') ||
+        lowerTitle.contains('sắp đến hạn') ||
+        lowerContent.contains('sắp đến hạn chót') ||
+        lowerContent.contains('24 giờ') ||
+        lowerContent.contains('24 hours') ||
+        lowerContent.contains('24h');
   }
 
   /// [US-47] Kiểm tra xem thông báo này có phải cảnh báo leo thang công việc quá hạn 12H tới Trưởng chi

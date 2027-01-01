@@ -56,13 +56,21 @@ enum EventLifecycleStatus {
   String get displayName => appTr(_displayName);
   const EventLifecycleStatus(this.code, this._displayName);
 
-  static EventLifecycleStatus fromCode(String? code) {
-    if (code == null) return EventLifecycleStatus.draft;
+  static EventLifecycleStatus fromCode(String? code) =>
+      tryFromCode(code) ?? EventLifecycleStatus.draft;
+
+  static EventLifecycleStatus? tryFromCode(String? code) {
+    final value = code?.trim().toLowerCase();
     for (final status in EventLifecycleStatus.values) {
-      if (status.code.toLowerCase() == code.toLowerCase()) return status;
+      if (status.code.toLowerCase() == value) return status;
     }
-    return EventLifecycleStatus.draft;
+    return null;
   }
+}
+
+/// A summary can omit personnel, whereas an explicit empty list revokes roles.
+abstract interface class EventPersonnelSnapshot {
+  bool get includesPersonnel;
 }
 
 /// Chế độ Không gian làm việc (Portal Workspace) hỗ trợ cả Mobile App lẫn Web App
@@ -172,29 +180,13 @@ class DualRbacSession {
     String? representativeName,
   }) {
     if (isAdmin || isClanHead) return true;
-    if (isBranchHead) {
-      // 1. Khớp chính xác representativeId với memberId của Trưởng chi
-      if (representativeId != null &&
-          representativeId.trim().isNotEmpty &&
-          representativeId.trim() == memberId.trim()) {
-        return true;
-      }
-      // 2. Khớp managedBranchId với branchId mục tiêu
-      if (managedBranchId != null &&
-          managedBranchId!.trim().isNotEmpty &&
-          managedBranchId!.trim() == branchId.trim()) {
-        return true;
-      }
-      // 3. Fallback: Khớp họ tên người đại diện với fullName
-      if (representativeName != null &&
-          representativeName.trim().isNotEmpty &&
-          representativeName.trim().toLowerCase() ==
-              fullName.trim().toLowerCase()) {
-        return true;
-      }
-      return false;
+    if (!isBranchHead || branchId.trim().isEmpty) return false;
+    // Họ tên chỉ dùng để hiển thị. Ưu tiên mã đại diện hiện tại của chi.
+    final representative = representativeId?.trim();
+    if (representative != null && representative.isNotEmpty) {
+      return representative == memberId.trim();
     }
-    return false;
+    return managedBranchId?.trim() == branchId.trim();
   }
 
   /// [US-23] Trả về lý do bị từ chối quyền để hiển thị Tooltip hoặc thông báo giải thích cho người dùng
@@ -220,6 +212,11 @@ class DualRbacSession {
   /// Danh sách toàn bộ vai trò ngữ cảnh bất biến của người dùng trong một sự kiện.
   List<EventPermissionContext> rolesForEvent(String eventId) =>
       eventRolesByEventId[eventId] ?? const [];
+
+  bool _closedForEvent(String? id) =>
+      id != null &&
+      rolesForEvent(id)
+          .any((role) => role.eventStatus == EventLifecycleStatus.closed);
 
   Iterable<EventPermissionContext> get _allEventRoleContexts =>
       eventRolesByEventId.values.expand((ctxs) => ctxs);
@@ -247,7 +244,7 @@ class DualRbacSession {
   }
 
   /// [US-60] Kiểm tra quyền Trưởng tộc / Admin ký duyệt chi Quỹ chung kèm xác thực mật khẩu.
-  bool get canReviewCommonFundDisbursement => isClanHead || isAdmin;
+  bool get canReviewCommonFundDisbursement => isClanHead;
 
   /// [US-15] Kiểm tra quyền đề xuất bút toán bù trừ Sổ cái Quỹ chung.
   /// Khớp `validateProposerAuthorization` trên Backend:
@@ -293,6 +290,7 @@ class DualRbacSession {
         rolesForEvent(eventId).any((ctx) => ctx.canManageEventTasks)) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -326,6 +324,7 @@ class DualRbacSession {
         )) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -360,6 +359,7 @@ class DualRbacSession {
         )) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -396,6 +396,7 @@ class DualRbacSession {
         )) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -477,6 +478,7 @@ class DualRbacSession {
         )) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -670,6 +672,7 @@ class DualRbacSession {
         )) {
       return true;
     }
+    if (_closedForEvent(eventId)) return false;
     if (personnel != null && memberId.trim().isNotEmpty) {
       for (final p in personnel) {
         final pMemberId = p is Map ? p['memberId'] : (p.memberId as String?);
@@ -685,13 +688,16 @@ class DualRbacSession {
     return false;
   }
 
+  // Omitted keeps the assignment. Explicit null clears it.
+  static const _keepBranch = Object();
+
   DualRbacSession copyWith({
     String? accountId,
     String? memberId,
     String? fullName,
     String? branchName,
     String? clanName,
-    String? managedBranchId,
+    Object? managedBranchId = _keepBranch,
     Set<SystemRole>? globalRoles,
     Map<String, List<EventPermissionContext>>? eventRolesByEventId,
     PortalWorkspaceMode? activePortalMode,
@@ -702,7 +708,9 @@ class DualRbacSession {
       fullName: fullName ?? this.fullName,
       branchName: branchName ?? this.branchName,
       clanName: clanName ?? this.clanName,
-      managedBranchId: managedBranchId ?? this.managedBranchId,
+      managedBranchId: identical(managedBranchId, _keepBranch)
+          ? this.managedBranchId
+          : managedBranchId as String?,
       globalRoles: globalRoles ?? this.globalRoles,
       eventRolesByEventId: eventRolesByEventId ?? this.eventRolesByEventId,
       activePortalMode: activePortalMode ?? this.activePortalMode,
@@ -725,7 +733,10 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
   }
 
   void setManagedBranchId(String? branchId) {
-    state = state.copyWith(managedBranchId: branchId);
+    final id = branchId?.trim();
+    state = state.copyWith(
+      managedBranchId: id == null || id.isEmpty ? null : id,
+    );
   }
 
   /// Đồng bộ vai trò ngữ cảnh cho một sự kiện đơn lẻ (chỉ dọn vai trò bị thu hồi
@@ -753,6 +764,7 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
             state.eventRolesByEventId,
           );
 
+    final seen = <String>{};
     for (final ev in events) {
       final String rawEventId;
       final String? rawStatus;
@@ -761,30 +773,46 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
 
       if (ev is Map) {
         rawEventId = (ev['eventId'] as String?) ?? '';
-        rawStatus = ev['status']?.toString();
+        rawStatus = ev['status']?.toString().trim();
         personnel = ev['personnel'] as List<dynamic>?;
-        isClosed = rawStatus?.toLowerCase() == 'closed';
+        isClosed =
+            ev['isClosed'] == true || rawStatus?.toLowerCase() == 'closed';
       } else {
         rawEventId = (ev.eventId as String?) ?? '';
-        rawStatus = ev.status?.toString();
-        personnel = ev.personnel as List<dynamic>?;
-        isClosed =
-            (ev.isClosed as bool?) ?? (rawStatus?.toLowerCase() == 'closed');
+        rawStatus = ev.status?.toString().trim();
+        personnel = ev is EventPersonnelSnapshot && !ev.includesPersonnel
+            ? null
+            : ev.personnel as List<dynamic>?;
+        isClosed = ev.isClosed == true || rawStatus?.toLowerCase() == 'closed';
       }
       final eventId = rawEventId.trim();
       if (eventId.isEmpty) continue;
-
-      if (personnel == null) {
-        if (pruneMissingEvents &&
-            state.eventRolesByEventId.containsKey(eventId)) {
-          nextMap[eventId] = state.eventRolesByEventId[eventId]!;
-        }
-        continue;
-      }
+      final previous = seen.add(eventId)
+          ? state.rolesForEvent(eventId)
+          : nextMap[eventId] ?? const <EventPermissionContext>[];
 
       final lifecycle = isClosed
           ? EventLifecycleStatus.closed
-          : EventLifecycleStatus.fromCode(rawStatus);
+          : EventLifecycleStatus.tryFromCode(rawStatus);
+
+      // Thiếu danh sách là bản cập nhật một phần. Danh sách rỗng thu hồi quyền.
+      if (personnel == null) {
+        if (previous.isNotEmpty) {
+          nextMap[eventId] = List.unmodifiable(
+            previous.map(
+              (ctx) => EventPermissionContext(
+                eventId: eventId,
+                role: ctx.role,
+                isReadOnlyFlag: ctx.isReadOnlyFlag,
+                eventStatus: ctx.eventStatus == EventLifecycleStatus.closed
+                    ? ctx.eventStatus
+                    : lifecycle ?? ctx.eventStatus,
+              ),
+            ),
+          );
+        }
+        continue;
+      }
 
       final roleMap = <EventContextualRole, EventPermissionContext>{};
       for (final p in personnel) {
@@ -808,7 +836,10 @@ class DualRbacSessionNotifier extends Notifier<DualRbacSession> {
         roleMap[parsedRole] = EventPermissionContext(
           eventId: eventId,
           role: parsedRole,
-          eventStatus: lifecycle,
+          eventStatus:
+              lifecycle ??
+              previous.firstOrNull?.eventStatus ??
+              EventLifecycleStatus.draft,
           isReadOnlyFlag: (existing?.isReadOnlyFlag ?? false) || pReadOnly,
         );
       }

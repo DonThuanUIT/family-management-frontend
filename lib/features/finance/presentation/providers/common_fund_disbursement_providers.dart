@@ -74,11 +74,15 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
   @override
   CommonFundOverviewState build() {
     ref.watch(privateSessionRevisionProvider);
-    Future.microtask(() => loadOverview(showLoading: true));
+    Future.microtask(() {
+      if (ref.mounted) loadOverview(showLoading: true);
+    });
     return const CommonFundOverviewState(isLoading: true);
   }
 
+  int _request = 0;
   Future<void> loadOverview({bool showLoading = false}) async {
+    final revision = ++_request;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
     }
@@ -87,6 +91,7 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
         _repository.getFundBalance(),
         _repository.searchDisbursements(),
       ]);
+      if (!ref.mounted || revision != _request) return;
       state = state.copyWith(
         isLoading: false,
         balance: results[0] as CommonFundBalanceModel,
@@ -94,6 +99,7 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
         clearError: true,
       );
     } catch (e) {
+      if (!ref.mounted || revision != _request) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: formatLedgerFailure(e),
@@ -120,9 +126,10 @@ class CommonFundOverviewNotifier extends Notifier<CommonFundOverviewState> {
 }
 
 final commonFundOverviewProvider =
-    NotifierProvider<CommonFundOverviewNotifier, CommonFundOverviewState>(
-      CommonFundOverviewNotifier.new,
-    );
+    NotifierProvider.autoDispose<
+      CommonFundOverviewNotifier,
+      CommonFundOverviewState
+    >(CommonFundOverviewNotifier.new);
 
 /// Bộ lọc trạng thái hàng chờ ký duyệt chi Quỹ chung (US-60).
 enum DisbursementReviewStatusFilter {

@@ -362,5 +362,68 @@ void main() {
       // Dialog is dismissed
       expect(find.byType(DiffViewerDialog), findsNothing);
     });
+
+    testWidgets(
+      'DiffViewerDialog hides unchanged fields by default and never marks unchanged null as deleted',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 960);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              auditRepositoryProvider.overrideWithValue(
+                _ClanStatusDiffRepository(),
+              ),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(
+                body: DiffViewerDialog(
+                  auditId: 'AUD_CLAN_STATUS',
+                  isDesktop: true,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text('TRẠNG THÁI DÒNG HỌ'), findsOneWidget);
+        expect(find.text('Trạng thái dòng họ'), findsOneWidget);
+        expect(find.text('Suspended'), findsOneWidget);
+        expect(find.text('Active'), findsOneWidget);
+        expect(find.text('Mã dòng họ'), findsNothing);
+        expect(find.text('(Đã xóa)'), findsNothing);
+
+        await tester.tap(find.text('Hiện thêm 2 trường không thay đổi'));
+        await tester.pump();
+
+        expect(find.text('Mã dòng họ'), findsOneWidget);
+        expect(find.text('Mã BIN ngân hàng'), findsOneWidget);
+        expect(find.text('(Đã xóa)'), findsNothing);
+        expect(find.text('(Trống / Chưa có)'), findsNWidgets(2));
+      },
+    );
   });
+}
+
+class _ClanStatusDiffRepository extends MockAuditRepository {
+  @override
+  Future<AuditLogDetailModel> getAuditLogDetail(String auditId) async {
+    return AuditLogDetailModel(
+      auditId: auditId,
+      actionType: 'STATUS_CHANGE',
+      entityType: 'CLAN',
+      entityId: 'CLN_1',
+      actorAccountId: 'ACC_ADMIN',
+      actorFullName: 'Nguyễn Minh Quân',
+      description: 'Cập nhật trạng thái dòng họ',
+      oldValue: {'clanId': 'CLN_1', 'bankBin': null, 'clanStatus': 'Suspended'},
+      newValue: {'clanId': 'CLN_1', 'bankBin': null, 'clanStatus': 'Active'},
+      createdAt: DateTime(2026, 12, 31, 23, 44),
+    );
+  }
 }

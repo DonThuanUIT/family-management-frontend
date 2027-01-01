@@ -167,6 +167,18 @@ class _SubmitSettlementDialogState
       return;
     }
 
+    if (_pickedFileBytes.isEmpty &&
+        _enteredUrls.isNotEmpty &&
+        _calculatedActual > 0) {
+      showErrorMessageBox(
+        context: context,
+        error: appTr(
+          'Liên kết chỉ để tham khảo. Vui lòng tải ảnh chứng từ trước khi gửi.',
+        ),
+        title: appTr('Thiếu tệp chứng từ'),
+      );
+      return;
+    }
     if (_pickedFileBytes.isEmpty && _enteredUrls.isEmpty) {
       if (_isResubmission) {
         showErrorMessageBox(

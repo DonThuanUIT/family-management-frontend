@@ -5,8 +5,15 @@ import 'package:intl/intl.dart';
 final _nonDigits = RegExp(r'[^0-9]');
 final _vndFormat = NumberFormat('#,##0', 'vi_VN');
 
-double? parseVndAmount(String input) =>
-    double.tryParse(input.replaceAll(_nonDigits, ''));
+double? parseVndAmount(String input) {
+  final trimmed = input.trimLeft();
+  final isNegative = trimmed.startsWith('-');
+  final digits = trimmed.replaceAll(_nonDigits, '');
+  if (digits.isEmpty) return null;
+  final value = double.tryParse(digits);
+  if (value == null) return null;
+  return isNegative ? -value : value;
+}
 
 String formatVndInput(num amount) => _vndFormat.format(amount);
 
@@ -19,12 +26,23 @@ class VndAmountFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     if (!newValue.composing.isCollapsed) return newValue;
-    final digits = newValue.text.replaceAll(_nonDigits, '');
-    if (digits.isEmpty) return const TextEditingValue();
+    final trimmed = newValue.text.trimLeft();
+    final isNegative = trimmed.startsWith('-');
+    final digits = trimmed.replaceAll(_nonDigits, '');
+    if (digits.isEmpty) {
+      if (isNegative) {
+        return const TextEditingValue(
+          text: '-',
+          selection: TextSelection.collapsed(offset: 1),
+        );
+      }
+      return const TextEditingValue();
+    }
     final amount = int.tryParse(digits);
     if (amount == null || digits.length > 16) return oldValue;
 
-    final formatted = _vndFormat.format(amount);
+    final formattedDigits = _vndFormat.format(amount);
+    final formatted = isNegative ? '-$formattedDigits' : formattedDigits;
     final caret = newValue.selection.extentOffset;
     if (caret > 0 &&
         oldValue.text.length == newValue.text.length + 1 &&
@@ -49,7 +67,10 @@ class VndAmountFormatter extends TextInputFormatter {
     var skipped = 0;
     while (offset > 0 && skipped < digitsOnRight) {
       offset--;
-      if (formatted[offset] != '.') skipped++;
+      if (formatted[offset] != '.' && formatted[offset] != '-') skipped++;
+    }
+    if (isNegative && offset == 0) {
+      offset = 1;
     }
     return TextEditingValue(
       text: formatted,

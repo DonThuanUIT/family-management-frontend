@@ -594,4 +594,10 @@ const Map<String, String> kGenealogyMediaEn = {
       'Rows skipped because they need correction: {count}.',
   'Nam': 'Male',
   'Chưa chọn cha mẹ': 'No parent selected',
+  'Tạo Nhánh Con': 'Create Child Branch',
+  'Không có quyền tạo nhánh con tại chi này':
+      'You do not have permission to create a child branch here',
+  'Vui lòng nhập tên chi nhánh': 'Please enter a branch name',
+  'VD: Chi 2 - Nhánh Giáp': 'e.g. Branch 2 - Giap Line',
+  'Nhánh còn Trưởng chi': 'Branch still has a Branch Head',
 };

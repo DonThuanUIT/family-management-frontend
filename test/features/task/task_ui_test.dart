@@ -545,4 +545,71 @@ void main() {
     expect(find.text('Chưa có công việc nào'), findsOneWidget);
     expect(find.text('Thêm công việc'), findsOneWidget);
   });
+
+  testWidgets(
+    'EventTaskListScreen refreshes automatically when re-entered without manual tap',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final dynamicTasks = <TaskModel>[testTasks.first];
+      final fakeTaskRepo = FakeTaskRepository(mockTasks: dynamicTasks);
+      final fakeEventRepo = FakeEventRepository(mockEvent: openEvent);
+      final addedTask = TaskModel(
+        taskId: 'T-NEW',
+        eventId: 'EV-01',
+        taskName: 'Công việc mới tạo QA',
+        details: 'Được tạo từ màn hình khác',
+        advanceBudget: 1000000,
+        deadline: DateTime.now().add(const Duration(days: 5)),
+        status: TaskStatusEnum.inProgress,
+        assignedMemberId: 'M-01',
+        assignedMemberName: 'Nguyễn Văn Nam',
+        createdBy: 'ADMIN',
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
+          eventRepositoryProvider.overrideWithValue(fakeEventRepo),
+          dualRbacSessionProvider.overrideWith(
+            () => FakeDualRbacNotifier(testSession),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(container.read(taskListProvider('EV-01')).tasks.length, 1);
+      expect(find.text(addedTask.taskName), findsNothing);
+
+      // Leave the screen and simulate a new task created server-side.
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: Scaffold(body: Text('Other Screen'))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      dynamicTasks.add(addedTask);
+
+      // Re-enter EventTaskListScreen without tapping manual Refresh.
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: EventTaskListScreen(eventId: 'EV-01')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(container.read(taskListProvider('EV-01')).tasks.length, 2);
+      expect(find.text(addedTask.taskName), findsOneWidget);
+    },
+  );
 }

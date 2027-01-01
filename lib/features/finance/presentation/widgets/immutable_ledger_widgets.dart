@@ -138,12 +138,14 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               foregroundColor: AppColors.primary,
               backgroundColor: Colors.white,
               side: const BorderSide(color: AppColors.primary),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
               textStyle: const TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
+                height: 1.25,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -170,10 +172,15 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
         foregroundColor: Colors.white,
         disabledBackgroundColor: AppColors.primary.withAlpha(150),
         disabledForegroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
         elevation: 0,
-        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.sans,
+          fontSize: 13,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
 
@@ -186,12 +193,14 @@ class ImmutableLedgerHeritageBanner extends StatelessWidget {
               foregroundColor: AppColors.tealLedger,
               backgroundColor: Colors.white,
               side: const BorderSide(color: AppColors.tealLedger),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
               textStyle: const TextStyle(
+                fontFamily: AppTypography.sans,
                 fontSize: 13,
+                height: 1.25,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -846,8 +855,9 @@ class ImmutableLedgerKpiSection extends StatelessWidget {
           ),
           _DesktopKpiCard(
             label: appTr('TỔNG CHI KỲ LỌC'),
-            value:
-                '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}',
+            value: summary.filteredTotalOutflow.abs() > 0
+                ? '-${AppFormatters.formatVnd(summary.filteredTotalOutflow.abs())}'
+                : AppFormatters.formatVnd(0),
             valueColor: AppColors.danger,
             subtitle: appTr('Khoản chi việc lớn & điều chỉnh âm'),
             dotColor: AppColors.danger,

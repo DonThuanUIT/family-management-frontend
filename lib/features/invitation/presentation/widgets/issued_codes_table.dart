@@ -161,7 +161,9 @@ class IssuedCodesTable extends ConsumerWidget {
                   ],
                   rows: items.map((item) {
                     final status = item.status;
-                    final isGeneral = item.inviteType == 'GeneralInviteCode';
+                    final isGeneral =
+                        item.inviteType == 'GeneralClanInvite' ||
+                        item.inviteType == 'GeneralInviteCode';
 
                     return DataRow(
                       cells: [
@@ -484,40 +486,41 @@ class IssuedCodesTable extends ConsumerWidget {
                             alignment: WrapAlignment.start,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              // Nút Gia hạn
-                              OutlinedButton.icon(
-                                onPressed: () => ExtendInviteDialog.show(
-                                  context,
-                                  item: item,
-                                ),
-                                icon: const Icon(
-                                  Icons.more_time_rounded,
-                                  size: 13,
-                                  color: Color(0xFF006E2A),
-                                ),
-                                label: Text(
-                                  appTr('Gia Hạn'),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
+                              // Chỉ mã chung được cập nhật.
+                              if (isGeneral)
+                                OutlinedButton.icon(
+                                  onPressed: () => ExtendInviteDialog.show(
+                                    context,
+                                    item: item,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.more_time_rounded,
+                                    size: 13,
                                     color: Color(0xFF006E2A),
                                   ),
+                                  label: Text(
+                                    appTr('Gia Hạn'),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF006E2A),
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: Color(0xFF81C784),
+                                    ),
+                                    backgroundColor: const Color(0xFFF1F8E9),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    minimumSize: const Size(0, 30),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
                                 ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Color(0xFF81C784),
-                                  ),
-                                  backgroundColor: const Color(0xFFF1F8E9),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  minimumSize: const Size(0, 30),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                              ),
 
                               // Nút Thu hồi mã (khi còn đang Active)
                               if (status == InvitationCodeStatus.active)
@@ -611,23 +614,24 @@ class IssuedCodesTable extends ConsumerWidget {
                                       ],
                                     ),
                                   ),
-                                  PopupMenuItem(
-                                    value: 'regenerate',
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.refresh_rounded,
-                                          size: 15,
-                                          color: Color(0xFF0369A1),
-                                        ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          appTr('Tái tạo mã mới'),
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                      ],
+                                  if (isGeneral)
+                                    PopupMenuItem(
+                                      value: 'regenerate',
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.refresh_rounded,
+                                            size: 15,
+                                            color: Color(0xFF0369A1),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Text(
+                                            appTr('Tái tạo mã mới'),
+                                            style: TextStyle(fontSize: 12),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
                                   if (item.isActivated)
                                     PopupMenuItem(
                                       value: 'view_tree',

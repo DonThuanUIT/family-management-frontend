@@ -1,8 +1,11 @@
 import '../../../../core/error/failures.dart';
+import '../../../../core/security/rbac_models.dart';
+import '../../../../core/storage/secure_token_storage.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../event/presentation/providers/event_lock_providers.dart';
 import '../../data/models/task_models.dart';
 import '../../data/repositories/task_repository_impl.dart';
@@ -100,12 +103,37 @@ class TaskListNotifier extends Notifier<TaskListState> {
 
   @override
   TaskListState build() {
-    Future.microtask(() => loadTasks(showLoading: true));
+    ref.watch(privateSessionRevisionProvider);
+    final auth = ref.watch(
+      authStateProvider.select(
+        (state) => (
+          status: state.status,
+          isAuthenticated: state.isAuthenticated,
+          accountId: state.user?.accountId,
+          clanId: state.user?.clanId,
+        ),
+      ),
+    );
+    ref.watch(dualRbacSessionProvider.select((s) => s.accountId));
+    final isLoggedOut = auth.status == AuthStatus.unauthenticated;
+    if (isLoggedOut) {
+      return const TaskListState(isLoading: false);
+    }
+    Future.microtask(() {
+      if (!ref.mounted) return;
+      if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+        return;
+      }
+      loadTasks(showLoading: true);
+    });
     return const TaskListState(isLoading: true);
   }
 
   /// Tải lại danh sách công việc từ backend.
   Future<void> loadTasks({bool showLoading = false}) async {
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+      return;
+    }
     final version = ++_loadVersion;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);

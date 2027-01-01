@@ -41,6 +41,7 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
   );
 
   bool _isSubmitting = false;
+  String? _validationError;
 
   @override
   void initState() {
@@ -64,12 +65,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
   Future<void> _submitAssignment() async {
     if (_selectedMemberId == null || _selectedMemberId!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(appTr('Vui lòng chọn thành viên được giao quyền!')),
-          backgroundColor: AppColors.danger,
-        ),
-      );
+      setState(() {
+        _validationError = appTr('Vui lòng chọn thành viên được giao quyền!');
+      });
       return;
     }
 
@@ -78,12 +76,9 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
 
     if (_selectedScope == RoleScopeType.branch) {
       if (_selectedBranchId == null || _selectedBranchId!.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(appTr('Vui lòng chọn chi nhánh cần bổ nhiệm!')),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        setState(() {
+          _validationError = appTr('Vui lòng chọn chi nhánh cần bổ nhiệm!');
+        });
         return;
       }
       finalRoleCode = AssignableRoleCode.roleBranchHead.code;
@@ -97,30 +92,36 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
       if (_selectedEventId == null ||
           _selectedEventId!.isEmpty ||
           !openEvents.any((e) => e.eventId == _selectedEventId)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              appTr(
-                'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định vai trò!',
-              ),
-            ),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        setState(() {
+          _validationError = appTr(
+            'Vui lòng chọn sự kiện đang mở (chưa khóa sổ) để chỉ định vai trò!',
+          );
+        });
         return;
       }
       finalRoleCode = _selectedEventRole.code;
       finalScopeId = _selectedEventId!;
     }
 
-    setState(() => _isSubmitting = true);
+    final reason = _reasonController.text.trim();
+    if (reason.isEmpty) {
+      setState(() {
+        _validationError = appTr('Vui lòng nhập lý do chỉ định vai trò!');
+      });
+      return;
+    }
+
+    setState(() {
+      _validationError = null;
+      _isSubmitting = true;
+    });
 
     final request = RoleAssignmentRequestDto(
       memberId: _selectedMemberId!,
       roleCode: finalRoleCode,
       scopeType: _selectedScope.code,
       scopeId: finalScopeId,
-      description: _reasonController.text.trim(),
+      description: reason,
     );
 
     final success = await ref
@@ -315,9 +316,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                     borderRadius: AppTheme.dropdownBorderRadius,
                     dropdownColor: AppColors.surface,
                     icon: AppTheme.dropdownIcon,
+                    key: const ValueKey('assign-branch'),
                     initialValue: _selectedBranchId,
                     isExpanded: true,
-                    style: const TextStyle(fontSize: 12, color: AppColors.ink),
+                    style: AppTheme.dropdownTextStyle,
                     decoration: _inputDecoration(),
                     items: branches
                         .map(
@@ -373,12 +375,10 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                       borderRadius: AppTheme.dropdownBorderRadius,
                       dropdownColor: AppColors.surface,
                       icon: AppTheme.dropdownIcon,
+                      key: const ValueKey('assign-event'),
                       initialValue: _selectedEventId,
                       isExpanded: true,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.ink,
-                      ),
+                      style: AppTheme.dropdownTextStyle,
                       decoration: _inputDecoration(),
                       items: openEvents
                           .map(
@@ -676,10 +676,51 @@ class _AssignRoleBottomSheetState extends ConsumerState<AssignRoleBottomSheet> {
                 TextField(
                   controller: _reasonController,
                   style: const TextStyle(fontSize: 12),
+                  onChanged: (_) {
+                    if (_validationError != null) {
+                      setState(() => _validationError = null);
+                    }
+                  },
                   decoration: _inputDecoration(
                     hintText: appTr('Nhập lý do hoặc căn cứ quyết định...'),
                   ),
                 ),
+                if (_validationError != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.dangerSoft,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.danger.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 16,
+                          color: AppColors.danger,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _validationError!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
 
                 // Action Buttons

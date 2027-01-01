@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/security/rbac_models.dart';
+import '../../../genealogy/data/models/branch_models.dart';
+import '../../../genealogy/presentation/providers/genealogy_providers.dart';
 import '../../data/models/branch_recursive_contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
 
@@ -129,16 +132,55 @@ class BranchContributionQueryParam {
   int get hashCode => branchId.hashCode ^ eventId.hashCode ^ year.hashCode;
 }
 
+// Mirrors GenealogySecurity.isBranchRepresentative, including descendants.
+bool canReadBranchSummary(
+  DualRbacSession session,
+  String id,
+  BranchTreeNodeDto? root,
+) {
+  if (id.trim().isEmpty) return false;
+  if (session.isAdmin || session.isClanHead) return true;
+  if (!session.isBranchHead || root == null) return false;
+
+  bool visit(BranchTreeNodeDto node, bool inherited) {
+    final allowed =
+        inherited ||
+        session.canManageBranch(
+          branchId: node.branchId,
+          representativeId: node.representativeId,
+        );
+    if (node.branchId == id) return allowed;
+    return node.children.any((child) => visit(child, allowed));
+  }
+
+  return visit(root, false);
+}
+
+final canReadBranchSummaryProvider = Provider.autoDispose.family<bool, String>((
+  ref,
+  id,
+) {
+  final session = ref.watch(dualRbacSessionProvider);
+  final tree = session.isBranchHead && !session.isAdmin && !session.isClanHead
+      ? ref.watch(branchTreeProvider).asData?.value
+      : null;
+  return canReadBranchSummary(session, id, tree);
+});
+
 /// Provider tra cứu chi tiết phân rã đệ quy đóng góp của một nhánh (US-11)
-final branchRecursiveContributionProvider =
-    FutureProvider.family<
-      BranchRecursiveContributionDto,
-      BranchContributionQueryParam
-    >((ref, param) async {
+final branchRecursiveContributionProvider = FutureProvider.autoDispose
+    .family<BranchRecursiveContributionDto, BranchContributionQueryParam>((
+      ref,
+      param,
+    ) async {
+      if (!ref.watch(canReadBranchSummaryProvider(param.branchId))) {
+        throw StateError('Không có quyền xem tổng đóng góp của chi');
+      }
+      ref.watch(dualRbacSessionProvider.select((s) => s.accountId));
       final repo = ref.watch(contributionRepositoryProvider);
       return repo.getRecursiveBranchContributionSummary(
         branchId: param.branchId,
         eventId: param.eventId,
         year: param.year,
       );
-    });
+    }, retry: (_, _) => null);

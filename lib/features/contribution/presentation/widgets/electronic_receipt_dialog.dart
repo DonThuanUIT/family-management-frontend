@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/vietnamese_money_converter.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/contribution_models.dart';
 import '../services/contribution_pdf_service.dart';
 
@@ -16,14 +18,16 @@ import '../../../../core/l10n/app_translator.dart';
 /// - Vùng chạm >= 44x44pt, độ tương phản >= 4.5:1.
 /// - Sao chép mã biên lai 1-chạm (Clipboard).
 /// - Con dấu mộc đỏ nghiêng tự nhiên tạo cảm giác chân thực giấy dó truyền thống.
-class ElectronicReceiptDialog extends StatelessWidget {
+class ElectronicReceiptDialog extends ConsumerWidget {
   final ElectronicReceiptDto? cashReceipt;
   final InKindElectronicReceiptDto? inKindReceipt;
+  final String? clanName;
 
   const ElectronicReceiptDialog({
     super.key,
     this.cashReceipt,
     this.inKindReceipt,
+    this.clanName,
   }) : assert(
          cashReceipt != null || inKindReceipt != null,
          'Phải truyền cashReceipt hoặc inKindReceipt',
@@ -52,7 +56,15 @@ class ElectronicReceiptDialog extends StatelessWidget {
       isInKind ? inKindReceipt!.allocations : cashReceipt!.allocations;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resolvedClanName =
+        (clanName?.trim().isNotEmpty == true
+                ? clanName!.trim()
+                : ref.watch(authStateProvider.select((s) => s.user?.clanName)))
+            ?.trim();
+    final clanTitle = (resolvedClanName != null && resolvedClanName.isNotEmpty)
+        ? appTr('HỘI ĐỒNG GIA TỘC ${resolvedClanName.toUpperCase()}')
+        : appTr('HỘI ĐỒNG GIA TỘC');
     final currencyFormatter = NumberFormat.currency(
       locale: 'vi_VN',
       symbol: 'đ',
@@ -141,7 +153,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                     children: [
                       // Tiêu đề & Dòng tộc
                       Text(
-                        appTr('HỘI ĐỒNG GIA TỘC DÒNG HỌ NGUYỄN (CHI GỐC)'),
+                        clanTitle,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTypography.sans,
@@ -515,7 +527,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 appTr(
-                                  'Chứng từ điện tử hợp lệ được cấp bởi Ban Tài Chính Sự Kiện 2026. Đã ghi nhận vào Sổ cái gia tộc & đối soát 1:1',
+                                  'Chứng từ điện tử hợp lệ được cấp bởi Ban Tài Chính Sự Kiện ${date.year}. Đã ghi nhận vào Sổ cái gia tộc & đối soát 1:1',
                                 ),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
@@ -574,10 +586,23 @@ class ElectronicReceiptDialog extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: () async {
                               try {
-                                await ContributionPdfService.exportReceiptPdf(
+                                await ContributionPdfService.downloadReceiptPdf(
                                   cashReceipt: cashReceipt,
                                   inKindReceipt: inKindReceipt,
+                                  clanName: resolvedClanName,
                                 );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        appTr(
+                                          'Đã tải xuống phiếu thu Phieu_Thu_$receiptNumber.pdf',
+                                        ),
+                                      ),
+                                      backgroundColor: AppColors.emerald,
+                                    ),
+                                  );
+                                }
                               } catch (e) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -608,6 +633,7 @@ class ElectronicReceiptDialog extends StatelessWidget {
                                 await ContributionPdfService.exportReceiptPdf(
                                   cashReceipt: cashReceipt,
                                   inKindReceipt: inKindReceipt,
+                                  clanName: resolvedClanName,
                                 );
                               } catch (e) {
                                 if (context.mounted) {

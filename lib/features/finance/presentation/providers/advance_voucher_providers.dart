@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/security/rbac_models.dart';
 import '../../../../core/widgets/error_message_box.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 
 import '../../data/models/advance_voucher_models.dart';
 import '../../data/repositories/advance_voucher_repository_impl.dart';
@@ -83,15 +84,28 @@ class TaskAdvanceVouchersNotifier extends Notifier<TaskAdvanceVouchersState> {
   @override
   TaskAdvanceVouchersState build() {
     ref.watch(dualRbacSessionProvider.select((s) => (s.accountId, s.memberId)));
+    final auth = ref.watch(
+      authStateProvider.select(
+        (s) => (status: s.status, isAuthenticated: s.isAuthenticated),
+      ),
+    );
+    if (auth.status == AuthStatus.unauthenticated) {
+      return const TaskAdvanceVouchersState(isLoading: false);
+    }
     Future.microtask(() {
-      if (ref.mounted) {
-        loadVouchers();
+      if (!ref.mounted) return;
+      if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+        return;
       }
+      loadVouchers();
     });
     return const TaskAdvanceVouchersState(isLoading: true);
   }
 
   Future<void> loadVouchers() async {
+    if (ref.read(authStateProvider).status == AuthStatus.unauthenticated) {
+      return;
+    }
     final sequence = ++_loadSequence;
     if (!ref.mounted) return;
     state = state.copyWith(isLoading: true, clearError: true);

@@ -335,4 +335,103 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'AdminClansScreen fetches newly created clans on re-entry and manual refresh without changing filters',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final repo = _MutableClansAdminRepository();
+      final container = ProviderContainer(
+        overrides: [
+          adminPortalRepositoryProvider.overrideWithValue(repo),
+          adminSelectedClanIdProvider.overrideWith(
+            _FakeSelectedClanNotifier.new,
+          ),
+          dualRbacSessionProvider.overrideWith(
+            () => _FixedSessionNotifier(globalAdminSession),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: AdminClansScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Dòng họ Nguyễn'), findsOneWidget);
+      expect(find.text('Dòng họ Mới QA'), findsNothing);
+
+      // Leave the screen and simulate a new clan created server-side.
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: Scaffold(body: Text('Dashboard'))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      repo.clans.insert(
+        0,
+        const AdminClanSummaryModel(
+          clanId: 'CLAN_NEW_QA',
+          clanName: 'Dòng họ Mới QA',
+          clanStatus: 'Active',
+          memberCount: 1,
+          branchCount: 1,
+          accountCount: 1,
+          eventCount: 0,
+          currentFundBalance: 0,
+        ),
+      );
+
+      // Re-enter AdminClansScreen without touching filters.
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: AdminClansScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Dòng họ Mới QA'), findsOneWidget);
+
+      // Manual refresh button also fetches new clans immediately.
+      repo.clans.insert(
+        0,
+        const AdminClanSummaryModel(
+          clanId: 'CLAN_NEW_QA_2',
+          clanName: 'Dòng họ Refresh QA',
+          clanStatus: 'Active',
+          memberCount: 1,
+          branchCount: 1,
+          accountCount: 1,
+          eventCount: 0,
+          currentFundBalance: 0,
+        ),
+      );
+      await tester.tap(find.text('Làm mới'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dòng họ Refresh QA'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _MutableClansAdminRepository extends _FakeAdminPortalRepository {
+  late final List<AdminClanSummaryModel> clans = [sampleClan];
+
+  @override
+  Future<AdminClanPageModel> listClans(AdminClansQuery query) async {
+    return AdminClanPageModel(
+      items: List.of(clans),
+      page: query.page,
+      size: query.size,
+      totalElements: clans.length,
+      totalPages: 1,
+    );
+  }
 }

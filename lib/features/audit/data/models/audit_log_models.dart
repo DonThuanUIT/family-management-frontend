@@ -84,91 +84,105 @@ class AuditLogItemModel {
   };
 
   /// Tên hiển thị hành động tiếng Việt thân thiện
-  String get actionDisplayName {
-    switch (actionType) {
-      case 'ROLE_ASSIGN':
-      case 'ASSIGN':
-        return appTr('PHÂN QUYỀN');
-      case 'ROLE_REVOKE':
-      case 'REVOKE':
-        return appTr('THU HỒI QUYỀN');
-      case 'BRANCH_JOIN_APPROVE':
-      case 'JOIN_APPROVE':
-      case 'APPROVE':
-        return appTr('PHÊ DUYỆT');
-      case 'BRANCH_JOIN_REJECT':
-      case 'JOIN_REJECT':
-      case 'REJECT':
-        return appTr('TỪ CHỐI');
-      case 'BRANCH_CREATE':
-      case 'MEMBER_CREATE':
-      case 'EVENT_CREATE':
-      case 'CREATE':
-        return appTr('TẠO MỚI');
-      case 'BRANCH_UPDATE':
-      case 'UPDATE':
-        return appTr('CẬP NHẬT CÂY');
-      case 'BRANCH_DELETE':
-      case 'DELETE':
-        return appTr('XÓA BỎ');
-      case 'EVENT_STATUS_CHANGE':
-      case 'STATUS_CHANGE':
-        if (entityType == 'CLAN') return appTr('TRẠNG THÁI DÒNG HỌ');
-        if (entityType == 'SECURITY') return appTr('TRẠNG THÁI TÀI KHOẢN');
-        if (entityType != 'EVENT' && actionType != 'EVENT_STATUS_CHANGE') {
-          return appTr('TRẠNG THÁI');
-        }
-        return appTr('TRẠNG THÁI SK');
-      case 'EVENT_PERSONNEL_ASSIGN':
-        return appTr('PHÂN CÔNG SK');
-      default:
-        return actionType;
-    }
-  }
+  String get actionDisplayName =>
+      auditActionDisplayName(actionType, entityType);
 
   /// Màu sắc ngữ nghĩa theo DESIGN.md
-  Color get actionColor {
-    switch (actionType) {
-      case 'ROLE_ASSIGN':
-      case 'ASSIGN':
-      case 'BRANCH_JOIN_APPROVE':
-      case 'APPROVE':
-        return const Color(0xFF1B873F); // Success
-      case 'ROLE_REVOKE':
-      case 'REVOKE':
-      case 'BRANCH_JOIN_REJECT':
-      case 'REJECT':
-        return const Color(0xFFD32F2F); // Danger
-      case 'BRANCH_UPDATE':
-      case 'UPDATE':
-        return const Color(0xFFE67E22); // Warning
-      case 'EVENT_STATUS_CHANGE':
-      case 'STATUS_CHANGE':
-        return const Color(0xFF7C3AED); // Event purple
-      default:
-        return const Color(0xFF0F766E); // Ledger Teal
-    }
-  }
+  Color get actionColor => auditActionColor(actionType);
 
   /// Tên loại đối tượng tiếng Việt
-  String get entityTypeDisplayName {
-    switch (entityType) {
-      case 'ROLE':
-        return appTr('VAI TRÒ');
-      case 'JOIN_REQUEST':
-        return appTr('ĐƠN GIA NHẬP');
-      case 'GENEALOGY_BRANCH':
-      case 'BRANCH':
-        return appTr('CHI NHÁNH');
-      case 'MEMBER':
-        return appTr('THÀNH VIÊN');
-      case 'EVENT':
-        return appTr('SỰ KIỆN');
-      case 'EVENT_PERSONNEL':
-        return appTr('NHÂN SỰ');
-      default:
-        return entityType;
-    }
+  String get entityTypeDisplayName => auditEntityTypeDisplayName(entityType);
+}
+
+String auditActionDisplayName(String actionType, String entityType) {
+  switch (actionType) {
+    case 'ROLE_ASSIGN':
+    case 'ASSIGN':
+      return appTr('PHÂN QUYỀN');
+    case 'ROLE_REVOKE':
+    case 'REVOKE':
+      return appTr('THU HỒI QUYỀN');
+    case 'BRANCH_JOIN_APPROVE':
+    case 'JOIN_APPROVE':
+    case 'APPROVE':
+      return appTr('PHÊ DUYỆT');
+    case 'BRANCH_JOIN_REJECT':
+    case 'JOIN_REJECT':
+    case 'REJECT':
+      return appTr('TỪ CHỐI');
+    case 'BRANCH_CREATE':
+    case 'MEMBER_CREATE':
+    case 'EVENT_CREATE':
+    case 'CREATE':
+      return appTr('TẠO MỚI');
+    case 'BRANCH_UPDATE':
+    case 'UPDATE':
+      return appTr('CẬP NHẬT CÂY');
+    case 'BRANCH_DELETE':
+    case 'DELETE':
+      return appTr('XÓA BỎ');
+    case 'EVENT_STATUS_CHANGE':
+    case 'STATUS_CHANGE':
+      if (entityType == 'CLAN') return appTr('TRẠNG THÁI DÒNG HỌ');
+      if (entityType == 'SECURITY') return appTr('TRẠNG THÁI TÀI KHOẢN');
+      if (entityType != 'EVENT' && actionType != 'EVENT_STATUS_CHANGE') {
+        return appTr('TRẠNG THÁI');
+      }
+      return appTr('TRẠNG THÁI SK');
+    case 'EVENT_PERSONNEL_ASSIGN':
+    case 'ASSIGN_PERSONNEL':
+      return appTr('PHÂN CÔNG SK');
+    default:
+      return actionType;
+  }
+}
+
+Color auditActionColor(String actionType) {
+  switch (actionType) {
+    case 'ROLE_ASSIGN':
+    case 'ASSIGN':
+    case 'BRANCH_JOIN_APPROVE':
+    case 'APPROVE':
+      return const Color(0xFF1B873F); // Success
+    case 'ROLE_REVOKE':
+    case 'REVOKE':
+    case 'BRANCH_JOIN_REJECT':
+    case 'REJECT':
+      return const Color(0xFFD32F2F); // Danger
+    case 'BRANCH_UPDATE':
+    case 'UPDATE':
+      return const Color(0xFFE67E22); // Warning
+    case 'EVENT_STATUS_CHANGE':
+    case 'STATUS_CHANGE':
+      return const Color(0xFF7C3AED); // Event purple
+    default:
+      return const Color(0xFF0F766E); // Ledger Teal
+  }
+}
+
+String auditEntityTypeDisplayName(String entityType) {
+  switch (entityType) {
+    case 'ROLE':
+      return appTr('VAI TRÒ');
+    case 'JOIN_REQUEST':
+      return appTr('ĐƠN GIA NHẬP');
+    case 'GENEALOGY_BRANCH':
+    case 'BRANCH':
+      return appTr('CHI NHÁNH');
+    case 'MEMBER':
+      return appTr('THÀNH VIÊN');
+    case 'EVENT':
+      return appTr('SỰ KIỆN');
+    case 'EVENT_PERSONNEL':
+      return appTr('NHÂN SỰ');
+    case 'CLAN':
+      return appTr('DÒNG HỌ');
+    case 'SECURITY':
+      return appTr('BẢO MẬT / TÀI KHOẢN');
+    case 'FINANCE_DISBURSEMENT':
+      return appTr('CHI QUỸ CHUNG');
+    default:
+      return entityType;
   }
 }
 
@@ -224,6 +238,11 @@ class AuditLogDetailModel {
           : DateTime.now(),
     );
   }
+
+  String get actionDisplayName =>
+      auditActionDisplayName(actionType, entityType);
+  Color get actionColor => auditActionColor(actionType);
+  String get entityTypeDisplayName => auditEntityTypeDisplayName(entityType);
 
   /// Trích xuất danh sách tất cả các trường dữ liệu để so sánh Diff trực quan
   List<DiffFieldComparison> get diffFields {
@@ -310,6 +329,50 @@ class DiffFieldComparison {
       case 'eventDate':
       case 'startDate':
         return appTr('Thời gian tổ chức lễ');
+      case 'clanId':
+        return appTr('Mã dòng họ');
+      case 'clanName':
+        return appTr('Tên dòng họ');
+      case 'clanStatus':
+        return appTr('Trạng thái dòng họ');
+      case 'ancestorName':
+        return appTr('Thủy tổ / Khởi tổ');
+      case 'originLocation':
+        return appTr('Quê quán / Nơi phát tích');
+      case 'establishedYear':
+        return appTr('Năm thành lập');
+      case 'bankBin':
+        return appTr('Mã BIN ngân hàng');
+      case 'bankCode':
+        return appTr('Mã ngân hàng');
+      case 'bankAccountNumber':
+        return appTr('Số tài khoản ngân hàng');
+      case 'bankAccountName':
+        return appTr('Chủ tài khoản ngân hàng');
+      case 'qrTemplate':
+        return appTr('Mẫu mã VietQR');
+      case 'phoneNumber':
+        return appTr('Số điện thoại');
+      case 'email':
+        return appTr('Địa chỉ email');
+      case 'dateOfBirth':
+        return appTr('Ngày sinh');
+      case 'gender':
+        return appTr('Giới tính');
+      case 'isLocked':
+        return appTr('Trạng thái khóa tài khoản');
+      case 'accountStatus':
+        return appTr('Trạng thái tài khoản');
+      case 'roleType':
+        return appTr('Loại vai trò');
+      case 'branchId':
+        return appTr('Mã chi nhánh');
+      case 'parentBranchId':
+        return appTr('Mã chi nhánh cha');
+      case 'representativeId':
+        return appTr('Mã người đại diện');
+      case 'generationLevel':
+        return appTr('Cấp đời');
       default:
         return fieldKey;
     }

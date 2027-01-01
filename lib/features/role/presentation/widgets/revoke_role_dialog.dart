@@ -210,10 +210,7 @@ class _RevokeRoleDialogState extends ConsumerState<RevokeRoleDialog> {
                       icon: AppTheme.dropdownIcon,
                       initialValue: _selectedReason,
                       isExpanded: true,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.ink,
-                      ),
+                      style: AppTheme.dropdownTextStyle,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 10,

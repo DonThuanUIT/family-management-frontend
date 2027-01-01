@@ -31,19 +31,43 @@ class EventListScreen extends ConsumerStatefulWidget {
   ConsumerState<EventListScreen> createState() => _EventListScreenState();
 }
 
-class _EventListScreenState extends ConsumerState<EventListScreen> {
+class _EventListScreenState extends ConsumerState<EventListScreen>
+    with WidgetsBindingObserver {
+  bool _visible = false;
   final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Nested event pages leave this list mounted. Revalidate when it is uncovered.
+    final visible = ModalRoute.isCurrentOf(context) ?? true;
+    if (visible && !_visible) _refreshOnReturn();
+    _visible = visible;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _visible) _refreshOnReturn();
+  }
+
+  void _refreshOnReturn() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(eventListProvider.notifier).loadEvents();
+      if (mounted && _visible) {
+        ref.read(eventListProvider.notifier).loadEvents(showLoading: true);
+      }
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     super.dispose();
   }
@@ -309,14 +333,15 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                           color: AppColors.goldSoft,
                         ),
                       ),
-                      Text(
-                        appTr('• Năm 2026'),
-                        style: TextStyle(
-                          fontFamily: AppTypography.sans,
-                          fontSize: 10.5,
-                          color: AppColors.goldBright,
+                      if (eventState.yearRange.isNotEmpty)
+                        Text(
+                          '• ${eventState.yearRange}',
+                          style: TextStyle(
+                            fontFamily: AppTypography.sans,
+                            fontSize: 10.5,
+                            color: AppColors.goldBright,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   Text(
@@ -394,7 +419,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                 color: AppColors.goldBright,
                               ),
                               Text(
-                                appTr('Kế hoạch sự kiện trong năm'),
+                                appTr('Kế hoạch sự kiện'),
                                 style: TextStyle(
                                   fontFamily: AppTypography.sans,
                                   fontSize: 12.5,
@@ -414,9 +439,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  appTr(
-                                    '${eventState.events.length} sự kiện trong năm',
-                                  ),
+                                  appTr('${eventState.events.length} sự kiện'),
                                   style: const TextStyle(
                                     fontFamily: AppTypography.sans,
                                     fontSize: 10.5,
@@ -472,7 +495,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  appTr('Kế hoạch sự kiện trong năm'),
+                                  appTr('Kế hoạch sự kiện'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -497,9 +520,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
-                            appTr(
-                              '${eventState.events.length} sự kiện trong năm',
-                            ),
+                            appTr('${eventState.events.length} sự kiện'),
                             style: const TextStyle(
                               fontFamily: AppTypography.sans,
                               fontSize: 10,

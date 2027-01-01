@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/heritage_card.dart';
 import '../../../event/presentation/widgets/create_event_sheet.dart';
+import '../../../task/presentation/providers/task_providers.dart';
 import '../../data/models/notification_models.dart';
 import '../providers/notification_providers.dart';
 
@@ -803,6 +804,9 @@ class _NotificationCenterDialogState
                     }
                     final eventId = item.referenceId;
                     if (eventId != null && eventId.isNotEmpty) {
+                      ref
+                          .read(taskListProvider(eventId).notifier)
+                          .loadTasks(showLoading: false);
                       router.go('/events/$eventId/tasks');
                     } else {
                       router.go('/events');

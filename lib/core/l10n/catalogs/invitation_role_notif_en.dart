@@ -314,6 +314,8 @@ const Map<String, String> kInvitationRoleNotifEn = {
   'Xem vị trí cây': 'View tree position',
   'Xác Nhận & Gia Nhập Cây Phả Hệ': 'Confirm & Join Family Tree',
   'Xác Nhận Chỉ Định': 'Confirm Assignment',
+  'Vui lòng nhập lý do chỉ định vai trò!':
+      'Please enter a reason for assigning this role!',
   'Xác Nhận Gia Hạn': 'Confirm Extension',
   'Xác Nhận Thu Hồi': 'Confirm Revocation',
   'Xác Nhận Từ Chối': 'Confirm Rejection',

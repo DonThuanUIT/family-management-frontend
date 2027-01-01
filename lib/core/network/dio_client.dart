@@ -51,6 +51,13 @@ class AuthInterceptor extends Interceptor {
     final hasAuthHeader =
         err.requestOptions.headers['Authorization']?.toString().isNotEmpty ==
         true;
+    if (statusCode == 403 &&
+        hasAuthHeader &&
+        err.response?.data is Map &&
+        (err.response?.data as Map)['code'] == 'CLAN_SUSPENDED') {
+      await _expireSession();
+      return handler.next(err);
+    }
     if (statusCode != 401 ||
         alreadyRetried ||
         !hasAuthHeader ||

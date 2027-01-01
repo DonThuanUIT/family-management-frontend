@@ -41,7 +41,8 @@ class EventTaskListScreen extends ConsumerStatefulWidget {
       _EventTaskListScreenState();
 }
 
-class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
+class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
   EventModel? _cachedEvent;
   bool _hasEventDetail = false;
@@ -52,11 +53,35 @@ class _EventTaskListScreenState extends ConsumerState<EventTaskListScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _fetchEventDetail();
+    Future.microtask(() {
+      if (!mounted) return;
+      if (!ref.read(taskListProvider(widget.eventId)).isLoading) {
+        _reloadTasksAndVouchers(showLoading: false);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant EventTaskListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.eventId != widget.eventId) {
+      _fetchEventDetail();
+      _reloadTasksAndVouchers(showLoading: true);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _reloadTasksAndVouchers(showLoading: false);
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     super.dispose();
   }

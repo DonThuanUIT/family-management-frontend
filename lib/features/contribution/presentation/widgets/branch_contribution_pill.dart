@@ -33,7 +33,8 @@ class BranchContributionPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // 1. Kiểm tra trạng thái bật/tắt chế độ xem công đức trên thanh công cụ
     final filterState = ref.watch(treeContributionFilterProvider);
-    if (!filterState.isContributionViewEnabled) {
+    if (!filterState.isContributionViewEnabled ||
+        !ref.watch(canReadBranchSummaryProvider(branchId))) {
       return const SizedBox.shrink();
     }
 

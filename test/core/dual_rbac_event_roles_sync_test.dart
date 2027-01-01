@@ -69,9 +69,13 @@ class _FakeEventRepository implements EventRepository {
   Future<List<RegistrationModel>> pendingRegistrations(String eventId) =>
       throw UnimplementedError();
 
+  int registrationReads = 0;
+
   @override
-  Future<RegistrationModel?> getMyRegistration(String eventId) =>
-      throw UnimplementedError();
+  Future<RegistrationModel?> getMyRegistration(String eventId) async {
+    registrationReads++;
+    return null;
+  }
 
   @override
   Future<RegistrationModel> registerAttendees(
@@ -159,6 +163,25 @@ void main() {
       activePortalMode: mode,
     );
   }
+
+  test(
+    'reopening an event fetches registration again in the same session',
+    () async {
+      final repository = _FakeEventRepository();
+      final container = _createContainer(
+        initialSession: baseMemberSession(),
+        repository: repository,
+      );
+      final registration = myRegistrationProvider('EVENT_1');
+      for (final expected in [1, 2]) {
+        final subscription = container.listen(registration, (_, _) {});
+        await container.read(registration.future);
+        expect(repository.registrationReads, expected);
+        subscription.close();
+        await container.pump();
+      }
+    },
+  );
 
   group('Multi-role storage & revocation in DualRbacSessionNotifier', () {
     test('keeps all contextual roles for the same eventId sorted deterministically', () {

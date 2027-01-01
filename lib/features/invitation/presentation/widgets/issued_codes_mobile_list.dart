@@ -48,7 +48,9 @@ class IssuedCodesMobileList extends ConsumerWidget {
       itemBuilder: (context, index) {
         final item = items[index];
         final status = item.status;
-        final isGeneral = item.inviteType == 'GeneralInviteCode';
+        final isGeneral =
+            item.inviteType == 'GeneralClanInvite' ||
+            item.inviteType == 'GeneralInviteCode';
 
         return Container(
           padding: const EdgeInsets.all(14),
@@ -347,35 +349,36 @@ class IssuedCodesMobileList extends ConsumerWidget {
                 alignment: WrapAlignment.end,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  // Nút Gia hạn
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        ExtendInviteDialog.show(context, item: item),
-                    icon: const Icon(
-                      Icons.more_time_rounded,
-                      size: 13,
-                      color: Color(0xFF006E2A),
-                    ),
-                    label: Text(
-                      appTr('Gia Hạn'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                  // Chỉ mã chung được cập nhật.
+                  if (isGeneral)
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          ExtendInviteDialog.show(context, item: item),
+                      icon: const Icon(
+                        Icons.more_time_rounded,
+                        size: 13,
                         color: Color(0xFF006E2A),
                       ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF81C784)),
-                      backgroundColor: const Color(0xFFF1F8E9),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                      label: Text(
+                        appTr('Gia Hạn'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF006E2A),
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFF81C784)),
+                        backgroundColor: const Color(0xFFF1F8E9),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
                     ),
-                  ),
 
                   // Nút Thu hồi (nếu còn Active)
                   if (status == InvitationCodeStatus.active)
@@ -435,26 +438,26 @@ class IssuedCodesMobileList extends ConsumerWidget {
                     },
                   ),
 
-                  // Tái tạo mã
-                  IconButton.outlined(
-                    tooltip: appTr('Tái tạo mã mới'),
-                    icon: const Icon(
-                      Icons.refresh_rounded,
-                      size: 14,
-                      color: Color(0xFF0369A1),
+                  if (isGeneral)
+                    IconButton.outlined(
+                      tooltip: appTr('Tái tạo mã mới'),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        size: 14,
+                        color: Color(0xFF0369A1),
+                      ),
+                      style: IconButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFBAE6FD)),
+                        backgroundColor: const Color(0xFFE0F2FE),
+                        padding: const EdgeInsets.all(6),
+                        minimumSize: const Size(32, 32),
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(clanInvitesProvider.notifier)
+                            .regenerateInvite(item.code);
+                      },
                     ),
-                    style: IconButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFBAE6FD)),
-                      backgroundColor: const Color(0xFFE0F2FE),
-                      padding: const EdgeInsets.all(6),
-                      minimumSize: const Size(32, 32),
-                    ),
-                    onPressed: () {
-                      ref
-                          .read(clanInvitesProvider.notifier)
-                          .regenerateInvite(item.code);
-                    },
-                  ),
 
                   if (item.isActivated)
                     IconButton.outlined(

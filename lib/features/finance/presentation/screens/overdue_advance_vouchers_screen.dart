@@ -69,7 +69,9 @@ class _OverdueAdvanceVouchersScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(appTr('Không thể quét quá hạn: $e')),
+            content: Text(
+              appTr('Không thể quét phiếu quá hạn. Vui lòng thử lại sau.'),
+            ),
             backgroundColor: const Color(0xFFBA1A1A),
           ),
         );

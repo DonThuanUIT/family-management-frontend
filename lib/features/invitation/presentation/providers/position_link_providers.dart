@@ -495,7 +495,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
     } catch (e) {
       state = state.copyWith(
         isSubmitting: false,
-        errorMessage: appTr('Lỗi khi gia hạn mã mời: ${e.toString()}'),
+        errorMessage: appTr(
+          'Không thể gia hạn mã mời. Vui lòng kiểm tra thời hạn và số lượt dùng.',
+        ),
       );
       return false;
     }
@@ -686,6 +688,9 @@ class ClanInvitesNotifier extends Notifier<ClanInvitesState> {
         isActivated: false,
         shareableUrl: newUrl,
         targetMemberId: result.member.memberId,
+        expiresAt: DateTime.tryParse(result.positionLinkCode.expiresAt ?? '')
+            ?.toLocal(),
+        maxUses: result.positionLinkCode.maxUses,
       );
 
       state = state.copyWith(

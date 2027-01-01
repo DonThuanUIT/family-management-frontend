@@ -15,6 +15,7 @@ import '../../data/models/contribution_models.dart';
 import '../../data/repositories/contribution_repository_impl.dart';
 import '../providers/active_vietqr_payment_provider.dart';
 import '../providers/contribution_ui_provider.dart';
+import '../providers/branch_recursive_contribution_providers.dart';
 
 import '../../../../core/l10n/app_translator.dart';
 
@@ -409,12 +410,16 @@ class _MyContributionHistoryScreenState
 
                     // Chi tiết phân rã đệ quy chi nhánh (US-11 & US-49: BranchContributionController)
                     if (history.branchId != null &&
-                        history.branchId!.isNotEmpty) ...[
+                        ref.watch(
+                          canReadBranchSummaryProvider(history.branchId!),
+                        )) ...[
                       const SizedBox(height: 14),
                       ref
                           .watch(
-                            branchRecursiveContributionSummaryProvider(
-                              history.branchId!,
+                            branchRecursiveContributionProvider(
+                              BranchContributionQueryParam(
+                                branchId: history.branchId!,
+                              ),
                             ),
                           )
                           .when(

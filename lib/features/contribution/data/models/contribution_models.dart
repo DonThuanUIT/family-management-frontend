@@ -866,6 +866,14 @@ class UpdateClanBankingRequestDto {
   };
 }
 
+/// Quantity column is DECIMAL(10,2). Accept either local decimal separator.
+double? parseItemQuantity(String input) {
+  final value = input.trim().replaceAll(',', '.');
+  if (!RegExp(r'^\d{1,8}(?:\.\d{1,2})?$').hasMatch(value)) return null;
+  final quantity = double.tryParse(value);
+  return quantity != null && quantity >= 0.01 ? quantity : null;
+}
+
 /// DTO Định mức hiện vật cúng tiến (Event Item Benchmark - US-10)
 class EventItemBenchmarkDto {
   final String benchmarkId;
@@ -887,6 +895,19 @@ class EventItemBenchmarkDto {
     this.note,
     this.createdAt,
   });
+
+  // Both inputs are DECIMAL(*,2). Round neither the quantity nor the VND total.
+  double? totalFor(double? quantity) {
+    if (quantity == null ||
+        quantity < 0.01 ||
+        !quantity.isFinite ||
+        !unitPrice.isFinite ||
+        unitPrice < 0)
+      return null;
+    final product = (unitPrice * 100).round() * (quantity * 100).round();
+    if (product > 9007199254740991 || product % 10000 != 0) return null;
+    return product / 10000;
+  }
 
   factory EventItemBenchmarkDto.fromJson(Map<String, dynamic> json) {
     DateTime? date;
