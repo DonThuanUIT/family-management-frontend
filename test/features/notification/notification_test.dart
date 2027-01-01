@@ -134,6 +134,37 @@ void main() {
       expect(serialized['category'], 'Task');
     });
 
+    test('task assignment notification with future deadline is not flagged as 24h warning', () {
+      final assigned = NotificationModel.fromJson({
+        'notificationId': 'notif-task-assigned-01',
+        'clanId': 'clan-1',
+        'title': 'Bạn được giao việc: Chuẩn bị lễ vật kiểm thử QA',
+        'content': "Sự kiện 'Giỗ Tổ 2027': công việc 'Chuẩn bị lễ vật kiểm thử QA', hạn chót 15/03/2027 17:00.",
+        'category': 'Task',
+        'referenceType': 'TASK',
+        'referenceId': 'TSK_001',
+        'isRead': false,
+        'createdAt': '2026-12-31T15:55:00Z',
+      });
+
+      expect(assigned.isTaskDeadlineWarning, isFalse);
+      expect(assigned.isTaskOverdue12HEscalation, isFalse);
+
+      final warning = NotificationModel.fromJson({
+        'notificationId': 'notif-task-24h-01',
+        'clanId': 'clan-1',
+        'title': 'Cảnh báo tiến độ: Chuẩn bị lễ vật',
+        'content': "Công việc 'Chuẩn bị lễ vật' sắp đến hạn chót.",
+        'category': 'Task',
+        'referenceType': 'TASK',
+        'referenceId': 'TSK_002',
+        'isRead': false,
+        'createdAt': '2026-12-31T15:55:00Z',
+      });
+
+      expect(warning.isTaskDeadlineWarning, isTrue);
+    });
+
     test('NotificationModel parses death anniversary reminder and exposes US-40 getters', () {
       final json = {
         'notificationId': 'notif-us40-001',
