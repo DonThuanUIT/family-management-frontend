@@ -1,14 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/storage/secure_token_storage.dart';
+import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../data/models/admin_portal_models.dart';
 import '../../data/repositories/admin_portal_repository_impl.dart';
 
-final adminDashboardProvider = FutureProvider<AdminDashboardSummaryModel>((
-  ref,
-) async {
-  return ref.watch(adminPortalRepositoryProvider).getDashboardSummary();
-});
+final adminDashboardProvider =
+    FutureProvider.autoDispose<AdminDashboardSummaryModel>((ref) async {
+      ref.watch(privateSessionRevisionProvider);
+      ref.watch(authStateProvider.select((s) => s.user?.accountId));
+      return ref.watch(adminPortalRepositoryProvider).getDashboardSummary();
+    });
 
 class AdminClansQueryNotifier extends Notifier<AdminClansQuery> {
   @override
@@ -22,7 +24,11 @@ final adminClansQueryProvider =
       AdminClansQueryNotifier.new,
     );
 
-final adminClansPageProvider = FutureProvider<AdminClanPageModel>((ref) async {
+final adminClansPageProvider = FutureProvider.autoDispose<AdminClanPageModel>((
+  ref,
+) async {
+  ref.watch(privateSessionRevisionProvider);
+  ref.watch(authStateProvider.select((s) => s.user?.accountId));
   final query = ref.watch(adminClansQueryProvider);
   return ref.watch(adminPortalRepositoryProvider).listClans(query);
 });
@@ -39,12 +45,13 @@ final adminAccountsQueryProvider =
       AdminAccountsQueryNotifier.new,
     );
 
-final adminAccountsPageProvider = FutureProvider<AdminAccountPageModel>((
-  ref,
-) async {
-  final query = ref.watch(adminAccountsQueryProvider);
-  return ref.watch(adminPortalRepositoryProvider).listAccounts(query);
-});
+final adminAccountsPageProvider =
+    FutureProvider.autoDispose<AdminAccountPageModel>((ref) async {
+      ref.watch(privateSessionRevisionProvider);
+      ref.watch(authStateProvider.select((s) => s.user?.accountId));
+      final query = ref.watch(adminAccountsQueryProvider);
+      return ref.watch(adminPortalRepositoryProvider).listAccounts(query);
+    });
 
 class AdminSelectedClanIdNotifier extends Notifier<String?> {
   @override

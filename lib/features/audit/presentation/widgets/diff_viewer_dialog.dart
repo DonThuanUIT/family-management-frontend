@@ -55,6 +55,7 @@ class DiffViewerDialog extends ConsumerStatefulWidget {
 class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _showUnchangedFields = false;
 
   @override
   void initState() {
@@ -183,20 +184,20 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.emerald.withAlpha(25),
+                              color: detail.actionColor.withAlpha(25),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: AppColors.emerald.withAlpha(60),
+                                color: detail.actionColor.withAlpha(60),
                               ),
                             ),
                             child: Text(
-                              detail.actionType,
+                              detail.actionDisplayName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.emerald,
+                                color: detail.actionColor,
                               ),
                             ),
                           ),
@@ -267,7 +268,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                             ),
                             _metaField(
                               appTr('ĐỐI TƯỢNG TÁC ĐỘNG'),
-                              '${detail.entityType} • ${detail.entityId ?? "-"}',
+                              '${detail.entityTypeDisplayName} • ${detail.entityId ?? "-"}',
                               mono: true,
                             ),
                             if (detail.targetMemberFullName != null)
@@ -292,7 +293,7 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
                             const SizedBox(height: 10),
                             _metaField(
                               appTr('ĐỐI TƯỢNG TÁC ĐỘNG'),
-                              '${detail.entityType} • ${detail.entityId ?? "-"}',
+                              '${detail.entityTypeDisplayName} • ${detail.entityId ?? "-"}',
                               mono: true,
                               isFlex: false,
                             ),
@@ -575,256 +576,345 @@ class _DiffViewerDialogState extends ConsumerState<DiffViewerDialog>
       return Center(
         child: Text(
           appTr('Bản ghi này không có dữ liệu trước và sau để so sánh.'),
-          style: TextStyle(color: AppColors.inkSecondary),
+          style: const TextStyle(color: AppColors.inkSecondary),
         ),
       );
     }
 
-    if (widget.isDesktop) {
-      return Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ListView.separated(
-            itemCount: diffFields.length + 1,
-            separatorBuilder: (_, _) =>
-                const Divider(height: 1, color: AppColors.border),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                // Table header
-                return Container(
-                  color: AppColors.surfaceSubtle,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          appTr('TRƯỜNG THÔNG TIN'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.inkSecondary,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          appTr('GIÁ TRỊ CŨ (TRƯỚC THAO TÁC)'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.inkSecondary,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          appTr('GIÁ TRỊ MỚI (SAU THAO TÁC)'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.inkSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
+    final changedFields = diffFields.where((f) => !f.isUnchanged).toList();
+    final unchangedFields = diffFields.where((f) => f.isUnchanged).toList();
+    final visibleFields = (_showUnchangedFields || changedFields.isEmpty)
+        ? diffFields
+        : changedFields;
 
-              final field = diffFields[index - 1];
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
+    Widget? toggleBar;
+    if (unchangedFields.isNotEmpty && changedFields.isNotEmpty) {
+      toggleBar = Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () {
+              setState(() => _showUnchangedFields = !_showUnchangedFields);
+            },
+            icon: Icon(
+              _showUnchangedFields
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              size: 16,
+              color: AppColors.primary,
+            ),
+            label: Text(
+              _showUnchangedFields
+                  ? appTr('Ẩn ${unchangedFields.length} trường không thay đổi')
+                  : appTr(
+                      'Hiện thêm ${unchangedFields.length} trường không thay đổi',
+                    ),
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    BoxDecoration oldBoxDecoration(DiffFieldComparison field) {
+      if (field.isUnchanged || field.oldValue == null) {
+        return BoxDecoration(
+          color: AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(4),
+          border: const Border(
+            left: BorderSide(color: AppColors.border, width: 3),
+          ),
+        );
+      }
+      return BoxDecoration(
+        color: AppColors.danger.withAlpha(15),
+        borderRadius: BorderRadius.circular(4),
+        border: const Border(
+          left: BorderSide(color: AppColors.danger, width: 3),
+        ),
+      );
+    }
+
+    BoxDecoration newBoxDecoration(DiffFieldComparison field) {
+      if (field.isUnchanged) {
+        return BoxDecoration(
+          color: AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(4),
+          border: const Border(
+            left: BorderSide(color: AppColors.border, width: 3),
+          ),
+        );
+      }
+      if (field.isRemoved) {
+        return BoxDecoration(
+          color: AppColors.danger.withAlpha(12),
+          borderRadius: BorderRadius.circular(4),
+          border: const Border(
+            left: BorderSide(color: AppColors.danger, width: 3),
+          ),
+        );
+      }
+      return BoxDecoration(
+        color: AppColors.emerald.withAlpha(20),
+        borderRadius: BorderRadius.circular(4),
+        border: const Border(
+          left: BorderSide(color: AppColors.emerald, width: 3),
+        ),
+      );
+    }
+
+    String oldText(DiffFieldComparison field) => field.oldValue != null
+        ? field.displayValue(field.oldValue)
+        : appTr('(Trống / Chưa có)');
+
+    String newText(DiffFieldComparison field) {
+      if (field.newValue != null) return field.displayValue(field.newValue);
+      return field.isUnchanged ? appTr('(Trống / Chưa có)') : appTr('(Đã xóa)');
+    }
+
+    Color oldTextColor(DiffFieldComparison field) {
+      if (field.isUnchanged || field.oldValue == null) {
+        return AppColors.inkSecondary;
+      }
+      return AppColors.danger;
+    }
+
+    Color newTextColor(DiffFieldComparison field) {
+      if (field.isUnchanged) return AppColors.inkSecondary;
+      if (field.isRemoved) return AppColors.danger;
+      return AppColors.emerald;
+    }
+
+    if (widget.isDesktop) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?toggleBar,
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ListView.separated(
+                  itemCount: visibleFields.length + 1,
+                  separatorBuilder: (_, _) =>
+                      const Divider(height: 1, color: AppColors.border),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Container(
+                        color: AppColors.surfaceSubtle,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                appTr('TRƯỜNG THÔNG TIN'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.inkSecondary,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 4,
+                              child: Text(
+                                appTr('GIÁ TRỊ CŨ (TRƯỚC THAO TÁC)'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.inkSecondary,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 4,
+                              child: Text(
+                                appTr('GIÁ TRỊ MỚI (SAU THAO TÁC)'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.inkSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    final field = visibleFields[index - 1];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            field.labelDisplayName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.5,
-                              color: AppColors.ink,
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  field.labelDisplayName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                if (field.labelDisplayName != field.fieldKey)
+                                  Text(
+                                    field.fieldKey,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.inkMuted,
+                                      fontFamily: AppTypography.monoFamily,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
-                          Text(
-                            field.fieldKey,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.inkSecondary,
-                              fontFamily: AppTypography.monoFamily,
+                          Expanded(
+                            flex: 4,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: oldBoxDecoration(field),
+                              child: Text(
+                                oldText(field),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontFamily: AppTypography.monoFamily,
+                                  color: oldTextColor(field),
+                                  fontStyle: field.oldValue == null
+                                      ? FontStyle.italic
+                                      : FontStyle.normal,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 4,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: newBoxDecoration(field),
+                              child: Text(
+                                newText(field),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: field.isUnchanged
+                                      ? FontWeight.normal
+                                      : FontWeight.w600,
+                                  fontFamily: AppTypography.monoFamily,
+                                  color: newTextColor(field),
+                                  fontStyle: field.newValue == null
+                                      ? FontStyle.italic
+                                      : FontStyle.normal,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: field.oldValue != null
-                              ? AppColors.danger.withAlpha(15)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(4),
-                          border: field.oldValue != null
-                              ? const Border(
-                                  left: BorderSide(
-                                    color: AppColors.danger,
-                                    width: 3,
-                                  ),
-                                )
-                              : null,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    } else {
+      // Mobile Vertical Cards View
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?toggleBar,
+          Expanded(
+            child: ListView.separated(
+              itemCount: visibleFields.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final field = visibleFields[index];
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        field.labelDisplayName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                          color: AppColors.ink,
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: oldBoxDecoration(field),
                         child: Text(
-                          field.oldValue != null
-                              ? field.displayValue(field.oldValue)
-                              : appTr('(Trống / Chưa có)'),
+                          appTr(
+                            'Cũ: ${field.oldValue != null ? field.displayValue(field.oldValue) : "(Trống)"}',
+                          ),
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 12.5,
                             fontFamily: AppTypography.monoFamily,
-                            color: field.oldValue != null
-                                ? AppColors.danger
-                                : AppColors.inkSecondary,
+                            color: oldTextColor(field),
                             fontStyle: field.oldValue == null
                                 ? FontStyle.italic
                                 : FontStyle.normal,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 4,
-                      child: Container(
+                      const SizedBox(height: 6),
+                      Container(
                         padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald.withAlpha(20),
-                          borderRadius: BorderRadius.circular(4),
-                          border: const Border(
-                            left: BorderSide(
-                              color: AppColors.emerald,
-                              width: 3,
-                            ),
-                          ),
-                        ),
+                        decoration: newBoxDecoration(field),
                         child: Text(
-                          field.newValue != null
-                              ? field.displayValue(field.newValue)
-                              : appTr('(Đã xóa)'),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          appTr(
+                            'Mới: ${field.newValue != null ? field.displayValue(field.newValue) : (field.isUnchanged ? "(Trống)" : "(Đã xóa)")}',
+                          ),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: field.isUnchanged
+                                ? FontWeight.normal
+                                : FontWeight.bold,
                             fontFamily: AppTypography.monoFamily,
-                            color: AppColors.emerald,
+                            color: newTextColor(field),
+                            fontStyle: field.newValue == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      );
-    } else {
-      // Mobile Vertical Cards View
-      return ListView.separated(
-        itemCount: diffFields.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final field = diffFields[index];
-          return Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  field.labelDisplayName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: field.oldValue != null
-                        ? AppColors.danger.withAlpha(15)
-                        : AppColors.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border(
-                      left: BorderSide(
-                        color: field.oldValue != null
-                            ? AppColors.danger
-                            : AppColors.border,
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    appTr(
-                      'Cũ: ${field.oldValue != null ? field.displayValue(field.oldValue) : "(Trống)"}',
-                    ),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontFamily: AppTypography.monoFamily,
-                      color: field.oldValue != null
-                          ? AppColors.danger
-                          : AppColors.inkSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.emerald.withAlpha(20),
-                    borderRadius: BorderRadius.circular(4),
-                    border: const Border(
-                      left: BorderSide(color: AppColors.emerald, width: 3),
-                    ),
-                  ),
-                  child: Text(
-                    appTr(
-                      'Mới: ${field.newValue != null ? field.displayValue(field.newValue) : "(Đã xóa)"}',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: AppTypography.monoFamily,
-                      color: AppColors.emerald,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+        ],
       );
     }
   }
