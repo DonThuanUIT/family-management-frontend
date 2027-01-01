@@ -362,7 +362,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (canEditTree && !detail.isRoot)
             TextButton.icon(
               onPressed:
-                  detail.memberCount == 0 && _hasNoChildren(rootTree, detail.id)
+                  detail.memberCount == 0 &&
+                      _hasNoChildren(rootTree, detail.id) &&
+                      (detail.representativeId == null ||
+                          detail.representativeId!.isEmpty)
                   ? () async {
                       Navigator.of(ctx).pop();
                       final ok = await showDialog<bool>(
@@ -406,38 +409,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : null,
               icon: const Icon(Icons.delete_outline),
               label: Text(
-                detail.memberCount == 0 && _hasNoChildren(rootTree, detail.id)
-                    ? appTr('Xóa nhánh')
-                    : appTr('Nhánh còn dữ liệu'),
+                detail.representativeId != null &&
+                        detail.representativeId!.isNotEmpty
+                    ? appTr('Nhánh còn Trưởng chi')
+                    : (detail.memberCount == 0 &&
+                              _hasNoChildren(rootTree, detail.id)
+                          ? appTr('Xóa nhánh')
+                          : appTr('Nhánh còn dữ liệu')),
               ),
             ),
           if (canEditTree)
             TextButton.icon(
-              onPressed: () async {
+              onPressed: () {
                 Navigator.of(ctx).pop();
-                final name = await _askChildBranchName(context);
-                if (name == null || name.trim().isEmpty) {
-                  return;
-                }
-                try {
-                  await ref
-                      .read(genealogyRepositoryProvider)
-                      .createChildBranch(
-                        CreateChildBranchRequestDto(
-                          parentBranchId: detail.id,
-                          branchName: name.trim(),
-                        ),
-                      );
-                  ref.invalidate(branchTreeProvider);
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(appTr('Không thể tạo nhánh con: $e')),
-                      ),
-                    );
-                  }
-                }
+                _handleCreateChildBranch(context, detail);
               },
               icon: const Icon(Icons.add),
               label: Text(appTr('Tạo nhánh con')),
@@ -509,31 +494,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return managedRoot != null && contains(managedRoot);
   }
 
-  Future<String?> _askChildBranchName(BuildContext context) async {
-    final controller = TextEditingController();
-    final value = await showDialog<String>(
+  Future<void> _handleCreateChildBranch(
+    BuildContext context,
+    BranchUiDetail detail,
+  ) async {
+    final name = await showDialog<String>(
       context: context,
-      builder: (d) => AlertDialog(
-        title: Text(appTr('Tạo nhánh con')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(labelText: appTr('Tên nhánh')),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(d),
-            child: Text(appTr('Hủy')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(d, controller.text),
-            child: Text(appTr('Tạo')),
-          ),
-        ],
-      ),
+      builder: (_) => const _CreateChildBranchDialog(),
     );
-    controller.dispose();
-    return value;
+    if (name == null || name.trim().isEmpty) {
+      return;
+    }
+    try {
+      await ref
+          .read(genealogyRepositoryProvider)
+          .createChildBranch(
+            CreateChildBranchRequestDto(
+              parentBranchId: detail.id,
+              branchName: name.trim(),
+            ),
+          );
+      ref.invalidate(branchTreeProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appTr('Không thể tạo nhánh con: $e'))),
+        );
+      }
+    }
   }
 
   Widget _popoverRow(IconData icon, String label, String value) {
@@ -599,9 +587,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     _lastAuthSessionKey = sessionKey;
 
-    final currentUserName = authState.user?.fullName.isNotEmpty == true
-        ? authState.user!.fullName
-        : (session.fullName.isNotEmpty ? session.fullName : '');
     final currentMemberId = authState.user?.memberId ?? session.memberId;
     final isClanHead =
         authState.user?.roles.contains('ROLE_CLAN_HEAD') == true ||
@@ -727,10 +712,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   );
                 } else if (activeBranchId == tree.branchId) {
                   final isRootCurrentUser =
-                      isClanHead ||
-                      currentMemberId == tree.representativeId ||
-                      currentUserName == tree.representativeName ||
-                      currentUserName == effectiveRootRepresentative;
+                      currentMemberId.isNotEmpty &&
+                      currentMemberId == tree.representativeId;
                   selectedDetail = BranchUiDetail(
                     id: tree.branchId,
                     name: tree.branchName,
@@ -799,9 +782,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 : appTr('Chưa cập nhật')));
 
                   final isChildCurrentUser =
-                      currentMemberId == childNode.representativeId ||
-                      currentUserName == childNode.representativeName ||
-                      currentUserName == effectiveChildRep;
+                      currentMemberId.isNotEmpty &&
+                      currentMemberId == childNode.representativeId;
 
                   selectedDetail = BranchUiDetail(
                     id: childNode.branchId,
@@ -839,10 +821,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 }
 
                 final isRootCurrentUser =
-                    isClanHead ||
-                    currentMemberId == tree.representativeId ||
-                    currentUserName == tree.representativeName ||
-                    currentUserName == effectiveRootRepresentative;
+                    currentMemberId.isNotEmpty &&
+                    currentMemberId == tree.representativeId;
 
                 final rootUiDetail = BranchUiDetail(
                   id: tree.branchId,
@@ -875,7 +855,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   rootMembers: rootMembers,
                   isRootCurrentUser: isRootCurrentUser,
                   currentMemberId: currentMemberId,
-                  currentUserName: currentUserName,
                   session: session,
                 );
 
@@ -1067,6 +1046,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     if (isWide && _isSidebarOpen)
                       BranchDetailSidebar(
                         onMemberUpdated: _refreshAfterDemographics,
+                        onCreateChildBranch: () =>
+                            _handleCreateChildBranch(context, selectedDetail),
                         branch: selectedDetail,
                         onClose: () => setState(() {
                           _isSidebarOpen = false;
@@ -1107,10 +1088,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final buttonPadding = EdgeInsets.symmetric(
       horizontal: isWide ? 14 : 10,
-      vertical: isWide ? 10 : 6,
+      vertical: 4,
     );
     final buttonMinSize = Size(0, isWide ? 42 : 36);
-    final buttonTextStyle = TextStyle(fontSize: isWide ? 13 : 12);
+    final buttonTextStyle = TextStyle(
+      fontFamily: AppTypography.sans,
+      height: 1.25,
+      fontSize: isWide ? 13 : 12,
+    );
     final outline = OutlinedButton.styleFrom(
       foregroundColor: accent,
       backgroundColor: AppColors.surface,
@@ -1603,7 +1588,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String branchName,
     required BranchUiDetail branchDetail,
     required String currentMemberId,
-    required String currentUserName,
     String? Function(BranchMemberItem member)? pillBuilder,
   }) {
     final byId = {for (final m in members) m.memberId: m};
@@ -1632,8 +1616,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (!nextPath.contains(child.memberId)) buildSubtree(child, nextPath),
       ];
       final isSelf =
-          (currentMemberId.isNotEmpty && currentMemberId == m.memberId) ||
-          (currentUserName.isNotEmpty && currentUserName == m.fullName);
+          currentMemberId.isNotEmpty && currentMemberId == m.memberId;
       return _buildMemberLeafNode(
         m,
         branchId: branchId,
@@ -1715,7 +1698,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   _buildChildBranchDisplayNode(
     BranchTreeNodeDto child, {
     required String currentMemberId,
-    required String currentUserName,
     required DualRbacSession session,
   }) {
     final childMembers =
@@ -1742,11 +1724,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : (childRepMember?.fullName ?? appTr('Chưa cập nhật'));
 
     final isChildCurrentUser =
-        (currentMemberId.isNotEmpty &&
-            currentMemberId == child.representativeId) ||
-        (currentUserName.isNotEmpty &&
-            (currentUserName == child.representativeName ||
-                currentUserName == effectiveRepresentative));
+        currentMemberId.isNotEmpty && currentMemberId == child.representativeId;
 
     final childUiDetail = BranchUiDetail(
       id: child.branchId,
@@ -1792,7 +1770,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       branchName: child.branchName,
       branchDetail: childUiDetail,
       currentMemberId: currentMemberId,
-      currentUserName: currentUserName,
       pillBuilder: (m) => m.generation <= child.generationLevel
           ? appTr('Đời ${m.generation} • $shortTag')
           : appTr('Đời ${m.generation}'),
@@ -1812,7 +1789,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _buildChildBranchDisplayNode(
           grandChild,
           currentMemberId: currentMemberId,
-          currentUserName: currentUserName,
           session: session,
         ),
     ];
@@ -1876,7 +1852,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required List<BranchMemberItem> rootMembers,
     required bool isRootCurrentUser,
     required String currentMemberId,
-    required String currentUserName,
     required DualRbacSession session,
   }) {
     final foundingAncestor = rootMembers.firstWhereOrNull(
@@ -1899,7 +1874,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _buildChildBranchDisplayNode(
           child,
           currentMemberId: currentMemberId,
-          currentUserName: currentUserName,
           session: session,
         ),
     ];
@@ -1934,7 +1908,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         branchName: tree.branchName,
         branchDetail: rootUiDetail,
         currentMemberId: currentMemberId,
-        currentUserName: currentUserName,
       );
 
       final alignedDaiTonChildren = _alignNodesToTier(
@@ -2017,7 +1990,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       branchName: tree.branchName,
       branchDetail: rootUiDetail,
       currentMemberId: currentMemberId,
-      currentUserName: currentUserName,
     );
 
     final alignedFallbackChildren = _alignNodesToTier(
@@ -2052,6 +2024,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       branchDetail: rootUiDetail,
       member: rootRepMember,
       children: alignedFallbackChildren,
+    );
+  }
+}
+
+class _CreateChildBranchDialog extends StatefulWidget {
+  const _CreateChildBranchDialog();
+
+  @override
+  State<_CreateChildBranchDialog> createState() =>
+      _CreateChildBranchDialogState();
+}
+
+class _CreateChildBranchDialogState extends State<_CreateChildBranchDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_formKey.currentState?.validate() != true) {
+      return;
+    }
+    Navigator.of(context).pop(_controller.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(appTr('Tạo nhánh con')),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: appTr('Tên nhánh'),
+            hintText: appTr('VD: Chi 2 - Nhánh Giáp'),
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return appTr('Vui lòng nhập tên chi nhánh');
+            }
+            return null;
+          },
+          onFieldSubmitted: (_) => _submit(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(appTr('Hủy')),
+        ),
+        FilledButton(onPressed: _submit, child: Text(appTr('Tạo'))),
+      ],
     );
   }
 }

@@ -32,6 +32,7 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
   final VoidCallback onClose;
   final VoidCallback? onEdit;
   final VoidCallback? onAddMember;
+  final VoidCallback? onCreateChildBranch;
   final VoidCallback? onTransfer;
   final bool isMobileSheet;
   final Future<void> Function()? onMemberUpdated;
@@ -42,6 +43,7 @@ class BranchDetailSidebar extends ConsumerStatefulWidget {
     required this.onClose,
     this.onEdit,
     this.onAddMember,
+    this.onCreateChildBranch,
     this.onTransfer,
     this.isMobileSheet = false,
     this.onMemberUpdated,
@@ -242,11 +244,14 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
   }
 
   Widget _buildOverviewTab(BuildContext context) {
-    final contribution = ref.watch(
-      branchRecursiveContributionProvider(
-        BranchContributionQueryParam(branchId: widget.branch.id),
-      ),
-    );
+    final contribution =
+        ref.watch(canReadBranchSummaryProvider(widget.branch.id))
+        ? ref.watch(
+            branchRecursiveContributionProvider(
+              BranchContributionQueryParam(branchId: widget.branch.id),
+            ),
+          )
+        : null;
     final session = ref.watch(dualRbacSessionProvider);
     final canManage = session.canManageBranch(
       branchId: widget.branch.id,
@@ -377,134 +382,149 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           const SizedBox(height: 14),
 
           // 2 Metrics Pills (Thành viên kích hoạt & Quỹ tích lũy chi)
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () => setState(() => _selectedTab = 1),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+              final width = constraints.maxWidth;
+              final cardWidth = width >= 2 * (42 + 94 * scale) + 10
+                  ? (width - 10) / 2
+                  : width;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  SizedBox(
+                    width: cardWidth,
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedTab = 1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          appTr('Thành viên'),
-                          style: TextStyle(
-                            fontFamily: AppTypography.sans,
-                            fontSize: 11,
-                            color: subtextColor,
-                          ),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: borderColor),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${widget.branch.memberCount}',
-                              style: const TextStyle(
-                                fontFamily: AppTypography.sans,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: textColor,
-                              ),
-                            ),
-                            Text(
-                              appTr(' người'),
+                              appTr('Thành viên'),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontFamily: AppTypography.sans,
+                                fontSize: 11,
                                 color: subtextColor,
                               ),
                             ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  '${widget.branch.memberCount}',
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.sans,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: textColor,
+                                  ),
+                                ),
+                                Text(
+                                  appTr(' người'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: subtextColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    appTr('Xem danh sách'),
+                                    style: TextStyle(
+                                      fontFamily: AppTypography.monoFamily,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF006E2A),
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 10,
+                                  color: primaryColor,
+                                ),
+                              ],
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(
-                              appTr('Xem danh sách'),
-                              style: TextStyle(
-                                fontFamily: AppTypography.monoFamily,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF006E2A),
-                              ),
-                            ),
-                            Spacer(),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 10,
-                              color: primaryColor,
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: borderColor),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        appTr('Quỹ tích lũy chi'),
-                        style: TextStyle(
-                          fontFamily: AppTypography.sans,
-                          fontSize: 11,
-                          color: subtextColor,
-                        ),
+                  SizedBox(
+                    width: cardWidth,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: borderColor),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        contribution.when(
-                          data: (summary) => AppFormatters.formatVnd(
-                            summary.totalRecursiveAmount,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            appTr('Quỹ tích lũy chi'),
+                            style: TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 11,
+                              color: subtextColor,
+                            ),
                           ),
-                          loading: () => appTr('Đang tải…'),
-                          error: (_, _) => appTr('Không tải được'),
-                        ),
-                        style: const TextStyle(
-                          fontFamily: AppTypography.monoFamily,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF006E2A),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        appTr(
-                          widget.branch.kycStatus.replaceAll(
-                            'Đã KYC',
-                            'Đã kích hoạt',
+                          const SizedBox(height: 4),
+                          Text(
+                            contribution?.when(
+                                  data: (summary) => AppFormatters.formatVnd(
+                                    summary.totalRecursiveAmount,
+                                  ),
+                                  loading: () => appTr('Đang tải…'),
+                                  error: (_, _) => appTr('Không tải được'),
+                                ) ??
+                                appTr('Hạn chế'),
+                            style: const TextStyle(
+                              fontFamily: AppTypography.monoFamily,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF006E2A),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        style: const TextStyle(
-                          fontFamily: AppTypography.sans,
-                          fontSize: 10,
-                          color: Color(0xFF006E2A),
-                          fontWeight: FontWeight.w600,
-                        ),
+                          const SizedBox(height: 4),
+                          Text(
+                            appTr(
+                              widget.branch.kycStatus.replaceAll(
+                                'Đã KYC',
+                                'Đã kích hoạt',
+                              ),
+                            ),
+                            style: const TextStyle(
+                              fontFamily: AppTypography.sans,
+                              fontSize: 10,
+                              color: Color(0xFF006E2A),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
 
@@ -579,13 +599,15 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                       color: primaryColor,
                     ),
                     SizedBox(width: 6),
-                    Text(
-                      appTr('Lược Sử & Phả Ký'),
-                      style: TextStyle(
-                        fontFamily: AppTypography.sans,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
+                    Flexible(
+                      child: Text(
+                        appTr('Lược Sử & Phả Ký'),
+                        style: TextStyle(
+                          fontFamily: AppTypography.sans,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: textColor,
+                        ),
                       ),
                     ),
                   ],
@@ -657,6 +679,22 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
             ),
             const SizedBox(height: 8),
 
+            // 1c. NÚT TẠO NHÁNH CON: Khởi tạo chi phái trực thuộc
+            if (widget.onCreateChildBranch != null) ...[
+              _buildActionButton(
+                context: context,
+                label: appTr('Tạo Nhánh Con'),
+                icon: Icons.account_tree_outlined,
+                isEnabled: canManage,
+                isPrimary: false,
+                disabledReason:
+                    deniedReason ??
+                    appTr('Không có quyền tạo nhánh con tại chi này'),
+                onPressed: widget.onCreateChildBranch!,
+              ),
+              const SizedBox(height: 8),
+            ],
+
             // 2. NÚT SỬA: Chỉnh sửa thông tin chi (US-02 / US-04 / US-23)
             _buildActionButton(
               context: context,
@@ -692,18 +730,23 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
               disabledReason:
                   deniedReason ??
                   appTr('Chỉ Trưởng tộc hoặc quản trị viên được điều chuyển.'),
-              onPressed: () {
+              onPressed: () async {
                 if (widget.onTransfer != null) {
                   widget.onTransfer!();
                 } else {
-                  TransferBranchMemberDialog.show(context, widget.branch);
+                  final moved = await TransferBranchMemberDialog.show(
+                    context,
+                    widget.branch,
+                  );
+                  if (mounted && moved == true) widget.onClose();
                 }
               },
             ),
           ],
 
           // 4. Nút Xuất Mã Mời Gia Phả Cho Chi Này
-          if (session.canManageInvitations) ...[
+          if (session.canManageInvitations &&
+              (session.isAdmin || session.isClanHead || canManage)) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () {
@@ -730,7 +773,8 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
           ],
 
           // 5. Nút Duyệt Đơn Xin Gia Nhập (US-33)
-          if (session.canReviewBranchJoinRequests) ...[
+          if (session.canReviewBranchJoinRequests &&
+              (session.isAdmin || session.isClanHead || canManage)) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () {
@@ -765,6 +809,11 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
   }
 
   Widget _buildContributionTab(BuildContext context) {
+    if (!ref.watch(canReadBranchSummaryProvider(widget.branch.id))) {
+      return Center(
+        child: Text(appTr('Bạn không có quyền xem tổng đóng góp của chi này.')),
+      );
+    }
     final currencyFormatter = NumberFormat.currency(
       locale: 'vi_VN',
       symbol: 'đ',
@@ -1312,357 +1361,412 @@ class _BranchDetailSidebarState extends ConsumerState<BranchDetailSidebar> {
                           width: isDeceased ? 1.2 : 1.0,
                         ),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Avatar
-                          if (member.avatarUrl != null)
-                            PrivateMediaImage(
-                              contentKey: (
-                                memberId: member.memberId,
-                                attachmentId: null,
-                                version: member.avatarUrl.hashCode,
-                              ),
-                              label: appTr('Ảnh chân dung ${member.fullName}'),
-                              size: 36,
-                            )
-                          else
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: isDeceased
-                                  ? const Color(0xFFEFE8E2)
-                                  : (member.gender == 'female'
-                                        ? const Color(0xFFFFD8E4)
-                                        : const Color(0xFFDBE7FF)),
-                              child: Icon(
-                                isDeceased
-                                    ? Icons.brightness_3
-                                    : (member.gender == 'female'
-                                          ? Icons.face_3
-                                          : Icons.face),
-                                size: 19,
-                                color: isDeceased
-                                    ? const Color(0xFF8F482F)
-                                    : (member.gender == 'female'
-                                          ? const Color(0xFFB3261E)
-                                          : const Color(0xFF1B5E20)),
-                              ),
-                            ),
-                          const SizedBox(width: 10),
-                          // Info
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        member.fullName,
-                                        style: TextStyle(
-                                          fontFamily: AppTypography.sans,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDeceased
-                                              ? const Color(0xFF54433E)
-                                              : const Color(0xFF1C1C1A),
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    if (isDeceased) ...[
-                                      const SizedBox(width: 4),
-                                      const Icon(
-                                        Icons.brightness_3,
-                                        size: 12,
-                                        color: Color(0xFFB8860B),
-                                      ),
-                                    ],
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1.5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: primaryColor.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        appTr('Đời ${member.generation}'),
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.monoFamily,
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: primaryColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                          Row(
+                            children: [
+                              // Avatar
+                              if (member.avatarUrl != null)
+                                PrivateMediaImage(
+                                  contentKey: (
+                                    memberId: member.memberId,
+                                    attachmentId: null,
+                                    version: member.avatarUrl.hashCode,
+                                  ),
+                                  label: appTr(
+                                    'Ảnh chân dung ${member.fullName}',
+                                  ),
+                                  size: 36,
+                                )
+                              else
+                                CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: isDeceased
+                                      ? const Color(0xFFEFE8E2)
+                                      : (member.gender == 'female'
+                                            ? const Color(0xFFFFD8E4)
+                                            : const Color(0xFFDBE7FF)),
+                                  child: Icon(
+                                    isDeceased
+                                        ? Icons.brightness_3
+                                        : (member.gender == 'female'
+                                              ? Icons.face_3
+                                              : Icons.face),
+                                    size: 19,
+                                    color: isDeceased
+                                        ? const Color(0xFF8F482F)
+                                        : (member.gender == 'female'
+                                              ? const Color(0xFFB3261E)
+                                              : const Color(0xFF1B5E20)),
+                                  ),
                                 ),
-                                const SizedBox(height: 2),
-                                Row(
+                              const SizedBox(width: 10),
+                              // Info
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        member.roleInBranch,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Color(0xFF6B584E),
-                                        ),
-                                      ),
-                                    ),
-                                    if (isDeceased &&
-                                        member.deathDateLunar != null) ...[
-                                      const Text(
-                                        ' • ',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Color(0xFF8F482F),
-                                        ),
-                                      ),
-                                      Flexible(
-                                        child: Text(
-                                          appTr(
-                                            'Giỗ: ${member.deathDateLunar}',
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            member.fullName,
+                                            style: TextStyle(
+                                              fontFamily: AppTypography.sans,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDeceased
+                                                  ? const Color(0xFF54433E)
+                                                  : const Color(0xFF1C1C1A),
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: Color(0xFF8F482F),
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ),
-                                    ] else if (member.birthDeathInfo !=
-                                        null) ...[
-                                      const Text(
-                                        ' • ',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Color(0xFF6B584E),
-                                        ),
-                                      ),
-                                      if (member.isDateOfBirthRestricted) ...[
-                                        const Icon(
-                                          Icons.lock_outline,
-                                          size: 11,
-                                          color: Color(0xFF8F482F),
-                                        ),
-                                        const SizedBox(width: 3),
-                                      ],
-                                      Flexible(
-                                        child: Text(
-                                          member.birthDeathInfo!,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color:
-                                                member.isDateOfBirthRestricted
-                                                ? const Color(0xFF8F482F)
-                                                : const Color(0xFF6B584E),
-                                            fontStyle:
-                                                member.isDateOfBirthRestricted
-                                                ? FontStyle.italic
-                                                : FontStyle.normal,
+                                        if (isDeceased) ...[
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.brightness_3,
+                                            size: 12,
+                                            color: Color(0xFFB8860B),
                                           ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          // Status Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDeceased
-                                  ? const Color(0xFF54433E).withAlpha(18)
-                                  : (member.isActivated
-                                        ? const Color(0xFF99F8A2)
-                                              .withValues(alpha: 0.25)
-                                        : const Color(0xFFFFDCBE)
-                                              .withValues(alpha: 0.4)),
-                              borderRadius: BorderRadius.circular(6),
-                              border: isDeceased
-                                  ? Border.all(
-                                      color: const Color(0xFF54433E)
-                                          .withAlpha(40),
-                                    )
-                                  : null,
-                            ),
-                            child: Text(
-                              isDeceased
-                                  ? appTr('Đã mất')
-                                  : (member.isActivated
-                                        ? appTr('Đã kích hoạt')
-                                        : appTr('Chờ liên kết')),
-                              style: TextStyle(
-                                fontFamily: AppTypography.monoFamily,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                color: isDeceased
-                                    ? const Color(0xFF54433E)
-                                    : (member.isActivated
-                                          ? const Color(0xFF006E2A)
-                                          : const Color(0xFF874E00)),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: appTr('Xem hồ sơ thành viên'),
-                            icon: const Icon(
-                              Icons.person_search_outlined,
-                              size: 20,
-                            ),
-                            onPressed: () {
-                              final router = GoRouter.of(context);
-                              if (widget.isMobileSheet) {
-                                Navigator.of(context).pop();
-                              }
-                              router.push(
-                                '/members/${Uri.encodeComponent(member.memberId)}',
-                              );
-                            },
-                          ),
-                          // Nút cập nhật tình trạng sinh/tử cho quản lý
-                          if (session.canEditMemberDemographics(
-                            branchId: widget.branch.id,
-                            representativeId: widget.branch.representativeId,
-                          ))
-                            IconButton(
-                              tooltip: appTr('Sửa thông tin thành viên'),
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              onPressed: () async {
-                                ref.invalidate(
-                                  branchMembersProvider(widget.branch.id),
-                                );
-                                final saved =
-                                    await showAdaptiveSheetOrDialog<bool>(
-                                      context: context,
-                                      dismissible: false,
-                                      builder: (_) =>
-                                          EditMemberDemographicsDialog(
-                                            memberId: member.memberId,
-                                            branchId: widget.branch.id,
-                                            branchName: widget.branch.name,
-                                            onUpdated: widget.onMemberUpdated,
+                                        ],
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 5,
+                                            vertical: 1.5,
                                           ),
-                                    );
-                                if (context.mounted && saved == true) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(appTr('Đã lưu thành viên')),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          if (session.canEditMemberDemographics(
-                            branchId: widget.branch.id,
-                            representativeId: widget.branch.representativeId,
-                          ))
-                            IconButton(
-                              tooltip: appTr('Chỉnh sửa liên lạc'),
-                              icon: const Icon(
-                                Icons.contact_phone_outlined,
-                                size: 18,
-                              ),
-                              onPressed: () async {
-                                final saved =
-                                    await showAdaptiveSheetOrDialog<bool>(
-                                      context: context,
-                                      dismissible: false,
-                                      builder: (_) =>
-                                          EditMemberDemographicsDialog(
-                                            contactOnly: true,
-                                            memberId: member.memberId,
-                                            branchId: widget.branch.id,
-                                            branchName: widget.branch.name,
-                                            onUpdated: widget.onMemberUpdated,
-                                          ),
-                                    );
-                                if (context.mounted && saved == true) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(appTr('Đã lưu liên lạc')),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          if (canManage) ...[
-                            const SizedBox(width: 4),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.edit_calendar_outlined,
-                                size: 17,
-                                color: Color(0xFF8F482F),
-                              ),
-                              tooltip: appTr('Ghi nhận sinh / tử'),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 28,
-                                minHeight: 28,
-                              ),
-                              onPressed: () async {
-                                final branchId = widget.branch.id;
-                                final onUpdated = widget.onMemberUpdated;
-                                try {
-                                  // Refreshing the watched list replaces the
-                                  // tree and sidebar with a loading skeleton.
-                                  final current = await ref
-                                      .read(genealogyRepositoryProvider)
-                                      .getBranchMembers(branchId);
-                                  if (!mounted ||
-                                      widget.branch.id != branchId) {
-                                    return;
-                                  }
-                                  final latest = current
-                                      .where(
-                                        (m) => m.memberId == member.memberId,
-                                      )
-                                      .firstOrNull;
-                                  if (latest == null) {
-                                    throw StateError(
-                                      'Member no longer in branch',
-                                    );
-                                  }
-                                  final saved = await showDialog<bool>(
-                                    context: this.context,
-                                    barrierDismissible: false,
-                                    builder: (_) => UpdateLifeStatusDialog(
-                                      member: latest,
-                                      branchId: branchId,
-                                    ),
-                                  );
-                                  if (saved == true) await onUpdated?.call();
-                                } catch (_) {
-                                  if (mounted && widget.branch.id == branchId) {
-                                    ScaffoldMessenger.of(this.context)
-                                        .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              appTr(
-                                                'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
-                                              ),
+                                          decoration: BoxDecoration(
+                                            color: primaryColor.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
                                             ),
                                           ),
-                                        );
+                                          child: Text(
+                                            appTr('Đời ${member.generation}'),
+                                            style: const TextStyle(
+                                              fontFamily:
+                                                  AppTypography.monoFamily,
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: primaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            member.roleInBranch,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Color(0xFF6B584E),
+                                            ),
+                                          ),
+                                        ),
+                                        if (isDeceased &&
+                                            member.deathDateLunar != null) ...[
+                                          const Text(
+                                            ' • ',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Color(0xFF8F482F),
+                                            ),
+                                          ),
+                                          Flexible(
+                                            child: Text(
+                                              appTr(
+                                                'Giỗ: ${member.deathDateLunar}',
+                                              ),
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF8F482F),
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ] else if (member.birthDeathInfo !=
+                                            null) ...[
+                                          const Text(
+                                            ' • ',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Color(0xFF6B584E),
+                                            ),
+                                          ),
+                                          if (member
+                                              .isDateOfBirthRestricted) ...[
+                                            const Icon(
+                                              Icons.lock_outline,
+                                              size: 11,
+                                              color: Color(0xFF8F482F),
+                                            ),
+                                            const SizedBox(width: 3),
+                                          ],
+                                          Flexible(
+                                            child: Text(
+                                              member.birthDeathInfo!,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color:
+                                                    member
+                                                        .isDateOfBirthRestricted
+                                                    ? const Color(0xFF8F482F)
+                                                    : const Color(0xFF6B584E),
+                                                fontStyle:
+                                                    member
+                                                        .isDateOfBirthRestricted
+                                                    ? FontStyle.italic
+                                                    : FontStyle.normal,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              // Status Badge
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDeceased
+                                      ? const Color(0xFF54433E).withAlpha(18)
+                                      : (member.isActivated
+                                            ? const Color(0xFF99F8A2)
+                                                  .withValues(alpha: 0.25)
+                                            : const Color(0xFFFFDCBE)
+                                                  .withValues(alpha: 0.4)),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: isDeceased
+                                      ? Border.all(
+                                          color: const Color(0xFF54433E)
+                                              .withAlpha(40),
+                                        )
+                                      : null,
+                                ),
+                                child: Text(
+                                  isDeceased
+                                      ? appTr('Đã mất')
+                                      : (member.isActivated
+                                            ? appTr('Đã kích hoạt')
+                                            : appTr('Chờ liên kết')),
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.monoFamily,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDeceased
+                                        ? const Color(0xFF54433E)
+                                        : (member.isActivated
+                                              ? const Color(0xFF006E2A)
+                                              : const Color(0xFF874E00)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              IconButton(
+                                tooltip: appTr('Xem hồ sơ thành viên'),
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(
+                                  Icons.person_search_outlined,
+                                  size: 19,
+                                ),
+                                onPressed: () {
+                                  final router = GoRouter.of(context);
+                                  if (widget.isMobileSheet) {
+                                    Navigator.of(context).pop();
                                   }
-                                }
-                              },
-                            ),
-                          ],
+                                  router.push(
+                                    '/members/${Uri.encodeComponent(member.memberId)}',
+                                  );
+                                },
+                              ),
+                              // Nút cập nhật tình trạng sinh/tử cho quản lý
+                              if (session.canEditMemberDemographics(
+                                branchId: widget.branch.id,
+                                representativeId:
+                                    widget.branch.representativeId,
+                              ))
+                                IconButton(
+                                  tooltip: appTr('Sửa thông tin thành viên'),
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () async {
+                                    ref.invalidate(
+                                      branchMembersProvider(widget.branch.id),
+                                    );
+                                    final saved =
+                                        await showAdaptiveSheetOrDialog<bool>(
+                                          context: context,
+                                          dismissible: false,
+                                          builder: (_) =>
+                                              EditMemberDemographicsDialog(
+                                                memberId: member.memberId,
+                                                branchId: widget.branch.id,
+                                                branchName: widget.branch.name,
+                                                onUpdated:
+                                                    widget.onMemberUpdated,
+                                              ),
+                                        );
+                                    if (context.mounted && saved == true) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                appTr('Đã lưu thành viên'),
+                                              ),
+                                            ),
+                                          );
+                                    }
+                                  },
+                                ),
+                              if (session.canEditMemberDemographics(
+                                branchId: widget.branch.id,
+                                representativeId:
+                                    widget.branch.representativeId,
+                              ))
+                                IconButton(
+                                  tooltip: appTr('Chỉnh sửa liên lạc'),
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(
+                                    Icons.contact_phone_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () async {
+                                    final saved =
+                                        await showAdaptiveSheetOrDialog<bool>(
+                                          context: context,
+                                          dismissible: false,
+                                          builder: (_) =>
+                                              EditMemberDemographicsDialog(
+                                                contactOnly: true,
+                                                memberId: member.memberId,
+                                                branchId: widget.branch.id,
+                                                branchName: widget.branch.name,
+                                                onUpdated:
+                                                    widget.onMemberUpdated,
+                                              ),
+                                        );
+                                    if (context.mounted && saved == true) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                appTr('Đã lưu liên lạc'),
+                                              ),
+                                            ),
+                                          );
+                                    }
+                                  },
+                                ),
+                              if (canManage) ...[
+                                const SizedBox(width: 2),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit_calendar_outlined,
+                                    size: 18,
+                                    color: Color(0xFF8F482F),
+                                  ),
+                                  tooltip: appTr('Ghi nhận sinh / tử'),
+                                  visualDensity: VisualDensity.compact,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  onPressed: () async {
+                                    final branchId = widget.branch.id;
+                                    final onUpdated = widget.onMemberUpdated;
+                                    try {
+                                      // Refreshing the watched list replaces the
+                                      // tree and sidebar with a loading skeleton.
+                                      final current = await ref
+                                          .read(genealogyRepositoryProvider)
+                                          .getBranchMembers(branchId);
+                                      if (!mounted ||
+                                          widget.branch.id != branchId) {
+                                        return;
+                                      }
+                                      final latest = current
+                                          .where(
+                                            (m) =>
+                                                m.memberId == member.memberId,
+                                          )
+                                          .firstOrNull;
+                                      if (latest == null) {
+                                        throw StateError(
+                                          'Member no longer in branch',
+                                        );
+                                      }
+                                      final saved = await showDialog<bool>(
+                                        context: this.context,
+                                        barrierDismissible: false,
+                                        builder: (_) => UpdateLifeStatusDialog(
+                                          member: latest,
+                                          branchId: branchId,
+                                        ),
+                                      );
+                                      if (saved == true) {
+                                        await onUpdated?.call();
+                                      }
+                                    } catch (_) {
+                                      if (mounted &&
+                                          widget.branch.id == branchId) {
+                                        ScaffoldMessenger.of(this.context)
+                                            .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  appTr(
+                                                    'Không tải được hồ sơ mới nhất. Vui lòng thử lại.',
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                      }
+                                    }
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
                     );

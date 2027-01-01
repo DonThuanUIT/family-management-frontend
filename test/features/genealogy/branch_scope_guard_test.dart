@@ -217,6 +217,39 @@ void main() {
   );
 
   group('[US-23] Widget Tests: BranchDetailSidebar Action Buttons Guard', () {
+    for (final width in [320.0, 900.0]) {
+      testWidgets('Large text and same-name foreign representative at $width', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 900);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              dualRbacSessionProvider.overrideWith(
+                () => MockDualRbacNotifier(
+                  kBranchHeadChi2Session.copyWith(
+                    fullName: rootBranch.representative,
+                  ),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              home: Scaffold(
+                body: BranchDetailSidebar(branch: rootBranch, onClose: () {}),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Phạm vi chỉ đọc'), findsOneWidget);
+        expect(find.text('Xem danh sách'), findsOneWidget);
+      });
+    }
+
     testWidgets(
       'Clan Head sees enabled action buttons on any branch without lock icons',
       (WidgetTester tester) async {
