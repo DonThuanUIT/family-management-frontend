@@ -113,6 +113,9 @@ String? resolveAppRouteRedirect({
       path == '/members/import') {
     return session.canReviewBranchJoinRequests ? null : '/home';
   }
+  if (path == '/finance/ledger/annual-audit') {
+    return session.canPerformAnnualLedgerAudit ? null : '/finance/ledger';
+  }
   if (path == '/finance/ledger/review-adjustments') {
     return session.canApproveLedgerAdjustment ? null : '/finance/ledger';
   }

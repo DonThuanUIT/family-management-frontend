@@ -143,8 +143,18 @@ void main() {
         globalRoles: {SystemRole.roleMember},
       );
 
+      const adminOnly = DualRbacSession(
+        accountId: 'A5',
+        memberId: 'M5',
+        fullName: 'Quản trị viên',
+        branchName: 'Chi Gốc',
+        globalRoles: {SystemRole.roleAdmin},
+      );
+
       expect(clanHead.canProposeCommonFundDisbursement, isTrue);
       expect(clanHead.canReviewCommonFundDisbursement, isTrue);
+
+      expect(adminOnly.canReviewCommonFundDisbursement, isFalse);
 
       expect(branchHead.canProposeCommonFundDisbursement, isTrue);
       expect(branchHead.canReviewCommonFundDisbursement, isFalse);
