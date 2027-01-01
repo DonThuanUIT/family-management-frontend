@@ -1,3 +1,4 @@
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -416,6 +417,49 @@ class ContributionPdfService {
   static Future<void> exportReceiptPdf({
     ElectronicReceiptDto? cashReceipt,
     InKindElectronicReceiptDto? inKindReceipt,
+    String? clanName,
+  }) async {
+    final isCash = cashReceipt != null;
+    final receiptNumber = isCash
+        ? cashReceipt.receiptNumber
+        : inKindReceipt!.receiptNumber;
+    final bytes = await buildReceiptPdfBytes(
+      cashReceipt: cashReceipt,
+      inKindReceipt: inKindReceipt,
+      clanName: clanName,
+    );
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => bytes,
+      name: 'Phieu_Thu_$receiptNumber.pdf',
+    );
+  }
+
+  static Future<void> downloadReceiptPdf({
+    ElectronicReceiptDto? cashReceipt,
+    InKindElectronicReceiptDto? inKindReceipt,
+    String? clanName,
+  }) async {
+    final isCash = cashReceipt != null;
+    final receiptNumber = isCash
+        ? cashReceipt.receiptNumber
+        : inKindReceipt!.receiptNumber;
+    final bytes = await buildReceiptPdfBytes(
+      cashReceipt: cashReceipt,
+      inKindReceipt: inKindReceipt,
+      clanName: clanName,
+    );
+    await FileSaver.instance.saveFile(
+      name: 'Phieu_Thu_$receiptNumber',
+      bytes: bytes,
+      fileExtension: 'pdf',
+      mimeType: MimeType.pdf,
+    );
+  }
+
+  static Future<Uint8List> buildReceiptPdfBytes({
+    ElectronicReceiptDto? cashReceipt,
+    InKindElectronicReceiptDto? inKindReceipt,
+    String? clanName,
   }) async {
     final pdf = pw.Document();
     final pdfFonts = await _loadVietnamesePdfFonts();
@@ -440,6 +484,9 @@ class ContributionPdfService {
     final inWords = isCash
         ? cashReceipt.amountInWords
         : inKindReceipt!.convertedMonetaryValueInWords;
+    final headerClanName = (clanName != null && clanName.trim().isNotEmpty)
+        ? clanName.trim().toUpperCase()
+        : appTr('HỘI ĐỒNG GIA TỘC');
 
     pdf.addPage(
       pw.Page(
@@ -467,7 +514,7 @@ class ContributionPdfService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        appTr('ĐẠI GIA TỘC VIỆT NAM'),
+                        headerClanName,
                         style: pw.TextStyle(
                           font: boldFont,
                           fontSize: 11,
@@ -642,10 +689,7 @@ class ContributionPdfService {
       ),
     );
 
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: 'Phieu_Thu_$receiptNumber.pdf',
-    );
+    return pdf.save();
   }
 
   /// Xuất file PDF Trích Lục Sổ Vàng Công Đức Nhánh Chi (kèm mộc đỏ gia tộc)

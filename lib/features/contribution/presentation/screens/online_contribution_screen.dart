@@ -20,6 +20,7 @@ import '../../../../core/widgets/heritage_page_header.dart';
 import '../../../../core/widgets/heritage_shell_scope.dart';
 import '../../../../core/widgets/heritage_status_badge.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../event/data/models/event_models.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../genealogy/data/models/branch_models.dart';
 import '../../../genealogy/presentation/providers/genealogy_providers.dart';
@@ -49,11 +50,7 @@ class AllocationItemState {
     String initialAmount = '',
   }) : amountController = TextEditingController(text: initialAmount);
 
-  double get amount =>
-      double.tryParse(
-        amountController.text.replaceAll(RegExp(r'[^0-9]'), ''),
-      ) ??
-      0.0;
+  double get amount => parseVndAmount(amountController.text) ?? 0.0;
 
   void dispose() {
     amountController.dispose();
@@ -100,10 +97,7 @@ class _OnlineContributionScreenState
     if (_scope == ContributionScope.jointGroup) {
       return _totalGroupAmount;
     }
-    return double.tryParse(
-          _amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), ''),
-        ) ??
-        0;
+    return parseVndAmount(_amountCtrl.text) ?? 0;
   }
 
   final List<double> _presetAmounts = [
@@ -253,9 +247,7 @@ class _OnlineContributionScreenState
     List<MemberAllocationDto> allocationsToCommit = [];
 
     if (_scope == ContributionScope.individual) {
-      totalAmount =
-          double.tryParse(_amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
-          0;
+      totalAmount = parseVndAmount(_amountCtrl.text) ?? 0;
       if (totalAmount < 1000) {
         setState(
           () =>
@@ -656,14 +648,15 @@ class _OnlineContributionScreenState
   }
 
   Widget _buildContributionConfigColumn({
-    required List<dynamic> events,
+    required List<EventModel> events,
     required bool canGenerate,
     required List<BranchMemberItem> memberList,
   }) {
     final currentAmount = _currentPreviewAmount;
-    final selectedEventValue = events.any((e) => e.eventId == _selectedEventId)
-        ? _selectedEventId
-        : (events.isNotEmpty ? events.first.eventId as String : null);
+    final selectedEvent =
+        events.where((e) => e.eventId == _selectedEventId).firstOrNull ??
+        events.firstOrNull;
+    final selectedEventValue = selectedEvent?.eventId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -712,9 +705,9 @@ class _OnlineContributionScreenState
                       ),
                     ],
                   ),
-                  if (selectedEventValue != null)
+                  if (selectedEvent != null)
                     HeritageStatusBadge(
-                      label: appTr('Sự kiện đang diễn ra'),
+                      label: selectedEvent.lifecycleStatus.displayName,
                       tone: HeritageBadgeTone.emerald,
                       icon: Icons.bolt,
                     ),
@@ -747,14 +740,11 @@ class _OnlineContributionScreenState
                   ),
                 ),
                 items: events.map((ev) {
-                  final isOngoing =
-                      ev.status == 'Ongoing' || ev.status == 'RegistrationOpen';
+                  final isOngoing = ev.status == 'Ongoing';
                   return DropdownMenuItem<String>(
-                    value: ev.eventId as String,
+                    value: ev.eventId,
                     child: Text(
-                      appTr(
-                        '${ev.eventName}${isOngoing ? '  [ĐANG DIỄN RA]' : ''}',
-                      ),
+                      '${ev.eventName} [${ev.lifecycleStatus.displayName}]',
                       style: TextStyle(
                         fontFamily: AppTypography.sans,
                         fontSize: 13.5,

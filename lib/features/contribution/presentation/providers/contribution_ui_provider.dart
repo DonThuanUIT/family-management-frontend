@@ -399,16 +399,6 @@ final clanBankingInfoProvider = FutureProvider<ClanBankingInfoDto>((ref) async {
   return repo.getClanBankingInfo();
 });
 
-/// Provider Tổng đóng góp đệ quy của chi nhánh (US-11 & US-49)
-final branchRecursiveContributionSummaryProvider =
-    FutureProvider.family<BranchRecursiveContributionDto, String>((
-      ref,
-      branchId,
-    ) async {
-      final repo = ref.watch(contributionRepositoryProvider);
-      return repo.getBranchRecursiveContributionSummary(branchId);
-    });
-
 /// Provider Danh sách định mức hiện vật cúng tiến của toàn Dòng Họ (US-10)
 final clanBenchmarksProvider = FutureProvider<List<EventItemBenchmarkDto>>((
   ref,
@@ -418,11 +408,9 @@ final clanBenchmarksProvider = FutureProvider<List<EventItemBenchmarkDto>>((
 });
 
 /// Provider Danh sách định mức hiện vật theo Sự kiện (US-10)
-final eventBenchmarksProvider =
-    FutureProvider.family<List<EventItemBenchmarkDto>, String>((
-      ref,
-      eventId,
-    ) async {
+final eventBenchmarksProvider = FutureProvider.autoDispose
+    .family<List<EventItemBenchmarkDto>, String>((ref, eventId) async {
       final repo = ref.watch(contributionRepositoryProvider);
+      ref.watch(privateSessionRevisionProvider);
       return repo.getEventItemBenchmarks(eventId);
-    });
+    }, retry: (_, _) => null);

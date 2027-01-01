@@ -1,3 +1,5 @@
+import 'package:familyfund_app/core/security/rbac_models.dart';
+import 'package:familyfund_app/features/genealogy/data/models/branch_models.dart';
 import 'package:familyfund_app/features/contribution/data/models/branch_recursive_contribution_models.dart';
 import 'package:familyfund_app/features/contribution/presentation/providers/branch_recursive_contribution_providers.dart';
 import 'package:familyfund_app/features/contribution/presentation/widgets/branch_contribution_breakdown_bottom_sheet.dart';
@@ -7,6 +9,50 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('Branch summary scope', () {
+    final tree = BranchTreeNodeDto.fromJson({
+      'branchId': 'root',
+      'children': [
+        {
+          'branchId': 'chi2',
+          'representativeId': 'm2',
+          'children': [
+            {'branchId': 'child'},
+          ],
+        },
+        {'branchId': 'chi3', 'representativeId': 'm3'},
+      ],
+    });
+    DualRbacSession user(SystemRole role) => DualRbacSession(
+      accountId: 'a',
+      memberId: 'm2',
+      fullName: 'An',
+      branchName: 'Chi 2',
+      globalRoles: {role},
+    );
+    test('ordinary membership cannot read the branch aggregate', () {
+      expect(
+        canReadBranchSummary(user(SystemRole.roleMember), 'chi2', tree),
+        isFalse,
+      );
+    });
+    test('representative can read the managed subtree only', () {
+      final head = user(SystemRole.roleBranchHead);
+      for (final id in ['chi2', 'child']) {
+        expect(canReadBranchSummary(head, id, tree), isTrue);
+      }
+      for (final id in ['root', 'chi3', 'unknown']) {
+        expect(canReadBranchSummary(head, id, tree), isFalse);
+      }
+      expect(canReadBranchSummary(head, 'chi2', null), isFalse);
+    });
+    test('clan head and admin have branch access without loading a tree', () {
+      for (final role in [SystemRole.roleAdmin, SystemRole.roleClanHead]) {
+        expect(canReadBranchSummary(user(role), 'chi2', null), isTrue);
+        expect(canReadBranchSummary(user(role), ' ', null), isFalse);
+      }
+    });
+  });
   group('BranchRecursiveContributionDto Tests', () {
     test('Parse JSON with recursive child branches correctly', () {
       final json = {
@@ -156,6 +202,7 @@ void main() {
                 ),
               ),
             ),
+            canReadBranchSummaryProvider.overrideWith((ref, id) => true),
             branchRecursiveContributionProvider.overrideWith(
               (ref, param) async => emptyDto,
             ),
@@ -199,6 +246,7 @@ void main() {
                 ),
               ),
             ),
+            canReadBranchSummaryProvider.overrideWith((ref, id) => true),
             branchRecursiveContributionProvider.overrideWith(
               (ref, param) async => summaryDto,
             ),
@@ -248,6 +296,7 @@ void main() {
                   ),
                 ),
               ),
+              canReadBranchSummaryProvider.overrideWith((ref, id) => true),
               branchRecursiveContributionProvider.overrideWith(
                 (ref, param) async =>
                     param.branchId == 'BR_EMPTY' ? zeroDto : summaryDto,

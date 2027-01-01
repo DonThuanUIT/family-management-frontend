@@ -2471,7 +2471,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
   final _unitController = TextEditingController();
   final _convertedValueController = TextEditingController();
   ConversionMethod _conversionMethod = ConversionMethod.BtcBenchmark;
-  String _liveInKindWords = '';
+  String? _benchmarkId;
 
   @override
   void initState() {
@@ -2779,7 +2779,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             inputFormatters: const [VndAmountFormatter()],
             keyboardType: TextInputType.number,
             onChanged: (val) {
-              final parsed = double.tryParse(val) ?? 0;
+              final parsed = parseVndAmount(val) ?? 0;
               setState(() {
                 _liveCashWords = parsed > 0 ? _convertToWords(parsed) : '';
               });
@@ -2787,6 +2787,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             decoration: InputDecoration(
               labelText: appTr('Số tiền đóng góp (VNĐ) *'),
               hintText: 'VD: 2000000',
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               prefixIcon: Icon(Icons.monetization_on, color: AppColors.emerald),
               suffixIcon: VndAmountSuffix(),
               border: OutlineInputBorder(),
@@ -2936,9 +2937,24 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
     }
     final effectiveEventId =
         events.any((event) => event.eventId == _selectedInKindEventId)
-        ? _selectedInKindEventId
+        ? _selectedInKindEventId!
         : events.first.eventId;
 
+    final useBenchmark = _conversionMethod == ConversionMethod.BtcBenchmark;
+    final prices = useBenchmark
+        ? ref.watch(eventBenchmarksProvider(effectiveEventId))
+        : null;
+    final options = (prices?.value ?? const <EventItemBenchmarkDto>[])
+        .where((p) => p.eventId == effectiveEventId && p.benchmarkId.isNotEmpty)
+        .toList();
+    final selected = options.firstWhereOrNull(
+      (p) => p.benchmarkId == _benchmarkId,
+    );
+    final quantity = parseItemQuantity(_quantityController.text);
+    final total = useBenchmark
+        ? selected?.totalFor(quantity)
+        : parseVndAmount(_convertedValueController.text);
+    final words = total != null && total > 0 ? _convertToWords(total) : '';
     final effectiveSelectedId =
         _selectedInKindMemberId ??
         (memberList.isNotEmpty ? memberList.first.memberId : null);
@@ -2977,6 +2993,7 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
             onChanged: (val) {
               setState(() {
                 _selectedInKindEventId = val;
+                _benchmarkId = null;
               });
             },
           ),
@@ -3030,15 +3047,62 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           ],
           const SizedBox(height: 14),
 
-          TextField(
-            controller: _itemNameController,
-            decoration: InputDecoration(
-              labelText: appTr('Tên vật phẩm / đồ lễ dâng hương *'),
-              hintText: appTr('VD: Bộ đỉnh đồng tam sự chạm khắc'),
-              prefixIcon: Icon(Icons.inventory_2, color: AppColors.amber),
-              border: OutlineInputBorder(),
+          if (useBenchmark)
+            if (prices!.isLoading)
+              const LinearProgressIndicator()
+            else if (prices.hasError || options.isEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    prices.hasError
+                        ? appTr('Không tải được định mức của sự kiện.')
+                        : appTr(
+                            'Sự kiện chưa có định mức. Hãy thêm định mức trong Thông tin dòng họ hoặc chọn phương thức quy đổi khác.',
+                          ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => ref.invalidate(
+                      eventBenchmarksProvider(effectiveEventId),
+                    ),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(appTr('Tải lại')),
+                  ),
+                ],
+              )
+            else
+              DropdownButtonFormField<String>(
+                key: ValueKey('benchmark_$effectiveEventId'),
+                initialValue: selected?.benchmarkId,
+                isExpanded: true,
+                style: AppTheme.dropdownTextStyle,
+                menuMaxHeight: AppTheme.dropdownMenuMaxHeight,
+                decoration: InputDecoration(
+                  labelText: appTr('Định mức hiện vật *'),
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  for (final p in options)
+                    DropdownMenuItem(
+                      value: p.benchmarkId,
+                      child: Text(
+                        '${p.itemName} • ${formatVndInput(p.unitPrice)} đ/${p.unit}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (id) => setState(() => _benchmarkId = id),
+              )
+          else
+            TextField(
+              controller: _itemNameController,
+              decoration: InputDecoration(
+                labelText: appTr('Tên vật phẩm / đồ lễ dâng hương *'),
+                hintText: appTr('VD: Bộ đỉnh đồng tam sự chạm khắc'),
+                prefixIcon: Icon(Icons.inventory_2, color: AppColors.amber),
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
           const SizedBox(height: 14),
 
           Row(
@@ -3047,9 +3111,15 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 flex: 2,
                 child: TextField(
                   controller: _quantityController,
-                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     labelText: appTr('Số lượng *'),
+                    errorText: quantity == null
+                        ? appTr('Từ 0,01, tối đa 2 số lẻ')
+                        : null,
                     hintText: '1',
                     border: OutlineInputBorder(),
                   ),
@@ -3058,14 +3128,22 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
-                child: TextField(
-                  controller: _unitController,
-                  decoration: InputDecoration(
-                    labelText: appTr('Đơn vị tính *'),
-                    hintText: appTr('VD: bộ, món, chiếc'),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                child: useBenchmark
+                    ? InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: appTr('Đơn vị tính *'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        child: Text(selected?.unit ?? '—'),
+                      )
+                    : TextField(
+                        controller: _unitController,
+                        decoration: InputDecoration(
+                          labelText: appTr('Đơn vị tính *'),
+                          hintText: appTr('VD: bộ, món, chiếc'),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
               ),
             ],
           ),
@@ -3103,24 +3181,31 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           ),
           const SizedBox(height: 14),
 
-          TextField(
-            controller: _convertedValueController,
-            inputFormatters: const [VndAmountFormatter()],
-            keyboardType: TextInputType.number,
-            onChanged: (val) {
-              final parsed = double.tryParse(val) ?? 0;
-              setState(() {
-                _liveInKindWords = parsed > 0 ? _convertToWords(parsed) : '';
-              });
-            },
-            decoration: InputDecoration(
-              labelText: appTr('Giá trị quy đổi ước tính (VNĐ) *'),
-              hintText: 'VD: 5000000',
-              prefixIcon: Icon(Icons.price_check, color: AppColors.amber),
-              suffixIcon: VndAmountSuffix(),
-              border: OutlineInputBorder(),
+          if (useBenchmark)
+            InputDecorator(
+              decoration: InputDecoration(
+                labelText: appTr('Giá trị theo định mức (VNĐ)'),
+                errorText: selected != null && quantity != null && total == null
+                    ? appTr('Cần quy đổi thành số đồng nguyên hợp lệ.')
+                    : null,
+                border: const OutlineInputBorder(),
+              ),
+              child: Text(total == null ? '—' : '${formatVndInput(total)} đ'),
+            )
+          else
+            TextField(
+              controller: _convertedValueController,
+              inputFormatters: const [VndAmountFormatter()],
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: appTr('Giá trị quy đổi ước tính (VNĐ) *'),
+                hintText: 'VD: 5000000',
+                prefixIcon: Icon(Icons.price_check, color: AppColors.amber),
+                suffixIcon: VndAmountSuffix(),
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
           const SizedBox(height: 8),
 
           Container(
@@ -3142,14 +3227,14 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _liveInKindWords.isNotEmpty
-                        ? appTr('Giá trị bằng chữ: $_liveInKindWords')
+                    words.isNotEmpty
+                        ? appTr('Giá trị bằng chữ: $words')
                         : appTr('Nhập giá trị quy đổi để xem bằng chữ'),
                     style: TextStyle(
                       fontFamily: AppTypography.sans,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: _liveInKindWords.isNotEmpty
+                      color: words.isNotEmpty
                           ? AppColors.amber
                           : AppColors.inkMuted,
                     ),
@@ -3161,22 +3246,22 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
           const SizedBox(height: 24),
 
           ElevatedButton.icon(
-            onPressed: _isSubmitting
+            onPressed:
+                _isSubmitting ||
+                    (useBenchmark && (selected == null || total == null))
                 ? null
                 : () async {
-                    final val =
-                        parseVndAmount(_convertedValueController.text) ?? 0;
-                    final qty = double.tryParse(
-                      _quantityController.text.trim(),
-                    );
-                    if (qty == null ||
-                        !qty.isFinite ||
-                        qty <= 0 ||
-                        _itemNameController.text.trim().isEmpty) {
+                    final item =
+                        selected?.itemName ?? _itemNameController.text.trim();
+                    final unit = selected?.unit ?? _unitController.text.trim();
+                    if (quantity == null ||
+                        item.isEmpty ||
+                        unit.isEmpty ||
+                        total == null) {
                       showErrorMessageBox(
                         context: context,
                         error: appTr(
-                          'Vui lòng nhập tên và số lượng hiện vật hợp lệ.',
+                          'Vui lòng nhập tên, đơn vị, số lượng và giá trị hiện vật hợp lệ.',
                         ),
                       );
                       return;
@@ -3217,7 +3302,6 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                     }
 
                     final chosenEventId = effectiveEventId;
-                    if (chosenEventId == null) return;
 
                     await _saveReceipt(() async {
                       final newReceipt = await ref
@@ -3226,13 +3310,12 @@ class _AddContributionSheetState extends ConsumerState<_AddContributionSheet>
                             eventId: chosenEventId,
                             payerMemberId: finalPayerId,
                             payerMemberName: finalPayerName,
-                            itemName: _itemNameController.text.trim(),
-                            quantity: qty,
-                            unit: _unitController.text.trim().isNotEmpty
-                                ? _unitController.text.trim()
-                                : appTr('món'),
+                            itemName: item,
+                            quantity: quantity,
+                            unit: unit,
+                            benchmarkId: selected?.benchmarkId,
                             conversionMethod: _conversionMethod,
-                            convertedMonetaryValue: val,
+                            convertedMonetaryValue: total,
                           );
 
                       return ElectronicReceiptDialog(inKindReceipt: newReceipt);
